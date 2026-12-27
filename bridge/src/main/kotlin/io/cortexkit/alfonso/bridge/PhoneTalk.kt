@@ -42,6 +42,8 @@ internal fun PhoneAnswer.forCore(): Answer = when (this) {
     is PhoneAnswer.ApprovalKey -> Answer.ApprovalKey(ApprovalKeyIs.There(Bytes(publicKey), chain.map(::Bytes)))
     PhoneAnswer.NoApprovalKey -> Answer.ApprovalKey(ApprovalKeyIs.Missing)
     PhoneAnswer.NoScreenLock -> Answer.ApprovalKey(ApprovalKeyIs.NoScreenLock)
+    PhoneAnswer.NoFinger -> Answer.ApprovalKey(ApprovalKeyIs.NoFinger)
+    PhoneAnswer.NoSensor -> Answer.ApprovalKey(ApprovalKeyIs.NoSensor)
     is PhoneAnswer.ApprovalSigned -> Answer.Signed(Bytes(signature))
     PhoneAnswer.KeyGone -> Answer.Gone
     // Core itself asks for the state of the phone and for the beginning of a signature, and nobody for the names of all keys. What comes

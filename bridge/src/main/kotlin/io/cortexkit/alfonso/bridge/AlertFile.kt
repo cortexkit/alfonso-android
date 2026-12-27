@@ -33,8 +33,11 @@ interface AlertFile {
     /** Remembers what was done with an alert. **Only after it's on the screen or gone:** see [AlertSays.receipt]. */
     fun done(receipt: Long)
 
-    /** Gives what a tap opens, once. Null for a ticket that nobody knows, or that was used. */
+    /** Gives what a tap opens without using up the ticket. Null for a ticket that nobody knows, or that was used. */
     fun tap(ticket: Ticket): Target?
+
+    /** Forgets the ticket after its page has opened or is no longer wanted. */
+    fun wasOpened(ticket: Ticket)
 }
 
 /** The one of this app. It opens nothing yet. [appVersion] is the one that [startCore] gets, too. */
@@ -63,6 +66,10 @@ internal class RustAlertFile(
     }
 
     override fun tap(ticket: Ticket): Target? = calmly("tap") { tap(folder, appVersion, ticket.text.toByteArray())?.let(Reader()::target) }
+
+    override fun wasOpened(ticket: Ticket) {
+        calmly("wasOpened") { wasOpened(folder, appVersion, ticket.text.toByteArray()) }
+    }
 
     // Errors, too: the library may not load, or no memory may be left. An alert that ends the process would show nothing.
     private inline fun <T> calmly(name: String, call: Library.() -> T): T? = try {

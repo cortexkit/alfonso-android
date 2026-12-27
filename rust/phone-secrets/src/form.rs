@@ -215,6 +215,7 @@ impl Form {
                     trouble: (looked.trouble).or(never.then_some(ValueTrouble::CantBeSent)),
                     label: None,
                     is_a_file: false,
+                    is_plain: false,
                 }
             })
             .collect();

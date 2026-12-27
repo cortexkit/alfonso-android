@@ -487,6 +487,10 @@ pub enum Key {
     Ready,
     /// "Set a screen lock first. Alfonso uses it to verify it's you."
     NoScreenLock,
+    /// Android 10 needs a fingerprint or face in addition to the screen lock.
+    NoFinger,
+    /// Android 10 needs a sensor this phone doesn't have.
+    NoSensor,
     /// The account knows another key of this phone, or Android has lost ours. "This phone can't approve new devices any more.
     /// Sign out and in again to change that."
     Elsewhere,

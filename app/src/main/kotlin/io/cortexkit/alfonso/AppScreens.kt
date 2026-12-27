@@ -203,10 +203,12 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     // Only once there's somebody for whom something could be approved. It goes by itself when the key is there. A demo needs no key.
     val isDemo by core.isDemo.collectAsStateWithLifecycle()
     val asksForApprovals = !isDemo && home?.rows?.isNotEmpty() == true && checks != null && putOff.isOpen(Question.Approvals) &&
-        (approvals?.key == Key.ToSetUp || approvals?.key == Key.NoScreenLock)
+        (approvals?.key == Key.ToSetUp || approvals?.key == Key.NoScreenLock || approvals?.key == Key.NoFinger || approvals?.key == Key.NoSensor)
     if (asksForApprovals) {
         val activity = LocalActivity.current
-        ApprovalsScreen(approvals, checks, { core.command(Kind.Account(it)) }, { activity?.opensLockSettings() }) {
+        ApprovalsScreen(approvals, checks, { core.command(Kind.Account(it)) }, {
+            if (approvals.key == Key.NoFinger) activity?.opensFingerSettings() else activity?.opensLockSettings()
+        }) {
             putOff.add(Question.Approvals)
             core.command(Kind.Account(OnAccount.LeaveSetUp))
         }

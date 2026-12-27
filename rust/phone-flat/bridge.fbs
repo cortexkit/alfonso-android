@@ -1790,6 +1790,8 @@ enum InApprovalPaleVariant : ubyte {
 enum InApprovalNotHereVariant : ubyte {
   Preparing,
   NoScreenLock,
+  NoFinger,
+  NoSensor,
   NotAccepted,
   NotAcceptedAtTheVault,
   VaultTakesNoPhones,
@@ -1999,6 +2001,8 @@ enum InApprovalLineVariant : ubyte {
 
 enum InApprovalNoCheck : ubyte {
   NoScreenLock,
+  NoFinger,
+  NoSensor,
   KeyGone,
   Other,
 }
@@ -2483,6 +2487,8 @@ enum InDevicesKey : ubyte {
   ToSetUp,
   Ready,
   NoScreenLock,
+  NoFinger,
+  NoSensor,
   Elsewhere,
 }
 
@@ -8084,6 +8090,8 @@ enum ApprovalKeyIsVariant : ubyte {
   There,
   Missing,
   NoScreenLock,
+  NoFinger,
+  NoSensor,
 }
 
 enum AndroidEndVariant : ubyte {
@@ -10207,6 +10215,7 @@ table InApprovalPage {
   place: InApprovalPlace (required);
   who: InApprovalWho;
   request_calls_itself: string;
+  filed_by: string;
   what: InApprovalWhat;
   end: InApprovalEnd (required);
   continue_until: long = null;
@@ -10260,6 +10269,7 @@ table InApprovalOutcome {
 table InApprovalWhat {
   kind: InApprovalKind (required);
   media: InApprovalMedia;
+  spending: InApprovalSpendingFor;
   title: string;
   prompt: string;
   target: InApprovalTarget;
@@ -10322,6 +10332,12 @@ table InApprovalMediaLimit {
   remaining_nanos: ulong;
   resets_at_ms: ulong = null;
   extensions: string;
+}
+
+table InApprovalSpendingFor {
+  agent_id: string;
+  project_id: string;
+  credential_id: string;
 }
 
 table InApprovalTarget {
@@ -11053,6 +11069,7 @@ table InApprovalwordsShown {
   silence: InApprovalwordsSentence;
   details: InApprovalwordsDetails (required);
   media: InApprovalwordsMediaWords;
+  spends_for: [InApprovalwordsSpendsFor];
   lookalikes: InApprovalwordsSentence;
   field: InApprovalwordsFieldWords;
   sections: [InApprovalwordsSectionWords];
@@ -11074,6 +11091,7 @@ table InApprovalwordsHead {
   place: InApprovalwordsSentence (required);
   asked_on: InApprovalwordsSentence;
   calls_itself: InApprovalwordsSentence;
+  filed_by: InApprovalwordsSentence;
 }
 
 table InApprovalwordsHeading {
@@ -11135,6 +11153,11 @@ table InApprovalwordsCrossedRow {
 table InApprovalwordsCovers {
   variant: InApprovalwordsCoversVariant;
   id: string;
+}
+
+table InApprovalwordsSpendsFor {
+  covers: InApprovalwordsCovers (required);
+  title: InApprovalwordsSentence (required);
 }
 
 table InApprovalwordsFieldWords {
@@ -11289,7 +11312,7 @@ table InApprovalwordsEntryWords {
 table InApprovalwordsStartWords {
   title: InApprovalwordsSentence (required);
   note: InApprovalwordsSentence;
-  programs: [PairOfListNamed511InOrderAndListNamed511InOrder];
+  programs: [PairOfListNamed513InOrderAndListNamed513InOrder];
 }
 
 table InApprovalwordsRollbackWords {
@@ -14631,6 +14654,7 @@ table InSecretsSealedField {
   trouble: InSecretsValueTrouble;
   label: string;
   is_a_file: bool;
+  is_plain: bool;
 }
 
 table InSecretsField {
@@ -20530,7 +20554,7 @@ table PairOfInWordsTargetAndInDocumentsOpens {
   second: InDocumentsOpens (required);
 }
 
-table PairOfListNamed511InOrderAndListNamed511InOrder {
+table PairOfListNamed513InOrderAndListNamed513InOrder {
   first: [InApprovalwordsSettingValue];
   second: [InApprovalwordsSettingValue];
 }

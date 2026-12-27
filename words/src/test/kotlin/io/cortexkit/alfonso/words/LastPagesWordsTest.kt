@@ -343,6 +343,19 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         assertEquals("Expires in 9 min", txt(RecoveryWords.expiry(p180, 1_000_000L)))
         assertEquals("Sealing the file on studio", txt(RecoveryWords.steps(Stage.Sealing, studio)[2].text))
         assertEquals("Not saved yet. The file is only on this screen until you save it.", txt(RecoveryWords.unsavedNote(Stage.Unsaved("f.ckrec", true))))
+        assertEquals("Not saved yet. The file is only in this app until you save it.", txt(RecoveryWords.notSavedOutside()))
+        assertEquals(
+            "An unfinished copy may be left | The app was closed while it saved backup.ckrec. That copy doesn’t open anything. Delete it, then save the file again.",
+            txt(RecoveryWords.leftBehind("backup.ckrec")),
+        )
+        assertEquals(
+            "An unfinished copy may be left | The app was closed while it saved “my backup.ckrec”. That copy doesn’t open anything. Delete it, then save the file again.",
+            txt(RecoveryWords.leftBehind("my backup.ckrec")),
+        )
+        assertEquals(
+            "An unfinished copy may be left | The app was closed while it saved the recovery file. That copy doesn’t open anything. Delete it, then save the file again.",
+            txt(RecoveryWords.leftBehind(null)),
+        )
 
         val savedPage = making.page.copy(stage = Stage.Saved("cortexkit-recovery-3f9ca1d2-8e07b51c.ckrec"))
         val savedCard = studioCard.copy(now = CardNow.Is(making.copy(page = savedPage, passkey = "CortexKit recovery 3f9ca1d2")))

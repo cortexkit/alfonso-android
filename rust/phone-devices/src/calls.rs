@@ -448,6 +448,8 @@ impl Known {
                 self.set_up = None;
                 match why {
                     NoKey::NoScreenLock => self.key = Key::NoScreenLock,
+                    NoKey::NoFinger => self.key = Key::NoFinger,
+                    NoKey::NoSensor => self.key = Key::NoSensor,
                     NoKey::Failed => self.set_up_line = Some(SetUpLine::NoKey),
                 }
             }

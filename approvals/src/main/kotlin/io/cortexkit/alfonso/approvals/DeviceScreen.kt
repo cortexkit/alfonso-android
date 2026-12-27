@@ -67,6 +67,7 @@ sealed interface OnDevice {
 
     /** Android's page on which a screen lock is set up. */
     data object LockSettings : OnDevice
+    data object FingerSettings : OnDevice
     data object Close : OnDevice
 }
 
@@ -184,7 +185,8 @@ private fun SetsUp(page: Page, does: (OnDevice) -> Unit) {
     when (approvals.key) {
         Key.ToSetUp -> MainButton(say(heading.title), { does(OnDevice.Account(OnAccount.SetUp)) }, if (approvals.isSettingUp) Press.UnderWay else Press.Yes)
         Key.NoScreenLock -> MainButton(say(R.string.open_settings), { does(OnDevice.LockSettings) })
-        Key.NotLooked, Key.Ready, Key.Elsewhere -> Unit
+        Key.NoFinger -> MainButton(say(R.string.open_settings), { does(OnDevice.FingerSettings) })
+        Key.NoSensor, Key.NotLooked, Key.Ready, Key.Elsewhere -> Unit
     }
 }
 

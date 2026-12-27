@@ -289,6 +289,8 @@ object ApprovalWords {
     /** Why Android can't check that it's the person. */
     internal fun noCheck(why: NoCheck): Sentence = when (why) {
         NoCheck.NoScreenLock -> say(R.string.line_no_screen_lock)
+        NoCheck.NoFinger -> say(R.string.approvals_no_finger)
+        NoCheck.NoSensor -> say(R.string.approvals_no_sensor)
         NoCheck.KeyGone -> say(R.string.line_key_gone)
         NoCheck.Other -> say(R.string.line_no_check)
     }

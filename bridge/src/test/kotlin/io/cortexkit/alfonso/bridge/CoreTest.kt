@@ -780,6 +780,17 @@ class CoreTest {
     }
 
     @Test
+    fun android10BiometricsReasonsCrossTheBridge() {
+        for ((phone, key, check) in listOf(
+            Triple(PhoneAnswer.NoFinger, ApprovalKeyIs.NoFinger, NoCheck.NoFinger),
+            Triple(PhoneAnswer.NoSensor, ApprovalKeyIs.NoSensor, NoCheck.NoSensor),
+        )) {
+            assertEquals(Answer.ApprovalKey(key), phone.forCore())
+            assertEquals(Answer.Checked(Checked.NotPossible(check)), phone.forCheck())
+        }
+    }
+
+    @Test
     fun `a sheet that is taken back, or whose core is gone, closes and has no answer`() {
         start()
         library.change { last.out += Given.Question(Question(1, check)) }

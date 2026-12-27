@@ -602,6 +602,10 @@
     <string name="later">Later</string>
     <string name="approvals_fingerprint_title">Set up a fingerprint first</string>
     <string name="approvals_fingerprint_text">On this version of Android, approvals need a fingerprint. Add one in the phone’s settings, or approve on another device.</string>
+    <string name="approvals_no_finger">Add a fingerprint or your face in Android’s settings first. On Android 10, your screen lock alone can’t verify it’s you.</string>
+    <string name="approvals_no_sensor_title">This phone can’t verify it’s you</string>
+    <string name="approvals_no_sensor">On Android 10, only a fingerprint or your face can do that, and this phone has no sensor for either. Whatever needs this check has to be approved on another device.</string>
+    <string name="approvals_no_sensor_ok">OK</string>
 
     <!-- The app as a whole -->
     <string name="app_starting">Opening Alfonso…</string>
@@ -3853,6 +3857,9 @@
     <string name="secret_service_get">Get a key</string>
     <string name="secret_service_saved">Saved on %1$s.</string>
     <string name="secret_service_media_choice">Voice and media can’t use this key until you allow it on the computer.</string>
+    <string name="secret_file_choose">Choose file…</string>
+    <string name="secret_file_change">Change…</string>
+    <string name="secret_file_not_read">Couldn’t read this file. Choose a key file up to %1$s.</string>
     <string name="secret_trouble_name">A secret’s name must start with a letter or digit and use only letters, digits, dots, underscores and hyphens.</string>
     <string name="secret_trouble_name_long">A secret’s name can be at most %1$d characters long.</string>
     <string name="secret_trouble_name_taken">There is already a secret called %1$s. Choose another name.</string>
@@ -4284,6 +4291,14 @@
     <string name="recovery_key_line">Recovery key %1$s</string>
     <string name="recovery_asked_at">Asked %1$s</string>
     <string name="recovery_not_saved_yet">Not saved yet. The file is only on this screen until you save it.</string>
+    <!-- A previous save was interrupted. The current recovery file hasn't been saved outside the app yet. -->
+    <string name="recovery_not_saved_outside">Not saved yet. The file is only in this app until you save it.</string>
+    <!-- Warns about a partial copy outside the app that Android couldn't delete. -->
+    <string name="recovery_left_behind">An unfinished copy may be left</string>
+    <!-- %1$s is the name of the partial copy. It isn't the name of a passkey. -->
+    <string name="recovery_left_behind_named">The app was closed while it saved %1$s. That copy doesn’t open anything. Delete it, then save the file again.</string>
+    <!-- The provider didn't give the name of the partial recovery file. -->
+    <string name="recovery_left_behind_unnamed">The app was closed while it saved the recovery file. That copy doesn’t open anything. Delete it, then save the file again.</string>
     <string name="recovery_saved_title">Saved. Keep it with your important files.</string>
     <string name="recovery_open_needs">To open it you need this file and the passkey “%1$s” in your password manager.</string>
     <string name="recovery_cant_lock">This passkey can’t lock a recovery file</string>

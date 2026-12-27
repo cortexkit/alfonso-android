@@ -1,0 +1,8 @@
+heading “Approve with your fingerprint”  22,68 313.7x30
+    22,68 313.7x30 Approve with your fingerprint
+text “Add a fingerprint or your face in Android’s settings first. On Android 10, your screen lock alone can’t verify it’s you.”  22,112 316x69
+    22,112 316x69 in 3 lines Add a fingerprint or your face in Android’s settings first. On Android 10, your screen lock alone can’t verify it’s you.
+button “Open settings”  16,666 328x52
+    130,681.7 100x21 Open settings
+button “Later”  16,728 328x52
+    161.3,743.7 37.3x21 Later

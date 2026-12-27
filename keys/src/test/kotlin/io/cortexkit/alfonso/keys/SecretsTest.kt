@@ -5,14 +5,19 @@ package io.cortexkit.alfonso.keys
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -85,6 +90,7 @@ import io.cortexkit.alfonso.bridge.secrets.Why
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.words.Means
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -367,7 +373,7 @@ class SecretsTest : ScreenTest() {
         looks("107-add-hosts", adding(form.copy(addresses = hosts, needsCertificate = true, canAddAddress = false, place = PlaceKind.Bearer)))
         val wrong = form.copy(
             name = text("printer key", TextTrouble.Name(NameTrouble.Form)), addresses = listOf(AddressField(text("harbour print", TextTrouble.Address(AddressTrouble.NotAName)), text("/v1"), null)),
-            sealed = listOf(SealedField(Field.Key, true, ValueTrouble.TooShort(16), null, false)), canSave = false,
+            sealed = listOf(SealedField(Field.Key, true, ValueTrouble.TooShort(16), null, false, false)), canSave = false,
         )
         looks("108-wrong", adding(wrong), Display.all)
         looks("108-wrong-end", adding(wrong), before = { onNodeWithText("Key").performScrollTo() })
@@ -385,8 +391,136 @@ class SecretsTest : ScreenTest() {
 
     private val service = ServicePage(
         sheetId(4), atStudio, About("Tide Tables", "https://tides.example/keys", "Tide Tables keeps what you ask for 30 days.", false), null,
-        listOf(SealedField(Field.Part(FieldName("api_key", 200)), false, null, "API key", false)), false, Saving.Editing(null), null, false,
+        listOf(SealedField(Field.Part(FieldName("api_key", 200)), false, null, "API key", false, false)), false, Saving.Editing(null), null, false,
     )
+
+    @Test
+    fun aServiceKeyFileHasAFileControlInsteadOfAPasswordEditor() {
+        val file = service.sealed.single().copy(label = "Private key", isAFile = true)
+        val page = secrets(null, sheet = Sheet.Service(service.copy(sealed = listOf(file))))
+        screen({ ServiceKeySheet(page, {}, {}) }) {
+            mainClock.advanceTimeBy(1_000)
+            onAllNodes(hasSetTextAction()).assertCountEquals(0)
+            onNodeWithContentDescription("Private key, Choose file…").assertExists()
+        }
+    }
+
+    private val appKey = Field.Part(FieldName("private_key", 4096))
+    private val appStore = service.copy(
+        about = About("App Store Connect", null, null, false),
+        sealed = listOf(
+            SealedField(Field.Part(FieldName("issuer_id", 36)), false, null, "Issuer ID", false, true),
+            SealedField(Field.Part(FieldName("key_id", 10)), false, null, "Key ID", false, true),
+            SealedField(appKey, false, null, "Private key (.p8)", true, false),
+        ),
+    )
+
+    private class Picked : PickKeyFile {
+        var most = 0L
+        private lateinit var accepts: (ByteArray) -> Boolean
+        private lateinit var says: (KeyFileResult) -> Unit
+
+        override fun pick(most: Long, accepts: (ByteArray) -> Boolean, says: (KeyFileResult) -> Unit) {
+            this.most = most
+            this.accepts = accepts
+            this.says = says
+        }
+
+        fun reading() = says(KeyFileResult.Reading)
+        fun closes() = says(KeyFileResult.Closed)
+
+        fun finish(name: String, bytes: ByteArray?) {
+            if (bytes != null && accepts(bytes)) says(KeyFileResult.Read(name, bytes))
+            else {
+                bytes?.fill(0)
+                says(KeyFileResult.Unreadable)
+            }
+        }
+    }
+
+    @Test
+    fun aKeyFileReplacesThePreviousOneAndKeepsItsLastLineBreak() {
+        val files = KeyFiles()
+        val picker = Picked()
+        val sent = mutableListOf<ByteArray>()
+        val advertised = appStore.copy(canSave = true)
+        val page = secrets(null, sheet = Sheet.Service(advertised))
+        screen({ ServiceKeySheet(page, {}, {}, files = files, picker = picker, takesFile = { sent += it.typed.bytes.array.copyOf() }) }) {
+            onNodeWithContentDescription("Private key (.p8), Choose file…").performTouchInput { click() }
+            runOnIdle { picker.reading() }
+            onNodeWithText("Save").assertIsNotEnabled()
+            val first = "first\n".toByteArray()
+            runOnIdle { picker.finish("first.p8", first) }
+            assertArrayEquals(ByteArray(6), first)
+            onNodeWithContentDescription("Private key (.p8), first.p8, Change…").performTouchInput { click() }
+            runOnIdle { picker.closes() }
+            assertEquals(1, sent.size)
+            onNodeWithContentDescription("Private key (.p8), first.p8, Change…").performTouchInput { click() }
+            runOnIdle { picker.finish("second.p8", "\r\n café\r\n last\n".toByteArray()) }
+            onNodeWithContentDescription("Private key (.p8), second.p8, Change…").assertExists()
+            assertArrayEquals("first\n".toByteArray(), sent[0])
+            assertArrayEquals("\r\n café\r\n last\n".toByteArray(), sent[1])
+            assertEquals(4096L, picker.most)
+            onNodeWithText("Cancel").performTouchInput { click() }
+            onNodeWithText("Discard your changes?").assertExists()
+        }
+    }
+
+    @Test
+    fun aKeyFileThatCannotBeReadClearsThePreviousValue() {
+        val files = KeyFiles()
+        val picker = Picked()
+        val sheet = appStore.id
+        val sent = mutableListOf<ByteArray>()
+        fun pick() = files.choose(sheet, appKey, picker) {
+            assertEquals(sheet, it.sheet)
+            assertEquals(appKey, it.field)
+            sent += it.typed.bytes.array.copyOf()
+        }
+        val invalid = listOf(null, ByteArray(4097) { 'x'.code.toByte() }, byteArrayOf(0xc3.toByte(), 0x28), " \r\n\u2003\t".toByteArray())
+        for (one in invalid) {
+            pick()
+            picker.finish("first.p8", ByteArray(4096) { 'x'.code.toByte() })
+            assertEquals("first.p8", files.name(sheet, appKey))
+            assertFalse(files.failed(sheet, appKey))
+            pick()
+            picker.finish("second.p8", one)
+            assertEquals(null, files.name(sheet, appKey))
+            assertTrue(files.failed(sheet, appKey))
+            assertEquals(0, sent.last().size)
+            if (one != null) assertArrayEquals(ByteArray(one.size), one)
+        }
+    }
+
+    @Test
+    fun aKeyFileHasTheThreeLooks() {
+        fun drawing(name: String, chosen: Boolean?) {
+            val picker = Picked()
+            lateinit var focus: FocusManager
+            looks(name, Display.all, before = {
+                onNode(hasSetTextAction() and hasText("Issuer ID")).performTextInput("70251c6e-91d4-4b0e-8a63-000000000000")
+                onNode(hasSetTextAction() and hasText("Key ID")).performTextInput("7Q2M4X9R1T")
+                runOnIdle { focus.clearFocus() }
+                if (chosen != null) {
+                    onNodeWithContentDescription("Private key (.p8), Choose file…").performTouchInput { click() }
+                    runOnIdle { picker.finish("AuthKey_7Q2M4X9R1T.p8", if (chosen) "invented file\n".toByteArray() else null) }
+                }
+            }) {
+                val manager = LocalFocusManager.current
+                SideEffect { focus = manager }
+                var filled by remember { mutableStateOf(emptySet<Field>()) }
+                val fields = appStore.sealed.map { it.copy(isFilled = it.field in filled) }
+                val page = secrets(null, sheet = Sheet.Service(appStore.copy(sealed = fields, canSave = fields.all { it.isFilled })))
+                val edits: (OnSecrets) -> Unit = {
+                    if (it is OnSecrets.Types) filled = if (it.typed.bytes.array.isEmpty()) filled - it.field else filled + it.field
+                }
+                ServiceKeySheet(page, edits, {}, picker = picker)
+            }
+        }
+        drawing("305-key-file", null)
+        drawing("306-key-file-chosen", true)
+        drawing("307-key-file-unreadable", false)
+    }
 
     @Test
     fun `the key that a flow waits for`() {

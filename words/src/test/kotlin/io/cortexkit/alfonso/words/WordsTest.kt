@@ -178,7 +178,7 @@ class WordsTest {
 
     private fun card(state: CardState) = io.cortexkit.alfonso.bridge.approval.Page(
         id = "el_1", version = io.cortexkit.alfonso.bridge.approval.Version(1), choices = io.cortexkit.alfonso.bridge.approval.ChoicesVersion(1),
-        state = state, place = Place.On("home-pc"), who = null, requestCallsItself = null, what = null,
+        state = state, place = Place.On("home-pc"), who = null, requestCallsItself = null, filedBy = null, what = null,
         end = io.cortexkit.alfonso.bridge.approval.End.Never, continueUntil = null, silence = io.cortexkit.alfonso.bridge.approval.Silence.NotSaid,
         sections = emptyList(), ticksAllow = null, text = null, programs = null, hasLookalikes = false, options = emptyList(), onlyDecline = null,
         signed = null, line = null,
@@ -202,7 +202,7 @@ class WordsTest {
         assertEquals("nobody can say that it was allowed", "Already answered: a choice this app cannot name", settled(Ending.Unclear(null), By.ThisPhone, Outcome.Done))
         assertEquals("Expired without an answer", settled(Ending.Expired, By.Nobody))
         val settings = io.cortexkit.alfonso.bridge.approval.What(
-            io.cortexkit.alfonso.bridge.approval.Kind.Settings, media = null, null, null, null, null, null, null, emptyList(),
+            io.cortexkit.alfonso.bridge.approval.Kind.Settings, media = null, spending = null, null, null, null, null, null, null, emptyList(),
             explanation = null, changes = null, warnings = emptyList(), comparison = null, capabilities = emptyList(), preview = null,
             source = null, dryRun = null, field = null, hasSignIn = false,
         )

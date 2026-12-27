@@ -816,6 +816,8 @@ data class SealedField(
     val label: String?,
     /** It takes a file, for example a private key. */
     val isAFile: Boolean,
+    /** The vault describes it as text, so it can be read while editing it. */
+    val isPlain: Boolean,
 )
 
 /** How far a saving is. */

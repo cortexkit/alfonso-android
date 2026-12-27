@@ -400,6 +400,8 @@ pub(crate) fn signed(answer: Answer) -> SignEnd {
         Answer::ApprovalKey(ApprovalKeyIs::NoScreenLock) => {
             SignEnd::NotPossible(NoCheck::NoScreenLock)
         }
+        Answer::ApprovalKey(ApprovalKeyIs::NoFinger) => SignEnd::NotPossible(NoCheck::NoFinger),
+        Answer::ApprovalKey(ApprovalKeyIs::NoSensor) => SignEnd::NotPossible(NoCheck::NoSensor),
         _ => SignEnd::NotPossible(NoCheck::Other),
     }
 }

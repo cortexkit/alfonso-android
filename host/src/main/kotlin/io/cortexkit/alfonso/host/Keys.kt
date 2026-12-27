@@ -117,7 +117,11 @@ internal class Keys(private val storage: KeyStorage, private val pause: (Long) -
         return when {
             isUsable -> approvalKey(name)
             storage.canCheckPerson() -> Answer.NoApprovalKey
-            else -> Answer.NoScreenLock
+            else -> when (storage.whyNoCheck()) {
+                WhyNoCheck.NoFinger -> Answer.NoFinger
+                WhyNoCheck.NoSensor -> Answer.NoSensor
+                else -> Answer.NoScreenLock
+            }
         }
     }
 
@@ -130,8 +134,8 @@ internal class Keys(private val storage: KeyStorage, private val pause: (Long) -
         require(challenge.size == Question.CHALLENGE_BYTES)
         val now = approval(name) { lookFor(name) }
         val isRight = now is Answer.ApprovalKey && wasMadeWith(challenge, now.chain.first())
-        // Without a screen lock none can be made, and then the old one isn't usable either.
-        if (isRight || now == Answer.NoScreenLock) return now
+        // A key for a person cannot be made when Android has no way to check them.
+        if (isRight || now == Answer.NoScreenLock || now == Answer.NoFinger || now == Answer.NoSensor) return now
         storage.makeApprovalKey(name, challenge)
         return approvalKey(name)
     }
@@ -143,7 +147,12 @@ internal class Keys(private val storage: KeyStorage, private val pause: (Long) -
         return withKey(name) { key ->
             val begun = begin(key)
             // On Android 10 the key outlives the last finger. Android's page would only open to say that there's none.
-            if (storage.whyNoCheck() == null) Answer.SignatureBegun(begun) else Answer.CantCheckNow
+            when (storage.whyNoCheck()) {
+                null -> Answer.SignatureBegun(begun)
+                WhyNoCheck.NoFinger -> Answer.NoFinger
+                WhyNoCheck.NoSensor -> Answer.NoSensor
+                WhyNoCheck.NoScreenLock, WhyNoCheck.NotNow -> Answer.CantCheckNow
+            }
         }
     }
 
@@ -161,6 +170,8 @@ internal class Keys(private val storage: KeyStorage, private val pause: (Long) -
     fun beginCheck(): Answer {
         when (storage.whyNoCheck()) {
             WhyNoCheck.NoScreenLock -> return Answer.NoScreenLock
+            WhyNoCheck.NoFinger -> return Answer.NoFinger
+            WhyNoCheck.NoSensor -> return Answer.NoSensor
             WhyNoCheck.NotNow -> return Answer.CantCheckNow
             null -> {}
         }

@@ -430,11 +430,19 @@ impl Alerts {
         self.store.put_faces(faces, gone)
     }
 
-    /// Gives what a tap opens, once. `None` for a ticket that is unknown, was used, or can't be looked up: then the app
-    /// opens where it was.
+    /// Gives what a tap opens. The ticket stays until [`was_opened`](Self::was_opened) so a tap can survive the end of the app.
+    /// `None` for a ticket that is unknown, was used, or can't be looked up: then the app opens where it was.
     pub fn tap(&self, ticket: &str) -> Option<Target> {
         let ticket = Ticket::from_hex(ticket)?;
-        Target::from_text(&self.store.take_ticket(ticket.0).ok()??)
+        Target::from_text(&self.store.ticket_target(ticket.0).ok()??)
+    }
+
+    /// The page is open or no longer wanted, so an old intent must not open it again.
+    pub fn was_opened(&self, ticket: &str) -> Result<(), Error> {
+        let Some(ticket) = Ticket::from_hex(ticket) else {
+            return Ok(());
+        };
+        self.store.was_opened(ticket.0)
     }
 
     /// Makes a key for a file that has none. Let Android wrap it, and give both to

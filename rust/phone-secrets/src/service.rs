@@ -52,6 +52,7 @@ struct Part {
     name: FieldName,
     label: Option<Arc<str>>,
     is_a_file: bool,
+    is_plain: bool,
 }
 
 impl ServiceSheet {
@@ -172,6 +173,7 @@ impl Secrets {
                     trouble: looked.trouble,
                     label: part.label.clone(),
                     is_a_file: part.is_a_file,
+                    is_plain: part.is_plain,
                 })
                 .collect(),
             can_save: service.contents().is_some() && saving.is_none(),
@@ -232,6 +234,7 @@ fn read(raw: &RawValue, provider: &str) -> Option<Described> {
             },
             label: None,
             is_a_file: false,
+            is_plain: false,
         }],
         Some(fields) => (fields.into_iter())
             .map(|field| {
@@ -240,6 +243,7 @@ fn read(raw: &RawValue, provider: &str) -> Option<Described> {
                 is_a_name.then(|| Part {
                     label: field.label.and_then(|label| text(&label, limits::TEXT)),
                     is_a_file: field.kind.as_deref() == Some("file"),
+                    is_plain: field.kind.as_deref() == Some("text"),
                     name: FieldName {
                         name: field.name.into(),
                         most: field.max_bytes.unwrap_or(limits::KEY).min(limits::KEY),

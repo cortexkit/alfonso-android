@@ -17,6 +17,7 @@ import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.RoomId
 import io.cortexkit.alfonso.bridge.Stage
 import io.cortexkit.alfonso.bridge.WouldBeLost
+import io.cortexkit.alfonso.bridge.alerts.Ticket
 import io.cortexkit.alfonso.bridge.automations.AutomationKey
 import io.cortexkit.alfonso.bridge.automations.Filter
 import io.cortexkit.alfonso.bridge.automations.GroupKey
@@ -211,6 +212,55 @@ class NavigatorTest {
         next.goesOn(navigator.note(0), now = 1, endedItself = false)
         next.stands(app(), isAsked = false)
         assertEquals(Where(above = listOf(question)), next.where.value)
+    }
+
+    @Test
+    fun `a ticket is acknowledged once and only after its page opens`() {
+        val opened = ArrayList<Pair<Ticket, Where>>()
+        lateinit var navigator: Navigator
+        navigator = Navigator(wasOpened = { opened += it to navigator.where.value }) {}
+        val ticket = Ticket("first")
+        assertTrue(navigator.fromOutside(ticket, Target.Page(question)))
+        assertFalse(navigator.fromOutside(ticket, Target.Page(question)))
+        navigator.stands(app(), isAsked = true)
+        assertTrue(opened.isEmpty())
+        assertEquals(Where(), navigator.where.value)
+        navigator.stands(app(), isAsked = false)
+        assertEquals(listOf(ticket to Where(above = listOf(question))), opened)
+        navigator.back()
+        assertFalse(navigator.fromOutside(ticket, Target.Page(question)))
+        assertEquals(Where(), navigator.where.value)
+        assertEquals(1, opened.size)
+    }
+
+    @Test
+    fun `a later tap acknowledges the earlier one without opening its page`() {
+        val opened = ArrayList<Ticket>()
+        val navigator = Navigator(wasOpened = { opened += it }) {}
+        val first = Ticket("first")
+        val next = Ticket("next")
+        navigator.fromOutside(first, Target.Page(question))
+        navigator.fromOutside(next, Target.Page(approval))
+        assertEquals(listOf(first), opened)
+        assertFalse(navigator.fromOutside(first, Target.Page(question)))
+        assertEquals(Where(), navigator.where.value)
+        navigator.stands(app(), isAsked = false)
+        assertEquals(Where(above = listOf(approval)), navigator.where.value)
+        assertEquals(listOf(first, next), opened)
+    }
+
+    @Test
+    fun `a tap with no page is acknowledged at once and leaving drops a waiting tap`() {
+        val opened = ArrayList<Ticket>()
+        val navigator = Navigator(wasOpened = { opened += it }) {}
+        val noPage = Ticket("no page")
+        assertTrue(navigator.fromOutside(noPage, null))
+        assertFalse(navigator.fromOutside(noPage, null))
+        navigator.fromOutside(Ticket("later"), Target.Page(question))
+        navigator.startsOver()
+        navigator.stands(app(), isAsked = false)
+        assertEquals(listOf(noPage), opened)
+        assertEquals(Where(), navigator.where.value)
     }
 
     @Test

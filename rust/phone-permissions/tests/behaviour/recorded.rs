@@ -135,7 +135,7 @@ fn reader() -> Permissions {
     all
 }
 
-fn page(reply: &Value) -> String {
+pub fn page(reply: &Value) -> String {
     let mut all = reader();
     let taken = hears(&mut all, 0, reply.to_string().as_bytes(), 2_000_000);
     assert_eq!(taken.unexpected, None);
@@ -321,7 +321,7 @@ fn removals(on: &[RemovalOn], which: impl Fn(&WhichComputer) -> String) -> Strin
 }
 
 /// A row that such a request names, revoked, with the recorded answer.
-fn revoked(request: &Value, reply: &Value) -> String {
+pub fn revoked(request: &Value, reply: &Value) -> String {
     let target = request
         .get("targets")
         .map_or(request, |targets| &targets[0]);

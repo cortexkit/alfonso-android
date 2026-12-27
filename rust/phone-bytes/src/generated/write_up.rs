@@ -4573,6 +4573,12 @@ pub(crate) fn approval_key_is<'a>(
         phone_core::ApprovalKeyIs::NoScreenLock => {
             args.variant = flat::ApprovalKeyIsVariant::NoScreenLock;
         }
+        phone_core::ApprovalKeyIs::NoFinger => {
+            args.variant = flat::ApprovalKeyIsVariant::NoFinger;
+        }
+        phone_core::ApprovalKeyIs::NoSensor => {
+            args.variant = flat::ApprovalKeyIsVariant::NoSensor;
+        }
     }
     flat::ApprovalKeyIs::create(to, &args)
 }

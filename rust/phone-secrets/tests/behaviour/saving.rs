@@ -360,6 +360,42 @@ fn a_locked_phone_leaves_the_form_without_the_value() {
 }
 
 #[test]
+fn a_service_key_file_keeps_its_last_line_break() {
+    let mut all = paired(1);
+    let sheet = all
+        .open_service(&key(0), "test_service", "install:one")
+        .unwrap();
+    let describe = only_call(&all.orders(), "connect.describe");
+    ends(
+        &mut all,
+        &describe,
+        &answer(json!({"providers": {"test_service": {
+            "display_name": "Test Service", "mode": "key", "fields": [{"name": "private_key", "kind": "file", "max_bytes": 4096}],
+        }}})),
+    );
+    let field = service(&all).sealed[0].field.clone();
+    let value = "line one\r\nline two\n";
+    types(&mut all, sheet, field.clone(), value);
+    let Field::Part(part) = field else {
+        panic!("a field of the service")
+    };
+    let (_, call) = saves(
+        &mut all,
+        sheet,
+        Values::Fields(vec![(part, typed(value))]),
+        0,
+    );
+    let made = params(&call);
+    let bound_to = json!({
+        "connect_ref": "install:one", "deposit_id": made["deposit_id"], "member_id": vault(0), "provider": "test_service",
+    });
+    assert_eq!(
+        opens(&made, "ck-key-deposit/v1", bound_to.to_string().as_bytes()),
+        Some(br#"{"private_key":"line one\r\nline two\n"}"#.to_vec())
+    );
+}
+
+#[test]
 fn a_service_says_its_fields_and_its_note() {
     let mut all = paired(1);
     let sheet = all.open_service(&key(0), "google", "install:one").unwrap();
@@ -371,6 +407,7 @@ fn a_service_says_its_fields_and_its_note() {
     let page = "https://aistudio.google.com/apikey";
     assert_eq!(about.key_page.as_deref(), Some(page));
     assert!(about.note.is_some());
+    assert!(!service(&all).sealed[0].is_plain);
     all.save(sheet, FIRST, NOW);
     assert_eq!(all.orders(), [], "nothing is typed yet");
 
@@ -379,6 +416,8 @@ fn a_service_says_its_fields_and_its_note() {
         "fields": [
             {"name": "issuer_id", "label": "Issuer ID", "kind": "text", "max_bytes": 36},
             {"name": "private_key", "label": "Private key (.p8)", "kind": "file", "max_bytes": 4096},
+            {"name": "token", "kind": "secret"},
+            {"name": "other", "kind": "future_format"},
         ],
     }}}));
     let sheet = all
@@ -389,7 +428,13 @@ fn a_service_says_its_fields_and_its_note() {
     let page = service(&all);
     assert_eq!(page.about.unwrap().note, None);
     assert_eq!(page.sealed[1].label, Some(text("Private key (.p8)")));
-    assert!(page.sealed[1].is_a_file);
+    assert_eq!(
+        page.sealed
+            .iter()
+            .map(|one| (one.is_a_file, one.is_plain))
+            .collect::<Vec<_>>(),
+        [(false, true), (true, false), (false, false), (false, false)]
+    );
     types(
         &mut all,
         sheet,

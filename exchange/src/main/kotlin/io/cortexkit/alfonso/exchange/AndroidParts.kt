@@ -21,6 +21,7 @@ import io.cortexkit.alfonso.files.KeepResult
 import io.cortexkit.alfonso.files.KeptFile
 import io.cortexkit.alfonso.files.OutgoingFiles
 import io.cortexkit.alfonso.files.PhotoResult
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -100,7 +101,7 @@ private fun Bundle.addresses(name: String): List<Address> = when (val it = get(n
     else -> emptyList()
 }
 
-internal class AndroidPlaces(private val context: Context) : Places {
+internal class AndroidPlaces(private val context: Context) : Places, RecoveryDocuments {
     private val resolver = context.contentResolver
 
     /**
@@ -134,6 +135,40 @@ internal class AndroidPlaces(private val context: Context) : Places {
     }
 
     override fun deleteEmpty(address: Address) = AndroidDocument(address.text.toUri()).deleteEmpty()
+
+    override fun address(text: String): Address? = text.toUri().address().takeIf { it.isFromOutside(context.packageName) }
+
+    override fun hold(address: Address) = resolver.takePersistableUriPermission(address.fromOutside(), RECOVERY_ACCESS)
+
+    override fun release(address: Address) = resolver.releasePersistableUriPermission(address.fromOutside(), RECOVERY_ACCESS)
+
+    override fun info(address: Address): RecoveryInfo? {
+        val columns = arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
+        val cursor = resolver.query(address.fromOutside(), columns, null, null, null) ?: throw IOException("no document information")
+        return cursor.use {
+            if (!it.moveToFirst()) return@use null
+            val name = it.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            val size = it.getColumnIndex(OpenableColumns.SIZE)
+            val length = if (size >= 0 && !it.isNull(size)) it.getLong(size) else counted(address)
+            RecoveryInfo(if (name >= 0) it.getString(name) else null, length)
+        }
+    }
+
+    /** Not every provider says how long a document is, and a whole file mustn't be deleted because of that. */
+    private fun counted(address: Address): Long? = try {
+        resolver.openInputStream(address.fromOutside())?.use { input ->
+            val piece = ByteArray(PIECE)
+            generateSequence { input.read(piece).takeIf { it >= 0 } }.sumOf { it.toLong() }
+        }
+    } catch (_: Exception) {
+        null
+    }
+
+    override fun delete(address: Address): Boolean = try {
+        DocumentsContract.deleteDocument(resolver, address.fromOutside())
+    } catch (_: FileNotFoundException) {
+        true
+    }
 
     /** Only for a new file, see [writeAnew]. */
     private fun begin(address: Uri, delete: () -> Unit, publish: () -> Unit): Begun {
@@ -191,4 +226,9 @@ internal class AndroidPlaces(private val context: Context) : Places {
 
     override fun isStorageFull(e: Throwable) =
         generateSequence(e) { it.cause }.any { it is ErrnoException && it.errno in listOf(OsConstants.ENOSPC, OsConstants.EDQUOT) }
+
+    private companion object {
+        const val PIECE = 8 * 1024
+        const val RECOVERY_ACCESS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+    }
 }

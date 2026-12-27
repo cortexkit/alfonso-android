@@ -453,6 +453,8 @@ object SignedWords {
     fun notHere(why: NotHere, vault: ComputerName?, computer: ComputerName?): Sentence = when (why) {
         NotHere.Preparing -> say(R.string.here_preparing, computer.inside())
         NotHere.NoScreenLock -> say(R.string.here_no_lock)
+        NotHere.NoFinger -> say(R.string.approvals_no_finger)
+        NotHere.NoSensor -> say(R.string.approvals_no_sensor)
         NotHere.NotAccepted -> say(R.string.here_not_accepted, computer.inside())
         NotHere.NotAcceptedAtTheVault -> say(R.string.here_not_accepted, vault.inside())
         NotHere.VaultTakesNoPhones -> say(R.string.here_no_phones, (vault ?: computer).inside())

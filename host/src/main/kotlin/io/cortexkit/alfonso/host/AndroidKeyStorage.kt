@@ -128,6 +128,7 @@ internal class AndroidKeyStorage(private val context: Context) : KeyStorage {
                 @Suppress("DEPRECATION") // The newer way needs Android 11.
                 biometrics.canAuthenticate()
             },
+            Build.VERSION.SDK_INT,
         )
     }
 
@@ -137,8 +138,9 @@ internal class AndroidKeyStorage(private val context: Context) : KeyStorage {
 }
 
 /** What `BiometricManager.canAuthenticate` has said. Of any other number, also one that comes with a later Android, the prompt says more. */
-internal fun whyNoCheck(said: Int): WhyNoCheck? = when (said) {
-    BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED, BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE -> WhyNoCheck.NoScreenLock
+internal fun whyNoCheck(said: Int, sdk: Int): WhyNoCheck? = when (said) {
+    BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> if (sdk == Build.VERSION_CODES.Q) WhyNoCheck.NoFinger else WhyNoCheck.NoScreenLock
+    BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE -> if (sdk == Build.VERSION_CODES.Q) WhyNoCheck.NoSensor else WhyNoCheck.NoScreenLock
     BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> WhyNoCheck.NotNow
     else -> null
 }

@@ -110,6 +110,14 @@ object RecoveryWords {
         say(R.string.recovery_cant_lock_text, card.name.inside()),
     )
 
+    /** A partial copy at a provider that wouldn't let the app delete it. */
+    fun leftBehind(name: String?): Heading = Heading(
+        say(R.string.recovery_left_behind),
+        if (name.isNullOrBlank()) say(R.string.recovery_left_behind_unnamed) else say(R.string.recovery_left_behind_named, plainOrMarked(name)),
+    )
+
+    fun notSavedOutside() = say(R.string.recovery_not_saved_outside)
+
     /** "Not saved yet…", after Android's file dialog was closed. Null before that and in other stages. */
     fun unsavedNote(stage: Stage): Sentence? = when (stage) {
         is Stage.Unsaved -> if (stage.wasClosed) say(R.string.recovery_not_saved_yet) else null
@@ -189,7 +197,7 @@ object RecoveryWords {
 
     private fun notHere(why: ApprovalNotHere, computer: ComputerName?, declines: Boolean): Sentence = when (why) {
         ApprovalNotHere.Preparing -> OutsideApprovalWords.notHere(why, computer, computer)
-        ApprovalNotHere.NoScreenLock -> OutsideApprovalWords.notHere(why, computer, computer)
+        ApprovalNotHere.NoScreenLock, ApprovalNotHere.NoFinger, ApprovalNotHere.NoSensor -> OutsideApprovalWords.notHere(why, computer, computer)
         ApprovalNotHere.NotAccepted ->
             if (declines) OutsideApprovalWords.notHere(why, computer, computer) else say(R.string.recovery_not_accepted, computer.inside())
         ApprovalNotHere.NotAcceptedAtTheVault -> OutsideApprovalWords.notHere(why, computer, computer)

@@ -826,3 +826,99 @@ fn a_repeat_that_is_refused_for_what_it_wants_ends_the_doubt() {
     let (_, third) = phone.step();
     assert_ne!(params(&third)["requestKey"], params(&first)["requestKey"]);
 }
+
+// Reasons that a program can read
+
+/// The same reply as before the service said its reasons: a list that only the shared words read.
+fn without_causes(value: &Value) -> Value {
+    match value {
+        Value::Object(members) => (members.iter())
+            .filter(|(name, _)| *name != "causes")
+            .map(|(name, value)| (name.clone(), without_causes(value)))
+            .filter(|(name, value)| name != "detail" || value != &json!({}))
+            .collect(),
+        Value::Array(items) => items.iter().map(without_causes).collect(),
+        other => other.clone(),
+    }
+}
+
+/// What the page shows after such a reply, as text.
+fn after(operation: &str, reply: &Value) -> String {
+    let mut phone = Phone::closed(Answers {
+        abilities: json!({"abilities": [ability("calendar", operation == "ability_access.revoke")]}),
+        choices: choices(None),
+        ..Answers::default()
+    });
+    phone.event(Event::Opens(Tab::Abilities));
+    let mut comes = |phone: &mut Phone, operation: &str| {
+        let read = phone.takes_read(operation);
+        let body = reply.to_string();
+        let detail = reply.get("detail").map(|detail| detail.to_string());
+        let came = match (reply["code"].as_str(), reply.get("result")) {
+            (Some(code), None) => Came::Refused {
+                code,
+                detail: detail.as_ref().map(|detail| detail.as_bytes()),
+            },
+            _ => Came::Answer(body.as_bytes()),
+        };
+        phone.event(Event::Heard(read.id, came));
+    };
+    match operation {
+        "ability_access.list" => comes(&mut phone, operation),
+        "ability_access.choices" => {
+            phone.answer_all();
+            phone.tap(enable("calendar", true));
+            comes(&mut phone, operation);
+        }
+        _ => {
+            phone.answer_all();
+            let on = operation == "ability_access.grant";
+            phone.tap(enable("calendar", on));
+            phone.answer_all();
+            if on {
+                phone.tap(pick("calendar", "home"));
+            }
+            phone.save();
+            hears(&mut phone, reply);
+        }
+    }
+    let frame = phone.frame.as_ref().map(|frame| frame.place);
+    let rows = phone.rows(Tab::Abilities);
+    let refused = phone.frame.as_ref().and_then(|it| it.refused.clone());
+    format!("{frame:?} {refused:?} {:?} {rows:#?}", phone.bar)
+}
+
+#[test]
+fn reasons_beside_an_answer_about_abilities_change_nothing_on_the_page() {
+    let folder = "causes-cerebellum-v1-pretag";
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures");
+    let mut counts = std::collections::BTreeMap::<String, u32>::new();
+    for file in std::fs::read_dir(root.join(folder)).expect("the samples") {
+        let name = file.expect("a file").file_name();
+        let name = name.to_str().expect("a name");
+        let reply = fixture(&format!("{folder}/{name}"));
+        let before = without_causes(&reply);
+        assert_ne!(reply, before, "{name} has reasons");
+        let mut parts = name.splitn(3, '.');
+        let operation = format!("{}.{}", parts.next().unwrap(), parts.next().unwrap());
+        assert_eq!(
+            after(&operation, &reply),
+            after(&operation, &before),
+            "{name}"
+        );
+        *counts.entry(operation).or_default() += 1;
+    }
+    let counts: Vec<(&str, u32)> = counts
+        .iter()
+        .map(|(name, count)| (&**name, *count))
+        .collect();
+    assert_eq!(
+        counts,
+        [
+            ("ability_access.choices", 17),
+            ("ability_access.grant", 25),
+            ("ability_access.list", 3),
+            ("ability_access.revoke", 2),
+        ]
+    );
+}

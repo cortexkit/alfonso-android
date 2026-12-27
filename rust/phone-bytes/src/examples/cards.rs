@@ -153,6 +153,7 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
             project: &|id| (id == "example-project").then(|| "Harbour".to_owned()),
             workspace: &|_| None,
             provider: &|_| None,
+            saved: &|_| None,
         },
     );
     let content = Content::Approval {

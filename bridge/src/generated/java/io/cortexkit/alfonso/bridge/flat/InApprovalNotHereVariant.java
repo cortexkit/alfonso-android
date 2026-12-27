@@ -7,15 +7,17 @@ public final class InApprovalNotHereVariant {
   private InApprovalNotHereVariant() { }
   public static final int Preparing = 0;
   public static final int NoScreenLock = 1;
-  public static final int NotAccepted = 2;
-  public static final int NotAcceptedAtTheVault = 3;
-  public static final int VaultTakesNoPhones = 4;
-  public static final int VaultRefusesThisPhone = 5;
-  public static final int VaultWantsAWord = 6;
-  public static final int VaultIsElsewhere = 7;
-  public static final int VaultIsAway = 8;
+  public static final int NoFinger = 2;
+  public static final int NoSensor = 3;
+  public static final int NotAccepted = 4;
+  public static final int NotAcceptedAtTheVault = 5;
+  public static final int VaultTakesNoPhones = 6;
+  public static final int VaultRefusesThisPhone = 7;
+  public static final int VaultWantsAWord = 8;
+  public static final int VaultIsElsewhere = 9;
+  public static final int VaultIsAway = 10;
 
-  public static final String[] names = { "Preparing", "NoScreenLock", "NotAccepted", "NotAcceptedAtTheVault", "VaultTakesNoPhones", "VaultRefusesThisPhone", "VaultWantsAWord", "VaultIsElsewhere", "VaultIsAway", };
+  public static final String[] names = { "Preparing", "NoScreenLock", "NoFinger", "NoSensor", "NotAccepted", "NotAcceptedAtTheVault", "VaultTakesNoPhones", "VaultRefusesThisPhone", "VaultWantsAWord", "VaultIsElsewhere", "VaultIsAway", };
 
   public static String name(int e) { return names[e]; }
 }

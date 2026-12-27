@@ -61,6 +61,8 @@ internal class PromptKey(
 internal fun PhoneAnswer.forCheck(): Answer = when (this) {
     is PhoneAnswer.PersonVerified -> Answer.Checked(Checked.Verified)
     PhoneAnswer.NoScreenLock -> Answer.Checked(Checked.NotPossible(NoCheck.NoScreenLock))
+    PhoneAnswer.NoFinger -> Answer.Checked(Checked.NotPossible(NoCheck.NoFinger))
+    PhoneAnswer.NoSensor -> Answer.Checked(Checked.NotPossible(NoCheck.NoSensor))
     PhoneAnswer.CantCheckNow -> Answer.Checked(Checked.NotPossible(NoCheck.Other))
     else -> Answer.Failed
 }

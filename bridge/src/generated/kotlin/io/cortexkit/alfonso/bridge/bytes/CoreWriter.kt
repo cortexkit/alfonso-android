@@ -2210,6 +2210,16 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatApprovalKeyIs.addVariant(to, FlatApprovalKeyIsVariant.NoScreenLock)
             FlatApprovalKeyIs.endApprovalKeyIs(to)
         }
+        ApprovalKeyIs.NoFinger -> {
+            FlatApprovalKeyIs.startApprovalKeyIs(to)
+            FlatApprovalKeyIs.addVariant(to, FlatApprovalKeyIsVariant.NoFinger)
+            FlatApprovalKeyIs.endApprovalKeyIs(to)
+        }
+        ApprovalKeyIs.NoSensor -> {
+            FlatApprovalKeyIs.startApprovalKeyIs(to)
+            FlatApprovalKeyIs.addVariant(to, FlatApprovalKeyIsVariant.NoSensor)
+            FlatApprovalKeyIs.endApprovalKeyIs(to)
+        }
     }
 
     fun layout(from: Layout): Int = when (from) {

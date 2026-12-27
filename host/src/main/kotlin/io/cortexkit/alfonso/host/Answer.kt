@@ -45,6 +45,10 @@ sealed interface Answer {
     /** There's none, and none can be made, because the phone has nothing to check the person with. */
     data object NoScreenLock : Answer
 
+    data object NoFinger : Answer
+
+    data object NoSensor : Answer
+
     /** Android's prompt needs it to check the person for exactly this signature. */
     class SignatureBegun(val begun: Signature) : Answer
 

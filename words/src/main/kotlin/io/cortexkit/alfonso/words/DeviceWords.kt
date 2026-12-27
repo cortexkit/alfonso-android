@@ -295,6 +295,8 @@ object DeviceWords {
         Key.NotLooked, Key.Ready -> null
         Key.ToSetUp -> Heading(say(R.string.approvals_set_up), say(R.string.key_set_up_text))
         Key.NoScreenLock -> Heading(say(R.string.approvals_set_up), say(R.string.key_no_lock))
+        Key.NoFinger -> Heading(JoinWords.approveWith(Means.Fingerprint), say(R.string.approvals_no_finger))
+        Key.NoSensor -> Heading(say(R.string.approvals_no_sensor_title), say(R.string.approvals_no_sensor))
         Key.Elsewhere -> Heading(say(R.string.key_elsewhere))
     }
 

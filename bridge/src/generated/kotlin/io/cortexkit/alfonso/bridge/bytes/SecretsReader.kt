@@ -730,6 +730,7 @@ internal class SecretsReader(private val all: DownReader) {
         trouble = from.trouble(inSecretsSealedFieldTrouble)?.let { inSecretsValueTrouble(it) },
         label = from.label(),
         isAFile = from.isAFile(),
+        isPlain = from.isPlain(),
     )
 
     fun inSecretsField(from: FlatInSecretsField): FieldOfSecrets = when (val variant = from.variant()) {

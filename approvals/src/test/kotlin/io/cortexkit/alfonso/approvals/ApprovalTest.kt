@@ -33,6 +33,7 @@ import io.cortexkit.alfonso.bridge.approval.Ending
 import io.cortexkit.alfonso.bridge.approval.FieldState
 import io.cortexkit.alfonso.bridge.approval.Gone
 import io.cortexkit.alfonso.bridge.approval.Line
+import io.cortexkit.alfonso.bridge.approval.NoCheck
 import io.cortexkit.alfonso.bridge.approval.NoYes
 import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.approval.OpenedText
@@ -203,6 +204,19 @@ class ApprovalTest : AllowingTest() {
     @Test fun `something newer`() = looks("31-newer", newer)
 
     @Test fun `no screen lock`() = looks("no-lock", sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.NoScreenLock))) })
+
+    @Test
+    fun android10BiometricReasonsAreShownOnACard() {
+        for ((check, why, words) in listOf(
+            Triple(NoCheck.NoFinger, NotHere.NoFinger, "Add a fingerprint or your face"),
+            Triple(NoCheck.NoSensor, NotHere.NoSensor, "no sensor for either"),
+        )) {
+            val before = sudo()
+            val unavailable = before.copy(signed = before.signed!!.copy(yes = null, noYes = NoYes.NotHere(why)))
+            screen({ Shown(unavailable) }) { onNodeWithText(words, substring = true).assertExists() }
+            screen({ Shown(before.copy(line = Line.NoCheck(check))) }) { onNodeWithText(words, substring = true).assertExists() }
+        }
+    }
     @Test fun `a word at the vault first`() =
         looks("vault-word", sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.VaultWantsAWord("5f1c 22aa 90be")))) })
     @Test fun `choices that can't be given`() = looks("pale", mailForGood.copy(options = mailForGood.options.map { if (it.signs == null) it else it.copy(pale = Pale.ComputerTooOld, isReady = false) }))

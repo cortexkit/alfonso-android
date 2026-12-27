@@ -8955,6 +8955,7 @@ pub(crate) fn in_approval_page<'a>(
         place: its_place,
         who: its_who,
         request_calls_itself: its_request_calls_itself,
+        filed_by: its_filed_by,
         what: its_what,
         end: its_end,
         continue_until: its_continue_until,
@@ -8980,6 +8981,10 @@ pub(crate) fn in_approval_page<'a>(
             None => None,
         },
         request_calls_itself: match its_request_calls_itself {
+            Some(it) => Some(to.create_string((&it.0))),
+            None => None,
+        },
+        filed_by: match its_filed_by {
             Some(it) => Some(to.create_string((&it.0))),
             None => None,
         },
@@ -9260,6 +9265,7 @@ pub(crate) fn in_approval_what<'a>(
     let phone_approval::What {
         kind: its_kind,
         media: its_media,
+        spending: its_spending,
         title: its_title,
         prompt: its_prompt,
         target: its_target,
@@ -9282,6 +9288,10 @@ pub(crate) fn in_approval_what<'a>(
         kind: Some(in_approval_kind(to, its_kind)),
         media: match its_media {
             Some(it) => Some(in_approval_media(to, (&**it))),
+            None => None,
+        },
+        spending: match its_spending {
+            Some(it) => Some(in_approval_spending_for(to, it)),
             None => None,
         },
         title: match its_title {
@@ -9549,6 +9559,32 @@ pub(crate) fn in_approval_media_limit<'a>(
         },
     };
     flat::InApprovalMediaLimit::create(to, &args)
+}
+
+pub(crate) fn in_approval_spending_for<'a>(
+    to: &mut To<'a>,
+    from: &phone_approval::SpendingFor,
+) -> WIPOffset<flat::InApprovalSpendingFor<'a>> {
+    let phone_approval::SpendingFor {
+        agent_id: its_agent_id,
+        project_id: its_project_id,
+        credential_id: its_credential_id,
+    } = from;
+    let args = flat::InApprovalSpendingForArgs {
+        agent_id: match its_agent_id {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        project_id: match its_project_id {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        credential_id: match its_credential_id {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+    };
+    flat::InApprovalSpendingFor::create(to, &args)
 }
 
 pub(crate) fn in_approval_target<'a>(
@@ -10852,6 +10888,12 @@ pub(crate) fn in_approval_not_here<'a>(
         }
         phone_approval::NotHere::NoScreenLock => {
             args.variant = flat::InApprovalNotHereVariant::NoScreenLock;
+        }
+        phone_approval::NotHere::NoFinger => {
+            args.variant = flat::InApprovalNotHereVariant::NoFinger;
+        }
+        phone_approval::NotHere::NoSensor => {
+            args.variant = flat::InApprovalNotHereVariant::NoSensor;
         }
         phone_approval::NotHere::NotAccepted => {
             args.variant = flat::InApprovalNotHereVariant::NotAccepted;
@@ -12498,6 +12540,8 @@ pub(crate) fn in_approval_line<'a>(
 pub(crate) fn in_approval_no_check(from: &phone_approval::NoCheck) -> flat::InApprovalNoCheck {
     match from {
         phone_approval::NoCheck::NoScreenLock => flat::InApprovalNoCheck::NoScreenLock,
+        phone_approval::NoCheck::NoFinger => flat::InApprovalNoCheck::NoFinger,
+        phone_approval::NoCheck::NoSensor => flat::InApprovalNoCheck::NoSensor,
         phone_approval::NoCheck::KeyGone => flat::InApprovalNoCheck::KeyGone,
         phone_approval::NoCheck::Other => flat::InApprovalNoCheck::Other,
     }
@@ -12621,6 +12665,7 @@ pub(crate) fn in_approvalwords_shown<'a>(
         silence: its_silence,
         details: its_details,
         media: its_media,
+        spends_for: its_spends_for,
         lookalikes: its_lookalikes,
         field: its_field,
         sections: its_sections,
@@ -12669,6 +12714,13 @@ pub(crate) fn in_approvalwords_shown<'a>(
         media: match its_media {
             Some(it) => Some(in_approvalwords_media_words(to, it)),
             None => None,
+        },
+        spends_for: if its_spends_for.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_spends_for.iter(), |to, it| {
+                in_approvalwords_spends_for(to, it)
+            }))
         },
         lookalikes: match its_lookalikes {
             Some(it) => Some(in_approvalwords_sentence(to, it)),
@@ -12742,6 +12794,7 @@ pub(crate) fn in_approvalwords_head<'a>(
         place: its_place,
         asked_on: its_asked_on,
         calls_itself: its_calls_itself,
+        filed_by: its_filed_by,
     } = from;
     let args = flat::InApprovalwordsHeadArgs {
         title: Some(in_approvalwords_sentence(to, its_title)),
@@ -12755,6 +12808,10 @@ pub(crate) fn in_approvalwords_head<'a>(
             None => None,
         },
         calls_itself: match its_calls_itself {
+            Some(it) => Some(in_approvalwords_sentence(to, it)),
+            None => None,
+        },
+        filed_by: match its_filed_by {
             Some(it) => Some(in_approvalwords_sentence(to, it)),
             None => None,
         },
@@ -13018,6 +13075,21 @@ pub(crate) fn in_approvalwords_covers<'a>(
         }
     }
     flat::InApprovalwordsCovers::create(to, &args)
+}
+
+pub(crate) fn in_approvalwords_spends_for<'a>(
+    to: &mut To<'a>,
+    from: &approval_words::SpendsFor,
+) -> WIPOffset<flat::InApprovalwordsSpendsFor<'a>> {
+    let approval_words::SpendsFor {
+        covers: its_covers,
+        title: its_title,
+    } = from;
+    let args = flat::InApprovalwordsSpendsForArgs {
+        covers: Some(in_approvalwords_covers(to, its_covers)),
+        title: Some(in_approvalwords_sentence(to, its_title)),
+    };
+    flat::InApprovalwordsSpendsFor::create(to, &args)
 }
 
 pub(crate) fn in_approvalwords_field_words<'a>(
@@ -13750,7 +13822,7 @@ pub(crate) fn in_approvalwords_start_words<'a>(
             None
         } else {
             Some(vector(to, its_programs.iter(), |to, it| {
-                pair_of_list_named511_in_order_and_list_named511_in_order(to, (&it.0), (&it.1))
+                pair_of_list_named513_in_order_and_list_named513_in_order(to, (&it.0), (&it.1))
             }))
         },
     };
@@ -16178,6 +16250,8 @@ pub(crate) fn in_devices_key(from: &phone_devices::Key) -> flat::InDevicesKey {
         phone_devices::Key::ToSetUp => flat::InDevicesKey::ToSetUp,
         phone_devices::Key::Ready => flat::InDevicesKey::Ready,
         phone_devices::Key::NoScreenLock => flat::InDevicesKey::NoScreenLock,
+        phone_devices::Key::NoFinger => flat::InDevicesKey::NoFinger,
+        phone_devices::Key::NoSensor => flat::InDevicesKey::NoSensor,
         phone_devices::Key::Elsewhere => flat::InDevicesKey::Elsewhere,
     }
 }
@@ -28684,6 +28758,7 @@ pub(crate) fn in_secrets_sealed_field<'a>(
         trouble: its_trouble,
         label: its_label,
         is_a_file: its_is_a_file,
+        is_plain: its_is_plain,
     } = from;
     let args = flat::InSecretsSealedFieldArgs {
         field: Some(in_secrets_field(to, its_field)),
@@ -28697,6 +28772,7 @@ pub(crate) fn in_secrets_sealed_field<'a>(
             None => None,
         },
         is_a_file: *its_is_a_file,
+        is_plain: *its_is_plain,
     };
     flat::InSecretsSealedField::create(to, &args)
 }
@@ -49978,12 +50054,12 @@ fn pair_of_in_words_target_and_in_documents_opens<'a>(
     flat::PairOfInWordsTargetAndInDocumentsOpens::create(to, &args)
 }
 
-fn pair_of_list_named511_in_order_and_list_named511_in_order<'a>(
+fn pair_of_list_named513_in_order_and_list_named513_in_order<'a>(
     to: &mut To<'a>,
     first: &Vec<approval_words::SettingValue>,
     second: &Vec<approval_words::SettingValue>,
-) -> WIPOffset<flat::PairOfListNamed511InOrderAndListNamed511InOrder<'a>> {
-    let args = flat::PairOfListNamed511InOrderAndListNamed511InOrderArgs {
+) -> WIPOffset<flat::PairOfListNamed513InOrderAndListNamed513InOrder<'a>> {
+    let args = flat::PairOfListNamed513InOrderAndListNamed513InOrderArgs {
         first: if first.is_empty() {
             None
         } else {
@@ -49999,7 +50075,7 @@ fn pair_of_list_named511_in_order_and_list_named511_in_order<'a>(
             }))
         },
     };
-    flat::PairOfListNamed511InOrderAndListNamed511InOrder::create(to, &args)
+    flat::PairOfListNamed513InOrderAndListNamed513InOrder::create(to, &args)
 }
 
 fn pair_of_maybe_text_plain_and_text<'a>(

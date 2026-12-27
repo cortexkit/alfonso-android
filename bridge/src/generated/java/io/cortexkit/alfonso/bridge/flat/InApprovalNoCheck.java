@@ -6,10 +6,12 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class InApprovalNoCheck {
   private InApprovalNoCheck() { }
   public static final int NoScreenLock = 0;
-  public static final int KeyGone = 1;
-  public static final int Other = 2;
+  public static final int NoFinger = 1;
+  public static final int NoSensor = 2;
+  public static final int KeyGone = 3;
+  public static final int Other = 4;
 
-  public static final String[] names = { "NoScreenLock", "KeyGone", "Other", };
+  public static final String[] names = { "NoScreenLock", "NoFinger", "NoSensor", "KeyGone", "Other", };
 
   public static String name(int e) { return names[e]; }
 }

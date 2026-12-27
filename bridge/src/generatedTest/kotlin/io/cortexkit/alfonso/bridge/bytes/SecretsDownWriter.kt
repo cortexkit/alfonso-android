@@ -1377,6 +1377,7 @@ internal class SecretsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatInSecretsSealedField.addTrouble(to, trouble)
         FlatInSecretsSealedField.addLabel(to, label)
         FlatInSecretsSealedField.addIsAFile(to, from.isAFile)
+        FlatInSecretsSealedField.addIsPlain(to, from.isPlain)
         return FlatInSecretsSealedField.endInSecretsSealedField(to)
     }
 

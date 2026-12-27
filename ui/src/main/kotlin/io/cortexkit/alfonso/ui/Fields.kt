@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicSecureTextField
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -65,6 +66,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.design.TextLook
@@ -245,6 +247,35 @@ internal fun Writes(
 @Composable
 fun Label(words: Words, press: Press = Press.Yes) =
     Text(words, TextLook.label, colors.soft, Modifier.padding(start = 22.dp, end = 22.dp, bottom = 5.dp).alpha(if (press == Press.Yes) 1f else 0.42f).semantics { heading() })
+
+/** A field whose value is chosen instead of typed. Keep the end of the name in sight so the extension can still be read. */
+@Composable
+fun FileField(label: Words, name: Words?, choose: Words, change: Words, wrong: Words?, press: Press, onPress: () -> Unit) {
+    val look = colors
+    val action = if (name == null) choose else change
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+        Text(label, TextLook.label, look.soft, Modifier.padding(start = 6.dp, end = 6.dp, bottom = 5.dp).clearAndSetSemantics {})
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 44.dp).box(look.card, 14.dp, lineOf(wrong, false), widthOf(wrong, false))
+                .semantics {
+                    contentDescription = listOfNotNull(label.said, name?.said, action.said).joinToString(", ")
+                    if (wrong != null) error(wrong.said)
+                }.pressed(press, 14.dp, onPress = onPress).padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp),
+        ) {
+            if (press == Press.UnderWay) Wheel(18.dp) else SignOf(if (name == null) Sign.File else Sign.Good, 18.dp, if (name == null) Tone.Ink else Tone.Moss)
+            if (name == null) Text(choose, TextLook.lineName, look.ink, Modifier.clearAndSetSemantics {})
+            else {
+                BasicText(
+                    name.shown, Modifier.weight(1f).clearAndSetSemantics {}, LocalLook.current.style(TextLook.lineName).merge(color = look.ink),
+                    maxLines = 1, softWrap = false, overflow = TextOverflow.MiddleEllipsis,
+                )
+                Text(change, TextLook.toolDetail, look.ink, Modifier.clearAndSetSemantics {})
+            }
+        }
+        if (wrong != null) Text(wrong, TextLook.toolDetail, look.brick, Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp).clearAndSetSemantics {})
+    }
+}
 
 /**
  * One line of a [FieldBox].

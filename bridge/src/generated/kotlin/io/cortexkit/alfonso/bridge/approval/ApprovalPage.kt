@@ -49,6 +49,12 @@ data class Page(
      * Fonso. Nobody signed this label. Show it as a separate warning, never instead of the known name.
      */
     val requestCallsItself: CardText?,
+    /**
+     * “From Browser and Computer Use.” The part of CortexKit that has filed the request, when [Page.who] is a Fonso, a
+     * worker or a quick session and so doesn't say it. `null` on a command, which only one part files, and on a card
+     * whose yes is a signature, because nobody signed it.
+     */
+    val filedBy: CardText?,
     /** What a yes would allow. `null` until the card is there. */
     val what: What?,
     /** When the request is over. */
@@ -557,6 +563,15 @@ enum class NoCheck {
     /** The phone has no screen lock. */
     NoScreenLock,
 
+    /**
+     * It has one, but this system takes only a fingerprint or a face for the check, and none of them is set up. Android
+     * 10 is like that for a key that has to be unlocked each time.
+     */
+    NoFinger,
+
+    /** The same, and the phone has no sensor for either. So nothing in its settings helps. */
+    NoSensor,
+
     /** The key for approvals is gone, for example after a change of the screen lock. */
     KeyGone,
 
@@ -578,6 +593,11 @@ data class What(
      * words.
      */
     val media: Media?,
+    /**
+     * For whom an ordinary spending limit would be crossed. The card's own words say only "This Alfonso", so the page
+     * has to name it. `null` on every other card, also on a media card.
+     */
+    val spending: SpendingFor?,
     /** A short title. */
     val title: CardText?,
     /** The question in full. */
@@ -617,6 +637,19 @@ data class What(
      * It's no answer to the card, and this page has no such button.
      */
     val hasSignIn: Boolean,
+)
+
+/**
+ * Whose limit an ordinary card of the Spending Tracker is about. Each id only finds a name and is never shown, and what
+ * a yes allows doesn't depend on any of them.
+ */
+data class SpendingFor(
+    /** The Fonso that wants to spend. */
+    val agentId: String?,
+    /** The project, if it's the limit of a project. */
+    val projectId: String?,
+    /** The saved key or sign-in, if it's the limit of one, such as `apikey:openrouter:work`. */
+    val credentialId: String?,
 )
 
 /** What the page can say about a field for a secret. */

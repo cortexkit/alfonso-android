@@ -322,7 +322,13 @@ fn asks_and_sends(rows: &[Value], module: &str, request: &Value, reply: &Value) 
     assert_eq!(asked.change, change);
     let words = asked.sentence.as_ref().unwrap_or(&asked.subject);
     assert_eq!(words.as_str(), recorded["scope_label"]);
-    assert_eq!(asked.asks_again, recorded["agent_id"].is_string());
+    // The Fonso doesn't ask again while a "Don't allow" still stops it, nor when a permission that this one stops counts again.
+    let is_stopped = recorded["stopped_by"].is_string();
+    let stops_one = rows.iter().any(|row| row["stopped_by"] == id);
+    assert_eq!(
+        asked.asks_again,
+        recorded["agent_id"].is_string() && !is_stopped && !stops_one
+    );
     let calls = all.confirm(asked.id, &asked.choices[0]);
     assert_eq!(
         calls[0].params,

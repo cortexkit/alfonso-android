@@ -1039,6 +1039,8 @@ internal class CoreUpReader(private val all: UpReader) {
         )
         FlatApprovalKeyIsVariant.Missing -> ApprovalKeyIs.Missing
         FlatApprovalKeyIsVariant.NoScreenLock -> ApprovalKeyIs.NoScreenLock
+        FlatApprovalKeyIsVariant.NoFinger -> ApprovalKeyIs.NoFinger
+        FlatApprovalKeyIsVariant.NoSensor -> ApprovalKeyIs.NoSensor
         else -> throw BadBytes("ApprovalKeyIs $variant")
     }
 

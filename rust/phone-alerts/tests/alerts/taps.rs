@@ -106,12 +106,17 @@ fn a_notice_that_an_earlier_version_has_shown_opens_the_bell() {
 }
 
 #[test]
-fn a_ticket_is_good_once_also_after_the_end_of_the_process() {
+fn a_ticket_gives_the_same_target_until_its_page_opens() {
     let mut phone = Phone::new();
     let ticket = ticket(phone.hear("delivery", "a", &question("a", 5, "Which?")));
     assert_eq!(ticket.len(), 32);
+    let target = phone.alerts.tap(&ticket);
+    assert!(target.is_some());
     phone.restart();
-    assert!(phone.alerts.tap(&ticket).is_some());
+    assert!(phone.alerts.tap(&ticket) == target);
+    assert!(phone.alerts.tap(&ticket) == target);
+    phone.alerts.was_opened(&ticket).unwrap();
+    phone.alerts.was_opened(&ticket).unwrap();
     assert!(phone.alerts.tap(&ticket).is_none());
     phone.restart();
     assert!(phone.alerts.tap(&ticket).is_none());

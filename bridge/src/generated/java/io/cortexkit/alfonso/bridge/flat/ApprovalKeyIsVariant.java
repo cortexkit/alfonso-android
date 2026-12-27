@@ -8,8 +8,10 @@ public final class ApprovalKeyIsVariant {
   public static final int There = 0;
   public static final int Missing = 1;
   public static final int NoScreenLock = 2;
+  public static final int NoFinger = 3;
+  public static final int NoSensor = 4;
 
-  public static final String[] names = { "There", "Missing", "NoScreenLock", };
+  public static final String[] names = { "There", "Missing", "NoScreenLock", "NoFinger", "NoSensor", };
 
   public static String name(int e) { return names[e]; }
 }

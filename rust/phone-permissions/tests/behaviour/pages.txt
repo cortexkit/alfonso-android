@@ -1,3 +1,9 @@
+== causes-cingulate-v1/module-list-unread.json
+-- /reply/result
+NOTE example-module couldn't be read
+
+== causes-cingulate-v1/module-removals.json
+
 == made-up-stopped-v1/list-all.json
 -- /reply
 Fonso("agent-a") Some("ALF"): 1
@@ -27,8 +33,6 @@ Installed("key-guard") Some("Key Guard"): 2
   * Your chats | Key Guard may not work in your chats
     AllowAgain by prefrontal, Refused
     on studio:  Allowed
-
-== secret-sign-in-release-v1/samples.json
 
 == module-hooks-permission-v1/permissions-list-problem.json
 -- /reply
@@ -64,14 +68,15 @@ Fonso("agent-alf") Some("Alf"): 2
     AllowAgain by plexus, Refused
     on studio:  Allowed
 -- /cases/event-allow-unchecked/inventory_before
-Fonso("agent-alf") Some("Alf"): 3
+Fonso("agent-alf") Some("Alf"): 2
   * Gmail | a Fonso (agent-alf) may not send email from sender@example.test to anyone at example.test
     AllowAgain by plexus, Refused
     mail: account sender@example.test, from [], to AnyoneAt("example.test"), connection Some("test-mail")
     on studio:  Allowed
   * Test Mail: Send mail | A Fonso (agent-alf) may send mail to anyone at anyone.example.test
-    Revoke by plexus
+    Revoke by plexus, DOESN'T COUNT AT THE MOMENT
     on studio:  Allowed
+      stopped by "A Fonso (agent-alf) may not send mail to anyone at example.test" of Fonso("agent-alf")
   * Test Mail: Send mail | A Fonso (agent-alf) may not send mail to anyone at example.test
     AllowAgain by plexus, Refused
     on studio:  Allowed
@@ -1546,4 +1551,6 @@ AnyFonso None: 1
   * Test Mail (work): All actions | Any Fonso may use “Test Mail” for any action
     Revoke by plexus
     on studio:  Allowed
+
+== secret-sign-in-release-v1/samples.json
 

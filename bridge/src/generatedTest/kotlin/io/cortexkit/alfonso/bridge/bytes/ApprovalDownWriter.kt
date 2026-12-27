@@ -50,6 +50,7 @@ import io.cortexkit.alfonso.bridge.approval.SignedLine as SignedLineOfApproval
 import io.cortexkit.alfonso.bridge.approval.Signs as SignsOfApproval
 import io.cortexkit.alfonso.bridge.approval.Silence as SilenceOfApproval
 import io.cortexkit.alfonso.bridge.approval.Source as SourceOfApproval
+import io.cortexkit.alfonso.bridge.approval.SpendingFor as SpendingForOfApproval
 import io.cortexkit.alfonso.bridge.approval.State as StateOfApproval
 import io.cortexkit.alfonso.bridge.approval.StaysOff as StaysOffOfApproval
 import io.cortexkit.alfonso.bridge.approval.Switch as SwitchOfApproval
@@ -130,6 +131,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalSigns as FlatInApprovalSigns
 import io.cortexkit.alfonso.bridge.flat.InApprovalSilence as FlatInApprovalSilence
 import io.cortexkit.alfonso.bridge.flat.InApprovalSilenceVariant as FlatInApprovalSilenceVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalSource as FlatInApprovalSource
+import io.cortexkit.alfonso.bridge.flat.InApprovalSpendingFor as FlatInApprovalSpendingFor
 import io.cortexkit.alfonso.bridge.flat.InApprovalState as FlatInApprovalState
 import io.cortexkit.alfonso.bridge.flat.InApprovalStateVariant as FlatInApprovalStateVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalStaysOff as FlatInApprovalStaysOff
@@ -386,6 +388,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         val place = inApprovalPlace(from.place)
         val who = from.who?.let { inApprovalWho(it) } ?: 0
         val requestCallsItself = from.requestCallsItself?.let { text(it.text) } ?: 0
+        val filedBy = from.filedBy?.let { text(it.text) } ?: 0
         val what = from.what?.let { inApprovalWhat(it) } ?: 0
         val end = inApprovalEnd(from.end)
         val silence = inApprovalSilence(from.silence)
@@ -404,6 +407,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInApprovalPage.addPlace(to, place)
         FlatInApprovalPage.addWho(to, who)
         FlatInApprovalPage.addRequestCallsItself(to, requestCallsItself)
+        FlatInApprovalPage.addFiledBy(to, filedBy)
         FlatInApprovalPage.addWhat(to, what)
         FlatInApprovalPage.addEnd(to, end)
         from.continueUntil?.let { present { FlatInApprovalPage.addContinueUntil(to, it) } }
@@ -593,6 +597,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
     fun inApprovalWhat(from: WhatOfApproval): Int {
         val kind = inApprovalKind(from.kind)
         val media = from.media?.let { inApprovalMedia(it) } ?: 0
+        val spending = from.spending?.let { inApprovalSpendingFor(it) } ?: 0
         val title = from.title?.let { text(it.text) } ?: 0
         val prompt = from.prompt?.let { text(it.text) } ?: 0
         val target = from.target?.let { inApprovalTarget(it) } ?: 0
@@ -612,6 +617,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInApprovalWhat.startInApprovalWhat(to)
         FlatInApprovalWhat.addKind(to, kind)
         FlatInApprovalWhat.addMedia(to, media)
+        FlatInApprovalWhat.addSpending(to, spending)
         FlatInApprovalWhat.addTitle(to, title)
         FlatInApprovalWhat.addPrompt(to, prompt)
         FlatInApprovalWhat.addTarget(to, target)
@@ -761,6 +767,17 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         from.resetsAtMs?.let { present { FlatInApprovalMediaLimit.addResetsAtMs(to, it) } }
         FlatInApprovalMediaLimit.addExtensions(to, extensions)
         return FlatInApprovalMediaLimit.endInApprovalMediaLimit(to)
+    }
+
+    fun inApprovalSpendingFor(from: SpendingForOfApproval): Int {
+        val agentId = from.agentId?.let { text(it) } ?: 0
+        val projectId = from.projectId?.let { text(it) } ?: 0
+        val credentialId = from.credentialId?.let { text(it) } ?: 0
+        FlatInApprovalSpendingFor.startInApprovalSpendingFor(to)
+        FlatInApprovalSpendingFor.addAgentId(to, agentId)
+        FlatInApprovalSpendingFor.addProjectId(to, projectId)
+        FlatInApprovalSpendingFor.addCredentialId(to, credentialId)
+        return FlatInApprovalSpendingFor.endInApprovalSpendingFor(to)
     }
 
     fun inApprovalTarget(from: TargetOfApproval): Int {
@@ -1221,6 +1238,16 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         NotHereOfApproval.NoScreenLock -> {
             FlatInApprovalNotHere.startInApprovalNotHere(to)
             FlatInApprovalNotHere.addVariant(to, FlatInApprovalNotHereVariant.NoScreenLock)
+            FlatInApprovalNotHere.endInApprovalNotHere(to)
+        }
+        NotHereOfApproval.NoFinger -> {
+            FlatInApprovalNotHere.startInApprovalNotHere(to)
+            FlatInApprovalNotHere.addVariant(to, FlatInApprovalNotHereVariant.NoFinger)
+            FlatInApprovalNotHere.endInApprovalNotHere(to)
+        }
+        NotHereOfApproval.NoSensor -> {
+            FlatInApprovalNotHere.startInApprovalNotHere(to)
+            FlatInApprovalNotHere.addVariant(to, FlatInApprovalNotHereVariant.NoSensor)
             FlatInApprovalNotHere.endInApprovalNotHere(to)
         }
         NotHereOfApproval.NotAccepted -> {

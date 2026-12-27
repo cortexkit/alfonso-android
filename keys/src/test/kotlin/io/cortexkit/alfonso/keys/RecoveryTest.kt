@@ -7,7 +7,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
@@ -89,6 +92,28 @@ class RecoveryTest : ScreenTest() {
         looks("182-saving", card(at(Stage.Saving(name))))
         looks("182-leave", card(at(Stage.Unsaved(name, wasClosed = true)).copy(asksToLeave = true)), Display.all)
         looks("183-saved", card(at(Stage.Saved(name))), Display.all)
+    }
+
+    @Test
+    fun unfinishedCopyPictures() {
+        looks("182-unfinished-copy", Display.all) {
+            RecoveryScreen(card(at(Stage.Unsaved(name, wasClosed = false))), Means.Fingerprint, {}, {}, listOf(name))
+        }
+        looks("182-unfinished-copy-no-name", Display.all) {
+            RecoveryScreen(card(at(Stage.Unsaved(name, wasClosed = true))), Means.Fingerprint, {}, {}, listOf(null))
+        }
+    }
+
+    @Test
+    fun `vault recovery reads each of up to three unfinished copy warnings as one thing`() {
+        val title = "An unfinished copy may be left"
+        screen({ RecoveryScreen(file(start), Means.Fingerprint, {}, {}, listOf(name, null, "third.ckrec", "fourth.ckrec")) }) {
+            onAllNodesWithText(title).assertCountEquals(3)
+            onNode(hasText(title) and hasText("while it saved $name", substring = true)).assertExists()
+            onNode(hasText(title) and hasText("while it saved the recovery file", substring = true)).assertExists()
+            onNodeWithText("fourth.ckrec", substring = true).assertDoesNotExist()
+            onNodeWithText("Not saved yet", substring = true).assertDoesNotExist()
+        }
     }
 
     @Test

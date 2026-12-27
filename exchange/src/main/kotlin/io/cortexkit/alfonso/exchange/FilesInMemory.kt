@@ -2,26 +2,44 @@ package io.cortexkit.alfonso.exchange
 
 import android.content.Context
 import android.net.Uri
+import java.io.File
 import java.io.InputStream
 import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Files that the person saves and opens with Android's dialogs, and that must never lie in a folder of the app: the file of the recovery
  * key. [Saving] is the same for a file that is there already.
  *
- * To be asked on the main thread, and each `then` comes on it. Each file has a thread of its own, so that a place on the network that
- * doesn't answer holds nothing else up.
+ * To be asked on the main thread, and each `then` comes on it. The startup cleanup runs before writing any file. After that each file
+ * has a thread of its own, so that a place on the network that doesn't answer doesn't hold up other documents.
  */
 class FilesInMemory internal constructor(
     private val places: Places,
     private val writes: Writes,
     private val ownThread: Executor,
     private val main: Executor,
+    private val notes: RecoveryNotes? = null,
 ) {
-    constructor(context: Context) : this(
-        AndroidPlaces(context.applicationContext), Writes.ofApp, { Thread(it, "exchange-memory").start() }, context.mainExecutor,
+    constructor(context: Context) : this(context.applicationContext, AndroidPlaces(context.applicationContext))
+
+    private constructor(context: Context, places: AndroidPlaces) : this(
+        places, Writes.ofApp, { Thread(it, "exchange-memory").start() }, context.mainExecutor,
+        RecoveryNotes({ File(context.noBackupFilesDir, "recovery-writes") }, places),
     )
+
+    val leftBehind: StateFlow<List<LeftBehind>> = notes?.leftBehind ?: MutableStateFlow(emptyList())
+
+    init {
+        notes?.start(ownThread)
+    }
+
+    /** The recovery page calls this when the person leaves after seeing the files that could not be deleted. */
+    fun areKnown() {
+        notes?.forget(writes, ownThread, retry = false)
+    }
 
     /** A file that is being written. */
     interface Writing {
@@ -46,7 +64,11 @@ class FilesInMemory internal constructor(
         if (writes.begin(address)) {
             ownThread.execute {
                 val isSaved = try {
-                    write(address, bytes, writing)
+                    val note = notes?.begin(address, bytes.size)
+                    val saved = write(address, bytes, writing)
+                    notes?.finish(note)
+                    if (saved) notes?.forget(writes, ownThread, retry = true)
+                    saved
                 } finally {
                     writes.end(address)
                 }

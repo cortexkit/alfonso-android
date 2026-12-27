@@ -13,6 +13,7 @@ import io.cortexkit.alfonso.bridge.RoomId
 import io.cortexkit.alfonso.bridge.Stage
 import io.cortexkit.alfonso.bridge.View
 import io.cortexkit.alfonso.bridge.alerts.Target
+import io.cortexkit.alfonso.bridge.alerts.Ticket
 import io.cortexkit.alfonso.bridge.devices.CardId
 import io.cortexkit.alfonso.bridge.devices.Kind as CardKind
 import io.cortexkit.alfonso.bridge.devices.Place
@@ -72,13 +73,15 @@ class AlertedTest {
         fun follows() = pages.follows(navigator.where.value, null)
         follows()
 
-        navigator.taps(Target.Account, core)
+        navigator.taps(Target.Account, core, ticket = Ticket("first"))
         follows()
         assertTrue("the core still looks for what the alert was about", core.isLooking)
         assertEquals(listOf(Destination.Arrived), navigator.where.value.above)
         assertEquals(1, core.looks)
 
-        navigator.taps(Target.Account, core)
+        navigator.taps(Target.Account, core, ticket = Ticket("first"))
+        assertEquals("the same intent doesn't tell the core again", 1, core.looks)
+        navigator.taps(Target.Account, core, ticket = Ticket("second"))
         follows()
         assertEquals("the page is there already, and it's another alert", 2, core.looks)
 
@@ -111,9 +114,9 @@ class AlertedTest {
         ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = emptyList(),
     )
 
-    private fun Navigator.taps(alert: Target, core: Sends) {
+    private fun Navigator.taps(alert: Target, core: Sends, ticket: Ticket = Ticket("a")) {
         stands(readyApp, isAsked = false)
-        goesTo(alert, core)
+        goesTo(ticket, alert, core)
     }
 
     @Test

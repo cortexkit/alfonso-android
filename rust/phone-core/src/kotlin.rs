@@ -789,8 +789,12 @@ pub enum ApprovalKeyIs {
     },
     /// There's none, or it can't be used any more because the person has changed the phone's lock.
     Missing,
-    /// There's none, and none can be made: the phone has no screen lock (on Android 10: no fingerprint).
+    /// There is no screen lock, so the phone cannot make or use the key.
     NoScreenLock,
+    /// Android 10 has a screen lock but no fingerprint or face is enrolled.
+    NoFinger,
+    /// Android 10 has a screen lock but no sensor for the check.
+    NoSensor,
 }
 
 impl fmt::Debug for Answer {
@@ -807,6 +811,8 @@ impl fmt::Debug for Answer {
             Self::ApprovalKey(ApprovalKeyIs::There { .. }) => "ApprovalKey(There(..))",
             Self::ApprovalKey(ApprovalKeyIs::Missing) => "ApprovalKey(Missing)",
             Self::ApprovalKey(ApprovalKeyIs::NoScreenLock) => "ApprovalKey(NoScreenLock)",
+            Self::ApprovalKey(ApprovalKeyIs::NoFinger) => "ApprovalKey(NoFinger)",
+            Self::ApprovalKey(ApprovalKeyIs::NoSensor) => "ApprovalKey(NoSensor)",
             Self::Signed(_) => "Signed(..)",
             Self::Cancelled => "Cancelled",
             Self::ForAFeature(end) => return write!(f, "ForAFeature({end:?})"),

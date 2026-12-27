@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -7,12 +8,17 @@ import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Core
+import io.cortexkit.alfonso.bridge.Kind
+import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.features.Input
 import io.cortexkit.alfonso.flows.FlowsArea
 import io.cortexkit.alfonso.flows.LastFlows
 import io.cortexkit.alfonso.flows.RunScreen
 import io.cortexkit.alfonso.flows.ToFlows
 import io.cortexkit.alfonso.flows.ToRun
+import io.cortexkit.alfonso.keys.KeyFileResult
+import io.cortexkit.alfonso.keys.KeyFiles
+import io.cortexkit.alfonso.keys.PickKeyFile
 import io.cortexkit.alfonso.keys.ServiceKeySheet
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.FlowKey
@@ -38,12 +44,30 @@ internal fun AtFlows(core: Core, navigator: Navigator, open: OpenPages, facts: A
     }
     val key = place.key ?: return
     val its = remember(key) { keyOf(key) }
+    val activity = LocalActivity.current
+    val android = (activity?.application as? AlfonsoApplication)?.androidPages
     AtFeature(core, open, its, core.pages.secrets) { page, does ->
+        val opening = page?.opening?.takeIf { it == open.openingOf(its) }
+        val files = remember(opening) { if (opening == null) null else open.keptWith(its, ::KeyFiles) as? KeyFiles }
+        val picker = if (activity == null || android == null || opening == null) null else PickKeyFile { most, accepts, says ->
+            val isOpen = { open.openingOf(its) == opening && core.pages.secrets.value?.let { it.opening == opening && !it.isOver } == true }
+            android.chooseKeyFile(activity, most, isOpen, accepts, { says(KeyFileResult.Reading) }, { says(KeyFileResult.Closed) }) { name, bytes ->
+                says(if (name == null || bytes == null) KeyFileResult.Unreadable else KeyFileResult.Read(name, bytes))
+            }
+        }
         ServiceKeySheet(
             page?.page,
             { does(Input.Secrets(it)) },
             { navigator.turnsInto(place.copy(key = null)) },
             { computer, program -> navigator.openProgram(ProgramPlace(computer, program)) },
+            files, picker,
+            takesFile = { typed ->
+                // A dialog can return to a new activity. Use the current page of the same form, not the one that drew the button.
+                val latest = core.pages.secrets.value
+                if (opening != null && open.openingOf(its) == opening && latest != null && latest.opening == opening && !latest.isOver) {
+                    core.command(Kind.Feature(OnFeature.Input(latest.number, Input.Secrets(typed))))
+                }
+            },
         )
     }
 }

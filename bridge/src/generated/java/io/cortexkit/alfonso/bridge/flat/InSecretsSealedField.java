@@ -36,28 +36,32 @@ public final class InSecretsSealedField extends Table {
   public ByteBuffer labelAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
   public ByteBuffer labelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
   public boolean isAFile() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean isPlain() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInSecretsSealedField(FlatBufferBuilder builder,
       int fieldOffset,
       boolean isFilled,
       int troubleOffset,
       int labelOffset,
-      boolean isAFile) {
-    builder.startTable(5);
+      boolean isAFile,
+      boolean isPlain) {
+    builder.startTable(6);
     InSecretsSealedField.addLabel(builder, labelOffset);
     InSecretsSealedField.addTrouble(builder, troubleOffset);
     InSecretsSealedField.addField(builder, fieldOffset);
+    InSecretsSealedField.addIsPlain(builder, isPlain);
     InSecretsSealedField.addIsAFile(builder, isAFile);
     InSecretsSealedField.addIsFilled(builder, isFilled);
     return InSecretsSealedField.endInSecretsSealedField(builder);
   }
 
-  public static void startInSecretsSealedField(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInSecretsSealedField(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addField(FlatBufferBuilder builder, int fieldOffset) { builder.addOffset(0, fieldOffset, 0); }
   public static void addIsFilled(FlatBufferBuilder builder, boolean isFilled) { builder.addBoolean(1, isFilled, false); }
   public static void addTrouble(FlatBufferBuilder builder, int troubleOffset) { builder.addOffset(2, troubleOffset, 0); }
   public static void addLabel(FlatBufferBuilder builder, int labelOffset) { builder.addOffset(3, labelOffset, 0); }
   public static void addIsAFile(FlatBufferBuilder builder, boolean isAFile) { builder.addBoolean(4, isAFile, false); }
+  public static void addIsPlain(FlatBufferBuilder builder, boolean isPlain) { builder.addBoolean(5, isPlain, false); }
   public static int endInSecretsSealedField(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // field

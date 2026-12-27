@@ -520,6 +520,8 @@ pub(crate) fn in_approval_no_check(
 ) -> Result<phone_approval::NoCheck, Malformed> {
     Ok(match from {
         flat::InApprovalNoCheck::NoScreenLock => phone_approval::NoCheck::NoScreenLock,
+        flat::InApprovalNoCheck::NoFinger => phone_approval::NoCheck::NoFinger,
+        flat::InApprovalNoCheck::NoSensor => phone_approval::NoCheck::NoSensor,
         flat::InApprovalNoCheck::KeyGone => phone_approval::NoCheck::KeyGone,
         flat::InApprovalNoCheck::Other => phone_approval::NoCheck::Other,
         _ => return Err(Malformed),
@@ -5121,6 +5123,8 @@ pub(crate) fn approval_key_is(
         },
         flat::ApprovalKeyIsVariant::Missing => phone_core::ApprovalKeyIs::Missing,
         flat::ApprovalKeyIsVariant::NoScreenLock => phone_core::ApprovalKeyIs::NoScreenLock,
+        flat::ApprovalKeyIsVariant::NoFinger => phone_core::ApprovalKeyIs::NoFinger,
+        flat::ApprovalKeyIsVariant::NoSensor => phone_core::ApprovalKeyIs::NoSensor,
         _ => return Err(Malformed),
     })
 }

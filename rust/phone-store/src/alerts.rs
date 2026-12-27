@@ -985,25 +985,26 @@ impl AlertStore {
         })
     }
 
-    /// Gives what a tap opens, once.
-    pub fn take_ticket(&self, ticket: [u8; 16]) -> Result<Option<String>, Error> {
-        let target: Option<String> = self.read(|connection| {
+    /// Gives what a tap opens without using up the ticket.
+    pub fn ticket_target(&self, ticket: [u8; 16]) -> Result<Option<String>, Error> {
+        self.read(|connection| {
             let query = "SELECT target FROM tickets WHERE ticket = ?1";
             Ok(connection
                 .query_row(query, [ticket], |row| row.get(0))
                 .optional()?)
-        })?;
-        if target.is_some() {
-            let used = self.write(|transaction| {
-                transaction.execute("DELETE FROM tickets WHERE ticket = ?1", [ticket])?;
-                Ok(())
-            });
-            // On a full phone the page opens anyway. That it may open a second time is the smaller harm.
-            if !matches!(used, Ok(()) | Err(Error::Full)) {
-                return used.map(|()| None);
-            }
+        })
+    }
+
+    /// Forgets a ticket once its page has opened. It may already be gone.
+    pub fn was_opened(&self, ticket: [u8; 16]) -> Result<(), Error> {
+        match self.write(|transaction| {
+            transaction.execute("DELETE FROM tickets WHERE ticket = ?1", [ticket])?;
+            Ok(())
+        }) {
+            // The navigator remembers opening this page even if the storage can't delete its ticket.
+            Err(Error::Full) => Ok(()),
+            result => result,
         }
-        Ok(target)
     }
 
     /// Forgets everything about a computer whose pairing with this number is over, and gives back its notifications that may

@@ -38,6 +38,7 @@ import io.cortexkit.alfonso.bridge.approvalwords.SettledWords as SettledWordsOfA
 import io.cortexkit.alfonso.bridge.approvalwords.Shown as ShownOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.SignedPermission as SignedPermissionOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.SignedWords as SignedWordsOfApprovalwords
+import io.cortexkit.alfonso.bridge.approvalwords.SpendsFor as SpendsForOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.StartWords as StartWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.TextWords as TextWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.TicksWords as TicksWordsOfApprovalwords
@@ -86,6 +87,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalwordsSettledWords as FlatInApp
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsShown as FlatInApprovalwordsShown
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsSignedPermission as FlatInApprovalwordsSignedPermission
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsSignedWords as FlatInApprovalwordsSignedWords
+import io.cortexkit.alfonso.bridge.flat.InApprovalwordsSpendsFor as FlatInApprovalwordsSpendsFor
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsStartWords as FlatInApprovalwordsStartWords
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsTextWords as FlatInApprovalwordsTextWords
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsTicksWords as FlatInApprovalwordsTicksWords
@@ -95,7 +97,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalwordsWhoseVariant as FlatInApp
 import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSentenceAndInApprovalwordsSentence as FlatPairOfInApprovalwordsSentenceAndInApprovalwordsSentence
 import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSentenceAndListNamed13InOrder as FlatPairOfInApprovalwordsSentenceAndListNamed13InOrder
 import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue as FlatPairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue
-import io.cortexkit.alfonso.bridge.flat.PairOfListNamed511InOrderAndListNamed511InOrder as FlatPairOfListNamed511InOrderAndListNamed511InOrder
+import io.cortexkit.alfonso.bridge.flat.PairOfListNamed513InOrderAndListNamed513InOrder as FlatPairOfListNamed513InOrderAndListNamed513InOrder
 
 /**
  * It keeps the accessors of the generated code, one for each place that needs one, instead of making a new one for each row. So
@@ -137,6 +139,7 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     private val inApprovalwordsGlanceWordsPlace = FlatInApprovalwordsSentence()
     private val inApprovalwordsHeadAskedOn = FlatInApprovalwordsSentence()
     private val inApprovalwordsHeadCallsItself = FlatInApprovalwordsSentence()
+    private val inApprovalwordsHeadFiledBy = FlatInApprovalwordsSentence()
     private val inApprovalwordsHeadPlace = FlatInApprovalwordsSentence()
     private val inApprovalwordsHeadTitle = FlatInApprovalwordsSentence()
     private val inApprovalwordsHeadWork = FlatInApprovalwordsSentence()
@@ -253,6 +256,7 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     private val inApprovalwordsShownSettled = FlatInApprovalwordsSettledWords()
     private val inApprovalwordsShownSigned = FlatInApprovalwordsSignedWords()
     private val inApprovalwordsShownSilence = FlatInApprovalwordsSentence()
+    private val inApprovalwordsShownSpendsFor = FlatInApprovalwordsSpendsFor()
     private val inApprovalwordsShownState = FlatInApprovalwordsHeading()
     private val inApprovalwordsShownTicks = FlatInApprovalwordsTicksWords()
     private val inApprovalwordsShownToRead = FlatInApprovalwordsTextWords()
@@ -276,8 +280,10 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     private val inApprovalwordsSignedWordsSettings = FlatInApprovalwordsSettingsWords()
     private val inApprovalwordsSignedWordsVault = FlatInApprovalwordsVaultWords()
     private val inApprovalwordsSignedWordsYes = FlatInApprovalwordsSentence()
+    private val inApprovalwordsSpendsForCovers = FlatInApprovalwordsCovers()
+    private val inApprovalwordsSpendsForTitle = FlatInApprovalwordsSentence()
     private val inApprovalwordsStartWordsNote = FlatInApprovalwordsSentence()
-    private val inApprovalwordsStartWordsPrograms = FlatPairOfListNamed511InOrderAndListNamed511InOrder()
+    private val inApprovalwordsStartWordsPrograms = FlatPairOfListNamed513InOrderAndListNamed513InOrder()
     private val inApprovalwordsStartWordsTitle = FlatInApprovalwordsSentence()
     private val inApprovalwordsTextWordsLabel = FlatInApprovalwordsSentence()
     private val inApprovalwordsTextWordsStatus = FlatInApprovalwordsSentence()
@@ -293,8 +299,8 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     private val pairOfInApprovalwordsSentenceAndListNamed13InOrderSecond = FlatInApprovalwordsSentence()
     private val pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValueFirst = FlatInApprovalwordsSettingValue()
     private val pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValueSecond = FlatInApprovalwordsSettingValue()
-    private val pairOfListNamed511InOrderAndListNamed511InOrderFirst = FlatInApprovalwordsSettingValue()
-    private val pairOfListNamed511InOrderAndListNamed511InOrderSecond = FlatInApprovalwordsSettingValue()
+    private val pairOfListNamed513InOrderAndListNamed513InOrderFirst = FlatInApprovalwordsSettingValue()
+    private val pairOfListNamed513InOrderAndListNamed513InOrderSecond = FlatInApprovalwordsSettingValue()
 
     fun inApprovalwordsCheckWords(from: FlatInApprovalwordsCheckWords): CheckWordsOfApprovalwords = CheckWordsOfApprovalwords(
         title = inApprovalwordsCheckTitle(from.title(inApprovalwordsCheckWordsTitle)),
@@ -373,6 +379,7 @@ internal class ApprovalwordsReader(private val all: DownReader) {
         silence = from.silence(inApprovalwordsShownSilence)?.let { inApprovalwordsSentence(it) },
         details = inApprovalwordsDetails(from.details(inApprovalwordsShownDetails)),
         media = from.media(inApprovalwordsShownMedia)?.let { inApprovalwordsMediaWords(it) },
+        spendsFor = list(from.spendsForLength()) { inApprovalwordsSpendsFor(from.spendsFor(inApprovalwordsShownSpendsFor, it)) },
         lookalikes = from.lookalikes(inApprovalwordsShownLookalikes)?.let { inApprovalwordsSentence(it) },
         field = from.field(inApprovalwordsShownField)?.let { inApprovalwordsFieldWords(it) },
         sections = list(from.sectionsLength()) { inApprovalwordsSectionWords(from.sections(inApprovalwordsShownSections, it)) },
@@ -394,6 +401,7 @@ internal class ApprovalwordsReader(private val all: DownReader) {
         place = inApprovalwordsSentence(from.place(inApprovalwordsHeadPlace)),
         askedOn = from.askedOn(inApprovalwordsHeadAskedOn)?.let { inApprovalwordsSentence(it) },
         callsItself = from.callsItself(inApprovalwordsHeadCallsItself)?.let { inApprovalwordsSentence(it) },
+        filedBy = from.filedBy(inApprovalwordsHeadFiledBy)?.let { inApprovalwordsSentence(it) },
     )
 
     fun inApprovalwordsHeading(from: FlatInApprovalwordsHeading): HeadingOfApprovalwords = HeadingOfApprovalwords(
@@ -456,6 +464,11 @@ internal class ApprovalwordsReader(private val all: DownReader) {
         FlatInApprovalwordsCoversVariant.Everyone -> CoversOfApprovalwords.Everyone
         else -> throw BadBytes("CoversOfApprovalwords $variant")
     }
+
+    fun inApprovalwordsSpendsFor(from: FlatInApprovalwordsSpendsFor): SpendsForOfApprovalwords = SpendsForOfApprovalwords(
+        covers = inApprovalwordsCovers(from.covers(inApprovalwordsSpendsForCovers)),
+        title = inApprovalwordsSentence(from.title(inApprovalwordsSpendsForTitle)),
+    )
 
     fun inApprovalwordsFieldWords(from: FlatInApprovalwordsFieldWords): FieldWordsOfApprovalwords = FieldWordsOfApprovalwords(
         hint = inApprovalwordsSentence(from.hint(inApprovalwordsFieldWordsHint)),
@@ -611,7 +624,7 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     fun inApprovalwordsStartWords(from: FlatInApprovalwordsStartWords): StartWordsOfApprovalwords = StartWordsOfApprovalwords(
         title = inApprovalwordsSentence(from.title(inApprovalwordsStartWordsTitle)),
         note = from.note(inApprovalwordsStartWordsNote)?.let { inApprovalwordsSentence(it) },
-        programs = list(from.programsLength()) { pairOfListNamed511InOrderAndListNamed511InOrder(from.programs(inApprovalwordsStartWordsPrograms, it)) },
+        programs = list(from.programsLength()) { pairOfListNamed513InOrderAndListNamed513InOrder(from.programs(inApprovalwordsStartWordsPrograms, it)) },
     )
 
     fun inApprovalwordsRollbackWords(from: FlatInApprovalwordsRollbackWords): RollbackWordsOfApprovalwords = RollbackWordsOfApprovalwords(
@@ -651,5 +664,5 @@ internal class ApprovalwordsReader(private val all: DownReader) {
 
     private fun pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue(from: FlatPairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue) = Pair(inApprovalwordsSettingValue(from.first(pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValueFirst)), inApprovalwordsSettingValue(from.second(pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValueSecond)))
 
-    private fun pairOfListNamed511InOrderAndListNamed511InOrder(from: FlatPairOfListNamed511InOrderAndListNamed511InOrder) = Pair(list(from.firstLength()) { inApprovalwordsSettingValue(from.first(pairOfListNamed511InOrderAndListNamed511InOrderFirst, it)) }, list(from.secondLength()) { inApprovalwordsSettingValue(from.second(pairOfListNamed511InOrderAndListNamed511InOrderSecond, it)) })
+    private fun pairOfListNamed513InOrderAndListNamed513InOrder(from: FlatPairOfListNamed513InOrderAndListNamed513InOrder) = Pair(list(from.firstLength()) { inApprovalwordsSettingValue(from.first(pairOfListNamed513InOrderAndListNamed513InOrderFirst, it)) }, list(from.secondLength()) { inApprovalwordsSettingValue(from.second(pairOfListNamed513InOrderAndListNamed513InOrderSecond, it)) })
 }

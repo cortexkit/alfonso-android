@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.RoomId
 import io.cortexkit.alfonso.bridge.alerts.Target
+import io.cortexkit.alfonso.bridge.alerts.Ticket
 import io.cortexkit.alfonso.bridge.devices.Place
 import io.cortexkit.alfonso.bridge.devices.Kind as CardKind
 import io.cortexkit.alfonso.bridge.notes.ReviewId
@@ -19,9 +20,9 @@ import io.cortexkit.alfonso.navigation.Target as Outside
 // Where a tapped alert leads, and whether what a new one is about is in front already.
 
 /** Main thread. The navigator keeps the place until the app can show pages. */
-internal fun Navigator.goesTo(alert: Target, core: Sends) {
+internal fun Navigator.goesTo(ticket: Ticket, alert: Target, core: Sends) {
     val before = where.value
-    placeOf(alert)?.let(::comes)
+    if (!fromOutside(ticket, placeOf(alert))) return
     // The page for it tells the core of the tap when it's opened. When it was there already, nothing is opened, and it's a new alert all the same.
     if (alert == Target.Account && where.value == before && before.above.lastOrNull() == Destination.Arrived) core.send(Kind.Account(OnAccount.AlertTapped))
 }

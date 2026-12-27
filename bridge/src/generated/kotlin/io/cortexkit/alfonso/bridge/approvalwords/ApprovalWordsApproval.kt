@@ -27,6 +27,11 @@ data class Shown(
     /** Everything about a request to spend on generated media, but its question and its buttons. */
     val media: MediaWords?,
     /**
+     * For whom an ordinary spending limit would be crossed, right below the question. Empty when the app knows none of
+     * the names.
+     */
+    val spendsFor: List<SpendsFor>,
+    /**
      * What the underlined characters of a command are. It stands below the command and names the buttons that are
      * there.
      */
@@ -82,6 +87,8 @@ data class Head(
     val askedOn: Sentence?,
     /** A warning that the request gives itself another name than the one in the [Head.title]. */
     val callsItself: Sentence?,
+    /** The part of CortexKit that has filed a Fonso's request. */
+    val filedBy: Sentence?,
 )
 
 /** Words around a settled request. The permissions themselves stay in `State::Settled`. */

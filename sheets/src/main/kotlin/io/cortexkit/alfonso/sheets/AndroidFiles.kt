@@ -2,8 +2,10 @@ package io.cortexkit.alfonso.sheets
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
+import android.provider.OpenableColumns
 import io.cortexkit.alfonso.exchange.FilesInMemory
 import io.cortexkit.alfonso.exchange.dialogForOpening
 import io.cortexkit.alfonso.exchange.dialogForSaving
@@ -18,7 +20,11 @@ private const val EXISTING = 0x5B00
 private const val EACH = 0x100
 
 /** Android's own dialogs. Their results come to the screen that lay below, and it hands them on, see [AndroidPages.result]. */
-internal class AndroidFiles(private val files: FilesInMemory) : FileDialogs<Activity> {
+internal class AndroidFiles(private val files: FilesInMemory, private val resolver: ContentResolver) : FileDialogs<Activity> {
+    val leftBehind get() = files.leftBehind
+
+    fun areKnown() = files.areKnown()
+
     private class Waiting(val number: Int, val says: (DialogSays) -> Unit)
 
     private var waiting: Waiting? = null
@@ -49,7 +55,7 @@ internal class AndroidFiles(private val files: FilesInMemory) : FileDialogs<Acti
         val its = waiting?.takeIf { it.number == number }
         if (its != null) {
             waiting = null
-            its.says(if (address == null) DialogSays.Closed else DialogSays.Chosen(AndroidFile(address, files)))
+            its.says(if (address == null) DialogSays.Closed else DialogSays.Chosen(AndroidFile(address, files, resolver)))
         } else if (address != null && number < EXISTING) {
             // Android has ended the app while the dialog was open, and this one has never asked. An empty file would look like a saved one.
             files.forget(address)
@@ -58,7 +64,12 @@ internal class AndroidFiles(private val files: FilesInMemory) : FileDialogs<Acti
     }
 }
 
-private class AndroidFile(private val address: Uri, private val files: FilesInMemory) : ChosenFile {
+private class AndroidFile(private val address: Uri, private val files: FilesInMemory, private val resolver: ContentResolver) : ChosenFile {
+    override fun displayName(): String? = resolver.query(address, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { names ->
+        val at = names.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+        if (at >= 0 && names.moveToFirst()) names.getString(at) else null
+    }
+
     override fun save(bytes: ByteArray, then: (Boolean) -> Unit): () -> Boolean = files.save(address, bytes, then)::giveUp
     override fun read(most: Long, then: (ByteArray?) -> Unit) = files.read(address, most, then)
     override fun forget() = files.forget(address)

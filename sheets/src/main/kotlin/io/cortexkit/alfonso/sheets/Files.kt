@@ -32,6 +32,9 @@ internal sealed interface DialogSays {
 
 /** The file that the person has chosen. Everything is done on another thread, and each `then` comes on the main one. */
 internal interface ChosenFile {
+    /** The name the provider shows in the dialog. Only ask on a worker thread. */
+    fun displayName(): String? = null
+
     /**
      * Writes all of it. [then] hears whether it's really saved. If not, nothing is left of it.
      *

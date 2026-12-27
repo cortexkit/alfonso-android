@@ -82,7 +82,7 @@ internal fun secrets(list: Page?, search: String = "", sheet: Sheet? = null, can
     SecretsPage(list, search, sheet, fonsos, listOf(home, studio).map { it.key to ComputerName(it.name, it.mark) } + (atLaptop.key to ComputerName("mila-laptop", null)), cantSign, emptyList(), emptyList())
 
 internal fun text(text: String, trouble: TextTrouble? = null) = TextField(text, trouble)
-internal fun sealed(field: Field, isFilled: Boolean = false) = SealedField(field, isFilled, null, null, false)
+internal fun sealed(field: Field, isFilled: Boolean = false) = SealedField(field, isFilled, null, null, false, false)
 
 internal val form = FormPage(
     sheetId(3), atHome, SecretKind.Key, text("printer-api"), listOf(AddressField(text("api.harbour-print.example"), text("/v1"), null)), true, false, PlaceKind.Header, text("X-Api-Key"),

@@ -60,6 +60,8 @@ fn each_state_of_the_key_and_what_is_offered() {
         (None, Some(There(key(P256))), Key::ToSetUp),
         (None, Some(Gone), Key::ToSetUp),
         (None, Some(NoScreenLock), Key::NoScreenLock),
+        (None, Some(KeyLook::NoFinger), Key::NoFinger),
+        (None, Some(KeyLook::NoSensor), Key::NoSensor),
     ];
     for (registration, look, expected) in table {
         let case = format!("{registration:?} {look:?}");
@@ -81,6 +83,23 @@ fn each_state_of_the_key_and_what_is_offered() {
         if expected != Key::ToSetUp {
             assert!(phone.does(Event::SetUp).is_empty(), "{case}");
         }
+    }
+}
+
+#[test]
+fn a_biometric_requirement_is_shown_and_checked_again_on_return() {
+    for (why, key) in [
+        (NoKey::NoFinger, Key::NoFinger),
+        (NoKey::NoSensor, Key::NoSensor),
+    ] {
+        let mut phone = phone(None, Some(KeyLook::Gone));
+        let call = begins(&mut phone);
+        phone.does(Event::KeyMade(call, Err(why)));
+        assert_eq!(phone.devices.approvals().key, key);
+        phone.does(Event::Back);
+        assert!(phone.does(Event::Front).contains(&Action::LookAtKey));
+        phone.does(Event::KeyLooked(KeyLook::Gone));
+        assert_eq!(phone.devices.approvals().key, Key::ToSetUp);
     }
 }
 

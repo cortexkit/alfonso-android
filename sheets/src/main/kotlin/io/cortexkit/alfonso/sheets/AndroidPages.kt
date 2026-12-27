@@ -53,13 +53,18 @@ class AndroidPages(application: Application, private val core: Core, googleClien
     private val accounts = AndroidAccounts(worker, googleClient)
     private val passkeys = AndroidPasskeys(worker)
     private val random = SecureRandom()
-    private val files = AndroidFiles(FilesInMemory(application))
+    private val files = AndroidFiles(FilesInMemory(application), application.contentResolver)
     private val browsers = AndroidBrowsers(application.packageManager, worker, main)
     private val desk = Desk<Activity>(MainThreadLater(Handler(Looper.getMainLooper()))) { Log.i("alfonso-sheets", it) }
 
     private val follower = Follower(desk, ::errand)
 
     private val screens = Screens(desk, opensOver)
+
+    /** Partial recovery copies that Android couldn't delete. The core doesn't need to know about them. */
+    val leftBehind get() = files.leftBehind
+
+    fun unfinishedCopiesAreKnown() = files.areKnown()
 
     init {
         application.registerActivityLifecycleCallbacks(screens)
@@ -86,6 +91,38 @@ class AndroidPages(application: Application, private val core: Core, googleClien
      * @return false when it's for somebody else.
      */
     fun result(request: Int, result: Int, data: Intent?): Boolean = files.result(request, result, data)
+
+    /** The form owns this choice. Without that form, a late result must not open the file. */
+    fun chooseKeyFile(
+        screen: Activity, most: Long, isOpen: () -> Boolean, accepts: (ByteArray) -> Boolean,
+        reading: () -> Unit, closed: () -> Unit, finished: (String?, ByteArray?) -> Unit,
+    ) {
+        files.open(screen, FileAsk.Existing) { said ->
+            if (!isOpen() || said == DialogSays.Closed) closed()
+            else if (said is DialogSays.Chosen) {
+                reading()
+                said.file.read(most) { bytes ->
+                    if (bytes == null || !isOpen()) {
+                        bytes?.fill(0)
+                        finished(null, null)
+                    } else worker.execute {
+                        val name = try {
+                            if (accepts(bytes)) said.file.displayName()?.takeIf { it.isNotBlank() } else null
+                        } catch (_: Exception) {
+                            null
+                        }
+                        main.execute {
+                            if (name != null && isOpen()) finished(name, bytes)
+                            else {
+                                bytes.fill(0)
+                                finished(null, null)
+                            }
+                        }
+                    }
+                }
+            } else finished(null, null)
+        }
+    }
 
     private fun errand(sheet: Sheet): Errand<Activity> = when (sheet) {
         is PromptSheet -> FingerErrand(sheet.number, kindOf(sheet), sheet.forFinger(), finger) { wordsOf(sheet, it) }

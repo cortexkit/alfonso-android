@@ -745,6 +745,8 @@ pub struct SealedField {
     pub label: Option<Arc<str>>,
     /// It takes a file, for example a private key.
     pub is_a_file: bool,
+    /// The vault describes it as text, so it can be read while editing it.
+    pub is_plain: bool,
 }
 
 /// How far a saving is.

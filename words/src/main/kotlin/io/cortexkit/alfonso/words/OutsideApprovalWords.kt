@@ -17,6 +17,8 @@ object OutsideApprovalWords {
     /** Why Android can't check that it's the person. */
     internal fun noCheck(why: NoCheck): Sentence = when (why) {
         NoCheck.NoScreenLock -> say(R.string.line_no_screen_lock)
+        NoCheck.NoFinger -> say(R.string.approvals_no_finger)
+        NoCheck.NoSensor -> say(R.string.approvals_no_sensor)
         NoCheck.KeyGone -> say(R.string.line_key_gone)
         NoCheck.Other -> say(R.string.line_no_check)
     }
@@ -71,6 +73,8 @@ object OutsideApprovalWords {
     fun notHere(why: NotHere, vault: ComputerName?, computer: ComputerName?): Sentence = when (why) {
         NotHere.Preparing -> say(R.string.here_preparing, computer.inside())
         NotHere.NoScreenLock -> say(R.string.here_no_lock)
+        NotHere.NoFinger -> say(R.string.approvals_no_finger)
+        NotHere.NoSensor -> say(R.string.approvals_no_sensor)
         NotHere.NotAccepted -> say(R.string.here_not_accepted, computer.inside())
         NotHere.NotAcceptedAtTheVault -> say(R.string.here_not_accepted, vault.inside())
         NotHere.VaultTakesNoPhones -> say(R.string.here_no_phones, (vault ?: computer).inside())

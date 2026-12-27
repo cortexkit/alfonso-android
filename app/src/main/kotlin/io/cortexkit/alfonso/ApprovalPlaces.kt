@@ -69,6 +69,7 @@ internal fun DevicePlace(core: Core, navigator: Navigator, place: Destination.De
             is OnDevice.Card -> core.command(Kind.OnPage(number, PageInput.Card(does.what)))
             is OnDevice.Account -> core.command(Kind.Account(does.what))
             OnDevice.LockSettings -> activity?.opensLockSettings()
+            OnDevice.FingerSettings -> activity?.opensFingerSettings()
             OnDevice.Close -> navigator.back()
         }
     }

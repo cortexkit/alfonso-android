@@ -1,0 +1,19 @@
+heading “Credential Vault, studio”  16,32.7 242x39
+    64,32.7 115.7x21 Credential Vault
+    83,53.7 36x18 studio
+button “Close”  260,30 44x44
+text “Make a recovery passkey file”  22,98 247.7x25
+    22,98 247.7x25 Make a recovery passkey file
+text “Passkey”, Done  32,149 256x21
+    62,149 60.7x21 Passkey
+text “Approval”, Done  32,182 256x21
+    62,182 64x21 Approval
+text “Sealing the file on studio”, Done  32,215 256x21
+    62,215 178.7x21 Sealing the file on studio
+text “An unfinished copy may be left, The app was closed while it saved cortexkit-recovery-3f9ca1d2-8e07b51c.ckrec. That copy doesn’t open anything. Delete it, then save the file again.”  16,262 288x135
+    66,274 222x21 An unfinished copy may be left
+    66,295 222x90 in 5 lines The app was closed while it saved cortexkit-recovery-3f9ca1d2-8e07b51c.ckrec. That copy doesn’t open anything. Delete it, then save the file again.
+text “Not saved yet. The file is only in this app until you save it.”  24,409 272x36
+    24,409 272x36 in 2 lines Not saved yet. The file is only in this app until you save it.
+button “Save the file”  16,524 288x52
+    115.7,539.7 89x21 Save the file

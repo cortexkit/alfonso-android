@@ -132,6 +132,34 @@ class LeavingTest : ScreenTest() {
     }
 
     @Test
+    fun android10BiometricsPictures() {
+        looks("308-approvals-no-finger", Display.all) {
+            ApprovalsScreen(approvals.copy(key = Key.NoFinger), Checks.NoFinger, {}, {}, {})
+        }
+        looks("309-approvals-no-sensor", Display.all) {
+            ApprovalsScreen(approvals.copy(key = Key.NoSensor), Checks.NoFinger, {}, {}, {})
+        }
+    }
+
+    @Test
+    fun android10BiometricsActions() {
+        val heard = ArrayList<String>()
+        screen({ ApprovalsScreen(approvals.copy(key = Key.NoFinger), Checks.NoFinger, {}, { heard += "settings" }, { heard += "later" }) }) {
+            onNodeWithText("Approve with your fingerprint").assertExists()
+            onNodeWithText("your screen lock alone", substring = true).assertExists()
+            onNodeWithText("Open settings").performTouchInput { click() }
+            onNodeWithText("Later").performTouchInput { click() }
+        }
+        screen({ ApprovalsScreen(approvals.copy(key = Key.NoSensor), Checks.NoFinger, {}, { heard += "settings" }, { heard += "later" }) }) {
+            onNodeWithText("This phone can’t verify it’s you").assertExists()
+            onNodeWithText("Open settings").assertDoesNotExist()
+            onNodeWithText("Later").assertDoesNotExist()
+            onNodeWithText("OK").performTouchInput { click() }
+        }
+        assertEquals(listOf("settings", "later", "later"), heard)
+    }
+
+    @Test
     fun stages() {
         looks("00-starting") { StageScreen(Stage.Starting, false, {}, {}) }
         looks("00-starting-restart") { StageScreen(Stage.Starting, true, {}, {}) }

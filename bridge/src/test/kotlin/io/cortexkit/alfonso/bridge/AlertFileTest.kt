@@ -24,7 +24,7 @@ import kotlin.random.Random
 /** The pinned key of the first computer in the demo's world. */
 private const val COMPUTER = "e859145bcdc83090ed5ef1e82900189fc23c34b00eb8a3ac282f725d12932ffc"
 
-/** The four functions for alerts through the real Rust library, in an ordinary Java program, with alerts that are really sealed. */
+/** The five functions for alerts through the real Rust library, in an ordinary Java program, with alerts that are really sealed. */
 class AlertFileTest {
     @get:Rule val folder = TemporaryFolder()
     private val lines = Collections.synchronizedList(ArrayList<String>())
@@ -49,7 +49,7 @@ class AlertFileTest {
     private val AlertSays.shows: Show get() = (does as Does.Show).show
 
     @Test
-    fun `an alert opens without a core, shows once, and its tap opens its page once`() {
+    fun `an alert shows once without a core and gives its target until the page opens`() {
         assertNull("nobody has made the file yet", file.key())
         prepare()
         assertTrue(wrapped.contentEquals(file.key()))
@@ -67,8 +67,11 @@ class AlertFileTest {
         assertEquals(target, show.target)
         assertNull(file.tap(Ticket("0".repeat(32))))
         assertNull(file.tap(Ticket("Größe 🦊")))
-        assertEquals(target, file.tap(show.ticket!!))
-        assertNull(file.tap(show.ticket))
+        val ticket = show.ticket!!
+        repeat(2) { assertEquals(target, file.tap(ticket)) }
+        file.wasOpened(ticket)
+        file.wasOpened(ticket)
+        assertNull(file.tap(ticket))
         assertTrue("$lines", lines.isEmpty())
     }
 
@@ -92,7 +95,7 @@ class AlertFileTest {
     }
 
     @Test
-    fun `a panic in any of the four ends as an answer, and its words reach nobody`() {
+    fun `a panic in any of the five ends as an answer, and its words reach nobody`() {
         prepare()
         val question = question("a", 5)
         fun <T> planted(function: String, call: () -> T): T {
@@ -107,6 +110,7 @@ class AlertFileTest {
         assertEquals("it isn't remembered, so it shows once more", "Which one?", arrives(question).shows.text)
         val ticket = good.shows.ticket!!
         assertNull(planted("tap") { file.tap(ticket) })
+        planted("wasOpened") { file.wasOpened(ticket) }
         assertNotNull("the ticket is still good", file.tap(ticket))
         assertTrue("none was an exception for Java: $lines", lines.isEmpty())
     }
@@ -117,8 +121,9 @@ class AlertFileTest {
         assertNull(broken.key())
         assertNull(broken.arrived(Came.Dropped, emptyList(), null, 1))
         assertNull(broken.tap(Ticket("1")))
+        broken.wasOpened(Ticket("1"))
         broken.done(1)
-        assertEquals(4, lines.size)
+        assertEquals(5, lines.size)
         assertTrue("$lines", lines.none { "path" in it })
     }
 

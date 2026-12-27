@@ -133,6 +133,7 @@ internal class FakeLibrary(private val phone: FakePhone) : Library {
     override fun alert(folder: String, appVersion: String, arrived: ByteArray, key: ByteArray?, now: Long) = error("no alert here")
     override fun alertDone(folder: String, appVersion: String, receipt: Long) = Unit
     override fun tap(folder: String, appVersion: String, ticket: ByteArray) = null
+    override fun wasOpened(folder: String, appVersion: String, ticket: ByteArray) = Unit
 
     override fun nextBatch(handle: Long, again: ByteArray): ByteArray = synchronized(lock) {
         val core = cores[handle.toInt() - 1]

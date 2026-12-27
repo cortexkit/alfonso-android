@@ -179,7 +179,7 @@ fn after_thirty_days_nothing_is_left_of_an_alert() {
     alerts.remember(&handled("b", 6, 30 * DAY + 1)).unwrap();
     assert_eq!(alerts.newest(std::slice::from_ref(&studio), "a"), Ok(None));
     assert_eq!(alerts.shown("a"), Ok(None));
-    assert_eq!(alerts.take_ticket(number), Ok(None));
+    assert_eq!(alerts.ticket_target(number), Ok(None));
 }
 
 #[test]
@@ -199,7 +199,7 @@ fn a_confirmation_end_is_kept_for_ten_minutes_on_the_steady_clock() {
 }
 
 #[test]
-fn a_ticket_is_taken_once_and_only_the_last_one_of_a_tag_stays() {
+fn a_ticket_stays_until_opened_or_replaced() {
     let folder = Folder::new();
     let alerts = alerts(&folder);
     let studio = studio();
@@ -211,19 +211,22 @@ fn a_ticket_is_taken_once_and_only_the_last_one_of_a_tag_stays() {
         ..handled("a", 5, 1)
     };
     alerts.remember(&replaced).unwrap();
-    assert_eq!(alerts.take_ticket(first), Ok(None));
+    assert_eq!(alerts.ticket_target(first), Ok(None));
     assert_eq!(
-        alerts.take_ticket(second).unwrap().as_deref(),
+        alerts.ticket_target(second).unwrap().as_deref(),
         Some("a page")
     );
-    assert_eq!(alerts.take_ticket(second), Ok(None));
+    assert_eq!(alerts.ticket_target(second), Ok(Some("a page".into())));
+    assert_eq!(alerts.was_opened(second), Ok(()));
+    assert_eq!(alerts.was_opened(second), Ok(()));
+    assert_eq!(alerts.ticket_target(second), Ok(None));
     // A notification without a ticket takes the place of one that had one.
     let without = Handled {
         tag: Some("b".into()),
         ..handled("b", 5, 1)
     };
     alerts.remember(&without).unwrap();
-    assert_eq!(alerts.take_ticket(other), Ok(None));
+    assert_eq!(alerts.ticket_target(other), Ok(None));
 }
 
 #[test]

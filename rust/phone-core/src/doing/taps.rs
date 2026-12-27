@@ -489,13 +489,15 @@ impl Doing {
         time: Millis,
         now: Now,
     ) {
-        let owner = command
+        let approval = command
             .and_then(|id| self.taps.open.get(&id))
-            .map(|tap| &tap.owner);
-        let approval_changed =
-            matches!(owner, Some(Owner::Approval(number)) if !self.answer_can_leave(*number));
+            .and_then(|tap| match &tap.owner {
+                Owner::Approval(number) => Some(*number),
+                _ => None,
+            });
+        let approval_changed = approval.is_some_and(|number| !self.answer_can_leave(number, now));
         let tap = command.and_then(|id| self.taps.open.get_mut(&id));
-        let is_void = tap.is_some_and(|tap| {
+        let is_void = tap.map_or(approval_changed, |tap| {
             tap.is_void |= approval_changed;
             tap.sent_at = now.steady;
             tap.is_out = !tap.is_void;

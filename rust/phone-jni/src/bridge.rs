@@ -389,10 +389,20 @@ impl Bridge {
         }
     }
 
-    /// What a tapped alert opens, once.
+    /// What a tapped alert opens, without using up its ticket.
     pub fn tap(&self, folder: &Path, app_version: &str, ticket: &str) -> Option<Bytes> {
         let tapped = self.without_a_panic("tap", || self.alerts(folder, app_version).tap(ticket));
         tapped?.map(|target| phone_bytes::target(&target))
+    }
+
+    /// The app no longer needs the ticket of a tapped alert.
+    pub fn was_opened(&self, folder: &Path, app_version: &str, ticket: &str) {
+        let done = self.without_a_panic("wasOpened", || {
+            self.alerts(folder, app_version).was_opened(ticket)
+        });
+        if let Some(Err(error)) = done {
+            record::line(&format!("an alert ticket can't be forgotten: {error:?}"));
+        }
     }
 
     /// `None` after a panic. Its place in the code is in the record.

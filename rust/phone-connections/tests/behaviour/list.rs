@@ -5,7 +5,7 @@ use crate::support::*;
 #[test]
 fn linked_services_take_the_overviews_own_credential_and_state() {
     let sample: Value = serde_json::from_str(include_str!(
-        "../../fixtures/connections-app-v1.24/phone-overview.json"
+        "../../fixtures/connections-app-v1.25/phone-overview.json"
     ))
     .unwrap();
     let mut body = sample["reply"]["body"].clone();

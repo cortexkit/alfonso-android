@@ -23,13 +23,13 @@ service that owns the calls, has made them with its real handlers. All names, ad
 | `module-hooks-permission-v1` | from `prefrontal`: what the person allows a module to do in chats, also while the module has a problem |
 | `person-action-rules-v1` | the rules of Service Connections as rows, and that a rule has the same id on the page of its connection |
 | `permissions-sign-v1` | permissions that wait for the person, refusals of several computers, and what is prepared and signed for them |
+| `causes-cingulate-v1` | from `cingulate`, taken before its tag: a module that says why it refuses a removal or its list (`causes`), which the page doesn't show yet |
 | `made-up-stopped-v1` | **not recorded:** see below |
 | `permissions-no-bus-v1` | a computer that can't keep a revoke |
 
-Four folders have come later, from tags that aren't final yet. `permissions-installed-module-v1` is from the tag
+Some folders have come later. `permissions-installed-module-v1` is from the tag
 `permissions-installed-module-v1-pretag` of `cingulate`. Two are from `plexus`: `permissions-deny-revoke-plexus-v1` from
-`permissions-deny-revoke-plexus-v1-pretag`, and `person-action-rules-v1` from `plexus` at `e63db7ec4`, where only the
-invented addresses in it have changed.
+the tag `permissions-deny-revoke-plexus-v1.1`, and `person-action-rules-v1` from the tag `person-action-rules-v1.12`.
 
 `permissions-sign-v1` is from the tag `permissions-sign-v1.4` of `cingulate` (`bcfc7d15`), without the README there. Its `refusals.json` is
 newer, from the commit `3d8b7e7c`: it also has a refusal that is dated ahead.

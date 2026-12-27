@@ -5,8 +5,14 @@ import javax.crypto.SecretKey
 
 /** Why the person can't be checked. */
 internal enum class WhyNoCheck {
-    /** There is no screen lock, or on Android 10 no finger and no face that Android knows. */
+    /** There is no screen lock. */
     NoScreenLock,
+
+    /** Android 10 has a screen lock but no fingerprint or face set up for a check. */
+    NoFinger,
+
+    /** Android 10 has a screen lock but no hardware that can check a fingerprint or face. */
+    NoSensor,
 
     /** It's there and can't be used at this moment. */
     NotNow,

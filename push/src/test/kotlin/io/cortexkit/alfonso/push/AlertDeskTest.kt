@@ -44,6 +44,7 @@ class AlertDeskTest {
         }
 
         override fun tap(ticket: Ticket) = error("nobody taps here")
+        override fun wasOpened(ticket: Ticket) = error("nobody taps here")
     }
 
     /** A screen that forgets one a while after it was told to, as Android does. */

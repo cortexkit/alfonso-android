@@ -315,6 +315,27 @@ class KeysTest {
         assertTrue(storage.keys.isEmpty())
     }
 
+    @Test
+    fun anAndroid10ScreenLockWithoutBiometricsIsNotReportedAsMissing() {
+        storage.checksPerson = false
+        val reasons = listOf(WhyNoCheck.NoFinger to Answer.NoFinger, WhyNoCheck.NoSensor to Answer.NoSensor)
+        for ((why, answer) in reasons) {
+            storage.whyNoCheck = why
+            assertSame(answer, keys.lookAtApproval(APPROVAL))
+            assertSame(answer, keys.makeApproval(APPROVAL, challenge))
+            assertSame(answer, keys.beginCheck())
+            assertTrue(storage.keys.isEmpty())
+        }
+        assertTrue(keys.makeTap(TAP, challenge) is Answer.ApprovalKey)
+        storage.checksPerson = true
+        keys.makeApproval(APPROVAL, challenge)
+        storage.checksPerson = false
+        for ((why, answer) in reasons) {
+            storage.whyNoCheck = why
+            assertSame(answer, keys.beginApproval(APPROVAL))
+        }
+    }
+
     private fun beginsCheck() = (keys.beginCheck() as Answer.SignatureBegun).begun
 
     @Test
@@ -372,12 +393,16 @@ class KeysTest {
     /** The numbers are those of Android's documentation. */
     @Test
     fun whatAndroidSaysBeforeACheck() {
-        assertNull("success", whyNoCheck(0))
-        assertEquals("the hardware is busy", WhyNoCheck.NotNow, whyNoCheck(1))
-        assertEquals("nothing is set up", WhyNoCheck.NoScreenLock, whyNoCheck(11))
-        assertEquals("no hardware", WhyNoCheck.NoScreenLock, whyNoCheck(12))
-        assertNull("an update is due. The prompt says it", whyNoCheck(15))
-        assertNull("nobody knows it", whyNoCheck(99))
+        assertNull("success", whyNoCheck(0, 29))
+        assertEquals("the hardware is busy", WhyNoCheck.NotNow, whyNoCheck(1, 29))
+        assertEquals("nothing is enrolled on Android 10", WhyNoCheck.NoFinger, whyNoCheck(11, 29))
+        assertEquals("no hardware on Android 10", WhyNoCheck.NoSensor, whyNoCheck(12, 29))
+        for (sdk in listOf(30, 36)) {
+            assertEquals(WhyNoCheck.NoScreenLock, whyNoCheck(11, sdk))
+            assertEquals(WhyNoCheck.NoScreenLock, whyNoCheck(12, sdk))
+        }
+        assertNull("an update is due. The prompt says it", whyNoCheck(15, 29))
+        assertNull("nobody knows it", whyNoCheck(99, 29))
     }
 
     @Test

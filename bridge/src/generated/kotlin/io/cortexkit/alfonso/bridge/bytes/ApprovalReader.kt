@@ -61,6 +61,7 @@ import io.cortexkit.alfonso.bridge.approval.SignedLine as SignedLineOfApproval
 import io.cortexkit.alfonso.bridge.approval.Signs as SignsOfApproval
 import io.cortexkit.alfonso.bridge.approval.Silence as SilenceOfApproval
 import io.cortexkit.alfonso.bridge.approval.Source as SourceOfApproval
+import io.cortexkit.alfonso.bridge.approval.SpendingFor as SpendingForOfApproval
 import io.cortexkit.alfonso.bridge.approval.State as StateOfApproval
 import io.cortexkit.alfonso.bridge.approval.StaysOff as StaysOffOfApproval
 import io.cortexkit.alfonso.bridge.approval.Switch as SwitchOfApproval
@@ -144,6 +145,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalSigns as FlatInApprovalSigns
 import io.cortexkit.alfonso.bridge.flat.InApprovalSilence as FlatInApprovalSilence
 import io.cortexkit.alfonso.bridge.flat.InApprovalSilenceVariant as FlatInApprovalSilenceVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalSource as FlatInApprovalSource
+import io.cortexkit.alfonso.bridge.flat.InApprovalSpendingFor as FlatInApprovalSpendingFor
 import io.cortexkit.alfonso.bridge.flat.InApprovalState as FlatInApprovalState
 import io.cortexkit.alfonso.bridge.flat.InApprovalStateVariant as FlatInApprovalStateVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalStaysOff as FlatInApprovalStaysOff
@@ -276,6 +278,7 @@ internal class ApprovalReader(private val all: DownReader) {
     private val inApprovalWhatMedia = FlatInApprovalMedia()
     private val inApprovalWhatPreview = FlatInApprovalLabeled()
     private val inApprovalWhatSource = FlatInApprovalSource()
+    private val inApprovalWhatSpending = FlatInApprovalSpendingFor()
     private val inApprovalWhatTarget = FlatInApprovalTarget()
     private val inApprovalWhatTool = FlatInApprovalTool()
     private val inApprovalWhoFonsoFonso = FlatInApprovalFonso()
@@ -380,6 +383,7 @@ internal class ApprovalReader(private val all: DownReader) {
         place = inApprovalPlace(from.place(inApprovalPagePlace)),
         who = from.who(inApprovalPageWho)?.let { inApprovalWho(it) },
         requestCallsItself = from.requestCallsItself()?.let { CardTextOfApproval(it) },
+        filedBy = from.filedBy()?.let { CardTextOfApproval(it) },
         what = from.what(inApprovalPageWhat)?.let { inApprovalWhat(it) },
         end = inApprovalEnd(from.end(inApprovalPageEnd)),
         continueUntil = if (from.hasContinueUntil()) from.continueUntil() else null,
@@ -456,6 +460,7 @@ internal class ApprovalReader(private val all: DownReader) {
     fun inApprovalWhat(from: FlatInApprovalWhat): WhatOfApproval = WhatOfApproval(
         kind = inApprovalKind(from.kind(inApprovalWhatKind)),
         media = from.media(inApprovalWhatMedia)?.let { inApprovalMedia(it) },
+        spending = from.spending(inApprovalWhatSpending)?.let { inApprovalSpendingFor(it) },
         title = from.title()?.let { CardTextOfApproval(it) },
         prompt = from.prompt()?.let { CardTextOfApproval(it) },
         target = from.target(inApprovalWhatTarget)?.let { inApprovalTarget(it) },
@@ -531,6 +536,12 @@ internal class ApprovalReader(private val all: DownReader) {
         remainingNanos = from.remainingNanos(),
         resetsAtMs = if (from.hasResetsAtMs()) from.resetsAtMs() else null,
         extensions = from.extensions(),
+    )
+
+    fun inApprovalSpendingFor(from: FlatInApprovalSpendingFor): SpendingForOfApproval = SpendingForOfApproval(
+        agentId = from.agentId(),
+        projectId = from.projectId(),
+        credentialId = from.credentialId(),
     )
 
     fun inApprovalTarget(from: FlatInApprovalTarget): TargetOfApproval = TargetOfApproval(
@@ -765,6 +776,8 @@ internal class ApprovalReader(private val all: DownReader) {
     fun inApprovalNotHere(from: FlatInApprovalNotHere): NotHereOfApproval = when (val variant = from.variant()) {
         FlatInApprovalNotHereVariant.Preparing -> NotHereOfApproval.Preparing
         FlatInApprovalNotHereVariant.NoScreenLock -> NotHereOfApproval.NoScreenLock
+        FlatInApprovalNotHereVariant.NoFinger -> NotHereOfApproval.NoFinger
+        FlatInApprovalNotHereVariant.NoSensor -> NotHereOfApproval.NoSensor
         FlatInApprovalNotHereVariant.NotAccepted -> NotHereOfApproval.NotAccepted
         FlatInApprovalNotHereVariant.NotAcceptedAtTheVault -> NotHereOfApproval.NotAcceptedAtTheVault
         FlatInApprovalNotHereVariant.VaultTakesNoPhones -> NotHereOfApproval.VaultTakesNoPhones

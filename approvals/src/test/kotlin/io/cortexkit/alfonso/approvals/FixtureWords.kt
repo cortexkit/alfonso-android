@@ -57,7 +57,7 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
         val name = when (val who = page.who) { is Who.Fonso -> who.fonso.name; is Who.Worker -> who.of.name; else -> null }
         return Shown(
             head = Head(ApprovalWords.title(page.who).shared(), ApprovalWords.work(page.who)?.shared(),
-                ApprovalWords.place(page.place).shared(), ApprovalWords.askedOn(page.place)?.shared(), ApprovalWords.requestName(page)?.shared()),
+                ApprovalWords.place(page.place).shared(), ApprovalWords.askedOn(page.place)?.shared(), ApprovalWords.requestName(page)?.shared(), filedBy = null),
             state = heading(state),
             settled = settled?.let { SettledWords(it.at?.let { at -> Ages.spelled(at, now).words.shared() }, string(R.string.approval_always_allowed),
                 ApprovalWords.replaced(it)?.shared(), string(R.string.approval_open_newer)) },
@@ -71,6 +71,7 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
                 what?.comparison?.let { ComparisonWords(string(R.string.flow_what_changed), emptyList(), ApprovalWords.comparedWith(it.against.text).shared()) },
                 string(R.string.approval_capabilities)),
             media = null,
+            spendsFor = emptyList(),
             lookalikes = ApprovalWords.lookalikes(page)?.shared(),
             field = what?.field?.let { field -> FieldWords(string(R.string.approval_type_here),
                 (if (field.cleared && field.state == FieldState.Empty) string(R.string.approval_field_cleared)

@@ -66,13 +66,13 @@ internal fun offer(id: String, label: String, allows: Boolean = true, check: Boo
     Offer(id, CardText(label), null, allows, isDangerous = false, takesTwoTaps = false, isArmed = false, needsCheck = check, signs = null, pale = null, isReady = true, thenATapIsEnough = false, waitsForTheEnd = false)
 
 internal fun what(kind: Kind = Kind.Consent, title: String? = null, prompt: String? = null, facts: List<Fact> = emptyList(), target: Target? = null, command: Command? = null) = What(
-    kind, media = null, title?.let(::CardText), prompt?.let(::CardText), target, command, null, null, facts,
+    kind, media = null, spending = null, title?.let(::CardText), prompt?.let(::CardText), target, command, null, null, facts,
     explanation = null, changes = null, warnings = emptyList(), comparison = null, capabilities = emptyList(), preview = null, source = null,
     dryRun = null, field = null, hasSignIn = false,
 )
 
 internal fun page(who: Who?, computer: String, what: What?, options: List<Offer> = emptyList(), state: State = State.Open(null), signed: Signed? = null) = Page(
-    "el_1", Version(1), ChoicesVersion(1), state, Place.On(computer), who, null, what, End.At(STEADY + 9 * MINUTE), null, Silence.NotSaid, emptyList(), null, null, null,
+    "el_1", Version(1), ChoicesVersion(1), state, Place.On(computer), who, null, filedBy = null, what, End.At(STEADY + 9 * MINUTE), null, Silence.NotSaid, emptyList(), null, null, null,
     false, options, null, signed, null,
 )
 

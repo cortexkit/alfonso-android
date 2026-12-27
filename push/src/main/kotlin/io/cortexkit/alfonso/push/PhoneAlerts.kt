@@ -58,17 +58,18 @@ class PhoneAlerts(
     @Volatile var isSeen: (Target) -> Boolean = { false }
 
     /**
-     * Goes to what a tapped alert is about. It gets each target once, on the main thread, and also one that was tapped before the function
-     * was set. Whoever isn't ready to go there yet keeps the target.
+     * Gets the ticket and target of a tap on the main thread, including one that came before the function was set. Navigation keeps
+     * the ticket until the page can open, and ignores repeated taps of the same ticket.
      */
-    var open: ((Target) -> Unit)? = null
+    var open: ((Ticket, Target) -> Unit)? = null
         set(value) {
             field = value
-            if (value != null) tapped.also { tapped = null }?.let(value)
+            if (value != null) tapped.also { tapped = null }?.let { value(it.first, it.second) }
         }
 
     /** The last one that nobody has taken yet. Only the main thread has it. */
-    private var tapped: Target? = null
+    private var tapped: Pair<Ticket, Target>? = null
+    private val replaced = mutableSetOf<Ticket>()
 
     private val main = Handler(Looper.getMainLooper())
     private val file = alertFile(application, appVersion)
@@ -102,17 +103,35 @@ class PhoneAlerts(
 
     /**
      * The start page was opened with this intent. To be called for each one, also when Android makes the page anew and gives it the old one:
-     * a ticket is good once, so nothing opens twice. **Nothing else of an intent may ever decide what is opened,** because any app can start
-     * that page.
+     * the ticket isn't used up until navigation says so. **Nothing else of an intent may ever decide what is opened,** because any app
+     * can start that page.
      */
     fun tapped(intent: Intent?) {
-        val ticket = ticketOf(intent) ?: return
+        val ticket = Ticket(ticketOf(intent) ?: return)
         worker.execute {
-            val target = file.tap(Ticket(ticket)) ?: return@execute
+            val target = file.tap(ticket) ?: return@execute
             main.post {
+                if (ticket in replaced) return@post
                 val open = open
-                if (open == null) tapped = target else open(target)
+                if (open != null) {
+                    open(ticket, target)
+                } else if (tapped?.first != ticket) {
+                    tapped?.first?.let(::replacesTap)
+                    tapped = ticket to target
+                }
             }
+        }
+    }
+
+    /** The page has opened or a later tap has taken its place. */
+    fun wasOpened(ticket: Ticket) = worker.execute { file.wasOpened(ticket) }
+
+    private fun replacesTap(ticket: Ticket) {
+        // A lookup of the old ticket may already be on its way to the main thread. Discard it until deletion has run.
+        replaced += ticket
+        worker.execute {
+            file.wasOpened(ticket)
+            main.post { replaced -= ticket }
         }
     }
 

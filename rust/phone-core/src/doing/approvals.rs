@@ -73,7 +73,7 @@ struct SentAnswer {
     /// Android has checked the person for it.
     is_behind_a_check: bool,
     is_sealed: bool,
-    /// Notices that the card has ended. It's just being answered from here, and they are told after the end.
+    /// Notices that the card has ended. Before sending they may veto the answer; after it is sent they normally wait for its reply.
     news: Vec<phone_approval::Came>,
 }
 
@@ -276,6 +276,7 @@ impl Doing {
             project: &project,
             workspace: &workspace,
             provider: &provider_name,
+            saved: &|_| None,
         })
     }
 
@@ -626,15 +627,20 @@ impl Doing {
         }
     }
 
-    pub(super) fn answer_can_leave(&self, number: AnswerId) -> bool {
-        self.approvals
+    pub(super) fn answer_can_leave(&mut self, number: AnswerId, now: Now) -> bool {
+        let Some(answer) = self
+            .approvals
             .answers
-            .iter()
+            .iter_mut()
             .find(|answer| answer.number == number)
-            .is_none_or(|answer| {
-                !answer.is_sealed
-                    || (answer.news.is_empty() && self.approvals.machine.sealed_may_leave(number))
-            })
+        else {
+            return false;
+        };
+        // The computer can report that an approval ended while its answer is still queued. Apply that news before sending.
+        for came in std::mem::take(&mut answer.news) {
+            self.tell_approval(Event::Came(came), now);
+        }
+        self.approvals.machine.may_leave(number)
     }
 
     pub(super) fn approval_was_read(

@@ -64,12 +64,21 @@ sealed interface Checks {
 /** Before this phone gets a key with which it can approve. */
 @Composable
 fun ApprovalsScreen(approvals: Approvals, checks: Checks, does: (OnAccount) -> Unit, opensSettings: () -> Unit, later: () -> Unit) {
+    if (approvals.key == Key.NoSensor) return FullPage(
+        say(R.string.approvals_no_sensor_title),
+        foot = { MainButton(say(R.string.approvals_no_sensor_ok), later) },
+    ) { FullWords(say(R.string.approvals_no_sensor)) }
     val lacks = when {
-        checks == Checks.NoFinger -> say(R.string.approvals_fingerprint_text)
+        approvals.key == Key.NoFinger -> say(R.string.approvals_no_finger)
         approvals.key == Key.NoScreenLock -> say(R.string.key_no_lock)
+        checks == Checks.NoFinger -> say(R.string.approvals_fingerprint_text)
         else -> null
     }
-    val title = if (checks is Checks.With) say(JoinWords.approveWith(checks.means)) else say(R.string.approvals_fingerprint_title)
+    val title = when {
+        approvals.key == Key.NoFinger -> say(JoinWords.approveWith(Means.Fingerprint))
+        checks is Checks.With -> say(JoinWords.approveWith(checks.means))
+        else -> say(R.string.approvals_fingerprint_title)
+    }
     FullPage(
         title,
         foot = {

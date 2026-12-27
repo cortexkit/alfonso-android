@@ -9,9 +9,11 @@ public final class InDevicesKey {
   public static final int ToSetUp = 1;
   public static final int Ready = 2;
   public static final int NoScreenLock = 3;
-  public static final int Elsewhere = 4;
+  public static final int NoFinger = 4;
+  public static final int NoSensor = 5;
+  public static final int Elsewhere = 6;
 
-  public static final String[] names = { "NotLooked", "ToSetUp", "Ready", "NoScreenLock", "Elsewhere", };
+  public static final String[] names = { "NotLooked", "ToSetUp", "Ready", "NoScreenLock", "NoFinger", "NoSensor", "Elsewhere", };
 
   public static String name(int e) { return names[e]; }
 }

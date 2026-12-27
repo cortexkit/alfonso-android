@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -43,6 +45,7 @@ import io.cortexkit.alfonso.ui.Chips
 import io.cortexkit.alfonso.ui.Field
 import io.cortexkit.alfonso.ui.FieldBox
 import io.cortexkit.alfonso.ui.FieldLine
+import io.cortexkit.alfonso.ui.FileField
 import io.cortexkit.alfonso.ui.FullSheet
 import io.cortexkit.alfonso.ui.Label
 import io.cortexkit.alfonso.ui.Letters
@@ -66,11 +69,13 @@ import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.Heading
+import io.cortexkit.alfonso.words.Filling
 import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.ProgramWords
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.SecretWords
 import io.cortexkit.alfonso.words.Sentence
+import io.cortexkit.alfonso.words.size
 
 /** What lies over the secrets. Each sheet belongs to the vault from whose list it was opened: the core ends it when the list is another one's. */
 @Composable
@@ -281,15 +286,31 @@ private fun More(words: Int, press: Press, onPress: () -> Unit) =
 
 /** The fields whose text the phone seals. Only this function has what stands in them, and only for as long as it takes to give it to the core. */
 @Composable
-private fun Sealed(fields: List<SealedField>, sheet: SheetId, sealed: Words, words: SecretWords, press: Press, isKept: Boolean, does: (OnSecrets) -> Unit) {
+private fun Sealed(
+    fields: List<SealedField>, sheet: SheetId, sealed: Words, words: SecretWords, press: Press, isKept: Boolean, does: (OnSecrets) -> Unit,
+    files: KeyFiles? = null, picker: PickKeyFile? = null, takesFile: (OnSecrets.Types) -> Unit = does,
+) {
     fields.forEachIndexed { at, one ->
         // With another kind of secret the fields are others, and nothing typed for one may stay in the next.
         key(one.field) {
-            val hint = if (one.field == Field.Link) say(words.linkHint()) else null
-            SecretField(
-                say(words.field(one)), { does(OnSecrets.Types(sheet, one.field, TypedSecret(Bytes(it)))) }, hint, one.trouble?.let { say(words.trouble(it)) }, press,
-                one.isFilled, isShown = one.field == Field.User, isKept = isKept,
-            )
+            val part = one.field as? Field.Part
+            if (one.isAFile && part != null) {
+                val wrong = if (files?.failed(sheet, part) == true) say(Sentence(R.string.secret_file_not_read, null, listOf(Filling.Words(size(part.fieldName.most))))) else null
+                val filePress = when {
+                    files?.isReading(sheet, part) == true -> Press.UnderWay
+                    files == null || picker == null || press != Press.Yes || files.isBusy(sheet) -> Press.Not(null)
+                    else -> Press.Yes
+                }
+                FileField(say(words.field(one)), files?.name(sheet, part)?.let(::own), say(R.string.secret_file_choose), say(R.string.secret_file_change), wrong, filePress) {
+                    if (files != null && picker != null) files.choose(sheet, part, picker, takesFile)
+                }
+            } else {
+                val hint = if (one.field == Field.Link) say(words.linkHint()) else null
+                SecretField(
+                    say(words.field(one)), { does(OnSecrets.Types(sheet, one.field, TypedSecret(Bytes(it)))) }, hint, one.trouble?.let { say(words.trouble(it)) }, press,
+                    one.isFilled, isShown = one.field == Field.User || one.isPlain, isKept = isKept,
+                )
+            }
         }
         if (at == fields.lastIndex) Note(sealed)
     }
@@ -305,12 +326,13 @@ private fun Sealed(fields: List<SealedField>, sheet: SheetId, sealed: Words, wor
 @Composable
 fun ServiceKeySheet(
     page: SecretsPage?, does: (OnSecrets) -> Unit, onClose: () -> Unit, opensProgram: (ComputerKey, Program) -> Unit = { _, _ -> },
+    files: KeyFiles? = null, picker: PickKeyFile? = null, takesFile: (OnSecrets.Types) -> Unit = does,
 ) {
     val sheet = (page ?: return).sheet
     val words = secretWords(page)
     if (sheet is Sheet.Service) return key(sheet.servicePage.id.number) {
         val computer = page.computers.firstOrNull { it.first == sheet.servicePage.computer.key }?.second
-        ServiceSheet(sheet.servicePage, words, does, onClose, page.savedPrograms, ProgramWords(computer), opensProgram)
+        ServiceSheet(sheet.servicePage, words, does, onClose, page.savedPrograms, ProgramWords(computer), opensProgram, files ?: remember { KeyFiles() }, picker, takesFile)
     }
     Sheet(onClose, say(R.string.refused_not_paired), foot = { MainButton(say(R.string.done), onClose) })
 }
@@ -319,8 +341,10 @@ fun ServiceKeySheet(
 private fun ServiceSheet(
     page: ServicePage, words: SecretWords, does: (OnSecrets) -> Unit, onClose: () -> Unit = {},
     programs: List<Line> = emptyList(), programWords: ProgramWords = ProgramWords(null), opensProgram: (ComputerKey, Program) -> Unit = { _, _ -> },
+    files: KeyFiles? = null, picker: PickKeyFile? = null, takesFile: (OnSecrets.Types) -> Unit = does,
 ) {
     NoScreenshots()
+    LaunchedEffect(files, page.id, page.sealed) { files?.shows(page.id, page.sealed) }
     val saving = page.saving
     val heading = words.service(page)
     val text = heading.text?.let { say(it) }
@@ -339,15 +363,17 @@ private fun ServiceSheet(
     ) {
         if (page.isSaved) for (line in programs) ProgramNeeded(line, programWords, opensProgram, saved = true)
     }
+    val canSave = page.canSave && files?.isBusy(page.id) != true && files?.hasFailure(page.id) != true
     FullSheet(
-        closes, say(heading.title), say(R.string.cancel), { Save(saving, page.savingId, page.canSave, say(words.cantSave(page)), page.id, does) }, isHeld = saving.isHeld,
+        closes, say(heading.title), say(R.string.cancel), { Save(saving, page.savingId, canSave, say(words.cantSave(page)), page.id, does) }, isHeld = saving.isHeld,
         foot = { HowFar(words.saving(saving, page.computer, null), saving, page.savingId, does) },
+        isUnkept = { saving is Saving.Editing && files?.hasChange(page.id) == true },
     ) {
         // The vault's own sentence, whole and word for word, before anything is typed.
         about.note?.let { Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 12.dp)) { Paragraph(own(it), tone = Tone.Ink) } }
         // Below the vault's note and above the field: voice and media can't use this key yet, in the approved sentence.
         if (about.mediaChoice) Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 12.dp)) { Paragraph(say(R.string.secret_service_media_choice), tone = Tone.Ink) }
         if (about.keyPage != null) More(R.string.secret_service_get, Press.Yes) { does(OnSecrets.GetKey(page.id)) }
-        Sealed(page.sealed, page.id, say(words.sealed(page.computer)), words, press, saving !is Saving.Editing, does)
+        Sealed(page.sealed, page.id, say(words.sealed(page.computer)), words, press, saving !is Saving.Editing, does, files, picker, takesFile)
     }
 }

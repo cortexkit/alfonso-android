@@ -44,6 +44,14 @@ data class CrossedRow(
     val amounts: Sentence,
 )
 
+/** One line about for whom an ordinary spending limit would be crossed. */
+data class SpendsFor(
+    /** Whom it covers, for the face or the symbol of the line. */
+    val covers: Covers,
+    /** “For Ada”, the project, or “OpenRouter · work”. */
+    val title: Sentence,
+)
+
 /** Whom an allowance or a limit covers. The ids only find a picture and are never shown. */
 sealed interface Covers {
     /** One Fonso. */

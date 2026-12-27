@@ -156,6 +156,52 @@ fn a_yes_leaves_after_its_line_and_ends_on_the_page() {
 }
 
 #[test]
+fn a_waiting_ordinary_yes_leaves_only_for_the_same_live_card() {
+    let unchanged = card(false);
+    let mut changed = unchanged.clone();
+    changed["prompt"] = "May I use it for another purpose?".into();
+    changed["options"][0]["label"] = "Allow it every time".into();
+    let mut refiled = unchanged.clone();
+    refiled["round"] = 1.into();
+    let mut withdrawn = unchanged.clone();
+    withdrawn["state"] = "withdrawn".into();
+    for (case, news, closes, leaves) in [
+        ("changed", Some(changed), false, false),
+        ("refiled", Some(refiled), false, false),
+        ("withdrawn", Some(withdrawn), false, false),
+        (
+            "answered elsewhere",
+            Some(ended("deny", "other")),
+            false,
+            false,
+        ),
+        ("the same card", Some(unchanged), false, true),
+        ("closed page", None, true, true),
+    ] {
+        let (mut bench, number) = on_a_card(false);
+        bench.stores = false;
+        bench.taps_option(number, "allow");
+        assert_eq!(bench.said(), ["line consent.answer"]);
+        bench.hear(Fact::SessionDown(1));
+        bench.stores = true;
+        bench.storage_says(&Ok(()));
+        assert!(bench.changes.is_empty(), "the computer isn't connected");
+        if let Some(news) = news {
+            bench.hear(Fact::Came(STUDIO.into(), json(&news)));
+        }
+        if closes {
+            bench.does(Doing::closes);
+        }
+        bench.hear(Fact::SessionUp(1));
+        assert_eq!(bench.changes.len(), usize::from(leaves), "{case}");
+        if leaves {
+            assert_eq!(bench.changes[0].2["choiceId"], "allow");
+            bench.change_ends(allowed());
+        }
+    }
+}
+
+#[test]
 fn without_its_line_no_answer_leaves() {
     let (mut bench, number) = on_a_card(false);
     bench.stores = false;
@@ -339,6 +385,19 @@ fn a_page_that_is_closed_takes_its_check_back() {
     assert_eq!(bench.said(), ["take the check back"]);
     checks(&mut bench, Checked::Verified);
     assert!(bench.changes.is_empty());
+}
+
+#[test]
+fn a_biometric_requirement_is_explained_on_the_card() {
+    use phone_approval::NoCheck;
+
+    for why in [NoCheck::NoFinger, NoCheck::NoSensor] {
+        let (mut bench, number) = on_a_card(true);
+        bench.taps_option(number, "allow");
+        checks(&mut bench, Checked::NotPossible(why));
+        assert_eq!(bench.card_page().line, Some(Line::NoCheck(why)));
+        assert!(bench.changes.is_empty());
+    }
 }
 
 /// Ten seconds after the check nothing begins any more, and a phone that was locked in between ends it at once. Both also

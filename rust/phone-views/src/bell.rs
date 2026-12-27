@@ -343,6 +343,7 @@ fn approval(
             project: &|_| None,
             workspace: &|_| None,
             provider: &|_| None,
+            saved: &|_| None,
         },
     );
     NeedsRow {

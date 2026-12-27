@@ -192,6 +192,24 @@ extern "system" fn tap<'a>(
     .resolve::<ExceptionWithoutWords>()
 }
 
+#[unsafe(export_name = "Java_io_cortexkit_alfonso_bridge_NativeLibrary_wasOpened")]
+extern "system" fn was_opened<'a>(
+    mut env: EnvUnowned<'a>,
+    _: JObject<'a>,
+    folder: JString<'a>,
+    app_version: JString<'a>,
+    ticket: JByteArray<'a>,
+) {
+    env.with_env(|env| -> Result<_> {
+        let (folder, app_version) = (folder.try_to_string(env)?, app_version.try_to_string(env)?);
+        let ticket = bytes(env, &ticket)?;
+        let ticket = std::str::from_utf8(&ticket).unwrap_or_default();
+        BRIDGE.was_opened(folder.as_ref(), &app_version, ticket);
+        Ok(())
+    })
+    .resolve::<ExceptionWithoutWords>()
+}
+
 /// The most bytes of a video that go across at once. The player asks for no more.
 const AT_ONCE: usize = 64 * 1024;
 

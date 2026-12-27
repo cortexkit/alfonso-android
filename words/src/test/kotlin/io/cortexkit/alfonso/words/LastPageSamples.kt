@@ -928,6 +928,8 @@ internal object LastPageSamples {
     )
 
     fun recoveryAll(sink: Sink) {
+        sink.sentence(RecoveryWords.notSavedOutside())
+        for (name in listOf(null, "backup.ckrec", "my backup.ckrec")) sink.heading(RecoveryWords.leftBehind(name))
         io.cortexkit.alfonso.bridge.recovery.Touch.entries.forEach { sink.sentence(RecoveryWords.button(it)) }
         Means.entries.forEach { sink.sentence(RecoveryWords.make(it)) }
         sink.sentence(RecoveryWords.verifyNote(io.cortexkit.alfonso.bridge.recovery.Make.Works))

@@ -1083,7 +1083,7 @@
   },
   {
    "name": "approval-words",
-   "version": "0.11.0",
+   "version": "0.15.0",
    "license": "MIT",
    "texts": [
     286
@@ -1270,7 +1270,7 @@
   },
   {
    "name": "chat-outbox",
-   "version": "0.11.0",
+   "version": "0.15.0",
    "license": "MIT",
    "texts": [
     286
@@ -2851,14 +2851,14 @@
   },
   {
    "name": "link-words",
-   "version": "0.11.0",
+   "version": "0.15.0",
    "license": "MIT AND MPL-2.0",
    "texts": [
     286,
     293,
     331
    ],
-   "source": "https://github.com/cortexkit/alfonso-rules/tree/a2c15b500ea602ee427ab27ca02556b132adfc1f"
+   "source": "https://github.com/cortexkit/alfonso-rules/tree/832803930632936a8a8542b3b5f738aefdd16a65"
   },
   {
    "name": "linux-raw-sys",
@@ -3136,7 +3136,7 @@
   },
   {
    "name": "phone-approval",
-   "version": "0.11.0",
+   "version": "0.15.0",
    "license": "MIT",
    "texts": [
     286
@@ -3144,7 +3144,7 @@
   },
   {
    "name": "phone-signed",
-   "version": "0.11.0",
+   "version": "0.15.0",
    "license": "MIT",
    "texts": [
     286
@@ -3598,7 +3598,7 @@
   },
   {
    "name": "service-answers",
-   "version": "0.11.0",
+   "version": "0.15.0",
    "license": "MIT",
    "texts": [
     286
@@ -3638,7 +3638,7 @@
   },
   {
    "name": "signed-answers",
-   "version": "0.11.0",
+   "version": "0.15.0",
    "license": "MIT",
    "texts": [
     286
@@ -3814,7 +3814,7 @@
   },
   {
    "name": "tick-list",
-   "version": "0.11.0",
+   "version": "0.15.0",
    "license": "MIT",
    "texts": [
     286

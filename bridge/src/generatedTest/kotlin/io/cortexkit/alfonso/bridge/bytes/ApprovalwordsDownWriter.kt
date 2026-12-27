@@ -38,6 +38,7 @@ import io.cortexkit.alfonso.bridge.approvalwords.SettledWords as SettledWordsOfA
 import io.cortexkit.alfonso.bridge.approvalwords.Shown as ShownOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.SignedPermission as SignedPermissionOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.SignedWords as SignedWordsOfApprovalwords
+import io.cortexkit.alfonso.bridge.approvalwords.SpendsFor as SpendsForOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.StartWords as StartWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.TextWords as TextWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.TicksWords as TicksWordsOfApprovalwords
@@ -85,6 +86,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalwordsSettledWords as FlatInApp
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsShown as FlatInApprovalwordsShown
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsSignedPermission as FlatInApprovalwordsSignedPermission
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsSignedWords as FlatInApprovalwordsSignedWords
+import io.cortexkit.alfonso.bridge.flat.InApprovalwordsSpendsFor as FlatInApprovalwordsSpendsFor
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsStartWords as FlatInApprovalwordsStartWords
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsTextWords as FlatInApprovalwordsTextWords
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsTicksWords as FlatInApprovalwordsTicksWords
@@ -94,7 +96,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalwordsWhoseVariant as FlatInApp
 import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSentenceAndInApprovalwordsSentence as FlatPairOfInApprovalwordsSentenceAndInApprovalwordsSentence
 import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSentenceAndListNamed13InOrder as FlatPairOfInApprovalwordsSentenceAndListNamed13InOrder
 import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue as FlatPairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue
-import io.cortexkit.alfonso.bridge.flat.PairOfListNamed511InOrderAndListNamed511InOrder as FlatPairOfListNamed511InOrderAndListNamed511InOrder
+import io.cortexkit.alfonso.bridge.flat.PairOfListNamed513InOrderAndListNamed513InOrder as FlatPairOfListNamed513InOrderAndListNamed513InOrder
 
 /** Each function puts one value into the buffer and returns its place there. */
 internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBufferBuilder) : Writing(to) {
@@ -295,6 +297,7 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
         val silence = from.silence?.let { inApprovalwordsSentence(it) } ?: 0
         val details = inApprovalwordsDetails(from.details)
         val media = from.media?.let { inApprovalwordsMediaWords(it) } ?: 0
+        val spendsFor = places(from.spendsFor) { inApprovalwordsSpendsFor(it) }
         val lookalikes = from.lookalikes?.let { inApprovalwordsSentence(it) } ?: 0
         val field = from.field?.let { inApprovalwordsFieldWords(it) } ?: 0
         val sections = places(from.sections) { inApprovalwordsSectionWords(it) }
@@ -319,6 +322,7 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
         FlatInApprovalwordsShown.addSilence(to, silence)
         FlatInApprovalwordsShown.addDetails(to, details)
         FlatInApprovalwordsShown.addMedia(to, media)
+        FlatInApprovalwordsShown.addSpendsFor(to, spendsFor)
         FlatInApprovalwordsShown.addLookalikes(to, lookalikes)
         FlatInApprovalwordsShown.addField(to, field)
         FlatInApprovalwordsShown.addSections(to, sections)
@@ -341,12 +345,14 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
         val place = inApprovalwordsSentence(from.place)
         val askedOn = from.askedOn?.let { inApprovalwordsSentence(it) } ?: 0
         val callsItself = from.callsItself?.let { inApprovalwordsSentence(it) } ?: 0
+        val filedBy = from.filedBy?.let { inApprovalwordsSentence(it) } ?: 0
         FlatInApprovalwordsHead.startInApprovalwordsHead(to)
         FlatInApprovalwordsHead.addTitle(to, title)
         FlatInApprovalwordsHead.addWork(to, work)
         FlatInApprovalwordsHead.addPlace(to, place)
         FlatInApprovalwordsHead.addAskedOn(to, askedOn)
         FlatInApprovalwordsHead.addCallsItself(to, callsItself)
+        FlatInApprovalwordsHead.addFiledBy(to, filedBy)
         return FlatInApprovalwordsHead.endInApprovalwordsHead(to)
     }
 
@@ -479,6 +485,15 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
             FlatInApprovalwordsCovers.addVariant(to, FlatInApprovalwordsCoversVariant.Everyone)
             FlatInApprovalwordsCovers.endInApprovalwordsCovers(to)
         }
+    }
+
+    fun inApprovalwordsSpendsFor(from: SpendsForOfApprovalwords): Int {
+        val covers = inApprovalwordsCovers(from.covers)
+        val title = inApprovalwordsSentence(from.title)
+        FlatInApprovalwordsSpendsFor.startInApprovalwordsSpendsFor(to)
+        FlatInApprovalwordsSpendsFor.addCovers(to, covers)
+        FlatInApprovalwordsSpendsFor.addTitle(to, title)
+        return FlatInApprovalwordsSpendsFor.endInApprovalwordsSpendsFor(to)
     }
 
     fun inApprovalwordsFieldWords(from: FieldWordsOfApprovalwords): Int {
@@ -770,7 +785,7 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
     fun inApprovalwordsStartWords(from: StartWordsOfApprovalwords): Int {
         val title = inApprovalwordsSentence(from.title)
         val note = from.note?.let { inApprovalwordsSentence(it) } ?: 0
-        val programs = places(from.programs) { pairOfListNamed511InOrderAndListNamed511InOrder(it) }
+        val programs = places(from.programs) { pairOfListNamed513InOrderAndListNamed513InOrder(it) }
         FlatInApprovalwordsStartWords.startInApprovalwordsStartWords(to)
         FlatInApprovalwordsStartWords.addTitle(to, title)
         FlatInApprovalwordsStartWords.addNote(to, note)
@@ -863,12 +878,12 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
         return FlatPairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue.endPairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue(to)
     }
 
-    private fun pairOfListNamed511InOrderAndListNamed511InOrder(from: Pair<List<SettingValueOfApprovalwords>, List<SettingValueOfApprovalwords>>): Int {
+    private fun pairOfListNamed513InOrderAndListNamed513InOrder(from: Pair<List<SettingValueOfApprovalwords>, List<SettingValueOfApprovalwords>>): Int {
         val first = places(from.first) { inApprovalwordsSettingValue(it) }
         val second = places(from.second) { inApprovalwordsSettingValue(it) }
-        FlatPairOfListNamed511InOrderAndListNamed511InOrder.startPairOfListNamed511InOrderAndListNamed511InOrder(to)
-        FlatPairOfListNamed511InOrderAndListNamed511InOrder.addFirst(to, first)
-        FlatPairOfListNamed511InOrderAndListNamed511InOrder.addSecond(to, second)
-        return FlatPairOfListNamed511InOrderAndListNamed511InOrder.endPairOfListNamed511InOrderAndListNamed511InOrder(to)
+        FlatPairOfListNamed513InOrderAndListNamed513InOrder.startPairOfListNamed513InOrderAndListNamed513InOrder(to)
+        FlatPairOfListNamed513InOrderAndListNamed513InOrder.addFirst(to, first)
+        FlatPairOfListNamed513InOrderAndListNamed513InOrder.addSecond(to, second)
+        return FlatPairOfListNamed513InOrderAndListNamed513InOrder.endPairOfListNamed513InOrderAndListNamed513InOrder(to)
     }
 }

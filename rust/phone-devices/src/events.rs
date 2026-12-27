@@ -185,8 +185,12 @@ pub enum KeyLook {
     There(P256PublicKey),
     /// There's none, or it can't be used any more, and a new one could be made.
     Gone,
-    /// There's none, and none can be made, because the phone has no screen lock (on Android 10: no fingerprint).
+    /// There's none, and none can be made, because the phone has no screen lock.
     NoScreenLock,
+    /// Android 10 has a screen lock but no fingerprint or face is enrolled.
+    NoFinger,
+    /// Android 10 has a screen lock but no sensor for the check.
+    NoSensor,
     /// Android couldn't say it. It's asked again at the next return to the front.
     NotKnown,
 }
@@ -194,8 +198,12 @@ pub enum KeyLook {
 /// Why there's no key after [`Action::MakeKey`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NoKey {
-    /// The phone has no screen lock (on Android 10: no fingerprint).
+    /// The phone has no screen lock.
     NoScreenLock,
+    /// Android 10 has a screen lock but no fingerprint or face is enrolled.
+    NoFinger,
+    /// Android 10 has a screen lock but no sensor for the check.
+    NoSensor,
     /// Android couldn't make one for another reason.
     Failed,
 }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -95,13 +96,18 @@ sealed interface ToRecovery {
  *
  * @param page null while the core has said nothing.
  * @param means how Android checks the person on this phone.
+ * @param leftBehind the names of partial copies Android couldn't delete, or null names if the provider didn't give them.
+ * @param sawLeftBehind called when a warning enters the visible part of the page, not when the stack prepares a page offscreen.
  */
 @Composable
-fun RecoveryScreen(page: RecoveryPage?, means: Means, does: (OnRecovery) -> Unit, goes: (ToRecovery) -> Unit) = when (page) {
+fun RecoveryScreen(
+    page: RecoveryPage?, means: Means, does: (OnRecovery) -> Unit, goes: (ToRecovery) -> Unit,
+    leftBehind: List<String?> = emptyList(), sawLeftBehind: () -> Unit = {},
+) = when (page) {
     null -> Page(null, { goes(ToRecovery.Back) }, say(R.string.page_back), hasCome = false) {}
-    is RecoveryPage.Card -> AskedFile(page.cardPage, means, does, goes)
+    is RecoveryPage.Card -> AskedFile(page.cardPage, means, does, goes, leftBehind, sawLeftBehind)
     is RecoveryPage.File -> when (val opening = page.filePage.opening) {
-        is OpeningPage.Start -> OpensFile(page.filePage, opening, does, goes)
+        is OpeningPage.Start -> OpensFile(page.filePage, opening, does, goes, leftBehind, sawLeftBehind)
         is OpeningPage.Words -> TheirWords(opening, does)
     }
 }
@@ -109,7 +115,10 @@ fun RecoveryScreen(page: RecoveryPage?, means: Means, does: (OnRecovery) -> Unit
 // ---- A computer asks for a file ----
 
 @Composable
-private fun AskedFile(card: CardPage, means: Means, does: (OnRecovery) -> Unit, goes: (ToRecovery) -> Unit) {
+private fun AskedFile(
+    card: CardPage, means: Means, does: (OnRecovery) -> Unit, goes: (ToRecovery) -> Unit,
+    leftBehind: List<String?>, sawLeftBehind: () -> Unit,
+) {
     // A tap here allows something, so no other app may lie over it.
     OnlyThisWindow()
     val making = (card.now as? CardNow.Is)?.making ?: return NoCard(card, goes)
@@ -122,7 +131,7 @@ private fun AskedFile(card: CardPage, means: Means, does: (OnRecovery) -> Unit, 
         foot = { Buttons(making, card.name, means, touches, goes) },
         last = if (page.declines) ({ TheNo(page, touches) }) else null,
     ) {
-        if (page.stage == Stage.Asked) asked(card, making) else madeSoFar(card, making)
+        if (page.stage == Stage.Asked) asked(card, making) else madeSoFar(card, making, leftBehind, sawLeftBehind)
     }
     RecoveryWords.leaveQuestion(card)?.let { question ->
         Sheet(
@@ -169,13 +178,15 @@ private fun PageScope.asked(card: CardPage, making: MakingNow) {
 }
 
 /** From the tap on: the three steps, and what has come of them. */
-private fun PageScope.madeSoFar(card: CardPage, making: MakingNow) {
+private fun PageScope.madeSoFar(card: CardPage, making: MakingNow, leftBehind: List<String?>, sawLeftBehind: () -> Unit) {
     val stage = making.page.stage
     item("title") {
         Box(Modifier.padding(start = 22.dp, end = 22.dp, top = 14.dp, bottom = 12.dp).semantics { heading() }) { Paragraph(say(R.string.recovery_title), Letters.Large) }
     }
     val steps = RecoveryWords.steps(stage, card.name)
     if (steps.isNotEmpty()) item("steps") { StepsCard(steps.map { StepLine(say(it.text), markOf(it.mark, stage), say(RecoveryWords.mark(it.mark))) }) }
+    val showsCopies = leftBehind.isNotEmpty() && (stage is Stage.Unsaved || stage is Stage.Saving)
+    if (showsCopies) unfinishedCopies(leftBehind, sawLeftBehind)
     when (stage) {
         Stage.CannotLock -> RecoveryWords.cannotLock(card).let { problem -> item("problem") { RowsCard { Row(say(problem.title), problem.text?.let { say(it) }, WARNS) } } }
         is Stage.Saved -> saved(RecoveryWords.savedLines(card))
@@ -186,7 +197,9 @@ private fun PageScope.madeSoFar(card: CardPage, making: MakingNow) {
         Stage.Declining -> RecoveryWords.stageNote(stage)?.let { item("declining") { RowsCard { Row(say(it), start = Start.AWheel) } } }
         Stage.Asked, Stage.Passkey, Stage.Approval, Stage.Sealing, Stage.Again, Stage.NeedsPasskey, is Stage.Unsaved, is Stage.Saving -> {
             RecoveryWords.stageNote(stage)?.let { note(say(it)) }
-            RecoveryWords.unsavedNote(stage)?.let { note(say(it)) }
+            val unsaved = RecoveryWords.unsavedNote(stage)
+            if (unsaved != null) note(say(unsaved))
+            else if (showsCopies) note(say(RecoveryWords.notSavedOutside()))
             RecoveryWords.againNote(stage)?.let { note(say(it)) }
         }
     }
@@ -207,6 +220,17 @@ private fun PageScope.leftOver(card: CardPage, making: MakingNow) {
 }
 
 private val WARNS = Start.ASign(Sign.Warning, Tone.Amber)
+
+private fun PageScope.unfinishedCopies(names: List<String?>, sawLeftBehind: () -> Unit) {
+    names.take(3).forEachIndexed { index, name ->
+        item("unfinished copy $index") {
+            val warning = RecoveryWords.leftBehind(name)
+            Box(Modifier.onVisibilityChanged(minFractionVisible = 0f) { if (it) sawLeftBehind() }) {
+                RowsCard { Row(say(warning.title), warning.text?.let { say(it) }, WARNS) }
+            }
+        }
+    }
+}
 
 /** While the page waits for a tap, sealing the file, which is the last step, isn't going on, so no wheel turns for it. */
 private fun markOf(mark: RecoveryMark, stage: Stage): StepMark = when (mark) {
@@ -249,7 +273,10 @@ private fun TheNo(page: RecoveryState, touches: (Touch) -> Unit) {
 // ---- Opening a file ----
 
 @Composable
-private fun OpensFile(file: FilePage, opening: OpeningPage.Start, does: (OnRecovery) -> Unit, goes: (ToRecovery) -> Unit) = Page(
+private fun OpensFile(
+    file: FilePage, opening: OpeningPage.Start, does: (OnRecovery) -> Unit, goes: (ToRecovery) -> Unit,
+    leftBehind: List<String?>, sawLeftBehind: () -> Unit,
+) = Page(
     say(RecoveryWords.openingTitle(opening)), { goes(ToRecovery.Back) }, say(R.string.page_back),
     foot = {
         RecoveryWords.openButton(opening)?.let { MainButton(say(it), { does(OnRecovery.Choose) }, if (opening.isBusy) Press.UnderWay else Press.Yes, sign = Sign.File) }
@@ -260,6 +287,7 @@ private fun OpensFile(file: FilePage, opening: OpeningPage.Start, does: (OnRecov
             for (words in RecoveryWords.openingIntro()) Paragraph(say(words), Letters.Quote, Tone.Soft)
         }
     }
+    unfinishedCopies(leftBehind, sawLeftBehind)
     rowsCard(file.unfinished, { "${it.computer.text} ${it.card}" }) { AnUnfinished(it, goes) }
     RecoveryWords.openTroubleOrNull(opening)?.let { trouble -> item("trouble") { RowsCard { Row(say(trouble.title), trouble.text?.let { say(it) }, WARNS) } } }
 }

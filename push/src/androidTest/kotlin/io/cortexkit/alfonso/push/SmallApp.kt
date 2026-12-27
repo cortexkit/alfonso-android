@@ -33,9 +33,11 @@ class StartPage : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         arrives(intent)
-        (application as SmallApp).alerts.open = {
-            opened += it
-            Log.i("alfonso-alerts-test", "opened ${it.javaClass.simpleName}")
+        val alerts = (application as SmallApp).alerts
+        alerts.open = { ticket, target ->
+            opened += target
+            alerts.wasOpened(ticket)
+            Log.i("alfonso-alerts-test", "opened ${target.javaClass.simpleName}")
         }
     }
 

@@ -158,6 +158,12 @@ sealed interface NotHere {
     /** "To approve this, set up a screen lock on this device." */
     data object NoScreenLock : NotHere
 
+    /** "To approve this, add a fingerprint or your face." See [NoCheck.NoFinger]. */
+    data object NoFinger : NotHere
+
+    /** "This device can't approve this." See [NoCheck.NoSensor]. */
+    data object NoSensor : NotHere
+
     /**
      * "This phone isn't set up to approve permissions on studio yet. You can still decline." It names the computer that
      * has the card.

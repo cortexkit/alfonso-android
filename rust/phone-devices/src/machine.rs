@@ -576,7 +576,10 @@ impl Known {
 
     fn look_at_key_again(&mut self, turn: &mut Turn) {
         // Whoever comes back may have set a screen lock meanwhile, or removed it.
-        let may_differ = matches!(self.key, Key::NotLooked | Key::NoScreenLock | Key::ToSetUp);
+        let may_differ = matches!(
+            self.key,
+            Key::NotLooked | Key::NoScreenLock | Key::NoFinger | Key::NoSensor | Key::ToSetUp
+        );
         if may_differ && !self.is_looking_at_key && self.set_up.is_none() {
             self.is_looking_at_key = true;
             turn.act(Action::LookAtKey);
@@ -600,6 +603,8 @@ impl Known {
             // The account knows a key that this phone doesn't have any more, and takes no other one.
             (Some(_), _) => Key::Elsewhere,
             (None, KeyLook::NoScreenLock) => Key::NoScreenLock,
+            (None, KeyLook::NoFinger) => Key::NoFinger,
+            (None, KeyLook::NoSensor) => Key::NoSensor,
             (None, KeyLook::There(_) | KeyLook::Gone) => Key::ToSetUp,
         };
     }

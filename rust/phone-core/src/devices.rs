@@ -576,6 +576,8 @@ impl Work {
                 key.map_or(KeySaid::Failed, KeySaid::There)
             }
             Answer::ApprovalKey(ApprovalKeyIs::NoScreenLock) => KeySaid::NoScreenLock,
+            Answer::ApprovalKey(ApprovalKeyIs::NoFinger) => KeySaid::NoFinger,
+            Answer::ApprovalKey(ApprovalKeyIs::NoSensor) => KeySaid::NoSensor,
             _ => KeySaid::Failed,
         };
         self.doing(|doing| doing.approval_key_is(said, now.now()));
@@ -665,6 +667,8 @@ impl Work {
             }
             Answer::ApprovalKey(ApprovalKeyIs::Missing) | Answer::Gone => KeyLook::Gone,
             Answer::ApprovalKey(ApprovalKeyIs::NoScreenLock) => KeyLook::NoScreenLock,
+            Answer::ApprovalKey(ApprovalKeyIs::NoFinger) => KeyLook::NoFinger,
+            Answer::ApprovalKey(ApprovalKeyIs::NoSensor) => KeyLook::NoSensor,
             _ => KeyLook::NotKnown,
         };
         self.tell_devices(Event::KeyLooked(look), now);
@@ -676,6 +680,8 @@ impl Work {
                 public_key(key).ok_or(NoKey::Failed)
             }
             Answer::ApprovalKey(ApprovalKeyIs::NoScreenLock) => Err(NoKey::NoScreenLock),
+            Answer::ApprovalKey(ApprovalKeyIs::NoFinger) => Err(NoKey::NoFinger),
+            Answer::ApprovalKey(ApprovalKeyIs::NoSensor) => Err(NoKey::NoSensor),
             _ => Err(NoKey::Failed),
         };
         self.tell_devices(Event::KeyMade(call, made), now);

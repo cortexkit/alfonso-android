@@ -37,14 +37,18 @@ public final class InApprovalwordsHead extends Table {
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence askedOn(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence callsItself() { return callsItself(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence callsItself(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence filedBy() { return filedBy(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence filedBy(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalwordsHead(FlatBufferBuilder builder,
       int titleOffset,
       int workOffset,
       int placeOffset,
       int askedOnOffset,
-      int callsItselfOffset) {
-    builder.startTable(5);
+      int callsItselfOffset,
+      int filedByOffset) {
+    builder.startTable(6);
+    InApprovalwordsHead.addFiledBy(builder, filedByOffset);
     InApprovalwordsHead.addCallsItself(builder, callsItselfOffset);
     InApprovalwordsHead.addAskedOn(builder, askedOnOffset);
     InApprovalwordsHead.addPlace(builder, placeOffset);
@@ -53,12 +57,13 @@ public final class InApprovalwordsHead extends Table {
     return InApprovalwordsHead.endInApprovalwordsHead(builder);
   }
 
-  public static void startInApprovalwordsHead(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInApprovalwordsHead(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(0, titleOffset, 0); }
   public static void addWork(FlatBufferBuilder builder, int workOffset) { builder.addOffset(1, workOffset, 0); }
   public static void addPlace(FlatBufferBuilder builder, int placeOffset) { builder.addOffset(2, placeOffset, 0); }
   public static void addAskedOn(FlatBufferBuilder builder, int askedOnOffset) { builder.addOffset(3, askedOnOffset, 0); }
   public static void addCallsItself(FlatBufferBuilder builder, int callsItselfOffset) { builder.addOffset(4, callsItselfOffset, 0); }
+  public static void addFiledBy(FlatBufferBuilder builder, int filedByOffset) { builder.addOffset(5, filedByOffset, 0); }
   public static int endInApprovalwordsHead(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // title

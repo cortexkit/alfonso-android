@@ -38,7 +38,7 @@ internal interface Library {
      */
     fun fillVideo(video: Long, into: ByteArray, at: Long, patience: Long): Int
 
-    // The four below are for alerts, and no core has to run for them. See [AlertFile]. The folder is that of `alerts.db`.
+    // The five below are for alerts, and no core has to run for them. See [AlertFile]. The folder is that of `alerts.db`.
 
     /** Null when there's no key. */
     fun alertKey(folder: String, appVersion: String): ByteArray?
@@ -49,6 +49,7 @@ internal interface Library {
 
     /** The ticket is a text in UTF-8, and it can be anything, because it comes from an intent. Null when nobody knows it. */
     fun tap(folder: String, appVersion: String, ticket: ByteArray): ByteArray?
+    fun wasOpened(folder: String, appVersion: String, ticket: ByteArray)
 }
 
 /** The Rust side is `rust/phone-jni/src/java.rs`. */
@@ -69,4 +70,5 @@ internal object NativeLibrary : Library {
     external override fun alert(folder: String, appVersion: String, arrived: ByteArray, key: ByteArray?, now: Long): ByteArray
     external override fun alertDone(folder: String, appVersion: String, receipt: Long)
     external override fun tap(folder: String, appVersion: String, ticket: ByteArray): ByteArray?
+    external override fun wasOpened(folder: String, appVersion: String, ticket: ByteArray)
 }

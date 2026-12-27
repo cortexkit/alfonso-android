@@ -68,6 +68,8 @@ pub(crate) struct OwnKey {
 pub(crate) enum KeySaid {
     There(Box<OwnKey>),
     NoScreenLock,
+    NoFinger,
+    NoSensor,
     /// It couldn't be made, or Android has said something else.
     Failed,
 }
@@ -77,6 +79,8 @@ enum Key {
     NotKnown,
     There(Box<OwnKey>),
     NoScreenLock,
+    NoFinger,
+    NoSensor,
     Failed,
 }
 
@@ -369,6 +373,8 @@ impl Signers {
         let new = match said {
             KeySaid::There(key) => Key::There(key),
             KeySaid::NoScreenLock => Key::NoScreenLock,
+            KeySaid::NoFinger => Key::NoFinger,
+            KeySaid::NoSensor => Key::NoSensor,
             KeySaid::Failed => Key::Failed,
         };
         let is_same = match (&self.key, &new) {
@@ -380,6 +386,7 @@ impl Signers {
             self.all_begin_anew(now);
         }
         match self.key {
+            // Removing the screen lock invalidates the approval key. A missing biometric check is not evidence that the tap key was invalidated.
             Key::NoScreenLock => self.second_goes(),
             _ => self.is_second_of_this_first(),
         }
@@ -740,6 +747,8 @@ impl Signers {
         let key = match &self.key {
             Key::There(key) => Some(key),
             Key::NoScreenLock => return Err(NotHere::NoScreenLock),
+            Key::NoFinger => return Err(NotHere::NoFinger),
+            Key::NoSensor => return Err(NotHere::NoSensor),
             Key::NotKnown | Key::Failed => None,
         };
         let session = self.sessions.get(&checks).ok_or(match vault {

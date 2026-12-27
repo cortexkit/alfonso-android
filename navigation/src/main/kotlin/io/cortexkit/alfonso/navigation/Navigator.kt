@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.navigation
 import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Stage
+import io.cortexkit.alfonso.bridge.alerts.Ticket
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -11,8 +12,9 @@ import kotlinx.coroutines.flow.StateFlow
  * whenever it likes. Only the main thread may change it. [where], and with it [note], can be read from any thread.
  *
  * @param choose tells the core which Fonso is chosen from now on.
+ * @param wasOpened lets the alerts forget a ticket once its page has opened or is no longer wanted.
  */
-class Navigator(private val choose: (FonsoId) -> Unit) {
+class Navigator(private val wasOpened: (Ticket) -> Unit = {}, private val choose: (FonsoId) -> Unit) {
     private val whereNow = MutableStateFlow(Where())
 
     /** Which page is open. */
@@ -37,7 +39,7 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
     /** How many alerts have led to the notices, see [AtNotices.visit]. */
     private var visits = 0
 
-    private class Ticketed(val ticket: String, val target: Target)
+    private class Ticketed(val ticket: String, val target: Target, val alert: Ticket?)
 
     // ---- Inside of the app ----
 
@@ -141,9 +143,27 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
      *   new activity again.
      */
     fun fromOutside(ticket: String, target: Target) {
-        if (ticket in used) return
-        waiting = Ticketed(ticket, target)
+        fromOutside(ticket, target, alert = null)
+    }
+
+    /** A null target needs no page. Returns false if the same tap was already received. */
+    fun fromOutside(ticket: Ticket, target: Target?): Boolean = fromOutside(ticket.text, target, ticket)
+
+    private fun fromOutside(ticket: String, target: Target?, alert: Ticket?): Boolean {
+        if (ticket in used || waiting?.ticket == ticket) return false
+        val replaced = waiting
+        waiting = target?.let { Ticketed(ticket, it, alert) }
+        // A second tap changes what the person wants to see. The earlier page must not open on a restart.
+        if (replaced?.alert != null) {
+            uses(replaced.ticket)
+            wasOpened(replaced.alert)
+        }
+        if (target == null && alert != null) {
+            uses(ticket)
+            wasOpened(alert)
+        }
         opensWhatWaits()
+        return true
     }
 
     /**
@@ -159,10 +179,10 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
     }
 
     private fun opensWhatWaits() {
-        val (ticket, target) = waiting?.takeIf { isReady }?.let { it.ticket to it.target } ?: return
+        val next = waiting?.takeIf { isReady } ?: return
         waiting = null
-        used = (used + ticket).takeLast(TICKETS)
-        when (target) {
+        uses(next.ticket)
+        when (val target = next.target) {
             is Target.Page -> {
                 messageNow.value = null
                 goes(Where(above = listOf(target.page)))
@@ -181,6 +201,11 @@ class Navigator(private val choose: (FonsoId) -> Unit) {
                 goes(Where(sheet = Sheet.Bell, notices = AtNotices(target.notice, ++visits)))
             }
         }
+        next.alert?.let(wasOpened)
+    }
+
+    private fun uses(ticket: String) {
+        used = (used + ticket).takeLast(TICKETS)
     }
 
     private fun goes(where: Where) {

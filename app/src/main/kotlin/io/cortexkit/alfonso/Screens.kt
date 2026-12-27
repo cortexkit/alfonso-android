@@ -47,7 +47,7 @@ internal class Screens(private val application: AlfonsoApplication, private val 
 
     val moments = Moments(core::timeOfDay, SystemClock::elapsedRealtime)
     val faces = facesOf(application.resources, core::picturesFolder, worker, core::pictureIsGone)
-    val navigator: Navigator = Navigator { open.chooses(it) }
+    val navigator: Navigator = Navigator(wasOpened = application.alerts::wasOpened) { open.chooses(it) }
     val says = AndroidSays(application, worker, main) { core.command(Kind.PhoneSpeech(it)) }
     val putOff = PutOff(application, worker, main)
     val settings = AppSettings(application, worker, main)
@@ -138,6 +138,15 @@ internal class Screens(private val application: AlfonsoApplication, private val 
         application.androidPages.looksAgain()
     }
 
+    private val recoveryWarnings = RecoveryWarnings(application.androidPages::unfinishedCopiesAreKnown)
+
+    fun sawUnfinishedRecovery(page: Destination.Recovery) {
+        val where = navigator.where.value
+        if (isUp && !callPlace.isShown && where.sheet == null && where.program == null && where.above.lastOrNull() == page) {
+            recoveryWarnings.saw(page)
+        }
+    }
+
     init {
         // The first screen asks for it before it draws anything.
         worker.execute { application.nightMode.read() }
@@ -163,7 +172,12 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                     open.followsWindow(here, fonso, desk)
                 }
             }
-            launch { navigator.where.drop(1).collect { callPlace.navigationChanged(it) } }
+            launch {
+                navigator.where.drop(1).collect {
+                    callPlace.navigationChanged(it)
+                    recoveryWarnings.navigationChanged(it.above)
+                }
+            }
             // Not from the screen, which hears of nothing while the app is in the back.
             launch { combine(core.pages.calls, core.pages.app) { calls, app -> calls?.facts?.call to (app?.facts?.leaving != null) }.collect { (call, isLeaving) -> callPlace.stands(call, isLeaving) } }
             launch { core.leads.collect { leads -> leads.forEach(::follow) } }
@@ -176,6 +190,7 @@ internal class Screens(private val application: AlfonsoApplication, private val 
             launch {
                 core.leftAccounts.drop(1).collect {
                     navigator.startsOver()
+                    application.androidPages.unfinishedCopiesAreKnown()
                     deskPicked = null
                     focusedChat = null
                     touchedChat = null
@@ -228,7 +243,7 @@ internal class Screens(private val application: AlfonsoApplication, private val 
     }
 
     private fun listens() {
-        application.alerts.open = { navigator.goesTo(it) { kind -> core.command(kind) } }
+        application.alerts.open = { ticket, target -> navigator.goesTo(ticket, target) { kind -> core.command(kind) } }
         // The page of a call lies over the chat, and the navigator knows nothing of it.
         application.alerts.isSeen = { alert ->
             val reads = readsNewest.takeIf { isUp && !callPlace.isShown && (!atDesk || chatAttention.value == it) }
