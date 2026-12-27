@@ -394,3 +394,33 @@ fn a_recorded_delete_is_found_after_a_lost_answer() {
     ];
     assert_eq!(rows, [remains]);
 }
+
+/// A press in a module can take many permissions away at once. That's one entry, with a line for each of them.
+#[test]
+fn what_a_press_in_a_module_took_away_is_one_entry() {
+    let folder =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/approvals-history-removals-v1");
+    let mut all = String::new();
+    for file in [
+        "ability-reduced",
+        "denial-removed",
+        "plugin-off",
+        "without-by",
+        "server-removed",
+    ] {
+        let sample = fs::read(folder.join(format!("{file}.json"))).expect("a sample");
+        let sample: Value = serde_json::from_slice(&sample).expect("JSON");
+        let step = json!({
+            "reply": sample["history"]["reply"],
+            "request": {"method": HISTORY},
+        });
+        let page = page_of(&step);
+        assert!(!page.contains("NOT ALL OF IT"), "{file}:\n{page}");
+        writeln!(all, "== {file}\n{page}").unwrap();
+    }
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/behaviour/removals.txt");
+    if std::env::var("PHONE_HISTORY_PAGES").is_ok_and(|what| what == "write") {
+        fs::write(&path, &all).expect("it can be written");
+    }
+    assert_eq!(all, fs::read_to_string(&path).unwrap_or_default());
+}

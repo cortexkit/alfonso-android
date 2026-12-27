@@ -11,3 +11,7 @@ folder anew and change the version and this sum here. Don't edit a file to make 
 `tests/behaviour/pages.txt` has what the page makes of each step. Not recorded are a paired computer (`deviceKind: "computer"`), a
 lasting yes for somebody who didn't ask, a device that is gone without a name, and a kind that nobody knows. The tests make those up
 themselves.
+
+`approvals-history-removals-v1` has five of the service's recordings of what a press in a module took away, from before the release that has
+them. Only the part `history` of each file is for an app; `reports` is what the module told the service. New about them is only that
+one entry can be about several permissions and several Fonsos.
