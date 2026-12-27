@@ -42,7 +42,7 @@
   },
   {
    "name": "alfonso-chat",
-   "version": "0.20.0",
+   "version": "0.21.0",
    "license": "MIT",
    "texts": [
     286
@@ -50,7 +50,7 @@
   },
   {
    "name": "alfonso-chat-facts",
-   "version": "0.20.0",
+   "version": "0.21.0",
    "license": "MIT",
    "texts": [
     286
@@ -58,7 +58,7 @@
   },
   {
    "name": "alfonso-chat-rows",
-   "version": "0.20.0",
+   "version": "0.21.0",
    "license": "MIT",
    "texts": [
     286
@@ -1107,7 +1107,7 @@
   },
   {
    "name": "approval-words",
-   "version": "0.20.0",
+   "version": "0.21.0",
    "license": "MIT",
    "texts": [
     286
@@ -1294,7 +1294,7 @@
   },
   {
    "name": "chat-outbox",
-   "version": "0.20.0",
+   "version": "0.21.0",
    "license": "MIT",
    "texts": [
     286
@@ -2891,7 +2891,7 @@
   },
   {
    "name": "link-words",
-   "version": "0.20.0",
+   "version": "0.21.0",
    "license": "MIT AND MPL-2.0",
    "texts": [
     286,
@@ -3176,7 +3176,7 @@
   },
   {
    "name": "phone-approval",
-   "version": "0.20.0",
+   "version": "0.21.0",
    "license": "MIT",
    "texts": [
     286
@@ -3184,7 +3184,7 @@
   },
   {
    "name": "phone-signed",
-   "version": "0.20.0",
+   "version": "0.21.0",
    "license": "MIT",
    "texts": [
     286
@@ -3192,7 +3192,7 @@
   },
   {
    "name": "phone-worker",
-   "version": "0.20.0",
+   "version": "0.21.0",
    "license": "MIT",
    "texts": [
     286
@@ -3646,7 +3646,7 @@
   },
   {
    "name": "service-answers",
-   "version": "0.20.0",
+   "version": "0.21.0",
    "license": "MIT",
    "texts": [
     286
@@ -3686,7 +3686,7 @@
   },
   {
    "name": "signed-answers",
-   "version": "0.20.0",
+   "version": "0.21.0",
    "license": "MIT",
    "texts": [
     286
@@ -3862,7 +3862,7 @@
   },
   {
    "name": "tick-list",
-   "version": "0.20.0",
+   "version": "0.21.0",
    "license": "MIT",
    "texts": [
     286

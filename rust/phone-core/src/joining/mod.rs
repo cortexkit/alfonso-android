@@ -553,6 +553,22 @@ pub(crate) enum AskedFor {
     LeavingSignature,
 }
 
+impl AskedFor {
+    /// Whether Android checks the person for it. The end of such a prompt counts only for a few seconds.
+    pub(crate) const fn is_the_persons_word(&self) -> bool {
+        matches!(
+            self,
+            Self::Check
+                | Self::CheckToRun(_)
+                | Self::YesSignature(_)
+                | Self::FeatureSignature(_)
+                | Self::FeatureCheck(_)
+                | Self::Approval(_)
+                | Self::LeavingSignature
+        )
+    }
+}
+
 impl Work {
     /// Android has answered a step of signing in.
     pub(crate) fn sign_in_was_answered(&mut self, number: AskId, answer: Answer, now: Time) {

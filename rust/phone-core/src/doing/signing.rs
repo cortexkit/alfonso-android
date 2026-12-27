@@ -567,8 +567,8 @@ impl Doing {
         }
     }
 
-    /// Android's prompt has ended. The end of one that was taken back changes nothing.
-    pub fn signed(&mut self, number: SignFor, end: SignEnd, now: Now) {
+    /// Android's prompt has ended, at the moment `at`. The end of one that was taken back changes nothing.
+    pub fn signed(&mut self, number: SignFor, end: SignEnd, at: Millis, now: Now) {
         if self.signing.prompt.take_if(|its| *its == number).is_none() {
             return;
         }
@@ -580,7 +580,7 @@ impl Doing {
         match number {
             SignFor::Card(number) => {
                 let is_signed = matches!(end, SignEnd::Signature(_));
-                self.tell_approval_after(Event::Signed(number, end), is_signed, now);
+                self.tell_approval_after(Event::Signed(number, end, at), is_signed, now);
             }
             SignFor::Permission(number) => self.act(Do::PermissionsSigned(number, end)),
         }
@@ -590,7 +590,7 @@ impl Doing {
     pub(super) fn signs_nothing_when_locked(&mut self, now: Now) {
         if let Some(number) = self.signing.prompt {
             self.act(Do::EndSign(number));
-            self.signed(number, SignEnd::Cancelled, now);
+            self.signed(number, SignEnd::Cancelled, now.steady, now);
         }
         self.signing.waits = None;
         let introduced = self.signing.introduced.take();
@@ -599,7 +599,8 @@ impl Doing {
             self.act(Do::EndSignByTap(number));
         }
         if let Some(number) = introduced.or(taps) {
-            self.tell_approval(Event::Signed(number, SignEnd::Cancelled), now);
+            let ended = Event::Signed(number, SignEnd::Cancelled, now.steady);
+            self.tell_approval(ended, now);
         }
     }
 
@@ -705,7 +706,8 @@ impl Doing {
             self.signing.signers.second_is_gone();
         }
         let is_signed = matches!(end, SignEnd::Signature(_));
-        self.tell_approval_after(Event::Signed(number, end), is_signed, now);
+        // Nobody was checked for this one, so no moment before now says anything.
+        self.tell_approval_after(Event::Signed(number, end, now.steady), is_signed, now);
     }
 
     // The names
