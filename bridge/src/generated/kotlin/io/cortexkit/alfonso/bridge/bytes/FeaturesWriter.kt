@@ -517,10 +517,12 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
     fun inFeaturesRefusedMessage(from: RefusedMessageOfFeatures): Int {
         val card = text(from.card.text)
         val computer = text(from.computer.text)
+        val program = from.program?.let { all.programs.inProgramsProgram(it) } ?: 0
         val harness = text(from.harness)
         FlatInFeaturesRefusedMessage.startInFeaturesRefusedMessage(to)
         FlatInFeaturesRefusedMessage.addCard(to, card)
         FlatInFeaturesRefusedMessage.addComputer(to, computer)
+        FlatInFeaturesRefusedMessage.addProgram(to, program)
         FlatInFeaturesRefusedMessage.addHarness(to, harness)
         FlatInFeaturesRefusedMessage.addIsBroken(to, from.isBroken)
         return FlatInFeaturesRefusedMessage.endInFeaturesRefusedMessage(to)

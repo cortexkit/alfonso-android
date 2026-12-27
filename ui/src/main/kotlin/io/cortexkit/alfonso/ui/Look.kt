@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import io.cortexkit.alfonso.design.Face
 import io.cortexkit.alfonso.design.R
 import io.cortexkit.alfonso.design.TextLook
+import io.cortexkit.alfonso.words.isFromRight
 import io.cortexkit.alfonso.words.textsOf
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.FutureTask
@@ -93,6 +95,8 @@ private fun InLook(moments: Moments, faces: Faces, overlays: Overlays, isOnPaper
         LocalOverlays provides overlays,
         LocalIndication provides look.pressed,
         LocalTextSelectionColors provides look.selection,
+        // Nobody else may ask for the direction of the phone, which can speak another language than the app.
+        LocalLayoutDirection provides look.direction,
     ) {
         val taken = remember { TakenAbove() }
         Column(Modifier.fillMaxSize().then(if (isOnPaper) Modifier.background(look.colors.paper) else Modifier)) {
@@ -147,6 +151,8 @@ internal class Look(context: Context) {
     val texts = textsOf(context.resources)
     val pressed = PressedIndication(colors.ink)
     val selection = TextSelectionColors(handleColor = colors.amber, backgroundColor = colors.amber.copy(alpha = 0.3f))
+    /** The direction of the app's own language, for every page. */
+    val direction = if (isFromRight(context.resources)) LayoutDirection.Rtl else LayoutDirection.Ltr
     val isDark = context.resources.configuration.uiMode and UI_MODE_NIGHT_MASK == UI_MODE_NIGHT_YES
     private val app = context.applicationContext
     private val resources = context.resources

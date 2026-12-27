@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use phone_merge::{ComputerKey, FonsoId, Millis};
+use phone_programs::Program;
 use phone_wire::{FleetRow, SwitchState};
 use serde_json::json;
 
@@ -11,7 +12,7 @@ use crate::events::{
     End, Model, ModelList, Order, Place, QuestionId, ReadId, Refusal, Runner, Tap, TapId, WatchId,
 };
 use crate::limits::{MODELS_PENDING, POLL};
-use crate::moves::{Harness, Offered, Record, Target};
+use crate::moves::{Harness, Offered, Record, Target, WhyNot, seen_from};
 use crate::page::{
     MoveCard, MoveQuestion, MoveSheet, MoveState, OnItsWay, Start, StartState, StopNews, Trouble,
 };
@@ -89,7 +90,8 @@ impl Question {
     }
 
     fn can_be_answered(&self) -> bool {
-        self.target.is_offered() && (self.notice().is_none() || self.is_shown)
+        // That the Fonso doesn't run there already isn't asked again here: `looks_at_the_sheet` closes the question as soon as it does.
+        self.target.is_offered(None) && (self.notice().is_none() || self.is_shown)
     }
 }
 
@@ -122,6 +124,15 @@ struct Stopping {
 
 fn listed(row: Option<&FleetRow>) -> Option<&phone_wire::HarnessSwitch> {
     row?.switch.as_ref()
+}
+
+/// The program on which the Fonso runs: the target of which the computer says so, or else the one in its row of the list of Fonsos.
+fn home_of(row: Option<&FleetRow>, targets: &[Target]) -> Option<Program> {
+    let runs = |its: &&Target| its.offer == Offered::No(WhyNot::RunsOnIt);
+    if let Some(its) = targets.iter().find(runs) {
+        return Some(its.harness.program.clone());
+    }
+    Some(Program::named(&row?.residence.as_ref()?.harness))
 }
 
 impl Moving {
@@ -321,13 +332,18 @@ impl Moving {
     ) -> bool {
         let targets = self.targets.value.as_deref().unwrap_or_default();
         // From these two a person expects to get away, so there the sheet also tells why no harness can be chosen.
-        let harness = row.and_then(|row| Some(row.residence.as_ref()?.harness.as_str()));
-        let is_told = matches!(harness, Some("opencode2" | "claude-code")) && !targets.is_empty();
+        let listed = home_of(row, &[]);
+        let is_told =
+            matches!(listed, Some(Program::OpenCode | Program::ClaudeCode)) && !targets.is_empty();
+        let home = home_of(row, targets);
         // Without the last move, nobody could tell after a lost answer whether a new one has begun.
         self.status.value.is_some()
             && !is_leaving
             && !self.is_open(row)
-            && (is_told || targets.iter().any(Target::is_offered))
+            && (is_told
+                || targets
+                    .iter()
+                    .any(|target| target.is_offered(home.as_ref())))
             && computer.is_some_and(|computer| desk.may_offer(computer, START))
     }
 
@@ -344,13 +360,20 @@ impl Moving {
         self.sheet = None;
     }
 
-    pub fn chooses(&mut self, harness: &str, computer: &ComputerKey, desk: &mut Desk) {
+    pub fn chooses(
+        &mut self,
+        harness: &str,
+        row: Option<&FleetRow>,
+        computer: &ComputerKey,
+        desk: &mut Desk,
+    ) {
         if !matches!(self.sheet, Some(Sheet::Harnesses)) {
             return;
         }
         let targets = self.targets.value.as_deref().unwrap_or_default();
+        let home = home_of(row, targets);
         let target = targets.iter().find(|target| &*target.harness.id == harness);
-        if let Some(target) = target.filter(|target| target.is_offered()) {
+        if let Some(target) = target.filter(|target| target.is_offered(home.as_ref())) {
             self.asks_for_models(target.clone(), computer, desk);
         }
     }
@@ -537,10 +560,11 @@ impl Moving {
             return;
         };
         let targets = self.targets.value.as_deref().unwrap_or_default();
+        let home = home_of(row, targets);
         let now = (targets
             .iter()
             .find(|its| its.harness.id == target.harness.id))
-        .filter(|its| its.is_offered());
+        .filter(|its| its.is_offered(home.as_ref()));
         if now == Some(target) {
             return;
         }
@@ -797,10 +821,12 @@ impl Moving {
         Some(Start { to, state })
     }
 
-    pub fn sheet(&self) -> Option<MoveSheet> {
+    pub fn sheet(&self, row: Option<&FleetRow>) -> Option<MoveSheet> {
         Some(match self.sheet.as_ref()? {
             Sheet::Harnesses => MoveSheet::Harnesses {
-                targets: self.targets.value.clone().unwrap_or_default(),
+                targets: (self.targets.value.as_ref())
+                    .map(|targets| seen_from(home_of(row, targets).as_ref(), targets))
+                    .unwrap_or_default(),
             },
             Sheet::Models { target, models } => MoveSheet::Models {
                 to: target.harness.clone(),
@@ -884,7 +910,7 @@ impl Starting {
                 *was_stuck && record.state != SwitchState::Stuck
             }
             _ => {
-                record.to == self.to
+                Program::are_one(&record.to, &self.to)
                     && record.model.provider == self.model.provider
                     && record.model.model == self.model.model
             }

@@ -110,10 +110,10 @@ private fun Titled(title: Words, beside: Words?) {
         buildAnnotatedString {
             append(title.shown)
             append("  ")
-            withStyle(SpanStyle(look.colors.faint, 13.sp, FontWeight.Normal)) { append(beside.shown) }
+            withStyle(SpanStyle(look.colors.faint, 13.sp, FontWeight.Normal)) { append(beside.behind(title)) }
         }
     }
-    BasicText(both, style = style)
+    BasicText(both, style = style.merge(textDirection = title.direction))
 }
 
 /** A value in a card: its name, and at its end what changes it. [below] says what is wrong with it. */

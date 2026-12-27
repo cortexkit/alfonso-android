@@ -316,8 +316,8 @@ fun Happening(bead: Bead, words: Words, second: Words?, isLast: Boolean, isVoice
             val look = colors
             val style = LocalLook.current.style(if (isVoice) TextLook.questionInList else TextLook.second)
             BasicText(
-                words.shown,
-                style = style.merge(color = if (isGone) look.faint else if (isQuiet) look.soft else look.ink, textDecoration = if (isGone) TextDecoration.LineThrough else null),
+                words.shown, Modifier.across(words),
+                style = style.merge(textDirection = words.direction, color = if (isGone) look.faint else if (isQuiet) look.soft else look.ink, textDecoration = if (isGone) TextDecoration.LineThrough else null),
             )
             if (second != null) Text(second, TextLook.meta, look.soft, Modifier.padding(top = 2.dp, bottom = 5.dp))
         }

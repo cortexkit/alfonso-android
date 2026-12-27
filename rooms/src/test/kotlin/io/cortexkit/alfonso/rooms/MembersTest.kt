@@ -1,6 +1,9 @@
 package io.cortexkit.alfonso.rooms
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
@@ -10,8 +13,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import io.cortexkit.alfonso.bridge.BoardTrouble
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.Reach
+import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.changes.Words
+import io.cortexkit.alfonso.bridge.features.MembersPage
 import io.cortexkit.alfonso.bridge.members.Act
 import io.cortexkit.alfonso.bridge.members.Deed
 import io.cortexkit.alfonso.bridge.members.Did
@@ -46,6 +53,28 @@ class MembersTest : ScreenTest() {
 
     @Test
     fun `not all of them are known yet`() = looks("254-reading", roomPage(Look.Members, members = null, mayInvite = false, leave = Act.No, end = Act.No))
+
+    /** In place of a wheel that turns for ever: the sentence that the room's own page has for the same. */
+    @Test
+    fun `why they don't come stands there until they do`() {
+        val unknown = roomPage(Look.Members, members = null, mayInvite = false, leave = Act.No, end = Act.No)
+        looks("254-not-offered", Display.all) { MembersSheet(membersPage(unknown, trouble = BoardTrouble.NotOffered)) {} }
+        var page by mutableStateOf(membersPage(unknown, trouble = BoardTrouble.NotOffered))
+        screen({ MembersSheet(page) {} }) {
+            fun assertSays(words: String, now: MembersPage) {
+                page = now
+                waitForIdle()
+                onNodeWithText(words, substring = true).assertExists()
+                if (words != READING) onNodeWithText(READING).assertDoesNotExist()
+            }
+            assertSays("studio doesn’t share its rooms with this phone.", page)
+            assertSays("This version of Alfonso can’t read this room.", membersPage(unknown, trouble = BoardTrouble.CantBeRead))
+            assertSays("This room couldn’t be read just now.", membersPage(unknown, trouble = BoardTrouble.Fails))
+            assertSays("Not answering", membersPage(unknown, Reach.Silent(now - 7_200_000, SilentReason.NoAnswer)))
+            assertSays(READING, membersPage(unknown))
+            assertSays("Juniper", membersPage(roomPage(Look.Members)))
+        }
+    }
 
     @Test
     fun `everything that can be on its way or refused`() = looks(
@@ -123,5 +152,9 @@ class MembersTest : ScreenTest() {
                 onNodeWithContentDescription("Back").performTouchInput { click() }
             },
         )
+    }
+
+    private companion object {
+        const val READING = "Reading the room…"
     }
 }

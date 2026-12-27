@@ -23,9 +23,6 @@ pub struct NameOfModel {
     pub name: Arc<str>,
 }
 
-/// The program that needs no word beside its service, because the service runs nothing else.
-const MODEL_RUNNER: &str = "broca";
-
 /// The computer refuses a question about more names than this.
 const NAMES_AT_ONCE: usize = 64;
 
@@ -54,13 +51,14 @@ pub(crate) fn choices(module: &str, harness: &str) -> Call {
 
 /// The same for a service that hasn't said which harness it is, because it has no choice.
 pub(crate) fn choices_of(module: &str, harness: Option<&str>) -> Call {
-    let module = if harness_name(module, harness) == "pi" {
+    let module = if Program::named(harness_name(module, harness)) == Program::Pi {
         "thalamus-pi"
     } else {
         module
     };
     let mut params = json!({ "runner_module": module });
-    if let Some(harness) = harness.filter(|harness| *harness != MODEL_RUNNER) {
+    // Model Runner needs no word beside its service, because the service runs nothing else.
+    if let Some(harness) = harness.filter(|its| Program::named(its) != Program::ModelRunner) {
         params["harness"] = harness.into();
     }
     Call {

@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use phone_feature::{
-    Call, Change, ChatOf, Computer, ComputerKey, ComputerName, Event, Facts, Feature,
+    BoardTrouble, Call, Change, ChatOf, Computer, ComputerKey, ComputerName, Event, Facts, Feature,
     Fonso as Known, FonsoId, Lane, Millis, Now, Numbers, Offer, Order, Owed, PageNumber, Portrait,
     Random, Reach, Tap, TapEnd,
 };
@@ -31,6 +31,10 @@ pub struct MembersPage {
     pub computers: Arc<[MembersComputer]>,
     /// The pictures of all Fonsos that the open sheet shows, in the size of a row.
     pub faces: Arc<[FaceOf]>,
+    /// Why nothing newer comes of the open room although its computer answers. It's the word of the room's own page, so that the members say the
+    /// same as that one. While the members aren't known, it stands in their place, and so does a computer whose [`reach`](MembersComputer::reach) says
+    /// that it doesn't answer. It goes by itself as soon as the room was read again.
+    pub trouble: Option<BoardTrouble>,
 }
 
 /// A computer that can make a room or has one.
@@ -185,10 +189,12 @@ impl Members {
             name: its.name.clone(),
             reach: its.reach,
         });
+        let trouble = (facts.room_trouble).filter(|_| matches!(its, Page::Room(_)));
         let page = MembersPage {
             its: Arc::new(its),
             computers: computers.collect(),
             faces: faces.into(),
+            trouble,
         };
         if is_over {
             self.page = None;

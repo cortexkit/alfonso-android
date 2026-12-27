@@ -59,10 +59,12 @@ import io.cortexkit.alfonso.bridge.outbox.State
 import io.cortexkit.alfonso.bridge.outbox.To
 import io.cortexkit.alfonso.bridge.outbox.WaitsFor
 import io.cortexkit.alfonso.bridge.outbox.Why
+import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.question.Problem
 import io.cortexkit.alfonso.bridge.question.RecordedAnswer
 import io.cortexkit.alfonso.bridge.question.Silence
 import io.cortexkit.alfonso.bridge.question.Way
+import io.cortexkit.alfonso.bridge.setup.Harness
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -94,7 +96,10 @@ class WordsTest {
         assertEquals("On studio · status unknown", standing(Standing.Elsewhere("studio", notPaired = false)))
         assertEquals("Moved to another computer · 5m ago", standing(Standing.MovedAway(now - 5 * MINUTE)))
         assertEquals("Moving to another computer", standing(Standing.MovingTo(null, waiting = false)))
-        assertEquals("Moving to Claude Code", standing(Standing.SwitchingTo("claude-code")))
+        assertEquals("Moving to Claude Code", standing(Standing.SwitchingTo(Program.ClaudeCode)))
+        // Computers have two words for this one, and a page can have it before any computer has said its name.
+        assertEquals("Moving to OpenCode 2", standing(Standing.SwitchingTo(Program.OpenCode)))
+        assertEquals("OpenCode 2", Finished.text(SetupWords.harness(Harness("opencode", null, Program.OpenCode))!!))
         assertEquals("studio doesn’t know this phone anymore", standing(Standing.Refused(null), studio))
         assertEquals("The computer doesn’t know this phone anymore", standing(Standing.Refused(null)))
     }
@@ -312,7 +317,7 @@ class WordsTest {
         val chat = To.Chat(io.cortexkit.alfonso.bridge.outbox.Address(ComputerKey("k"), "broca", "s"), null)
         assertEquals(
             "Couldn’t be sent | This chat needs Claude Code, and it’s switched off on studio. Switch it on in Alfonso there, in the settings under Third-Party Harnesses, then send again. Your message stays here.",
-            post(State.Stopped(Why.ProgramSwitchedOff("claude-code"), "harness_broken", 0), chat),
+            post(State.Stopped(Why.ProgramSwitchedOff(Program.ClaudeCode), "harness_broken", 0), chat),
         )
         assertEquals("Couldn’t be sent | This chat works in /tmp/project, and that folder isn’t there any more. Put it back, then send again.", post(State.Stopped(Why.NoFolder("/tmp/project"), null, 0), chat))
         val vault = Awaits("runner", "credential_vault_unavailable", now, now + 5 * MINUTE, null, null)
@@ -350,7 +355,7 @@ class WordsTest {
     fun `a new code never reaches the screen`() {
         val new = "some_new_code"
         val said = listOf(
-            standing(Standing.SwitchingTo(new)), standing(Standing.SwitchStuck(new)),
+            standing(Standing.SwitchingTo(Program.Other(new))), standing(Standing.SwitchStuck(Program.Other(new))),
             Finished.text(TapWords.end(End.Refused(Refused.Code(new)), null, null)!!), Finished.text(TapWords.end(End.MaybeArrived(false, new), null, null)!!),
             Finished.text(QuestionWords.problem(Problem.Refused(new), null)), settled(Ending.Allowed(null), By.Fonso, Outcome.Other(new)),
             settled(Ending.Allowed(null), By.Fonso, Outcome.NotDone(new)), Finished.text(BoardWords.running(listOf(Running(WorkKind.Other(new), 1)))),
@@ -384,6 +389,8 @@ class WordsTest {
         assertEquals("A Fonso asks", Finished.text(ApprovalWords.title(Who.Fonso(Fonso("f", "\u200d\u202e\u0000", needsId = false)))))
         assertEquals("a sign that is made of several stays whole", "👩🏽‍🚀 asks", Finished.text(ApprovalWords.title(Who.Fonso(Fonso("f", "👩🏽‍🚀", needsId = false)))))
         assertEquals("\u2068שלום\u2069 asks", Finished.text(ApprovalWords.title(Who.Fonso(Fonso("f", "שלום", needsId = false)))))
+        // The phone writes a date in its own language, which can be another one than the app's.
+        assertEquals("\u206823 בדצמ׳\u2069", Finished.text(say(R.string.name_alone, Filling.Time("23 בדצמ׳"))))
     }
 
     @Test
@@ -414,9 +421,9 @@ class WordsTest {
         assertEquals("3 of 12 Fonsos", fits(3, 12))
         assertEquals("No Fonso matches", fits(0, 12))
 
-        fun row(value: FilterValue, name: String?, mark: String? = null) = FilterRow(value, name, mark, false, 3)
-        assertEquals("Claude Code, 3 Fonsos", Finished.text(FilterWords.spoken(row(FilterValue.Program("claude-code"), null))))
-        assertEquals("a program that is newer than this app", "warp", Finished.text(FilterWords.name(row(FilterValue.Program("warp"), null))))
+        fun row(value: FilterValue, name: String?, mark: String? = null, program: Program? = null) = FilterRow(value, program, name, mark, false, 3)
+        assertEquals("Claude Code, 3 Fonsos", Finished.text(FilterWords.spoken(row(FilterValue.Program("claude-code"), null, program = Program.ClaudeCode))))
+        assertEquals("a program that is newer than this app", "warp", Finished.text(FilterWords.name(row(FilterValue.Program("warp"), null, program = Program.Other("warp")))))
         assertEquals("No name · 4f1c", Finished.text(FilterWords.name(row(FilterValue.Workspace("w"), null, "4f1c"))))
         assertEquals("Clear Workspace", Finished.text(FilterWords.clear(FilterValue.Workspace("w"))))
         val nobody = HomeFacts(null, namesRead = true, paired = true, offline = false, filter = DockFilter.FitsNobody, roomsNameYou = false)

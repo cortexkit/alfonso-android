@@ -4,6 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use phone_merge::{ComputerKey, FonsoId, Millis};
+use phone_programs::Program;
 use phone_wire::{Activity, FleetRow};
 use serde_json::json;
 
@@ -427,9 +428,10 @@ impl Held {
         let targets = self.moving.targets.value.as_deref();
         // The details can be from before a move, and then their model belongs to the other harness.
         let is_the_same = |details: &&Details| match (&details.harness, harness) {
-            (Some(its), Some(harness)) => its == harness,
+            (Some(its), Some(harness)) => Program::are_one(its, harness),
             (None, Some(harness)) => {
-                details.module.is_some() && details.module.as_deref() == moves::module_of(harness)
+                details.module.is_some()
+                    && details.module.as_deref() == Program::named(harness).module()
             }
             (_, None) => true,
         };
@@ -458,7 +460,7 @@ impl Held {
                 quiet: [&self.quiet[0], &self.quiet[1]]
                     .map(|its| its.row(row, zone.is_some(), computer.is_some())),
                 plan_sheet: self.plan.sheet(row, computer, is_working, desk),
-                move_sheet: self.moving.sheet(),
+                move_sheet: self.moving.sheet(row),
             },
         }
     }

@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso.rooms
 
+import io.cortexkit.alfonso.bridge.BoardTrouble
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Face
@@ -35,9 +36,9 @@ import io.cortexkit.alfonso.bridge.rooms.Rsvp
 internal val homePc = ComputerKey("k_home")
 private val fonsos = listOf("Ember", "Juniper", "Moss", "Tally", "Wren")
 
-private fun around(its: Page, reach: Reach = Reach.Answering) = MembersPage(
+private fun around(its: Page, reach: Reach = Reach.Answering, trouble: BoardTrouble? = null) = MembersPage(
     its, listOf(MembersComputer(studio, studioName, reach), MembersComputer(homePc, ComputerName("home-pc", null), Reach.Answering)),
-    fonsos.map { FaceOf(FonsoId(it.lowercase()), Face("${it.lowercase()}.png", null)) },
+    fonsos.map { FaceOf(FonsoId(it.lowercase()), Face("${it.lowercase()}.png", null)) }, trouble,
 )
 
 internal fun named(name: String) = Named(FonsoId(name.lowercase()), name)
@@ -58,7 +59,7 @@ internal fun roomPage(
     candidates.map { Choice(FonsoId(it.lowercase()), it, isChosen = false) }, everybodyIsIn, leave, end, note, repair,
 )
 
-internal fun membersPage(its: RoomPage = roomPage()) = around(Page.Room(its))
+internal fun membersPage(its: RoomPage = roomPage(), reach: Reach = Reach.Answering, trouble: BoardTrouble? = null) = around(Page.Room(its), reach, trouble)
 
 internal fun newRoom(
     title: String? = "Signs for the winter", joins: Joins = Joins.InviteOnly, chosen: List<String> = listOf("Juniper", "Moss"), titleIs: TitleIs? = null,

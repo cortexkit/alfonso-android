@@ -37,6 +37,10 @@ class RoomsTest : ScreenTest() {
     @Test
     fun `nothing has come, and it's still being read`() = looks("36-reading", list(emptyList(), isRead = false, isWhole = false))
 
+    /** No computer has ever said its rooms, and none can now. A wheel would turn until one comes back. */
+    @Test
+    fun `nothing has come, and nothing is on its way`() = looks("36-nothing-comes", list(emptyList(), isRead = false, isWhole = false, mayCome = false))
+
     @Test
     fun `no rooms`() = looks("36-none", list(emptyList()))
 

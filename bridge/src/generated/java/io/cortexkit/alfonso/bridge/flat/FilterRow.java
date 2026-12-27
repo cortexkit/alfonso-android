@@ -29,36 +29,41 @@ public final class FilterRow extends Table {
 
   public io.cortexkit.alfonso.bridge.flat.FilterValue value() { return value(new io.cortexkit.alfonso.bridge.flat.FilterValue()); }
   public io.cortexkit.alfonso.bridge.flat.FilterValue value(io.cortexkit.alfonso.bridge.flat.FilterValue obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String name() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer nameAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer nameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
-  public String mark() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer markAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer markInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
-  public boolean isChosen() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public long fonsos() { int o = __offset(12); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsProgram program() { return program(new io.cortexkit.alfonso.bridge.flat.InProgramsProgram()); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsProgram program(io.cortexkit.alfonso.bridge.flat.InProgramsProgram obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String name() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer nameAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer nameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public String mark() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer markAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer markInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public boolean isChosen() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public long fonsos() { int o = __offset(14); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createFilterRow(FlatBufferBuilder builder,
       int valueOffset,
+      int programOffset,
       int nameOffset,
       int markOffset,
       boolean isChosen,
       long fonsos) {
-    builder.startTable(5);
+    builder.startTable(6);
     FilterRow.addFonsos(builder, fonsos);
     FilterRow.addMark(builder, markOffset);
     FilterRow.addName(builder, nameOffset);
+    FilterRow.addProgram(builder, programOffset);
     FilterRow.addValue(builder, valueOffset);
     FilterRow.addIsChosen(builder, isChosen);
     return FilterRow.endFilterRow(builder);
   }
 
-  public static void startFilterRow(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startFilterRow(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addValue(FlatBufferBuilder builder, int valueOffset) { builder.addOffset(0, valueOffset, 0); }
-  public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(1, nameOffset, 0); }
-  public static void addMark(FlatBufferBuilder builder, int markOffset) { builder.addOffset(2, markOffset, 0); }
-  public static void addIsChosen(FlatBufferBuilder builder, boolean isChosen) { builder.addBoolean(3, isChosen, false); }
-  public static void addFonsos(FlatBufferBuilder builder, long fonsos) { builder.addInt(4, (int) fonsos, (int) 0L); }
+  public static void addProgram(FlatBufferBuilder builder, int programOffset) { builder.addOffset(1, programOffset, 0); }
+  public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(2, nameOffset, 0); }
+  public static void addMark(FlatBufferBuilder builder, int markOffset) { builder.addOffset(3, markOffset, 0); }
+  public static void addIsChosen(FlatBufferBuilder builder, boolean isChosen) { builder.addBoolean(4, isChosen, false); }
+  public static void addFonsos(FlatBufferBuilder builder, long fonsos) { builder.addInt(5, (int) fonsos, (int) 0L); }
   public static int endFilterRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // value

@@ -18,6 +18,7 @@ import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.Speech
 import io.cortexkit.alfonso.bridge.Standing
 import io.cortexkit.alfonso.bridge.Unsent
+import io.cortexkit.alfonso.bridge.programs.Program
 
 /** The words for the row of a Fonso and for the computers. */
 object HomeWords {
@@ -32,8 +33,8 @@ object HomeWords {
         is Standing.Connecting -> say(R.string.computer_connecting).always()
         Standing.Updating -> say(R.string.computer_updating).always()
         Standing.Archived -> say(R.string.standing_archived).always()
-        is Standing.SwitchingTo -> say(R.string.standing_switching, program(standing.harness)).always()
-        is Standing.SwitchStuck -> say(R.string.standing_switch_stuck, program(standing.harness)).always()
+        is Standing.SwitchingTo -> say(R.string.standing_switching, program(standing.program)).always()
+        is Standing.SwitchStuck -> say(R.string.standing_switch_stuck, program(standing.program)).always()
         is Standing.MovingTo -> {
             val to = standing.computer
             if (to == null) say(if (standing.waiting) R.string.standing_move_waits_unknown else R.string.standing_moving_unknown).always()
@@ -70,6 +71,16 @@ object HomeWords {
         is Reach.Refused -> say(R.string.computer_refused).always()
         is Reach.NotPaired -> say(R.string.computer_not_in_account).always()
         is Reach.TooOld -> tooOld(reach.older, on).always()
+    }
+
+    /**
+     * What stands in place of something that only this computer can say: "studio · Not answering · last seen 2h ago". Null while it answers or is just
+     * being connected, because then it's on its way.
+     */
+    fun away(reach: Reach?, computer: ComputerName?, now: Long): Timed? {
+        if (reach == null || reach == Reach.Answering || reach is Reach.Connecting) return null
+        val away = this.reach(reach, computer, now)
+        return Timed(computerName(computer).then(away.words), away.changesAt)
     }
 
     /** A longer explanation that's only shown on the computer's own page. */
@@ -185,17 +196,17 @@ object HomeWords {
     private fun since(at: Long?, now: Long, alone: Int, with: Int): Timed =
         if (at == null) say(alone).always() else Ages.ago(at, now).inside { say(with, it) }
 
-    /** The program that a Fonso runs in, by the computer's word for it. The words of new ones never reach the screen. */
-    internal fun program(harness: String): Filling = knownProgram(harness) ?: calledProgram(null)
+    /** The program that a Fonso runs in. For one that this version doesn't know, the computer's own word never reaches the screen. */
+    internal fun program(program: Program): Filling = knownProgram(program) ?: calledProgram(null)
 
-    /** Null for one that this version doesn't know. */
-    internal fun knownProgram(harness: String): Filling? = when (harness) {
-        "opencode2" -> R.string.program_opencode
-        "claude-code" -> R.string.program_claude_code
-        "broca" -> R.string.program_model_runner
-        "antigravity" -> R.string.program_antigravity
-        "pi" -> R.string.program_pi
-        else -> null
+    /** What a program is called everywhere in the app. Null for one that this version doesn't know. */
+    internal fun knownProgram(program: Program): Filling? = when (program) {
+        Program.OpenCode -> R.string.program_opencode
+        Program.ClaudeCode -> R.string.program_claude_code
+        Program.ModelRunner -> R.string.program_model_runner
+        Program.Antigravity -> R.string.program_antigravity
+        Program.Pi -> R.string.program_pi
+        is Program.Other -> null
     }?.let { words(it) }
 }
 

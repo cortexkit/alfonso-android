@@ -37,13 +37,7 @@ class ProgramWords(private val computer: ComputerName?) {
     /** In front of a version. The 2 of "OpenCode 2" is a part of it already. */
     private fun beforeVersion(program: Program): Filling = if (program == Program.OpenCode) words(R.string.program_opencode_plain) else called(program)
 
-    private fun known(program: Program): Filling? = when (program) {
-        Program.ClaudeCode -> words(R.string.program_claude_code)
-        Program.Antigravity -> words(R.string.program_antigravity)
-        Program.OpenCode -> words(R.string.program_opencode)
-        Program.Pi -> words(R.string.program_pi)
-        is Program.Other -> null
-    }
+    private fun known(program: Program): Filling? = HomeWords.knownProgram(program)
 
     // ---- The card of a message ----
 
@@ -225,7 +219,7 @@ class ProgramWords(private val computer: ComputerName?) {
         Program.ClaudeCode -> say(R.string.programs_claude, computer.calledComputer())
         Program.Antigravity -> say(R.string.programs_google, computer.calledComputer())
         Program.OpenCode -> say(R.string.programs_opencode, computer.calledComputer())
-        Program.Pi, is Program.Other -> say(R.string.programs_isnt_on, called(program), computer.calledComputer())
+        Program.Pi, Program.ModelRunner, is Program.Other -> say(R.string.programs_isnt_on, called(program), computer.calledComputer())
     }
 
     /** "Anthropic’s terms apply.", at the end of [Page.Asks]. The words of [terms] in it are the link. Null when nobody has named any. */
@@ -234,14 +228,14 @@ class ProgramWords(private val computer: ComputerName?) {
     fun terms(program: Program): Sentence? = when (program) {
         Program.ClaudeCode -> say(R.string.programs_terms_anthropic)
         Program.Antigravity -> say(R.string.programs_terms_google)
-        Program.OpenCode, Program.Pi, is Program.Other -> null
+        Program.OpenCode, Program.Pi, Program.ModelRunner, is Program.Other -> null
     }
 
     private fun ready(program: Program): Sentence? = when (program) {
         Program.ClaudeCode -> say(R.string.programs_ready_claude)
         Program.Antigravity -> say(R.string.programs_ready_google)
         Program.OpenCode -> say(R.string.programs_ready_opencode)
-        Program.Pi, is Program.Other -> null
+        Program.Pi, Program.ModelRunner, is Program.Other -> null
     }
 
     private fun bar(bar: Bar, kind: InstallKind, program: Program): Sentence = when (bar) {

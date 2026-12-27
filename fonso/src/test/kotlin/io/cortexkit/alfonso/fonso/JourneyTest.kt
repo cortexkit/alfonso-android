@@ -76,7 +76,7 @@ class JourneyTest : ScreenTest() {
     private val homePc = ComputerName("home-pc", null)
     private val quiet = listOf(QuietKind.DoNotDisturb, QuietKind.Sleep).map { QuietRow(it, null, listOf(Until.OneHour), canEnd = false, isSending = false, news = null) }
     private val tab = SetupTab(
-        PersonaInfo("SWE head", PersonaSource.BuiltIn), Harness("opencode2", "OpenCode"), Model("anthropic", "claude-opus-5-6", null, null), null, true, Known.Yes, null, null, quiet, null, null,
+        PersonaInfo("SWE head", PersonaSource.BuiltIn), Harness("opencode2", "OpenCode", io.cortexkit.alfonso.bridge.programs.Program.OpenCode), Model("anthropic", "claude-opus-5-6", null, null), null, true, Known.Yes, null, null, quiet, null, null,
     )
     private val setup = SetupPage(
         Place.Setup, "Juniper", Face("juniper.png", Rgb(0x4f9c8a)), studio, false,

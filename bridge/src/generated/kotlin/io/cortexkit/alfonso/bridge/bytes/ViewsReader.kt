@@ -109,6 +109,7 @@ import io.cortexkit.alfonso.bridge.flat.InDetailsWorkKey as FlatInDetailsWorkKey
 import io.cortexkit.alfonso.bridge.flat.InDetailsWorkKind as FlatInDetailsWorkKind
 import io.cortexkit.alfonso.bridge.flat.InDetailsWorkRow as FlatInDetailsWorkRow
 import io.cortexkit.alfonso.bridge.flat.InOutboxMessage as FlatInOutboxMessage
+import io.cortexkit.alfonso.bridge.flat.InProgramsProgram as FlatInProgramsProgram
 import io.cortexkit.alfonso.bridge.flat.InRoomsAnswers as FlatInRoomsAnswers
 import io.cortexkit.alfonso.bridge.flat.InRoomsListedRoom as FlatInRoomsListedRoom
 import io.cortexkit.alfonso.bridge.flat.InRoomsMaking as FlatInRoomsMaking
@@ -190,6 +191,7 @@ internal class ViewsReader(private val all: DownReader) {
     private val eventLineRowsStep = FlatEventLineStep()
     private val filterNewsFacts = FlatFilterFacts()
     private val filterNewsRows = FlatFilterRowRows()
+    private val filterRowProgram = FlatInProgramsProgram()
     private val filterRowRowsAfter = FlatFilterValue()
     private val filterRowRowsKey = FlatFilterValue()
     private val filterRowRowsRow = FlatFilterRow()
@@ -253,6 +255,8 @@ internal class ViewsReader(private val all: DownReader) {
     private val speechWordsStyledText = FlatInWordsStyledText()
     private val standingHeldCard = FlatApprovalKey()
     private val standingMovingToComputer = FlatComputerName()
+    private val standingSwitchStuckProgram = FlatInProgramsProgram()
+    private val standingSwitchingToProgram = FlatInProgramsProgram()
     private val unreadableComputerName = FlatComputerName()
     private val whereNowMoves = FlatOnTheWay()
     private val wordsApprovalAsker = FlatInApprovalGlanceAsker()
@@ -347,8 +351,12 @@ internal class ViewsReader(private val all: DownReader) {
         FlatStandingVariant.Connecting -> Standing.Connecting(lastAnswer = if (from.hasLastAnswer()) from.lastAnswer() else null)
         FlatStandingVariant.Updating -> Standing.Updating
         FlatStandingVariant.Archived -> Standing.Archived
-        FlatStandingVariant.SwitchingTo -> Standing.SwitchingTo(harness = from.harness())
-        FlatStandingVariant.SwitchStuck -> Standing.SwitchStuck(harness = from.harness())
+        FlatStandingVariant.SwitchingTo -> Standing.SwitchingTo(
+            program = all.programs.inProgramsProgram(from.program(standingSwitchingToProgram)),
+        )
+        FlatStandingVariant.SwitchStuck -> Standing.SwitchStuck(
+            program = all.programs.inProgramsProgram(from.program(standingSwitchStuckProgram)),
+        )
         FlatStandingVariant.MovingTo -> Standing.MovingTo(
             computer = from.computer(standingMovingToComputer)?.let { computerName(it) },
             waiting = from.waiting(),
@@ -495,6 +503,7 @@ internal class ViewsReader(private val all: DownReader) {
 
     fun filterRow(from: FlatFilterRow): FilterRow = FilterRow(
         value = filterValue(from.value(filterRowValue)),
+        program = from.program(filterRowProgram)?.let { all.programs.inProgramsProgram(it) },
         name = from.name(),
         mark = from.mark(),
         isChosen = from.isChosen(),
@@ -610,6 +619,7 @@ internal class ViewsReader(private val all: DownReader) {
     fun roomListFacts(from: FlatRoomListFacts): RoomListFacts = RoomListFacts(
         isRead = from.isRead(),
         isWhole = from.isWhole(),
+        mayCome = from.mayCome(),
     )
 
     fun roomNews(from: FlatRoomNews): RoomNews = RoomNews(

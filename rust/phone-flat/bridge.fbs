@@ -713,6 +713,15 @@ enum StandingVariant : ubyte {
   Idle,
 }
 
+enum InProgramsProgramVariant : ubyte {
+  ClaudeCode,
+  Antigravity,
+  OpenCode,
+  Pi,
+  ModelRunner,
+  Other,
+}
+
 enum HeldBack : ubyte {
   NeedsPermission,
   Starting,
@@ -3545,14 +3554,6 @@ enum InFeaturesPageVariant : ubyte {
   Artifacts,
   Members,
   Worker,
-}
-
-enum InProgramsProgramVariant : ubyte {
-  ClaudeCode,
-  Antigravity,
-  OpenCode,
-  Pi,
-  Other,
 }
 
 enum InProgramsSaysVariant : ubyte {
@@ -8893,7 +8894,7 @@ table Standing {
   variant: StandingVariant;
   last_answer: long = null;
   older: Older;
-  harness: string;
+  program: InProgramsProgram;
   computer: ComputerName;
   waiting: bool;
   name: string;
@@ -8904,6 +8905,11 @@ table Standing {
   says: string;
   card: ApprovalKey;
   since: long = null;
+}
+
+table InProgramsProgram {
+  variant: InProgramsProgramVariant;
+  word: string;
 }
 
 table Speech {
@@ -9099,6 +9105,7 @@ table FilterNews {
 
 table FilterRow {
   value: FilterValue (required);
+  program: InProgramsProgram;
   name: string;
   mark: string;
   is_chosen: bool;
@@ -9436,6 +9443,7 @@ table InRoomsCount {
 table RoomListFacts {
   is_read: bool;
   is_whole: bool;
+  may_come: bool;
 }
 
 table RoomsFacts {
@@ -9527,7 +9535,7 @@ table InOutboxWhy {
   variant: InOutboxWhyVariant;
   by: InOutboxForNow;
   until: long = null;
-  harness: string;
+  harness: InProgramsProgram;
   is_broken: bool;
   path: string;
   reason: InOutboxNotBack;
@@ -11313,7 +11321,7 @@ table InApprovalwordsEntryWords {
 table InApprovalwordsStartWords {
   title: InApprovalwordsSentence (required);
   note: InApprovalwordsSentence;
-  programs: [PairOfListNamed513InOrderAndListNamed513InOrder];
+  programs: [PairOfListNamed514InOrderAndListNamed514InOrder];
 }
 
 table InApprovalwordsRollbackWords {
@@ -13598,11 +13606,6 @@ table InProgramsLine {
   no_install: InProgramsNoInstall;
 }
 
-table InProgramsProgram {
-  variant: InProgramsProgramVariant;
-  word: string;
-}
-
 table InProgramsSays {
   variant: InProgramsSaysVariant;
   progress: InProgramsBar;
@@ -15527,6 +15530,7 @@ table InSetupSetupTab {
 table InSetupHarness {
   id: string (required);
   name: string;
+  program: InProgramsProgram (required);
 }
 
 table InSetupModel {
@@ -18987,6 +18991,7 @@ table InFeaturesMembersPage {
   computers_same: bool;
   faces: [InFeaturesFaceOf];
   faces_same: bool;
+  trouble: BoardTrouble = null;
 }
 
 table InMembersPage {
@@ -19197,6 +19202,7 @@ table InFeaturesOpenPrograms {
 table InFeaturesRefusedMessage {
   card: string (required);
   computer: string (required);
+  program: InProgramsProgram;
   harness: string (required);
   is_broken: bool;
 }
@@ -20556,7 +20562,7 @@ table PairOfInWordsTargetAndInDocumentsOpens {
   second: InDocumentsOpens (required);
 }
 
-table PairOfListNamed513InOrderAndListNamed513InOrder {
+table PairOfListNamed514InOrderAndListNamed514InOrder {
   first: [InApprovalwordsSettingValue];
   second: [InApprovalwordsSettingValue];
 }

@@ -54,4 +54,9 @@ data class RoomListFacts(
      * room".
      */
     val isWhole: Boolean,
+    /**
+     * A paired computer answers, or is there in a moment. Otherwise no list is on its way, and whoever waits for the
+     * first one waits for a computer to come back.
+     */
+    val mayCome: Boolean,
 )

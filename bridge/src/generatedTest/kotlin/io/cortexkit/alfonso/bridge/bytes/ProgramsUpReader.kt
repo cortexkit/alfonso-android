@@ -22,6 +22,7 @@ internal class ProgramsUpReader(private val all: UpReader) {
         FlatInProgramsProgramVariant.Antigravity -> ProgramOfPrograms.Antigravity
         FlatInProgramsProgramVariant.OpenCode -> ProgramOfPrograms.OpenCode
         FlatInProgramsProgramVariant.Pi -> ProgramOfPrograms.Pi
+        FlatInProgramsProgramVariant.ModelRunner -> ProgramOfPrograms.ModelRunner
         FlatInProgramsProgramVariant.Other -> ProgramOfPrograms.Other(word = from.word())
         else -> throw BadBytes("ProgramOfPrograms $variant")
     }

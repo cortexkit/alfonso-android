@@ -1,6 +1,8 @@
 // Made by rust/phone-mirror from rust/phone-views/src/home.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge
 
+import io.cortexkit.alfonso.bridge.programs.Program
+
 /**
  * One Fonso, with everything that the page shows of it while the dock moves.
  *
@@ -120,14 +122,14 @@ sealed interface Standing {
 
     /** It's moving to another harness. */
     data class SwitchingTo(
-        /** The harness, as the computers call it. */
-        val harness: String,
+        /** Which program that is. */
+        val program: Program,
     ) : Standing
 
     /** Its move to another harness can't go on by itself. */
     data class SwitchStuck(
-        /** The harness. */
-        val harness: String,
+        /** Which program that is. */
+        val program: Program,
     ) : Standing
 
     /** It's moving to another computer. */

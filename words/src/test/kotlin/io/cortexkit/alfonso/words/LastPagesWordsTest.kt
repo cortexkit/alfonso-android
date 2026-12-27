@@ -151,7 +151,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
 
         fun notReady(services: List<String>) = SetupWords.targetNote(
             io.cortexkit.alfonso.bridge.setup.Target(
-                Harness("claude-code", "Claude Code"), "m",
+                Harness("claude-code", "Claude Code", io.cortexkit.alfonso.bridge.programs.Program.ClaudeCode), "m",
                 io.cortexkit.alfonso.bridge.setup.Offered.No(WhyNot.NotReady(services)),
             ),
             "Juniper", studio,
@@ -189,7 +189,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
             assertTrue("$key: “$text” has ${text.length} letters, room is $letters", text.length <= letters)
         }
         assertTrue(txt(SetupWords.moveYes(MoveQuestion(
-            io.cortexkit.alfonso.bridge.setup.QuestionId(1), Harness("claude-code", "Claude Code"),
+            io.cortexkit.alfonso.bridge.setup.QuestionId(1), Harness("claude-code", "Claude Code", io.cortexkit.alfonso.bridge.programs.Program.ClaudeCode),
             Model("anthropic", "m", null, null), History.StaysBehind, null, false, true,
         ))).length <= 32)
         // The sample has any name, and a long one ends in "…" on the button.
@@ -318,7 +318,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         assertEquals("Apply now", txt(SetupWords.applyButton(ApplyButton.Now)))
 
         val moveQ = MoveQuestion(
-            io.cortexkit.alfonso.bridge.setup.QuestionId(1), Harness("claude-code", "Claude Code"),
+            io.cortexkit.alfonso.bridge.setup.QuestionId(1), Harness("claude-code", "Claude Code", io.cortexkit.alfonso.bridge.programs.Program.ClaudeCode),
             Model("anthropic", "claude-opus-5-6", null, null), History.Copied(WayBack.ComesBack), null, false, true,
         )
         assertEquals("Move Juniper to Claude Code?", txt(SetupWords.moveQuestionTitle(moveQ, "Juniper")))
@@ -327,7 +327,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
             txt(SetupWords.moveQuestionBody(moveQ, "Juniper", modelNames)),
         )
         assertEquals("Move to Claude Code", txt(SetupWords.moveYes(moveQ)))
-        val oneWay = moveQ.copy(history = History.Copied(WayBack.OneWay), to = Harness("broca", "Model Runner"))
+        val oneWay = moveQ.copy(history = History.Copied(WayBack.OneWay), to = Harness("broca", "Model Runner", io.cortexkit.alfonso.bridge.programs.Program.ModelRunner))
         assertTrue(txt(SetupWords.moveQuestionBody(oneWay, "Juniper", modelNames)).endsWith("It can’t move off Model Runner yet."))
         val unknownWay = moveQ.copy(history = History.Copied(WayBack.Unknown))
         assertFalse("claims nothing about a way back it doesn't know", "second move" in txt(SetupWords.moveQuestionBody(unknownWay, "Juniper", modelNames)))
@@ -438,9 +438,9 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         for (where in listOf("plan", "start", "stop", "quiet")) {
             val s: Sentence? = when (where) {
                 "plan" -> SetupWords.planNews(io.cortexkit.alfonso.bridge.setup.PlanNews.Trouble(io.cortexkit.alfonso.bridge.setup.Trouble.Refused(io.cortexkit.alfonso.bridge.setup.Refusal.Code("x_unknown_7"))), "Juniper", studio)
-                "start" -> SetupWords.startLine(io.cortexkit.alfonso.bridge.setup.Start(Harness("claude-code", "Claude Code"), io.cortexkit.alfonso.bridge.setup.StartState.Trouble(io.cortexkit.alfonso.bridge.setup.Trouble.Refused(io.cortexkit.alfonso.bridge.setup.Refusal.Code("x_unknown_7")))), "Juniper", studio)
+                "start" -> SetupWords.startLine(io.cortexkit.alfonso.bridge.setup.Start(Harness("claude-code", "Claude Code", io.cortexkit.alfonso.bridge.programs.Program.ClaudeCode), io.cortexkit.alfonso.bridge.setup.StartState.Trouble(io.cortexkit.alfonso.bridge.setup.Trouble.Refused(io.cortexkit.alfonso.bridge.setup.Refusal.Code("x_unknown_7")))), "Juniper", studio)
                 "stop" -> {
-                    val card = io.cortexkit.alfonso.bridge.setup.MoveCard("s", Harness("claude-code", "Claude Code"), io.cortexkit.alfonso.bridge.setup.MoveState.Moves, emptyList(), true, null, io.cortexkit.alfonso.bridge.setup.StopNews.Trouble(io.cortexkit.alfonso.bridge.setup.Trouble.Refused(io.cortexkit.alfonso.bridge.setup.Refusal.Code("x_unknown_7"))), false)
+                    val card = io.cortexkit.alfonso.bridge.setup.MoveCard("s", Harness("claude-code", "Claude Code", io.cortexkit.alfonso.bridge.programs.Program.ClaudeCode), io.cortexkit.alfonso.bridge.setup.MoveState.Moves, emptyList(), true, null, io.cortexkit.alfonso.bridge.setup.StopNews.Trouble(io.cortexkit.alfonso.bridge.setup.Trouble.Refused(io.cortexkit.alfonso.bridge.setup.Refusal.Code("x_unknown_7"))), false)
                     SetupWords.moveStopNews(card, "Juniper", studio)
                 }
                 else -> {
@@ -565,7 +565,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         s("Workspace memory", SetupWords.workspaceMemory("Harbour"))
         s("Hire under", SetupWords.hireUnder("Tally"))
         part("Setup")
-        s("Harness", SetupWords.harness(Harness("opencode2", "OpenCode")))
+        s("Harness", SetupWords.harness(Harness("opencode2", "OpenCode", io.cortexkit.alfonso.bridge.programs.Program.OpenCode)))
         s("Model", SetupWords.model(Model("anthropic", "claude-opus-5-6", null, null), listOf(io.cortexkit.alfonso.bridge.features.NameOfModel("anthropic/claude-opus-5-6", "Claude Opus 5.6"))))
         s("Plan row", SetupWords.planRow(io.cortexkit.alfonso.bridge.setup.PlanRow.Waits))
         s("Plan internal", SetupWords.planRow(io.cortexkit.alfonso.bridge.setup.PlanRow.Internal))
@@ -592,13 +592,13 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         ll("Instruction title", listOf(SetupWords.textPart(plan.changes.instructions[0].part)))
         ll("Instruction lines", SetupWords.textChangeLines(plan.changes.instructions[0]))
         part("Before a move")
-        val mq = MoveQuestion(io.cortexkit.alfonso.bridge.setup.QuestionId(1), Harness("claude-code", "Claude Code"), Model("anthropic", "claude-opus-5-6", null, null), History.Copied(WayBack.ComesBack), "Target notice from the computer", false, true)
+        val mq = MoveQuestion(io.cortexkit.alfonso.bridge.setup.QuestionId(1), Harness("claude-code", "Claude Code", io.cortexkit.alfonso.bridge.programs.Program.ClaudeCode), Model("anthropic", "claude-opus-5-6", null, null), History.Copied(WayBack.ComesBack), "Target notice from the computer", false, true)
         s("Question", SetupWords.moveQuestionTitle(mq, "Juniper"))
         s("Body", SetupWords.moveQuestionBody(mq, "Juniper", modelNames))
         l("Notice", SetupWords.moveQuestionNotice(mq))
         s("Yes", SetupWords.moveYes(mq))
         part("While it moves")
-        val card = io.cortexkit.alfonso.bridge.setup.MoveCard("sw", Harness("claude-code", "Claude Code"), io.cortexkit.alfonso.bridge.setup.MoveState.Moves, listOf(Step(StepName.Pause, StepState.Done, null), Step(StepName.Summarize, StepState.Running, 340L to 880L)), true, null, null, false)
+        val card = io.cortexkit.alfonso.bridge.setup.MoveCard("sw", Harness("claude-code", "Claude Code", io.cortexkit.alfonso.bridge.programs.Program.ClaudeCode), io.cortexkit.alfonso.bridge.setup.MoveState.Moves, listOf(Step(StepName.Pause, StepState.Done, null), Step(StepName.Summarize, StepState.Running, 340L to 880L)), true, null, null, false)
         l("Card title", SetupWords.moveTitle(card, "Juniper"))
         for (st in card.steps) {
             s("Step", SetupWords.moveStepName(st.name, card.to, "Juniper"))
@@ -613,7 +613,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         s("End", SetupWords.endQuiet(QuietKind.Sleep, "Juniper"))
         part("If a tap doesn't work")
         s("Plan not known", SetupWords.planNews(io.cortexkit.alfonso.bridge.setup.PlanNews.Trouble(io.cortexkit.alfonso.bridge.setup.Trouble.NotKnown), "Juniper", studio))
-        s("Move start not known", SetupWords.startLine(io.cortexkit.alfonso.bridge.setup.Start(Harness("claude-code", "Claude Code"), io.cortexkit.alfonso.bridge.setup.StartState.Trouble(io.cortexkit.alfonso.bridge.setup.Trouble.NotKnown)), "Juniper", studio))
+        s("Move start not known", SetupWords.startLine(io.cortexkit.alfonso.bridge.setup.Start(Harness("claude-code", "Claude Code", io.cortexkit.alfonso.bridge.programs.Program.ClaudeCode), io.cortexkit.alfonso.bridge.setup.StartState.Trouble(io.cortexkit.alfonso.bridge.setup.Trouble.NotKnown)), "Juniper", studio))
         s("Stop not known", SetupWords.moveStopNews(card.copy(stopNews = io.cortexkit.alfonso.bridge.setup.StopNews.Trouble(io.cortexkit.alfonso.bridge.setup.Trouble.NotKnown)), "Juniper", studio))
         s("Quiet refused", SetupWords.quietNews(io.cortexkit.alfonso.bridge.setup.QuietRow(QuietKind.Sleep, null, emptyList(), false, false, io.cortexkit.alfonso.bridge.setup.Trouble.Refused(io.cortexkit.alfonso.bridge.setup.Refusal.Code("person_route_required"))), "Juniper", studio))
     }

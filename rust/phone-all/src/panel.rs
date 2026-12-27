@@ -16,6 +16,7 @@ use phone_panel::{
     AskId, ChangeId, Choice, Empty, End, Event as Its, Models, Name, NextModel, Offered, OnPanel,
     Order as Wants, Page, Panel as Rules, StandIn, Stands, details_of, set_model,
 };
+use phone_programs::Program;
 use phone_wire::services::{OCCIPITAL, PREFRONTAL, STRIATUM};
 
 use crate::models::{self, Names};
@@ -182,7 +183,7 @@ impl Panel {
             } => {
                 // Only one list is out at a time.
                 let program = models::harness_name(&module, harness.as_deref());
-                self.program = phone_setup::name_of(program).map(Into::into);
+                self.program = Program::named(program).name().map(Into::into);
                 self.status_read = None;
                 self.model_read = facts
                     .computers

@@ -204,6 +204,9 @@ fn the_sheet_waits_for_its_computer() {
     let mut phone = opened(flow("a"));
     phone.is_away(0, Reach::Connecting);
     assert_eq!(phone.sheet().details, Details::Reading);
+    // Nothing is on its way from a computer that doesn't answer.
+    phone.is_away(0, Reach::Silent);
+    assert_eq!(phone.sheet().details, Details::NotRead);
     phone.is_there(0, 2, everything());
     phone.goes_on();
     phone.answers(0, DETAILS, "", &details(flow("a")));

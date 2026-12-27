@@ -8,6 +8,7 @@ publish.workspace = true
 [dependencies]
 # For what an answer to a hire means, and whether its key can be used again.
 phone-hiring = { path = "../phone-hiring" }
+phone-programs = { path = "../phone-programs" }
 phone-wire = { path = "../phone-wire" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }

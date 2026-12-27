@@ -22,7 +22,7 @@ object FilterWords {
     fun name(row: FilterRow): Sentence {
         val value = row.value
         val name = when (value) {
-            is FilterValue.Program -> HomeWords.knownProgram(value.word) ?: nameOf(value.word)
+            is FilterValue.Program -> row.program?.let(HomeWords::knownProgram) ?: nameOf(value.word)
             is FilterValue.Workspace, is FilterValue.Label, is FilterValue.Computer, is FilterValue.Project -> nameOf(row.name)
         } ?: words(R.string.filter_no_name)
         val mark = nameOf(row.mark) ?: return say(R.string.name_alone, name)

@@ -210,8 +210,8 @@ internal val lines = listOf(
     line(listed("rm_winter", "Which path for the winter?", unread = Count.Exactly(2), kind = RoomKind.Meeting, members = 3), RoomPart.Meetings),
 ) + List(8) { line(listed("rm_over_$it", "Harbour walk, part ${it + 1}", state = if (it % 2 == 0) RoomState.Archived else RoomState.Cancelled, kind = if (it % 2 == 0) RoomKind.Channel else RoomKind.Meeting), RoomPart.Ended) }
 
-internal fun list(rooms: List<RoomLine> = lines, isRead: Boolean = true, isWhole: Boolean = true, posts: List<Message> = emptyList(), unreadable: List<MessageId> = emptyList()) =
-    RoomsShown(rooms, RoomListFacts(isRead, isWhole), RoomsFacts(posts, unreadable))
+internal fun list(rooms: List<RoomLine> = lines, isRead: Boolean = true, isWhole: Boolean = true, posts: List<Message> = emptyList(), unreadable: List<MessageId> = emptyList(), mayCome: Boolean = true) =
+    RoomsShown(rooms, RoomListFacts(isRead, isWhole, mayCome), RoomsFacts(posts, unreadable))
 
 /** A tap on the first letters of a line, because a link is only as wide as its words. */
 @OptIn(ExperimentalTestApi::class)

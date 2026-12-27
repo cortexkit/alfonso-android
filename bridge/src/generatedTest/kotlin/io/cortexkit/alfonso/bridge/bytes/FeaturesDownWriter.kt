@@ -1389,6 +1389,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesMembersPage.addIts(to, its)
         FlatInFeaturesMembersPage.addComputers(to, computers)
         FlatInFeaturesMembersPage.addFaces(to, faces)
+        from.trouble?.let { present { FlatInFeaturesMembersPage.addTrouble(to, it.ordinal) } }
         return FlatInFeaturesMembersPage.endInFeaturesMembersPage(to)
     }
 
@@ -1641,10 +1642,12 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
     fun inFeaturesRefusedMessage(from: RefusedMessageOfFeatures): Int {
         val card = text(from.card.text)
         val computer = text(from.computer.text)
+        val program = from.program?.let { all.programs.inProgramsProgram(it) } ?: 0
         val harness = text(from.harness)
         FlatInFeaturesRefusedMessage.startInFeaturesRefusedMessage(to)
         FlatInFeaturesRefusedMessage.addCard(to, card)
         FlatInFeaturesRefusedMessage.addComputer(to, computer)
+        FlatInFeaturesRefusedMessage.addProgram(to, program)
         FlatInFeaturesRefusedMessage.addHarness(to, harness)
         FlatInFeaturesRefusedMessage.addIsBroken(to, from.isBroken)
         return FlatInFeaturesRefusedMessage.endInFeaturesRefusedMessage(to)

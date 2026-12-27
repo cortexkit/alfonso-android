@@ -1,0 +1,5 @@
+sheet “Note”  125.7,24 600x369
+field “New wording, Leave it empty to suggest deleting the passage., An 8 m ramp with a handrail on each side leads down to the landing stage”  141.7,50 568x84
+    141.7,50 522.7x21 An 8 m ramp with a handrail on each side leads down to the landing stage
+    147.7,50 76.3x18 New wording
+    147.7,127 276.3x18 Leave it empty to suggest deleting the passage.

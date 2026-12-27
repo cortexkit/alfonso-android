@@ -22,7 +22,7 @@ class BarOnSideTest : ScreenTest() {
 
     @Test
     fun `the field keeps the height of a line above the keyboard`() {
-        val display = Display.KeyboardOnSide
+        val display = Display.SideKeyboard
         val text = TextFieldState("Is the soup ready")
         screen({
             WithBar(bar = {

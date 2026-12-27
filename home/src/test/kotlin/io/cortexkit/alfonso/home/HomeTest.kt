@@ -70,6 +70,7 @@ import io.cortexkit.alfonso.bridge.WorkKind
 import io.cortexkit.alfonso.bridge.artifacts.Phase
 import io.cortexkit.alfonso.bridge.features.OnArtifacts
 import io.cortexkit.alfonso.bridge.join.ProxyTrouble
+import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.words.Target as LinkTarget
 import io.cortexkit.alfonso.navigation.Pane
 import io.cortexkit.alfonso.ui.Card
@@ -157,7 +158,7 @@ class HomeTest : ScreenTest() {
         looks("filter-many", listOf(Display.Light, Display.Large)) {
             val projects = List(17) { value(FilterValue.Project("p$it"), if (it == 3) null else "Harbour project ${it + 1}", 1, isChosen = it == 15, mark = if (it in 1..2) "a4c$it" else null) }
             Shown(homeOf(filter = DockFilter.On), board(juniper, handout, signs))
-            FilterSheet(Choices(listOf(value(FilterValue.Program("something-new"), null, 2)) + projects, FilterFacts(14, 14)), all + all.map { it.copy(fonso = FonsoId(it.fonso.text + "2")) }, {}) {}
+            FilterSheet(Choices(listOf(value(FilterValue.Program("something-new"), null, 2, program = Program.Other("something-new"))) + projects, FilterFacts(14, 14)), all + all.map { it.copy(fonso = FonsoId(it.fonso.text + "2")) }, {}) {}
         }
         looks("filter-off") {
             Shown(homeOf(), board(juniper, handout, signs))

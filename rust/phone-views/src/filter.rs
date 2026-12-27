@@ -11,6 +11,7 @@ use std::{
 };
 
 use phone_merge::{ComputerKey, FonsoId, FonsoRow, Keyed, Location};
+use phone_programs::Program;
 
 use crate::{
     computers::{Computers, mark},
@@ -26,8 +27,8 @@ use crate::{
 pub enum FilterValue {
     /// The workspace with this id.
     Workspace(Arc<str>),
-    /// The program that its chat runs in, by the computers' word for it. The same words are in
-    /// [`Standing::SwitchingTo`](crate::Standing::SwitchingTo), and the screen has a name for each.
+    /// The program that its chat runs in, by the [one word](Program::word) that the phone keeps for it. Which one that is, says
+    /// [`FilterRow::program`].
     Program(Arc<str>),
     /// A label, as it's written.
     Label(Arc<str>),
@@ -100,9 +101,11 @@ pub struct FilterNews {
 /// Something that can be chosen.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FilterRow {
-    /// What it is, for [`DockCommand::Filter`](crate::DockCommand::Filter). Never to be shown itself, except for a program, which has
-    /// its name in the app.
+    /// What it is, for [`DockCommand::Filter`](crate::DockCommand::Filter). Never to be shown itself, except for a program that this version
+    /// doesn't know.
     pub value: FilterValue,
+    /// Which program it is. The screen has a name for each. `None` for everything else.
+    pub program: Option<Program>,
     /// What to call it. `None` when no computer has a name for it, and when it's a [`Program`](FilterValue::Program).
     pub name: Option<Arc<str>>,
     /// A few characters that tell it from another one of the same kind with the same name. Only there when there is one.
@@ -166,23 +169,6 @@ impl Traits {
     }
 }
 
-/// OpenCode 2 has two words, and the person knows one program. A chat mostly has the one that the screens have a name for.
-fn program(name: &str) -> &str {
-    match name {
-        "opencode" => "opencode2",
-        name => name,
-    }
-}
-
-/// Where a program stands among the others. The screen has the names, and only this one begins with another letter than its word:
-/// it's called Model Runner.
-fn sorted_as(program: &str) -> &str {
-    match program {
-        "broca" => "model runner",
-        name => name,
-    }
-}
-
 fn traits(row: &FonsoRow<Facts>) -> Traits {
     let who = &row.name.who;
     let run = row.run.as_ref().map(|run| &*run.carry);
@@ -193,7 +179,8 @@ fn traits(row: &FonsoRow<Facts>) -> Traits {
             .map(|its| its.id.clone()),
         program: run
             .and_then(|run| run.harness.as_deref())
-            .map(|name| program(name).into()),
+            // OpenCode 2 has two words, and the person knows one program.
+            .map(|name| Program::named(name).word().into()),
         labels: who.labels.clone(),
         computer: match &row.location {
             Location::On(computer) => Some(computer.clone()),
@@ -422,9 +409,14 @@ impl Filter {
                     (self.names.0.get(&value).cloned(), None)
                 }
             };
+            let program = match &value {
+                FilterValue::Program(word) => Some(Program::named(word)),
+                _ => None,
+            };
             FilterRow {
                 is_chosen: self.chosen.contains(&value),
                 value,
+                program,
                 name,
                 mark,
                 fonsos,
@@ -434,10 +426,10 @@ impl Filter {
         let mut rows: Vec<FilterRow> = offered.map(row).collect();
         mark_the_same(&mut rows);
         rows.sort_by_cached_key(|row| {
-            let name = row.name.as_deref().or(match &row.value {
-                FilterValue::Program(name) => Some(sorted_as(name)),
-                _ => None,
-            });
+            // A program has no name of a computer, and stands where its name on the screen belongs.
+            let program = row.program.as_ref();
+            let program = program.map(|its| its.name().unwrap_or(its.word()));
+            let name = row.name.as_deref().or(program);
             let small = name.map(str::to_lowercase);
             // Those without a name come last.
             (row.value.place(), small.is_none(), small, row.value.clone())

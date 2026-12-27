@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use phone_views::{ApprovalKey, ComputerName, HeldBack, HomeRow, Part, Reach, Standing};
+use phone_views::{ApprovalKey, ComputerName, HeldBack, HomeRow, Part, Program, Reach, Standing};
 
 use crate::support::*;
 
@@ -150,7 +150,7 @@ fn the_first_line_that_applies_counts() {
             [moves(), away()],
             switched("running"),
             Standing::SwitchingTo {
-                harness: "claude-code".into(),
+                program: Program::ClaudeCode,
             },
         ),
         line(
@@ -159,7 +159,7 @@ fn the_first_line_that_applies_counts() {
             [moves(), away()],
             switched("stuck"),
             Standing::SwitchStuck {
-                harness: "claude-code".into(),
+                program: Program::ClaudeCode,
             },
         ),
         line(

@@ -80,8 +80,8 @@ fun NoteCard(number: Int, isDraft: Boolean, kind: Words, words: Words?, quote: W
         Numbered(number, isDraft, 21, isNew)
         Column(Modifier.weight(1f)) {
             WordsAndEnd({ Text(kind, TextLook.meta, look.soft) }, { if (place != null) Text(place, TextLook.meta, look.soft) })
-            if (words != null) Text(words, TextLook.body, look.ink, Modifier.padding(top = 1.dp))
-            if (quote != null) Text(quote, TextLook.second, look.soft, Modifier.padding(top = 2.dp))
+            if (words != null) Text(words, TextLook.body, look.ink, Modifier.padding(top = 1.dp).across(words))
+            if (quote != null) Text(quote, TextLook.second, look.soft, Modifier.padding(top = 2.dp).across(quote))
             Text(state, TextLook.meta, tone.color(look), Modifier.padding(top = 3.dp))
         }
     }
@@ -92,7 +92,7 @@ fun NoteCard(number: Int, isDraft: Boolean, kind: Words, words: Words?, quote: W
 fun Quoted(words: Words) {
     val look = colors
     Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth().box(look.wash, 12.dp).padding(horizontal = 14.dp, vertical = 11.dp)) {
-        Text(words, TextLook.sheetWords, look.soft)
+        Text(words, TextLook.sheetWords, look.soft, Modifier.across(words))
     }
 }
 

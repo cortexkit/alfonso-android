@@ -4,9 +4,11 @@ package io.cortexkit.alfonso.ui.checks
 
 import android.app.Application
 import android.content.pm.ActivityInfo
+import android.content.pm.ApplicationInfo
 import android.graphics.Canvas
 import android.graphics.Insets
 import android.os.Build
+import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import androidx.activity.ComponentActivity
@@ -31,6 +33,7 @@ import io.cortexkit.alfonso.ui.Moments
 import java.io.File
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Duration.Companion.minutes
+import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -60,6 +63,31 @@ abstract class ScreenTest {
     }
 
     /**
+     * Draws a screen on a phone in English and on one in Hebrew. Both have to look the same and say the same, letter by letter: the app speaks its own
+     * language, and only that one has a direction.
+     */
+    protected fun looksTheSameInHebrew(name: String, display: Display = Display.Light, before: AndroidComposeUiTest<ComponentActivity>.() -> Unit = {}, content: @Composable () -> Unit) {
+        val (english, hebrew) = listOf("", HEBREW).map { language ->
+            lateinit var drawn: Pair<Picture, String>
+            opensScreen(content, display, Moments({ NOW }, { STEADY }), isMoving = false, restores = false, language) {
+                val isFromRight = checkNotNull(activity).window.decorView.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                assertEquals("the direction of the phone", language == HEBREW, isFromRight)
+                before()
+                mainClock.advanceTimeBy(1_000)
+                waitForIdle()
+                val owner = checkNotNull(onRoot().fetchSemanticsNode().root).semanticsOwner
+                drawn = runOnUiThread { drawn(checkNotNull(activity)).smaller(Display.PIXELS) to Says(owner).text }
+            }
+            drawn
+        }
+        assertEquals(name, english.second, hebrew.second)
+        val differs = english.first.besides(hebrew.first) ?: return
+        val beside = Kept.lookedAt("$name-in-hebrew")
+        differs.write(beside)
+        fail("$name looks different on a phone in Hebrew. In English, in Hebrew, and where: $beside")
+    }
+
+    /**
      * Opens a screen, for a test that does something with it.
      *
      * @param isMoving things that move without an end do so. Otherwise they rest, because a test waits until nothing moves any more: with this,
@@ -80,11 +108,11 @@ abstract class ScreenTest {
     ) = opensScreen(content, display, Moments({ NOW }, { STEADY }), isMoving = false, restores = true) { restore -> does(checkNotNull(restore)) }
 
     private fun opensScreen(
-        content: @Composable () -> Unit, display: Display, moments: Moments, isMoving: Boolean, restores: Boolean,
+        content: @Composable () -> Unit, display: Display, moments: Moments, isMoving: Boolean, restores: Boolean, language: String = "",
         does: suspend AndroidComposeUiTest<ComponentActivity>.(restore: (() -> Unit)?) -> Unit,
     ) {
         val application = RuntimeEnvironment.getApplication()
-        RuntimeEnvironment.setQualifiers(display.qualifiers)
+        RuntimeEnvironment.setQualifiers(language + display.qualifiers)
         RuntimeEnvironment.setFontScale(display.fontScale)
         knowsActivity(application)
         // Hundreds of pages in one test take some minutes on a busy server.
@@ -177,7 +205,10 @@ abstract class ScreenTest {
 
     /** The activity isn't in the manifest of the module, because no app may have it. */
     private fun knowsActivity(application: Application) {
+        // As in the manifest of the app. Without it every view would begin at the left, also on a phone in Hebrew.
+        application.applicationInfo.flags = application.applicationInfo.flags or ApplicationInfo.FLAG_SUPPORTS_RTL
         val activity = ActivityInfo().apply {
+            applicationInfo = application.applicationInfo
             packageName = application.packageName
             name = ComponentActivity::class.java.name
             theme = android.R.style.Theme_Material_Light_NoActionBar
@@ -187,14 +218,20 @@ abstract class ScreenTest {
         shadowOf(application).grantPermissions("android.permission.HIDE_OVERLAY_WINDOWS")
     }
 
-    private fun bars(activity: ComponentActivity, display: Display) {
+    /** Opens or closes the keyboard while a screen is there, so that it covers [high] dp of this display. */
+    protected fun AndroidComposeUiTest<ComponentActivity>.keyboard(display: Display, high: Int) {
+        runOnUiThread { bars(checkNotNull(activity), display, high) }
+        waitForIdle()
+    }
+
+    private fun bars(activity: ComponentActivity, display: Display, keyboard: Int = display.keyboard) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) throw IllegalStateException("the tests draw with the newest Android")
         fun pixels(dp: Int) = dp * Display.PIXELS
         val insets = WindowInsets.Builder()
             .setInsets(WindowInsets.Type.statusBars(), Insets.of(0, pixels(display.top), 0, 0))
             .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, pixels(display.bottom)))
-            .setInsets(WindowInsets.Type.ime(), Insets.of(0, 0, 0, pixels(display.keyboard)))
-            .setVisible(WindowInsets.Type.ime(), display.keyboard > 0)
+            .setInsets(WindowInsets.Type.ime(), Insets.of(0, 0, 0, pixels(keyboard)))
+            .setVisible(WindowInsets.Type.ime(), keyboard > 0)
             // Android's three buttons keep what is below them for themselves, and the line for gestures doesn't.
             .setInsets(WindowInsets.Type.tappableElement(), Insets.of(0, 0, 0, if (display.hasButtons) pixels(display.bottom) else 0))
             .build()
@@ -209,6 +246,12 @@ abstract class ScreenTest {
         waitForIdle()
     }
 
+    /** What is drawn so many dp from the left and from the top. */
+    protected fun AndroidComposeUiTest<ComponentActivity>.colorAt(x: Int, y: Int): Int {
+        val picture = runOnUiThread { drawn(checkNotNull(activity)) }
+        return picture.pixels[y * Display.PIXELS * picture.width + x * Display.PIXELS]
+    }
+
     private fun drawn(activity: ComponentActivity): Picture {
         val view = activity.window.decorView
         val bitmap = createBitmap(view.width, view.height)
@@ -218,6 +261,9 @@ abstract class ScreenTest {
         return Picture(bitmap.width, bitmap.height, pixels)
     }
 }
+
+/** Hebrew in the form in which Android names resources for a language, with the direction from the right. */
+private const val HEBREW = "iw-ldrtl-"
 
 private const val NOW = 1_798_034_760_000L
 private const val STEADY = 86_400_000L

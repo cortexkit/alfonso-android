@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Whether the language of these sentences is written from the right to the left. A translation into Arabic or Hebrew brings its own: every page
+         goes this way, and not the way of the phone's language. -->
+    <bool name="is_from_right">false</bool>
+</resources>

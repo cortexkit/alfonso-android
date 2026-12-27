@@ -4,6 +4,7 @@ package io.cortexkit.alfonso.bridge.bytes
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.flat.InProgramsModelsWhy as FlatInProgramsModelsWhy
+import io.cortexkit.alfonso.bridge.flat.InProgramsProgram as FlatInProgramsProgram
 import io.cortexkit.alfonso.bridge.flat.InSetupAlso as FlatInSetupAlso
 import io.cortexkit.alfonso.bridge.flat.InSetupBegins as FlatInSetupBegins
 import io.cortexkit.alfonso.bridge.flat.InSetupBeginsVariant as FlatInSetupBeginsVariant
@@ -123,6 +124,7 @@ import io.cortexkit.alfonso.bridge.setup.ZoneChange as ZoneChangeOfSetup
  */
 internal class SetupReader(private val all: DownReader) {
     private val inSetupBeginsAtRebuildAlso = FlatInSetupAlso()
+    private val inSetupHarnessProgram = FlatInProgramsProgram()
     private val inSetupMemberRole = FlatInSetupRole()
     private val inSetupModelListModelsModels = FlatInSetupModel()
     private val inSetupModelListNothingToChooseWhy = FlatInProgramsModelsWhy()
@@ -245,6 +247,7 @@ internal class SetupReader(private val all: DownReader) {
     fun inSetupHarness(from: FlatInSetupHarness): HarnessOfSetup = HarnessOfSetup(
         id = from.id(),
         name = from.name(),
+        program = all.programs.inProgramsProgram(from.program(inSetupHarnessProgram)),
     )
 
     fun inSetupModel(from: FlatInSetupModel): ModelOfSetup = ModelOfSetup(

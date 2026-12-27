@@ -695,13 +695,13 @@ internal object LastPageSamples {
 
         // Setup tab rows and harnesses
         val harnesses = listOf<io.cortexkit.alfonso.bridge.setup.Harness?>(
-            null, io.cortexkit.alfonso.bridge.setup.Harness("opencode2", null),
-            io.cortexkit.alfonso.bridge.setup.Harness("claude-code", null),
-            io.cortexkit.alfonso.bridge.setup.Harness("broca", null),
-            io.cortexkit.alfonso.bridge.setup.Harness("antigravity", null),
-            io.cortexkit.alfonso.bridge.setup.Harness("pi", null),
-            io.cortexkit.alfonso.bridge.setup.Harness("new-harness", "New Runner"),
-            io.cortexkit.alfonso.bridge.setup.Harness("new-harness", null),
+            null, io.cortexkit.alfonso.bridge.setup.Harness("opencode2", null, io.cortexkit.alfonso.bridge.programs.Program.OpenCode),
+            io.cortexkit.alfonso.bridge.setup.Harness("claude-code", null, io.cortexkit.alfonso.bridge.programs.Program.ClaudeCode),
+            io.cortexkit.alfonso.bridge.setup.Harness("broca", null, io.cortexkit.alfonso.bridge.programs.Program.ModelRunner),
+            io.cortexkit.alfonso.bridge.setup.Harness("antigravity", null, io.cortexkit.alfonso.bridge.programs.Program.Antigravity),
+            io.cortexkit.alfonso.bridge.setup.Harness("pi", null, io.cortexkit.alfonso.bridge.programs.Program.Pi),
+            io.cortexkit.alfonso.bridge.setup.Harness("new-harness", "New Runner", io.cortexkit.alfonso.bridge.programs.Program.Other("new-harness")),
+            io.cortexkit.alfonso.bridge.setup.Harness("new-harness", null, io.cortexkit.alfonso.bridge.programs.Program.Other("new-harness")),
         )
         for (h in harnesses) sink.sentence(SetupWords.harness(h))
         val modelsList = listOf<io.cortexkit.alfonso.bridge.setup.Model?>(
@@ -720,13 +720,13 @@ internal object LastPageSamples {
         }
 
         // Trouble and Refusal in all contexts, via plan news, start trouble, stop news and quiet news.
-        val baseStart = io.cortexkit.alfonso.bridge.setup.Start(io.cortexkit.alfonso.bridge.setup.Harness("claude-code", "Claude Code"), io.cortexkit.alfonso.bridge.setup.StartState.OnItsWay(io.cortexkit.alfonso.bridge.setup.OnItsWay.Sending))
+        val baseStart = io.cortexkit.alfonso.bridge.setup.Start(io.cortexkit.alfonso.bridge.setup.Harness("claude-code", "Claude Code", io.cortexkit.alfonso.bridge.programs.Program.ClaudeCode), io.cortexkit.alfonso.bridge.setup.StartState.OnItsWay(io.cortexkit.alfonso.bridge.setup.OnItsWay.Sending))
         for (st in listOf(io.cortexkit.alfonso.bridge.setup.OnItsWay.Sending, io.cortexkit.alfonso.bridge.setup.OnItsWay.Checking)) {
             sink.sentence(SetupWords.startLine(baseStart.copy(state = io.cortexkit.alfonso.bridge.setup.StartState.OnItsWay(st)), "Juniper", studio))
         }
         sink.sentence(SetupWords.startLine(null, null, null))
 
-        val baseCard = makeCard(io.cortexkit.alfonso.bridge.setup.Harness("claude-code", "Claude Code"))
+        val baseCard = makeCard(io.cortexkit.alfonso.bridge.setup.Harness("claude-code", "Claude Code", io.cortexkit.alfonso.bridge.programs.Program.ClaudeCode))
         val baseRow = makeQuietRow(io.cortexkit.alfonso.bridge.setup.QuietKind.DoNotDisturb)
         val troubles = allTroubles()
         for (tr in troubles) {
@@ -743,7 +743,7 @@ internal object LastPageSamples {
         sink.sentence(SetupWords.planNews(io.cortexkit.alfonso.bridge.setup.PlanNews.CannotWaitNow, null, null))
         for (code in MOVE_CODES + listOf("model_not_served", "switch_not_cancellable", "brand_new_move_code")) {
             for (model in listOf<String?>(null, "Claude Opus 5.6")) {
-                sink.sentence(SetupWords.moveRefusal(code, "Juniper", io.cortexkit.alfonso.bridge.setup.Harness("claude-code", "Claude Code"), model, studio))
+                sink.sentence(SetupWords.moveRefusal(code, "Juniper", io.cortexkit.alfonso.bridge.setup.Harness("claude-code", "Claude Code", io.cortexkit.alfonso.bridge.programs.Program.ClaudeCode), model, studio))
             }
         }
 
@@ -807,9 +807,9 @@ internal object LastPageSamples {
 
         // Move sheets and targets
         val targetHarnesses = listOf(
-            io.cortexkit.alfonso.bridge.setup.Harness("claude-code", "Claude Code"),
-            io.cortexkit.alfonso.bridge.setup.Harness("other", "Other Harness"),
-            io.cortexkit.alfonso.bridge.setup.Harness("other2", null),
+            io.cortexkit.alfonso.bridge.setup.Harness("claude-code", "Claude Code", io.cortexkit.alfonso.bridge.programs.Program.ClaudeCode),
+            io.cortexkit.alfonso.bridge.setup.Harness("other", "Other Harness", io.cortexkit.alfonso.bridge.programs.Program.Other("other")),
+            io.cortexkit.alfonso.bridge.setup.Harness("other2", null, io.cortexkit.alfonso.bridge.programs.Program.Other("other2")),
         )
         val whyNots = listOf<io.cortexkit.alfonso.bridge.setup.WhyNot>(
             io.cortexkit.alfonso.bridge.setup.WhyNot.RunsOnIt,

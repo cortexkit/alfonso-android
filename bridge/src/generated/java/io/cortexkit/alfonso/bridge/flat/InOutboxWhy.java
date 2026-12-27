@@ -32,9 +32,8 @@ public final class InOutboxWhy extends Table {
   public io.cortexkit.alfonso.bridge.flat.InOutboxForNow by(io.cortexkit.alfonso.bridge.flat.InOutboxForNow obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean hasUntil() { return 0 != __offset(8); }
   public long until() { int o = __offset(8); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public String harness() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer harnessAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer harnessInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsProgram harness() { return harness(new io.cortexkit.alfonso.bridge.flat.InProgramsProgram()); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsProgram harness(io.cortexkit.alfonso.bridge.flat.InProgramsProgram obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean isBroken() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public String path() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer pathAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }

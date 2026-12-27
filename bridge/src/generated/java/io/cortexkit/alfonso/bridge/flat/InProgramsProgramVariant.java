@@ -9,9 +9,10 @@ public final class InProgramsProgramVariant {
   public static final int Antigravity = 1;
   public static final int OpenCode = 2;
   public static final int Pi = 3;
-  public static final int Other = 4;
+  public static final int ModelRunner = 4;
+  public static final int Other = 5;
 
-  public static final String[] names = { "ClaudeCode", "Antigravity", "OpenCode", "Pi", "Other", };
+  public static final String[] names = { "ClaudeCode", "Antigravity", "OpenCode", "Pi", "ModelRunner", "Other", };
 
   public static String name(int e) { return names[e]; }
 }

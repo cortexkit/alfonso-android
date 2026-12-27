@@ -320,6 +320,23 @@ pub const CROSS_AS: &[CrossAs] = &[
         back: None,
         example: "random.some(|random| random.some(make_in_words_styled))",
     },
+    // The outbox knows only the word of the computer, and one program can have two of them.
+    CrossAs {
+        member: "chat_outbox::Why::NoProgram::harness",
+        ty: "Option<Program>",
+        seen_from: &["phone_programs"],
+        how: "({}).as_deref().map(phone_programs::Program::named)",
+        back: None,
+        example: "random.maybe(|random| random.text())",
+    },
+    CrossAs {
+        member: "chat_outbox::Why::ProgramSwitchedOff::harness",
+        ty: "Option<Program>",
+        seen_from: &["phone_programs"],
+        how: "({}).as_deref().map(phone_programs::Program::named)",
+        back: None,
+        example: "random.maybe(|random| random.text())",
+    },
     // A list has no place for something that is missing.
     CrossAs {
         member: "phone_secrets::Card::waiting",

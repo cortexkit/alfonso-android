@@ -127,8 +127,9 @@ object Pages {
     /**
      * Opens the screen of a page. It says "Preparing" until [PageOpening.show] says more. [detail] is the line below
      * the title, and [computer] the name of the computer that prepares it.
+     * [isFromRight] is the direction of the app's own language. This process has no other way to know it.
      */
-    fun open(context: Context, title: String, detail: String, computer: String, events: PageEvents): PageOpening {
+    fun open(context: Context, title: String, detail: String, computer: String, isFromRight: Boolean, events: PageEvents): PageOpening {
         current?.let(::end)
         val number = SecureRandom().nextLong()
         val opening = PageOpening(number, events) { screen, nth ->
@@ -142,7 +143,8 @@ object Pages {
                     .putExtra(PageActivity.NTH, nth)
                     .putExtra(PageActivity.TITLE, title)
                     .putExtra(PageActivity.DETAIL, detail)
-                    .putExtra(PageActivity.COMPUTER, computer),
+                    .putExtra(PageActivity.COMPUTER, computer)
+                    .putExtra(PageActivity.FROM_RIGHT, isFromRight),
             )
         }
         current = opening

@@ -136,8 +136,8 @@ class WorkAndProgramPagesTest {
 
     @Test
     fun `opening refusals are not sent twice, but later refusals and gone cards are reported`() {
-        val first = RefusedMessage(CardId("m1"), ComputerKey("studio"), "claude-code", false)
-        val second = RefusedMessage(CardId("m2"), ComputerKey("cedar"), "opencode2", true)
+        val first = RefusedMessage(CardId("m1"), ComputerKey("studio"), Program.ClaudeCode, "claude-code", false)
+        val second = RefusedMessage(CardId("m2"), ComputerKey("cedar"), Program.OpenCode, "opencode2", true)
         val r = Recorder(listOf(first))
         val opened = r.go().mapNotNull { ((it.first as? Kind.Feature)?.what as? OnFeature.Open)?.page as? Open.Programs }.single().openPrograms
         assertEquals(listOf(first), opened.refused)
@@ -157,11 +157,11 @@ class WorkAndProgramPagesTest {
         )))
         val rows = listOf(
             message("m1", Why.NoProgram(null, false), cedar),
-            message("m2", Why.NoProgram("claude-code", true), cedar),
-            message("m3", Why.NoProgram("claude-code", false), null),
-            message("m4", Why.ProgramSwitchedOff("claude-code"), cedar),
+            message("m2", Why.NoProgram(Program.ClaudeCode, true), cedar),
+            message("m3", Why.NoProgram(Program.ClaudeCode, false), null),
+            message("m4", Why.ProgramSwitchedOff(Program.ClaudeCode), cedar),
         )
-        assertEquals(listOf(RefusedMessage(CardId("m1"), cedar.computer, "opencode2", false), RefusedMessage(CardId("m2"), cedar.computer, "claude-code", true)),
+        assertEquals(listOf(RefusedMessage(CardId("m1"), cedar.computer, null, "opencode2", false), RefusedMessage(CardId("m2"), cedar.computer, Program.ClaudeCode, "opencode2", true)),
             rows.programRefusals().map { it.message })
     }
 

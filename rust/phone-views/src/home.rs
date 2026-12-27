@@ -6,6 +6,7 @@ use std::sync::Arc;
 use phone_merge::{
     ApprovalKey, Badge, BoardState, ComputerKey, FonsoId, FonsoRow, Keyed, Location, Millis, RunRow,
 };
+use phone_programs::Program;
 
 use crate::{
     computers::{ComputerName, Computers},
@@ -135,13 +136,13 @@ pub enum Standing {
     Archived,
     /// It's moving to another harness.
     SwitchingTo {
-        /// The harness, as the computers call it.
-        harness: Arc<str>,
+        /// Which program that is.
+        program: Program,
     },
     /// Its move to another harness can't go on by itself.
     SwitchStuck {
-        /// The harness.
-        harness: Arc<str>,
+        /// Which program that is.
+        program: Program,
     },
     /// It's moving to another computer.
     MovingTo {
@@ -306,11 +307,11 @@ pub(crate) fn standing(
     let run = from.run.as_ref().filter(|_| is_new);
     let facts = run.map(|run| &*run.carry);
     if let Some((harness, stuck)) = facts.and_then(|facts| facts.switch.as_ref()) {
-        let harness = harness.clone();
+        let program = Program::named(harness);
         return if *stuck {
-            Standing::SwitchStuck { harness }
+            Standing::SwitchStuck { program }
         } else {
-            Standing::SwitchingTo { harness }
+            Standing::SwitchingTo { program }
         };
     }
     if let Some(Move { to, waiting, .. }) = from.place.as_ref().and_then(|place| place.as_deref()) {

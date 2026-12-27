@@ -76,6 +76,16 @@ internal class ProgramsReader(private val all: DownReader) {
     private val inProgramsSheetPage = FlatInProgramsPage()
     private val inProgramsSheetProgram = FlatInProgramsProgram()
 
+    fun inProgramsProgram(from: FlatInProgramsProgram): ProgramOfPrograms = when (val variant = from.variant()) {
+        FlatInProgramsProgramVariant.ClaudeCode -> ProgramOfPrograms.ClaudeCode
+        FlatInProgramsProgramVariant.Antigravity -> ProgramOfPrograms.Antigravity
+        FlatInProgramsProgramVariant.OpenCode -> ProgramOfPrograms.OpenCode
+        FlatInProgramsProgramVariant.Pi -> ProgramOfPrograms.Pi
+        FlatInProgramsProgramVariant.ModelRunner -> ProgramOfPrograms.ModelRunner
+        FlatInProgramsProgramVariant.Other -> ProgramOfPrograms.Other(word = from.word())
+        else -> throw BadBytes("ProgramOfPrograms $variant")
+    }
+
     fun inProgramsCard(from: FlatInProgramsCard): CardOfPrograms = CardOfPrograms(
         line = inProgramsLine(from.line(inProgramsCardLine)),
         couldNotBeRead = from.couldNotBeRead(),
@@ -90,15 +100,6 @@ internal class ProgramsReader(private val all: DownReader) {
         button = if (from.hasButton()) inProgramsOpenWith(from.button()) else null,
         noInstall = from.noInstall(inProgramsLineNoInstall)?.let { inProgramsNoInstall(it) },
     )
-
-    fun inProgramsProgram(from: FlatInProgramsProgram): ProgramOfPrograms = when (val variant = from.variant()) {
-        FlatInProgramsProgramVariant.ClaudeCode -> ProgramOfPrograms.ClaudeCode
-        FlatInProgramsProgramVariant.Antigravity -> ProgramOfPrograms.Antigravity
-        FlatInProgramsProgramVariant.OpenCode -> ProgramOfPrograms.OpenCode
-        FlatInProgramsProgramVariant.Pi -> ProgramOfPrograms.Pi
-        FlatInProgramsProgramVariant.Other -> ProgramOfPrograms.Other(word = from.word())
-        else -> throw BadBytes("ProgramOfPrograms $variant")
-    }
 
     fun inProgramsSays(from: FlatInProgramsSays): SaysOfPrograms = when (val variant = from.variant()) {
         FlatInProgramsSaysVariant.SwitchedOff -> SaysOfPrograms.SwitchedOff(

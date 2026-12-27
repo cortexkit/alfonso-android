@@ -48,6 +48,7 @@ import io.cortexkit.alfonso.bridge.documents.Source
 import io.cortexkit.alfonso.bridge.documents.Within
 import io.cortexkit.alfonso.bridge.notes.Document
 import io.cortexkit.alfonso.bridge.notes.ReviewId
+import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.words.Style
 import io.cortexkit.alfonso.bridge.words.Styled
 import io.cortexkit.alfonso.bridge.words.StyledText
@@ -152,11 +153,12 @@ internal val others = listOf(
 internal fun artifacts(new: List<Artifact> = emptyList(), recent: List<Artifact> = emptyList(), isThere: Boolean = true, phase: Phase = Phase.Read, hasMore: Boolean = false, isLoading: Boolean = false, hasFailed: Boolean = false) =
     Artifacts(FonsoId("Juniper"), ArtifactsPage(isThere, phase, new, recent, (new.size + recent.size).toLong(), hasMore, isLoading, hasFailed))
 
-internal fun value(value: FilterValue, name: String?, fonsos: Long, isChosen: Boolean = false, mark: String? = null) = FilterRow(value, name, mark, isChosen, fonsos)
+internal fun value(value: FilterValue, name: String?, fonsos: Long, isChosen: Boolean = false, mark: String? = null, program: Program? = null) = FilterRow(value, program, name, mark, isChosen, fonsos)
 internal fun choices(fits: Long, vararg chosen: String) = Choices(
     listOf(
         value(FilterValue.Workspace("g"), "Garden", 6, "Garden" in chosen), value(FilterValue.Workspace("k"), "Kitchen", 5, "Kitchen" in chosen), value(FilterValue.Workspace("h"), "Home", 3, "Home" in chosen),
-        value(FilterValue.Program("opencode2"), null, 8), value(FilterValue.Program("claude-code"), null, 4), value(FilterValue.Program("pi"), null, 2, "Pi" in chosen),
+        value(FilterValue.Program("opencode2"), null, 8, program = Program.OpenCode), value(FilterValue.Program("claude-code"), null, 4, program = Program.ClaudeCode),
+        value(FilterValue.Program("pi"), null, 2, "Pi" in chosen, program = Program.Pi),
         value(FilterValue.Label("writes"), "writes", 4), value(FilterValue.Label("reads"), "reads", 3), value(FilterValue.Label("night"), "night", 2),
         value(FilterValue.Computer(ComputerKey("s")), "studio", 9), value(FilterValue.Computer(ComputerKey("l")), "laptop", 5),
     ),

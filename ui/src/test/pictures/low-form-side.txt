@@ -1,0 +1,17 @@
+sheet “Add a secret”  125.7,64 600x329
+button “Cancel”  141.7,103.3 61x21
+    147.7,103.3 49x21 Cancel
+button “Save”  640.7,92 69x44
+    658.7,104 33x20 Save
+heading “Add a secret”  147.7,138 107.3x4
+    147.7,117 107.3x25 Add a secret
+one of several “API key”, chosen  141.7,163 72x34
+    154.7,170.3 46x19.3 API key
+one of several “Site login”, not chosen  220.7,163 84.7x34
+    233.7,170.3 58.7x19.3 Site login
+field “Name, Fonsos ask for it by this name., After lunch”  141.7,204 568x95
+    141.7,204 113.3x21 After lunch
+    147.7,204 34.7x18 Name
+    147.7,281 177x18 Fonsos ask for it by this name.
+text “The computer didn’t answer.”  157.7,313 175.3x20
+    157.7,313 175.3x20 The computer didn’t answer.

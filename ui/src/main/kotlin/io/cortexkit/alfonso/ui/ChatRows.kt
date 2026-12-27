@@ -168,7 +168,7 @@ private val rowCode = TextLook(Typeface.CODE, 400, R.dimen.text_code, R.dimen.li
 @Composable
 private fun Titled(words: Words, isCode: Boolean, cutsMiddle: Boolean, lines: Int) = BasicText(
     words.shown, if (words.shown == words.said) Modifier else Modifier.semantics { contentDescription = words.said },
-    LocalLook.current.style(if (isCode) codeTitle else TextLook.tool).merge(color = colors.ink), maxLines = lines,
+    LocalLook.current.style(if (isCode) codeTitle else TextLook.tool).merge(color = colors.ink, textDirection = words.direction), maxLines = lines,
     overflow = if (lines == Int.MAX_VALUE) TextOverflow.Clip else if (cutsMiddle) TextOverflow.MiddleEllipsis else TextOverflow.Ellipsis,
 )
 
@@ -235,7 +235,7 @@ private fun Below(below: WorkBelow) {
     val ground = if (below.hasGround) Modifier.box(look.colors.card, 6.dp) else Modifier
     Box(Modifier.padding(start = 24.dp, top = 5.dp).fillMaxWidth().then(ground).padding(if (below.hasGround) 9.dp else 0.dp, if (below.hasGround) 7.dp else 0.dp).height(line * below.lines).clipToBounds()) {
         if (below.words != null) BasicText(
-            below.words.shown, style = look.style(type).merge(color = look.colors.soft), maxLines = below.lines, softWrap = !below.isCode,
+            below.words.shown, style = look.style(type).merge(color = look.colors.soft, textDirection = below.words.direction), maxLines = below.lines, softWrap = !below.isCode,
             overflow = if (below.isCode) TextOverflow.Clip else TextOverflow.Ellipsis,
         )
     }
@@ -376,7 +376,7 @@ private fun Letter(letter: InLetter) {
         }
         if (letter.time == null) names() else WordsAndEnd(names, { Text(letter.time, TextLook.meta, look.faint) }, isAtTop = true)
         if (letter.title != null) Text(letter.title, TextLook.option, look.ink)
-        if (letter.lead != null || letter.words != null) Text(listOfNotNull(letter.lead, letter.words).reduce { one, other -> Words("${one.shown} ${other.shown}", "${one.said} ${other.said}") }, TextLook.second, look.ink, lines = if (areLettersLarge) 6 else 3)
+        if (letter.lead != null || letter.words != null) Text(listOfNotNull(letter.lead, letter.words).reduce { one, other -> one + other }, TextLook.second, look.ink, lines = if (areLettersLarge) 6 else 3)
     }
 }
 

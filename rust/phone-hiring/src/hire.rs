@@ -215,7 +215,7 @@ impl HirePage {
         });
         let mut page = Self {
             name: facts.name.clone(),
-            runner: named(&names.runners, &facts.harness),
+            runner: names.runner(&facts.harness),
             model: named(&names.models, &facts.model),
             head: head.map(|head| names.fonso(&head)),
             steps: None,

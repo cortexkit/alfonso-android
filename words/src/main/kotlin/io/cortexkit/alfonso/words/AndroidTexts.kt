@@ -67,6 +67,9 @@ private fun relativeFormatter(locale: Locale, style: RelativeDateTimeFormatter.S
     return RelativeDateTimeFormatter.getInstance(language, numbers, style, DisplayContext.CAPITALIZATION_NONE)
 }
 
+/** Whether these texts are written from the right to the left. Every page goes that way, and the direction of the phone's own language doesn't count. */
+fun isFromRight(resources: Resources): Boolean = resources.getBoolean(R.bool.is_from_right)
+
 /** The clock as the person has set it. To be made anew when Android says that the time zone, the language or the form of the time has changed. */
 fun clockOf(context: Context): Clock {
     val locale = context.resources.configuration.locales[0]

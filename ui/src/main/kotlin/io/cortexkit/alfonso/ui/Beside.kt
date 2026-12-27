@@ -157,6 +157,6 @@ internal fun NameAndValue(name: @Composable () -> Unit, isOneWord: Boolean, valu
 internal fun Linked(words: Words, isAddress: Boolean, look: TextLook = TextLook.second, tone: Tone = Tone.Link) = BasicText(
     words.shown, Modifier.says(words),
     style = LocalLook.current.style(look).merge(
-        TextStyle(color = tone.color(colors), fontWeight = strong, textDecoration = if (isAddress) TextDecoration.Underline else null),
+        TextStyle(color = tone.color(colors), fontWeight = strong, textDirection = words.direction, textDecoration = if (isAddress) TextDecoration.Underline else null),
     ),
 )

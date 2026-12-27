@@ -145,6 +145,7 @@ impl Work {
             told: known.told.clone(),
             service_rules: meeting.rules_for_a_feature(known.service_rules.as_ref()),
             open_room: meeting.open_room_for_features(),
+            room_trouble: meeting.room_trouble_for_features(),
             open_work,
             is_asked_elsewhere,
             computers: computers.into(),

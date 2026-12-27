@@ -1,0 +1,6 @@
+sheet “Park for later”  125.7,24 600x369
+text “Bramble hears nothing of it until you come back.”  147.7,50 321.3x2
+    147.7,30 321.3x22 Bramble hears nothing of it until you come back.
+field “Note, After lunch”  141.7,68 568x48
+    141.7,68 113.3x21 After lunch
+button “Park for later”  141.7,128 568x6

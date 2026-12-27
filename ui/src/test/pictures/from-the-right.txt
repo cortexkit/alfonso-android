@@ -1,0 +1,17 @@
+button “Back”  14,38 44x44
+button “Fonso name”  302,38 44x44
+heading “Members”  143.3,50 73x19.7
+    143.3,50 73x19.7 Members
+button “Reading the room…, 7.2 MB”  16,92 328x63
+    32,104 140x21 Reading the room…
+    32,125 40.7x18 7.2 MB
+box “נועה, Reading the room…”, on  16,167 328x63.7
+    32,179 32.3x21.7 נועה
+    32,200.7 111x18 Reading the room…
+button “איזה שלט להזמין?, 5m”  16,242.7 328x72.3
+    30,255.7 300x24.3 איזה שלט להזמין?
+    288.7,285 18.3x18 5m
+field “Invite, Reading the room…, ”  16,327 328x95
+    16,327 113.3x21 
+    22,327 32.3x18 Invite
+    22,404 111x18 Reading the room…

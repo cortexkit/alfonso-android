@@ -9,6 +9,7 @@ use crate::{
     held::{Held, State},
     lane::Clock,
     limits,
+    page::is_silent,
     rows::{
         Approval, AutomationKey, CameFrom, Details, Full, InstallState, KeptBy, LastRun, Offer,
         Sheet,
@@ -152,10 +153,10 @@ impl Automations {
         let (key, row) = (sheet.key.clone(), sheet.row.clone());
         let details = match &sheet.details {
             _ if row.is_projected => Details::NotYet,
-            // The computer may never have been able to show them.
+            // The computer may never have been able to show them, and one that is silent can't. They are read when it's back.
             Details::Reading
                 if (self.lane(&key.computer)).is_some_and(|lane| {
-                    lane.is_refused() || lane.is_here() && !lane.offers().details
+                    lane.is_refused() || is_silent(lane) || lane.is_here() && !lane.offers().details
                 }) =>
             {
                 Details::NotRead

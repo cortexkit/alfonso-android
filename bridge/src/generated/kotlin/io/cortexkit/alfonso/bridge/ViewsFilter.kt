@@ -1,6 +1,8 @@
 // Made by rust/phone-mirror from rust/phone-views/src/filter.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge
 
+import io.cortexkit.alfonso.bridge.programs.Program
+
 /**
  * Something that Fonsos can have in common, and that the person can choose. Each is known by what never changes, so
  * that two workspaces of the same name are two values.
@@ -13,8 +15,8 @@ sealed interface FilterValue {
     data class Workspace(val id: String) : FilterValue
 
     /**
-     * The program that its chat runs in, by the computers' word for it. The same words are in [Standing.SwitchingTo],
-     * and the screen has a name for each.
+     * The program that its chat runs in, by the one word that the phone keeps for it. Which one that is, says
+     * [FilterRow.program].
      */
     data class Program(val word: String) : FilterValue
 
@@ -57,10 +59,12 @@ data class FilterNews(
 /** Something that can be chosen. */
 data class FilterRow(
     /**
-     * What it is, for [DockCommand.Filter]. Never to be shown itself, except for a program, which has its name in the
-     * app.
+     * What it is, for [DockCommand.Filter]. Never to be shown itself, except for a program that this version doesn't
+     * know.
      */
     val value: FilterValue,
+    /** Which program it is. The screen has a name for each. `null` for everything else. */
+    val program: Program?,
     /** What to call it. `null` when no computer has a name for it, and when it's a [FilterValue.Program]. */
     val name: String?,
     /**

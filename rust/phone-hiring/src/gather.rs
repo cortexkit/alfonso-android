@@ -19,13 +19,9 @@ use crate::proposal::Proposal;
 use crate::wire::{Inventory, Member};
 use crate::words::Words;
 
-/// The programs that can run a new Fonso, the first one chosen at the beginning: what the computers call them, their names, and the
-/// services that run them. No computer has a list of them for somebody who doesn't exist yet.
-pub const RUNNERS: [(&str, &str, &str); 3] = [
-    ("broca", "Model Runner", "broca"),
-    ("opencode2", "OpenCode 2", "thalamus-harness"),
-    ("claude-code", "Claude Code", "thalamus-harness"),
-];
+/// The programs that can run a new Fonso, the first one chosen at the beginning, by the words that a computer takes when it's asked to hire one. No
+/// computer has a list of them for somebody who doesn't exist yet.
+pub const RUNNERS: [&str; 3] = ["broca", "opencode2", "claude-code"];
 
 /// A question for a computer. Its answer changes nothing there.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -171,8 +167,6 @@ impl Names {
             let named = workspaces.filter_map(|its| Some((its.id.clone(), its.name.clone()?)));
             names.workspaces.extend(named);
         }
-        let runner = |(harness, name, _): (&str, &str, _)| (harness.to_owned(), name.into());
-        names.runners.extend(RUNNERS.map(runner));
         let models = models.into_iter();
         (names.models).extend(models.map(|(id, name)| (id.to_string(), name.clone())));
         names

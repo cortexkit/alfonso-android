@@ -1,0 +1,5 @@
+sheet “New room”  125.7,24 600x369
+button “Close”  663.7,50 44x3
+field “Name, After lunch”  141.7,63 568x71
+    141.7,63 113.3x21 After lunch
+    147.7,63 34.7x18 Name

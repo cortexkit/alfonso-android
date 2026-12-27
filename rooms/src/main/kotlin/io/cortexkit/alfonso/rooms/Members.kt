@@ -27,6 +27,7 @@ import io.cortexkit.alfonso.ui.ActionRow
 import io.cortexkit.alfonso.ui.Beside
 import io.cortexkit.alfonso.ui.ButtonLook
 import io.cortexkit.alfonso.ui.Card
+import io.cortexkit.alfonso.ui.Empty
 import io.cortexkit.alfonso.ui.FaceOf
 import io.cortexkit.alfonso.ui.Failure
 import io.cortexkit.alfonso.ui.ListSheet
@@ -49,16 +50,19 @@ import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.shown
+import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.Heading
 import io.cortexkit.alfonso.words.MemberWords
 import io.cortexkit.alfonso.words.R
+import io.cortexkit.alfonso.words.RoomWords
 import io.cortexkit.alfonso.words.Sentence
 
 /** Everything about changing this room, or null when the page is about a new one. */
 val MembersPage.ofRoom: RoomPage? get() = (its as? Page.Room)?.roomPage
 
 /** What the person calls the computer that has the room. */
-internal fun MembersPage.computerOf(room: RoomPage): ComputerName? = computers.find { it.key == room.computer }?.name
+internal fun MembersPage.computerOf(room: RoomPage): ComputerName? = onComputer(room)?.name
+private fun MembersPage.onComputer(room: RoomPage) = computers.find { it.key == room.computer }
 
 /** How the Fonsos look that an open sheet names. The core sends the pictures beside the names. */
 @Composable
@@ -110,7 +114,7 @@ fun MembersSheet(page: MembersPage, does: (Did) -> Unit) {
         },
         onBack = toMembers.takeIf { invites },
     ) {
-        if (invites) candidates(its, faces, does) else everybody(its, computer, faces, does) { asked = it }
+        if (invites) candidates(its, faces, does) else everybody(page, its, computer, faces, does) { asked = it }
     }
     // What was asked may not be offered any more by the time somebody says yes.
     val stands = when (val it = asked) {
@@ -140,7 +144,7 @@ internal fun AsksFirst(asks: Heading, yes: Sentence, look: ButtonLook, onClose: 
     },
 )
 
-private fun PageScope.everybody(its: RoomPage, computer: ComputerName?, faces: (FonsoId?) -> FaceOf, does: (Did) -> Unit, asks: (Asks) -> Unit) {
+private fun PageScope.everybody(page: MembersPage, its: RoomPage, computer: ComputerName?, faces: (FonsoId?) -> FaceOf, does: (Did) -> Unit, asks: (Asks) -> Unit) {
     its.note?.let { note ->
         item("note", "note") {
             val words = say(MemberWords.note(note, its.kind, computer))
@@ -152,7 +156,10 @@ private fun PageScope.everybody(its: RoomPage, computer: ComputerName?, faces: (
         RowsCard { Row(say(MemberWords.name(one.whom.name)), say(MemberWords.inviting(one)), Start.AFace(faces(one.whom.fonso)), press = Press.UnderWay) }
     }
     val members = its.members
-    if (members == null) item("reading") { Waiting(say(R.string.room_reading)) }
+    if (members == null) item("reading") {
+        val why = timed { now -> RoomWords.noMembers(page.onComputer(its)?.reach, page.trouble, computer, now) }
+        if (why == null) Waiting(say(R.string.room_reading)) else Empty(why, Sign.Away)
+    }
     for (one in members.orEmpty()) item("member ${one.key}", "member") { RowsCard { Member(one, faces) { asks(Asks.Remove(one)) } } }
     if (its.leave == Act.No && its.end == Act.No) return
     section(say(R.string.member_actions))

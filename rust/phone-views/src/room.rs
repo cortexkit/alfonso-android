@@ -354,6 +354,11 @@ impl OpenRooms {
         self.shown.as_ref()?.whole.as_ref()
     }
 
+    /// Why nothing newer comes of the shown room although its computer answers, as its page says it.
+    pub(crate) fn trouble(&self) -> Option<BoardTrouble> {
+        self.shown.as_ref()?.page.facts().trouble
+    }
+
     /// Has the shown room read once more, see [`Room::look_again`].
     pub(crate) fn look_again(&mut self, id: &RoomId, mark: u64) {
         if self.shown() == Some(id)

@@ -76,7 +76,7 @@ internal fun Modifier.offers(vararg all: Pair<Told, (Int) -> Unit>): Modifier {
 @Composable
 internal fun Text(told: Told, onLink: (Int) -> Unit, style: TextStyle, modifier: Modifier = Modifier, lines: Int = Int.MAX_VALUE, onLaid: (TextLayoutResult) -> Unit = {}) {
     val overflow = if (lines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis
-    if (told.parts.isEmpty()) return BasicText(told.words.shown, modifier, style, onLaid, overflow, maxLines = lines)
+    if (told.parts.isEmpty()) return BasicText(told.words.shown, modifier.across(told.words), style.merge(textDirection = told.words.direction), onLaid, overflow, maxLines = lines)
     val link = colors.link
     val text = remember(told, link) { told.drawn(link) }
     val links = remember(told) { told.links }
@@ -96,7 +96,7 @@ internal fun Text(told: Told, onLink: (Int) -> Unit, style: TextStyle, modifier:
     }
     BasicText(
         // As wide as its room: a text in several colors is a little wider than it says beforehand, and its last letter would lose an edge.
-        text, modifier.fillMaxWidth().then(touch), style, maxLines = lines, overflow = overflow,
+        text, modifier.fillMaxWidth().then(touch), style.merge(textDirection = told.words.direction), maxLines = lines, overflow = overflow,
         onTextLayout = {
             laid[0] = it
             onLaid(it)

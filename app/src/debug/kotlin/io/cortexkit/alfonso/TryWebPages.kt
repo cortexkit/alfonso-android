@@ -60,7 +60,7 @@ class TryWebPages : Activity() {
             pages.ready(opening, name, network.isChecked, fully = false, words, leftOut)
         }
         opening = Pages.open(
-            this, "$name.html", "home-pc · ${pages.list(name).size} files", "home-pc",
+            this, "$name.html", "home-pc · ${pages.list(name).size} files", "home-pc", isFromRight = false,
             object : PageEvents {
                 override fun wish(wish: PageWish) {
                     say("the person wants: $wish")

@@ -65,8 +65,8 @@ pub use phone_recovery::{AskPasskey, Which};
 pub use phone_rooms::{OpenRoom, PendingChange, RoomMember, RoomPending, Rsvp};
 /// The types that the facts and the orders are made of.
 pub use phone_views::{
-    ChatOf, ComputerKey, ComputerName, Doing, Face, FonsoId, Millis, Now, Older, OnTheWay,
-    QuestionId, Reach, RoomId, WhereNow, WorkKey,
+    BoardTrouble, ChatOf, ComputerKey, ComputerName, Doing, Face, FonsoId, Millis, Now, Older,
+    OnTheWay, QuestionId, Reach, RoomId, WhereNow, WorkKey,
 };
 pub use phone_wire::FleetRow;
 pub use random::Random;

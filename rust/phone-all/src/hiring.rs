@@ -19,7 +19,7 @@ use phone_hiring::{
     Model, Names, NotYet, Opening, Place, PlaceKind, PlaceRow, Proposal, Proposed, RUNNERS, Runner,
     Saved, Words, places, read_elsewhere, read_inventory, read_personas,
 };
-use phone_programs::ModelsWhy;
+use phone_programs::{ModelsWhy, Program};
 use phone_views::Asker;
 use phone_wire::WhyEmpty;
 use phone_wire::ask_get;
@@ -362,17 +362,18 @@ fn offers_hiring(computer: &Computer) -> Offer {
 }
 
 fn runners() -> Vec<Runner> {
-    let runner = |(harness, name, _): (&str, &str, _)| Runner {
+    let runner = |harness: &str| Runner {
+        name: Program::named(harness).name().unwrap_or(harness).into(),
         harness: harness.into(),
-        name: name.into(),
     };
     RUNNERS.map(runner).into()
 }
 
 /// The service that runs this harness. One that a proposal brings can be a new one, and the newer ones all run under the same service.
 fn module_of(harness: &str) -> &'static str {
-    let known = RUNNERS.iter().find(|(its, ..)| *its == harness);
-    known.map_or("thalamus-harness", |(.., module)| module)
+    Program::named(harness)
+        .module()
+        .unwrap_or("thalamus-harness")
 }
 
 /// A partial skill inventory doesn't hide the rest of the persona's summary.

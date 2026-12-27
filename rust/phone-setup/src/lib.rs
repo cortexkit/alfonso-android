@@ -123,7 +123,6 @@ pub use json::Unexpected;
 pub use machine::Setup;
 pub use moves::{
     Harness, History, Offered, Step, StepName, StepState, Target, WaitsFor, WayBack, WhyNot,
-    name_of,
 };
 pub use page::{
     Known, MoveCard, MoveQuestion, MoveSheet, MoveState, OnItsWay, Page, Plan, PlanNews, PlanSheet,

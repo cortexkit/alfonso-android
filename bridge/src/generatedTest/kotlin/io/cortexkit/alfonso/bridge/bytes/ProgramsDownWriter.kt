@@ -45,6 +45,41 @@ import io.cortexkit.alfonso.bridge.programs.Shown as ShownOfPrograms
 
 /** Each function puts one value into the buffer and returns its place there. */
 internal class ProgramsDownWriter(private val all: DownWriter, to: FlatBufferBuilder) : Writing(to) {
+    fun inProgramsProgram(from: ProgramOfPrograms): Int = when (from) {
+        ProgramOfPrograms.ClaudeCode -> {
+            FlatInProgramsProgram.startInProgramsProgram(to)
+            FlatInProgramsProgram.addVariant(to, FlatInProgramsProgramVariant.ClaudeCode)
+            FlatInProgramsProgram.endInProgramsProgram(to)
+        }
+        ProgramOfPrograms.Antigravity -> {
+            FlatInProgramsProgram.startInProgramsProgram(to)
+            FlatInProgramsProgram.addVariant(to, FlatInProgramsProgramVariant.Antigravity)
+            FlatInProgramsProgram.endInProgramsProgram(to)
+        }
+        ProgramOfPrograms.OpenCode -> {
+            FlatInProgramsProgram.startInProgramsProgram(to)
+            FlatInProgramsProgram.addVariant(to, FlatInProgramsProgramVariant.OpenCode)
+            FlatInProgramsProgram.endInProgramsProgram(to)
+        }
+        ProgramOfPrograms.Pi -> {
+            FlatInProgramsProgram.startInProgramsProgram(to)
+            FlatInProgramsProgram.addVariant(to, FlatInProgramsProgramVariant.Pi)
+            FlatInProgramsProgram.endInProgramsProgram(to)
+        }
+        ProgramOfPrograms.ModelRunner -> {
+            FlatInProgramsProgram.startInProgramsProgram(to)
+            FlatInProgramsProgram.addVariant(to, FlatInProgramsProgramVariant.ModelRunner)
+            FlatInProgramsProgram.endInProgramsProgram(to)
+        }
+        is ProgramOfPrograms.Other -> {
+            val word = text(from.word)
+            FlatInProgramsProgram.startInProgramsProgram(to)
+            FlatInProgramsProgram.addVariant(to, FlatInProgramsProgramVariant.Other)
+            FlatInProgramsProgram.addWord(to, word)
+            FlatInProgramsProgram.endInProgramsProgram(to)
+        }
+    }
+
     fun inProgramsCard(from: CardOfPrograms): Int {
         val line = inProgramsLine(from.line)
         FlatInProgramsCard.startInProgramsCard(to)
@@ -68,36 +103,6 @@ internal class ProgramsDownWriter(private val all: DownWriter, to: FlatBufferBui
         from.button?.let { present { FlatInProgramsLine.addButton(to, it.ordinal) } }
         FlatInProgramsLine.addNoInstall(to, noInstall)
         return FlatInProgramsLine.endInProgramsLine(to)
-    }
-
-    fun inProgramsProgram(from: ProgramOfPrograms): Int = when (from) {
-        ProgramOfPrograms.ClaudeCode -> {
-            FlatInProgramsProgram.startInProgramsProgram(to)
-            FlatInProgramsProgram.addVariant(to, FlatInProgramsProgramVariant.ClaudeCode)
-            FlatInProgramsProgram.endInProgramsProgram(to)
-        }
-        ProgramOfPrograms.Antigravity -> {
-            FlatInProgramsProgram.startInProgramsProgram(to)
-            FlatInProgramsProgram.addVariant(to, FlatInProgramsProgramVariant.Antigravity)
-            FlatInProgramsProgram.endInProgramsProgram(to)
-        }
-        ProgramOfPrograms.OpenCode -> {
-            FlatInProgramsProgram.startInProgramsProgram(to)
-            FlatInProgramsProgram.addVariant(to, FlatInProgramsProgramVariant.OpenCode)
-            FlatInProgramsProgram.endInProgramsProgram(to)
-        }
-        ProgramOfPrograms.Pi -> {
-            FlatInProgramsProgram.startInProgramsProgram(to)
-            FlatInProgramsProgram.addVariant(to, FlatInProgramsProgramVariant.Pi)
-            FlatInProgramsProgram.endInProgramsProgram(to)
-        }
-        is ProgramOfPrograms.Other -> {
-            val word = text(from.word)
-            FlatInProgramsProgram.startInProgramsProgram(to)
-            FlatInProgramsProgram.addVariant(to, FlatInProgramsProgramVariant.Other)
-            FlatInProgramsProgram.addWord(to, word)
-            FlatInProgramsProgram.endInProgramsProgram(to)
-        }
     }
 
     fun inProgramsSays(from: SaysOfPrograms): Int = when (from) {

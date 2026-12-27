@@ -246,7 +246,7 @@ class QuestionTest : ScreenTest() {
     }
 
     @Test
-    fun parking() = looks("question-parking", before = { to("Park for later"); press("Park for later") }) { Shown(page()) }
+    fun parking() = looks("question-parking", listOf(Display.Light, Display.Side, Display.SideKeyboard), before = { to("Park for later"); press("Park for later") }) { Shown(page()) }
 
     // ---- What is pressed ----
 

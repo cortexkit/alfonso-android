@@ -436,7 +436,7 @@ object HiringWords {
         val titles = listOf(
             say(R.string.hire_step_make, nameOf(page.name) ?: Filling.Name("…")),
             say(R.string.hire_step_persona),
-            say(R.string.hire_step_start, runnerFilling(page.runner.id, page.runner.name)),
+            say(R.string.hire_step_start, runnerFilling(page.runner.name)),
             say(R.string.hire_step_tell),
         )
         return titles.zip(marks.take(titles.size)) { text, mark -> HireStep(text, mark) }
@@ -457,7 +457,7 @@ object HiringWords {
         is Said.Reason -> reasonFor(
             said.reason,
             calledFonso(page.name),
-            runnerFilling(page.runner.id, page.runner.name),
+            runnerFilling(page.runner.name),
             calledModel(page.model.name),
             nameOf(page.head?.name) ?: words(R.string.hire_its_head),
             computer,
@@ -492,12 +492,8 @@ object HiringWords {
 
     fun hireRowNotes(page: HiringPage): List<Sentence> = page.hires.map(::hireRowNote)
 
-    private fun runnerFilling(id: String, name: String?): Filling = nameOf(name) ?: when (id) {
-        "broca" -> words(R.string.program_model_runner)
-        "opencode2" -> words(R.string.program_opencode)
-        "claude-code" -> words(R.string.program_claude_code)
-        else -> words(R.string.hire_the_program)
-    }
+    /** The core names each program that this version knows. */
+    private fun runnerFilling(name: String?): Filling = nameOf(name) ?: words(R.string.hire_the_program)
 
     private fun placeName(text: String?): Filling = nameOf(text?.takeIf { '/' !in it }) ?: Filling.Name("…")
 

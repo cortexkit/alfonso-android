@@ -518,6 +518,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesReachPageService = FlatInReachServicePage()
     private val inFeaturesRecoveryPageCardCardPage = FlatInFeaturesCardPage()
     private val inFeaturesRecoveryPageFileFilePage = FlatInFeaturesFilePage()
+    private val inFeaturesRefusedMessageProgram = FlatInProgramsProgram()
     private val inFeaturesRunPageBy = FlatInFeaturesStartedBy()
     private val inFeaturesRunPageComputer = FlatInFeaturesRunsOn()
     private val inFeaturesRunPageShown = FlatInRunShown()
@@ -1169,6 +1170,7 @@ internal class FeaturesReader(private val all: DownReader) {
         its = if (from.itsSame()) before(last).its else all.members.inMembersPage(from.its(inFeaturesMembersPageIts)),
         computers = if (from.computersSame()) before(last).computers else list(from.computersLength()) { inFeaturesMembersComputer(from.computers(inFeaturesMembersPageComputers, it)) },
         faces = if (from.facesSame()) before(last).faces else list(from.facesLength()) { inFeaturesFaceOf(from.faces(inFeaturesMembersPageFaces, it)) },
+        trouble = if (from.hasTrouble()) all.views.boardTrouble(from.trouble()) else null,
     )
 
     fun inFeaturesMembersComputer(from: FlatInFeaturesMembersComputer): MembersComputerOfFeatures = MembersComputerOfFeatures(
@@ -1282,6 +1284,7 @@ internal class FeaturesReader(private val all: DownReader) {
     fun inFeaturesRefusedMessage(from: FlatInFeaturesRefusedMessage): RefusedMessageOfFeatures = RefusedMessageOfFeatures(
         card = CardIdOfPrograms(from.card()),
         computer = ComputerKey(from.computer()),
+        program = from.program(inFeaturesRefusedMessageProgram)?.let { all.programs.inProgramsProgram(it) },
         harness = from.harness(),
         isBroken = from.isBroken(),
     )

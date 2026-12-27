@@ -33,22 +33,28 @@ public final class InSetupHarness extends Table {
   public String name() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer nameAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer nameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsProgram program() { return program(new io.cortexkit.alfonso.bridge.flat.InProgramsProgram()); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsProgram program(io.cortexkit.alfonso.bridge.flat.InProgramsProgram obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInSetupHarness(FlatBufferBuilder builder,
       int idOffset,
-      int nameOffset) {
-    builder.startTable(2);
+      int nameOffset,
+      int programOffset) {
+    builder.startTable(3);
+    InSetupHarness.addProgram(builder, programOffset);
     InSetupHarness.addName(builder, nameOffset);
     InSetupHarness.addId(builder, idOffset);
     return InSetupHarness.endInSetupHarness(builder);
   }
 
-  public static void startInSetupHarness(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInSetupHarness(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(0, idOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(1, nameOffset, 0); }
+  public static void addProgram(FlatBufferBuilder builder, int programOffset) { builder.addOffset(2, programOffset, 0); }
   public static int endInSetupHarness(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // id
+    builder.required(o, 8);  // program
     return o;
   }
 

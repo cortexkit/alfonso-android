@@ -24,17 +24,19 @@ import io.cortexkit.alfonso.design.TextLook
 import io.cortexkit.alfonso.words.Line
 import io.cortexkit.alfonso.words.Sentence
 import io.cortexkit.alfonso.words.Texts
+import java.text.Bidi
 
 /**
  * A finished text for a part. **Only [say], [own] and [exact] make one,** so a text that somebody has written into Kotlin doesn't compile.
  *
  * @property shown what stands on the screen. In an [exact] text it has signs between which a line may break, and nobody sees them.
  * @property said the same for TalkBack and for copying, without those signs.
+ * @property isOwn somebody else's words and nothing of the app, so they go in the direction of their own first letter.
  */
 @Immutable
 @ConsistentCopyVisibility
 data class Words internal constructor(
-    internal val shown: String, internal val said: String, internal val marks: List<ExactMark> = emptyList(),
+    internal val shown: String, internal val said: String, internal val marks: List<ExactMark> = emptyList(), internal val isOwn: Boolean = false,
 )
 
 internal data class ExactMark(val start: Int, val end: Int, val isCode: Boolean)
@@ -58,7 +60,7 @@ fun say(line: Line): Words {
 fun say(resource: Int): Words = say(Sentence(resource, null, emptyList()))
 
 /** What a person or a Fonso has written, as it is: the title of a document, a value that was typed. Never a text of the app. */
-fun own(text: String): Words = Words(text, text)
+fun own(text: String): Words = Words(text, text, isOwn = true)
 
 /**
  * What a computer has written without spaces: a path, an address, an id, a command. A line may break behind `/`, `@`, `.`, `-` and `_`, but not
@@ -93,19 +95,28 @@ fun digits(code: String): Words = Words(code, code.trim().split(' ').joinToStrin
 fun text(words: Words): String = words.said
 
 /** The same on the screen, and [said] for TalkBack: for a number that says nothing by itself, or a button that needs what is above it. */
-fun Words.saidAs(said: Words) = Words(shown, said.said)
+fun Words.saidAs(said: Words) = Words(shown, said.said, isOwn = isOwn)
 
 /** Two sentences, one behind the other. */
-operator fun Words.plus(next: Words) = Words("$shown ${next.shown}", "$said ${next.said}")
+operator fun Words.plus(next: Words) = joined(listOf(this, next), " ")
 
 /** Several short things in one line that have nothing to do with each other's grammar: "Juniper · Send mail". */
-fun dotted(words: List<Words>): Words = Words(words.joinToString(" · ") { it.shown }, words.joinToString(" · ") { it.said })
+fun dotted(words: List<Words>): Words = joined(words, " · ")
 
 /** Whole sentences, one behind the other in one paragraph. */
-fun together(sentences: List<Words>): Words = Words(sentences.joinToString(" ") { it.shown }, sentences.joinToString(" ") { it.said })
+fun together(sentences: List<Words>): Words = joined(sentences, " ")
 
 /** Two of them, each on a line of its own. For the small line of a [Row], where two things have to be said. */
-fun Words.below(next: Words) = Words("$shown\n${next.shown}", "$said\n${next.said}")
+fun Words.below(next: Words) = joined(listOf(this, next), "\n")
+
+/** Beside words of the app, a name from the right is kept apart, as it is inside of a sentence. */
+private fun joined(all: List<Words>, between: String): Words {
+    val areOwn = all.all { it.isOwn }
+    val parts = if (areOwn) all else all.map {
+        if (it.isOwn && Bidi.requiresBidi(it.shown.toCharArray(), 0, it.shown.length)) Words(isolated(it.shown), isolated(it.said)) else it
+    }
+    return Words(parts.joinToString(between) { it.shown }, parts.joinToString(between) { it.said }, isOwn = areOwn)
+}
 
 private val BREAKS = Regex("[/@.\\-_](?=.)")
 
@@ -120,8 +131,18 @@ private const val BREAK_HERE = "\u200B"
 /** The opposite of [BREAK_HERE]: also without width, but the two signs beside it stay in one line. */
 private const val NO_BREAK_HERE = "\u2060"
 
-internal fun Texts.say(sentence: Sentence): Words = write(sentence).let { Words(it.withWholePaths(), it) }
-internal fun Texts.say(line: Line): Words = write(line).let { Words(it.withWholePaths(), it) }
+internal fun Texts.say(sentence: Sentence): Words {
+    val text = write(sentence)
+    // A sentence that is nothing but a name from the right. Alone it's no longer kept apart from anything.
+    val isName = text.startsWith(ISOLATE) && text.indexOf(ISOLATE_ENDS) == text.lastIndex
+    val said = if (isName) text.substring(1, text.lastIndex) else text
+    return Words(said.withWholePaths(), said, isOwn = isName)
+}
+
+internal fun Texts.say(line: Line): Words = when (line) {
+    is Line.Own -> Words(line.text.withWholePaths(), line.text, isOwn = true)
+    is Line.Ours -> say(line.sentence)
+}
 
 /** Every text of the parts. */
 @Composable
@@ -141,14 +162,14 @@ internal fun Text(
             append(words.shown)
             for (mark in words.marks) addStyle(partStyle(mark.isCode, warns), mark.start, mark.end)
         } }
-        BasicText(marked, modifier.says(words), style.merge(color = color, textAlign = align), maxLines = lines, minLines = minLines,
+        BasicText(marked, modifier.says(words), style.merge(color = color, textAlign = align, textDirection = words.direction), maxLines = lines, minLines = minLines,
             overflow = if (lines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis)
         return
     }
     BasicText(
         words.shown,
         modifier.says(words),
-        style.merge(color = color, textAlign = align),
+        style.merge(color = color, textAlign = align, textDirection = words.direction),
         maxLines = lines,
         minLines = minLines,
         overflow = if (lines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
@@ -208,7 +229,7 @@ fun Paragraph(of: Revealed, letters: Letters = Letters.Code, tone: Tone = Tone.I
     val style = LocalLook.current.style(letters.look)
     val warns = colors.amber
     val text = remember(of, warns) { of.text(warns) }
-    BasicText(text, if (text.isEmpty()) Modifier.clearAndSetSemantics {} else Modifier, style.merge(color = tone.color(colors)))
+    BasicText(text, if (text.isEmpty()) Modifier.clearAndSetSemantics {} else Modifier.across(isFromRight(text)), style.merge(color = tone.color(colors)).byFirstLetter())
 }
 
 internal fun Revealed.text(warns: Color): AnnotatedString = buildAnnotatedString {
@@ -230,7 +251,7 @@ internal fun Text(words: Words, marks: List<Mark>, look: TextLook, color: Color,
     if (marks.isEmpty()) return Text(words, look, color, modifier, align)
     val all = colors
     val marked = remember(words, marks, all) { marked(words, marks, all.ink, all.brick) }
-    BasicText(marked, if (marks.any { it.isCode }) modifier.semantics { contentDescription = words.said } else modifier, LocalLook.current.style(look).merge(color = color, textAlign = align))
+    BasicText(marked, if (marks.any { it.isCode }) modifier.semantics { contentDescription = words.said } else modifier, LocalLook.current.style(look).merge(color = color, textAlign = align, textDirection = words.direction))
 }
 
 private fun marked(words: Words, marks: List<Mark>, ink: Color, brick: Color): AnnotatedString = buildAnnotatedString {

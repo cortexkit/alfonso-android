@@ -31,7 +31,9 @@ data class RefusedMessage(
     val card: CardId,
     /** The computer that has refused it. */
     val computer: ComputerKey,
-    /** The program that the refusal names. If it names none, the one that the chat runs on. */
+    /** The program that the refusal names, if it names one. */
+    val program: Program?,
+    /** What the computer calls the program that the chat runs on. It's the missing one when the refusal names none. */
     val harness: String,
     /** There is a copy, and it doesn't work. */
     val isBroken: Boolean,

@@ -8,6 +8,8 @@ use serde::Deserialize;
 use serde_json::value::RawValue;
 use serde_json::{Value, json};
 
+use phone_programs::Program;
+
 use crate::ends::{Done, End, Refused};
 use crate::events::Answer;
 use crate::reading::{Read, Seen, body, object};
@@ -163,7 +165,8 @@ impl StartMove {
             }
             _ => {
                 let to = &record.to;
-                to.harness == self.harness
+                // The computer can answer with the other word of the same program.
+                Program::are_one(&to.harness, &self.harness)
                     && to.model.provider == self.model.provider
                     && to.model.model == self.model.model
             }

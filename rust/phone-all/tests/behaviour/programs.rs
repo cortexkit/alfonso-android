@@ -148,6 +148,7 @@ impl Computers {
         RefusedMessage {
             card: CardId(name.into()),
             computer: computer.clone(),
+            program: None,
             harness: PROGRAMS[program].1.into(),
             is_broken: self.there[computer][program] == IsBroken,
         }
@@ -661,7 +662,9 @@ fn a_found_pi_reaches_the_card_and_sheet_as_a_set_up_not_an_install() {
     let refused = RefusedMessage {
         card: CardId("pi-message".into()),
         computer: "studio".into(),
-        harness: "pi".into(),
+        program: Some(Program::Pi),
+        // The chat runs on another one by now, and what the refusal names counts.
+        harness: "opencode2".into(),
         is_broken: false,
     };
     phone.hears(Event::Input(7, OnPrograms::Refused(refused)), &there);
@@ -709,6 +712,7 @@ fn a_card_is_read_again_when_the_person_looks_again() {
     let message = RefusedMessage {
         card: CardId("m".into()),
         computer: "studio".into(),
+        program: None,
         harness: "claude-code".into(),
         is_broken: false,
     };

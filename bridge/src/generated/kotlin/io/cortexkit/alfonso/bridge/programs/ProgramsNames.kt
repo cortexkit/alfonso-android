@@ -15,6 +15,9 @@ sealed interface Program {
     /** Pi. CortexKit can set up the person's own copy, not install another one. */
     data object Pi : Program
 
+    /** Our own one, that needs nothing installed. The computers call it `broca`, and it's called Model Runner. */
+    data object ModelRunner : Program
+
     /**
      * One that this version doesn't know, by the computer's name for it. There are no sentences about it, so it's never
      * installed from here.
