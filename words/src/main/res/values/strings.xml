@@ -5057,8 +5057,8 @@
     <string name="flows_title">Automations</string>
     <!-- Tab and title: patterns for automations. -->
     <string name="flows_templates">Templates</string>
-    <!-- Placeholder in the field that searches. A command. -->
-    <string name="flows_search">Search automations</string>
+    <!-- Placeholder in the field that searches the automations. A command. The page is called “Automations”, and beside the field is little room. -->
+    <string name="flows_search">Search</string>
     <!-- Placeholder in the field that searches. A command. -->
     <string name="flows_search_templates">Search templates</string>
     <string name="flow_at_today" translatable="false"><xliff:g id="time" example="14:05">%1$s</xliff:g></string>

@@ -1923,7 +1923,7 @@ text “Why you’re asked, Mara · Video · One-off $2.00 · $0.12 left”
 text “This request exceeds 2 allowances and a spending limit.”
 text “Mara · Video, One-off $2.00 · $0.12 left”
 text “Harbour · All generated media, $3.00 a month · $1.12 left”
-text “Everyone · Spending limit, $2.00 a day · $0.12 left”
+text “All Fonsos · Spending limit, $2.00 a day · $0.12 left”
 text “From Spending Tracker”
 text “Allowed, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
@@ -1940,7 +1940,7 @@ text “Why you’re asked, Mara · Video · One-off $2.00 · $0.12 left”
 text “This request exceeds 2 allowances and a spending limit.”
 text “Mara · Video, One-off $2.00 · $0.12 left”
 text “Harbour · All generated media, $3.00 a month · $1.12 left”
-text “Everyone · Spending limit, $2.00 a day · $0.12 left”
+text “All Fonsos · Spending limit, $2.00 a day · $0.12 left”
 text “From Spending Tracker”
 text “The provider may charge more than the reserved amount.”
 button “Approve once, Verify it’s you to approve”
@@ -1974,7 +1974,7 @@ text “Cost, $1.12”
 text “Project, Harbour”
 text “Why you’re asked, Spending limit”
 text “This request exceeds a spending limit.”
-text “Everyone · Spending limit, $1.00 a day · $1.00 left”
+text “All Fonsos · Spending limit, $1.00 a day · $1.00 left”
 text “From Spending Tracker”
 button “Approve once, Verify it’s you to approve”
 button “Decline”
@@ -3481,7 +3481,7 @@ button “Run once”
 button “Don't run”
 
 == phone-approval sandbox-escape-worker-title-v1 operator-get 0
-heading “One of Lark’s workers asks, On studio, A worker asked: ‹Restore the index›., agent-lark”
+heading “One of Lark’s workers asks, On studio, The worker’s task: “Restore the index”, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -7557,7 +7557,7 @@ heading “How long, HOW LONG”
 one of several “Once”, chosen
 one of several “For an hour after you allow it”, not chosen
 one of several “For a day”, not chosen
-text “Covers only what asked.”
+text “Covers only the one that asked.”
 text “Only on studio”
 button “Allow once with your fingerprint”
 button “Decline”

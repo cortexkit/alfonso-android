@@ -138,7 +138,7 @@ class DeskTest : ScreenTest() {
     @Test fun `who goes through the rail with a keyboard sees at which Fonso they are`() {
         // Android knows a finger and keys, and a button only gets the focus with keys.
         ShadowInstrumentation.getInstrumentation().setInTouchMode(false)
-        screen({ overview(harbour.fonso, {}) }, Display.Desk720) {
+        screen({ Overview(harbour.fonso) }, Display.Desk720) {
             for (name in listOf("Harbour", "Tally")) {
                 val place = onNodeWithContentDescription(name).getUnclippedBoundsInRoot()
                 // Between the ring of the chosen one and the picture.

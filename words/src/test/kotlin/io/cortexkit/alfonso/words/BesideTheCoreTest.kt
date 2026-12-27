@@ -247,9 +247,9 @@ class BesideTheCoreTest {
         says("SWE head now, Notes from the next refresh on.", words.personaChange(PersonaChange.Named("SWE head", "Notes")))
         says("SWE head now, another one from the next refresh on.", words.personaChange(PersonaChange.Unnamed("SWE head")))
         says("Another version of SWE head from the next refresh on.", words.personaChange(PersonaChange.Version("SWE head")))
-        says("24 capabilities, 1 flow, 2 skills", words.summary(MadeOf(24, 1, 2)))
-        says("1 capability, 0 flows", words.summary(MadeOf(1, 0, null)))
-        for ((tab, name) in Tab.entries.zip(listOf("Tools", "Flows", "Skills", "Workers", "Plugins", "Abilities", "Memory"))) says(name, words.tab(tab))
+        says("24 capabilities, 1 automation, 2 skills", words.summary(MadeOf(24, 1, 2)))
+        says("1 capability, 0 automations", words.summary(MadeOf(1, 0, null)))
+        for ((tab, name) in Tab.entries.zip(listOf("Tools", "Automations", "Skills", "Workers", "Plugins", "Abilities", "Memory"))) says(name, words.tab(tab))
         part("Headings")
         says("Mandatory", words.heading(Group.Tools(Need.Mandatory)))
         says("Importance not known", words.heading(Group.Tools(Need.Other("vital"))))
@@ -837,7 +837,7 @@ class BesideTheCoreTest {
             for (sentence in sentences) Finished.text(sentence).let { assertTrue("$it: ${it.length} signs", it.length <= most) }
         }
         val makeup = MakeupWords("Juniper", studio)
-        fits(10, Tab.entries.map(makeup::tab) + Use.entries.map(makeup::use))
+        fits(12, Tab.entries.map(makeup::tab) + Use.entries.map(makeup::use))
         fits(24, listOf(Bar(12, null, emptyList(), true, emptyList(), 0, false, true, true), Bar(12, null, emptyList(), true, emptyList(), 0, true, true, true)).map(makeup::save))
         val how = listOf(How.Running(now - 25 * HOUR), How.Quiet(now - 25 * HOUR), How.Waiting, How.Exit(255), How.Signal(15), How.StoppedByYou, How.TimedOut)
         fits(20, how.map { ShellsWords.how(it, now, seconds = false)!!.words })

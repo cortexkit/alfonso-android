@@ -699,10 +699,14 @@ class EveryFeatureRowTest {
             val words = JourneyWords("Juniper")
             val from = ComputerName("studio", null)
             val busy = listOf(Busy.Writing, Busy.ChatIsOpen, Busy.CannotTell, Busy.With("wernicke"), Busy.Something)
-            for (why in busy.map(Refusal::Busy) + listOf(Refusal.StillArrives("wernicke"), Refusal.TargetCannotRead(null))) {
+            for (why in busy.map(Refusal::Busy) + Refusal.StillArrives("wernicke")) {
                 ours(words.start(Start(from, ComputerName("home-pc", null), StartState.Refused(why))))
             }
-            ours(words.start(Start(from, null, StartState.Refused(Refusal.NoWorkspaceFolder("Home")))))
+            for (to in listOf(ComputerName("home-pc", null), null)) {
+                for (why in listOf(Refusal.NoWorkspaceFolder("Home"), Refusal.TargetCannotRead("claustrum"), Refusal.TargetCannotRead(null))) {
+                    ours(words.start(Start(from, to, StartState.Refused(why))))
+                }
+            }
             val target = Target("m", null, Says.CannotTakeIt, Costs(false, null, listOf("wernicke", "magic-context")))
             words.costs(target).forEach(::ours)
             words.costs(target.copy(name = ComputerName("home-pc", null))).forEach(::ours)

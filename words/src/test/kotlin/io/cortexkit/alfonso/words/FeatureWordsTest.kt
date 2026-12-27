@@ -261,7 +261,7 @@ class FeatureWordsTest {
             Finished.text(flows.makers(Makers.Personas(titles.mapIndexed { place, title -> PersonaName("$place", title?.let(::TheirWords)) })))
         assertEquals("Every Fonso with the Alfonso persona may make one", makers("Alfonso"))
         assertEquals("Every Fonso with the Alfonso, Writer or Tester persona may make one", makers("Alfonso", "Writer", "Tester"))
-        assertEquals("an id isn't a name", "Every Fonso with the Alfonso or another persona may make one", makers("Alfonso", null))
+        assertEquals("an id isn't a name", "Every Fonso with the Alfonso persona may make one, and so may those with a persona that this phone doesn’t know", makers("Alfonso", null))
         assertEquals("Only a Fonso with a certain persona may make one", makers(null))
     }
 
@@ -391,7 +391,7 @@ class FeatureWordsTest {
     @Test
     fun `short words are short`() {
         val most = mapOf(
-            "flow_pause" to 12, "flow_resume" to 12, "flow_uninstall" to 12, "flow_uninstalling" to 14, "flows_title" to 10, "flows_templates" to 10,
+            "flow_pause" to 12, "flow_resume" to 12, "flow_uninstall" to 12, "flow_uninstalling" to 14, "flows_title" to 12, "flows_templates" to 10,
             "flows_filter_failed" to 12, "budget_mark_refuses" to 14, "budget_mark_asks" to 14, "open_card" to 14, "budget_today" to 12,
             "budget_this_month" to 12, "perm_confirm" to 14, "perm_again" to 14, "secret_kind_key" to 12, "secret_kind_login" to 12,
             "secret_kind_sudo" to 18, "secret_save" to 10, "sign_in_save" to 10, "quota_hold" to 24, "quota_hold_again" to 24, "verify_approve" to 10,

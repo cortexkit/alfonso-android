@@ -3,8 +3,8 @@ heading “Verify it’s you”  22,538 114.3x25
     22,538 114.3x25 Verify it’s you
 text “Approvals on home-pc asks:”  22,570 187.3x22
     22,570 187.3x22 Approvals on home-pc asks:
-text “This phone can’t show this request. Approve it on home-pc.”  32,622 296x48
-    59,626 269x40 in 2 lines This phone can’t show this request. Approve it on home-pc.
+text “This phone can’t show this request. Look at it and answer it on home-pc.”  32,622 296x48
+    59,626 269x40 in 2 lines This phone can’t show this request. Look at it and answer it on home-pc.
 text “Expires in 4:41.”  22,696 87.3x18
     22,696 87.3x18 Expires in 4:41.
 button “Decline”  16,724 328x52
