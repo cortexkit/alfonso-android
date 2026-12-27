@@ -220,7 +220,7 @@ class EveryFeatureRowTest {
             "flow_or",
             // The examples have no names of services and events that exist, no zones and few round spans. FeatureWordsTest has these.
             "flow_on_feedback", "flow_on_proposal", "flow_on_review", "flow_daily", "flow_weekdays", "flow_weekly", "flow_in_zone", "flow_every_minutes",
-            "flow_every_hours", "flow_every_days",
+            "flow_every_hours", "flow_every_days", "template_moment_within",
             // Its Fonso has a name in no example of a moved flow. FeatureWordsTest has it.
             "flow_moved_here",
         ),

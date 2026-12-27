@@ -3424,6 +3424,7 @@ enum InVoiceStopped : ubyte {
 enum InVoiceWhyVariant : ubyte {
   NothingSaid,
   SpendingLimit,
+  SpendingNotChecked,
   ModelListWithdrawn,
   ModelListUnchecked,
   ModelListMissing,
@@ -3468,6 +3469,7 @@ enum InCallWhyVariant : ubyte {
   PermissionOver,
   Unpaired,
   SpendLimit,
+  SpendingNotChecked,
   ModelsWithdrawn,
   ModelsUnchecked,
   VoiceStaysHome,
@@ -4534,6 +4536,7 @@ enum InFeaturesWholeVariant : ubyte {
 
 enum InVerifyAsksVariant : ubyte {
   Text,
+  Words,
   Review,
   CannotBeShown,
 }
@@ -13637,6 +13640,7 @@ table InVoiceFailure {
 table InVoiceWhy {
   variant: InVoiceWhyVariant;
   card: string;
+  unsettled: bool;
   language: string;
 }
 
@@ -13688,6 +13692,7 @@ table InCallState {
 table InCallWhy {
   variant: InCallWhyVariant;
   card: string;
+  unsettled: bool;
 }
 
 table InCallCameraPage {
@@ -15149,8 +15154,14 @@ table InVerifyAsks {
   variant: InVerifyAsksVariant;
   list: [InApprovalParagraph];
   list_same: bool;
+  words_list: [InCardwordsParagraph];
+  words_list_same: bool;
   review: InVerifyReview;
   review_same: bool;
+}
+
+table InCardwordsParagraph {
+  lines: [InSentencesSentence];
 }
 
 table InVerifyReview {

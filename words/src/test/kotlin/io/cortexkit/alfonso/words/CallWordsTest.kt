@@ -120,6 +120,7 @@ class CallWordsTest {
             CallWhy.HungUp, CallWhy.ComputerEnded, CallWhy.ComputerForgot, CallWhy.ProviderLost,
             CallWhy.SoundFailed, CallWhy.Silence, CallWhy.OnHoldTooLong, CallWhy.TooLong,
             CallWhy.PermissionOver, CallWhy.Unpaired, CallWhy.SpendLimit(card = "el_1"), CallWhy.SpendLimit(card = null),
+            CallWhy.SpendingNotChecked(unsettled = false), CallWhy.SpendingNotChecked(unsettled = true),
             CallWhy.ModelsWithdrawn, CallWhy.ModelsUnchecked, CallWhy.VoiceStaysHome, CallWhy.MicrophoneDenied,
             CallWhy.AndroidRefused, CallWhy.NoConnection, CallWhy.ComputerTooOld, CallWhy.CannotYet,
             CallWhy.NotNow, CallWhy.NotThisMoment, CallWhy.Moving, CallWhy.NotStored, CallWhy.CouldNotStart,

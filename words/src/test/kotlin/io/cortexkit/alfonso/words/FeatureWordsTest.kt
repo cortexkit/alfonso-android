@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.automations.Card as FlowCard
+import io.cortexkit.alfonso.bridge.automations.AsksFor
 import io.cortexkit.alfonso.bridge.automations.AutomationKey
 import io.cortexkit.alfonso.bridge.automations.CameFrom
 import io.cortexkit.alfonso.bridge.automations.ComputerName as FlowComputer
@@ -18,6 +19,7 @@ import io.cortexkit.alfonso.bridge.automations.Name
 import io.cortexkit.alfonso.bridge.automations.NamePart
 import io.cortexkit.alfonso.bridge.automations.Offer
 import io.cortexkit.alfonso.bridge.automations.Outcome as FlowOutcome
+import io.cortexkit.alfonso.bridge.automations.ParamKind
 import io.cortexkit.alfonso.bridge.automations.PersonaName
 import io.cortexkit.alfonso.bridge.automations.Question as FlowQuestion
 import io.cortexkit.alfonso.bridge.automations.Reaches
@@ -253,6 +255,14 @@ class FeatureWordsTest {
         assertEquals("New proposal from Context and Memory Manager", fires(FiresOn.Event("magic-context", "docs_proposal")))
         assertEquals("When Context and Memory Manager’s memory review has items", fires(FiresOn.Event("magic-context", "memory_keeper_list")))
         assertEquals("On an event of Model Runner", fires(FiresOn.Event("broca", "some_new_event")))
+    }
+
+    @Test
+    fun `until when a moment that a template asks for may lie`() {
+        fun asks(seconds: Long?) = Finished.text(flows.asksFor(AsksFor(TheirWords("When"), ParamKind.Moment(seconds), true)).label)
+        assertEquals("A time within the next 4 weeks, 2 days", asks(30L * 24 * 3600))
+        assertEquals("A time within the next 3 hours, 20 minutes", asks(12_000))
+        assertEquals("A time", asks(null))
     }
 
     @Test

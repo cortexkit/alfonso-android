@@ -2305,6 +2305,7 @@ name = "phone-bytes"
 version = "0.1.0"
 dependencies = [
  "approval-words",
+ "card-words",
  "chat-outbox",
  "phone-alerts",
  "phone-all",

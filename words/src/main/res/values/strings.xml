@@ -8811,6 +8811,10 @@
     <string name="voice_routing_not_ready">Your computer isn’t ready yet. Try again in a moment.</string>
     <!-- How much may be spent. -->
     <string name="voice_spending_limit">Spending limit reached.</string>
+    <!-- Why a voice message couldn’t become text. CortexKit asks before each paid request whether the person’s spending limits still allow it. No answer came. No limit was reached. -->
+    <string name="voice_spend_not_checked">Your spending limits couldn’t be checked.</string>
+    <!-- Why a voice message couldn’t become text. CortexKit asks before each paid request whether the person’s spending limits still allow it. What was spent before wasn’t added up yet. No limit was reached. -->
+    <string name="voice_spend_unsettled">Earlier spending wasn’t added up in time.</string>
     <!-- Why a voice message couldn’t become text. It’s CortexKit that no longer trusts the list. -->
     <string name="voice_model_list_withdrawn">CortexKit no longer trusts its list of AI models.</string>
     <string name="voice_model_list_unchecked">Couldn’t check the AI model list.</string>
@@ -8899,6 +8903,14 @@
     <string name="call_end_spend">The call ended: a spending limit was reached.</string>
     <string name="call_start_spend_card">Couldn’t start the call: a spending limit was reached. Approve the card, then call again.</string>
     <string name="call_start_spend">Couldn’t start the call: a spending limit was reached.</string>
+    <!-- CortexKit asks before each paid request whether the person’s spending limits still allow it. No answer came. No limit was reached. -->
+    <string name="call_end_spend_not_checked">The call ended: your spending limits couldn’t be checked.</string>
+    <!-- CortexKit asks before each paid request whether the person’s spending limits still allow it. No answer came. No limit was reached. -->
+    <string name="call_start_spend_not_checked">Couldn’t start the call: your spending limits couldn’t be checked. Try again in a moment.</string>
+    <!-- CortexKit asks before each paid request whether the person’s spending limits still allow it. What was spent before wasn’t added up yet. No limit was reached. -->
+    <string name="call_end_spend_unsettled">The call ended: earlier spending wasn’t added up in time.</string>
+    <!-- CortexKit asks before each paid request whether the person’s spending limits still allow it. What was spent before wasn’t added up yet. No limit was reached. -->
+    <string name="call_start_spend_unsettled">Couldn’t start the call: earlier spending wasn’t added up in time. Try again in a moment.</string>
     <!-- “A setting” of the person. -->
     <string name="call_end_stays_home">The call ended: a setting keeps your voice on your devices.</string>
     <!-- “A setting” of the person. -->

@@ -121,7 +121,41 @@ fn the_samples_are_unchanged() {
             count += 1;
         }
     }
-    assert_eq!(count, 10);
+    assert_eq!(count, 12);
+}
+
+/// The phrases in these samples are invented, so no list of words has them, and the question stays as it was asked. What is shown with a
+/// phrase that the lists have is in `reading`.
+#[test]
+fn a_phrase_beside_the_question_changes_nothing_that_is_signed() {
+    let file = folder("presence-words-v1-pretag");
+    let (with, without) = (&file["words_watch"], &file["plain_watch"]);
+    let notices = |watch: &Value| watch["notices"].as_array().expect("a list").clone();
+    let (with_words, plain) = (notices(with), notices(without));
+    assert_eq!(with_words.len(), plain.len());
+    let mut phrases = 0;
+    for (notice, plain) in with_words.iter().zip(&plain) {
+        let facts = facts_in(notice);
+        let opens = |notice: &Value| {
+            let real = notice["expires_at_ms"].as_i64().expect("an end") - 290_000;
+            let mut phone = Phone::starts(Vec::new(), Now { steady: 5, real });
+            phone.session(&facts[0], &["presence-review-v1", "presence-words-v1"]);
+            let key = public(&folder("presence-v1"), "approval_public_key_sec1_hex");
+            phone.does(Event::Key(facts[0].clone(), signs(key, &facts)));
+            phone.watches(&facts[0]);
+            phone.hears(&facts[0], notice);
+            phone
+        };
+        let phone = opens(notice);
+        assert_ne!(phone.sheet().asks, Asks::CannotBeShown);
+        assert_eq!(phone.sheet(), opens(plain).sheet());
+        for language in sentences::Language::ALL {
+            let shown = phone.verify.sheet_with_words(language, |_| Some("Studio"));
+            assert_eq!(shown, Some(phone.sheet()), "{language:?}: {notice}");
+        }
+        phrases += usize::from(notice.get("words").is_some());
+    }
+    assert_eq!(phrases, 4, "one was left out because it wasn't well formed");
 }
 
 /// The folder has one notice and answers to four ids. The others were asked with the same words.

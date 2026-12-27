@@ -96,6 +96,7 @@ object VoiceWords {
     private fun stripFailure(why: Why, computer: ComputerName?): Sentence = when (why) {
         Why.NothingSaid, Why.Damaged, Why.Ended, Why.Unreadable, Why.Refused -> say(R.string.voice_generic)
         is Why.SpendingLimit -> say(R.string.voice_spending_limit)
+        is Why.SpendingNotChecked -> say(if (why.unsettled) R.string.voice_spend_unsettled else R.string.voice_spend_not_checked)
         Why.ModelListWithdrawn -> say(R.string.voice_model_list_withdrawn)
         Why.ModelListUnchecked, Why.ModelListMissing -> say(R.string.voice_model_list_unchecked)
         Why.StaysOnDevices -> say(R.string.voice_stays_on_devices)
@@ -122,7 +123,7 @@ object VoiceWords {
         Why.StaysOnDevices -> say(R.string.voice_spoken_stays, computer.calledComputer())
         Why.NothingSaid, Why.Damaged, Why.Ended, Why.Unreadable, Why.Refused, Why.NoEngineForThis,
         Why.TakesLong, Why.TooLarge, Why.FileGone, Why.WordListRefused, Why.NoEngine, Why.NotAnswering,
-        Why.NotPaired, Why.NotOffered, is Why.LanguageNotSupported,
+        Why.NotPaired, Why.NotOffered, is Why.LanguageNotSupported, is Why.SpendingNotChecked,
         -> stripFailure(why, computer)
     }
 

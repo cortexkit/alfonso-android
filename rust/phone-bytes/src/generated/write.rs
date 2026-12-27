@@ -23085,6 +23085,12 @@ pub(crate) fn in_voice_why<'a>(
                 None => None,
             };
         }
+        phone_voice::Why::SpendingNotChecked {
+            unsettled: its_unsettled,
+        } => {
+            args.variant = flat::InVoiceWhyVariant::SpendingNotChecked;
+            args.unsettled = *its_unsettled;
+        }
         phone_voice::Why::ModelListWithdrawn => {
             args.variant = flat::InVoiceWhyVariant::ModelListWithdrawn;
         }
@@ -23349,6 +23355,12 @@ pub(crate) fn in_call_why<'a>(
                 Some(it) => Some(to.create_string(it)),
                 None => None,
             };
+        }
+        phone_call::Why::SpendingNotChecked {
+            unsettled: its_unsettled,
+        } => {
+            args.variant = flat::InCallWhyVariant::SpendingNotChecked;
+            args.unsettled = *its_unsettled;
         }
         phone_call::Why::ModelsWithdrawn => {
             args.variant = flat::InCallWhyVariant::ModelsWithdrawn;
@@ -30255,6 +30267,27 @@ pub(crate) fn in_verify_asks<'a>(
             };
             args.list_same = last_list.is_some_and(|last| std::sync::Arc::ptr_eq(its_list, last));
         }
+        phone_verify::Asks::Words(its_list) => {
+            args.variant = flat::InVerifyAsksVariant::Words;
+            let (last_list,) = match last {
+                Some(phone_verify::Asks::Words(last_list, ..)) => (Some(last_list),),
+                _ => (None,),
+            };
+            args.words_list =
+                if last_list.is_some_and(|last| std::sync::Arc::ptr_eq(its_list, last)) {
+                    None
+                } else {
+                    if (&**its_list).is_empty() {
+                        None
+                    } else {
+                        Some(vector(to, (&**its_list).iter(), |to, it| {
+                            in_cardwords_paragraph(to, it)
+                        }))
+                    }
+                };
+            args.words_list_same =
+                last_list.is_some_and(|last| std::sync::Arc::ptr_eq(its_list, last));
+        }
         phone_verify::Asks::Review(its_review) => {
             args.variant = flat::InVerifyAsksVariant::Review;
             let (last_review,) = match last {
@@ -30275,6 +30308,23 @@ pub(crate) fn in_verify_asks<'a>(
         }
     }
     flat::InVerifyAsks::create(to, &args)
+}
+
+pub(crate) fn in_cardwords_paragraph<'a>(
+    to: &mut To<'a>,
+    from: &card_words::Paragraph,
+) -> WIPOffset<flat::InCardwordsParagraph<'a>> {
+    let card_words::Paragraph { lines: its_lines } = from;
+    let args = flat::InCardwordsParagraphArgs {
+        lines: if its_lines.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_lines.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::InCardwordsParagraph::create(to, &args)
 }
 
 pub(crate) fn in_verify_review<'a>(

@@ -40046,12 +40046,13 @@ impl flatbuffers::SimpleToVerifyInSlice for InVoiceStopped {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_VOICE_WHY_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_VOICE_WHY_VARIANT: u8 = 19;
+pub const ENUM_MAX_IN_VOICE_WHY_VARIANT: u8 = 20;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_VOICE_WHY_VARIANT: [InVoiceWhyVariant; 20] = [
+pub const ENUM_VALUES_IN_VOICE_WHY_VARIANT: [InVoiceWhyVariant; 21] = [
   InVoiceWhyVariant::NothingSaid,
   InVoiceWhyVariant::SpendingLimit,
+  InVoiceWhyVariant::SpendingNotChecked,
   InVoiceWhyVariant::ModelListWithdrawn,
   InVoiceWhyVariant::ModelListUnchecked,
   InVoiceWhyVariant::ModelListMissing,
@@ -40079,30 +40080,32 @@ pub struct InVoiceWhyVariant(pub u8);
 impl InVoiceWhyVariant {
   pub const NothingSaid: Self = Self(0);
   pub const SpendingLimit: Self = Self(1);
-  pub const ModelListWithdrawn: Self = Self(2);
-  pub const ModelListUnchecked: Self = Self(3);
-  pub const ModelListMissing: Self = Self(4);
-  pub const StaysOnDevices: Self = Self(5);
-  pub const WordListRefused: Self = Self(6);
-  pub const NoEngine: Self = Self(7);
-  pub const NoEngineForThis: Self = Self(8);
-  pub const LanguageNotSupported: Self = Self(9);
-  pub const NotAnswering: Self = Self(10);
-  pub const NotPaired: Self = Self(11);
-  pub const NotOffered: Self = Self(12);
-  pub const TakesLong: Self = Self(13);
-  pub const TooLarge: Self = Self(14);
-  pub const Damaged: Self = Self(15);
-  pub const FileGone: Self = Self(16);
-  pub const Ended: Self = Self(17);
-  pub const Unreadable: Self = Self(18);
-  pub const Refused: Self = Self(19);
+  pub const SpendingNotChecked: Self = Self(2);
+  pub const ModelListWithdrawn: Self = Self(3);
+  pub const ModelListUnchecked: Self = Self(4);
+  pub const ModelListMissing: Self = Self(5);
+  pub const StaysOnDevices: Self = Self(6);
+  pub const WordListRefused: Self = Self(7);
+  pub const NoEngine: Self = Self(8);
+  pub const NoEngineForThis: Self = Self(9);
+  pub const LanguageNotSupported: Self = Self(10);
+  pub const NotAnswering: Self = Self(11);
+  pub const NotPaired: Self = Self(12);
+  pub const NotOffered: Self = Self(13);
+  pub const TakesLong: Self = Self(14);
+  pub const TooLarge: Self = Self(15);
+  pub const Damaged: Self = Self(16);
+  pub const FileGone: Self = Self(17);
+  pub const Ended: Self = Self(18);
+  pub const Unreadable: Self = Self(19);
+  pub const Refused: Self = Self(20);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 19;
+  pub const ENUM_MAX: u8 = 20;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::NothingSaid,
     Self::SpendingLimit,
+    Self::SpendingNotChecked,
     Self::ModelListWithdrawn,
     Self::ModelListUnchecked,
     Self::ModelListMissing,
@@ -40127,6 +40130,7 @@ impl InVoiceWhyVariant {
     match self {
       Self::NothingSaid => Some("NothingSaid"),
       Self::SpendingLimit => Some("SpendingLimit"),
+      Self::SpendingNotChecked => Some("SpendingNotChecked"),
       Self::ModelListWithdrawn => Some("ModelListWithdrawn"),
       Self::ModelListUnchecked => Some("ModelListUnchecked"),
       Self::ModelListMissing => Some("ModelListMissing"),
@@ -40381,10 +40385,10 @@ impl flatbuffers::SimpleToVerifyInSlice for InCallStateVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_CALL_WHY_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_CALL_WHY_VARIANT: u8 = 23;
+pub const ENUM_MAX_IN_CALL_WHY_VARIANT: u8 = 24;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_CALL_WHY_VARIANT: [InCallWhyVariant; 24] = [
+pub const ENUM_VALUES_IN_CALL_WHY_VARIANT: [InCallWhyVariant; 25] = [
   InCallWhyVariant::HungUp,
   InCallWhyVariant::ComputerEnded,
   InCallWhyVariant::ComputerForgot,
@@ -40396,6 +40400,7 @@ pub const ENUM_VALUES_IN_CALL_WHY_VARIANT: [InCallWhyVariant; 24] = [
   InCallWhyVariant::PermissionOver,
   InCallWhyVariant::Unpaired,
   InCallWhyVariant::SpendLimit,
+  InCallWhyVariant::SpendingNotChecked,
   InCallWhyVariant::ModelsWithdrawn,
   InCallWhyVariant::ModelsUnchecked,
   InCallWhyVariant::VoiceStaysHome,
@@ -40427,22 +40432,23 @@ impl InCallWhyVariant {
   pub const PermissionOver: Self = Self(8);
   pub const Unpaired: Self = Self(9);
   pub const SpendLimit: Self = Self(10);
-  pub const ModelsWithdrawn: Self = Self(11);
-  pub const ModelsUnchecked: Self = Self(12);
-  pub const VoiceStaysHome: Self = Self(13);
-  pub const MicrophoneDenied: Self = Self(14);
-  pub const AndroidRefused: Self = Self(15);
-  pub const NoConnection: Self = Self(16);
-  pub const ComputerTooOld: Self = Self(17);
-  pub const CannotYet: Self = Self(18);
-  pub const NotNow: Self = Self(19);
-  pub const NotThisMoment: Self = Self(20);
-  pub const Moving: Self = Self(21);
-  pub const NotStored: Self = Self(22);
-  pub const CouldNotStart: Self = Self(23);
+  pub const SpendingNotChecked: Self = Self(11);
+  pub const ModelsWithdrawn: Self = Self(12);
+  pub const ModelsUnchecked: Self = Self(13);
+  pub const VoiceStaysHome: Self = Self(14);
+  pub const MicrophoneDenied: Self = Self(15);
+  pub const AndroidRefused: Self = Self(16);
+  pub const NoConnection: Self = Self(17);
+  pub const ComputerTooOld: Self = Self(18);
+  pub const CannotYet: Self = Self(19);
+  pub const NotNow: Self = Self(20);
+  pub const NotThisMoment: Self = Self(21);
+  pub const Moving: Self = Self(22);
+  pub const NotStored: Self = Self(23);
+  pub const CouldNotStart: Self = Self(24);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 23;
+  pub const ENUM_MAX: u8 = 24;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::HungUp,
     Self::ComputerEnded,
@@ -40455,6 +40461,7 @@ impl InCallWhyVariant {
     Self::PermissionOver,
     Self::Unpaired,
     Self::SpendLimit,
+    Self::SpendingNotChecked,
     Self::ModelsWithdrawn,
     Self::ModelsUnchecked,
     Self::VoiceStaysHome,
@@ -40483,6 +40490,7 @@ impl InCallWhyVariant {
       Self::PermissionOver => Some("PermissionOver"),
       Self::Unpaired => Some("Unpaired"),
       Self::SpendLimit => Some("SpendLimit"),
+      Self::SpendingNotChecked => Some("SpendingNotChecked"),
       Self::ModelsWithdrawn => Some("ModelsWithdrawn"),
       Self::ModelsUnchecked => Some("ModelsUnchecked"),
       Self::VoiceStaysHome => Some("VoiceStaysHome"),
@@ -52420,11 +52428,12 @@ impl flatbuffers::SimpleToVerifyInSlice for InFeaturesWholeVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_VERIFY_ASKS_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_VERIFY_ASKS_VARIANT: u8 = 2;
+pub const ENUM_MAX_IN_VERIFY_ASKS_VARIANT: u8 = 3;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_VERIFY_ASKS_VARIANT: [InVerifyAsksVariant; 3] = [
+pub const ENUM_VALUES_IN_VERIFY_ASKS_VARIANT: [InVerifyAsksVariant; 4] = [
   InVerifyAsksVariant::Text,
+  InVerifyAsksVariant::Words,
   InVerifyAsksVariant::Review,
   InVerifyAsksVariant::CannotBeShown,
 ];
@@ -52435,13 +52444,15 @@ pub struct InVerifyAsksVariant(pub u8);
 #[allow(non_upper_case_globals)]
 impl InVerifyAsksVariant {
   pub const Text: Self = Self(0);
-  pub const Review: Self = Self(1);
-  pub const CannotBeShown: Self = Self(2);
+  pub const Words: Self = Self(1);
+  pub const Review: Self = Self(2);
+  pub const CannotBeShown: Self = Self(3);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_MAX: u8 = 3;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Text,
+    Self::Words,
     Self::Review,
     Self::CannotBeShown,
   ];
@@ -52449,6 +52460,7 @@ impl InVerifyAsksVariant {
   pub fn variant_name(self) -> Option<&'static str> {
     match self {
       Self::Text => Some("Text"),
+      Self::Words => Some("Words"),
       Self::Review => Some("Review"),
       Self::CannotBeShown => Some("CannotBeShown"),
       _ => None,
@@ -208074,7 +208086,8 @@ impl<'a> flatbuffers::Follow<'a> for InVoiceWhy<'a> {
 impl<'a> InVoiceWhy<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
   pub const VT_CARD: flatbuffers::VOffsetT = 6;
-  pub const VT_LANGUAGE: flatbuffers::VOffsetT = 8;
+  pub const VT_UNSETTLED: flatbuffers::VOffsetT = 8;
+  pub const VT_LANGUAGE: flatbuffers::VOffsetT = 10;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -208088,6 +208101,7 @@ impl<'a> InVoiceWhy<'a> {
     let mut builder = InVoiceWhyBuilder::new(_fbb);
     if let Some(x) = args.language { builder.add_language(x); }
     if let Some(x) = args.card { builder.add_card(x); }
+    builder.add_unsettled(args.unsettled);
     builder.add_variant(args.variant);
     builder.finish()
   }
@@ -208108,6 +208122,13 @@ impl<'a> InVoiceWhy<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InVoiceWhy::VT_CARD, None)}
   }
   #[inline]
+  pub fn unsettled(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InVoiceWhy::VT_UNSETTLED, Some(false)).unwrap()}
+  }
+  #[inline]
   pub fn language(&self) -> Option<&'a str> {
     // Safety:
     // Created from valid Table for this object
@@ -208125,6 +208146,7 @@ impl flatbuffers::Verifiable for InVoiceWhy<'_> {
     v.visit_table(pos)?
      .visit_field::<InVoiceWhyVariant>("variant", Self::VT_VARIANT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("card", Self::VT_CARD, false)?
+     .visit_field::<bool>("unsettled", Self::VT_UNSETTLED, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("language", Self::VT_LANGUAGE, false)?
      .finish();
     Ok(())
@@ -208133,6 +208155,7 @@ impl flatbuffers::Verifiable for InVoiceWhy<'_> {
 pub struct InVoiceWhyArgs<'a> {
     pub variant: InVoiceWhyVariant,
     pub card: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub unsettled: bool,
     pub language: Option<flatbuffers::WIPOffset<&'a str>>,
 }
 impl<'a> Default for InVoiceWhyArgs<'a> {
@@ -208141,6 +208164,7 @@ impl<'a> Default for InVoiceWhyArgs<'a> {
     InVoiceWhyArgs {
       variant: InVoiceWhyVariant::NothingSaid,
       card: None,
+      unsettled: false,
       language: None,
     }
   }
@@ -208158,6 +208182,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InVoiceWhyBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_card(&mut self, card: flatbuffers::WIPOffset<&'b  str>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InVoiceWhy::VT_CARD, card);
+  }
+  #[inline]
+  pub fn add_unsettled(&mut self, unsettled: bool) {
+    self.fbb_.push_slot::<bool>(InVoiceWhy::VT_UNSETTLED, unsettled, false);
   }
   #[inline]
   pub fn add_language(&mut self, language: flatbuffers::WIPOffset<&'b  str>) {
@@ -208183,6 +208211,7 @@ impl core::fmt::Debug for InVoiceWhy<'_> {
     let mut ds = f.debug_struct("InVoiceWhy");
       ds.field("variant", &self.variant());
       ds.field("card", &self.card());
+      ds.field("unsettled", &self.unsettled());
       ds.field("language", &self.language());
       ds.finish()
   }
@@ -209149,6 +209178,7 @@ impl<'a> flatbuffers::Follow<'a> for InCallWhy<'a> {
 impl<'a> InCallWhy<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
   pub const VT_CARD: flatbuffers::VOffsetT = 6;
+  pub const VT_UNSETTLED: flatbuffers::VOffsetT = 8;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -209161,6 +209191,7 @@ impl<'a> InCallWhy<'a> {
   ) -> flatbuffers::WIPOffset<InCallWhy<'bldr>> {
     let mut builder = InCallWhyBuilder::new(_fbb);
     if let Some(x) = args.card { builder.add_card(x); }
+    builder.add_unsettled(args.unsettled);
     builder.add_variant(args.variant);
     builder.finish()
   }
@@ -209180,6 +209211,13 @@ impl<'a> InCallWhy<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InCallWhy::VT_CARD, None)}
   }
+  #[inline]
+  pub fn unsettled(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InCallWhy::VT_UNSETTLED, Some(false)).unwrap()}
+  }
 }
 
 impl flatbuffers::Verifiable for InCallWhy<'_> {
@@ -209191,6 +209229,7 @@ impl flatbuffers::Verifiable for InCallWhy<'_> {
     v.visit_table(pos)?
      .visit_field::<InCallWhyVariant>("variant", Self::VT_VARIANT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("card", Self::VT_CARD, false)?
+     .visit_field::<bool>("unsettled", Self::VT_UNSETTLED, false)?
      .finish();
     Ok(())
   }
@@ -209198,6 +209237,7 @@ impl flatbuffers::Verifiable for InCallWhy<'_> {
 pub struct InCallWhyArgs<'a> {
     pub variant: InCallWhyVariant,
     pub card: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub unsettled: bool,
 }
 impl<'a> Default for InCallWhyArgs<'a> {
   #[inline]
@@ -209205,6 +209245,7 @@ impl<'a> Default for InCallWhyArgs<'a> {
     InCallWhyArgs {
       variant: InCallWhyVariant::HungUp,
       card: None,
+      unsettled: false,
     }
   }
 }
@@ -209221,6 +209262,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InCallWhyBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_card(&mut self, card: flatbuffers::WIPOffset<&'b  str>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InCallWhy::VT_CARD, card);
+  }
+  #[inline]
+  pub fn add_unsettled(&mut self, unsettled: bool) {
+    self.fbb_.push_slot::<bool>(InCallWhy::VT_UNSETTLED, unsettled, false);
   }
   #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InCallWhyBuilder<'a, 'b, A> {
@@ -209242,6 +209287,7 @@ impl core::fmt::Debug for InCallWhy<'_> {
     let mut ds = f.debug_struct("InCallWhy");
       ds.field("variant", &self.variant());
       ds.field("card", &self.card());
+      ds.field("unsettled", &self.unsettled());
       ds.finish()
   }
 }
@@ -239601,8 +239647,10 @@ impl<'a> InVerifyAsks<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
   pub const VT_LIST: flatbuffers::VOffsetT = 6;
   pub const VT_LIST_SAME: flatbuffers::VOffsetT = 8;
-  pub const VT_REVIEW: flatbuffers::VOffsetT = 10;
-  pub const VT_REVIEW_SAME: flatbuffers::VOffsetT = 12;
+  pub const VT_WORDS_LIST: flatbuffers::VOffsetT = 10;
+  pub const VT_WORDS_LIST_SAME: flatbuffers::VOffsetT = 12;
+  pub const VT_REVIEW: flatbuffers::VOffsetT = 14;
+  pub const VT_REVIEW_SAME: flatbuffers::VOffsetT = 16;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -239615,8 +239663,10 @@ impl<'a> InVerifyAsks<'a> {
   ) -> flatbuffers::WIPOffset<InVerifyAsks<'bldr>> {
     let mut builder = InVerifyAsksBuilder::new(_fbb);
     if let Some(x) = args.review { builder.add_review(x); }
+    if let Some(x) = args.words_list { builder.add_words_list(x); }
     if let Some(x) = args.list { builder.add_list(x); }
     builder.add_review_same(args.review_same);
+    builder.add_words_list_same(args.words_list_same);
     builder.add_list_same(args.list_same);
     builder.add_variant(args.variant);
     builder.finish()
@@ -239645,6 +239695,20 @@ impl<'a> InVerifyAsks<'a> {
     unsafe { self._tab.get::<bool>(InVerifyAsks::VT_LIST_SAME, Some(false)).unwrap()}
   }
   #[inline]
+  pub fn words_list(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InCardwordsParagraph<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InCardwordsParagraph>>>>(InVerifyAsks::VT_WORDS_LIST, None)}
+  }
+  #[inline]
+  pub fn words_list_same(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InVerifyAsks::VT_WORDS_LIST_SAME, Some(false)).unwrap()}
+  }
+  #[inline]
   pub fn review(&self) -> Option<InVerifyReview<'a>> {
     // Safety:
     // Created from valid Table for this object
@@ -239670,6 +239734,8 @@ impl flatbuffers::Verifiable for InVerifyAsks<'_> {
      .visit_field::<InVerifyAsksVariant>("variant", Self::VT_VARIANT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InApprovalParagraph>>>>("list", Self::VT_LIST, false)?
      .visit_field::<bool>("list_same", Self::VT_LIST_SAME, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InCardwordsParagraph>>>>("words_list", Self::VT_WORDS_LIST, false)?
+     .visit_field::<bool>("words_list_same", Self::VT_WORDS_LIST_SAME, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InVerifyReview>>("review", Self::VT_REVIEW, false)?
      .visit_field::<bool>("review_same", Self::VT_REVIEW_SAME, false)?
      .finish();
@@ -239680,6 +239746,8 @@ pub struct InVerifyAsksArgs<'a> {
     pub variant: InVerifyAsksVariant,
     pub list: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InApprovalParagraph<'a>>>>>,
     pub list_same: bool,
+    pub words_list: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InCardwordsParagraph<'a>>>>>,
+    pub words_list_same: bool,
     pub review: Option<flatbuffers::WIPOffset<InVerifyReview<'a>>>,
     pub review_same: bool,
 }
@@ -239690,6 +239758,8 @@ impl<'a> Default for InVerifyAsksArgs<'a> {
       variant: InVerifyAsksVariant::Text,
       list: None,
       list_same: false,
+      words_list: None,
+      words_list_same: false,
       review: None,
       review_same: false,
     }
@@ -239712,6 +239782,14 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InVerifyAsksBuilder<'a, 'b, A> 
   #[inline]
   pub fn add_list_same(&mut self, list_same: bool) {
     self.fbb_.push_slot::<bool>(InVerifyAsks::VT_LIST_SAME, list_same, false);
+  }
+  #[inline]
+  pub fn add_words_list(&mut self, words_list: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InCardwordsParagraph<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InVerifyAsks::VT_WORDS_LIST, words_list);
+  }
+  #[inline]
+  pub fn add_words_list_same(&mut self, words_list_same: bool) {
+    self.fbb_.push_slot::<bool>(InVerifyAsks::VT_WORDS_LIST_SAME, words_list_same, false);
   }
   #[inline]
   pub fn add_review(&mut self, review: flatbuffers::WIPOffset<InVerifyReview<'b >>) {
@@ -239742,8 +239820,107 @@ impl core::fmt::Debug for InVerifyAsks<'_> {
       ds.field("variant", &self.variant());
       ds.field("list", &self.list());
       ds.field("list_same", &self.list_same());
+      ds.field("words_list", &self.words_list());
+      ds.field("words_list_same", &self.words_list_same());
       ds.field("review", &self.review());
       ds.field("review_same", &self.review_same());
+      ds.finish()
+  }
+}
+pub enum InCardwordsParagraphOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InCardwordsParagraph<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InCardwordsParagraph<'a> {
+  type Inner = InCardwordsParagraph<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InCardwordsParagraph<'a> {
+  pub const VT_LINES: flatbuffers::VOffsetT = 4;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InCardwordsParagraph { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InCardwordsParagraphArgs<'args>
+  ) -> flatbuffers::WIPOffset<InCardwordsParagraph<'bldr>> {
+    let mut builder = InCardwordsParagraphBuilder::new(_fbb);
+    if let Some(x) = args.lines { builder.add_lines(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn lines(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>(InCardwordsParagraph::VT_LINES, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InCardwordsParagraph<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>("lines", Self::VT_LINES, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InCardwordsParagraphArgs<'a> {
+    pub lines: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>>>,
+}
+impl<'a> Default for InCardwordsParagraphArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InCardwordsParagraphArgs {
+      lines: None,
+    }
+  }
+}
+
+pub struct InCardwordsParagraphBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InCardwordsParagraphBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_lines(&mut self, lines: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSentencesSentence<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InCardwordsParagraph::VT_LINES, lines);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InCardwordsParagraphBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InCardwordsParagraphBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InCardwordsParagraph<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InCardwordsParagraph<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InCardwordsParagraph");
+      ds.field("lines", &self.lines());
       ds.finish()
   }
 }

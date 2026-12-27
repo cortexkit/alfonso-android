@@ -36378,30 +36378,33 @@ pub(crate) fn text_in_voice_failure(out: &mut String, from: &phone_voice::Failur
 }
 
 pub(crate) fn make_in_voice_why(random: &mut Random) -> phone_voice::Why {
-    match random.variant("phone_voice::Why", 20) {
+    match random.variant("phone_voice::Why", 21) {
         0 => phone_voice::Why::NothingSaid,
         1 => phone_voice::Why::SpendingLimit {
             card: random.maybe(|random| random.text()),
         },
-        2 => phone_voice::Why::ModelListWithdrawn,
-        3 => phone_voice::Why::ModelListUnchecked,
-        4 => phone_voice::Why::ModelListMissing,
-        5 => phone_voice::Why::StaysOnDevices,
-        6 => phone_voice::Why::WordListRefused,
-        7 => phone_voice::Why::NoEngine,
-        8 => phone_voice::Why::NoEngineForThis,
-        9 => phone_voice::Why::LanguageNotSupported {
+        2 => phone_voice::Why::SpendingNotChecked {
+            unsettled: random.yes(),
+        },
+        3 => phone_voice::Why::ModelListWithdrawn,
+        4 => phone_voice::Why::ModelListUnchecked,
+        5 => phone_voice::Why::ModelListMissing,
+        6 => phone_voice::Why::StaysOnDevices,
+        7 => phone_voice::Why::WordListRefused,
+        8 => phone_voice::Why::NoEngine,
+        9 => phone_voice::Why::NoEngineForThis,
+        10 => phone_voice::Why::LanguageNotSupported {
             language: random.maybe(|random| random.text()),
         },
-        10 => phone_voice::Why::NotAnswering,
-        11 => phone_voice::Why::NotPaired,
-        12 => phone_voice::Why::NotOffered,
-        13 => phone_voice::Why::TakesLong,
-        14 => phone_voice::Why::TooLarge,
-        15 => phone_voice::Why::Damaged,
-        16 => phone_voice::Why::FileGone,
-        17 => phone_voice::Why::Ended,
-        18 => phone_voice::Why::Unreadable,
+        11 => phone_voice::Why::NotAnswering,
+        12 => phone_voice::Why::NotPaired,
+        13 => phone_voice::Why::NotOffered,
+        14 => phone_voice::Why::TakesLong,
+        15 => phone_voice::Why::TooLarge,
+        16 => phone_voice::Why::Damaged,
+        17 => phone_voice::Why::FileGone,
+        18 => phone_voice::Why::Ended,
+        19 => phone_voice::Why::Unreadable,
         _ => phone_voice::Why::Refused,
     }
 }
@@ -36420,6 +36423,14 @@ pub(crate) fn text_in_voice_why(out: &mut String, from: &phone_voice::Why) {
                 }
                 _ => out.push_str("null"),
             }
+            out.push(')');
+        }
+        phone_voice::Why::SpendingNotChecked {
+            unsettled: its_unsettled,
+        } => {
+            out.push_str("SpendingNotChecked(");
+            out.push_str("unsettled=");
+            let _ = write!(out, "{}", its_unsettled);
             out.push(')');
         }
         phone_voice::Why::ModelListWithdrawn => {
@@ -36683,7 +36694,7 @@ pub(crate) fn text_in_call_state(out: &mut String, from: &phone_call::State) {
 }
 
 pub(crate) fn make_in_call_why(random: &mut Random) -> phone_call::Why {
-    match random.variant("phone_call::Why", 24) {
+    match random.variant("phone_call::Why", 25) {
         0 => phone_call::Why::HungUp,
         1 => phone_call::Why::ComputerEnded,
         2 => phone_call::Why::ComputerForgot,
@@ -36697,18 +36708,21 @@ pub(crate) fn make_in_call_why(random: &mut Random) -> phone_call::Why {
         10 => phone_call::Why::SpendLimit {
             card: random.maybe(|random| random.text()),
         },
-        11 => phone_call::Why::ModelsWithdrawn,
-        12 => phone_call::Why::ModelsUnchecked,
-        13 => phone_call::Why::VoiceStaysHome,
-        14 => phone_call::Why::MicrophoneDenied,
-        15 => phone_call::Why::AndroidRefused,
-        16 => phone_call::Why::NoConnection,
-        17 => phone_call::Why::ComputerTooOld,
-        18 => phone_call::Why::CannotYet,
-        19 => phone_call::Why::NotNow,
-        20 => phone_call::Why::NotThisMoment,
-        21 => phone_call::Why::Moving,
-        22 => phone_call::Why::NotStored,
+        11 => phone_call::Why::SpendingNotChecked {
+            unsettled: random.yes(),
+        },
+        12 => phone_call::Why::ModelsWithdrawn,
+        13 => phone_call::Why::ModelsUnchecked,
+        14 => phone_call::Why::VoiceStaysHome,
+        15 => phone_call::Why::MicrophoneDenied,
+        16 => phone_call::Why::AndroidRefused,
+        17 => phone_call::Why::NoConnection,
+        18 => phone_call::Why::ComputerTooOld,
+        19 => phone_call::Why::CannotYet,
+        20 => phone_call::Why::NotNow,
+        21 => phone_call::Why::NotThisMoment,
+        22 => phone_call::Why::Moving,
+        23 => phone_call::Why::NotStored,
         _ => phone_call::Why::CouldNotStart,
     }
 }
@@ -36754,6 +36768,14 @@ pub(crate) fn text_in_call_why(out: &mut String, from: &phone_call::Why) {
                 }
                 _ => out.push_str("null"),
             }
+            out.push(')');
+        }
+        phone_call::Why::SpendingNotChecked {
+            unsettled: its_unsettled,
+        } => {
+            out.push_str("SpendingNotChecked(");
+            out.push_str("unsettled=");
+            let _ = write!(out, "{}", its_unsettled);
             out.push(')');
         }
         phone_call::Why::ModelsWithdrawn => {
@@ -47229,11 +47251,14 @@ pub(crate) fn text_in_verify_sheet_id(out: &mut String, from: &phone_verify::She
 }
 
 pub(crate) fn make_in_verify_asks(random: &mut Random) -> phone_verify::Asks {
-    match random.variant("phone_verify::Asks", 3) {
+    match random.variant("phone_verify::Asks", 4) {
         0 => phone_verify::Asks::Text(
             (random.some::<_, Vec<_>>(|random| make_in_approval_paragraph(random))).into(),
         ),
-        1 => phone_verify::Asks::Review((make_in_verify_review(random)).into()),
+        1 => phone_verify::Asks::Words(
+            (random.some::<_, Vec<_>>(|random| make_in_cardwords_paragraph(random))).into(),
+        ),
+        2 => phone_verify::Asks::Review((make_in_verify_review(random)).into()),
         _ => phone_verify::Asks::CannotBeShown,
     }
 }
@@ -47242,6 +47267,9 @@ pub(crate) fn text_in_verify_asks(out: &mut String, from: &phone_verify::Asks) {
     match from {
         phone_verify::Asks::Text(its_list) => {
             out.push_str("Text(..)");
+        }
+        phone_verify::Asks::Words(its_list) => {
+            out.push_str("Words(..)");
         }
         phone_verify::Asks::Review(its_review) => {
             out.push_str("Review(..)");
@@ -47264,6 +47292,12 @@ pub(crate) fn keep_in_verify_asks(
             } else {
             }
         }
+        (phone_verify::Asks::Words(new_list, ..), phone_verify::Asks::Words(last_list, ..)) => {
+            if random.yes() {
+                *new_list = last_list.clone();
+            } else {
+            }
+        }
         (
             phone_verify::Asks::Review(new_review, ..),
             phone_verify::Asks::Review(last_review, ..),
@@ -47276,6 +47310,22 @@ pub(crate) fn keep_in_verify_asks(
         #[allow(unreachable_patterns)]
         _ => {}
     }
+}
+
+pub(crate) fn make_in_cardwords_paragraph(random: &mut Random) -> card_words::Paragraph {
+    card_words::Paragraph {
+        lines: random.some(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_cardwords_paragraph(out: &mut String, from: &card_words::Paragraph) {
+    let card_words::Paragraph { lines: its_lines } = from;
+    out.push_str("Paragraph(");
+    out.push_str("lines=");
+    crate::examples::list(out, its_lines.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push(')');
 }
 
 pub(crate) fn make_in_verify_review(random: &mut Random) -> phone_verify::Review {

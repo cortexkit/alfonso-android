@@ -136,6 +136,12 @@ object CallWords {
             why.card != null -> say(R.string.call_start_spend_card)
             else -> say(R.string.call_start_spend)
         }
+        is CallWhy.SpendingNotChecked -> say(
+            when {
+                why.unsettled -> if (wasRunning) R.string.call_end_spend_unsettled else R.string.call_start_spend_unsettled
+                else -> if (wasRunning) R.string.call_end_spend_not_checked else R.string.call_start_spend_not_checked
+            },
+        )
         CallWhy.ModelsWithdrawn -> say(if (wasRunning) R.string.call_end_models else R.string.call_start_models)
         CallWhy.ModelsUnchecked -> say(if (wasRunning) R.string.call_ended else R.string.call_cant_start_unchecked)
         CallWhy.VoiceStaysHome -> say(if (wasRunning) R.string.call_end_stays_home else R.string.call_start_stays_home)
