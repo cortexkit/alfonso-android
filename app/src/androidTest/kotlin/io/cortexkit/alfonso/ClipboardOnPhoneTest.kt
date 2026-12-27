@@ -6,6 +6,7 @@ import io.cortexkit.alfonso.bridge.features.ShellsPage
 import io.cortexkit.alfonso.bridge.features.Taken
 import io.cortexkit.alfonso.bridge.features.Whole
 import io.cortexkit.alfonso.bridge.shells.Copied
+import io.cortexkit.alfonso.bridge.shells.ListState
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -27,7 +28,13 @@ class ClipboardOnPhoneTest {
         phone.runOnIdle { app.screens.navigator.showDetails(fonso) }
         phone.waitUntil(10_000) { phone.runOnUiThread { app.screens.open.openingOf(shells) != null && phone.activity.hasWindowFocus() } }
 
-        phone.waitUntil(30_000) { phone.runOnUiThread { app.core.pages.shells.value?.let { it.opening == app.screens.open.openingOf(shells) } == true } }
+        // Until the list has come, the core still has a page of its own to say, and that would take the place of the one below before anybody saw it.
+        phone.waitUntil(30_000) {
+            phone.runOnUiThread {
+                val list = app.core.pages.shells.value?.takeIf { it.opening == app.screens.open.openingOf(shells) }?.page?.list
+                list != null && list.state != ListState.Reading
+            }
+        }
         val copied = "Command output"
         val newer = "Copied after the command output"
         val taken = Taken(71, Whole.Copied(Copied.Text(copied, 0)))
