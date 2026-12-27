@@ -122,7 +122,7 @@ class BellTest : ScreenTest() {
             ),
             approval("2", null, Words.Missing, -MINUTE).copy(ended = true, readable = false),
             ask("a", "Juniper", "", 12 * MINUTE).copy(words = Words.Missing, readable = false),
-            ask("b", "Juniper", "May the ramp get its own picture?", HOUR).copy(byWorker = true, moving = true, decidesAt = NOW + 3 * HOUR + MINUTE),
+            ask("b", "Juniper", "May the ramp get its own picture?", HOUR).copy(byWorker = true, moving = true, decidesAt = NOW + 3 * HOUR + MINUTE / 2),
             ask("c", null, "Which paper should the sign be printed on?", 3 * HOUR).copy(kept = true),
         )
         Shown(Bell(rows, facts(rows), null))
