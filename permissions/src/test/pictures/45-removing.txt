@@ -14,18 +14,18 @@ text “The key for the printer’s website, Use it to order prints, home-pc, st
     32,300 95.7x18 home-pc, studio
     32,318 61.7x18 Revoking…
     32,336 296x36 in 2 lines It still counts on home-pc and studio until that’s confirmed there.
-text “Run “magick identify”, In the folder harbour-walk, studio, Revoke pending, It ends when the print is done., It still counts on studio until that’s confirmed there.”  32,412 293x113
+text “Run “magick identify”, In the folder harbour-walk, studio, Revoke pending. Access may still be allowed., It ends when the print is done., It still counts on studio until that’s confirmed there.”  32,412 293x113
     32,412 156.7x21 Run “magick identify”
     32,433 158.3x20 In the folder harbour-walk
     32,453 36.3x18 studio
-    32,471 92.3x18 Revoke pending
+    32,471 260.3x18 Revoke pending. Access may still be allowed.
     32,489 174x18 It ends when the print is done.
     32,507 293x18 It still counts on studio until that’s confirmed there.
-text “Run “magick identify”, In the folder harbour-walk, studio, It isn’t known whether this was revoked. The list will show it., It still counts on studio until that’s confirmed there.”  32,565 211.3x131
+text “Run “magick identify”, In the folder harbour-walk, studio, It isn’t known whether this was revoked., It still counts on studio until that’s confirmed there.”  32,565 211.3x131
     32,565 156.7x21 Run “magick identify”
     32,586 158.3x20 In the folder harbour-walk
     32,606 36.3x18 studio
-    32,624 211.3x36 in 2 lines It isn’t known whether this was revoked. The list will show it.
+    32,624 211.3x36 in 2 lines It isn’t known whether this was revoked.
     32,660 211.3x36 in 2 lines It still counts on studio until that’s confirmed there.
 button “Revoke, Run “magick identify”, Revoke”  255.3,613.3 72.7x34
     268.3,622.3 46.7x16.3 Revoke

@@ -10,17 +10,17 @@ fun SharedSentence.namedFonso(): String? = parts.firstNotNullOfOrNull { ((it as?
 
 /** One part per input, with spaces, punctuation and amounts exactly as the language table wrote them. */
 fun SharedSentence.applicationSentence(moment: (Moment) -> Sentence? = { null }): Sentence =
-    say(R.string.name_alone, Filling.Pieces(parts.mapNotNull { part ->
-        when (part) {
-            is Part.Words -> Filling.Exact(part.text)
-            is Part.Name -> part.text.isolatedOr { Filling.Name(it) }
-            is Part.Quoted -> part.text.isolatedOr { Filling.Quoted(it) }
-            is Part.Plain -> Filling.Plain(part.text)
-            is Part.Number -> Filling.LocalNumber(part.number.toULong())
-            is Part.Money -> Filling.Exact(part.text)
-            is Part.Moment -> moment(part.moment)?.let(Filling::Words)
-        }
-    }))
+    say(R.string.name_alone, Filling.Pieces(parts.mapNotNull { it.filling(moment) }))
+
+internal fun Part.filling(moment: (Moment) -> Sentence?): Filling? = when (this) {
+    is Part.Words -> Filling.Exact(text)
+    is Part.Name -> text.isolatedOr { Filling.Name(it) }
+    is Part.Quoted -> text.isolatedOr { Filling.Quoted(it) }
+    is Part.Plain -> Filling.Plain(text)
+    is Part.Number -> Filling.LocalNumber(number.toULong())
+    is Part.Money -> Filling.Exact(text)
+    is Part.Moment -> moment(this.moment)?.let(Filling::Words)
+}
 
 private inline fun String.isolatedOr(write: (String) -> Filling): Filling =
     if (startsWith('\u2068') && endsWith('\u2069')) Filling.Exact(this) else write(this)

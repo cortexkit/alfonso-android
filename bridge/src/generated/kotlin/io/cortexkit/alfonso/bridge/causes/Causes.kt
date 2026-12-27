@@ -1,7 +1,7 @@
 // Made by rust/phone-mirror from rust/phone-causes/src/lib.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.causes
 
-import io.cortexkit.alfonso.bridge.approvalwords.Sentence
+import io.cortexkit.alfonso.bridge.approvalwords.Part
 
 /** A cause as it is shown now. A page keeps the reasons, not this rendered value. */
 data class Trouble(
@@ -18,7 +18,7 @@ data class Trouble(
     /** A command to copy, never one for this app to run. */
     val command: Command?,
     /** A trusted HTTPS help page from the shared words. */
-    val link: String?,
+    val link: Link?,
     /** What somebody else said that isn't part of a sentence. */
     val quotes: List<Quoted>,
     /** A place the phone can open directly. */
@@ -29,6 +29,8 @@ data class Trouble(
     val code: String?,
     /** The technical details to copy, only when there's no exact sentence. */
     val details: String?,
+    /** The answering computer, even when its cause appears on a page about several computers. */
+    val computer: String?,
 )
 
 /** A command and the words above its copy box. */
@@ -38,6 +40,49 @@ data class Command(
     /** The literal command to copy. */
     val text: String,
 )
+
+/** A help page from the shared words, and what to call it. */
+data class Link(
+    /** What stands on the link. */
+    val title: Sentence,
+    /** The HTTPS address from the shared words. */
+    val address: String,
+)
+
+/** One cause sentence, in reading order. */
+data class Sentence(
+    /** The app's words and the words or values they surround. */
+    val parts: List<Piece>,
+)
+
+/** One piece of a cause sentence. */
+sealed interface Piece {
+    /** A piece that uses the same presentation as an approval sentence. */
+    data class Approval(
+        /** Preserve the original boundaries and names of the sentence. */
+        val part: Part,
+    ) : Piece
+
+    /** A duration, not a deadline. */
+    data class Duration(
+        /** The exact duration before formatting and rounding. */
+        val millis: Long,
+    ) : Piece
+
+    /** A file size. */
+    data class Size(
+        /** The size before formatting and rounding. */
+        val bytes: Long,
+    ) : Piece
+
+    /** An amount to show in the person's language. */
+    data class Money(
+        /** The amount in billionths of the currency's main unit. */
+        val nanos: Long,
+        /** The currency code from the shared words. */
+        val currency: String,
+    ) : Piece
+}
 
 /** A quote that stands apart from the app's own words. */
 data class Quoted(
@@ -66,6 +111,8 @@ sealed interface Leads {
 
     /** The provider's own page, on which the person sees their account and pays. It opens in the browser. */
     data class Provider(
+        /** The provider's name from the shared rules, for the button. */
+        val company: String,
         /** Its address, with `https://`. It stands in the shared rules and never comes from the computer. */
         val page: String,
     ) : Leads

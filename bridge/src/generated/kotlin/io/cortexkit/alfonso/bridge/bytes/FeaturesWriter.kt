@@ -198,6 +198,15 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesSignInsAt.addId(to, id)
             FlatInFeaturesSignInsAt.endInFeaturesSignInsAt(to)
         }
+        is SignInsAtOfFeatures.Provider -> {
+            val provider = text(from.provider)
+            val providerComputer = from.computer?.let { text(it.text) } ?: 0
+            FlatInFeaturesSignInsAt.startInFeaturesSignInsAt(to)
+            FlatInFeaturesSignInsAt.addVariant(to, FlatInFeaturesSignInsAtVariant.Provider)
+            FlatInFeaturesSignInsAt.addProvider(to, provider)
+            FlatInFeaturesSignInsAt.addProviderComputer(to, providerComputer)
+            FlatInFeaturesSignInsAt.endInFeaturesSignInsAt(to)
+        }
     }
 
     fun inFeaturesPart(from: PartOfFeatures): Int = when (from) {

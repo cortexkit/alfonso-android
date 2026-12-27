@@ -439,7 +439,7 @@ impl Vaults {
             asks.extend(rules.heard(ask.id, Came::Answer(&body), 0).orders.asks);
         }
         let row = match &page.at {
-            SignInsAt::List | SignInsAt::Credential { .. } => None,
+            SignInsAt::List | SignInsAt::Credential { .. } | SignInsAt::Provider { .. } => None,
             SignInsAt::Computers(place) | SignInsAt::One(place) | SignInsAt::Access(place, _) => {
                 rules.row(place).map(Arc::new)
             }
@@ -452,6 +452,7 @@ impl Vaults {
             at: page.at.clone(),
             search: page.search.clone(),
             list: Arc::new(rules.search(&page.search, 0)),
+            focus: None,
             row,
             one: one.map(|place| Arc::new(rules.sign_in(&place))),
             access,
@@ -832,6 +833,27 @@ impl Desk {
 
 fn place(number: u32, id: &str) -> Place {
     Place::new(key(number), id)
+}
+
+#[test]
+fn a_cause_opens_sign_ins_at_its_provider_without_opening_a_sheet() {
+    let open = |computer| SignInsAt::Provider {
+        provider: "claude".into(),
+        computer: Some(key(computer)),
+    };
+    let desk = Desk::opened(open(2));
+    let page = desk.phone.page();
+    assert_eq!(page.at, SignInsAt::List);
+    assert!(page.row.is_none() && page.one.is_none() && page.sheet.is_none());
+    let focus = page
+        .focus
+        .as_ref()
+        .expect("the Anthropic entry is in sight");
+    assert!(focus.id.contains(":anthropic:"));
+
+    let missing = Desk::opened(open(99));
+    assert_eq!(missing.phone.page().at, SignInsAt::List);
+    assert!(missing.phone.page().focus.is_none());
 }
 
 #[test]

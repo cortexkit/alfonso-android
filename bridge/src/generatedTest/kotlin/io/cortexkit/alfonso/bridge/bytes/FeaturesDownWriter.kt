@@ -528,6 +528,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val at = inFeaturesSignInsAt(from.at)
         val search = text(from.search)
         val list = all.signins.inSigninsPage(from.list)
+        val focus = from.focus?.let { all.signins.inSigninsPlace(it) } ?: 0
         val row = from.row?.let { all.signins.inSigninsRow(it) } ?: 0
         val one = from.one?.let { all.signins.inSigninsSignInPage(it) } ?: 0
         val access = from.access?.let { all.signins.inSigninsAccessPage(it) } ?: 0
@@ -538,6 +539,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesSignInsPage.addAt(to, at)
         FlatInFeaturesSignInsPage.addSearch(to, search)
         FlatInFeaturesSignInsPage.addList(to, list)
+        FlatInFeaturesSignInsPage.addFocus(to, focus)
         FlatInFeaturesSignInsPage.addRow(to, row)
         FlatInFeaturesSignInsPage.addOne(to, one)
         FlatInFeaturesSignInsPage.addAccess(to, access)
@@ -583,6 +585,15 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInFeaturesSignInsAt.addVariant(to, FlatInFeaturesSignInsAtVariant.Credential)
             FlatInFeaturesSignInsAt.addComputer(to, computer)
             FlatInFeaturesSignInsAt.addId(to, id)
+            FlatInFeaturesSignInsAt.endInFeaturesSignInsAt(to)
+        }
+        is SignInsAtOfFeatures.Provider -> {
+            val provider = text(from.provider)
+            val providerComputer = from.computer?.let { text(it.text) } ?: 0
+            FlatInFeaturesSignInsAt.startInFeaturesSignInsAt(to)
+            FlatInFeaturesSignInsAt.addVariant(to, FlatInFeaturesSignInsAtVariant.Provider)
+            FlatInFeaturesSignInsAt.addProvider(to, provider)
+            FlatInFeaturesSignInsAt.addProviderComputer(to, providerComputer)
             FlatInFeaturesSignInsAt.endInFeaturesSignInsAt(to)
         }
     }

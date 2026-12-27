@@ -487,6 +487,16 @@ class NavigatorTest {
         }
     }
 
+    @Test
+    fun `the sign-ins list keeps the provider from a cause when reopened`() {
+        val page = Destination.SignIns(provider = SignInsAt.Provider("anthropic", ComputerKey("studio")))
+        val before = Navigator {}
+        before.open(page)
+        val next = Navigator {}
+        next.goesOn(before.note(5), 6, endedItself = false)
+        assertEquals(listOf(page), next.where.value.above)
+    }
+
     /** Few different ones, so that the same page is often opened again, and ids that could tear the text of a note apart. */
     private fun page(random: Random): Destination {
         val id = listOf("a", "", "-", "+", "tab\tand\nline", "\\t \\ \\\\n").random(random)

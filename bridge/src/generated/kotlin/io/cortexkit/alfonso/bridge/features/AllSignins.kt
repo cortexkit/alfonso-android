@@ -37,6 +37,14 @@ sealed interface SignInsAt {
         /** The credential's id in a vault. */
         val id: String,
     ) : SignInsAt
+
+    /** Open the list at the entries from this provider. */
+    data class Provider(
+        /** The provider named by the cause. */
+        val provider: String,
+        /** The computer whose cause named the provider, if known. */
+        val computer: ComputerKey?,
+    ) : SignInsAt
 }
 
 /** What the person does on the page. */
@@ -91,6 +99,8 @@ data class SignInsPage(
     val search: String,
     /** The list, with only those rows. */
     val list: io.cortexkit.alfonso.bridge.signins.Page,
+    /** The row to bring into sight on a list opened from a cause. It does not open a sheet. */
+    val focus: Place?,
     /** Everywhere but at the list: the row with all its computers. `null` when it isn't there any more. */
     val row: Row?,
     /** The page of one of them on its computer. It's there also below that of a permission. */

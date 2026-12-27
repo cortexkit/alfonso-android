@@ -574,6 +574,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesSignInsAtOnePlace = FlatInSigninsPlace()
     private val inFeaturesSignInsPageAccess = FlatInSigninsAccessPage()
     private val inFeaturesSignInsPageAt = FlatInFeaturesSignInsAt()
+    private val inFeaturesSignInsPageFocus = FlatInSigninsPlace()
     private val inFeaturesSignInsPageLinkedServices = FlatInFeaturesLinkedServices()
     private val inFeaturesSignInsPageList = FlatInSigninsPage()
     private val inFeaturesSignInsPageOne = FlatInSigninsSignInPage()
@@ -742,6 +743,7 @@ internal class FeaturesReader(private val all: DownReader) {
         at = inFeaturesSignInsAt(from.at(inFeaturesSignInsPageAt)),
         search = from.search(),
         list = if (from.listSame()) before(last).list else all.signins.inSigninsPage(from.list(inFeaturesSignInsPageList)),
+        focus = from.focus(inFeaturesSignInsPageFocus)?.let { all.signins.inSigninsPlace(it) },
         row = if (from.rowSame()) before(last).row else from.row(inFeaturesSignInsPageRow)?.let { all.signins.inSigninsRow(it) },
         one = if (from.oneSame()) before(last).one else from.one(inFeaturesSignInsPageOne)?.let { all.signins.inSigninsSignInPage(it) },
         access = from.access(inFeaturesSignInsPageAccess)?.let { all.signins.inSigninsAccessPage(it) },
@@ -763,6 +765,10 @@ internal class FeaturesReader(private val all: DownReader) {
             grant = from.grant(),
         )
         FlatInFeaturesSignInsAtVariant.Credential -> SignInsAtOfFeatures.Credential(computer = ComputerKey(from.computer()), id = from.id())
+        FlatInFeaturesSignInsAtVariant.Provider -> SignInsAtOfFeatures.Provider(
+            provider = from.provider(),
+            computer = from.providerComputer()?.let { ComputerKey(it) },
+        )
         else -> throw BadBytes("SignInsAtOfFeatures $variant")
     }
 

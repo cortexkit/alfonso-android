@@ -391,7 +391,28 @@ fn recorded_v7_causes_only_add_words_to_the_page() {
         }
     }
     fn words(out: &mut String, file: &str, trouble: phone_causes::Trouble) {
-        use approval_words::text;
+        fn text(sentence: &phone_causes::Sentence) -> String {
+            use approval_words::{Key, Part, Sentence};
+            use phone_causes::Piece;
+            let parts = sentence
+                .parts
+                .iter()
+                .map(|piece| match piece {
+                    Piece::Approval { part } => part.clone(),
+                    Piece::Duration { millis } => Part::Plain(format!("{millis} ms")),
+                    Piece::Size { bytes } => Part::Plain(format!("{bytes} B")),
+                    Piece::Money { nanos, currency } => Part::Money(format!(
+                        "{}.{:09} {currency}",
+                        nanos / 1_000_000_000,
+                        nanos % 1_000_000_000
+                    )),
+                })
+                .collect();
+            approval_words::text(&Sentence {
+                key: Key::Parts,
+                parts,
+            })
+        }
         writeln!(out, "{file}: {}", text(&trouble.says)).unwrap();
         for line in [trouble.short, trouble.help, trouble.reason, trouble.doubt]
             .into_iter()

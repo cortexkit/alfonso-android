@@ -7,7 +7,7 @@ mod pieces;
 mod tests;
 
 pub use approval_words::Language as ApprovalLanguage;
-use approval_words::Sentence;
+use approval_words::Part;
 pub use cause_words::Cause;
 use cause_words::{Asked, Causes, Reader, Started, Step, on_computer, tell};
 use serde_json::{Value, json};
@@ -91,9 +91,7 @@ impl Reasons {
             text: text.to_owned(),
         });
         let step = match (first.step, first.page) {
-            (Some(Step::OpenProvider), Some(page)) => Some(Leads::Provider {
-                page: page.to_owned(),
-            }),
+            (Some(Step::OpenProvider), Some(page)) => view.provider(cause, page),
             (step, _) => step.and_then(|step| view.leads(step, cause)),
         };
         Some(Trouble {
@@ -106,7 +104,10 @@ impl Reasons {
             link: first
                 .link
                 .filter(|link| link.starts_with("https://"))
-                .map(str::to_owned),
+                .map(|address| Link {
+                    title: pieces(cause_words::link_title(view.language)),
+                    address: address.to_owned(),
+                }),
             quotes: first
                 .quotes
                 .into_iter()
@@ -119,6 +120,7 @@ impl Reasons {
             can_try_again: first.can_try_again,
             code: (!first.is_known).then_some(first.code),
             details,
+            computer: view.computer_id.map(str::to_owned),
         })
     }
 
@@ -183,11 +185,17 @@ impl View<'_> {
         }
     }
 
+    fn provider(&self, cause: &Cause, page: &str) -> Option<Leads> {
+        // The label uses the shared table's name of the provider, not a name from the refusal.
+        let company = known_name(Of::Provider, &thing(cause, "provider")?, self.language)?;
+        Some(Leads::Provider {
+            company,
+            page: page.to_owned(),
+        })
+    }
+
     fn leads(&self, step: Step, cause: &Cause) -> Option<Leads> {
-        let thing = |name| {
-            let value = cause.values.get(name)?.to_json();
-            Some(value.get("id")?.as_str()?.to_owned())
-        };
+        let thing = |name| thing(cause, name);
         match step {
             Step::SignInAgain | Step::OpenSignIns | Step::ReplaceKey | Step::RemoveOneKey => {
                 Some(Leads::SignIns {
@@ -210,6 +218,11 @@ impl View<'_> {
     }
 }
 
+fn thing(cause: &Cause, name: &str) -> Option<String> {
+    let value = cause.values.get(name)?.to_json();
+    Some(value.get("id")?.as_str()?.to_owned())
+}
+
 /// A cause as it is shown now. A page keeps the reasons, not this rendered value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Trouble {
@@ -226,7 +239,7 @@ pub struct Trouble {
     /// A command to copy, never one for this app to run.
     pub command: Option<Command>,
     /// A trusted HTTPS help page from the shared words.
-    pub link: Option<String>,
+    pub link: Option<Link>,
     /// What somebody else said that isn't part of a sentence.
     pub quotes: Vec<Quoted>,
     /// A place the phone can open directly.
@@ -237,6 +250,8 @@ pub struct Trouble {
     pub code: Option<String>,
     /// The technical details to copy, only when there's no exact sentence.
     pub details: Option<String>,
+    /// The answering computer, even when its cause appears on a page about several computers.
+    pub computer: Option<String>,
 }
 
 /// A command and the words above its copy box.
@@ -246,6 +261,49 @@ pub struct Command {
     pub title: Sentence,
     /// The literal command to copy.
     pub text: String,
+}
+
+/// A help page from the shared words, and what to call it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Link {
+    /// What stands on the link.
+    pub title: Sentence,
+    /// The HTTPS address from the shared words.
+    pub address: String,
+}
+
+/// One cause sentence, in reading order.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Sentence {
+    /// The app's words and the words or values they surround.
+    pub parts: Vec<Piece>,
+}
+
+/// One piece of a cause sentence.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Piece {
+    /// A piece that uses the same presentation as an approval sentence.
+    Approval {
+        /// Preserve the original boundaries and names of the sentence.
+        part: Part,
+    },
+    /// A duration, not a deadline.
+    Duration {
+        /// The exact duration before formatting and rounding.
+        millis: i64,
+    },
+    /// A file size.
+    Size {
+        /// The size before formatting and rounding.
+        bytes: u64,
+    },
+    /// An amount to show in the person's language.
+    Money {
+        /// The amount in billionths of the currency's main unit.
+        nanos: u64,
+        /// The currency code from the shared words.
+        currency: String,
+    },
 }
 
 /// A quote that stands apart from the app's own words.
@@ -273,6 +331,8 @@ pub enum Leads {
     Automations,
     /// The provider's own page, on which the person sees their account and pays. It opens in the browser.
     Provider {
+        /// The provider's name from the shared rules, for the button.
+        company: String,
         /// Its address, with `https://`. It stands in the shared rules and never comes from the computer.
         page: String,
     },

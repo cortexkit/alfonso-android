@@ -2944,6 +2944,23 @@ enum InChatWhyVariant : ubyte {
   Failed,
 }
 
+enum InCausesPieceVariant : ubyte {
+  Approval,
+  Duration,
+  Size,
+  Money,
+}
+
+enum InCausesLeadsVariant : ubyte {
+  SignIns,
+  UnlockVault,
+  Permissions,
+  Automations,
+  Provider,
+  InstallProgram,
+  ChooseModel,
+}
+
 enum InChatEdge : ubyte {
   Unknown,
   Whole,
@@ -3914,6 +3931,7 @@ enum InFeaturesSignInsAtVariant : ubyte {
   One,
   Access,
   Credential,
+  Provider,
 }
 
 enum InSigninsGroupKind : ubyte {
@@ -12692,6 +12710,59 @@ table InChatWhy {
   name: string;
 }
 
+table InCausesTrouble {
+  says: InCausesSentence (required);
+  short_it: InCausesSentence;
+  help: InCausesSentence;
+  doubt: InCausesSentence;
+  reason: InCausesSentence;
+  command: InCausesCommand;
+  link: InCausesLink;
+  quotes: [InCausesQuoted];
+  step: InCausesLeads;
+  can_try_again: bool;
+  code: string;
+  details: string;
+  computer: string;
+}
+
+table InCausesSentence {
+  parts: [InCausesPiece];
+}
+
+table InCausesPiece {
+  variant: InCausesPieceVariant;
+  part: InApprovalwordsPart;
+  millis: long;
+  bytes: ulong;
+  nanos: ulong;
+  currency: string;
+}
+
+table InCausesCommand {
+  title: InCausesSentence (required);
+  text: string (required);
+}
+
+table InCausesLink {
+  title: InCausesSentence (required);
+  address: string (required);
+}
+
+table InCausesQuoted {
+  text: string (required);
+  from: string;
+}
+
+table InCausesLeads {
+  variant: InCausesLeadsVariant;
+  provider: string;
+  company: string;
+  page: string;
+  program: string;
+  fonso: string;
+}
+
 table InChatStops {
   harness: string (required);
   session: string (required);
@@ -14163,6 +14234,7 @@ table InFeaturesSignInsPage {
   search: string (required);
   list: InSigninsPage;
   list_same: bool;
+  focus: InSigninsPlace;
   row: InSigninsRow;
   row_same: bool;
   one: InSigninsSignInPage;
@@ -14181,6 +14253,8 @@ table InFeaturesSignInsAt {
   grant: string;
   computer: string;
   id: string;
+  provider: string;
+  provider_computer: string;
 }
 
 table InSigninsPlace {

@@ -61,6 +61,26 @@
     <!-- A title in place of a Fonso’s name. -->
     <string name="another_fonso_title">Another Fonso</string>
 
+    <!-- [trouble] Buttons leading from a problem to a place that can help. -->
+    <!-- Opens the page with sign-ins and saved keys. -->
+    <string name="trouble_open_sign_ins">Open sign-ins</string>
+    <!-- Opens the list of the person’s automations. -->
+    <string name="trouble_open_automations">Open Automations</string>
+    <!-- Opens the model chooser for the Fonso. -->
+    <string name="trouble_choose_model">Choose a model</string>
+    <!-- Opens the provider’s own account page in a browser. -->
+    <string name="trouble_open_provider">Open <xliff:g id="company" example="Anthropic">%1$s</xliff:g></string>
+    <!-- Elapsed time since a reading, with the unit written out and no abbreviations. -->
+    <plurals name="age_minutes_ago">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> minute ago</item>
+        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> minutes ago</item>
+    </plurals>
+    <!-- Elapsed time since a reading, with the unit written out and no abbreviations. -->
+    <plurals name="age_hours_ago">
+        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> hour ago</item>
+        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> hours ago</item>
+    </plurals>
+
     <!-- [times] Ages, lengths of time, days and moments, as they stand in many places. -->
     <!-- The age of something less than two minutes old, at the end of a row. As short as it can be. -->
     <string name="age_now">now</string>
@@ -2859,11 +2879,11 @@
     <string name="perm_revoked">Revoked</string>
     <string name="perm_revoked_stopping">Revoked. What was running is being stopped.</string>
     <!-- Below a permission: it was taken back, but not everywhere yet. -->
-    <string name="perm_pending">Revoke pending</string>
+    <string name="perm_pending">Revoke pending. Access may still be allowed.</string>
     <!-- “Revoked”: taken back. “It” in the second sentence is whether that happened. -->
-    <string name="perm_not_known">It isn’t known whether this was revoked. The list will show it.</string>
+    <string name="perm_not_known">It isn’t known whether this was revoked.</string>
     <!-- “It” in the second sentence is who has the permission, in the third the computer. -->
-    <string name="perm_not_reached"><xliff:g id="computer" example="Studio">%1$s</xliff:g> couldn’t be reached. It may still have access. Revoke again when it’s back.</string>
+    <string name="perm_not_reached"><xliff:g id="computer" example="Studio">%1$s</xliff:g> hasn’t confirmed this yet. It may still have access.</string>
     <string name="perm_not_verified">Nothing was changed. Verifying it’s you didn’t complete.</string>
     <string name="perm_changed">This changed meanwhile, so nothing was done. Look at it again.</string>
     <string name="perm_unavailable"><xliff:g id="computer" example="Studio">%1$s</xliff:g> can’t do that right now, so nothing was changed. Try again later.</string>
@@ -2895,6 +2915,13 @@
     <!-- “Its” is the permission’s. -->
     <string name="perm_removed_failed">Removed on <xliff:g id="computer" example="Studio">%1$s</xliff:g>. Its removal elsewhere couldn’t be confirmed. Remove it on any computer below where it’s still active.</string>
     <string name="perm_removal_unreadable">How far the removal is can’t be read.</string>
+    <!-- A permission has ended on one computer, not necessarily on others. -->
+    <string name="perm_revoked_here">Revoked on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
+    <string name="perm_revoking_elsewhere">Revoking on other computers…</string>
+    <string name="perm_revoked_all">Revoked on all computers.</string>
+    <!-- A permission is revoked here but could still be active elsewhere. -->
+    <string name="perm_revoked_failed">Revoked on <xliff:g id="computer" example="Studio">%1$s</xliff:g>. Whether it’s revoked elsewhere couldn’t be confirmed. Revoke it on any computer below where it’s still active.</string>
+    <string name="perm_revoke_unreadable">How far the revocation is can’t be read.</string>
     <!-- {state} is one of the states below, or a whole sentence. -->
     <string name="perm_state_on"><xliff:g id="computer" example="Studio">%1$s</xliff:g>: <xliff:g id="state" example="Not confirmed">%2$s</xliff:g></string>
     <!-- State of a permission on one computer: it counts there. -->
@@ -2908,6 +2935,8 @@
     <string name="perm_state_queued">Waits for the computer</string>
     <!-- State of a permission on one computer. -->
     <string name="perm_state_pending">Being removed</string>
+    <!-- A permission is still being revoked on this computer. -->
+    <string name="perm_state_revoking">Being revoked</string>
     <!-- State of a permission on one computer. -->
     <string name="perm_state_changing">Being changed</string>
     <!-- State of a permission on one computer: it hasn’t said whether it’s done. -->
@@ -5572,6 +5601,8 @@
     <string name="quota_why_no_quota">the plan has no limits</string>
     <!-- In place of the numbers: they were never read. -->
     <string name="quota_no_reading_short">No reading</string>
+    <!-- A reading has never been received. This line is followed by a middle dot and the reason. -->
+    <string name="quota_no_reading_row">No reading yet</string>
     <!-- Stands behind the label “Refresh”. -->
     <string name="quota_failing">failing</string>
     <!-- Stands behind the label “Refresh”. -->
@@ -6043,7 +6074,6 @@
     <!-- Button. The dots say that a question follows. -->
     <string name="sign_in_delete">Delete <xliff:g id="name" example="OpenAI">%1$s</xliff:g>…</string>
     <!-- Button beside somebody who may use this entry. A command. -->
-    <string name="sign_in_remove_access">Remove access</string>
     <!-- Button: no other computer gets this entry. -->
     <string name="sign_in_keep_here">Keep only on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
     <string name="sign_in_share_again">Share with all your computers</string>
@@ -6073,7 +6103,6 @@
     <!-- State of the button. -->
     <string name="sign_in_trying">Trying it again…</string>
     <!-- State of the button. -->
-    <string name="sign_in_removing_access">Removing the access…</string>
     <string name="sign_in_saved">The change was saved.</string>
     <string name="sign_in_unconfirmed">Couldn’t confirm the change.</string>
     <string name="sign_in_not_happened"><xliff:g id="computer" example="Studio">%1$s</xliff:g>’s reply was lost, and nothing was changed. Try again.</string>
@@ -6329,16 +6358,14 @@
     <!-- State of a permission. -->
     <string name="secret_not_confirmed">Not confirmed by <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
     <string name="secret_not_confirmed_unknown">Not confirmed by a computer that isn’t paired here</string>
-    <!-- State of a permission. -->
-    <string name="secret_removing">Removing…</string>
     <!-- “It” is the permission. -->
-    <string name="secret_removing_on">Removing… It still counts on <xliff:g id="computer" example="Studio">%1$s</xliff:g> until <xliff:g id="computer" example="Studio">%1$s</xliff:g> has heard of it.</string>
+    <string name="secret_removing_on">Revoking… It still counts on <xliff:g id="computer" example="Studio">%1$s</xliff:g> until <xliff:g id="computer" example="Studio">%1$s</xliff:g> has heard of it.</string>
     <!-- “It” is the permission. Both times it’s the same computer: the second time you may say “it”. -->
-    <string name="secret_removing_on_unknown">Removing… It still counts on a computer that isn’t paired here until a computer that isn’t paired here has heard of it.</string>
-    <string name="secret_removal_not_confirmed"><xliff:g id="computer" example="Studio">%1$s</xliff:g> hasn’t confirmed this yet.</string>
+    <string name="secret_removing_on_unknown">Revoking… It still counts on a computer that isn’t paired here until a computer that isn’t paired here has heard of it.</string>
+    <string name="secret_removal_not_confirmed"><xliff:g id="computer" example="Studio">%1$s</xliff:g> hasn’t confirmed this yet. It may still have access.</string>
     <string name="secret_removal_not_confirmed_unknown">A computer that isn’t paired here hasn’t confirmed this yet.</string>
     <!-- State of a permission. -->
-    <string name="secret_removed">Removed</string>
+    <string name="secret_revoked_on">Revoked on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
     <!-- Button. A question follows. -->
     <string name="secret_delete">Delete <xliff:g id="name" example="printer-key">%1$s</xliff:g></string>
     <!-- State of the button. -->
@@ -8831,7 +8858,7 @@
     <!-- “What” isn’t a question. {checked} says when the list was read. -->
     <string name="perm_intro_checked">What your Fonsos may do without asking you. <xliff:g id="checked" example="Checked 5 min ago">%1$s</xliff:g>.</string>
     <!-- “Restored”: brought back from a backup. -->
-    <string name="perm_went_back">The permissions on <xliff:g id="computer" example="Studio">%1$s</xliff:g> were restored from <xliff:g id="date" example="24 Dec">%2$s</xliff:g>. Some that you removed since then may be back.</string>
+    <string name="perm_went_back">The permissions on <xliff:g id="computer" example="Studio">%1$s</xliff:g> were restored from <xliff:g id="date" example="24 Dec">%2$s</xliff:g>. Some that you revoked since then may be back.</string>
     <!-- Button that puts the message away. -->
     <string name="perm_went_back_dismiss">Dismiss</string>
     <!-- Placeholder in the field that searches. A command. -->

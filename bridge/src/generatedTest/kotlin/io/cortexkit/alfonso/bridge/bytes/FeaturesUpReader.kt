@@ -358,6 +358,10 @@ internal class FeaturesUpReader(private val all: UpReader) {
             grant = from.grant(),
         )
         FlatInFeaturesSignInsAtVariant.Credential -> SignInsAtOfFeatures.Credential(computer = ComputerKey(from.computer()), id = from.id())
+        FlatInFeaturesSignInsAtVariant.Provider -> SignInsAtOfFeatures.Provider(
+            provider = from.provider(),
+            computer = from.providerComputer()?.let { ComputerKey(it) },
+        )
         else -> throw BadBytes("SignInsAtOfFeatures $variant")
     }
 

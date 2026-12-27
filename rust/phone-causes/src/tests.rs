@@ -1,6 +1,19 @@
-use approval_words::text;
-
 use super::*;
+
+fn text(sentence: &Sentence) -> String {
+    let parts = sentence
+        .parts
+        .iter()
+        .map(|piece| match piece {
+            Piece::Approval { part } => part.clone(),
+            _ => panic!("expected a sentence with no amounts"),
+        })
+        .collect();
+    approval_words::text(&approval_words::Sentence {
+        key: approval_words::Key::Parts,
+        parts,
+    })
+}
 
 fn view() -> View<'static> {
     View {
@@ -207,9 +220,10 @@ fn a_provider_opens_only_at_the_address_of_the_shared_rules() {
         .unwrap();
         reasons.show(&view(), None).unwrap().step
     };
-    let Some(Leads::Provider { page }) = step("openai") else {
+    let Some(Leads::Provider { company, page }) = step("openai") else {
         panic!("OpenAI has a page")
     };
+    assert_eq!(company, "OpenAI");
     assert!(
         page.starts_with("https://") && page.contains("openai.com"),
         "{page}"

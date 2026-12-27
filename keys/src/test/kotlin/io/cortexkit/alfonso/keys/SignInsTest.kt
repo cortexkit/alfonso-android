@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -72,6 +73,19 @@ class SignInsTest : ScreenTest() {
     fun `the list`() {
         list("101-sign-ins", all.list, on = Display.all)
         looks("101-sign-ins-end", before = { onRoot().performTouchInput { swipeUp() } }) { SignInsScreen(signIns(all.list), {}, {}) }
+    }
+
+    @Test
+    fun `a focused provider brings its sign-in into view without opening it`() {
+        val last = all.mail
+        val groups = all.list.groups
+        val rows = List(12) { at -> row("Claude $at", "anthropic", line(home, "other-$at", account)) }
+        val list = all.list.copy(groups = listOf(groups.first().copy(rows = rows), groups.last()))
+        val went = ArrayList<ToKeys>()
+        screen({ SignInsScreen(signIns(list).copy(focus = last.place), {}, { went += it }) }, display = Display.Small) {
+            onNodeWithText("Mail for Mila").assertIsDisplayed()
+            assertEquals(emptyList<ToKeys>(), went)
+        }
     }
 
     @Test
@@ -233,7 +247,7 @@ class SignInsTest : ScreenTest() {
         heard.clear()
         val access = access(claude.access[1])
         screen({ AccessScreen(access, { heard += it }, {}) }) {
-            onNodeWithText("Remove access").performTouchInput { click() }
+            onNodeWithText("Revoke").performTouchInput { click() }
             assertEquals(listOf<Any>(OnSignIns.Does(claude.seen, Action.RemoveAccess("2"))), heard)
         }
     }
@@ -246,7 +260,7 @@ class SignInsTest : ScreenTest() {
         val page = signIns(all.list, SignInsAt.Access(claudeAtHome, "2"), row = all.claude, one = one(fixed), access = access)
         screen({ AccessScreen(page, { heard += it }, {}) }) {
             onNodeWithText("Changes to these are made on", substring = true).assertExists()
-            onNodeWithText("Remove access").performTouchInput { click() }
+            onNodeWithText("Revoke").performTouchInput { click() }
             assertEquals(emptyList<OnSignIns>(), heard)
         }
     }
@@ -303,7 +317,7 @@ class SignInsTest : ScreenTest() {
             waitForIdle()
             onNodeWithText("Model Runner").performTouchInput { click() }
             waitForIdle()
-            onNodeWithText("Remove access").assertExists()
+            onNodeWithText("Revoke").assertExists()
             // The core has ended, and the next one begins at the list.
             page = signIns(all.list)
             number = 2
@@ -372,7 +386,7 @@ class SignInsTest : ScreenTest() {
             waitForIdle()
             onNodeWithText("Model Runner").performTouchInput { click() }
             waitForIdle()
-            onNodeWithText("Remove access").assertExists()
+            onNodeWithText("Revoke").assertExists()
             fun back() {
                 onNodeWithContentDescription("Back").performTouchInput { click() }
                 waitForIdle()
@@ -404,7 +418,7 @@ class SignInsTest : ScreenTest() {
             is SignInsAt.Computers -> return signIns(all.list, at, row = all.claude)
             is SignInsAt.One -> at.place
             is SignInsAt.Access -> at.place
-            is SignInsAt.Credential -> error("the core never says this place")
+            is SignInsAt.Credential, is SignInsAt.Provider -> error("the core never says this place")
         }
         return signIns(all.list, at, row = all.claude, one = one(claude.copy(seen = seen(place)), studio), access = if (at is SignInsAt.Access) AccessPage(claude.access[1], false, null) else null)
     }

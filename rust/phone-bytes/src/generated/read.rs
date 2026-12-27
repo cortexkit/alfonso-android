@@ -849,6 +849,13 @@ pub(crate) fn in_features_sign_ins_at(
             computer: from.computer().ok_or(Malformed)?.into(),
             id: from.id().ok_or(Malformed)?.into(),
         },
+        flat::InFeaturesSignInsAtVariant::Provider => phone_all::SignInsAt::Provider {
+            provider: from.provider().ok_or(Malformed)?.into(),
+            computer: match from.provider_computer() {
+                Some(it) => Some(it.into()),
+                None => None,
+            },
+        },
         _ => return Err(Malformed),
     })
 }
