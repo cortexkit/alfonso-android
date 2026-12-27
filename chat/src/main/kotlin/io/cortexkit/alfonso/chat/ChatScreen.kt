@@ -28,6 +28,7 @@ import io.cortexkit.alfonso.bridge.chat.Edge
 import io.cortexkit.alfonso.bridge.chat.Facts
 import io.cortexkit.alfonso.bridge.chat.Looking
 import io.cortexkit.alfonso.bridge.chat.Place
+import io.cortexkit.alfonso.bridge.chat.Says
 import io.cortexkit.alfonso.bridge.chat.Shows
 import io.cortexkit.alfonso.bridge.chat.Whose
 import io.cortexkit.alfonso.bridge.chat.Why
@@ -171,6 +172,7 @@ private fun InWidth(
     }
     if (isLive && page != null && list != null) {
         Tells(talk, list, kept, page.facts, does)
+        if (work == null) FollowsOwn(talk, list)
         if (work == null) TellsNewest(talk, list, page.facts, onNewest)
     }
     val clock = clock()
@@ -241,6 +243,17 @@ private fun Under(remark: Sentence?, facts: Facts?, around: AroundChat, hasRows:
     val looking = facts.looking.takeIf { it != Looking.No }?.let(ChatWords::looking)
     val line = looking?.let { say(it) } ?: instead?.takeIf { hasRows } ?: ChatWords.note(facts, around.name, around.computer)?.let { say(it) } ?: return
     Note(line)
+}
+
+/**
+ * Whoever has just sent something wants to see it, wherever they were reading. What was already waiting when the chat opened moves nothing. While the
+ * page shows a stretch from further back, the core leads to the end by itself.
+ */
+@Composable
+private fun FollowsOwn(talk: TalkState, list: ChatList) {
+    val own = remember(list) { list.page.rows.mapNotNull { row -> row.key.takeIf { row.says is Says.Own } } }
+    val known = remember(talk) { own.toHashSet() }
+    LaunchedEffect(talk, own) { if (known.addAll(own)) talk.toNewest() }
 }
 
 /** Says to the core what is in sight and what is near, when the page has come to rest and once for each screen that is scrolled. Never in each frame. */

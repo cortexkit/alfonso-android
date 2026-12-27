@@ -140,6 +140,24 @@ class CalmTest : ScreenTest() {
     }
 
     @Test
+    fun `whoever has just sent something sees it, wherever they were reading`() {
+        val old = mine("old", "This one waits since the morning.", State.Waiting(WaitsFor.Refusal(ForNow.VaultNotOpen, null, null), 0, false))
+        var page by mutableStateOf(Shown(many(30) + old))
+        screen({ Chat(page) }) {
+            drags(400f)
+            val before = top("Answer 28.")
+            assertTrue(before != null)
+            page = Shown(many(30) + old + said("late", "One more thing about the tide."))
+            waitForIdle()
+            assertEquals("what waited before", before!!, top("Answer 28.")!!, 1f)
+            page = Shown(page.rows + mine("new", "Then we take the upper path.", State.OnItsWay))
+            waitForIdle()
+            val seen = top("Then we take the upper path.")
+            assertTrue("$seen", seen != null && seen > 0 && seen < onRoot().fetchSemanticsNode().size.height)
+        }
+    }
+
+    @Test
     fun `a changed waiting strip keeps the reader's place`() {
         val rows = many(30)
         fun page(by: ForNow) = Shown(rows + mine("held", "Send the map to print.", State.Waiting(WaitsFor.Refusal(by, null, null), 0, false)))
