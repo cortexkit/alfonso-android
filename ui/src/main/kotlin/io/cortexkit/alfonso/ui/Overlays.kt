@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.node.RootForTest
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -236,9 +235,7 @@ internal fun LiesOver(kind: Over.Kind, onOutside: () -> Unit, prepare: (Over) ->
  */
 @Composable
 fun WholePageOver(content: @Composable () -> Unit) {
-    val focus = LocalFocusManager.current
-    // Otherwise the keyboard of the page below would stand over it.
-    LaunchedEffect(Unit) { focus.clearFocus() }
+    LeavesFieldBelow()
     // Most pages draw no background of their own, so the page below would show through.
     LiesOver(Over.Kind.Full, {}) { Box(Modifier.fillMaxSize().background(colors.paper)) { content() } }
 }

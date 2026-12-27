@@ -473,6 +473,7 @@ private fun Rising(
             if (unkept.isAny || isUnkept()) asks = true else onClose()
         }
     }
+    LeavesFieldBelow()
     SheetOver(closes) { over -> Risen(over, title, isHeld, isFull, closes, unkept, follows, content) }
     BackHandler(onBack = onBack ?: closes)
     if (asks) DiscardChanges({ asks = false }) {
