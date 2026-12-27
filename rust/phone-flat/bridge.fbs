@@ -12027,6 +12027,7 @@ table InChatOwn {
   refused_by: InOutboxAddress;
   taking_back: InOutboxTakingBack = null;
   shows_state: bool;
+  account_wait: string;
   offers: InOutboxOffers (required);
   offers_models: bool;
   time: string (required);

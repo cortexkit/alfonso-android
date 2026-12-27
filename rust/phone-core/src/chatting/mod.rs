@@ -931,6 +931,10 @@ impl Chatting {
         }
     }
 
+    pub fn time_changed(&mut self, now: Time) {
+        self.chats.time_changed(now_of(now));
+    }
+
     // The page
 
     pub fn has_news(&self) -> bool {

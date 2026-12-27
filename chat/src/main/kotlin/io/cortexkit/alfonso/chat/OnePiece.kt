@@ -173,12 +173,14 @@ private fun heldBy(row: Row, known: InPieces): List<MenuItem> {
 @Composable
 private fun Standing(row: Row, known: InPieces) = when (val says = row.says) {
     is Says.Own -> {
-        val own = says.own
-        val back = own.takingBack
+        val message = says.own
+        val back = message.takingBack
+        val accountWait = message.accountWait
         when {
             back != null -> TalkStands(say(ChatWords.takingBack(back)), isUnderWay = true)
-            own.state.hasWaitStrip() -> ProblemOf(row, known, inStrip = true)
-            else -> StandsOf(own.state, known.posts)
+            accountWait != null -> TalkStands(own(accountWait))
+            message.state.hasWaitStrip() -> ProblemOf(row, known, inStrip = true)
+            else -> StandsOf(message.state, known.posts)
         }
     }
     is Says.Person -> {

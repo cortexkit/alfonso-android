@@ -79,7 +79,6 @@
 #               connection, clock, thread or file
 # phone-shells  the commands of a Fonso: their list, the page of one with its output, and stopping it, without connection,
 #               clock, thread or file
-# phone-worker  pausing, resuming and stopping a worker, without connection, clock, thread or file
 # phone-profile what every Fonso knows about the person, one profile for all computers, and changing it, without connection, clock,
 #               thread or file
 # phone-folders which folders of a computer Fonsos may work in, and approving one, without connection, clock, thread or file
@@ -111,6 +110,8 @@
 #               ordinary Java program on any computer
 #
 # From the repository alfonso-rules, for all three apps:
+# alfonso-chat   the list, rows and words of a chat, without a connection or a screen
+# phone-worker   pausing, resuming and stopping a worker, without connection, clock, thread or file
 # approval-words  the app's words for a page of approval, a bell row and the system prompt
 # chat-outbox   messages and posts that must arrive, and only once, without connection, clock, thread or file
 # phone-signed  approvals that the phone answers with a signature: what they say, the bytes to sign and the answer, without
@@ -127,9 +128,6 @@
 [workspace]
 resolver = "3"
 members = ["phone-*"]
-# The chat rules that the three apps share, a copy of one commit. scripts/take-chat-rules.sh says why. The library for recovery files is a
-# copy, too: see its line below.
-exclude = ["vendor"]
 
 [workspace.package]
 version = "0.1.0"
@@ -137,7 +135,6 @@ edition = "2024"
 publish = false
 
 [workspace.dependencies]
-alfonso-chat = { path = "vendor/alfonso-chat" }
 cortexkit-agent-identity = "0.2.0"
 cortexkit-fed-client = "0.23.0"
 cortexkit-fed-core = "0.18.0"
@@ -145,10 +142,11 @@ cortexkit-fed-core = "0.18.0"
 cortexkit-occipital-blocks = "0.1.0"
 # Checks the tags of a reply, and the cards of the tools. The shared chat rules pin the same versions: all of the app draws one
 # catalog.
-cortexkit-occipital-lang = "=0.1.31"
-cortexkit-occipital-registry = "=0.1.11"
-# What the page of a tool shows whose maker has drawn none, the same for all three apps. A copy, too, until it's published.
-cortexkit-occipital-call-view = { path = "vendor/occipital-call-view" }
+cortexkit-occipital-lang = "=0.2.0"
+cortexkit-occipital-registry = "=0.2.0"
+# The list of a chat and what the page of a tool shows whose maker has drawn none.
+cortexkit-occipital-chat-list = "=0.1.0"
+cortexkit-occipital-call-view = "=0.1.0"
 # It isn't on crates.io, on purpose: one place for the bytes that the computers seal and the phones open.
 cortexkit-push-seal = { git = "https://github.com/cortexkit/commons.git", rev = "260ca168caea30dab40578c5e002dce05ab8092c" }
 # The version of the Java library and of flatc. The three are changed together.
@@ -158,16 +156,18 @@ jni = "=0.22.5"
 libc = "0.2"
 # The rules that the three apps share have a repository of their own. All crates from there name one commit: with two, one type would
 # be two. scripts/rules-from-disk.sh tries a change before it's there.
-approval-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "832803930632936a8a8542b3b5f738aefdd16a65" }
-chat-outbox = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "832803930632936a8a8542b3b5f738aefdd16a65" }
-link-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "832803930632936a8a8542b3b5f738aefdd16a65" }
-phone-approval = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "832803930632936a8a8542b3b5f738aefdd16a65" }
-phone-approval-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "832803930632936a8a8542b3b5f738aefdd16a65" }
-phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "832803930632936a8a8542b3b5f738aefdd16a65" }
-phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "832803930632936a8a8542b3b5f738aefdd16a65" }
-service-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "832803930632936a8a8542b3b5f738aefdd16a65" }
-signed-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "832803930632936a8a8542b3b5f738aefdd16a65" }
-tick-list = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "832803930632936a8a8542b3b5f738aefdd16a65" }
+alfonso-chat = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
+approval-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
+chat-outbox = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
+link-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
+phone-approval = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
+phone-approval-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
+phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
+phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
+phone-worker = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
+service-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
+signed-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
+tick-list = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "a3d6fd724c659b7d84ad6253384613e64de0e9f0" }
 # Reads code in 80 languages. It's no crate on crates.io. The commit is the one that the diagrams are drawn with, too
 # (diagram/rust/Cargo.toml), so that nobody has to look after two.
 rune-highlights = { git = "https://github.com/cortexkit/rune.git", rev = "dd427b5145a846a42d254faba550c169150fe6b4" }

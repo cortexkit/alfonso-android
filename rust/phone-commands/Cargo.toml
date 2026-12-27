@@ -7,7 +7,7 @@ publish.workspace = true
 
 [dependencies]
 # How a fact of a service reads, and in which tone. The shared chat rules pin the same version.
-cortexkit-occipital-lang = "=0.1.31"
+cortexkit-occipital-lang.workspace = true
 phone-wire = { path = "../phone-wire" }
 serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }

@@ -153,7 +153,7 @@ class WorkAndProgramPagesTest {
         val cedar = Address(ComputerKey("cedar"), "opencode2", "harbour")
         fun message(id: String, why: Why, address: Address?) = Row(id, null, Above.Apart, null, false, Says.Own(Own(
             id = MessageId(id), text = "Please check the map.", quote = null, files = emptyList(), state = State.Stopped(why, "runner_refused", 1),
-            takingBack = null, showsState = true, offers = Offers(false, true, true, true, false), offersModels = false, time = "14:05", refusedBy = address,
+            takingBack = null, showsState = true, accountWait = null, offers = Offers(false, true, true, true, false), offersModels = false, time = "14:05", refusedBy = address,
         )))
         val rows = listOf(
             message("m1", Why.NoProgram(null, false), cedar),

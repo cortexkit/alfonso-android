@@ -9,8 +9,16 @@ use crate::model::{LeftOut, Model, Shape};
 /// that one.
 pub const SHOWN_BY: &[(&str, &str)] = &[
     ("alfonso_chat", "phone_chat"),
+    ("alfonso_chat_facts", "phone_chat"),
+    ("alfonso_chat_rows", "phone_chat"),
     ("service_answers", "phone_wire"),
     ("signed_answers", "phone_changes"),
+];
+
+/// A library can expose the public types of crates that the app doesn't depend on directly.
+pub const REEXPORTED_BY: &[(&str, &str)] = &[
+    ("alfonso_chat_facts", "alfonso_chat"),
+    ("alfonso_chat_rows", "alfonso_chat"),
 ];
 
 /// Words from crates that aren't ours, which this tool doesn't read. When such a crate gets another word, the code that is written here

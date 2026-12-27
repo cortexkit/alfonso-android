@@ -21,10 +21,8 @@ esac
 
 scripts/check-cortexkit-layout.sh
 
-# The shared chat rules, the list that they stand on, and what the page of a tool shows with its samples are copies, and a change
-# belongs into the original (scripts/take-chat-rules.sh).
-for folder in rust/vendor/alfonso-chat rust/vendor/occipital-chat-list rust/vendor/occipital-call-view \
-  rust/phone-display/fixtures/occipital-call-view; do
+# These recorded tool calls are unchanged copies, so the checksums cover exactly the files that came with them.
+for folder in rust/phone-display/fixtures/occipital-call-view; do
   (
     cd "$folder"
     shasum -a 256 --check --quiet SHA256SUMS

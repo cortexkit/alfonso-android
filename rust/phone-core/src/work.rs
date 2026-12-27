@@ -1833,6 +1833,7 @@ impl Work {
                 }
             }
             Signal::TimeChanged => {
+                self.chatting(|chatting| chatting.time_changed(now));
                 self.input(Input::Tick, now);
                 if let Some(meeting) = &mut self.meeting {
                     meeting.permissions_look_at_the_clock();

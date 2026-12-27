@@ -16984,6 +16984,7 @@ pub(crate) fn in_chat_own<'a>(
         refused_by: its_refused_by,
         taking_back: its_taking_back,
         shows_state: its_shows_state,
+        account_wait: its_account_wait,
         offers: its_offers,
         offers_models: its_offers_models,
         time: its_time,
@@ -17007,6 +17008,10 @@ pub(crate) fn in_chat_own<'a>(
         },
         taking_back: its_taking_back.as_ref().map(|it| in_outbox_taking_back(it)),
         shows_state: *its_shows_state,
+        account_wait: match its_account_wait {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
         offers: Some(in_outbox_offers(to, its_offers)),
         offers_models: *its_offers_models,
         time: Some(to.create_string(its_time)),

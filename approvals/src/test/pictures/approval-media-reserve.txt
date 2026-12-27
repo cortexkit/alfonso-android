@@ -17,14 +17,16 @@ text “Estimated cost, $1.12 · $1.68 to reserve”  16,319 328x50
 text “Project, Harbour”  16,369 328x50
     32,383.7 51.3x21 Project
     277.3,384.7 50.7x19 Harbour
-text “Asked by, No allowance set · Ask every time (default)”  16,419 328x64
-    32,431 65.7x21 Asked by
+text “Why you’re asked, No allowance set · Ask every time (default)”  16,419 328x64
+    32,431 124.7x21 Why you’re asked
     32,452 264.3x19 No allowance set · Ask every time (default)
+text “From Spending Tracker”  24,495 134x18
+    24,495 134x18 From Spending Tracker
 text “The provider may charge more than the reserved amount.”  24,588 312x40
     24,588 312x40 in 2 lines The provider may charge more than the reserved amount.
 button “Approve once”  16,634 328x52
     130.7,649.7 98.7x21 Approve once
-button “Deny”  16,696 328x52
-    162,711.7 36x21 Deny
+button “Decline”  16,696 328x52
+    153.3,711.7 53.7x21 Decline
 text “Approve once covers this request only.”  24,764 238x20
     24,764 238x20 Approve once covers this request only.

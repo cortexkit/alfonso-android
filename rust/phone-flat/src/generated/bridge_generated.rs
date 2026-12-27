@@ -175960,9 +175960,10 @@ impl<'a> InChatOwn<'a> {
   pub const VT_REFUSED_BY: flatbuffers::VOffsetT = 14;
   pub const VT_TAKING_BACK: flatbuffers::VOffsetT = 16;
   pub const VT_SHOWS_STATE: flatbuffers::VOffsetT = 18;
-  pub const VT_OFFERS: flatbuffers::VOffsetT = 20;
-  pub const VT_OFFERS_MODELS: flatbuffers::VOffsetT = 22;
-  pub const VT_TIME: flatbuffers::VOffsetT = 24;
+  pub const VT_ACCOUNT_WAIT: flatbuffers::VOffsetT = 20;
+  pub const VT_OFFERS: flatbuffers::VOffsetT = 22;
+  pub const VT_OFFERS_MODELS: flatbuffers::VOffsetT = 24;
+  pub const VT_TIME: flatbuffers::VOffsetT = 26;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -175976,6 +175977,7 @@ impl<'a> InChatOwn<'a> {
     let mut builder = InChatOwnBuilder::new(_fbb);
     if let Some(x) = args.time { builder.add_time(x); }
     if let Some(x) = args.offers { builder.add_offers(x); }
+    if let Some(x) = args.account_wait { builder.add_account_wait(x); }
     if let Some(x) = args.refused_by { builder.add_refused_by(x); }
     if let Some(x) = args.state { builder.add_state(x); }
     if let Some(x) = args.files { builder.add_files(x); }
@@ -176046,6 +176048,13 @@ impl<'a> InChatOwn<'a> {
     unsafe { self._tab.get::<bool>(InChatOwn::VT_SHOWS_STATE, Some(false)).unwrap()}
   }
   #[inline]
+  pub fn account_wait(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InChatOwn::VT_ACCOUNT_WAIT, None)}
+  }
+  #[inline]
   pub fn offers(&self) -> InOutboxOffers<'a> {
     // Safety:
     // Created from valid Table for this object
@@ -176083,6 +176092,7 @@ impl flatbuffers::Verifiable for InChatOwn<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InOutboxAddress>>("refused_by", Self::VT_REFUSED_BY, false)?
      .visit_field::<InOutboxTakingBack>("taking_back", Self::VT_TAKING_BACK, false)?
      .visit_field::<bool>("shows_state", Self::VT_SHOWS_STATE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("account_wait", Self::VT_ACCOUNT_WAIT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InOutboxOffers>>("offers", Self::VT_OFFERS, true)?
      .visit_field::<bool>("offers_models", Self::VT_OFFERS_MODELS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("time", Self::VT_TIME, true)?
@@ -176099,6 +176109,7 @@ pub struct InChatOwnArgs<'a> {
     pub refused_by: Option<flatbuffers::WIPOffset<InOutboxAddress<'a>>>,
     pub taking_back: Option<InOutboxTakingBack>,
     pub shows_state: bool,
+    pub account_wait: Option<flatbuffers::WIPOffset<&'a str>>,
     pub offers: Option<flatbuffers::WIPOffset<InOutboxOffers<'a>>>,
     pub offers_models: bool,
     pub time: Option<flatbuffers::WIPOffset<&'a str>>,
@@ -176115,6 +176126,7 @@ impl<'a> Default for InChatOwnArgs<'a> {
       refused_by: None,
       taking_back: None,
       shows_state: false,
+      account_wait: None,
       offers: None, // required field
       offers_models: false,
       time: None, // required field
@@ -176160,6 +176172,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InChatOwnBuilder<'a, 'b, A> {
     self.fbb_.push_slot::<bool>(InChatOwn::VT_SHOWS_STATE, shows_state, false);
   }
   #[inline]
+  pub fn add_account_wait(&mut self, account_wait: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InChatOwn::VT_ACCOUNT_WAIT, account_wait);
+  }
+  #[inline]
   pub fn add_offers(&mut self, offers: flatbuffers::WIPOffset<InOutboxOffers<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InOutboxOffers>>(InChatOwn::VT_OFFERS, offers);
   }
@@ -176202,6 +176218,7 @@ impl core::fmt::Debug for InChatOwn<'_> {
       ds.field("refused_by", &self.refused_by());
       ds.field("taking_back", &self.taking_back());
       ds.field("shows_state", &self.shows_state());
+      ds.field("account_wait", &self.account_wait());
       ds.field("offers", &self.offers());
       ds.field("offers_models", &self.offers_models());
       ds.field("time", &self.time());

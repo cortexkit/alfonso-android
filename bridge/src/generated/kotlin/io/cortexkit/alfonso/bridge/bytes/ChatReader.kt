@@ -368,6 +368,7 @@ internal class ChatReader(private val all: DownReader) {
         refusedBy = from.refusedBy(inChatOwnRefusedBy)?.let { all.outbox.inOutboxAddress(it) },
         takingBack = if (from.hasTakingBack()) all.outbox.inOutboxTakingBack(from.takingBack()) else null,
         showsState = from.showsState(),
+        accountWait = from.accountWait(),
         offers = all.outbox.inOutboxOffers(from.offers(inChatOwnOffers)),
         offersModels = from.offersModels(),
         time = from.time(),

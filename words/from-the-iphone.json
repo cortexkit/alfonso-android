@@ -5478,5 +5478,6 @@
   {"key": "recovery_not_saved_outside", "file": "Alfonso/Elicitations/RecoveryPasskeyPhoneCardView.swift", "iphone": "Not saved yet. The file is only on this screen until you save it.", "same": false, "why": "our app keeps the file while the screen is away"},
   {"key": "recovery_left_behind", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "recovery_left_behind_named", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
-  {"key": "recovery_left_behind_unnamed", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"}
+  {"key": "recovery_left_behind_unnamed", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
+  {"key": "approval_media_why", "file": null, "iphone": null, "same": false, "why": "the Android media approval labels this row with Why you’re asked"}
 ]

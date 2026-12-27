@@ -2283,6 +2283,7 @@
     <string name="kind_stop_move">Stopping a Fonso’s move to another harness</string>
     <string name="kind_other">Something else you asked for</string>
     <string name="act_decline">Decline</string>
+    <string name="approval_media_why">Why you’re asked</string>
     <string name="alerts_cant_reach">Alerts can’t reach this phone. Sign in again to repair it.</string>
     <plurals name="file_count">
         <item quantity="one">%1$d file</item>

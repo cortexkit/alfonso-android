@@ -8,7 +8,7 @@ use syn::parse::{Parse, ParseStream};
 use syn::{Attribute, Fields, Item, Path as RustPath, UseTree, Visibility};
 
 use crate::Trouble;
-use crate::choices::{FOREIGN, SHOWN_BY};
+use crate::choices::{FOREIGN, REEXPORTED_BY, SHOWN_BY};
 use crate::crates::Crates;
 
 /// A module by its crate and its own name in it, for example `["phone_core", "joining", "said"]`.
@@ -237,22 +237,22 @@ impl Sources {
         }
     }
 
-    /// What a file is called in the code that is made from it. The folder of a crate from the repository `alfonso-rules` is another one on
-    /// each computer, so it goes by the name of the crate.
+    /// What a file is called in the code that is made from it. Cargo's checkout path differs between computers, so use the
+    /// shared repository's own crate folder.
     fn shown(&self, file: &Path) -> PathBuf {
         if let Ok(below) = file.strip_prefix(&self.root) {
             return Path::new("rust").join(below);
         }
-        let its = |(name, folder): (&String, &PathBuf)| {
+        let its = |folder: &PathBuf| {
             let crates = Path::new("alfonso-rules/crates");
             Some(
                 crates
-                    .join(name.replace('_', "-"))
+                    .join(folder.file_name()?)
                     .join(file.strip_prefix(folder).ok()?),
             )
         };
         self.crates
-            .iter()
+            .values()
             .find_map(its)
             .unwrap_or_else(|| file.to_owned())
     }
@@ -486,6 +486,13 @@ impl Sources {
         }
         let mut modules = (2..=found.module.len()).map(|end| &found.module[..end]);
         let is_open = modules.all(|module| self.open.contains(module));
+        if let Some((_, facade)) = REEXPORTED_BY.iter().find(|(of, _)| *of == found.module[0]) {
+            let path = [&found.module[1..], std::slice::from_ref(&found.name)].concat();
+            return self
+                .find(&[facade.to_string()], &path)
+                .filter(|other| other.module == found.module && other.name == found.name && is_open)
+                .map(|_| format!("{facade}::{}", path.join("::")));
+        }
         is_open.then(|| format!("{}::{}", found.module.join("::"), found.name))
     }
 

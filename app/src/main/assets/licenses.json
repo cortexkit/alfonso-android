@@ -41,6 +41,30 @@
    ]
   },
   {
+   "name": "alfonso-chat",
+   "version": "0.17.0",
+   "license": "MIT",
+   "texts": [
+    286
+   ]
+  },
+  {
+   "name": "alfonso-chat-facts",
+   "version": "0.17.0",
+   "license": "MIT",
+   "texts": [
+    286
+   ]
+  },
+  {
+   "name": "alfonso-chat-rows",
+   "version": "0.17.0",
+   "license": "MIT",
+   "texts": [
+    286
+   ]
+  },
+  {
    "name": "android_system_properties",
    "version": "0.1.7",
    "license": "MIT",
@@ -1083,7 +1107,7 @@
   },
   {
    "name": "approval-words",
-   "version": "0.15.0",
+   "version": "0.17.0",
    "license": "MIT",
    "texts": [
     286
@@ -1270,7 +1294,7 @@
   },
   {
    "name": "chat-outbox",
-   "version": "0.15.0",
+   "version": "0.17.0",
    "license": "MIT",
    "texts": [
     286
@@ -2079,8 +2103,24 @@
    ]
   },
   {
+   "name": "cortexkit-occipital-call-view",
+   "version": "0.1.0",
+   "license": "MIT",
+   "texts": [
+    286
+   ]
+  },
+  {
+   "name": "cortexkit-occipital-chat-list",
+   "version": "0.1.0",
+   "license": "MIT",
+   "texts": [
+    286
+   ]
+  },
+  {
    "name": "cortexkit-occipital-lang",
-   "version": "0.1.31",
+   "version": "0.2.0",
    "license": "MIT",
    "texts": [
     286
@@ -2096,7 +2136,7 @@
   },
   {
    "name": "cortexkit-occipital-registry",
-   "version": "0.1.11",
+   "version": "0.2.0",
    "license": "MIT",
    "texts": [
     286
@@ -2851,14 +2891,14 @@
   },
   {
    "name": "link-words",
-   "version": "0.15.0",
+   "version": "0.17.0",
    "license": "MIT AND MPL-2.0",
    "texts": [
     286,
     293,
     331
    ],
-   "source": "https://github.com/cortexkit/alfonso-rules/tree/832803930632936a8a8542b3b5f738aefdd16a65"
+   "source": "https://github.com/cortexkit/alfonso-rules/tree/a3d6fd724c659b7d84ad6253384613e64de0e9f0"
   },
   {
    "name": "linux-raw-sys",
@@ -3136,7 +3176,7 @@
   },
   {
    "name": "phone-approval",
-   "version": "0.15.0",
+   "version": "0.17.0",
    "license": "MIT",
    "texts": [
     286
@@ -3144,7 +3184,15 @@
   },
   {
    "name": "phone-signed",
-   "version": "0.15.0",
+   "version": "0.17.0",
+   "license": "MIT",
+   "texts": [
+    286
+   ]
+  },
+  {
+   "name": "phone-worker",
+   "version": "0.17.0",
    "license": "MIT",
    "texts": [
     286
@@ -3598,7 +3646,7 @@
   },
   {
    "name": "service-answers",
-   "version": "0.15.0",
+   "version": "0.17.0",
    "license": "MIT",
    "texts": [
     286
@@ -3638,7 +3686,7 @@
   },
   {
    "name": "signed-answers",
-   "version": "0.15.0",
+   "version": "0.17.0",
    "license": "MIT",
    "texts": [
     286
@@ -3814,7 +3862,7 @@
   },
   {
    "name": "tick-list",
-   "version": "0.15.0",
+   "version": "0.17.0",
    "license": "MIT",
    "texts": [
     286

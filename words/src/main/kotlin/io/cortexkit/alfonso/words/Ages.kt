@@ -113,7 +113,7 @@ object Ages {
 
 /**
  * How long a call of a tool runs by now, in whole seconds: "3 s", "1 m 00 s", "1 h 05 m". The words and the moments are those of all apps of Alfonso, see
- * `rows/running.rs` in `rust/vendor/alfonso-chat`.
+ * `rows/running.rs` in Alfonso Rules' `chat-rows` crate.
  */
 object Running {
     /**

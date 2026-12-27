@@ -15,7 +15,7 @@ text “The provider may charge more than the reserved amount.”  24,383 312x11
 button “Approve once, Verify it’s you to approve”  16,501 328x130.3
     95,512 173x37 Approve once
     64,551 235x69.3 in 2 lines Verify it’s you to approve
-button “Deny”  16,641.3 328x52
-    148.7,649 63x37 Deny
+button “Decline”  16,641.3 328x52
+    133.3,649 93.3x37 Decline
 text “Approve once covers this request only.”  24,709.3 312x74.7
     24,709.3 312x74.7 in 2 lines Approve once covers this request only.

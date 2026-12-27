@@ -1458,6 +1458,8 @@ impl Chats {
                 }
                 let held = held(lists, page.sheet.as_ref());
                 page.draw(Draft { drawn, held }, anew, now);
+                page.list
+                    .account_waits(held, self.known.speaker(&page.id), now, self.zone);
                 if let Some(held) = held {
                     page.finds_its_row(drawn, held, now);
                 }
@@ -1589,6 +1591,8 @@ impl Chats {
                         waits_for: speaker.clone(),
                         // This is about the messages of other devices. Those of this phone say what its outbox says.
                         takes_back: is_of_a_fonso,
+                        // Android draws its own take-back actions from the outbox and the chat's current offer.
+                        withdraws_waiting: false,
                         speaker,
                         ask_to: known.ask_to(page.work.as_ref()),
                         // A question that a worker has asked its Fonso can't be answered by the person.
@@ -1836,6 +1840,19 @@ impl Chats {
         for chat in due {
             self.keep(&chat, out);
         }
+        self.time_changed(now);
+    }
+
+    /// Reword any account retry time when the device's time or time zone changes, even before the next wake.
+    pub fn time_changed(&mut self, now: Now) {
+        if self.is_in_front
+            && let Some(page) = self.pages.iter_mut().find(|page| page.is_shown())
+            && page.list.has_account_candidates()
+        {
+            let held = held(&self.lists, page.sheet.as_ref());
+            page.list
+                .account_waits(held, self.known.speaker(&page.id), now, self.zone);
+        }
     }
 
     /* ------------------------------------------------------------ the caller */
@@ -1861,6 +1878,7 @@ impl Chats {
             .chain(rests)
             .chain(thinks)
             .chain(is_off)
+            .chain(shown.and_then(|page| page.list.account_wait_at))
             .chain(asks)
             .chain(self.carrier.wake_at())
             .chain(self.behind.wake_at())
@@ -2136,7 +2154,7 @@ impl Chats {
         // The computer can report delivery while the page still shows the waiting row until its
         // next draw. Rebuilding with the new entry dates would mix two revisions.
         Some((
-            page.rows_from_the_top(draft),
+            page.rows_from_the_top(draft, self.known.speaker(&page.id), self.zone),
             page.list.moments_are_current(draft.held),
         ))
     }

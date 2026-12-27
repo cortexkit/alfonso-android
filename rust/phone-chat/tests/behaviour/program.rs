@@ -170,6 +170,110 @@ fn recorded_entries_word_the_wait_or_end_on_either_device() {
     }
 }
 
+#[test]
+fn recorded_account_waits_read_the_same_on_both_devices_and_end() {
+    use phone_chat::Says;
+
+    let pairs = [
+        (
+            include_str!("../../fixtures/chat-list-account-wait-v1/limit.json"),
+            true,
+        ),
+        (
+            include_str!("../../fixtures/chat-list-account-wait-v1/sign-in.json"),
+            false,
+        ),
+    ];
+    const DAY: i64 = 86_400_000;
+    const TEXT: &str = "And the hour before that?";
+    let wait_words = |desk: &Desk| {
+        desk.chats.rows().iter().find_map(|row| match &row.says {
+            Says::Own(own) if own.text == TEXT => own.account_wait.clone(),
+            Says::Person(person) if person.text == TEXT => person.says.clone(),
+            _ => None,
+        })
+    };
+    for (raw, is_limit) in pairs {
+        for from_this_phone in [false, true] {
+            let mut opening: Value = serde_json::from_str(raw).unwrap();
+            let mut desk = Desk::before_the_opening("broca", "one");
+            desk.now.real = DAY - 3_000;
+            if is_limit {
+                opening["entries"][3]["content"]["awaits"]["nextMs"] = (DAY + 1_000).into();
+            }
+            let own = from_this_phone.then(|| Own::has_sent(&mut desk, TEXT));
+            let (watch, _) = desk.take("session.chat_watch");
+            let log = opening["log"].clone();
+            let mut as_of = 5;
+            if is_limit && let Some(own) = &own {
+                let mut messages = own.0.messages(PAGE);
+                messages[0].message.state = State::Waiting {
+                    what: chat_outbox::WaitsFor::Refusal {
+                        by: chat_outbox::ForNow::AccountLimit,
+                        next: Some(DAY + 1_000),
+                        until: None,
+                    },
+                    since: desk.now.real,
+                    may_have_arrived: false,
+                };
+                desk.give(Event::Own {
+                    page: PAGE.into(),
+                    messages,
+                });
+                let mut waiting = opening["entries"].as_array_mut().unwrap().remove(3);
+                desk.notice(watch, &json!({"result": opening}));
+                desk.wait(500);
+                assert_eq!(
+                    wait_words(&desk).as_deref(),
+                    Some("Waiting for the Fonso’s account. Trying again at 2 Jan 00:00.")
+                );
+                waiting["rev"] = 6.into();
+                desk.notice(watch, &json!({"after": 5, "asOf": 6, "view": "full", "log": log, "entries": [waiting]}));
+                as_of = 6;
+            } else {
+                desk.notice(watch, &json!({"result": opening}));
+            }
+            desk.wait(500);
+            let expected = if is_limit {
+                "Waiting for the Fonso’s account. Trying again at 2 Jan 00:00."
+            } else {
+                "Waiting for you to sign in to “person@example.invalid”."
+            };
+            assert_eq!(wait_words(&desk).as_deref(), Some(expected));
+            if is_limit {
+                desk.wait(DAY - desk.now.real);
+                assert_eq!(
+                    wait_words(&desk).as_deref(),
+                    Some("Waiting for the Fonso’s account. Trying again at 00:00.")
+                );
+                desk.wait(1_000);
+                assert_eq!(
+                    wait_words(&desk).as_deref(),
+                    Some("Waiting for the Fonso’s account.")
+                );
+                desk.now.real -= 2_000;
+                desk.chats.time_changed(desk.now);
+                assert_eq!(wait_words(&desk).as_deref(), Some(expected));
+            }
+            let delivered: Value = serde_json::from_str(include_str!(
+                "../../fixtures/chat-list-account-wait-v1/delivered.json"
+            ))
+            .unwrap();
+            let mut entry = delivered["entries"][3].clone();
+            entry["rev"] = (as_of + 1).into();
+            desk.notice(watch, &json!({"after": as_of, "asOf": as_of + 1, "view": "full", "log": log, "entries": [entry]}));
+            desk.wait(500);
+            assert_eq!(wait_words(&desk), None);
+            assert!(
+                desk.chats
+                    .rows()
+                    .iter()
+                    .any(|row| matches!(&row.says, Says::Person(person) if person.text == TEXT))
+            );
+        }
+    }
+}
+
 /// The outbox of the phone beside the page.
 struct Own(Sender);
 
