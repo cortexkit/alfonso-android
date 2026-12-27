@@ -28,6 +28,7 @@ import io.cortexkit.alfonso.ui.Wash
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.ui.things.shown
+import io.cortexkit.alfonso.words.R
 
 internal fun PageScope.mediaCard(page: Page, words: Shown, media: MediaWords, faces: (String) -> Face?) {
     item("media question") {
@@ -41,9 +42,10 @@ internal fun PageScope.mediaCard(page: Page, words: Shown, media: MediaWords, fa
     }
     item("media spending") {
         RowsCard {
-            for (fact in listOfNotNull(media.model, media.cost, media.project, media.askedBy)) {
+            for (fact in listOfNotNull(media.model, media.cost, media.project)) {
                 Line(say(fact.label), say(fact.value))
             }
+            Line(say(R.string.approval_media_why), say(media.askedBy.value))
         }
     }
     media.crossedTitle?.let { title -> item("media limits heading") { Paragraph(say(title), Letters.Title) } }

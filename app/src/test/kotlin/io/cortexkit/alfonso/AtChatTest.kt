@@ -17,7 +17,7 @@ import org.junit.Test
 class AtChatTest {
     private fun row(says: Says) = Row("r", at = null, Above.Apart, under = null, isStopped = false, says)
     private fun own(state: State) =
-        row(Says.Own(Own(MessageId("m"), "Hello", null, emptyList(), state, refusedBy = null, null, showsState = true, Offers(false, false, true, true, false), offersModels = false, "14:05")))
+        row(Says.Own(Own(MessageId("m"), "Hello", null, emptyList(), state, refusedBy = null, null, showsState = true, accountWait = null, Offers(false, false, true, true, false), offersModels = false, "14:05")))
     private val elsewhere = row(
         Says.Person(Person("Hello", null, null, emptyList(), Stands.Failed, null, null, showsStands = true, MessageId("m"), OnRefused.entries, offersDelete = false, isTakenBack = false, stays = null, "14:05")),
     )

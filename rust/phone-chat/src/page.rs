@@ -750,7 +750,12 @@ impl Page {
     /// The page made from the top, from the same parts and with the same stretches open. What the small steps have made has to
     /// be equal to it.
     #[cfg(feature = "counts")]
-    pub fn rows_from_the_top(&self, draft: Draft) -> Vec<crate::rows::Row> {
+    pub fn rows_from_the_top(
+        &self,
+        draft: Draft,
+        whose: &str,
+        zone: crate::Zone,
+    ) -> Vec<crate::rows::Row> {
         let parts = draft.parts();
         let mut view = View::new(self.detail.clone());
         let mut list = List::like(&self.list);
@@ -762,6 +767,9 @@ impl Page {
         for change in changes {
             let changes = view.set(parts, change);
             list.take(changes.changes, draft.sources(&view), 0);
+        }
+        if let Some(now) = self.list.account_clock {
+            list.account_waits(draft.held, whose, now, zone);
         }
         list.whole()
     }

@@ -351,6 +351,7 @@ impl Mine {
                     refused_by: message.refused_by.clone(),
                     taking_back: message.taking_back,
                     shows_state: !waits_alike,
+                    account_wait: None,
                     offers: message.offers,
                     offers_models: matches!(
                         message.state,

@@ -400,7 +400,7 @@ internal const val BESIDE_SIGN = 24f
 /** Whether there's something to say below it. A message that waits for longer or has stopped has a mark beside it, and that one says why. */
 internal fun saysHowItStands(says: Says): Boolean = when (says) {
     is Says.Own -> says.own.takingBack != null || says.own.state.hasWaitStrip() ||
-        says.own.showsState && (says.own.state == State.OnItsWay || (says.own.state as? State.Taken)?.awaits != null)
+        says.own.showsState && (says.own.accountWait != null || says.own.state == State.OnItsWay || (says.own.state as? State.Taken)?.awaits != null)
     is Says.Person -> says.person.isTakenBack || says.person.stays != null || says.person.showsStands && says.person.stands == Stands.Waiting
     else -> false
 }

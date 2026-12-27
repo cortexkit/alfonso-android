@@ -315,7 +315,8 @@ pub enum OnQuestion {
     TryNow,
 }
 
-/// What the person does on the page of an approval.
+/// What the person does on the page of an approval. Android shows the options that allow more unfolded, so it never
+/// sends `phone_approval::Event::Folded`.
 #[derive(Clone, PartialEq, Eq)]
 pub enum OnApproval {
     /// They tap an option.

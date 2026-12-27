@@ -181,7 +181,7 @@ internal class Foot(
     private fun optionWords(one: Offer) = words.options.getOrNull(page.options.indexOfFirst { it.id == one.id })
 
     @Composable
-    private fun noOf(one: Offer): Words = titleOf(one)
+    private fun noOf(one: Offer): Words = if (words.media != null) say(R.string.act_decline) else titleOf(one)
 
     /** Why an option can't be pressed. The core says that it can't, and each reason has its place on the page. */
     @Composable

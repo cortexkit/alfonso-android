@@ -47,19 +47,6 @@ def outside(metadata, repository):
     ]
 
 
-def copied_parts(source):
-    """The digest of each part in rust/vendor, over the names and the contents of all its files."""
-    parts = {}
-    for folder in sorted((source / "rust/vendor").iterdir()):
-        if not folder.is_dir():
-            raise SystemExit(f"receipt: {folder.name} in rust/vendor isn't a folder")
-        files = sorted(path for path in folder.rglob("*") if path.is_file())
-        lines = "".join(f"{digest(path.read_bytes())}  {path.relative_to(folder).as_posix()}\n" for path in files)
-        origin = folder / "COMMIT"
-        parts[folder.name] = {"sha256": digest(lines.encode()), "files": len(files), "commit": origin.read_text().strip() if origin.exists() else None}
-    return parts
-
-
 def in_order(packed):
     """A ZIP with its files sorted by name. Nothing is packed anew, so another version of the packer can't change a byte.
 
@@ -106,7 +93,6 @@ def write(options):
         "version": said[0]["versionName"],
         "commit": options.commit,
         "files": {name: {"sha256": digest(content), "bytes": len(content)} for name, content in results.items()},
-        "vendor": copied_parts(source),
         "locks": {name: digest((source / name).read_bytes()) for name in LOCKS},
         "tools": dict(tool.split("=", 1) for tool in options.tool),
         "build": {

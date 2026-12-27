@@ -48,12 +48,15 @@ public final class InChatOwn extends Table {
   public boolean hasTakingBack() { return 0 != __offset(16); }
   public int takingBack() { int o = __offset(16); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public boolean showsState() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String accountWait() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer accountWaitAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
+  public ByteBuffer accountWaitInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
   public io.cortexkit.alfonso.bridge.flat.InOutboxOffers offers() { return offers(new io.cortexkit.alfonso.bridge.flat.InOutboxOffers()); }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxOffers offers(io.cortexkit.alfonso.bridge.flat.InOutboxOffers obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean offersModels() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String time() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer timeAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
-  public ByteBuffer timeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InOutboxOffers offers(io.cortexkit.alfonso.bridge.flat.InOutboxOffers obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean offersModels() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String time() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer timeAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer timeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
 
   public static int createInChatOwn(FlatBufferBuilder builder,
       int idOffset,
@@ -64,12 +67,14 @@ public final class InChatOwn extends Table {
       int refusedByOffset,
       int takingBack,
       boolean showsState,
+      int accountWaitOffset,
       int offersOffset,
       boolean offersModels,
       int timeOffset) {
-    builder.startTable(11);
+    builder.startTable(12);
     InChatOwn.addTime(builder, timeOffset);
     InChatOwn.addOffers(builder, offersOffset);
+    InChatOwn.addAccountWait(builder, accountWaitOffset);
     InChatOwn.addRefusedBy(builder, refusedByOffset);
     InChatOwn.addState(builder, stateOffset);
     InChatOwn.addFiles(builder, filesOffset);
@@ -82,7 +87,7 @@ public final class InChatOwn extends Table {
     return InChatOwn.endInChatOwn(builder);
   }
 
-  public static void startInChatOwn(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startInChatOwn(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(0, idOffset, 0); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(1, textOffset, 0); }
   public static void addQuote(FlatBufferBuilder builder, int quoteOffset) { builder.addOffset(2, quoteOffset, 0); }
@@ -93,16 +98,17 @@ public final class InChatOwn extends Table {
   public static void addRefusedBy(FlatBufferBuilder builder, int refusedByOffset) { builder.addOffset(5, refusedByOffset, 0); }
   public static void addTakingBack(FlatBufferBuilder builder, int takingBack) { builder.addByte(6, (byte) takingBack, (byte) 0); }
   public static void addShowsState(FlatBufferBuilder builder, boolean showsState) { builder.addBoolean(7, showsState, false); }
-  public static void addOffers(FlatBufferBuilder builder, int offersOffset) { builder.addOffset(8, offersOffset, 0); }
-  public static void addOffersModels(FlatBufferBuilder builder, boolean offersModels) { builder.addBoolean(9, offersModels, false); }
-  public static void addTime(FlatBufferBuilder builder, int timeOffset) { builder.addOffset(10, timeOffset, 0); }
+  public static void addAccountWait(FlatBufferBuilder builder, int accountWaitOffset) { builder.addOffset(8, accountWaitOffset, 0); }
+  public static void addOffers(FlatBufferBuilder builder, int offersOffset) { builder.addOffset(9, offersOffset, 0); }
+  public static void addOffersModels(FlatBufferBuilder builder, boolean offersModels) { builder.addBoolean(10, offersModels, false); }
+  public static void addTime(FlatBufferBuilder builder, int timeOffset) { builder.addOffset(11, timeOffset, 0); }
   public static int endInChatOwn(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // id
     builder.required(o, 6);  // text
     builder.required(o, 12);  // state
-    builder.required(o, 20);  // offers
-    builder.required(o, 24);  // time
+    builder.required(o, 22);  // offers
+    builder.required(o, 26);  // time
     return o;
   }
 

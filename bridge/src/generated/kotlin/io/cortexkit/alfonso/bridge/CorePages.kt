@@ -439,7 +439,8 @@ sealed interface OnQuestion {
 }
 
 /**
- * What the person does on the page of an approval.
+ * What the person does on the page of an approval. Android shows the options that allow more unfolded, so it never
+ * sends `phone_approval::Event::Folded`.
  *
  * Its text says nothing about what it holds, because that belongs into no record.
  */

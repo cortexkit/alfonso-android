@@ -50,6 +50,7 @@ pub(crate) struct Beside<'a> {
     pub unanswered: bool,
     /// The person can do nothing about a message in it.
     pub is_only_read: bool,
+    pub account_wait: Option<&'a str>,
 }
 
 /// The words of a row, of which it has one kind at most.
@@ -187,6 +188,7 @@ pub(crate) fn row(line: &Line, long: Long, beside: Beside) -> Option<Row> {
                 is_stopped: false,
                 says: Says::Own(Box::new(Own {
                     text: typed(),
+                    account_wait: beside.account_wait.map(str::to_owned),
                     ..own.says.clone()
                 })),
             });
@@ -206,7 +208,7 @@ pub(crate) fn row(line: &Line, long: Long, beside: Beside) -> Option<Row> {
                     user,
                     &row.key,
                     beside,
-                    person(user, own, typed(), row.show_standing),
+                    person(user, own, typed(), row.show_standing, beside.account_wait),
                 )
             }),
             Item::Said(said) => Says::Words(said_words(said, words, true, flow)),
@@ -349,7 +351,13 @@ fn above(above: SharedAbove) -> Above {
 }
 
 /// `own` is what the outbox had of the message until it arrived.
-fn person(user: &User, own: Option<&OwnRow>, text: String, shows_stands: bool) -> Person {
+fn person(
+    user: &User,
+    own: Option<&OwnRow>,
+    text: String,
+    shows_stands: bool,
+    account_wait: Option<&str>,
+) -> Person {
     Person {
         id: None,
         offers: Vec::new(),
@@ -366,7 +374,9 @@ fn person(user: &User, own: Option<&OwnRow>, text: String, shows_stands: bool) -
             Some(SendingKind::Unconfirmed) => Stands::Unknown,
             Some(SendingKind::Floating | SendingKind::TemporaryRefusal) => Stands::Waiting,
         },
-        says: user.sending.as_ref().map(|sending| sending.text.clone()),
+        says: account_wait
+            .map(str::to_owned)
+            .or_else(|| user.sending.as_ref().map(|sending| sending.text.clone())),
         why: (user.sending.as_ref()).and_then(|sending| sending.reason.clone()),
         shows_stands,
         offers_delete: false,

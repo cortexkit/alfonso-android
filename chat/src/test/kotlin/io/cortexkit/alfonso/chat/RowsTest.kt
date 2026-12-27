@@ -3,8 +3,10 @@ package io.cortexkit.alfonso.chat
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
@@ -319,6 +321,16 @@ class RowsTest : ScreenTest() {
             me("p3", "Seven.", stands = Stands.Waiting, stays = Stays.HasArrived), me("p4", "Eight.", stands = Stands.Failed, says = "Couldn’t be sent"), me("p5", "Nine.", stands = Stands.Unknown),
         ),
     )
+
+    @Test
+    fun `both waiting rows draw the shared account line`() {
+        val line = "Waiting for the Fonso’s account. Trying again at 14:30."
+        val state = State.Taken(Awaits("runner", "account_limit", null, null, null, withoutEnd = null))
+        looks("chat-wait-for-account", listOf(
+            mine("o1", "Please check the logs.", state, accountWait = line),
+            me("p1", "And the hour before that?", stands = Stands.Waiting, says = line, showsStands = true),
+        )) { onAllNodesWithText(line).assertCountEquals(2) }
+    }
 
     @Test
     fun `a long wait has a compact strip and the same actions`() {

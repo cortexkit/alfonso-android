@@ -281,6 +281,8 @@ data class Own(
     val takingBack: TakingBack?,
     /** Whether to say so under it. Of several that wait alike only the last one does. */
     val showsState: Boolean,
+    /** What the shared account-wait rules say under it, when it needs an account. */
+    val accountWait: String?,
     /** What the person can do about it now. */
     val offers: Offers,
     /**

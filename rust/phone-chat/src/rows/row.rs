@@ -229,6 +229,8 @@ pub struct Own {
     pub taking_back: Option<TakingBack>,
     /// Whether to say so under it. Of several that wait alike only the last one does.
     pub shows_state: bool,
+    /// What the shared account-wait rules say under it, when it needs an account.
+    pub account_wait: Option<String>,
     /// What the person can do about it now.
     pub offers: Offers,
     /// It has stopped because the Fonso's model can't answer any more, so beside the others there's the way to the list of models.
@@ -697,7 +699,12 @@ impl Row {
                     let stands = some(&person.says) + some(&person.why);
                     person.text.len() + some(&person.quote) + of_files(&person.files) + stands
                 }
-                Says::Own(own) => 128 + own.text.len() + some(&own.quote) + of_files(&own.files),
+                Says::Own(own) => {
+                    128 + own.text.len()
+                        + some(&own.quote)
+                        + some(&own.account_wait)
+                        + of_files(&own.files)
+                }
                 Says::Words(words) => of_words(&words.words) + some(&words.quote),
                 Says::Aside { words, .. } | Says::Thinking { words, .. } => of_words(words),
                 Says::Stretch(stretch) => stretch.done.iter().map(|done| 8 + done.len()).sum(),

@@ -42,8 +42,8 @@ impl Crates {
     }
 }
 
-/// Puts in where Cargo has the shared crates, and says which they are. They lie in a store of Cargo's own, or beside this repository while
-/// somebody tries a change of them (scripts/rules-from-disk.sh).
+/// Resolves the shared dependencies before following their manifests. A shared crate can have further path dependencies in
+/// its own checkout, like the facts and rows behind the public chat library.
 fn folders_of_shared(root: &Path, workspace: &mut Manifest) -> Result<BTreeSet<String>, Trouble> {
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let said = Command::new(cargo)

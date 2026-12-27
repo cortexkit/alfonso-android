@@ -4,6 +4,7 @@
 //! becomes what the screen shows, `fonsos` counts who is named in the rows, `unclosed` gives a text that is being written without the marks that the shared rules add to it, and
 //! `list` knows what the screen has already and what it still needs.
 
+mod account_wait;
 mod colors;
 mod fonsos;
 mod line;

@@ -7,9 +7,8 @@ paths in them are invented.
 `call-card-v1` is from the repository `colliculus`, taken on 24 December 2026, too, and made there by the tests of Voice and Media. Its
 commit isn't known here; its checksums are the ones that came with it.
 
-`occipital-call-view` are the sample calls of the shared crate that says what the page of a tool shows, taken together with it by
-`scripts/take-chat-rules.sh`. `pages-of-the-tools.txt` isn't a recording: it's what this crate makes of them, written by a test for
-a person to read.
+`occipital-call-view` are recorded sample calls from the shared crate that says what the page of a tool shows. `pages-of-the-tools.txt`
+isn't a recording: it's what this crate makes of them, written by a test for a person to read.
 
 `tool-views-ask-v1` is from `prefrontal`, taken on 26 December 2026 before it was under a tag there: a draft of the tool `ask`
 of Agent Coordination, and the two records of a question that went to another Fonso. It's a sample of a row that is refused: its

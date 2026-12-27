@@ -414,6 +414,7 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         val files = places(from.files) { inChatFile(it) }
         val state = all.outbox.inOutboxState(from.state)
         val refusedBy = from.refusedBy?.let { all.outbox.inOutboxAddress(it) } ?: 0
+        val accountWait = from.accountWait?.let { text(it) } ?: 0
         val offers = all.outbox.inOutboxOffers(from.offers)
         val time = text(from.time)
         FlatInChatOwn.startInChatOwn(to)
@@ -425,6 +426,7 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatInChatOwn.addRefusedBy(to, refusedBy)
         from.takingBack?.let { present { FlatInChatOwn.addTakingBack(to, it.ordinal) } }
         FlatInChatOwn.addShowsState(to, from.showsState)
+        FlatInChatOwn.addAccountWait(to, accountWait)
         FlatInChatOwn.addOffers(to, offers)
         FlatInChatOwn.addOffersModels(to, from.offersModels)
         FlatInChatOwn.addTime(to, time)

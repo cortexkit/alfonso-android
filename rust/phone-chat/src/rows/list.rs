@@ -7,11 +7,11 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
+use alfonso_chat::clock::Zone;
 use alfonso_chat::list::shared::{Held, State};
 use alfonso_chat::rows::steps::{Change as SharedChange, Parts, Row as SharedRow};
 use phone_display::Row as Drawn;
 
-use super::line::Deletes;
 use super::made::{self, Beside, Long};
 use super::text::{self, TOO_SMALL};
 use super::unclosed::set_words;
@@ -20,7 +20,8 @@ use super::{
     Change, FIRST, Flow, Fonsos, Fresh, Key, Line, MOST, NamedIn, Names, OwnRow, PAUSE, Since,
     Sources, Unclosed, Work,
 };
-use crate::events::{Millis, Repository};
+use super::{account_wait, line::Deletes};
+use crate::events::{Millis, Now, Repository};
 
 /// Where a row stands. Between two neighbors there is room for others.
 type Place = i64;
@@ -56,6 +57,7 @@ struct Told {
     /// Somebody is known by a name in it now, and the row has to be made anew for that.
     is_stale: bool,
     card: Option<Arc<Drawn>>,
+    account_wait: Option<String>,
 }
 
 #[derive(Debug)]
@@ -77,6 +79,16 @@ struct Entry {
     grown: Since,
     /// What the maker of the tool says about how it looks. `None` until that was asked.
     card: Option<Arc<Drawn>>,
+    account_wait: Option<String>,
+}
+
+fn set_account_candidate(places: &mut BTreeSet<Place>, place: Place, entry: &mut Entry) {
+    if account_wait::could_have_one(&entry.row) {
+        places.insert(place);
+    } else {
+        places.remove(&place);
+        entry.account_wait = None;
+    }
 }
 
 impl Entry {
@@ -100,6 +112,7 @@ impl Entry {
                 && told.row == self.row
                 && told.at == self.at
                 && told.card == self.card
+                && told.account_wait == self.account_wait
         })
     }
 }
@@ -122,6 +135,11 @@ pub(crate) struct List {
     /// An entry can get its time after its words are complete, without the shared view replacing the row.
     by_moment: HashMap<Key, Vec<Key>>,
     moments_seen: u64,
+    /// Only undelivered messages can need their account line redrawn when the clock changes.
+    can_wait_for_account: BTreeSet<Place>,
+    pub account_wait_at: Option<Millis>,
+    #[cfg(feature = "counts")]
+    pub account_clock: Option<Now>,
     /// Rows that the screen has.
     told: BTreeSet<Place>,
     /// Rows that it needs, new or anew.
@@ -180,6 +198,10 @@ impl List {
             places: HashMap::new(),
             by_moment: HashMap::new(),
             moments_seen: 0,
+            can_wait_for_account: BTreeSet::new(),
+            account_wait_at: None,
+            #[cfg(feature = "counts")]
+            account_clock: None,
             told: BTreeSet::new(),
             owed: BTreeSet::new(),
             in_place: BTreeSet::new(),
@@ -205,6 +227,39 @@ impl List {
             whole: BTreeSet::new(),
             fonsos: Fonsos::default(),
             work: Work::default(),
+        }
+    }
+
+    /// There is nothing to reword for a new time or time zone unless a message can still be waiting.
+    pub fn has_account_candidates(&self) -> bool {
+        !self.can_wait_for_account.is_empty()
+    }
+
+    /// Refresh the timed status of waiting messages, without walking delivered messages or asking for anything.
+    pub fn account_waits(&mut self, held: Option<&Held>, whose: &str, now: Now, zone: Zone) {
+        #[cfg(feature = "counts")]
+        {
+            self.account_clock = Some(now);
+        }
+        let mut next = None;
+        let mut changed = Vec::new();
+        for &place in &self.can_wait_for_account {
+            let Some(entry) = self.rows.get_mut(&place) else {
+                continue;
+            };
+            let shown = account_wait::words(&entry.row, held, whose, now, zone);
+            let line = shown.map(|(line, at)| {
+                next = next.into_iter().chain(at).min();
+                line
+            });
+            if entry.account_wait != line {
+                entry.account_wait = line;
+                changed.push(place);
+            }
+        }
+        self.account_wait_at = next;
+        for place in changed {
+            self.owe(place);
         }
     }
 
@@ -444,7 +499,11 @@ impl List {
             grown: now,
             was,
             card: self.cards.get(&key).cloned(),
+            account_wait: None,
         };
+        if account_wait::could_have_one(&entry.row) {
+            self.can_wait_for_account.insert(place);
+        }
         if made::can_have_a_card(&entry.row) {
             self.can_have.insert(place);
             self.is_new_to_cards = true;
@@ -550,6 +609,7 @@ impl List {
         let own = self.own.get(key).cloned();
         if let Some(entry) = self.rows.get_mut(&place) {
             entry.row = Line::new(entry.row.row().clone(), own.as_ref(), &self.deletes);
+            set_account_candidate(&mut self.can_wait_for_account, place, entry);
             self.owe(place);
         }
     }
@@ -607,6 +667,7 @@ impl List {
         let mut owed = BTreeSet::new();
         let mut in_place = BTreeSet::new();
         let mut can_have = BTreeSet::new();
+        let mut can_wait_for_account = BTreeSet::new();
         let (mut questions, mut cut) = (BTreeMap::new(), BTreeMap::new());
         for ((old, entry), nth) in rows.into_iter().zip(1..) {
             let place = nth * APART;
@@ -615,6 +676,7 @@ impl List {
                 (&self.owed, &mut owed),
                 (&self.in_place, &mut in_place),
                 (&self.can_have, &mut can_have),
+                (&self.can_wait_for_account, &mut can_wait_for_account),
             ] {
                 if from.contains(&old) {
                     to.insert(place);
@@ -632,6 +694,7 @@ impl List {
         (self.questions, self.cut) = (questions, cut);
         (self.told, self.owed) = (told, owed);
         (self.in_place, self.can_have) = (in_place, can_have);
+        self.can_wait_for_account = can_wait_for_account;
     }
 
     fn next(&self, place: Place) -> Option<Place> {
@@ -660,6 +723,7 @@ impl List {
         self.owed.remove(&place);
         self.in_place.remove(&place);
         self.is_new_to_cards |= self.can_have.remove(&place);
+        self.can_wait_for_account.remove(&place);
         self.questions.remove(&place);
         self.cut.remove(&place);
         self.fonsos.are_in(key, NamedIn::Letters, BTreeSet::new());
@@ -749,6 +813,7 @@ impl List {
             entry.since.get_or_insert(now);
         }
         entry.row = row;
+        set_account_candidate(&mut self.can_wait_for_account, place, entry);
         entry.at = at;
         let sources = (entry.moment_source.as_deref() != source).then(|| {
             let new = source.map(Arc::from);
@@ -1133,12 +1198,14 @@ impl List {
             words: None,
             is_stale: false,
             card: entry.card.clone(),
+            account_wait: entry.account_wait.clone(),
         };
         if let Some(told) = &entry.told
             && told.row == entry.row
             && told.at == entry.at
             && !told.is_stale
             && told.card == entry.card
+            && told.account_wait == entry.account_wait
             && told.bytes < typed.len()
         {
             // What a person has typed doesn't grow. A long text may still be on its way.
@@ -1174,6 +1241,7 @@ impl List {
             rest_was_read,
             unanswered: entry.unanswered,
             is_only_read: self.is_only_read,
+            account_wait: entry.account_wait.as_deref(),
         };
         self.names.asks_anew(entry.row.key());
         let Some(row) = made::row(&entry.row, long, beside) else {
@@ -1215,6 +1283,7 @@ impl List {
             rest_was_read: false,
             unanswered: false,
             is_only_read: self.is_only_read,
+            account_wait: None,
         };
         let since = entry.since;
         let flow = |from: u32| Flow {
@@ -1321,6 +1390,7 @@ impl List {
             words: Some(words),
             is_stale: false,
             card: None,
+            account_wait: None,
         };
         let change = match had {
             Some(_) => Change::Replace { row },
@@ -1500,6 +1570,7 @@ impl List {
                 rest_was_read,
                 unanswered: entry.unanswered,
                 is_only_read: self.is_only_read,
+                account_wait: entry.account_wait.as_deref(),
             };
             let released = self.released.get(key).copied().unwrap_or(0);
             let long = Long {

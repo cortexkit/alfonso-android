@@ -27385,6 +27385,7 @@ pub(crate) fn make_in_chat_own(random: &mut Random) -> phone_chat::Own {
         refused_by: random.maybe(|random| make_in_outbox_address(random)),
         taking_back: random.maybe(|random| make_in_outbox_taking_back(random)),
         shows_state: random.yes(),
+        account_wait: random.maybe(|random| random.text()),
         offers: make_in_outbox_offers(random),
         offers_models: random.yes(),
         time: random.text(),
@@ -27401,6 +27402,7 @@ pub(crate) fn text_in_chat_own(out: &mut String, from: &phone_chat::Own) {
         refused_by: its_refused_by,
         taking_back: its_taking_back,
         shows_state: its_shows_state,
+        account_wait: its_account_wait,
         offers: its_offers,
         offers_models: its_offers_models,
         time: its_time,
@@ -27439,6 +27441,13 @@ pub(crate) fn text_in_chat_own(out: &mut String, from: &phone_chat::Own) {
     }
     out.push_str(", showsState=");
     let _ = write!(out, "{}", its_shows_state);
+    out.push_str(", accountWait=");
+    match its_account_wait {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", offers=");
     text_in_outbox_offers(out, its_offers);
     out.push_str(", offersModels=");

@@ -28,7 +28,7 @@ flate2 = "1"
 
 [dev-dependencies]
 # The one list of a chat, as every app keeps it.
-cortexkit-occipital-chat-list = { path = "../vendor/occipital-chat-list" }
+cortexkit-occipital-chat-list.workspace = true
 phone-all = { path = "../phone-all" }
 phone-automations = { path = "../phone-automations" }
 phone-connections = { path = "../phone-connections" }

@@ -32,7 +32,7 @@ phone-signed.workspace = true
 phone-signins = { path = "../phone-signins" }
 phone-setup = { path = "../phone-setup" }
 phone-shells = { path = "../phone-shells" }
-phone-worker = { path = "../phone-worker" }
+phone-worker.workspace = true
 phone-threads = { path = "../phone-threads" }
 # Its taps are among those that `phone-setup` orders.
 phone-changes = { path = "../phone-changes" }
