@@ -2966,6 +2966,7 @@
   {"key": "money_less", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "amount_credit", "file": "Alfonso/Quotas/QuotasPresentation.swift", "iphone": "{number} credit", "same": true},
   {"key": "amount_credits", "file": "Alfonso/Quotas/QuotasPresentation.swift", "iphone": "{number} credits", "same": true},
+  {"key": "amount_other", "file": null, "iphone": null, "same": false, "why": "Android quotes a unit name supplied by the provider"},
   {"key": "flows_title", "file": null, "iphone": null, "same": false, "why": "from our approved picture 89, in one word because “Automations” is longer than “Flows”"},
   {"key": "flows_templates", "file": null, "iphone": null, "same": false, "why": "from our approved picture 89, in one word because “Automations” is longer than “Flows”"},
   {"key": "flows_search", "file": null, "iphone": null, "same": false, "why": "from our approved picture 89, in one word because “Automations” is longer than “Flows”"},
