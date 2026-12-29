@@ -54,6 +54,7 @@ type StoreWork = Box<dyn FnOnce(&LibraryStore) -> Box<dyn Any + Send> + Send>;
 pub(crate) struct Shared {
     pub store: Arc<LibraryStore>,
     pub service: RendezvousConfig,
+    pub signing_keys: crate::SigningKeys,
     /// The phone's local name. Other devices use the account's copy, which has to be updated separately.
     pub device_name: Mutex<String>,
     pub name_changed: tokio::sync::Notify,
@@ -132,6 +133,7 @@ impl Shared {
         let Parts {
             store,
             service,
+            signing_keys,
             sign_in,
             more_addresses,
             record,
@@ -142,6 +144,7 @@ impl Shared {
         Self {
             store,
             service,
+            signing_keys,
             device_name: Mutex::default(),
             name_changed: tokio::sync::Notify::new(),
             enrollment_changed: tokio::sync::watch::Sender::new(()),

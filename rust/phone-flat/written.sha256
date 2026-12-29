@@ -1,4 +1,4 @@
-09f2a5e2bf292ed6e68eb429ce40d29ce975a90e19297f1b1dd4002d7fafe17e  rust/phone-flat/bridge.fbs
+66383f00aa7d7695ac2918e3bdb167cfa511a23fe7d1d86098b78f8be432275c  rust/phone-flat/bridge.fbs
 558a4e6a9ed4b670ac46eb94d58265e76e18f705abe65b5008302d69ad81fe2b  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountComputers.java
 f13ea4b1a2de62fd0fc66b10e1334ceab7c4cc49e504ea3740bed7dba23b3800  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountFacts.java
 d4cf2be476515de78822065f1431c8324337e9628601cd33bbf7e2658e09ea45  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountRow.java
@@ -1341,7 +1341,7 @@ b7857ad904ed78d23bc30be525491d7b110fdd64c5eca369540d3f00922a67ac  bridge/src/gen
 79fb0296911a7058fd8c607bc3ad5dd3fe221e94499fd5fda20f56ca96ecc2ff  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinOfferStateVariant.java
 0cb9950dc6f8180ee022cb95f72e798f4aa0dd14e85379a31d32e9fe134cfc27  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinOfferStep.java
 5183d3428c616f03b5f5013438b9192b550a1b05dfb80a8e438814ddb7834231  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinOfferStepVariant.java
-e3d70fbbdda08cb1c6641a1de0c37f41793d5092337bdf45c1534aa8fd3cabe8  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinPage.java
+541ce71dee6090684511e21a29e247ed67079a16cd7776f9bdd88fb991933913  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinPage.java
 d307d50df760b1768db9c273a2fccb9d707449d522c3b452161c95b5ce000c86  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinPageVariant.java
 366dd36d26011731e3f48d8c6b6b199c22efb86fdaaa268610fe2080a8b826eb  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinPairingEnd.java
 c5601ec4f2c2df3b82242246b9030f4440321ce94d73ae27757fe0fcd507a214  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinPairingEndVariant.java
@@ -1358,7 +1358,7 @@ b914db3ac13e178145165df0d2fd7a4c2c5a8c15ff0962ddd772358a32ac3718  bridge/src/gen
 5df7578ea54186e296832d2960e3b20b0c9e23f37321bc736ce311e11ef01702  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinSignInWithVariant.java
 73cb3867cd459ee04024e1127a47e650ad12ec1f3839ce91878ccceff8922e3b  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinStopping.java
 98ef041b09fa7442e1042434a7727205fb835f8671301c6ad3ba2147919605bf  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinTrouble.java
-99017ae01db82223ba06bbc66e0e603008c98018327580e10662e0d9ccb39a2e  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinTroubleVariant.java
+d41cb9b340563ef3cfb73332104d68498068088dd272ef28fb4dd451e70b5c81  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinTroubleVariant.java
 a8f9ee9edafdd22570a9f0d119409c9f5295e9798a5df12d4fd36a2a14f39d06  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinUnfinished.java
 2982820b4705afadc3a78a579bcf87f8813804a8886a59869bf9acb4e02b0126  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinWay.java
 38b3229a3fe4d6a4b758911a013895b63cf815da743f9c89c3d4a42e67f268eb  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/InJoinWhyNotPaired.java
@@ -2693,4 +2693,4 @@ b0cd52f095c34c101c3296219ea6112cd95db09d81ca06f9513ea40b6f2bd63d  bridge/src/gen
 f21b3cb48e385b0963f29c3b78c450982cda101f32825ea441e23b25967abc9a  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WouldBeLost.java
 afcc4539045f3982affb2c0dcd75a56f252dfb22e86075997434f809aa8671f1  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WritingField.java
 e1b65ae06c34af93f8276a5d601325ac8149dcd01198f95e902e2a331c4441da  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WritingFieldVariant.java
-b5915d1a23bc3a3576ee1e7a94344e1234be9e4a42d1aba3469bbda5a79f0c2e  rust/phone-flat/src/generated/bridge_generated.rs
+f616a4405f29d461fff863cfe385a0f3a8719f878d2609202a42dd4fa0558f4f  rust/phone-flat/src/generated/bridge_generated.rs

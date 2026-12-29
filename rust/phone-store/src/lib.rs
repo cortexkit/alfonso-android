@@ -97,8 +97,8 @@ pub use files::{
 pub use hires::KeptHire;
 pub use identity::{Counter, Identity};
 pub use library::{
-    Clock, LibraryStore, Membership, ProofKey, SavedComputer, Seals, SeenNotice, Standing, TapKey,
-    computer_key, public_key,
+    Clock, LibraryStore, Membership, ProofKey, SavedComputer, Seals, SeenNotice, SigningKeyStore,
+    Standing, TapKey, computer_key, public_key,
 };
 pub use notes::KeptNotes;
 pub use outbox::{KeptMessage, OutboxChange, Written};

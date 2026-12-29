@@ -436,6 +436,7 @@ enum InJoinTroubleVariant : ubyte {
   WayNotThere,
   DidntWork,
   NoConnection,
+  AccountKeyUnproven,
   Proxy,
   MaybeAccepted,
   Interrupted,
@@ -8773,6 +8774,7 @@ table InJoinPage {
   code: string;
   since: long;
   stopping: InJoinStopping;
+  account_key_unproven: bool;
   after_all: bool;
   name: string;
   proves_again: bool;

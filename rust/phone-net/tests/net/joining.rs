@@ -4,12 +4,13 @@ use std::time::Duration;
 
 use cortexkit_fed_client::CredentialStore as _;
 use cortexkit_fed_client::enrollment::{EnrollmentStore as _, PushSealProvider as _};
+use cortexkit_trust::KeyListState;
 use phone_core::{Leaving, Order, Report, Told};
 use phone_join::{
     Account, AccountWays, Action, AndroidAnswer, Answer, Ask, Event, JoinFailure, Page,
     RandomBytes, Refusal, Secret, SignInWith, Stopping, Trouble, Way,
 };
-use phone_net::fakes::{FakeService, Instead, MAILED, ServiceSeen};
+use phone_net::fakes::{Certificate, FakeService, Instead, KEY_LIST_ROUTE, MAILED, ServiceSeen};
 use phone_net::{JoiningLine, Line};
 use serde_json::json;
 
@@ -17,6 +18,15 @@ use crate::person::Person;
 use crate::scene::*;
 
 /// So often the service was asked at this route.
+/// What the record says about the lists that were asked for, in order.
+fn key_lists(scene: &Scene) -> Vec<(&'static str, Option<u64>)> {
+    let lists = scene.record().into_iter().filter_map(|line| match line {
+        Line::Joining(JoiningLine::KeyList(which, number)) => Some((which, number)),
+        _ => None,
+    });
+    lists.collect()
+}
+
 fn asked(scene: &Scene, route: &str) -> usize {
     let is_it = |line: &&ServiceSeen| **line == ServiceSeen::Asked(route.to_owned());
     scene.service.log().iter().filter(is_it).count()
@@ -29,6 +39,228 @@ fn states(scene: &Scene) -> Vec<String> {
 
 fn stops_as(its: Stopping) -> impl Fn(&Page) -> bool {
     move |page| matches!(page, Page::WaitingForApproval { stopping, .. } if *stopping == its)
+}
+
+fn says_unproven(page: &Page) -> bool {
+    matches!(
+        page,
+        Page::Joining {
+            trouble: Some(Trouble::AccountKeyUnproven)
+        }
+    )
+}
+
+fn no_account_reply_was_kept(scene: &Scene) {
+    let store = &scene.phone.store;
+    assert!(store.renewal_token().is_err());
+    assert!(store.account_pin().unwrap().is_none());
+    assert!(
+        store
+            .listed_devices(&scene.service.binding())
+            .unwrap()
+            .is_empty()
+    );
+    assert!(store.read_transition().unwrap().is_none());
+}
+
+#[test]
+fn account_key_rejects_bad_certificates_without_keeping_the_reply_and_can_retry() {
+    for certificate in [
+        Certificate::Missing,
+        Certificate::OtherAccount,
+        Certificate::WrongSignature,
+    ] {
+        let mut scene = Scene::still_and_empty();
+        scene.service.presents_certificate(certificate);
+        let mut person = Person::new(&mut scene);
+        person.signs_in(&mut scene);
+        person.until(&mut scene, says_unproven);
+        no_account_reply_was_kept(&scene);
+        person.waits(&mut scene, 8);
+        assert_eq!(person.failures(), [JoinFailure::AccountKeyUnproven]);
+        assert_eq!(asked(&scene, "device/enroll"), 1);
+        assert_eq!(asked(&scene, KEY_LIST_ROUTE), 0);
+
+        // The list that the phone has kept was enough to see that.
+        assert_eq!(key_lists(&scene), [("kept", Some(1))]);
+
+        scene.service.presents_certificate(Certificate::Good);
+        person.does(&mut scene, Event::TryAgain);
+        person.until(&mut scene, |page| {
+            matches!(page, Page::NoComputer { after_all: false })
+        });
+        let challenges = scene.service.enrollment_challenges();
+        assert_eq!(challenges.len(), 2);
+        // A new server challenge signs the same enrollment intent with the same keys.
+        assert_eq!(challenges[0], challenges[1]);
+        assert_eq!(
+            scene
+                .service
+                .account_key_requests()
+                .iter()
+                .map(|(header, _)| *header)
+                .collect::<Vec<_>>(),
+            [true, true]
+        );
+        assert_eq!(states(&scene), ["active"]);
+    }
+}
+
+#[test]
+fn account_key_refreshes_once_and_persists_across_restart() {
+    let mut scene = Scene::real_and_empty();
+    scene.service.uses_new_certifier(true);
+    let mut person = Person::new(&mut scene);
+    person.signs_in(&mut scene);
+    person.until(&mut scene, |page| matches!(page, Page::NoComputer { .. }));
+    assert_eq!(asked(&scene, KEY_LIST_ROUTE), 1);
+    // The record shows that the key was checked, and against which list.
+    assert_eq!(key_lists(&scene), [("kept", Some(1)), ("newest", Some(2))]);
+    scene.starts_again();
+    assert!(matches!(scene.standing(), Account::Joined { .. }));
+    let root = scene.service.signing_root();
+    let mut state =
+        KeyListState::open(root.clone(), scene.phone.store.signing_key_store(root), &[]).unwrap();
+    assert_eq!(state.current().unwrap().unwrap().seq(), 2);
+    assert_eq!(
+        state.accept(scene.service.signing_list(1).as_bytes()),
+        Err(cortexkit_trust::TrustError::OlderList)
+    );
+    assert_eq!(state.current().unwrap().unwrap().seq(), 2);
+}
+
+#[test]
+fn account_key_cant_use_a_missing_or_wrongly_rooted_refresh() {
+    for wrong_root in [false, true] {
+        let mut scene = Scene::still_and_empty();
+        let instead = if wrong_root {
+            let other = Scene::still_and_empty();
+            Instead::says(200, &other.service.signing_list(2))
+        } else {
+            Instead::IsLost
+        };
+        scene.service.instead(KEY_LIST_ROUTE, instead);
+        scene.service.uses_new_certifier(true);
+        let mut person = Person::new(&mut scene);
+        person.signs_in(&mut scene);
+        person.until(&mut scene, says_unproven);
+        assert_eq!(asked(&scene, KEY_LIST_ROUTE), 1);
+        assert_eq!(person.failures(), [JoinFailure::AccountKeyUnproven]);
+        no_account_reply_was_kept(&scene);
+        assert!(
+            format!("{:?}", scene.record())
+                .contains("no active key on the signing key list certifies it")
+        );
+    }
+}
+
+#[test]
+fn account_key_refresh_repairs_a_damaged_record_before_joining() {
+    for already_loaded in [false, true] {
+        let mut scene = Scene::still_and_empty();
+        let root = scene.service.signing_root();
+        let store = scene.phone.store.signing_key_store(root.clone());
+        let older = scene.service.signing_list(1);
+        drop(KeyListState::open(root.clone(), store.clone(), &[older.as_bytes()]).unwrap());
+        scene.service.uses_new_certifier(true);
+        let mut person = Person::new(&mut scene);
+        if already_loaded {
+            // The first attempt verified the stored digest, but its refresh couldn't finish.
+            scene.service.instead(KEY_LIST_ROUTE, Instead::IsLost);
+            person.signs_in(&mut scene);
+            person.until(&mut scene, says_unproven);
+        }
+        store.damage_envelope().unwrap();
+        if already_loaded {
+            person.does(&mut scene, Event::TryAgain);
+        } else {
+            person.signs_in(&mut scene);
+        }
+        person.until(&mut scene, |page| matches!(page, Page::NoComputer { .. }));
+        assert_eq!(
+            asked(&scene, KEY_LIST_ROUTE),
+            1 + usize::from(already_loaded)
+        );
+        let state = KeyListState::open(root, store, &[]).unwrap();
+        assert_eq!(state.current().unwrap().unwrap().seq(), 2);
+    }
+}
+
+#[test]
+fn account_key_unavailable_retries_after_the_service_wait_without_a_proof_error() {
+    let mut scene = Scene::still_and_empty();
+    scene.service.instead(
+        "device/enroll",
+        Instead::Says(
+            503,
+            vec![("retry-after".into(), "5".into())],
+            json!({"error": "account_key_unavailable"}).to_string(),
+        ),
+    );
+    let mut person = Person::new(&mut scene);
+    person.signs_in(&mut scene);
+    scene.service_sees(|log| log.contains(&ServiceSeen::Asked("device/enroll".into())));
+    person.waits(&mut scene, 4);
+    assert_eq!(asked(&scene, "device/enroll"), 1);
+    assert!(!says_unproven(&person.page()));
+    no_account_reply_was_kept(&scene);
+    person.waits(&mut scene, 2);
+    person.until(&mut scene, |page| matches!(page, Page::NoComputer { .. }));
+    assert!(person.failures().is_empty());
+    let requests = scene.service.account_key_requests();
+    assert_eq!(requests.len(), 2);
+    assert_eq!(requests[0], requests[1]);
+    assert!(requests[0].0);
+}
+
+#[test]
+fn account_key_unproven_while_waiting_doesnt_make_stopping_a_sign_out() {
+    let (mut scene, mut person) = waiting();
+    scene.service.presents_certificate(Certificate::Missing);
+    scene.service.approves();
+    person.waits(&mut scene, 15);
+    person.until(&mut scene, |page| {
+        matches!(
+            page,
+            Page::WaitingForApproval {
+                stopping: Stopping::No,
+                account_key_unproven: true,
+                ..
+            }
+        )
+    });
+    no_account_reply_was_kept(&scene);
+    assert!(scene.phone.store.read_pending().unwrap().is_some());
+
+    person.does(&mut scene, Event::StopWaiting);
+    person.until(&mut scene, |page| {
+        matches!(
+            page,
+            Page::WaitingForApproval {
+                stopping: Stopping::Failed,
+                account_key_unproven: true,
+                ..
+            }
+        )
+    });
+    assert_eq!(asked(&scene, "device/enrollments/cancel"), 1);
+    assert_eq!(person.failures(), [JoinFailure::AccountKeyUnproven; 2]);
+    no_account_reply_was_kept(&scene);
+    assert!(scene.phone.store.read_pending().unwrap().is_some());
+
+    scene.service.presents_certificate(Certificate::Good);
+    person.waits(&mut scene, 15);
+    person.until(&mut scene, |page| {
+        matches!(page, Page::NoComputer { after_all: true })
+    });
+    assert!(
+        scene
+            .service
+            .account_key_requests()
+            .iter()
+            .all(|(header, _)| *header)
+    );
+    assert!(scene.phone.store.read_pending().unwrap().is_none());
 }
 
 #[test]

@@ -15,7 +15,7 @@ use crate::commands::WaitingEnd;
 use crate::error::{Error, NotOpened, Unusable};
 use crate::file::{Commit, File, Folder, Shape, read_all};
 use crate::identity::{Counter, Identity, Line, Numbers, WrappedKey};
-use crate::library::{Membership, read_members};
+use crate::library::{KeyListRow, Membership, read_members};
 use crate::owed::{self, OwedThing};
 use crate::seal::{OpenKey, Place};
 use crate::sort::ForSent;
@@ -24,14 +24,19 @@ use crate::{calls, features, hires, quiet, records, vault, words};
 pub(crate) const SENT: Shape = Shape {
     file: "sent.db",
     versions_of: "sent",
-    // Until the app is released, no phone has a file that must be carried over, and a change goes into the first version. From then
-    // on each one is a step of its own behind it. A step that gives a table another column makes the table anew and fills it from
-    // the old one: `ALTER TABLE` leaves a text in the file that no version has written, and each opening compares the texts. Tables
-    // that are wholly new come last in a step. They take the pages that the old ones leave.
-    migrations: &[Migration {
-        version: 1,
-        statements: include_str!("sent-1.sql"),
-    }],
+    // Test builds can already hold unsent messages. Leave earlier versions intact. To add a column, recreate the table and
+    // copy the rows: ALTER TABLE can leave SQL that no migration contains, and each opening compares the texts. Create new
+    // tables last so they can reuse the pages the old ones leave.
+    migrations: &[
+        Migration {
+            version: 1,
+            statements: include_str!("sent-1.sql"),
+        },
+        Migration {
+            version: 2,
+            statements: include_str!("sent-2.sql"),
+        },
+    ],
     commit: Commit::OnStorage,
     every_row: Some(|connection| read_everything(connection).map(|_| ())),
 };
@@ -43,7 +48,7 @@ const NEXT: Shape = Shape {
 };
 
 /// What each table holds, for reading all of it once. A column that isn't there any more shows itself, too.
-const EVERYTHING: [&str; 46] = [
+const EVERYTHING: [&str; 47] = [
     "SELECT reason, file FROM put_aside",
     "SELECT note FROM signed_out",
     "SELECT name, value FROM settings",
@@ -68,6 +73,7 @@ const EVERYTHING: [&str; 46] = [
     "SELECT content FROM account_address",
     "SELECT content, good_until FROM sign_in_begun",
     "SELECT name, content FROM enrollment",
+    "SELECT root_id, root_key, slot, sequence, digest, envelope FROM signing_key_lists",
     "SELECT key, challenge FROM enrollment_submissions",
     "SELECT content FROM device_key",
     "SELECT public, secret, standing FROM alert_keys",
@@ -231,7 +237,7 @@ impl Sent {
             Err(NotOpened::Error(error)) => return Err(error),
             Ok(opened) => return Ok(opened),
         };
-        Self::replace(folder, cache, reason.name(), None, None)
+        Self::replace(folder, cache, reason.name(), None, None, &[])
     }
 
     /// Puts the file aside and begins a new one that knows of it.
@@ -244,6 +250,7 @@ impl Sent {
         reason: &str,
         note: Option<&str>,
         bell_order: Option<BellOrder>,
+        key_lists: &[KeyListRow],
     ) -> Result<(Self, Found), Error> {
         let aside = folder.name_aside(SENT.file)?;
         let made = with_room(cache, || {
@@ -261,6 +268,9 @@ impl Sent {
                 }
                 if let Some(order) = bell_order {
                     set(transaction, BELL_ORDER, Some(bell_order_name(order)))?;
+                }
+                for row in key_lists {
+                    row.insert(transaction)?;
                 }
                 Ok(())
             })?;
@@ -452,8 +462,10 @@ impl Sent {
 
     fn put_aside(self, reason: Reason) -> Result<(Self, PutAside), Error> {
         let (folder, cache) = (self.folder.clone(), self.cache.clone());
+        // They're public and belong to nobody, so what makes the rest of the file useless doesn't concern them.
+        let key_lists = self.file.read(KeyListRow::read_for_new_file)?;
         drop(self);
-        let (sent, found) = Self::replace(&folder, &cache, reason.name(), None, None)?;
+        let (sent, found) = Self::replace(&folder, &cache, reason.name(), None, None, &key_lists)?;
         // The new file was made with it a moment ago.
         Ok((sent, found.put_aside.ok_or(Error::Damaged)?))
     }
@@ -461,8 +473,8 @@ impl Sent {
     /// Signs out: a new, empty `sent.db` takes the place of this one in one step, and this one is deleted. When the app ends
     /// in between, the next opening finishes it.
     ///
-    /// Everything in the file goes: the account, the pairings, the phone's own keys, the send log, unsent words, settings. Only the order
-    /// in which the bell lists what waits stays, because it's how this person reads and says nothing about the account.
+    /// The account, pairings, phone's own keys, send log, unsent words and settings go. The order in which the bell lists what
+    /// waits and CortexKit's public signing key lists stay. Neither belongs to the account.
     /// **The keys and the send log must go together.** Computers know this phone's changes by its key. Asked under a new key
     /// about an old change, a computer would say that it never ran, and it could run twice.
     ///
@@ -483,8 +495,10 @@ impl Sent {
         let (folder, cache) = (self.folder.clone(), self.cache.clone());
         // Nobody has to stay signed in because of a setting that can't be read.
         let bell_order = (self.file.read(read_settings).ok()).map(|its| its.bell_order);
+        // A list that is damaged goes along, too: it still says how new it was, and no older one may take its place.
+        let key_lists = self.file.read(KeyListRow::read_for_new_file)?;
         drop(self);
-        Ok(Self::replace(&folder, &cache, SIGNED_OUT, note, bell_order)?.0)
+        Ok(Self::replace(&folder, &cache, SIGNED_OUT, note, bell_order, &key_lists)?.0)
     }
 
     /// Deletes the note of [`start_over`](Self::start_over), once the person has read it.

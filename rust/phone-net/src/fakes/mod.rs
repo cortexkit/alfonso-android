@@ -46,6 +46,7 @@ mod pairing;
 mod phone;
 mod routes;
 mod service;
+mod signing_keys;
 mod talks;
 mod wire;
 
@@ -58,4 +59,5 @@ pub use offering::{CAN_OFFER, Offered};
 pub use pairing::Code;
 pub use phone::{FakePhone, Folder};
 pub use service::{ACCOUNT, Device, FakeService, ServiceSeen};
+pub use signing_keys::{Certificate, KEY_LIST_ROUTE};
 pub use talks::{BEHIND, READABLE};

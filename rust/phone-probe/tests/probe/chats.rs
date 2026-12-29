@@ -38,7 +38,7 @@ fn stands(script: &mut Script, write: u64, is: &str) -> String {
 
 #[test]
 fn a_chat_opens_and_says_with_each_word_only_the_word() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let talk = Talk::begins(&world);
     talk.does(|chat| {
         chat.person("What grows in the garden?");
@@ -93,7 +93,7 @@ fn a_chat_opens_and_says_with_each_word_only_the_word() {
 /// The stop names its reply, so it ends this one, and never the next.
 #[test]
 fn a_reply_is_stopped_and_what_was_said_stays() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let talk = Talk::begins(&world);
     let mut script = paired(&world, &folder);
     let ada = json!({"fonso": "Ada"});
@@ -115,7 +115,7 @@ fn a_reply_is_stopped_and_what_was_said_stays() {
 
 #[test]
 fn two_messages_at_once_go_with_their_own_files_and_arrive_in_their_places() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let talk = Talk::begins(&world);
     let mut script = paired(&world, &folder);
     let (path, bytes) = photo(&folder, 1, 300_000);
@@ -160,7 +160,7 @@ fn two_messages_at_once_go_with_their_own_files_and_arrive_in_their_places() {
 
 #[test]
 fn a_refused_message_can_go_again_or_be_taken_back_or_deleted() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let talk = Talk::begins(&world);
     let mut script = paired(&world, &folder);
     let is_refused = |script: &mut Script, text: &str| {
@@ -201,7 +201,7 @@ fn a_refused_message_can_go_again_or_be_taken_back_or_deleted() {
 
 #[test]
 fn a_refused_message_of_another_device_can_only_be_taken_back() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let talk = Talk::begins(&world);
     talk.does(|chat| {
         let sent = json!({"clientMessageId": "tablet-1", "text": "From the tablet"});
@@ -224,7 +224,7 @@ fn a_refused_message_of_another_device_can_only_be_taken_back() {
 /// Ada works, and messages wait for her that her computer can give back.
 #[test]
 fn a_message_that_waits_is_taken_back_or_deleted_before_ada_has_it() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let talk = Talk::begins(&world);
     talk.does(|chat| chat.gives_back = true);
     let mut script = paired(&world, &folder);
@@ -270,7 +270,7 @@ fn a_message_that_waits_is_taken_back_or_deleted_before_ada_has_it() {
 
 #[test]
 fn a_waiting_message_of_another_device_can_only_be_deleted() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let talk = Talk::begins(&world);
     talk.does(|chat| {
         chat.gives_back = true;
@@ -295,7 +295,7 @@ fn a_waiting_message_of_another_device_can_only_be_deleted() {
 
 #[test]
 fn a_reply_goes_on_after_the_connection_was_lost_in_its_middle() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let talk = Talk::begins(&world);
     let mut script = paired(&world, &folder);
     script.does("show", json!({"page": "chat", "fonso": "Ada", "words": 50}));
@@ -317,7 +317,7 @@ fn a_reply_goes_on_after_the_connection_was_lost_in_its_middle() {
 
 #[test]
 fn killed_after_the_tap_a_message_goes_all_the_same_and_once() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let talk = Talk::begins(&world);
     let mut script = paired(&world, &folder);
     script.does("show", json!({"page": "chat", "fonso": "Ada"}));
@@ -350,7 +350,7 @@ fn killed_after_the_tap_a_message_goes_all_the_same_and_once() {
 
 #[test]
 fn a_long_chat_is_read_where_somebody_goes() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let talk = Talk::begins(&world);
     let mut number = 0;
     talk.does(|chat| {
@@ -398,7 +398,7 @@ fn a_long_chat_is_read_where_somebody_goes() {
 
 #[test]
 fn another_level_shows_the_work_call_by_call() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let talk = Talk::begins(&world);
     talk.does(|chat| {
         chat.person("Look around");
@@ -425,7 +425,7 @@ fn another_level_shows_the_work_call_by_call() {
 
 #[test]
 fn what_a_row_names_opens_with_its_bytes() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.has_a_page();
     let talk = Talk::begins(&world);
     talk.does(|chat| {

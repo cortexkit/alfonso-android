@@ -943,9 +943,9 @@ dependencies = [
 
 [[package]]
 name = "cortexkit-trust"
-version = "0.1.4"
+version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "83789a716e61bfb4b0fe07fce66e2f1a4ec01e05a12323973d8f6fc7b2323644"
+checksum = "1b174977edac7249aca6dfdb44bf3079bc5422f4f471d0037a6562bdf2d1e0fe"
 dependencies = [
  "ed25519-dalek",
  "hex",
@@ -2879,6 +2879,7 @@ dependencies = [
  "cortexkit-fed-client",
  "cortexkit-fed-core",
  "cortexkit-tls",
+ "cortexkit-trust",
  "futures-util",
  "hex",
  "p256 0.13.2",
@@ -2985,6 +2986,7 @@ name = "phone-probe"
 version = "0.1.0"
 dependencies = [
  "cortexkit-fed-core",
+ "cortexkit-trust",
  "phone-all",
  "phone-artifacts",
  "phone-core",
@@ -3235,6 +3237,7 @@ dependencies = [
  "cortexkit-fed-client",
  "cortexkit-fed-core",
  "cortexkit-store",
+ "cortexkit-trust",
  "getrandom 0.4.4",
  "hmac 0.12.1",
  "phone-merge",

@@ -29,6 +29,7 @@ use super::devices::NOW;
 use super::service::{
     ACCOUNT, FAR_AHEAD, FakeService, Inside, No, ServiceSeen, phone_of, pin, refusal,
 };
+use super::signing_keys::{Certificate, KEY_LIST_ROUTE};
 use crate::computer::lock;
 
 /// The code in each mail, and the one with which a passkey ends.
@@ -120,6 +121,10 @@ pub(super) struct Accounts {
     /// Which request to join each challenge is about.
     possessions: HashMap<String, PossessionChallenge>,
     last_number: u64,
+    pub newer_certifier: bool,
+    pub certificate: Certificate,
+    proof_requests: Vec<(bool, Vec<u8>)>,
+    enrollment_challenges: Vec<Vec<u8>>,
 }
 
 /// A phone that has joined.
@@ -150,6 +155,7 @@ pub(super) struct Asked {
     pub bearer: String,
     /// The proof that the person has signed in just now.
     pub proof: Option<String>,
+    account_key_proof: bool,
     pub body: Vec<u8>,
 }
 
@@ -160,6 +166,15 @@ pub(super) type Said = (u16, String);
 pub(super) type Refused = (u16, &'static str);
 
 impl FakeService {
+    /// Each request that can return a certificate: whether it asked for proof, and its body.
+    pub fn account_key_requests(&self) -> Vec<(bool, Vec<u8>)> {
+        lock(&self.0.state).accounts.proof_requests.clone()
+    }
+
+    /// The enrollment intent each challenge was asked to sign.
+    pub fn enrollment_challenges(&self) -> Vec<Vec<u8>> {
+        lock(&self.0.state).accounts.enrollment_challenges.clone()
+    }
     /// From now on another device has to approve each phone that wants to join, or no longer. At first nobody has to.
     pub fn wants_approval(&self, wants: bool) {
         lock(&self.0.state).accounts.wants_approval = wants;
@@ -288,6 +303,17 @@ impl Inside {
             if accounts.is_away {
                 return Ok(());
             }
+            if matches!(
+                asked.route.as_str(),
+                "device/enroll" | "device/enrollments/collect"
+            ) {
+                accounts
+                    .proof_requests
+                    .push((asked.account_key_proof, asked.body.clone()));
+            }
+            if asked.route == "device/enroll/challenge" {
+                accounts.enrollment_challenges.push(asked.body.clone());
+            }
             let its = |(route, _): &(String, Instead)| *route == asked.route;
             let at = accounts.instead.iter().position(its);
             let instead = match accounts.takes_no_calls {
@@ -309,6 +335,16 @@ impl Inside {
             }
             None => {
                 let (status, body) = self.does(&asked);
+                let body = if status == 200
+                    && asked.account_key_proof
+                    && matches!(
+                        asked.route.as_str(),
+                        "device/enroll" | "device/enrollments/collect"
+                    ) {
+                    self.with_certificate(body)
+                } else {
+                    body
+                };
                 (status, Vec::new(), body)
             }
         };
@@ -330,6 +366,10 @@ impl Inside {
 
     fn does(&self, asked: &Asked) -> Said {
         let said = match (asked.method.as_str(), asked.route.as_str()) {
+            ("GET", KEY_LIST_ROUTE) if asked.bearer.is_empty() && asked.proof.is_none() => {
+                let newer = lock(&self.state).accounts.newer_certifier;
+                Ok((200, self.proof_keys.list(if newer { 2 } else { 1 })))
+            }
             ("POST", route) if route.starts_with("device/token/") => return self.renews(asked),
             ("POST", route) if route.starts_with("device/removals/self") => {
                 lock(&self.state).leaves(asked)
@@ -354,6 +394,25 @@ impl Inside {
             _ => Err((404, "not_found")),
         };
         said.unwrap_or_else(|(status, code)| (status, json!({ "error": code }).to_string()))
+    }
+
+    fn with_certificate(&self, body: String) -> String {
+        // The signed proof goes on the reply, not the service's record of the request.
+        let mut reply: Value = serde_json::from_str(&body).expect("an enrollment reply is JSON");
+        let Ok(pin) =
+            serde_json::from_value::<AccountSigningKeyPin>(reply["account_signing_key"].clone())
+        else {
+            return body;
+        };
+        let state = lock(&self.state);
+        let accounts = &state.accounts;
+        if let Some(proof) =
+            self.proof_keys
+                .certificate(accounts.certificate, accounts.newer_certifier, &pin)
+        {
+            reply["account_key_certificate"] = proof;
+        }
+        reply.to_string()
     }
 
     /// Something with the token of a phone that belongs to the account.
@@ -968,10 +1027,15 @@ async fn read(stream: &mut TcpStream) -> io::Result<Option<Asked>> {
     let bearer = headers.get("authorization").copied().unwrap_or_default();
     Ok(Some(Asked {
         method: method.to_owned(),
-        route: parts.join("/"),
+        route: if path == KEY_LIST_ROUTE {
+            path.to_owned()
+        } else {
+            parts.join("/")
+        },
         number,
         bearer: bearer.trim_start_matches("Bearer ").to_owned(),
         proof: headers.get("ck-step-up").map(|&proof| proof.to_owned()),
+        account_key_proof: headers.get("ck-account-key") == Some(&"1"),
         body,
     }))
 }

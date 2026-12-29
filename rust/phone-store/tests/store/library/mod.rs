@@ -14,6 +14,7 @@ mod log;
 mod proof_keys;
 mod rules;
 mod runs;
+pub mod signing_keys;
 mod tidy;
 
 use std::num::NonZeroU64;

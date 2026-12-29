@@ -169,7 +169,12 @@ internal fun WaitingPage(page: Page.WaitingForApproval, does: (OnJoining) -> Uni
             // Once somebody has let this phone in, there's no request left to cancel. Signing out takes the phone off the account.
             if (page.stopping == Stopping.AlreadyIn) SignOut(goes)
             else {
-                Failure(stopping?.takeIf { page.stopping != Stopping.UnderWay }?.let { say(it) })
+                val failure = when {
+                    page.accountKeyUnproven -> say(R.string.waiting_key_unproven)
+                    page.stopping == Stopping.UnderWay -> null
+                    else -> stopping?.let { say(it) }
+                }
+                Failure(failure)
                 val press = if (page.stopping == Stopping.UnderWay) Press.UnderWay else Press.Yes
                 MainButton(say(R.string.waiting_cancel), { does(OnJoining.StopWaiting) }, press, ButtonLook.Plain)
             }

@@ -991,6 +991,8 @@
     <!-- Title of the page while the phone is being added to the account. -->
     <string name="joining_title">Joining your account…</string>
     <string name="joining_no_connection">Couldn’t reach your account. Try again.</string>
+    <!-- After sign-in, when the phone cannot verify CortexKit’s proof for the key that signs the account’s list of devices. -->
+    <string name="joining_key_unproven">This phone couldn’t check that your account’s key comes from CortexKit, so it didn’t join. Update the app or try again later.</string>
     <!-- Button that repeats what has failed. -->
     <string name="try_again">Try again</string>
     <!-- Title of the page: another device has to let this phone in. -->
@@ -1002,6 +1004,8 @@
     <string name="waiting_cancel">Cancel request</string>
     <!-- After a tap on “Cancel request”. -->
     <string name="waiting_cancelling">Cancelling the request…</string>
+    <!-- On the page that waits for approval. The phone keeps checking, but won’t use the account’s signing key without CortexKit’s proof. -->
+    <string name="waiting_key_unproven">Couldn’t check that your account’s key comes from CortexKit.</string>
     <string name="waiting_cancel_failed">The request couldn’t be cancelled, so it still waits on your other devices. Try again.</string>
     <!-- “It” is the code. -->
     <string name="trouble_wrong_code">That code isn’t right. Check the email and type it again.</string>

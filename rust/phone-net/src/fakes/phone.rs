@@ -91,6 +91,7 @@ pub struct FakePhone {
     pub record: Arc<Mutex<Vec<Line>>>,
     key: Option<PublicKey>,
     service: RendezvousConfig,
+    signing_keys: crate::SigningKeys,
     sign_in: String,
     /// Where the computers on this machine are, each by its key. Neither a code nor a list can name such an address.
     found: Arc<Mutex<BTreeMap<String, String>>>,
@@ -121,6 +122,7 @@ impl FakePhone {
             key: None,
             service: RendezvousConfig::for_service(&service.url(), true)
                 .expect("it's the address of a service"),
+            signing_keys: service.signing_keys(),
             sign_in: service.url(),
             found: Arc::default(),
             folder,
@@ -220,6 +222,7 @@ impl FakePhone {
         Parts {
             store: self.store.clone(),
             service: self.service.clone(),
+            signing_keys: self.signing_keys.clone(),
             sign_in: self.sign_in.clone(),
             more_addresses: Arc::new(move || lock(&found).values().cloned().collect()),
             record: Arc::new(move |line| lock(&record).push(line)),

@@ -1859,11 +1859,13 @@ pub(crate) fn in_join_page<'a>(
             code: its_code,
             since: its_since,
             stopping: its_stopping,
+            account_key_unproven: its_account_key_unproven,
         } => {
             args.variant = flat::InJoinPageVariant::WaitingForApproval;
             args.code = Some(to.create_string(its_code));
             args.since = *its_since;
             args.stopping = in_join_stopping(its_stopping);
+            args.account_key_unproven = *its_account_key_unproven;
         }
         phone_join::Page::NoComputer {
             after_all: its_after_all,
@@ -1989,6 +1991,9 @@ pub(crate) fn in_join_trouble<'a>(
         }
         phone_join::Trouble::NoConnection => {
             args.variant = flat::InJoinTroubleVariant::NoConnection;
+        }
+        phone_join::Trouble::AccountKeyUnproven => {
+            args.variant = flat::InJoinTroubleVariant::AccountKeyUnproven;
         }
         phone_join::Trouble::Proxy(its_why) => {
             args.variant = flat::InJoinTroubleVariant::Proxy;

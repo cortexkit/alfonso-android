@@ -90,6 +90,7 @@ pub struct Phone {
     core: Handle,
     happens: Sender<Happens>,
     log: Log,
+    trust: Option<crate::proof::AlternateTrust>,
     check: Check,
     /// The folder. `None` until the script has named it.
     pub kept: Option<Kept>,
@@ -145,12 +146,17 @@ pub struct Phone {
 }
 
 impl Phone {
-    pub fn new(happens: Sender<Happens>, log: Log) -> Self {
+    pub fn new(
+        happens: Sender<Happens>,
+        log: Log,
+        trust: Option<crate::proof::AlternateTrust>,
+    ) -> Self {
         Self {
             cores: Arc::new(Cores::new()),
             core: 0,
             happens,
             log,
+            trust,
             check: Check::default(),
             kept: None,
             store: Arc::default(),
@@ -192,6 +198,19 @@ impl Phone {
             let message = "\"control_url\" isn't the https address of a service";
             Refusal::new("bad_request", message)
         })?;
+        let signing_keys = if phone_net::SigningKeys::is_cortexkit_service(&kept.control_url) {
+            phone_net::SigningKeys::default()
+        } else {
+            self.trust
+                .as_ref()
+                .and_then(|trust| trust.for_service(&kept.control_url))
+                .ok_or_else(|| {
+                    Refusal::new(
+                        "account_key_trust_required",
+                        "this service needs its own --root and --keys",
+                    )
+                })?
+        };
         let seed = random().map_err(|_| folder_failed())?;
         self.cores.close(self.core);
         *lock(&self.store) = Weak::new();
@@ -240,6 +259,7 @@ impl Phone {
             Parts {
                 store: its,
                 service: service.clone(),
+                signing_keys: signing_keys.clone(),
                 // Nobody signs in there, see `pass`.
                 sign_in: String::new(),
                 more_addresses: Arc::new(move || lock(&addresses).clone()),

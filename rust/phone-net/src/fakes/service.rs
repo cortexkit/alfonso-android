@@ -162,6 +162,7 @@ pub struct FakeService(pub(super) Arc<Inside>);
 pub(super) struct Inside {
     /// Signs the lists.
     pub keys: DeviceKeypair,
+    pub proof_keys: super::signing_keys::ProofKeys,
     address: String,
     pub log: Log<ServiceSeen>,
     pub state: Mutex<State>,
@@ -226,6 +227,7 @@ impl FakeService {
         let (listener, address) = bind().expect("the system has a free port");
         let inside = Arc::new(Inside {
             keys: DeviceKeypair::generate().expect("the system has random numbers"),
+            proof_keys: super::signing_keys::ProofKeys::new(),
             address,
             log: Log::new(),
             state: Mutex::default(),
@@ -537,6 +539,7 @@ impl Inside {
         // Requests without a socket behind them come to the same address.
         const REQUEST: &[u8] = b"GET /v1/device";
         const ANOTHER: &[u8] = b"GET /v1/accoun";
+        const KEY_LIST: &[u8] = b"GET /.well-kno";
         let mut beginning = [0; REQUEST.len()];
         if !matches!(stream.peek(&mut beginning).await, Ok(1..)) {
             return;
@@ -544,7 +547,7 @@ impl Inside {
         let has_a_body = ["POST", "PUT", "DELETE"]
             .iter()
             .any(|method| beginning.starts_with(method.as_bytes()));
-        if has_a_body || beginning == REQUEST || beginning == ANOTHER {
+        if has_a_body || beginning == REQUEST || beginning == ANOTHER || beginning == KEY_LIST {
             let _ = self.answer(&mut stream).await;
             return;
         }

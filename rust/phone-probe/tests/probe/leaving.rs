@@ -18,7 +18,7 @@ fn leaves(world: &World, script: &mut Script) {
 
 #[test]
 fn somebody_else_takes_the_phone_off_while_the_service_doesnt_answer() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     script.does("join", world.sign_in());
     world.service.is_away(true);
@@ -39,7 +39,7 @@ fn a_new_phone_is_on_no_list() {
 
 #[test]
 fn after_a_join_without_a_connection_it_tries_again_until_it_knows() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     world.service.is_away(true);
     let (code, _) = script.fails("join", world.sign_in());
@@ -56,7 +56,7 @@ fn after_a_join_without_a_connection_it_tries_again_until_it_knows() {
 
 #[test]
 fn a_request_that_waits_is_withdrawn_also_in_the_next_run() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.service.wants_approval(true);
     let (mut script, _) = Script::opens(&folder);
     for is_next_run in [false, true] {
@@ -81,7 +81,7 @@ fn a_request_that_waits_is_withdrawn_also_in_the_next_run() {
 
 #[test]
 fn after_a_failed_pairing_and_in_the_middle_of_one() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     script.does("join", world.sign_in());
     script.fails("pair", json!({"code": "no code"}));
@@ -97,7 +97,7 @@ fn after_a_failed_pairing_and_in_the_middle_of_one() {
 
 #[test]
 fn without_a_connection_nothing_is_lost_and_the_next_run_can_leave() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     script.does("join", world.sign_in());
     world.pairs(&mut script);
@@ -120,7 +120,7 @@ fn without_a_connection_nothing_is_lost_and_the_next_run_can_leave() {
 
 #[test]
 fn in_the_back_too() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     script.does("join", world.sign_in());
     script.does("back", json!({}));

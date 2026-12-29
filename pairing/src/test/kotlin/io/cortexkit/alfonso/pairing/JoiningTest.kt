@@ -137,8 +137,18 @@ class JoiningTest : ScreenTest() {
     }
 
     @Test
+    fun `account key proof is missing`() {
+        looks("03b-joining-key-unproven", listOf(Display.Light, Display.Large)) {
+            Joining(Page.Joining(Trouble.AccountKeyUnproven))
+        }
+        looks("03c-waiting-key-unproven", listOf(Display.Light)) {
+            Joining(Page.WaitingForApproval("4071 9385", now, Stopping.No, accountKeyUnproven = true))
+        }
+    }
+
+    @Test
     fun waiting() {
-        val page = Page.WaitingForApproval("4071 9385", now - 60_000, Stopping.No)
+        val page = Page.WaitingForApproval("4071 9385", now - 60_000, Stopping.No, accountKeyUnproven = false)
         looks("03c-waiting", Display.all) { Joining(page) }
         for (stopping in Stopping.entries - Stopping.No) looks("03c-waiting-${stopping.name.lowercase()}") { Joining(page.copy(stopping = stopping)) }
     }
@@ -366,7 +376,7 @@ class JoiningTest : ScreenTest() {
 
     @Test
     fun `cancelling a request that fails moves neither its button nor the code`() {
-        var page by mutableStateOf(Page.WaitingForApproval("4071 9385", now, Stopping.No))
+        var page by mutableStateOf(Page.WaitingForApproval("4071 9385", now, Stopping.No, accountKeyUnproven = false))
         screen({ Joining(page) }) {
             fun places() = listOf("Cancel request", "4071 9385").map { onNodeWithText(it, useUnmergedTree = true).getUnclippedBoundsInRoot() }
             val before = places()
@@ -441,8 +451,9 @@ class JoiningTest : ScreenTest() {
     @Test
     fun `each button of the other pages`() {
         taps(Page.Joining(Trouble.NoConnection), "Try again" to OnJoining.TryAgain, "Cancel" to OnJoining.Close)
-        taps(Page.WaitingForApproval("4071 9385", now, Stopping.No), "Cancel request" to OnJoining.StopWaiting)
-        taps(Page.WaitingForApproval("4071 9385", now, Stopping.AlreadyIn), "Sign out" to ToJoining.SignOut)
+        taps(Page.WaitingForApproval("4071 9385", now, Stopping.No, accountKeyUnproven = false), "Cancel request" to OnJoining.StopWaiting)
+        taps(Page.WaitingForApproval("4071 9385", now, Stopping.No, accountKeyUnproven = true), "Cancel request" to OnJoining.StopWaiting)
+        taps(Page.WaitingForApproval("4071 9385", now, Stopping.AlreadyIn, accountKeyUnproven = false), "Sign out" to ToJoining.SignOut)
         taps(noComputer, "Share the link" to ToJoining.ShareLink, "Copy the link" to ToJoining.CopyLink, "Sign out" to ToJoining.SignOut)
         taps(Page.NoComputer(true), "Remove this phone" to ToJoining.SignOut, "Add a computer" to OnJoining.Close)
         val pairing = Page.Pairing("home-pc", false, Phase.DidItAccept)

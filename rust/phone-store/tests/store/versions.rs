@@ -11,6 +11,7 @@ use cortexkit_fed_client::enrollment::{
 };
 use cortexkit_fed_client::remote_pairing::{PairingRecord, RemotePairingStore as _};
 use cortexkit_fed_client::{ClientStore as _, CredentialStore as _, SendLogState};
+use cortexkit_trust::KeyListState;
 use fed_core::frame::EffectRef;
 use phone_store::{
     AnswerPhotos, Counter, Error, FileChange, FileOwner, KeptCallEnd, KeptFile, KeptMessage,
@@ -22,6 +23,7 @@ use phone_views::{BellOrder, PairedComputer, StoreAction};
 use phone_voice::RecordingId;
 use rusqlite::Connection;
 
+use crate::library::signing_keys::Signer;
 use crate::library::{self as lib, ACCOUNT, BEGINNING, HOUR, key, peer};
 use crate::support::*;
 
@@ -270,6 +272,9 @@ fn fill_library(sent: &Arc<Sent>) {
     );
     lib::prove(&store, key(1), 1);
     store.offer_proof_key(key(2), &lib::challenge(2)).unwrap();
+    let signer = Signer::new();
+    let lists = store.signing_key_store(signer.root());
+    KeyListState::open(signer.root(), lists, &[signer.list(3).as_bytes()]).unwrap();
     for _ in 0..2 {
         let alerts = store.stage().unwrap().to_hex();
         store.activate(&alerts).unwrap();
@@ -301,7 +306,7 @@ fn fill_library(sent: &Arc<Sent>) {
 #[test]
 #[ignore = "writes a file into the repository"]
 fn make_the_file_of_this_version() {
-    let version = 1;
+    let version = 2;
     assert!(
         !old_file(version).exists(),
         "files of old versions stay as they are"
@@ -329,8 +334,14 @@ fn make_the_file_of_this_version() {
 /// A table that is empty in the old file would show nothing about how a new version reads it.
 #[test]
 fn the_file_of_this_version_has_a_line_of_every_kind() {
+    for version in [1, 2] {
+        check_tables(version);
+    }
+}
+
+fn check_tables(version: u32) {
     let folder = Folder::new();
-    fs::copy(old_file(1), folder.file("sent.db")).unwrap();
+    fs::copy(old_file(version), folder.file("sent.db")).unwrap();
     let connection = folder.sqlite("sent.db");
     let mut statement = connection
         .prepare("SELECT name FROM sqlite_schema WHERE type = 'table'")
@@ -338,6 +349,10 @@ fn the_file_of_this_version_has_a_line_of_every_kind() {
     let names = statement.query_map([], |row| row.get(0)).unwrap();
     let names: Vec<String> = names.map(Result::unwrap).collect();
     assert!(names.len() > 20);
+    assert_eq!(
+        names.iter().any(|name| name == "signing_key_lists"),
+        version == 2
+    );
     for name in names {
         let query = format!("SELECT EXISTS (SELECT 1 FROM \"{name}\")");
         let has_a_line: bool = connection.query_row(&query, [], |row| row.get(0)).unwrap();
@@ -347,8 +362,14 @@ fn the_file_of_this_version_has_a_line_of_every_kind() {
 
 #[test]
 fn a_file_of_each_version_opens_with_everything_in_it() {
+    for version in [1, 2] {
+        check_contents(version);
+    }
+}
+
+fn check_contents(version: u32) {
     let folder = Folder::new();
-    fs::copy(old_file(1), folder.file("sent.db")).unwrap();
+    fs::copy(old_file(version), folder.file("sent.db")).unwrap();
     // Each file that is made has another one, and it has to stay the same for ever.
     let query = "SELECT name FROM identity";
     let name: String = (folder
@@ -374,7 +395,7 @@ fn a_file_of_each_version_opens_with_everything_in_it() {
 
     let sent = Arc::new(store.sent);
     unlock(&sent);
-    check_library(&library(&sent));
+    check_library(&library(&sent), version);
     assert_eq!(sent.draft(&field("ada")), Ok(Some(draft("Hello Ada"))));
     let answer = sent.answer(&"q-1".into()).unwrap().unwrap();
     assert_eq!(
@@ -472,7 +493,7 @@ fn a_file_of_each_version_opens_with_everything_in_it() {
     assert_eq!(sent.identity().name, name);
 }
 
-fn check_library(store: &LibraryStore) {
+fn check_library(store: &LibraryStore, version: u32) {
     let to = peer(1, "epoch");
     let open = store.unsettled(&to.fingerprint).unwrap();
     assert_eq!(open.iter().map(|row| row.seq).collect::<Vec<_>>(), [2]);
@@ -543,6 +564,12 @@ fn check_library(store: &LibraryStore) {
     let keys = store.device_keys().unwrap().unwrap();
     assert_eq!(keys.public().as_bytes()[0], 0);
     assert_eq!(store.approval_key(), Ok(Some(lib::registration())));
+    let root = Signer::new().root();
+    let lists = KeyListState::open(root.clone(), store.signing_key_store(root), &[]).unwrap();
+    assert_eq!(
+        lists.current().unwrap().map(|list| list.seq()),
+        (version >= 2).then_some(3)
+    );
     assert_eq!(store.tap_key(), Ok(Some(Some(tap_key()))));
     let notice = SeenNotice {
         notice_id: "notice-1".to_owned(),
@@ -576,9 +603,9 @@ fn the_file_of_a_newer_app_is_refused_and_left_alone() {
     let folder = Folder::new();
     let identity = folder.open().sent.identity();
     let version = |change: &str| folder.sqlite("sent.db").execute(change, []).unwrap();
-    version("INSERT INTO cortexkit_schema_version VALUES ('sent', 2, 0)");
+    version("INSERT INTO cortexkit_schema_version VALUES ('sent', 3, 0)");
     assert_eq!(folder.try_open().err(), Some(Error::NewerApp));
     assert_eq!(folder.names("sent-aside"), [""; 0]);
-    version("DELETE FROM cortexkit_schema_version WHERE version = 2");
+    version("DELETE FROM cortexkit_schema_version WHERE version = 3");
     assert_eq!(folder.open().sent.identity(), identity);
 }

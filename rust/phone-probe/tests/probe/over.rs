@@ -29,7 +29,7 @@ fn is_not_shown(script: &mut Script, page: &str) {
 
 #[test]
 fn a_command_is_followed_to_its_end_and_the_chat_stands_where_it_stood() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let talk = Talk::begins(&world);
     talk.does(|chat| {
         chat.person("Water the garden");
@@ -117,7 +117,7 @@ fn a_command_is_followed_to_its_end_and_the_chat_stands_where_it_stood() {
 
 #[test]
 fn of_a_long_output_the_page_says_how_long_it_is() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let talk = Talk::begins(&world);
     talk.does(|chat| {
         chat.run("count", "foreground");
@@ -147,7 +147,7 @@ fn of_a_long_output_the_page_says_how_long_it_is() {
 
 #[test]
 fn hits_are_found_opened_in_the_chat_and_come_back() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let talk = Talk::begins(&world);
     let mut number = 0;
     talk.does(|chat| {

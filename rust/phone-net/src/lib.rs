@@ -111,6 +111,7 @@ mod roster;
 mod routes;
 mod secrets;
 mod signatures;
+mod signing_keys;
 mod tasks;
 mod watches;
 mod web;
@@ -120,6 +121,7 @@ mod words;
 pub mod fakes;
 
 pub use driver::{MoreAddresses, NetDriver, Numbered, Parts, maker};
+pub use signing_keys::SigningKeys;
 #[cfg(feature = "traffic")]
 mod traffic;
 #[cfg(feature = "traffic")]

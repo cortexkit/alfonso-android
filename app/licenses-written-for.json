@@ -94,7 +94,7 @@
   "cortexkit-store 0.5.6",
   "cortexkit-store-types 0.2.4",
   "cortexkit-tls 0.1.5",
-  "cortexkit-trust 0.1.4",
+  "cortexkit-trust 0.1.6",
   "cpubits 0.1.1",
   "cpufeatures 0.2.17",
   "cpufeatures 0.3.2",
@@ -415,7 +415,7 @@
   "zlib-rs 0.6.10",
   "zmij 1.0.23"
  ],
- "sums of the crates": "4ea32f9cde79fb26f2ae56cec24d25db8f060d0a865b1a0894989e131d21a126",
+ "sums of the crates": "a3cc51c181df600d56edbff56a8f447f358272b9e5c462bfa8c73ab812333e28",
  "Android's libraries": [
   "androidx.activity:activity:1.13.1",
   "androidx.activity:activity-compose:1.13.1",
@@ -613,7 +613,7 @@
   "design/licenses/Lucide-ISC.txt": "3c57143f22dac950efebf84002e360bba5458c7b90fe583b0667aaaef1a7256e",
   "design/licenses/models.dev-MIT.txt": "dc2dc41c9fea2fd3c41c21c6f484844cab367800b88ff24781f980ad3a9d160a"
  },
- "page": "0b4ae8f1f0d6df9664edd6a06b16cb26637797e5a51348e729e1da7f1d1b88aa",
+ "page": "c104f653cc302b972d9db287a22e6c2b986cb8e7241671e65179639a2034d197",
  "parts": {
   "io.github.webrtc-sdk:android": "bf8ecc1743437161a291d5dfc44c97dfa8740335c263e358c9031f41fad88603"
  }

@@ -484,7 +484,11 @@ impl Joining {
                         None
                     }
                     Page::Joining { trouble: Some(trouble) } => {
-                        let message = "the account's service couldn't be reached";
+                        let message = if matches!(trouble, Trouble::AccountKeyUnproven) {
+                            "the account's signing key couldn't be proven"
+                        } else {
+                            "the account's service couldn't be reached"
+                        };
                         Some(Err(Refusal::new(trouble_code(trouble), message)))
                     }
                     Page::SignIn {

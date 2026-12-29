@@ -19,6 +19,7 @@ mod pairing;
 mod proof_keys;
 mod registry;
 mod seals;
+mod signing_keys;
 mod tidy;
 
 use std::collections::HashMap;
@@ -38,6 +39,8 @@ pub(crate) use computers::read_members;
 pub use computers::{Membership, SavedComputer, computer_key, public_key};
 pub use proof_keys::{ProofKey, Standing};
 pub use seals::Seals;
+pub(crate) use signing_keys::KeyListRow;
+pub use signing_keys::SigningKeyStore;
 
 /// The time of day in Unix milliseconds. It can jump.
 pub type Clock = Arc<dyn Fn() -> Millis + Send + Sync>;

@@ -8,7 +8,7 @@ publish.workspace = true
 [features]
 traffic = []
 # A computer and an account service on this machine, for tests. Never in the app.
-fakes = ["dep:phone-chat", "dep:chat-outbox", "dep:hex", "dep:phone-files", "dep:tokio-tungstenite", "phone-files/fakes", "tokio/net", "tokio/io-util"]
+fakes = ["dep:phone-chat", "dep:chat-outbox", "dep:hex", "dep:phone-files", "dep:tokio-tungstenite", "phone-files/fakes", "phone-store/fakes", "tokio/net", "tokio/io-util"]
 
 [dependencies]
 async-trait = "0.1"
@@ -16,6 +16,7 @@ async-trait = "0.1"
 base64 = "0.22"
 cortexkit-fed-client.workspace = true
 cortexkit-fed-core.workspace = true
+cortexkit-trust.workspace = true
 # Which proxy a request of this crate's own has to go over. The client library brings the same version, and both ask one setting.
 cortexkit-tls = "0.1.4"
 futures-util = { version = "0.3", default-features = false, features = ["std", "async-await-macro"] }

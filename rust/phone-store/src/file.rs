@@ -697,12 +697,12 @@ mod tests {
             ),
             (
                 "version",
-                "UPDATE cortexkit_schema_version SET version = 9",
+                "UPDATE cortexkit_schema_version SET version = 9 WHERE version = 2",
                 damaged,
             ),
             (
                 "newer",
-                "INSERT INTO cortexkit_schema_version VALUES ('sent', 2, 0); DROP TABLE drafts",
+                "INSERT INTO cortexkit_schema_version VALUES ('sent', 3, 0); DROP TABLE drafts",
                 stays(),
             ),
             (

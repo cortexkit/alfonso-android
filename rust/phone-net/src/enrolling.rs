@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use cortexkit_fed_client::enrollment::{
     EnrollmentClient, EnrollmentError, EnrollmentOutcome, EnrollmentStore as _, PendingEnrollment,
-    StartEnrollment, TerminalReason,
+    StartEnrollment, TerminalReason, UnprovenReason,
 };
 use cortexkit_fed_client::{CredentialStore as _, StoreError};
 use fed_core::rdv::approval_wire::EnrollmentView;
@@ -282,6 +282,17 @@ impl Enrolling {
             keys.map_err(|error| EnrollmentError::Store(StoreError::Backend(error.into())))?;
         let keys = Arc::new(keys.ok_or(EnrollmentError::ActiveCredentialMismatch)?);
         let store = self.shared.store.clone();
+        let signing_keys = self
+            .shared
+            .signing_keys
+            .for_enrollment(
+                &store,
+                &https(&self.shared.service.control_url),
+                self.shared.record.clone(),
+            )
+            .ok_or(EnrollmentError::AccountKeyUnproven(
+                UnprovenReason::NoActiveKey,
+            ))?;
         let client = EnrollmentClient::new(
             store.clone(),
             store.clone(),
@@ -290,7 +301,11 @@ impl Enrolling {
             Some(store),
         );
         let is_plain = self.shared.service.allow_insecure_enrollment;
-        self.client = Some(client.with_insecure_http(is_plain));
+        self.client = Some(
+            client
+                .with_insecure_http(is_plain)
+                .with_signing_keys(signing_keys),
+        );
         Ok(())
     }
 

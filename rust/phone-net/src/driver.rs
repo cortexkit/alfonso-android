@@ -61,6 +61,8 @@ pub struct Parts {
     pub store: Arc<LibraryStore>,
     /// Where the account's service is that has the list of devices and the relay. The phone joins the account there.
     pub service: RendezvousConfig,
+    /// The public trust root for enrollment. The app uses CortexKit's built-in root and list.
+    pub signing_keys: crate::SigningKeys,
     /// The address of the account service where the person signs in, for example `https://account.example`. It isn't the same
     /// service as the one above.
     pub sign_in: String,

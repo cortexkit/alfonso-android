@@ -4410,10 +4410,10 @@ impl flatbuffers::SimpleToVerifyInSlice for InJoinWay {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_JOIN_TROUBLE_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_JOIN_TROUBLE_VARIANT: u8 = 14;
+pub const ENUM_MAX_IN_JOIN_TROUBLE_VARIANT: u8 = 15;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_JOIN_TROUBLE_VARIANT: [InJoinTroubleVariant; 15] = [
+pub const ENUM_VALUES_IN_JOIN_TROUBLE_VARIANT: [InJoinTroubleVariant; 16] = [
   InJoinTroubleVariant::WrongCode,
   InJoinTroubleVariant::TooManyTries,
   InJoinTroubleVariant::Expired,
@@ -4422,6 +4422,7 @@ pub const ENUM_VALUES_IN_JOIN_TROUBLE_VARIANT: [InJoinTroubleVariant; 15] = [
   InJoinTroubleVariant::WayNotThere,
   InJoinTroubleVariant::DidntWork,
   InJoinTroubleVariant::NoConnection,
+  InJoinTroubleVariant::AccountKeyUnproven,
   InJoinTroubleVariant::Proxy,
   InJoinTroubleVariant::MaybeAccepted,
   InJoinTroubleVariant::Interrupted,
@@ -4444,16 +4445,17 @@ impl InJoinTroubleVariant {
   pub const WayNotThere: Self = Self(5);
   pub const DidntWork: Self = Self(6);
   pub const NoConnection: Self = Self(7);
-  pub const Proxy: Self = Self(8);
-  pub const MaybeAccepted: Self = Self(9);
-  pub const Interrupted: Self = Self(10);
-  pub const NoMailReachesIt: Self = Self(11);
-  pub const AddressHasAccount: Self = Self(12);
-  pub const Refused: Self = Self(13);
-  pub const AppTooOld: Self = Self(14);
+  pub const AccountKeyUnproven: Self = Self(8);
+  pub const Proxy: Self = Self(9);
+  pub const MaybeAccepted: Self = Self(10);
+  pub const Interrupted: Self = Self(11);
+  pub const NoMailReachesIt: Self = Self(12);
+  pub const AddressHasAccount: Self = Self(13);
+  pub const Refused: Self = Self(14);
+  pub const AppTooOld: Self = Self(15);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 14;
+  pub const ENUM_MAX: u8 = 15;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::WrongCode,
     Self::TooManyTries,
@@ -4463,6 +4465,7 @@ impl InJoinTroubleVariant {
     Self::WayNotThere,
     Self::DidntWork,
     Self::NoConnection,
+    Self::AccountKeyUnproven,
     Self::Proxy,
     Self::MaybeAccepted,
     Self::Interrupted,
@@ -4482,6 +4485,7 @@ impl InJoinTroubleVariant {
       Self::WayNotThere => Some("WayNotThere"),
       Self::DidntWork => Some("DidntWork"),
       Self::NoConnection => Some("NoConnection"),
+      Self::AccountKeyUnproven => Some("AccountKeyUnproven"),
       Self::Proxy => Some("Proxy"),
       Self::MaybeAccepted => Some("MaybeAccepted"),
       Self::Interrupted => Some("Interrupted"),
@@ -105929,23 +105933,24 @@ impl<'a> InJoinPage<'a> {
   pub const VT_CODE: flatbuffers::VOffsetT = 24;
   pub const VT_SINCE: flatbuffers::VOffsetT = 26;
   pub const VT_STOPPING: flatbuffers::VOffsetT = 28;
-  pub const VT_AFTER_ALL: flatbuffers::VOffsetT = 30;
-  pub const VT_NAME: flatbuffers::VOffsetT = 32;
-  pub const VT_PROVES_AGAIN: flatbuffers::VOffsetT = 34;
-  pub const VT_PHASE: flatbuffers::VOffsetT = 36;
-  pub const VT_PAIRED_NAME: flatbuffers::VOffsetT = 38;
-  pub const VT_PROOF: flatbuffers::VOffsetT = 40;
-  pub const VT_WHY: flatbuffers::VOffsetT = 42;
-  pub const VT_AGAIN: flatbuffers::VOffsetT = 44;
-  pub const VT_COMPUTER: flatbuffers::VOffsetT = 46;
-  pub const VT_CONFIRMING_NAME: flatbuffers::VOffsetT = 48;
-  pub const VT_CONFIRMING_PHASE: flatbuffers::VOffsetT = 50;
-  pub const VT_CONFIRMING_ENDED_NAME: flatbuffers::VOffsetT = 52;
-  pub const VT_CONFIRMER: flatbuffers::VOffsetT = 54;
-  pub const VT_CONFIRMING_ENDED_WHY: flatbuffers::VOffsetT = 56;
-  pub const VT_CONFIRMING_ENDED_AGAIN: flatbuffers::VOffsetT = 58;
-  pub const VT_IS_CHECKING: flatbuffers::VOffsetT = 60;
-  pub const VT_CONFIRMING_ENDED_TROUBLE: flatbuffers::VOffsetT = 62;
+  pub const VT_ACCOUNT_KEY_UNPROVEN: flatbuffers::VOffsetT = 30;
+  pub const VT_AFTER_ALL: flatbuffers::VOffsetT = 32;
+  pub const VT_NAME: flatbuffers::VOffsetT = 34;
+  pub const VT_PROVES_AGAIN: flatbuffers::VOffsetT = 36;
+  pub const VT_PHASE: flatbuffers::VOffsetT = 38;
+  pub const VT_PAIRED_NAME: flatbuffers::VOffsetT = 40;
+  pub const VT_PROOF: flatbuffers::VOffsetT = 42;
+  pub const VT_WHY: flatbuffers::VOffsetT = 44;
+  pub const VT_AGAIN: flatbuffers::VOffsetT = 46;
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 48;
+  pub const VT_CONFIRMING_NAME: flatbuffers::VOffsetT = 50;
+  pub const VT_CONFIRMING_PHASE: flatbuffers::VOffsetT = 52;
+  pub const VT_CONFIRMING_ENDED_NAME: flatbuffers::VOffsetT = 54;
+  pub const VT_CONFIRMER: flatbuffers::VOffsetT = 56;
+  pub const VT_CONFIRMING_ENDED_WHY: flatbuffers::VOffsetT = 58;
+  pub const VT_CONFIRMING_ENDED_AGAIN: flatbuffers::VOffsetT = 60;
+  pub const VT_IS_CHECKING: flatbuffers::VOffsetT = 62;
+  pub const VT_CONFIRMING_ENDED_TROUBLE: flatbuffers::VOffsetT = 64;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -105981,6 +105986,7 @@ impl<'a> InJoinPage<'a> {
     builder.add_again(args.again);
     builder.add_proves_again(args.proves_again);
     builder.add_after_all(args.after_all);
+    builder.add_account_key_unproven(args.account_key_unproven);
     builder.add_stopping(args.stopping);
     builder.add_checking(args.checking);
     builder.add_sending(args.sending);
@@ -106081,6 +106087,13 @@ impl<'a> InJoinPage<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<InJoinStopping>(InJoinPage::VT_STOPPING, Some(InJoinStopping::No)).unwrap()}
+  }
+  #[inline]
+  pub fn account_key_unproven(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InJoinPage::VT_ACCOUNT_KEY_UNPROVEN, Some(false)).unwrap()}
   }
   #[inline]
   pub fn after_all(&self) -> bool {
@@ -106223,6 +106236,7 @@ impl flatbuffers::Verifiable for InJoinPage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("code", Self::VT_CODE, false)?
      .visit_field::<i64>("since", Self::VT_SINCE, false)?
      .visit_field::<InJoinStopping>("stopping", Self::VT_STOPPING, false)?
+     .visit_field::<bool>("account_key_unproven", Self::VT_ACCOUNT_KEY_UNPROVEN, false)?
      .visit_field::<bool>("after_all", Self::VT_AFTER_ALL, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("name", Self::VT_NAME, false)?
      .visit_field::<bool>("proves_again", Self::VT_PROVES_AGAIN, false)?
@@ -106258,6 +106272,7 @@ pub struct InJoinPageArgs<'a> {
     pub code: Option<flatbuffers::WIPOffset<&'a str>>,
     pub since: i64,
     pub stopping: InJoinStopping,
+    pub account_key_unproven: bool,
     pub after_all: bool,
     pub name: Option<flatbuffers::WIPOffset<&'a str>>,
     pub proves_again: bool,
@@ -106293,6 +106308,7 @@ impl<'a> Default for InJoinPageArgs<'a> {
       code: None,
       since: 0,
       stopping: InJoinStopping::No,
+      account_key_unproven: false,
       after_all: false,
       name: None,
       proves_again: false,
@@ -106370,6 +106386,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InJoinPageBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_stopping(&mut self, stopping: InJoinStopping) {
     self.fbb_.push_slot::<InJoinStopping>(InJoinPage::VT_STOPPING, stopping, InJoinStopping::No);
+  }
+  #[inline]
+  pub fn add_account_key_unproven(&mut self, account_key_unproven: bool) {
+    self.fbb_.push_slot::<bool>(InJoinPage::VT_ACCOUNT_KEY_UNPROVEN, account_key_unproven, false);
   }
   #[inline]
   pub fn add_after_all(&mut self, after_all: bool) {
@@ -106470,6 +106490,7 @@ impl core::fmt::Debug for InJoinPage<'_> {
       ds.field("code", &self.code());
       ds.field("since", &self.since());
       ds.field("stopping", &self.stopping());
+      ds.field("account_key_unproven", &self.account_key_unproven());
       ds.field("after_all", &self.after_all());
       ds.field("name", &self.name());
       ds.field("proves_again", &self.proves_again());

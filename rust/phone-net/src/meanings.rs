@@ -410,8 +410,19 @@ pub(crate) fn not_joined(error: &EnrollmentError, now: Millis) -> (JoinFailure, 
             (failure, format!("no connection: {fault:?}"))
         }
         EnrollmentError::AppTooOld => (JoinFailure::AppTooOld, "426".to_owned()),
-        EnrollmentError::Refusal { code, status, .. } => {
-            (refused(*status, code), format!("{status} {code}"))
+        EnrollmentError::Refusal {
+            code,
+            status,
+            retry,
+        } => {
+            let failure = if *status == 503 && *retry > 0 {
+                JoinFailure::ServiceBusy {
+                    wait: Millis::try_from(retry.saturating_mul(1_000)).unwrap_or(Millis::MAX),
+                }
+            } else {
+                refused(*status, code)
+            };
+            (failure, format!("{status} {code}"))
         }
         EnrollmentError::StartRefusal {
             code,
@@ -420,12 +431,11 @@ pub(crate) fn not_joined(error: &EnrollmentError, now: Millis) -> (JoinFailure, 
             ..
         } => {
             let code = code.as_deref().unwrap_or("no code");
-            let until = retry.map(|wait| {
-                let wait = Millis::try_from(wait.as_millis()).unwrap_or(Millis::MAX);
-                now.saturating_add(wait)
-            });
-            let means = match (*status, not_yet(code, until)) {
-                (429, Some(refusal)) => JoinFailure::Refused(refusal),
+            let wait = retry.map(|wait| Millis::try_from(wait.as_millis()).unwrap_or(Millis::MAX));
+            let until = wait.map(|wait| now.saturating_add(wait));
+            let means = match (*status, wait, not_yet(code, until)) {
+                (429, _, Some(refusal)) => JoinFailure::Refused(refusal),
+                (503, Some(wait), _) => JoinFailure::ServiceBusy { wait },
                 _ => refused(*status, code),
             };
             (means, format!("{status} {code}"))
@@ -456,10 +466,10 @@ pub(crate) fn not_joined(error: &EnrollmentError, now: Millis) -> (JoinFailure, 
             (JoinFailure::Broken, "another account or device".to_owned())
         }
         EnrollmentError::Invalid(_) => (JoinFailure::Broken, "without sense".to_owned()),
-        // The library says this one only to an app that has given it a list of CortexKit's signing keys, and this one gives it none.
-        EnrollmentError::AccountKeyUnproven(_) => {
-            (JoinFailure::Broken, "account_key_unproven".to_owned())
-        }
+        EnrollmentError::AccountKeyUnproven(reason) => (
+            JoinFailure::AccountKeyUnproven,
+            format!("account_key_unproven: {reason}"),
+        ),
         EnrollmentError::Provider(_) => (JoinFailure::Broken, "the phone's own keys".to_owned()),
         EnrollmentError::Task(_) => (JoinFailure::Broken, "a task has ended".to_owned()),
         EnrollmentError::Store(error) => {
@@ -708,7 +718,13 @@ mod tests {
                 day,
                 JoinFailure::Refused(JoinRefusal::TooManyWaiting),
             ),
-            (503, "busy", day, JoinFailure::NoConnection),
+            (
+                503,
+                "busy",
+                day,
+                JoinFailure::ServiceBusy { wait: 86_400_000 },
+            ),
+            (503, "busy", None, JoinFailure::NoConnection),
         ] {
             assert_eq!(refused(status, code, retry), expected, "{status} {code}");
         }

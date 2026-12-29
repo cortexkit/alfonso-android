@@ -3044,6 +3044,7 @@ pub(crate) fn make_in_join_page(random: &mut Random) -> phone_join::Page {
             code: random.text(),
             since: random.number(),
             stopping: make_in_join_stopping(random),
+            account_key_unproven: random.yes(),
         },
         4 => phone_join::Page::NoComputer {
             after_all: random.yes(),
@@ -3159,6 +3160,7 @@ pub(crate) fn text_in_join_page(out: &mut String, from: &phone_join::Page) {
             code: its_code,
             since: its_since,
             stopping: its_stopping,
+            account_key_unproven: its_account_key_unproven,
         } => {
             out.push_str("WaitingForApproval(");
             out.push_str("code=");
@@ -3167,6 +3169,8 @@ pub(crate) fn text_in_join_page(out: &mut String, from: &phone_join::Page) {
             let _ = write!(out, "{}", its_since);
             out.push_str(", stopping=");
             text_in_join_stopping(out, its_stopping);
+            out.push_str(", accountKeyUnproven=");
+            let _ = write!(out, "{}", its_account_key_unproven);
             out.push(')');
         }
         phone_join::Page::NoComputer {
@@ -3321,7 +3325,7 @@ pub(crate) fn text_in_join_address(out: &mut String, from: &phone_join::Address)
 }
 
 pub(crate) fn make_in_join_trouble(random: &mut Random) -> phone_join::Trouble {
-    match random.variant("phone_join::Trouble", 15) {
+    match random.variant("phone_join::Trouble", 16) {
         0 => phone_join::Trouble::WrongCode,
         1 => phone_join::Trouble::TooManyTries,
         2 => phone_join::Trouble::Expired,
@@ -3332,12 +3336,13 @@ pub(crate) fn make_in_join_trouble(random: &mut Random) -> phone_join::Trouble {
         5 => phone_join::Trouble::WayNotThere(make_in_join_way(random)),
         6 => phone_join::Trouble::DidntWork,
         7 => phone_join::Trouble::NoConnection,
-        8 => phone_join::Trouble::Proxy(make_in_join_proxy_trouble(random)),
-        9 => phone_join::Trouble::MaybeAccepted,
-        10 => phone_join::Trouble::Interrupted,
-        11 => phone_join::Trouble::NoMailReachesIt,
-        12 => phone_join::Trouble::AddressHasAccount(make_in_join_account_ways(random)),
-        13 => phone_join::Trouble::Refused(make_in_join_refusal(random)),
+        8 => phone_join::Trouble::AccountKeyUnproven,
+        9 => phone_join::Trouble::Proxy(make_in_join_proxy_trouble(random)),
+        10 => phone_join::Trouble::MaybeAccepted,
+        11 => phone_join::Trouble::Interrupted,
+        12 => phone_join::Trouble::NoMailReachesIt,
+        13 => phone_join::Trouble::AddressHasAccount(make_in_join_account_ways(random)),
+        14 => phone_join::Trouble::Refused(make_in_join_refusal(random)),
         _ => phone_join::Trouble::AppTooOld,
     }
 }
@@ -3375,6 +3380,9 @@ pub(crate) fn text_in_join_trouble(out: &mut String, from: &phone_join::Trouble)
         }
         phone_join::Trouble::NoConnection => {
             out.push_str("NoConnection");
+        }
+        phone_join::Trouble::AccountKeyUnproven => {
+            out.push_str("AccountKeyUnproven");
         }
         phone_join::Trouble::Proxy(its_why) => {
             out.push_str("Proxy(");
