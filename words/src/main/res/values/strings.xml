@@ -3556,7 +3556,7 @@
     <!-- How a piece of work ended. -->
     <string name="how_failed">Failed</string>
     <!-- How a piece of work ended. -->
-    <string name="how_failed_with_reason">Failed: “<xliff:g id="reason" example="out of disk space">%1$s</xliff:g>”</string>
+    <string name="how_failed_with_reason">Failed: <xliff:g id="reason" example="No model was available for this task.">%1$s</xliff:g></string>
     <!-- How a piece of work or a command ended: somebody has stopped it. -->
     <string name="how_stopped">Stopped</string>
     <!-- “This” is a piece of work. -->
@@ -4385,6 +4385,11 @@
     <string name="context_summary_failed">Summarizing history paused after a failed run</string>
     <!-- On the card: when it goes on by itself. -->
     <string name="context_summary_again">Tries again at <xliff:g id="time" example="14:05">%1$s</xliff:g></string>
+    <!-- Title of a card: summarizing waits because a spending limit that the person has set is reached. When it is tried again stands below. -->
+    <string name="command_spend_limit">Waiting for your spending limit.</string>
+    <!-- Title of a card: summarizing waits because nobody could say how much has been spent. It doesn’t say that a limit is reached. When it is tried
+         again stands below. -->
+    <string name="command_spend_check">Waiting to check your spending limits.</string>
     <!-- Title of a card: the summaries are finished. -->
     <string name="context_summarized">History summarized</string>
     <!-- Title of a card: the summaries are finished. -->
@@ -7427,6 +7432,8 @@
     <string name="recovery_again_note">You won’t be asked to approve it again.</string>
     <string name="recovery_expired">This request expired. Ask again on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
     <string name="recovery_cant_make_ask">Couldn’t make the file. Ask again on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
+    <!-- Below the reason why the recovery file couldn't be made, when it has no advice of its own. -->
+    <string name="recovery_ask_again_on">Ask again on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
     <string name="recovery_no_answer"><xliff:g id="computer" example="Studio">%1$s</xliff:g> didn’t answer in time. Ask again there.</string>
     <string name="recovery_was_approved">This phone has already approved this once. If you don’t have the file, ask again on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
     <string name="recovery_home_on"><xliff:g id="computer" example="Studio">%1$s</xliff:g>’s vault is kept on <xliff:g id="other_computer" example="Attic">%2$s</xliff:g>. Ask there.</string>
@@ -7642,8 +7649,10 @@
     <string name="journey_stopped_itself">It couldn’t finish, so it stopped before <xliff:g id="computer" example="Studio">%1$s</xliff:g> took it over.</string>
     <!-- “It” in the beginning is the move, “it over” the Fonso. -->
     <string name="journey_stopped_itself_unknown">It couldn’t finish, so it stopped before the other computer took it over.</string>
-    <string name="journey_service_newer"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> has newer data for <xliff:g id="fonso" example="Mila">%2$s</xliff:g> on <xliff:g id="computer" example="Studio">%3$s</xliff:g>.</string>
-    <string name="journey_service_newer_unknown"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> has newer data for <xliff:g id="fonso" example="Mila">%2$s</xliff:g> on the other computer.</string>
+    <!-- Why the move stopped: that computer has something of the Fonso that the arriving copy lacks. Nobody knows which of the two is newer. -->
+    <string name="journey_service_newer"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> already has data for <xliff:g id="fonso" example="Mila">%2$s</xliff:g> on <xliff:g id="computer" example="Studio">%3$s</xliff:g> that the move would replace.</string>
+    <!-- Why the move stopped: that computer has something of the Fonso that the arriving copy lacks. Nobody knows which of the two is newer. -->
+    <string name="journey_service_newer_unknown"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> already has data for <xliff:g id="fonso" example="Mila">%2$s</xliff:g> on the other computer that the move would replace.</string>
     <string name="journey_service_not_verified"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> couldn’t verify <xliff:g id="fonso" example="Mila">%2$s</xliff:g>’s data on <xliff:g id="computer" example="Studio">%3$s</xliff:g>.</string>
     <string name="journey_service_not_verified_unknown"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> couldn’t verify <xliff:g id="fonso" example="Mila">%2$s</xliff:g>’s data on the other computer.</string>
     <string name="journey_service_not_prepared"><xliff:g id="service" example="Credential Vault">%1$s</xliff:g> couldn’t prepare <xliff:g id="fonso" example="Mila">%2$s</xliff:g>’s data for the move.</string>

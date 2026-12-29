@@ -10,6 +10,7 @@ import io.cortexkit.alfonso.bridge.automations.Line
 import io.cortexkit.alfonso.bridge.automations.QuestionId
 import io.cortexkit.alfonso.bridge.automations.Sheet
 import io.cortexkit.alfonso.bridge.automations.View
+import io.cortexkit.alfonso.bridge.causes.Trouble
 
 /** What the person does on the page. */
 sealed interface OnAutomations {
@@ -55,6 +56,14 @@ data class AutomationsPage(
     val facts: Facts,
     /** The open sheet. */
     val sheet: Sheet?,
+    /** What is in the way of the automation on the open sheet. */
+    val standingExplanation: Trouble?,
+    /** Why its details could not be read. */
+    val detailsExplanation: Trouble?,
+    /** The failed runs that have a shared sentence. */
+    val runExplanations: List<RunExplanation>,
+    /** General refusals of recent changes that have a shared sentence. */
+    val changeExplanations: List<AutomationRefusal>,
     /** So many characters a text field for a search takes, as Unicode counts them. */
     val longestSearch: Long,
     /**
@@ -62,4 +71,20 @@ data class AutomationsPage(
      * them.
      */
     val fonsos: List<Fonso>,
+)
+
+/** A recent run whose failure has a shared explanation. */
+data class RunExplanation(
+    /** The run the explanation is for. */
+    val id: String,
+    /** What went wrong. */
+    val trouble: Trouble,
+)
+
+/** A refusal of a change to an automation. */
+data class AutomationRefusal(
+    /** The automation that was to change. */
+    val key: AutomationKey,
+    /** What went wrong. */
+    val trouble: Trouble,
 )

@@ -8,6 +8,7 @@ use phone_automations::{
     self as rules, Action, AskId, AutomationKey, CallId, Came, End, InWorkspace, Line, ListChange,
     QuestionId, Sheet, View, WatchEnd, WatchId,
 };
+use phone_feature::causes::{KnownNames, Trouble};
 use phone_feature::{
     Call, Change, Computer, ComputerKey, Event, Facts, Failure, Feature, Fonso, Lane, Millis, Now,
     Number, Numbers, Offer, Order, PageNumber, Patience, Random, Reach, Session, Tap, TapEnd,
@@ -71,10 +72,36 @@ pub struct AutomationsPage {
     pub facts: Arc<rules::Facts>,
     /// The open sheet.
     pub sheet: Option<Arc<Sheet>>,
+    /// What is in the way of the automation on the open sheet.
+    pub standing_explanation: Option<Box<Trouble>>,
+    /// Why its details could not be read.
+    pub details_explanation: Option<Box<Trouble>>,
+    /// The failed runs that have a shared sentence.
+    pub run_explanations: Vec<RunExplanation>,
+    /// General refusals of recent changes that have a shared sentence.
+    pub change_explanations: Vec<AutomationRefusal>,
     /// So many characters a text field for a search takes, as Unicode counts them.
     pub longest_search: u32,
     /// All Fonsos, with their names and faces. The lines and the sheet have only ids, and the filter has a choice of them.
     pub fonsos: Arc<[Fonso]>,
+}
+
+/// A recent run whose failure has a shared explanation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RunExplanation {
+    /// The run the explanation is for.
+    pub id: Arc<str>,
+    /// What went wrong.
+    pub trouble: Trouble,
+}
+
+/// A refusal of a change to an automation.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AutomationRefusal {
+    /// The automation that was to change.
+    pub key: AutomationKey,
+    /// What went wrong.
+    pub trouble: Trouble,
 }
 
 /// The rules, and what they needn't know: numbers, sessions and the page.
@@ -249,7 +276,7 @@ impl Automations {
         }
         let came = match &result {
             Ok(body) => Came::Answer(body),
-            Err(Failure::Refused { code, .. }) => Came::Refused(code),
+            Err(Failure::Refused { code, detail, .. }) => Came::Refused(code, detail.as_deref()),
             Err(_) => Came::NoAnswer,
         };
         self.rules.heard(id, came, now)
@@ -266,7 +293,7 @@ impl Automations {
         };
         let end = match &end {
             TapEnd::Done(body) => End::Answer(body),
-            TapEnd::Refused { code, .. } => End::Refused(code),
+            TapEnd::Refused { code, detail, .. } => End::Refused(code, detail.as_deref()),
             TapEnd::NotSent | TapEnd::NotStored { .. } => End::NotSent,
             TapEnd::MayHaveRun => End::NotKnown,
         };
@@ -341,11 +368,52 @@ impl Automations {
                 (shown.lines.clone(), shown.facts.clone())
             }
         };
+        let sheet = self.rules.sheet();
+        let names = sheet
+            .as_ref()
+            .map(|sheet| KnownNames::new(&self.facts, &sheet.card.key.computer));
+        let sheet_view = sheet.as_ref().zip(names.as_ref()).map(|(sheet, names)| {
+            let mut view = names.view(BASAL);
+            if let rules::Reaches::Fonso(fonso) = &sheet.card.reaches {
+                view.fonso = Some(fonso.as_str());
+            }
+            (sheet, view)
+        });
         let page = AutomationsPage {
             view,
             lines,
             facts,
-            sheet: self.rules.sheet().map(Arc::new),
+            standing_explanation: sheet_view
+                .as_ref()
+                .and_then(|(sheet, view)| self.rules.standing_explanation(sheet, view))
+                .map(Box::new),
+            details_explanation: sheet_view
+                .as_ref()
+                .and_then(|(sheet, view)| self.rules.details_explanation(sheet, view))
+                .map(Box::new),
+            run_explanations: sheet_view
+                .as_ref()
+                .map(|(_, view)| {
+                    self.rules
+                        .run_explanations(view)
+                        .map(|(id, trouble)| RunExplanation { id, trouble })
+                        .collect()
+                })
+                .unwrap_or_default(),
+            change_explanations: self
+                .rules
+                .refused_changes()
+                .filter_map(|(key, reasons)| {
+                    let names = KnownNames::new(&self.facts, &key.computer);
+                    let mut view = names.view(BASAL);
+                    view.changes = true;
+                    Some(AutomationRefusal {
+                        key: key.clone(),
+                        trouble: reasons.show_explanation(&view, None)?,
+                    })
+                })
+                .collect(),
+            sheet: sheet.map(Arc::new),
             longest_search: rules::LONGEST_SEARCH,
             fonsos: self.facts.fonsos.clone(),
         };

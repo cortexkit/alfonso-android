@@ -1,0 +1,32 @@
+sheet “harbour-walk #14”  0,64 360x756
+heading “harbour-walk #14”  22,100 270x25
+    22,100 270x25 harbour-walk #14
+button “Close”  302,92 44x44
+text “github-watch_1d40e2f9a7b3”  22,142 183.3x19
+    22,142 183.3x19 github-watch_1d40e2f9a7b3
+text “Doesn’t run here”  22,169 113.7x18
+    38,169 97.7x18 Doesn’t run here
+text “The approval request ended without an answer. / Ask the Fonso to install the automation again to get a new request.”  22,195 316x64
+    22,195 292.7x20 The approval request ended without an answer.
+    22,219 316x40 in 2 lines Ask the Fonso to install the automation again to get a new request.
+text “Came from, Made from GitHub watches by Juniper”  32,287 296x44
+    32,289 64.7x18 Came from
+    142,287 186x44 in 2 lines Made from GitHub watches by Juniper
+text “Reaches, Juniper”  32,338 296x22
+    32,340 49.3x18 Reaches
+    142,338 50x22 Juniper
+text “Runs on, A pull request gets feedback”  32,367 296x44
+    32,369 47.3x18 Runs on
+    142,367 186x44 in 2 lines A pull request gets feedback
+text “Computer, home-pc”  32,418 296x22
+    32,420 57.3x18 Computer
+    142,418 58.3x22 home-pc
+text “Current version, 3”  32,447 296x22
+    32,449 88.3x18 Current version
+    142,447 8.3x22 3
+text “Its runs show here once it’s installed.”  24,495 212.7x18
+    24,495 212.7x18 Its runs show here once it’s installed.
+button “Uninstall”  16,527 328x52
+    148,542.7 64x21 Uninstall
+button “Copy details”  22,603 78.3x20
+    22,603 78.3x20 Copy details

@@ -9,10 +9,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.connections.ChangeState
 import io.cortexkit.alfonso.bridge.connections.DraftPage
 import io.cortexkit.alfonso.bridge.connections.Edit
 import io.cortexkit.alfonso.bridge.connections.Missing
+import io.cortexkit.alfonso.bridge.connections.Refused
 import io.cortexkit.alfonso.bridge.connections.RuleEffect
 import io.cortexkit.alfonso.bridge.connections.TargetKind
 import io.cortexkit.alfonso.bridge.connections.UsePage
@@ -45,6 +47,8 @@ import io.cortexkit.alfonso.ui.Wash
 import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.ui.things.TroubleLines
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.ConnectionWords
 import io.cortexkit.alfonso.words.Means
@@ -58,7 +62,7 @@ private enum class Picks { Nothing, Who, What, To }
  * first, so that no rule is ever saved for everybody by mistake.
  */
 @Composable
-internal fun DraftSheet(draft: DraftPage, page: ConnectionsPage, means: Means, does: (OnConnections) -> Unit) {
+internal fun DraftSheet(draft: DraftPage, page: ConnectionsPage, means: Means, does: (OnConnections) -> Unit, actions: TroubleActions?) {
     OnlyThisWindow()
     var picks by rememberSaveable { mutableStateOf(Picks.Nothing) }
     val target = listOf(draft.action?.id, draft.kind?.name)
@@ -85,7 +89,9 @@ internal fun DraftSheet(draft: DraftPage, page: ConnectionsPage, means: Means, d
             if (draft.kindChoices.isNotEmpty()) Row(say(toOf(draft)), over = say(ConnectionWords.toLabel()), end = End.Arrow, onTap = { picks = Picks.To }, press = rests, tone = toneOf(draft.kind))
         }
         draft.kind?.let { kind ->
-            val wrong = (draft.state as? ChangeState.Refused)?.let { ConnectionWords.changeState(it, addingRule = true, targetKind = kind) } ?: ConnectionWords.clearFirst(draft.clearFirst)
+            val refused = draft.state as? ChangeState.Refused
+            val wrong = if (page.draftExplanation != null && refused?.refused is Refused.Other) null
+                else refused?.let { ConnectionWords.changeState(it, addingRule = true, targetKind = kind) } ?: ConnectionWords.clearFirst(draft.clearFirst)
             Field(
                 say(ConnectionWords.fieldTitle(kind)!!), draft.text, { edits(Edit.Text(it)) }, wrong = wrong?.let { say(it) }, typed = if (kind == TargetKind.Address) Typed.Email else Typed.Address, press = rests,
                 isKept = true,
@@ -97,7 +103,7 @@ internal fun DraftSheet(draft: DraftPage, page: ConnectionsPage, means: Means, d
         }
         // Exactly what would be saved, as one sentence, before anybody saves it.
         ConnectionWords.draftPreview(draft, draft.title.name?.text)?.let { Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp)) { Paragraph(say(it), Letters.Second, Tone.Ink) } }
-        Said(draft)
+        Said(draft, page.draftExplanation, actions)
     }
     if (picks != Picks.Nothing) PicksSheet(picks, draft, page.faces, edits) { picks = Picks.Nothing }
 }
@@ -112,16 +118,17 @@ private fun toneOf(chosen: Any?) = if (chosen == null) Tone.Soft else Tone.Ink
 
 /** What became of the last try, where that isn't about the field. */
 @Composable
-private fun Said(draft: DraftPage) {
+private fun Said(draft: DraftPage, explanation: Trouble?, actions: TroubleActions?) {
     val state = draft.state ?: return
-    if (state is ChangeState.Saving || state is ChangeState.Refused && draft.kind != null && ConnectionWords.refusedOwn(state.refused) == null) return
+    if (state is ChangeState.Saving || explanation == null && state is ChangeState.Refused && draft.kind != null && ConnectionWords.refusedOwn(state.refused) == null) return
     // Why the computer has refused it stands below the field already, in red.
-    val words = if (state is ChangeState.Refused && draft.kind != null) null else ConnectionWords.changeState(state, addingRule = true, targetKind = draft.kind)
+    val words = if (state is ChangeState.Refused && (draft.kind != null || explanation != null && state.refused is Refused.Other)) null else ConnectionWords.changeState(state, addingRule = true, targetKind = draft.kind)
     val own = (state as? ChangeState.Refused)?.let { ConnectionWords.refusedOwn(it.refused) }
-    if (words == null && own == null) return
+    if (words == null && own == null && explanation == null) return
     Wash(null) {
         if (words != null) Paragraph(say(words), tone = Tone.Ink)
-        if (own != null) Paragraph(say(own))
+        if (explanation != null) TroubleLines(explanation, actions, inCard = true)
+        else if (own != null) Paragraph(say(own))
     }
 }
 

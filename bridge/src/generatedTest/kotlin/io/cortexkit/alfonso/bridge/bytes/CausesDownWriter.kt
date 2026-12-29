@@ -135,9 +135,11 @@ internal class CausesDownWriter(private val all: DownWriter, to: FlatBufferBuild
     fun inCausesNoticeText(from: NoticeTextOfCauses): Int {
         val title = from.title?.let { places(it, evenIfEmpty = true) { inCausesParagraph(it) } } ?: 0
         val body = from.body?.let { places(it, evenIfEmpty = true) { inCausesParagraph(it) } } ?: 0
+        val resolution = from.resolution?.let { places(it, evenIfEmpty = true) { inCausesParagraph(it) } } ?: 0
         FlatInCausesNoticeText.startInCausesNoticeText(to)
         FlatInCausesNoticeText.addTitle(to, title)
         FlatInCausesNoticeText.addBody(to, body)
+        FlatInCausesNoticeText.addResolution(to, resolution)
         return FlatInCausesNoticeText.endInCausesNoticeText(to)
     }
 }

@@ -1,0 +1,39 @@
+sheet “harbour-walk #14”  0,64 360x756
+heading “harbour-walk #14”  22,100 270x25
+    22,100 270x25 harbour-walk #14
+button “Close”  302,92 44x44
+text “github-watch_1d40e2f9a7b3”  22,142 183.3x19
+    22,142 183.3x19 github-watch_1d40e2f9a7b3
+text “Running”  22,169 63.7x18
+    38,169 47.7x18 Running
+text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,195 316x40
+    22,195 316x40 in 2 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+text “Came from, Made from GitHub watches by Juniper”  32,263 296x44
+    32,265 64.7x18 Came from
+    142,263 186x44 in 2 lines Made from GitHub watches by Juniper
+text “Reaches, Juniper”  32,314 296x22
+    32,316 49.3x18 Reaches
+    142,314 50x22 Juniper
+text “Runs on, A pull request gets feedback”  32,343 296x44
+    32,345 47.3x18 Runs on
+    142,343 186x44 in 2 lines A pull request gets feedback
+text “Computer, home-pc”  32,394 296x22
+    32,396 57.3x18 Computer
+    142,394 58.3x22 home-pc
+text “Current version, 3”  32,423 296x22
+    32,425 88.3x18 Current version
+    142,423 8.3x22 3
+heading “Recent runs, RECENT RUNS”  22,487 96.7x18
+    22,487 96.7x18 RECENT RUNS
+text “check_run, The run failed. Some steps may have finished., “could not find the rehearsal document”, 2h ago”  16,513 328x103
+    32,525 241.3x42 in 2 lines The run failed. Some steps may have finished.
+    32,567 66x19 check_run
+    32,586 228.7x18 “could not find the rehearsal document”
+    285.3,555 42.7x19 2h ago
+button “Manifest”  16,628 328x50
+    32,642.7 64x21 Manifest
+button “Pause”  16,690 328x52
+    157.7,705.7 45x21 Pause
+text “Pausing also stops a run that’s under way.”  24,752 312x18
+    24,752 312x18 Pausing also stops a run that’s under way.
+button “Uninstall”  16,782 328x4

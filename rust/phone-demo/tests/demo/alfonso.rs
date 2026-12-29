@@ -195,6 +195,8 @@ fn studio_has_three_fonsos_a_question_an_approval_and_a_room() {
 fn each_message_gets_an_answer_and_the_second_another_one() {
     let mut app = demo();
     opens_the_chat(&mut app, "Juniper");
+    // The demo begins in the middle of a turn, which is over with the first answer.
+    assert!(app.chat_facts.works, "{:?}", app.chat_facts);
     let before = app.said().len();
     says(&mut app, "Find the \"west\" entrance, please. 🌱");
     waits(&mut app, 1);

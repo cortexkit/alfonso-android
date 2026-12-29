@@ -1,6 +1,7 @@
 // Made by rust/phone-mirror from rust/phone-all/src/connections.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.features
 
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.connections.ConnectionKey
 import io.cortexkit.alfonso.bridge.connections.ConnectionPage
 import io.cortexkit.alfonso.bridge.connections.DraftPage
@@ -126,6 +127,14 @@ data class ConnectionsPage(
     val list: ListPage,
     /** The connection that is open, everywhere but at the list. */
     val one: ConnectionPage?,
+    /** What is in the way of the open connection. */
+    val problemExplanation: Trouble?,
+    /**
+     * Why the last change was refused, when the computer sent a known cause in place of its prose or a general refusal.
+     */
+    val changeExplanation: Trouble?,
+    /** Why the rule on the sheet could not be saved. */
+    val draftExplanation: Trouble?,
     /** Its tools, while the person is there. */
     val tools: ToolsPage?,
     /** Everything that was done with it, while they are there. */

@@ -4010,6 +4010,25 @@ pub(crate) fn in_panel_on_panel<'a>(
         phone_panel::OnPanel::TriesAgain => {
             args.variant = flat::InPanelOnPanelVariant::TriesAgain;
         }
+        phone_panel::OnPanel::OpensChange(its_seen) => {
+            args.variant = flat::InPanelOnPanelVariant::OpensChange;
+            args.seen = *(&its_seen.0);
+        }
+        phone_panel::OnPanel::KeepsModel(its_seen) => {
+            args.variant = flat::InPanelOnPanelVariant::KeepsModel;
+            args.seen = *(&its_seen.0);
+        }
+        phone_panel::OnPanel::PressesChange {
+            seen: its_seen,
+            button: its_button,
+        } => {
+            args.variant = flat::InPanelOnPanelVariant::PressesChange;
+            args.seen = *(&its_seen.0);
+            args.button = Some(to.create_string(its_button));
+        }
+        phone_panel::OnPanel::ClosesChange => {
+            args.variant = flat::InPanelOnPanelVariant::ClosesChange;
+        }
     }
     flat::InPanelOnPanel::create(to, &args)
 }

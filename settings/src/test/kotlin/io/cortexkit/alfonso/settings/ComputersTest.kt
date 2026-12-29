@@ -3,15 +3,19 @@
 package io.cortexkit.alfonso.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.AccountTrouble
 import io.cortexkit.alfonso.bridge.ComputerName
@@ -33,6 +37,13 @@ import io.cortexkit.alfonso.bridge.programs.PageId
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.programs.Refusal
 import io.cortexkit.alfonso.bridge.programs.Sheet
+import io.cortexkit.alfonso.bridge.programs.Explanation
+import io.cortexkit.alfonso.bridge.programs.ExplanationPlace
+import io.cortexkit.alfonso.bridge.causes.Trouble
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.bridge.programs.TheirWords
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
@@ -123,9 +134,39 @@ class ComputersTest : ScreenTest() {
     }
 
     private fun sheet(page: ProgramPage, vararg buttons: Button, program: Program = Program.ClaudeCode, isConnected: Boolean = true, kind: InstallKind = InstallKind.Install) =
-        Sheet(madeByCore<PageId, Long>(7L), studioKey, program, kind, page, buttons.toList(), isConnected)
+        Sheet(madeByCore<PageId, Long>(7L), studioKey, program, kind, page, buttons.toList(), isConnected, null)
 
-    private fun on(sheet: Sheet): @Composable () -> Unit = { ComputerScreen(studio, beside.copy(program = sheet), {}, {}) }
+    private fun on(sheet: Sheet): @Composable () -> Unit = {
+        ComputerScreen(studio, beside.copy(program = sheet), {}, {}, actions = TroubleActions({ _, _ -> }, {}, { false }))
+    }
+
+    private val german = System.getProperty("alfonso.language") == "de"
+    private fun cause(says: String, help: String?, details: String): Trouble {
+        fun line(words: String) = Sentence(if (german) Language.German else Language.English, listOf(Piece.Words(words)))
+        return Trouble(says = line(says), short = null, help = help?.let(::line), doubt = null, reason = null, command = null, link = null,
+            quotes = emptyList(), step = null, canTryAgain = false, code = null, details = details, computer = "studio")
+    }
+
+    @Test fun `the installation sheet explains a known fault without replacing its own advice`() {
+        val old = "Exits while reading café"
+        val reason = if (german) "Version 2.1.9 von Claude Code hat einen bekannten Fehler und wird deshalb nicht verwendet."
+            else "Claude Code 2.1.9 has a known fault, so it isn’t used."
+        val why = cause(reason, null, "thalamus-harness: program_has_fault\n$old")
+        val page = sheet(ProgramPage.Asks(null), Button.NotNow, Button.Install, kind = InstallKind.Beside(Broken("2.1.9", TheirWords(old))))
+        val shown = on(page.copy(explanation = Explanation(ExplanationPlace.Reason, why)))
+        looks("211-cause-program-has-fault", listOf(Display.Light, Display.Large), content = shown)
+        looks("211-cause-program-has-fault-end", listOf(Display.Large), before = {
+            onNode(hasScrollAction() and hasAnyDescendant(hasText(reason)), useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> scroll(0f, 10_000f) }
+        }, content = shown)
+    }
+
+    @Test fun `a wrong clock explains the refused installation`() {
+        val old = "This computer's clock seems to be wrong: it says 5 December 2039."
+        val why = cause("The clock of studio seems to be wrong. It says 5 December 2039.", "Set the date and the time.", "thalamus-harness: clock_wrong\n$old")
+        val page = sheet(ProgramPage.Refused(Refusal.Message(TheirWords(old))), Button.Close)
+        looks("211-cause-clock-wrong", content = on(page.copy(explanation = Explanation(ExplanationPlace.Heading, why))))
+    }
 
     @Test
     fun `installing a program`() {

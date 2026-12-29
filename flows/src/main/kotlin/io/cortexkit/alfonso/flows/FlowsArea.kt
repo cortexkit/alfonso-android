@@ -18,6 +18,7 @@ import io.cortexkit.alfonso.bridge.automations.View
 import io.cortexkit.alfonso.bridge.automations.Which
 import io.cortexkit.alfonso.bridge.features.AutomationsPage
 import io.cortexkit.alfonso.bridge.features.OnAutomations
+import io.cortexkit.alfonso.ui.things.TroubleActions
 
 /** Where the pages of the flows lead. */
 sealed interface ToFlows {
@@ -68,7 +69,7 @@ class LastFlows {
 @Composable
 fun FlowsArea(
     about: View, page: AutomationsPage?, last: LastFlows, isOnTop: Boolean, core: Long, computers: (ComputerKey) -> ComputerName?, does: (OnAutomations) -> Unit,
-    goes: (ToFlows) -> Unit,
+    actions: TroubleActions? = null, goes: (ToFlows) -> Unit,
 ) {
     var wanted by rememberSaveable(stateSaver = ViewSaver) { mutableStateOf(about) }
     LaunchedEffect(wanted, isOnTop, core) { if (isOnTop) does(OnAutomations.Look(wanted)) }
@@ -82,7 +83,7 @@ fun FlowsArea(
     }
     val sheet = shown?.sheet ?: return
     // While the page above it opens, this one can still have a sheet of before.
-    if (isOnTop) FlowSheet(sheet, names, does, goes)
+    if (isOnTop) FlowSheet(sheet, shown, names, actions, does, goes)
 }
 
 /** Only the list itself changes what it's about. The others are what they were opened with. */

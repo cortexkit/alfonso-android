@@ -339,15 +339,17 @@ internal fun ButtonBody(
         .box(look.fill, corner, look.line)
         .then(touch)
         .heightIn(min = height).padding(horizontal = sides, vertical = 6.dp)
-    if (isWide) WithWheelAtEnd(press == Press.UnderWay, look, outside, inside) else Box(outside, Alignment.Center) { inside() }
+    if (isWide) WithWheelAtEnd(press == Press.UnderWay, look, outside, inMiddle = below.isNotEmpty(), inside) else Box(outside, Alignment.Center) { inside() }
 }
 
 /**
  * The words in the middle, and the wheel at the end while something is under way. Nothing moves when it comes or goes: words that are too
  * long to stand in the middle beside it keep away from its place also while it isn't there.
+ *
+ * @param inMiddle the same room stays free at the beginning. Words above each other would look askew if the longest of them moved all of them.
  */
 @Composable
-private fun WithWheelAtEnd(turns: Boolean, look: ButtonColors, modifier: Modifier, inside: @Composable () -> Unit) = Layout(
+private fun WithWheelAtEnd(turns: Boolean, look: ButtonColors, modifier: Modifier, inMiddle: Boolean, inside: @Composable () -> Unit) = Layout(
     {
         inside()
         if (turns) Wheel(16.dp, look.ring, look.words)
@@ -355,8 +357,9 @@ private fun WithWheelAtEnd(turns: Boolean, look: ButtonColors, modifier: Modifie
     modifier,
 ) { parts, constraints ->
     val loose = constraints.copy(minWidth = 0, minHeight = 0)
-    val most = constraints.maxWidth - (16.dp + 9.dp).roundToPx()
-    val middle = parts[0].measure(loose.copy(maxWidth = most.coerceAtLeast(0)))
+    val atEnd = (16.dp + 9.dp).roundToPx()
+    val most = constraints.maxWidth - atEnd
+    val middle = parts[0].measure(loose.copy(maxWidth = (if (inMiddle) most - atEnd else most).coerceAtLeast(0)))
     val wheel = parts.getOrNull(1)?.measure(loose)
     val height = maxOf(constraints.minHeight, middle.height)
     layout(constraints.maxWidth, height) {

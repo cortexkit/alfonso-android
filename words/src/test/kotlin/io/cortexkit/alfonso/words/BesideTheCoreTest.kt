@@ -163,6 +163,9 @@ import io.cortexkit.alfonso.bridge.shells.StopSaid
 import io.cortexkit.alfonso.bridge.shells.Who
 import java.lang.reflect.Proxy
 import java.time.Instant
+import io.cortexkit.alfonso.bridge.sentences.Language as SharedLanguage
+import io.cortexkit.alfonso.bridge.sentences.Piece as SharedPiece
+import io.cortexkit.alfonso.bridge.sentences.Sentence as SharedSentence
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -439,6 +442,8 @@ class BesideTheCoreTest {
         says("Summarizing history waits until 15:06", said(summary(SummaryStands.WaitsForAccount, now + HOUR)))
         says("Summarizing history · waits for an account’s limit", said(summary(SummaryStands.WaitsForAccount)))
         says("Summarizing history paused after a failed run | Tries again at 15:06", said(summary(SummaryStands.PausedAfterFailure, now + HOUR)))
+        says("Waiting for your spending limit. | Tries again at 15:06", said(summary(SummaryStands.WaitsForSpendLimit, now + HOUR)))
+        says("Waiting to check your spending limits. | Tries again at 15:06", said(summary(SummaryStands.WaitsForSpendCheck, now + HOUR)))
         says("History summarized at 14:06 | The summaries replace them at the next request.", said(summary(SummaryStands.Finished)))
         part("The whole page")
         val nowhere = example<ContextPage, ContextPage> { it }.copy(on = null)
@@ -668,7 +673,7 @@ class BesideTheCoreTest {
     // ---- The picture of a run ----
 
     private fun step(name: String, state: State, time: WorkTime, detail: Detail? = null) = StepCard(
-        "s", StepKind.Seat, OwnWords(name), ModelName("Anthropic", "Claude Opus 5.6"), "high", state, time, null, null, detail, null, emptyList(), null, Rect(0f, 0f, 1f, 1f),
+        "s", StepKind.Seat, OwnWords(name), ModelName("Anthropic", "Claude Opus 5.6"), "high", state, time, null, null, null, detail, null, emptyList(), null, Rect(0f, 0f, 1f, 1f),
     )
 
     @Test
@@ -704,10 +709,22 @@ class BesideTheCoreTest {
         says("studio has no record of this run anymore.", note(RunStands.Over(io.cortexkit.alfonso.bridge.run.Over.NoRecord)))
     }
 
+    @Test
+    fun `a run speaks a known cause without changing what is drawn`() {
+        val failed = step("Seat 2", State.Failed, WorkTime.Took(4 * SECOND, began = 0, ended = 4 * SECOND))
+        val legacy = failed.copy(failure = OwnWords("The model run ended with an error."))
+        val localized = legacy.copy(cause = SharedSentence(SharedLanguage.English, listOf(SharedPiece.Words("No model was available for this task."))))
+        assertEquals("Failed: No model was available for this task. · 4s", Finished.text(RunWords.spokenStatus(localized, now)))
+        // Without a localized sentence, speech uses the computer's failure text.
+        assertEquals("Failed: “The model run ended with an error.” · 4s", Finished.text(RunWords.spokenStatus(legacy, now)))
+        assertEquals("Failed · 4s", Finished.text(RunWords.spokenStatus(failed, now)))
+        assertEquals("Failed · 4s", Finished.text(RunWords.status(localized, now)))
+    }
+
     // ---- Programs ----
 
     private fun program(says: Says, program: Program = Program.ClaudeCode, noInstall: NoInstall? = null, kind: InstallKind = InstallKind.Install) =
-        ProgramLine(key, program, says, kind, OpenWith.Install, noInstall)
+        ProgramLine(key, program, says, kind, OpenWith.Install, noInstall, null)
     private fun card(line: ProgramLine, couldNotBeRead: Boolean = false) = ProgramCard(line, couldNotBeRead, true)
 
     @Test

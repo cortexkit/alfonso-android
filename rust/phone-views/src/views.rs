@@ -292,6 +292,9 @@ impl Views {
         if effect.names {
             self.names_are_others();
             self.open_rooms.is_stale(false);
+            if let Some(page) = &mut self.details {
+                page.is_stale = true;
+            }
         }
         self.follow_the_rooms(now);
         if self.rooms.is_stale {
@@ -375,6 +378,37 @@ impl Views {
         let page = self.details.as_mut()?;
         page.set_shells_offered(offered)
             .then(|| ViewId::Details(page.fonso.clone()))
+    }
+
+    /// Who answered the history that still stands on the open page.
+    pub fn details_cause_computer(&self) -> Option<&ComputerKey> {
+        self.histories.read_from(&self.details.as_ref()?.fonso)
+    }
+
+    /// Refreshes the words and destinations for failed work when facts outside the history change.
+    pub fn set_details_cause_options(
+        &mut self,
+        computer: ComputerKey,
+        app_version: std::sync::Arc<str>,
+        clock_ahead: Option<Millis>,
+        may_install: bool,
+        now: Now,
+    ) -> Option<ViewId> {
+        let page = self.details.as_mut()?;
+        let options = crate::details::CauseOptions {
+            computer: Some(computer),
+            app_version,
+            clock_ahead,
+            may_install,
+        };
+        if page.cause_options == options {
+            return None;
+        }
+        page.cause_options = options;
+        page.is_stale = true;
+        self.make_details_page(now);
+        let page = self.details.as_ref()?;
+        page.has_news().then(|| ViewId::Details(page.fonso.clone()))
     }
 
     /// What is new on a page since the last call, or `None`. The steps lead from the page as it was then to the page as
@@ -1665,7 +1699,7 @@ impl Views {
                 unsent: &self.unsent,
                 seen_failures: &self.seen_failures,
             };
-            page.make(&phone, &mut self.histories, now);
+            page.make(&phone, &mut self.histories, self.language, now);
         }
     }
 

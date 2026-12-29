@@ -115,6 +115,7 @@ internal fun BehindChatOf(
                         }
                     },
                     computer = computer,
+                    troubleActions = rememberCauseActions(navigator),
                     opensProgram = { key, program -> navigator.openProgram(ProgramPlace(key, program)) },
                 )
             }
@@ -233,6 +234,7 @@ internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: O
                 opensShells = { isInFront = it }, canShowRun = row?.on != null, computer = row?.on, wantsShells = command != null,
                 worker = worker?.page, workReady = workerNeed == null || worker != null,
                 doesWorker = { action -> worker?.takeUnless { it.isOver }?.let { core.command(Kind.Feature(OnFeature.Input(it.number, Input.Worker(action)))) } },
+                causeActions = rememberCauseActions(navigator),
             )
         }
     }

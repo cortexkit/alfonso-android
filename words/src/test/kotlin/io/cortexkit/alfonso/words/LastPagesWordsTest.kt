@@ -426,6 +426,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
 
         assertEquals("This request expired. Ask again on studio.", txt(RecoveryWords.end(End.Expired, studioCard)))
         assertEquals("studio didn’t answer in time. Ask again there.", txt(RecoveryWords.end(End.NoAnswer, studioCard)))
+        assertEquals("Ask again on studio.", txt(RecoveryWords.askAgainOn(studioCard.name)))
         assertNull(RecoveryWords.end(End.Left, studioCard))
         assertEquals("studio’s vault is kept on home-pc. Ask there.", txt(RecoveryWords.refusal(io.cortexkit.alfonso.bridge.recovery.Refusal(io.cortexkit.alfonso.bridge.recovery.Code.HomeElsewhere, null), ComputerName("home-pc", null), studio)))
         assertEquals("studio’s recovery key has changed. Ask again on studio.", txt(RecoveryWords.refusal(io.cortexkit.alfonso.bridge.recovery.Refusal(io.cortexkit.alfonso.bridge.recovery.Code.KeyChanged, null), null, studio)))
@@ -664,6 +665,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         s("Another button", RecoveryWords.openButton(OpeningPage.Start(OpeningTrouble.NotAFile, false)))
         part("Ends and troubles")
         for (end in listOf(End.Expired, End.WasApproved, End.NoAnswer, End.WrongFile)) s(end.toString(), RecoveryWords.end(end, c))
+        s("askAgainOn", RecoveryWords.askAgainOn(c.name))
         for (line in listOf(io.cortexkit.alfonso.bridge.recovery.Line.PasskeyFailed, io.cortexkit.alfonso.bridge.recovery.Line.NotStored, io.cortexkit.alfonso.bridge.recovery.Line.NotDeclined)) {
             s("Line", RecoveryWords.line(line, studio))
         }

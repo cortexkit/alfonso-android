@@ -788,6 +788,7 @@ impl<T: Toy> World<T> {
                         .row(&id)
                         .filter(|_| on.is_paired && on.session.is_some()),
                     next_model: self.toy.next_model(&id),
+                    model_change: None,
                 }
             });
         let on_top = self.page.as_ref().filter(|page| page.is_on_top);

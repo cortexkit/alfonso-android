@@ -549,7 +549,7 @@ impl Life<'_> {
                 Some((Err(code), _)) => {
                     self.phone
                         .all
-                        .heard(ask.ask.id, Came::Refused(code), self.phone.now);
+                        .heard(ask.ask.id, Came::Refused(code, None), self.phone.now);
                     return;
                 }
                 None if is_calm => {
@@ -616,7 +616,7 @@ impl Life<'_> {
         let unexpected = match &calling.answer {
             None => self.phone.all.ended(id, End::NotSent, now),
             Some(_) if is_doubtful => self.phone.all.ended(id, End::NotKnown, now),
-            Some((Err(code), _)) => self.phone.all.ended(id, End::Refused(code), now),
+            Some((Err(code), _)) => self.phone.all.ended(id, End::Refused(code, None), now),
             Some((Ok(answer), step)) => {
                 let params: Value = serde_json::from_str(&calling.call.params).expect("JSON");
                 let flow = params["flow_id"].as_str().expect("an id").to_owned();

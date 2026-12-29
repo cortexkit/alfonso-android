@@ -1,0 +1,40 @@
+sheet “harbour-walk #14”  0,64 360x756
+heading “harbour-walk #14”  22,100 270x25
+    22,100 270x25 harbour-walk #14
+button “Close”  302,92 44x44
+text “github-watch_1d40e2f9a7b3”  22,142 183.3x19
+    22,142 183.3x19 github-watch_1d40e2f9a7b3
+text “Paused”  22,169 58.7x18
+    38,169 42.7x18 Paused
+text “Automations paused this automation because it repeatedly reached its limit. / It stays paused until you turn it back on.”  22,195 316x64
+    22,195 316x40 in 2 lines Automations paused this automation because it repeatedly reached its limit.
+    22,239 245.7x20 It stays paused until you turn it back on.
+text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,267 316x40
+    22,267 316x40 in 2 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+text “Came from, Made from GitHub watches by Juniper”  32,335 296x44
+    32,337 64.7x18 Came from
+    142,335 186x44 in 2 lines Made from GitHub watches by Juniper
+text “Reaches, Juniper”  32,386 296x22
+    32,388 49.3x18 Reaches
+    142,386 50x22 Juniper
+text “Runs on, A pull request gets feedback”  32,415 296x44
+    32,417 47.3x18 Runs on
+    142,415 186x44 in 2 lines A pull request gets feedback
+text “Computer, home-pc”  32,466 296x22
+    32,468 57.3x18 Computer
+    142,466 58.3x22 home-pc
+text “Current version, 3”  32,495 296x22
+    32,497 88.3x18 Current version
+    142,495 8.3x22 3
+heading “Recent runs, RECENT RUNS”  22,559 96.7x18
+    22,559 96.7x18 RECENT RUNS
+text “pull_request, Succeeded, 4m ago”  16,585 328x64
+    32,597 79.7x21 Succeeded
+    32,618 88x19 pull_request
+    280.7,607.3 47.3x19 4m ago
+text “check_run, Failed, 2h ago”  16,649 328x64
+    32,661 43.7x21 Failed
+    32,682 66x19 check_run
+    285.3,671.3 42.7x19 2h ago
+button “Manifest”  16,725 328x50
+    32,739.7 64x21 Manifest

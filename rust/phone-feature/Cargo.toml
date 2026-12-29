@@ -10,6 +10,7 @@ publish.workspace = true
 world = []
 
 [dependencies]
+model-change.workspace = true
 # The random numbers of the system. phone-store uses the same.
 getrandom = "0.4"
 # For what a phone signs with, and how a signature ends.

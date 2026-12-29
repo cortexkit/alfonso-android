@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.flat.ComputerName as FlatComputerName
 import io.cortexkit.alfonso.bridge.flat.InCausesNoticeText as FlatInCausesNoticeText
+import io.cortexkit.alfonso.bridge.flat.InCausesParagraph as FlatInCausesParagraph
 import io.cortexkit.alfonso.bridge.flat.InNoticesAttachment as FlatInNoticesAttachment
 import io.cortexkit.alfonso.bridge.flat.InNoticesCanMute as FlatInNoticesCanMute
 import io.cortexkit.alfonso.bridge.flat.InNoticesFull as FlatInNoticesFull
@@ -58,6 +59,7 @@ internal class NoticesReader(private val all: DownReader) {
     private val inNoticesPageRows = FlatInNoticesRow()
     private val inNoticesPageTold = FlatInNoticesTold()
     private val inNoticesPageUnreadFrom = FlatComputerName()
+    private val inNoticesResolvedRead = FlatInCausesParagraph()
     private val inNoticesRowAttachments = FlatInNoticesAttachment()
     private val inNoticesRowKey = FlatInNoticesNoticeKey()
     private val inNoticesRowRead = FlatInCausesNoticeText()
@@ -107,6 +109,7 @@ internal class NoticesReader(private val all: DownReader) {
 
     fun inNoticesResolved(from: FlatInNoticesResolved): ResolvedOfNotices = ResolvedOfNotices(
         words = from.words(),
+        read = if (from.readVector() == null) null else list(from.readLength()) { all.causes.inCausesParagraph(from.read(inNoticesResolvedRead, it)) },
     )
 
     fun inNoticesAttachment(from: FlatInNoticesAttachment): AttachmentOfNotices = AttachmentOfNotices(

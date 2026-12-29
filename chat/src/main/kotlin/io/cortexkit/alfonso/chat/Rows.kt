@@ -1,7 +1,5 @@
 package io.cortexkit.alfonso.chat
 
-import io.cortexkit.alfonso.ui.things.approvalHeadline
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
@@ -17,6 +15,7 @@ import io.cortexkit.alfonso.bridge.OnChat
 import io.cortexkit.alfonso.bridge.OnMessage
 import io.cortexkit.alfonso.bridge.PictureShows
 import io.cortexkit.alfonso.bridge.QuestionId
+import io.cortexkit.alfonso.bridge.causes.Leads
 import io.cortexkit.alfonso.bridge.chat.Answer
 import io.cortexkit.alfonso.bridge.chat.ArrivalOpens
 import io.cortexkit.alfonso.bridge.chat.Call
@@ -42,11 +41,12 @@ import io.cortexkit.alfonso.bridge.display.RowCard
 import io.cortexkit.alfonso.bridge.documents.Shape
 import io.cortexkit.alfonso.bridge.documents.Shows
 import io.cortexkit.alfonso.bridge.documents.Stored
-import io.cortexkit.alfonso.bridge.outbox.State
 import io.cortexkit.alfonso.bridge.outbox.ForNow
-import io.cortexkit.alfonso.bridge.outbox.WaitsFor
+import io.cortexkit.alfonso.bridge.outbox.State
 import io.cortexkit.alfonso.bridge.outbox.To
+import io.cortexkit.alfonso.bridge.outbox.WaitsFor
 import io.cortexkit.alfonso.bridge.outbox.Why
+import io.cortexkit.alfonso.bridge.programs.ExplanationPlace
 import io.cortexkit.alfonso.bridge.words.Written
 import io.cortexkit.alfonso.ui.AskCard
 import io.cortexkit.alfonso.ui.ButtonLook
@@ -66,10 +66,11 @@ import io.cortexkit.alfonso.ui.LetterCard
 import io.cortexkit.alfonso.ui.MenuItem
 import io.cortexkit.alfonso.ui.ProblemButton
 import io.cortexkit.alfonso.ui.ProblemCard
+import io.cortexkit.alfonso.ui.ProblemContent
 import io.cortexkit.alfonso.ui.ProblemMark
-import io.cortexkit.alfonso.ui.TalkWait
 import io.cortexkit.alfonso.ui.Sender
 import io.cortexkit.alfonso.ui.Sign
+import io.cortexkit.alfonso.ui.TalkWait
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.WorkBelow
@@ -81,6 +82,8 @@ import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberMenuPlace
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.TroubleLines
+import io.cortexkit.alfonso.ui.things.approvalHeadline
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.ChatWords
 import io.cortexkit.alfonso.words.R
@@ -385,11 +388,19 @@ internal fun ProblemOf(row: Row, known: InPieces, inStrip: Boolean = false) {
                 if (edits != null && helps?.words != edits) ProblemButton(edits, ButtonLook.Plain, does(OnMessage.Edit)) else null,
                 if (offers.delete && (own.state !is State.Taken || known.offered.takesBackWaiting)) ProblemButton(say(R.string.delete), ButtonLook.DangerPlain, does(OnMessage.Delete)) else null,
             )
+            val explanation = program?.explanation
             ProblemCard(
                 program?.title ?: title, if (program == null) words else program.words, buttons, place, { isOpen = false },
                 note = program?.note ?: if (stopped?.why == Why.MayHaveArrived && offers.sendAgain) say(ChatWords.twoCopies(known.around.name)) else null,
                 detail = stopped?.code?.takeIf { it.isNotBlank() }?.let(::exact), details = say(R.string.details),
                 onSight = programs?.let { { seen -> it.inSight(cardId, seen) } }, progress = program?.progress,
+                explanation = explanation?.let { cause ->
+                    ProblemContent {
+                        val trouble = cause.trouble.takeUnless { program?.button != null && it.step is Leads.InstallProgram }
+                            ?: cause.trouble.copy(step = null)
+                        TroubleLines(trouble.copy(details = null), known.troubleActions, inCard = true, showSays = cause.place == ExplanationPlace.Reason)
+                    }
+                },
             )
         }
         is Says.Person -> {

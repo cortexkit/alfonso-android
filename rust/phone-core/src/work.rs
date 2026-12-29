@@ -479,6 +479,7 @@ impl Work {
         }
         if let Some(meeting) = &mut self.meeting {
             meeting.look_at_shells_offer(&self.features);
+            meeting.look_at_work_causes(&self.features, now.now());
         }
         self.look_at_the_job(now);
         self.look_at_presence(is_quiet, now);

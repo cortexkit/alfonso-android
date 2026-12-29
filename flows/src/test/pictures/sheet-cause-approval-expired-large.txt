@@ -1,0 +1,20 @@
+sheet “harbour-walk #14”  0,64 360x756
+heading “harbour-walk #14”  22,100 270x42.3
+    22,100 270x42.3 harbour-walk #14
+button “Close”  302,92 44x44
+text “github-watch_1d40e2f9a7b3”  22,150.3 316x74.7
+    22,150.3 316x74.7 in 2 lines github-watch_1d40e2f9a7b3
+text “Doesn’t run here”  22,233 210.7x35.3
+    38,233 194.7x35.3 Doesn’t run here
+text “The approval request ended without an answer. / Ask the Fonso to install the automation again to get a new request.”  22,276.3 316x190.7
+    22,276.3 316x74.7 in 2 lines The approval request ended without an answer.
+    22,355 316x112 in 3 lines Ask the Fonso to install the automation again to get a new request.
+text “Came from, Made from GitHub watches by Juniper”  32,495 296x114
+    32,495 125x34.7 Came from
+    32,529.7 296x79.3 in 2 lines Made from GitHub watches by Juniper
+text “Reaches, Juniper”  32,616 296x74.3
+    32,616 95.3x34.7 Reaches
+    32,650.7 90x39.7 Juniper
+text “Runs on, A pull request gets feedback”  32,697.3 296x88.7
+    32,697.3 90x34.7 Runs on
+    32,732 296x79.3 in 2 lines A pull request gets feedback

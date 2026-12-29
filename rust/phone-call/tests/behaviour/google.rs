@@ -1333,12 +1333,12 @@ fn what_is_spoken_in_the_farewell_is_named() {
     assert_eq!(end["final"]["reports"][0]["said"], json!(["s1"]));
 }
 
-/// The card about the limit wants something from the person, so its page waits for them.
+/// A page that says why a call has ended waits for the person, and one that only says that it's over goes by itself.
 #[test]
-fn a_page_that_asks_for_something_stays() {
-    let stays = |detail: Value| {
+fn a_page_that_gives_a_reason_stays() {
+    let stays = |failure: Value, causes: Value| {
         let mut phone = Phone::runs();
-        let ended = json!({ "type": "ended", "failure": { "code": "spend_limit_reached", "detail": detail } });
+        let ended = json!({ "type": "ended", "failure": failure, "causes": causes });
         phone.does(Event::Watched(
             phone.watch.unwrap(),
             watch_says(CALL, &ended),
@@ -1348,8 +1348,16 @@ fn a_page_that_asks_for_something_stays() {
         assert_eq!(phone.calls.page().is_none(), closes);
         !closes
     };
-    assert!(stays(json!({ "card_id": "c" })));
-    assert!(!stays(json!({ "scope": "overall" })));
+    let limit = |detail| json!({ "code": "spend_limit_reached", "detail": detail });
+    assert!(stays(limit(json!({ "card_id": "c" })), Value::Null));
+    assert!(stays(limit(json!({ "scope": "overall" })), Value::Null));
+    // Any other end says only that the computer has ended the call, unless it has a cause that the app has words for.
+    let failed = || json!({ "code": "provider_failed" });
+    let known = json!([{ "code": "key_spending_limit_reached", "group": "limit" }]);
+    let newer = json!([{ "code": "from_a_newer_part", "group": "other" }]);
+    assert!(stays(failed(), known));
+    assert!(!stays(failed(), newer));
+    assert!(!stays(failed(), Value::Null));
 
     // The reason can also come with the answer to the end, when the page is about to go.
     let mut phone = Phone::runs();

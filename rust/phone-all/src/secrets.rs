@@ -183,7 +183,7 @@ struct SavedPrograms {
     until: Millis,
     next: Millis,
     reading: Option<(Number, Session)>,
-    lines: Arc<[phone_programs::Line]>,
+    status: Option<phone_programs::CatalogOfPrograms>,
 }
 
 /// What was read from the storage at the start.
@@ -889,7 +889,7 @@ impl Secrets {
                 until: now.steady.saturating_add(PROGRAM_WINDOW),
                 next: now.steady,
                 reading: None,
-                lines: Arc::default(),
+                status: None,
             });
         }
         let Some(((_, computer, _), read)) = saved.zip(self.saved_programs.as_mut()) else {
@@ -942,7 +942,7 @@ impl Secrets {
         if now.steady >= read.until {
             return;
         }
-        let Some((sheet, computer, sign_in)) = self.rules.saved_service() else {
+        let Some((sheet, computer, _)) = self.rules.saved_service() else {
             return;
         };
         let Some(its) = self
@@ -954,16 +954,15 @@ impl Secrets {
         };
         if sheet == read.sheet
             && its.session == Some(session)
-            && let Some(needs) = body.and_then(|body| {
-                phone_programs::status_needs(
+            && let Some(status) = body.and_then(|body| {
+                phone_programs::CatalogOfPrograms::read(
                     computer.clone(),
-                    sign_in,
                     body,
                     crate::programs::offers_on(its),
                 )
             })
         {
-            read.lines = needs.lines.into();
+            read.status = Some(status);
         }
     }
 
@@ -1020,10 +1019,17 @@ impl Secrets {
                 SigningHere::Not(why) => Some(why.clone()),
             }),
             cant_sign_beside: beside.into(),
-            saved_programs: self
-                .saved_programs
-                .as_ref()
-                .map_or_else(Arc::default, |read| read.lines.clone()),
+            saved_programs: (|| {
+                let (sheet, computer, sign_in) = self.rules.saved_service()?;
+                let read = self
+                    .saved_programs
+                    .as_ref()
+                    .filter(|read| read.sheet == sheet)?;
+                let names = phone_feature::causes::KnownNames::new(facts, computer);
+                let view = names.view(phone_wire::services::THALAMUS);
+                Some(read.status.as_ref()?.needs(sign_in, &view).lines.into())
+            })()
+            .unwrap_or_default(),
         };
         if self.portraits != portraits {
             self.portraits.clone_from(&portraits);

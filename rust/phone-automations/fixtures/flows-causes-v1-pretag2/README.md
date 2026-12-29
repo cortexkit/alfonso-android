@@ -20,3 +20,7 @@ an error's `detail`. An otherwise empty detail introduced solely for causes
 is absent in the old reply. No other fields are normalized for these checks.
 Watch digests describe the full new overview, including causes. The tagged
 samples and their checksums have not changed.
+
+Android keeps the reasons on overview and details rows and reads them from
+refusals. The screen uses the shared words only for a known cause in a place
+that doesn't already have a more specific sentence.

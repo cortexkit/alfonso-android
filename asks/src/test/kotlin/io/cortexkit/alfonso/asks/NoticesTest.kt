@@ -61,7 +61,7 @@ class NoticesTest : ScreenTest() {
     private val price = notice(1, fonso("Moss"), "The price for the wider sign has arrived.", "148 euros for one, 270 for two. The offer ends on Friday.", 2 * HOUR).copy(isUnread = true, attachments = listOf(offer))
     private val stuck = notice(2, Who.App, "Juniper’s work on the tide table has stopped moving.", "Nothing has changed for 40 minutes.", 3 * HOUR).copy(isUnread = true, isUrgent = true)
     private val said = notice(3, fonso("Juniper"), null, "The handout is with the printer. You can pick it up on Thursday from ten.", 5 * HOUR)
-    private val done = notice(4, fonso("Tally"), "The counting page couldn’t be reached.", null, 25 * HOUR).copy(resolved = Resolved("It answers again since 09:12"))
+    private val done = notice(4, fonso("Tally"), "The counting page couldn’t be reached.", null, 25 * HOUR).copy(resolved = Resolved("It answers again since 09:12", read = null))
     private val forADay = Muted(MuteKey(homePc, 1), Who.Automation("Morning round", FonsoId("wren")), null, NOW + 20 * HOUR, isEnding = false)
 
     private val whole = Full(
@@ -114,7 +114,7 @@ class NoticesTest : ScreenTest() {
 
     @Test
     fun `a sentence, settled and about something that can be named`() = looks("notice-said") {
-        val full = Full(said.copy(resolved = Resolved(null)), said.text, null, CanMute(NoticeKind("the handout"), sender = false))
+        val full = Full(said.copy(resolved = Resolved(null, read = null)), said.text, null, CanMute(NoticeKind("the handout"), sender = false))
         Shown(bell(all.copy(open = Opened.Here(full), told = Told.NotMuted)))
     }
 

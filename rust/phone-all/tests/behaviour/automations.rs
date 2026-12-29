@@ -571,7 +571,7 @@ impl Truth {
                         let there = &computers.all[&ask.computer];
                         match there.answers(ask.operation, &ask.params) {
                             Ok(body) => all.heard(ask.id, rules::Came::Answer(&bytes(&body)), now),
-                            Err(code) => all.heard(ask.id, rules::Came::Refused(code), now),
+                            Err(code) => all.heard(ask.id, rules::Came::Refused(code, None), now),
                         };
                     }
                     rules::Order::OpenWatch { id, computer, .. } => {

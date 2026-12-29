@@ -305,7 +305,7 @@ fn a_paid_call_can_be_refused_or_end_without_a_spending_check() {
         let actions = phone.does(Event::Watched(watch, event));
         assert!(actions.contains(&Action::HangUp(CALL)));
         assert_eq!(phone.over(), (why.clone(), true));
-        assert!(phone.page().can_try_again && phone.page().closes_by_itself);
+        assert!(phone.page().can_try_again && !phone.page().closes_by_itself);
 
         // The same reason can arrive only in the answer to ending a call, for instance when the watch was lost.
         let answer = Answer::Body(with_our_number(&ended["ended_answer"], their_call));

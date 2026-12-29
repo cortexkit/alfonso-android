@@ -258,6 +258,9 @@ object RecoveryWords {
             say(R.string.recovery_cant_make_ask, computer.calledComputer())
     }
 
+    /** What to do when a refusal of the file has no advice of its own. */
+    fun askAgainOn(computer: ComputerName?): Sentence = say(R.string.recovery_ask_again_on, computer.calledComputer())
+
     // ---- Opening a file from Settings ----
 
     fun openingTitle(opening: OpeningPage): Sentence = when (opening) {

@@ -24,6 +24,11 @@ use crate::{
 impl Details {
     /// The list of the work, as it is now. Nothing in it changes by itself but the times that count up.
     pub fn work(&self) -> WorkPage {
+        self.work_in(None)
+    }
+
+    /// Draws the work with the app's current names and language.
+    pub fn work_in(&self, view: Option<&phone_causes::View<'_>>) -> WorkPage {
         let now = &self.top.now;
         let days = self.days();
         let others = self.others().into_iter().map(|placed| WorkRow {
@@ -33,6 +38,7 @@ impl Details {
                 self.doing(&placed.work),
                 placed.below,
                 placed.of,
+                view,
             )
         });
         let unreadable: HashSet<(u64, usize)> =
@@ -85,6 +91,11 @@ impl Details {
 
     /// Everything about one work, or `None` if it isn't here any more.
     pub fn card(&self, key: &WorkKey) -> Option<Card> {
+        self.card_in(key, None)
+    }
+
+    /// Draws the card with the app's current names and language.
+    pub fn card_in(&self, key: &WorkKey, view: Option<&phone_causes::View<'_>>) -> Option<Card> {
         let (work, doing) = match self.top.get(key) {
             Some((listed, work)) => (work, work.doing(*listed)),
             None => {
@@ -93,7 +104,7 @@ impl Details {
             }
         };
         let of = work.parent.as_ref().and_then(|(_, title)| title.clone());
-        let row = row(work, doing, 0, of);
+        let row = row(work, doing, 0, of, view);
         Some(Card {
             request: match self.requests.get(key) {
                 Some(Some(words)) if Some(words) != work.title.as_ref() => {
@@ -244,12 +255,25 @@ fn listed(works: &[Arc<Work>], listed: Listed) -> Vec<WorkRow> {
                 placed.work.doing(listed),
                 placed.below,
                 placed.of,
+                None,
             )
         })
         .collect()
 }
 
-fn row(work: &Work, doing: Doing, below: u8, of: Option<OwnWords>) -> WorkRow {
+fn row(
+    work: &Work,
+    doing: Doing,
+    below: u8,
+    of: Option<OwnWords>,
+    view: Option<&phone_causes::View<'_>>,
+) -> WorkRow {
+    let failed = doing == Doing::Ended(How::Failed);
+    let trouble = || {
+        work.causes
+            .as_ref()?
+            .show_failed_work(view?, work.failure.as_ref().map(OwnWords::as_str))
+    };
     WorkRow {
         key: work.key.clone(),
         title: work.title.clone(),
@@ -258,6 +282,7 @@ fn row(work: &Work, doing: Doing, below: u8, of: Option<OwnWords>) -> WorkRow {
             Doing::Ended(How::Failed) => work.failure.clone(),
             _ => None,
         },
+        trouble: if failed { trouble() } else { None },
         doing,
         model: work.worker.model.clone(),
         score: work.score,

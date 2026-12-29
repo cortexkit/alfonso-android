@@ -184,8 +184,8 @@ private fun InWidth(
     val clock = clock()
     val posts = remember(around, clock) { PostWords(around.computers, { around.name }, around.isOffline, clock, around.computer, around.modelName) }
     val approvals = remember(facts?.approvals) { facts?.approvals.orEmpty().toMap() }
-    val known = remember(around, offered, pictures, faces, texts, slide, posts, talk, does, goes, programs, approvals) {
-        InPieces(around, offered, pictures, faces, texts, slide, posts, talk::keeps, does, goes, programs, approvals)
+    val known = remember(around, offered, pictures, faces, texts, slide, posts, talk, does, goes, programs, approvals, troubleActions) {
+        InPieces(around, offered, pictures, faces, texts, slide, posts, talk::keeps, does, goes, programs, approvals, troubleActions)
     }
     // Not inside of the bar, whose letters grow less than those of the page.
     var choosesLevel by rememberSaveable { mutableStateOf(false) }

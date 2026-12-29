@@ -26,6 +26,7 @@ internal class CausesReader(private val all: DownReader) {
     private val inCausesCommandTitle = FlatInSentencesSentence()
     private val inCausesLinkTitle = FlatInSentencesSentence()
     private val inCausesNoticeTextBody = FlatInCausesParagraph()
+    private val inCausesNoticeTextResolution = FlatInCausesParagraph()
     private val inCausesNoticeTextTitle = FlatInCausesParagraph()
     private val inCausesParagraphLines = FlatInSentencesSentence()
     private val inCausesTroubleCommand = FlatInCausesCommand()
@@ -87,5 +88,6 @@ internal class CausesReader(private val all: DownReader) {
     fun inCausesNoticeText(from: FlatInCausesNoticeText): NoticeTextOfCauses = NoticeTextOfCauses(
         title = if (from.titleVector() == null) null else list(from.titleLength()) { inCausesParagraph(from.title(inCausesNoticeTextTitle, it)) },
         body = if (from.bodyVector() == null) null else list(from.bodyLength()) { inCausesParagraph(from.body(inCausesNoticeTextBody, it)) },
+        resolution = if (from.resolutionVector() == null) null else list(from.resolutionLength()) { inCausesParagraph(from.resolution(inCausesNoticeTextResolution, it)) },
     )
 }

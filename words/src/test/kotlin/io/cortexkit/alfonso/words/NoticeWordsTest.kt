@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.words
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.causes.Paragraph
 import io.cortexkit.alfonso.bridge.changes.MuteScope
 import io.cortexkit.alfonso.bridge.changes.MuteTime
 import io.cortexkit.alfonso.bridge.notices.Attachment
@@ -16,6 +17,9 @@ import io.cortexkit.alfonso.bridge.notices.Resolved
 import io.cortexkit.alfonso.bridge.notices.Row
 import io.cortexkit.alfonso.bridge.notices.Told
 import io.cortexkit.alfonso.bridge.notices.Who
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence as SharedSentence
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Instant
@@ -73,8 +77,10 @@ class NoticeWordsTest {
         assertEquals("Created 3 hr ago · Updated 2 hr ago", text(NoticeWords.times(full, now)))
         assertEquals("the first of the two that changes", now + HOUR, NoticeWords.times(full, now).changesAt)
         assertEquals("Updated 2 hr ago", text(NoticeWords.times(full.copy(createdAt = null), now)))
-        assertEquals("✓ Resolved · It answers again", text(NoticeWords.resolved(Resolved("It answers again"))))
-        assertEquals("✓ Resolved", text(NoticeWords.resolved(Resolved(null))))
+        assertEquals("✓ Resolved · It answers again", text(NoticeWords.resolved(Resolved("It answers again", null))))
+        assertEquals("✓ Resolved", text(NoticeWords.resolved(Resolved(null, null))))
+        val ours = listOf(Paragraph(listOf(SharedSentence(Language.German, listOf(Piece.Words("Sie antwortet wieder."))))))
+        assertEquals("✓ Resolved · Sie antwortet wieder.", text(NoticeWords.resolved(Resolved("It answers again", ours))))
         assertEquals("Attachment", text(NoticeWords.attachment(Attachment(null, LeadsTo.Nowhere, null))))
         assertEquals("Offer", text(NoticeWords.attachment(Attachment("Offer", LeadsTo.Nowhere, null))))
     }

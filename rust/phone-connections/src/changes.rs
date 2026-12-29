@@ -76,6 +76,7 @@ pub(crate) struct Change {
     /// To whom the connection on the screen belonged.
     pub identity: Arc<Identity>,
     pub phase: Phase,
+    pub explanation: Option<(phone_causes::Reasons, Option<TheirWords>)>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

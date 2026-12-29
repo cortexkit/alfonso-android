@@ -2,9 +2,11 @@
 
 use std::sync::Arc;
 
+use phone_causes::{Reasons, Trouble, View};
 use phone_merge::Millis;
 
 use crate::{
+    answer::ReadDetails,
     automations::{AskId, Automations, Now},
     held::{Held, State},
     lane::Clock,
@@ -12,7 +14,7 @@ use crate::{
     page::is_silent,
     rows::{
         Approval, AutomationKey, CameFrom, Details, Full, InstallState, KeptBy, LastRun, Offer,
-        Sheet,
+        Outcome, Sheet, Standing,
     },
 };
 
@@ -40,6 +42,8 @@ pub(crate) struct OpenSheet {
     /// The row that counts now.
     pub row: Arc<Held>,
     details: Details,
+    detail_refusal: Option<Reasons>,
+    run_reasons: Vec<(Arc<str>, Reasons)>,
     read: Option<AskId>,
     read_at: Option<Millis>,
     /// The row for which the details were asked for last.
@@ -52,6 +56,8 @@ impl OpenSheet {
             key,
             row,
             details: Details::Reading,
+            detail_refusal: None,
+            run_reasons: Vec::new(),
             read: None,
             read_at: None,
             read_for: None,
@@ -72,6 +78,7 @@ impl OpenSheet {
         self.read_for = Some(Mark::of(row));
         if !matches!(self.details, Details::Here(_)) {
             self.details = Details::Reading;
+            self.detail_refusal = None;
         }
     }
 
@@ -79,26 +86,38 @@ impl OpenSheet {
         self.read == Some(id)
     }
 
-    pub(crate) fn here(&mut self, row: Held, full: Full) {
+    pub(crate) fn here(
+        &mut self,
+        ReadDetails {
+            row,
+            full,
+            run_reasons,
+        }: ReadDetails,
+    ) {
         self.read = None;
         self.row = Arc::new(row);
+        self.run_reasons = run_reasons;
+        self.detail_refusal = None;
         let is_same = matches!(&self.details, Details::Here(before) if **before == full);
         if !is_same {
             self.details = Details::Here(Arc::new(full));
         }
     }
 
-    pub(crate) fn failed(&mut self, details: Details) {
+    pub(crate) fn failed(&mut self, details: Details, reasons: Option<Reasons>) {
         self.read = None;
         // What was read before is still right, only older.
         if details == Details::Gone || !matches!(self.details, Details::Here(_)) {
             self.details = details;
+            self.detail_refusal = reasons;
+            self.run_reasons.clear();
         }
     }
 
     pub(crate) fn try_again(&mut self) {
         if self.read.is_none() && self.details == Details::NotRead {
             self.details = Details::Reading;
+            self.detail_refusal = None;
             self.read_for = None;
             self.read_at = None;
         }
@@ -110,11 +129,53 @@ impl OpenSheet {
         self.read_for = None;
         if self.details == Details::NotRead {
             self.details = Details::Reading;
+            self.detail_refusal = None;
         }
     }
 }
 
 impl Automations {
+    /// Why an automation is off, or why its last run failed when that is the state on the sheet.
+    pub fn standing_explanation(&self, sheet: &Sheet, view: &View<'_>) -> Option<Trouble> {
+        let row = &self.sheet.as_ref()?.row;
+        match &sheet.card.standing {
+            Standing::AfterMove { says } => row
+                .off_reasons
+                .as_ref()?
+                .show_explanation(view, Some(says.as_str())),
+            Standing::Paused { by: None } if row.state == State::Disabled => {
+                row.off_reasons.as_ref()?.show_explanation(view, None)
+            }
+            Standing::LastRunFailed if row.last_run.as_ref()?.outcome == Outcome::Failed => {
+                row.last_run_reasons.as_ref()?.show_explanation(view, None)
+            }
+            _ => None,
+        }
+    }
+
+    /// Why the details could not be read, when the computer sent a known reason.
+    pub fn details_explanation(&self, sheet: &Sheet, view: &View<'_>) -> Option<Trouble> {
+        if sheet.details != Details::NotRead {
+            return None;
+        }
+        self.sheet
+            .as_ref()?
+            .detail_refusal
+            .as_ref()?
+            .show_explanation(view, None)
+    }
+
+    /// Failed runs on the sheet that have a shared sentence. The run's own error is separate.
+    pub fn run_explanations<'a>(
+        &'a self,
+        view: &'a View<'_>,
+    ) -> impl Iterator<Item = (Arc<str>, Trouble)> + 'a {
+        self.sheet
+            .iter()
+            .flat_map(|sheet| &sheet.run_reasons)
+            .filter_map(|(id, reasons)| Some((id.clone(), reasons.show_explanation(view, None)?)))
+    }
+
     /// Gives the sheet the row that counts now.
     pub(crate) fn look_at_sheet(&mut self) {
         let Some(sheet) = &self.sheet else {

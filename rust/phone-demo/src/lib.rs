@@ -26,6 +26,7 @@ mod account;
 mod body;
 mod computer;
 mod demo;
+mod model_changes;
 mod moments;
 mod player;
 #[cfg(feature = "test-world")]

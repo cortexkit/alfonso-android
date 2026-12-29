@@ -18,6 +18,7 @@ use phone_connections::{
     Order as Does, Part, Removal, RuleRow, Seen, Stamp, ToolKey, ToolsPage, UseId, UsePage, UseRow,
     WatchEnd, WatchId, Who,
 };
+use phone_feature::causes::{KnownNames, Trouble};
 use phone_feature::{
     Call, Change, ComputerId, ComputerKey, Event, Facts, Failure, Feature, FonsoId, GoTo,
     LONGEST_CHECK, Lane, Millis, Now, Number, Numbers, Offer, Order, PageNumber, Patience,
@@ -149,6 +150,12 @@ pub struct ConnectionsPage {
     pub list: Arc<ListPage>,
     /// The connection that is open, everywhere but at the list.
     pub one: Option<Arc<ConnectionPage>>,
+    /// What is in the way of the open connection.
+    pub problem_explanation: Option<Box<Trouble>>,
+    /// Why the last change was refused, when the computer sent a known cause in place of its prose or a general refusal.
+    pub change_explanation: Option<Box<Trouble>>,
+    /// Why the rule on the sheet could not be saved.
+    pub draft_explanation: Option<Box<Trouble>>,
     /// Its tools, while the person is there.
     pub tools: Option<Arc<ToolsPage>>,
     /// Everything that was done with it, while they are there.
@@ -927,6 +934,23 @@ impl Connections {
         };
         let one = self.rules.connection();
         let draft = self.rules.draft();
+        let names = one
+            .as_ref()
+            .map(|one| KnownNames::new(facts, &one.key.computer));
+        let view = names.as_ref().map(|names| names.view(PLEXUS));
+        let problem_explanation = view
+            .as_ref()
+            .and_then(|view| self.rules.problem_explanation(view));
+        let mut change_view = view;
+        if let Some(view) = &mut change_view {
+            view.changes = true;
+        }
+        let change_explanation = change_view
+            .as_ref()
+            .and_then(|view| self.rules.change_explanation(view, false));
+        let draft_explanation = change_view
+            .as_ref()
+            .and_then(|view| self.rules.change_explanation(view, true));
         let is_open = |change: &phone_connections::ChangeState| change.is_open();
         let mut page = ConnectionsPage {
             at: self.at.clone(),
@@ -946,6 +970,9 @@ impl Connections {
                 .and_then(|draft| draft.state.as_ref())
                 .is_some_and(is_open),
             one: one.map(Arc::new),
+            problem_explanation: problem_explanation.map(Box::new),
+            change_explanation: change_explanation.map(Box::new),
+            draft_explanation: draft_explanation.map(Box::new),
             draft: draft.map(Arc::new),
             one_use: (self.one_use)
                 .and_then(|id| self.rules.one_use(id))

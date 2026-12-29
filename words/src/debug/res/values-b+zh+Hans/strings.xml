@@ -2067,7 +2067,7 @@
     <string name="doing_waits_money_until">已用完预算，将于 %1$s 继续</string>
     <string name="doing_waiting">等待中</string>
     <string name="how_failed">失败</string>
-    <string name="how_failed_with_reason">失败：“%1$s”</string>
+    <string name="how_failed_with_reason">失败：%1$s</string>
     <string name="how_stopped">已停止</string>
     <string name="doing_unknown">不清楚这项工作的状态</string>
     <string name="work_in">属于“%1$s”</string>
@@ -2560,6 +2560,8 @@
     <string name="context_summary_next">有下一条消息时会继续。</string>
     <string name="context_summary_failed">生成历史记录摘要时失败了一次，现已暂停</string>
     <string name="context_summary_again">将在 %1$s 重试</string>
+    <string name="command_spend_limit">正在等待你的支出限额恢复。</string>
+    <string name="command_spend_check">正在等待检查你的支出限额。</string>
     <string name="context_summarized">已生成历史记录摘要</string>
     <string name="context_summarized_at">已于 %1$s 生成历史记录摘要</string>
     <string name="context_summarized_means">下次发送请求时，会用摘要代替这些消息。</string>
@@ -4365,6 +4367,7 @@
     <string name="recovery_again_note">不会要求你再次批准。</string>
     <string name="recovery_expired">这个请求已过期。请在 %1$s 上重新请求。</string>
     <string name="recovery_cant_make_ask">无法创建文件。请在 %1$s 上重新请求。</string>
+    <string name="recovery_ask_again_on">请在 %1$s 上重新请求。</string>
     <string name="recovery_no_answer">%1$s 没有及时响应。请在那里重新请求。</string>
     <string name="recovery_was_approved">这部手机已经批准过这个请求。如果你没有拿到文件，请在 %1$s 上重新请求。</string>
     <string name="recovery_home_on">%1$s 的保险库保存在 %2$s 上。请在那里请求。</string>
@@ -4497,8 +4500,8 @@
     <string name="journey_stopped_by_you_unknown">你已在那台电脑接手前停止迁移。</string>
     <string name="journey_stopped_itself">迁移未能完成，在 %1$s 接手前就停了下来。</string>
     <string name="journey_stopped_itself_unknown">迁移未能完成，在那台电脑接手前就停了下来。</string>
-    <string name="journey_service_newer">%3$s 上的“%1$s”已保存 %2$s 的较新数据。</string>
-    <string name="journey_service_newer_unknown">那台电脑上的“%1$s”已保存 %2$s 的较新数据。</string>
+    <string name="journey_service_newer">%3$s 上的“%1$s”已有 %2$s 的数据，迁移会替换这些数据。</string>
+    <string name="journey_service_newer_unknown">那台电脑上的“%1$s”已有 %2$s 的数据，迁移会替换这些数据。</string>
     <string name="journey_service_not_verified">“%1$s”未能核实 %2$s 在 %3$s 上的数据。</string>
     <string name="journey_service_not_verified_unknown">“%1$s”未能核实 %2$s 在那台电脑上的数据。</string>
     <string name="journey_service_not_prepared">“%1$s”未能为迁移准备好 %2$s 的数据。</string>

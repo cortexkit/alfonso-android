@@ -5067,6 +5067,7 @@ pub(crate) fn in_details_work_row<'a>(
         title: its_title,
         doing: its_doing,
         failure: its_failure,
+        trouble: its_trouble,
         time: its_time,
         model: its_model,
         score: its_score,
@@ -5085,6 +5086,10 @@ pub(crate) fn in_details_work_row<'a>(
         doing: Some(in_details_doing(to, its_doing)),
         failure: match its_failure {
             Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+        trouble: match its_trouble {
+            Some(it) => Some(in_causes_trouble(to, it)),
             None => None,
         },
         time: Some(in_details_work_time(to, its_time)),
@@ -24052,6 +24057,7 @@ pub(crate) fn in_causes_notice_text<'a>(
     let phone_causes::filed::NoticeText {
         title: its_title,
         body: its_body,
+        resolution: its_resolution,
     } = from;
     let args = flat::InCausesNoticeTextArgs {
         title: match its_title {
@@ -24059,6 +24065,10 @@ pub(crate) fn in_causes_notice_text<'a>(
             None => None,
         },
         body: match its_body {
+            Some(it) => Some(vector(to, it.iter(), |to, it| in_causes_paragraph(to, it))),
+            None => None,
+        },
+        resolution: match its_resolution {
             Some(it) => Some(vector(to, it.iter(), |to, it| in_causes_paragraph(to, it))),
             None => None,
         },
@@ -24558,14 +24568,20 @@ pub(crate) fn in_features_programs_page<'a>(
         sheet: its_sheet,
         computers: its_computers,
     } = from;
-    let (last_cards, last_sign_ins, last_computers) = match last {
+    let (last_cards, last_sign_ins, last_sheet, last_computers) = match last {
         Some(phone_all::ProgramsPage {
             cards: last_cards,
             sign_ins: last_sign_ins,
+            sheet: last_sheet,
             computers: last_computers,
             ..
-        }) => (Some(last_cards), Some(last_sign_ins), Some(last_computers)),
-        _ => (None, None, None),
+        }) => (
+            Some(last_cards),
+            Some(last_sign_ins),
+            Some(last_sheet),
+            Some(last_computers),
+        ),
+        _ => (None, None, None, None),
     };
     let args = flat::InFeaturesProgramsPageArgs {
         cards: if last_cards.is_some_and(|last| std::sync::Arc::ptr_eq(its_cards, last)) {
@@ -24592,10 +24608,16 @@ pub(crate) fn in_features_programs_page<'a>(
             }
         },
         sign_ins_same: last_sign_ins.is_some_and(|last| std::sync::Arc::ptr_eq(its_sign_ins, last)),
-        sheet: match its_sheet {
-            Some(it) => Some(in_programs_sheet(to, it)),
-            None => None,
+        sheet: if matches!((its_sheet, last_sheet), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_sheet {
+                Some(it) => Some(in_programs_sheet(to, (&**it))),
+                None => None,
+            }
         },
+        sheet_same: matches!((its_sheet, last_sheet), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
         computers: if last_computers.is_some_and(|last| std::sync::Arc::ptr_eq(its_computers, last))
         {
             None
@@ -24657,6 +24679,7 @@ pub(crate) fn in_programs_line<'a>(
         kind: its_kind,
         button: its_button,
         no_install: its_no_install,
+        explanation: its_explanation,
     } = from;
     let args = flat::InProgramsLineArgs {
         computer: Some(to.create_string(its_computer.as_str())),
@@ -24666,6 +24689,10 @@ pub(crate) fn in_programs_line<'a>(
         button: its_button.as_ref().map(|it| in_programs_open_with(it)),
         no_install: match its_no_install {
             Some(it) => Some(in_programs_no_install(to, it)),
+            None => None,
+        },
+        explanation: match its_explanation {
+            Some(it) => Some(in_programs_explanation(to, it)),
             None => None,
         },
     };
@@ -24909,6 +24936,31 @@ pub(crate) fn in_programs_no_install<'a>(
     flat::InProgramsNoInstall::create(to, &args)
 }
 
+pub(crate) fn in_programs_explanation<'a>(
+    to: &mut To<'a>,
+    from: &phone_programs::Explanation,
+) -> WIPOffset<flat::InProgramsExplanation<'a>> {
+    let phone_programs::Explanation {
+        place: its_place,
+        trouble: its_trouble,
+    } = from;
+    let args = flat::InProgramsExplanationArgs {
+        place: in_programs_explanation_place(its_place),
+        trouble: Some(in_causes_trouble(to, its_trouble)),
+    };
+    flat::InProgramsExplanation::create(to, &args)
+}
+
+pub(crate) fn in_programs_explanation_place(
+    from: &phone_programs::ExplanationPlace,
+) -> flat::InProgramsExplanationPlace {
+    match from {
+        phone_programs::ExplanationPlace::Heading => flat::InProgramsExplanationPlace::Heading,
+        phone_programs::ExplanationPlace::Reason => flat::InProgramsExplanationPlace::Reason,
+        phone_programs::ExplanationPlace::Advice => flat::InProgramsExplanationPlace::Advice,
+    }
+}
+
 pub(crate) fn in_features_needs_of_sign_in<'a>(
     to: &mut To<'a>,
     from: &phone_all::NeedsOfSignIn,
@@ -24959,6 +25011,7 @@ pub(crate) fn in_programs_sheet<'a>(
         page: its_page,
         buttons: its_buttons,
         is_connected: its_is_connected,
+        explanation: its_explanation,
     } = from;
     let args = flat::InProgramsSheetArgs {
         id: *(&its_id.0),
@@ -24978,6 +25031,10 @@ pub(crate) fn in_programs_sheet<'a>(
             })
         },
         is_connected: *its_is_connected,
+        explanation: match its_explanation {
+            Some(it) => Some(in_programs_explanation(to, it)),
+            None => None,
+        },
     };
     flat::InProgramsSheet::create(to, &args)
 }
@@ -25371,6 +25428,7 @@ pub(crate) fn in_run_card<'a>(
         time: its_time,
         paused_reason: its_paused_reason,
         failure: its_failure,
+        cause: its_cause,
         detail: its_detail,
         opens: its_opens,
         after: its_after,
@@ -25397,6 +25455,10 @@ pub(crate) fn in_run_card<'a>(
         },
         failure: match its_failure {
             Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+        cause: match its_cause {
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         detail: match its_detail {
@@ -34627,10 +34689,15 @@ pub(crate) fn in_features_journey_page<'a>(
     let phone_all::JourneyPage {
         name: its_name,
         its: its_its,
+        stopped_explanation: its_stopped_explanation,
     } = from;
-    let (last_its,) = match last {
-        Some(phone_all::JourneyPage { its: last_its, .. }) => (Some(last_its),),
-        _ => (None,),
+    let (last_its, last_stopped_explanation) = match last {
+        Some(phone_all::JourneyPage {
+            its: last_its,
+            stopped_explanation: last_stopped_explanation,
+            ..
+        }) => (Some(last_its), Some(last_stopped_explanation)),
+        _ => (None, None),
     };
     let args = flat::InFeaturesJourneyPageArgs {
         name: match its_name {
@@ -34647,6 +34714,16 @@ pub(crate) fn in_features_journey_page<'a>(
             ))
         },
         its_same: last_its.is_some_and(|last| std::sync::Arc::ptr_eq(its_its, last)),
+        stopped_explanation: if matches!((its_stopped_explanation, last_stopped_explanation), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_stopped_explanation {
+                Some(it) => Some(in_causes_trouble(to, (&**it))),
+                None => None,
+            }
+        },
+        stopped_explanation_same: matches!((its_stopped_explanation, last_stopped_explanation), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
     };
     flat::InFeaturesJourneyPage::create(to, &args)
 }
@@ -35397,7 +35474,7 @@ pub(crate) fn in_journey_service_said(
     from: &phone_journey::ServiceSaid,
 ) -> flat::InJourneyServiceSaid {
     match from {
-        phone_journey::ServiceSaid::HasNewerData => flat::InJourneyServiceSaid::HasNewerData,
+        phone_journey::ServiceSaid::HasOtherData => flat::InJourneyServiceSaid::HasOtherData,
         phone_journey::ServiceSaid::CouldntVerify => flat::InJourneyServiceSaid::CouldntVerify,
         phone_journey::ServiceSaid::CouldntPrepare => flat::InJourneyServiceSaid::CouldntPrepare,
         phone_journey::ServiceSaid::Refused => flat::InJourneyServiceSaid::Refused,
@@ -35414,6 +35491,10 @@ pub(crate) fn in_features_automations_page<'a>(
         lines: its_lines,
         facts: its_facts,
         sheet: its_sheet,
+        standing_explanation: its_standing_explanation,
+        details_explanation: its_details_explanation,
+        run_explanations: its_run_explanations,
+        change_explanations: its_change_explanations,
         longest_search: its_longest_search,
         fonsos: its_fonsos,
     } = from;
@@ -35469,6 +35550,28 @@ pub(crate) fn in_features_automations_page<'a>(
             }
         },
         sheet_same: matches!((its_sheet, last_sheet), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        standing_explanation: match its_standing_explanation {
+            Some(it) => Some(in_causes_trouble(to, (&**it))),
+            None => None,
+        },
+        details_explanation: match its_details_explanation {
+            Some(it) => Some(in_causes_trouble(to, (&**it))),
+            None => None,
+        },
+        run_explanations: if its_run_explanations.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_run_explanations.iter(), |to, it| {
+                in_features_run_explanation(to, it)
+            }))
+        },
+        change_explanations: if its_change_explanations.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_change_explanations.iter(), |to, it| {
+                in_features_automation_refusal(to, it)
+            }))
+        },
         longest_search: *its_longest_search,
         fonsos: if last_fonsos.is_some_and(|last| std::sync::Arc::ptr_eq(its_fonsos, last)) {
             None
@@ -37172,6 +37275,36 @@ pub(crate) fn in_automations_question<'a>(
     flat::InAutomationsQuestion::create(to, &args)
 }
 
+pub(crate) fn in_features_run_explanation<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::RunExplanation,
+) -> WIPOffset<flat::InFeaturesRunExplanation<'a>> {
+    let phone_all::RunExplanation {
+        id: its_id,
+        trouble: its_trouble,
+    } = from;
+    let args = flat::InFeaturesRunExplanationArgs {
+        id: Some(to.create_string(its_id)),
+        trouble: Some(in_causes_trouble(to, its_trouble)),
+    };
+    flat::InFeaturesRunExplanation::create(to, &args)
+}
+
+pub(crate) fn in_features_automation_refusal<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::AutomationRefusal,
+) -> WIPOffset<flat::InFeaturesAutomationRefusal<'a>> {
+    let phone_all::AutomationRefusal {
+        key: its_key,
+        trouble: its_trouble,
+    } = from;
+    let args = flat::InFeaturesAutomationRefusalArgs {
+        key: Some(in_automations_automation_key(to, its_key)),
+        trouble: Some(in_causes_trouble(to, its_trouble)),
+    };
+    flat::InFeaturesAutomationRefusal::create(to, &args)
+}
+
 pub(crate) fn fonso<'a>(
     to: &mut To<'a>,
     from: &phone_feature::Fonso,
@@ -37189,6 +37322,7 @@ pub(crate) fn fonso<'a>(
         leads: its_leads,
         row: its_row,
         next_model: its_next_model,
+        ..
     } = from;
     let args = flat::FonsoArgs {
         id: Some(to.create_string(its_id.as_str())),
@@ -40444,15 +40578,21 @@ pub(crate) fn in_features_context_tab<'a>(
     let phone_all::ContextTab {
         steps: its_steps,
         facts: its_facts,
+        summary_trouble: its_summary_trouble,
         heard_at: its_heard_at,
     } = from;
-    let (last_steps, last_facts) = match last {
+    let (last_steps, last_facts, last_summary_trouble) = match last {
         Some(phone_all::ContextTab {
             steps: last_steps,
             facts: last_facts,
+            summary_trouble: last_summary_trouble,
             ..
-        }) => (Some(last_steps), Some(last_facts)),
-        _ => (None, None),
+        }) => (
+            Some(last_steps),
+            Some(last_facts),
+            Some(last_summary_trouble),
+        ),
+        _ => (None, None, None),
     };
     let args = flat::InFeaturesContextTabArgs {
         steps: if last_steps.is_some_and(|last| std::sync::Arc::ptr_eq(its_steps, last)) {
@@ -40477,6 +40617,16 @@ pub(crate) fn in_features_context_tab<'a>(
             ))
         },
         facts_same: last_facts.is_some_and(|last| std::sync::Arc::ptr_eq(its_facts, last)),
+        summary_trouble: if matches!((its_summary_trouble, last_summary_trouble), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_summary_trouble {
+                Some(it) => Some(in_causes_trouble(to, (&**it))),
+                None => None,
+            }
+        },
+        summary_trouble_same: matches!((its_summary_trouble, last_summary_trouble), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
         heard_at: its_heard_at.as_ref().map(|it| *it),
     };
     flat::InFeaturesContextTab::create(to, &args)
@@ -41086,6 +41236,7 @@ pub(crate) fn in_context_summary<'a>(
         began_at: its_began_at,
         next_try: its_next_try,
         ended_at: its_ended_at,
+        ..
     } = from;
     let args = flat::InContextSummaryArgs {
         stands: in_context_summary_stands(its_stands),
@@ -41118,6 +41269,12 @@ pub(crate) fn in_context_summary_stands(
             flat::InContextSummaryStands::WaitsForSignIn
         }
         phone_context::SummaryStands::WaitsForModel => flat::InContextSummaryStands::WaitsForModel,
+        phone_context::SummaryStands::WaitsForSpendLimit => {
+            flat::InContextSummaryStands::WaitsForSpendLimit
+        }
+        phone_context::SummaryStands::WaitsForSpendCheck => {
+            flat::InContextSummaryStands::WaitsForSpendCheck
+        }
         phone_context::SummaryStands::Waits => flat::InContextSummaryStands::Waits,
         phone_context::SummaryStands::Paused => flat::InContextSummaryStands::Paused,
         phone_context::SummaryStands::PausedAfterFailure => {
@@ -41498,10 +41655,17 @@ pub(crate) fn in_notices_resolved<'a>(
     to: &mut To<'a>,
     from: &phone_notices::Resolved,
 ) -> WIPOffset<flat::InNoticesResolved<'a>> {
-    let phone_notices::Resolved { words: its_words } = from;
+    let phone_notices::Resolved {
+        words: its_words,
+        read: its_read,
+    } = from;
     let args = flat::InNoticesResolvedArgs {
         words: match its_words {
             Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        read: match its_read {
+            Some(it) => Some(vector(to, it.iter(), |to, it| in_causes_paragraph(to, it))),
             None => None,
         },
     };
@@ -42753,6 +42917,8 @@ pub(crate) fn in_panel_page<'a>(
         line: its_line,
         stands_in: its_stands_in,
         below: its_below,
+        change: its_change,
+        sheet: its_sheet,
         list: its_list,
         is_current: its_is_current,
     } = from;
@@ -42769,6 +42935,14 @@ pub(crate) fn in_panel_page<'a>(
             None => None,
         },
         below: Some(in_panel_below(to, its_below)),
+        change: match its_change {
+            Some(it) => Some(in_panel_change_row(to, it)),
+            None => None,
+        },
+        sheet: match its_sheet {
+            Some(it) => Some(in_panel_change_sheet(to, it)),
+            None => None,
+        },
         list: Some(in_panel_list(to, its_list, last_list)),
         is_current: *its_is_current,
     };
@@ -42980,6 +43154,107 @@ pub(crate) fn in_panel_provider<'a>(
         is_named: *its_is_named,
     };
     flat::InPanelProvider::create(to, &args)
+}
+
+pub(crate) fn in_panel_change_row<'a>(
+    to: &mut To<'a>,
+    from: &phone_panel::ChangeRow,
+) -> WIPOffset<flat::InPanelChangeRow<'a>> {
+    let phone_panel::ChangeRow {
+        seen: its_seen,
+        text: its_text,
+        problem: its_problem,
+        keep: its_keep,
+    } = from;
+    let args = flat::InPanelChangeRowArgs {
+        seen: *(&its_seen.0),
+        text: Some(in_sentences_sentence(to, its_text)),
+        problem: *its_problem,
+        keep: Some(in_sentences_sentence(to, its_keep)),
+    };
+    flat::InPanelChangeRow::create(to, &args)
+}
+
+pub(crate) fn in_panel_change_sheet<'a>(
+    to: &mut To<'a>,
+    from: &phone_panel::ChangeSheet,
+) -> WIPOffset<flat::InPanelChangeSheet<'a>> {
+    let phone_panel::ChangeSheet {
+        seen: its_seen,
+        title: its_title,
+        lines: its_lines,
+        buttons: its_buttons,
+    } = from;
+    let args = flat::InPanelChangeSheetArgs {
+        seen: *(&its_seen.0),
+        title: Some(in_sentences_sentence(to, its_title)),
+        lines: if its_lines.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_lines.iter(), |to, it| {
+                in_panel_change_line(to, it)
+            }))
+        },
+        buttons: if its_buttons.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_buttons.iter(), |to, it| {
+                in_panel_change_button(to, it)
+            }))
+        },
+    };
+    flat::InPanelChangeSheet::create(to, &args)
+}
+
+pub(crate) fn in_panel_change_line<'a>(
+    to: &mut To<'a>,
+    from: &phone_panel::ChangeLine,
+) -> WIPOffset<flat::InPanelChangeLine<'a>> {
+    let phone_panel::ChangeLine {
+        says: its_says,
+        kind: its_kind,
+    } = from;
+    let args = flat::InPanelChangeLineArgs {
+        says: Some(in_sentences_sentence(to, its_says)),
+        kind: in_panel_change_line_kind(its_kind),
+    };
+    flat::InPanelChangeLine::create(to, &args)
+}
+
+pub(crate) fn in_panel_change_line_kind(
+    from: &phone_panel::ChangeLineKind,
+) -> flat::InPanelChangeLineKind {
+    match from {
+        phone_panel::ChangeLineKind::Reading => flat::InPanelChangeLineKind::Reading,
+        phone_panel::ChangeLineKind::Holds => flat::InPanelChangeLineKind::Holds,
+        phone_panel::ChangeLineKind::Problem => flat::InPanelChangeLineKind::Problem,
+        phone_panel::ChangeLineKind::Cost => flat::InPanelChangeLineKind::Cost,
+    }
+}
+
+pub(crate) fn in_panel_change_button<'a>(
+    to: &mut To<'a>,
+    from: &phone_panel::ChangeButton,
+) -> WIPOffset<flat::InPanelChangeButton<'a>> {
+    let phone_panel::ChangeButton {
+        id: its_id,
+        title: its_title,
+        below: its_below,
+        filled: its_filled,
+    } = from;
+    let args = flat::InPanelChangeButtonArgs {
+        id: Some(to.create_string(its_id)),
+        title: Some(in_sentences_sentence(to, its_title)),
+        below: if its_below.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_below.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        filled: *its_filled,
+    };
+    flat::InPanelChangeButton::create(to, &args)
 }
 
 pub(crate) fn in_panel_list<'a>(
@@ -46707,6 +46982,9 @@ pub(crate) fn in_features_connections_page<'a>(
         at: its_at,
         list: its_list,
         one: its_one,
+        problem_explanation: its_problem_explanation,
+        change_explanation: its_change_explanation,
+        draft_explanation: its_draft_explanation,
         tools: its_tools,
         history: its_history,
         draft: its_draft,
@@ -46755,6 +47033,18 @@ pub(crate) fn in_features_connections_page<'a>(
             }
         },
         one_same: matches!((its_one, last_one), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        problem_explanation: match its_problem_explanation {
+            Some(it) => Some(in_causes_trouble(to, (&**it))),
+            None => None,
+        },
+        change_explanation: match its_change_explanation {
+            Some(it) => Some(in_causes_trouble(to, (&**it))),
+            None => None,
+        },
+        draft_explanation: match its_draft_explanation {
+            Some(it) => Some(in_causes_trouble(to, (&**it))),
+            None => None,
+        },
         tools: if matches!((its_tools, last_tools), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
         {
             None
@@ -48469,7 +48759,11 @@ pub(crate) fn in_features_recovery_page<'a>(
     match from {
         phone_all::RecoveryPage::Card(its_card_page) => {
             args.variant = flat::InFeaturesRecoveryPageVariant::Card;
-            args.card_page = Some(in_features_card_page(to, its_card_page));
+            let (last_card_page,) = match last {
+                Some(phone_all::RecoveryPage::Card(last_card_page, ..)) => (Some(last_card_page),),
+                _ => (None,),
+            };
+            args.card_page = Some(in_features_card_page(to, its_card_page, last_card_page));
         }
         phone_all::RecoveryPage::File(its_file_page) => {
             args.variant = flat::InFeaturesRecoveryPageVariant::File;
@@ -48486,6 +48780,7 @@ pub(crate) fn in_features_recovery_page<'a>(
 pub(crate) fn in_features_card_page<'a>(
     to: &mut To<'a>,
     from: &phone_all::CardPage,
+    last: Option<&phone_all::CardPage>,
 ) -> WIPOffset<flat::InFeaturesCardPage<'a>> {
     let phone_all::CardPage {
         computer: its_computer,
@@ -48493,6 +48788,10 @@ pub(crate) fn in_features_card_page<'a>(
         card: its_card,
         now: its_now,
     } = from;
+    let (last_now,) = match last {
+        Some(phone_all::CardPage { now: last_now, .. }) => (Some(last_now),),
+        _ => (None,),
+    };
     let args = flat::InFeaturesCardPageArgs {
         computer: Some(to.create_string(its_computer.as_str())),
         name: match its_name {
@@ -48500,7 +48799,7 @@ pub(crate) fn in_features_card_page<'a>(
             None => None,
         },
         card: Some(to.create_string(its_card)),
-        now: Some(in_features_card_now(to, its_now)),
+        now: Some(in_features_card_now(to, its_now, last_now)),
     };
     flat::InFeaturesCardPage::create(to, &args)
 }
@@ -48508,6 +48807,7 @@ pub(crate) fn in_features_card_page<'a>(
 pub(crate) fn in_features_card_now<'a>(
     to: &mut To<'a>,
     from: &phone_all::CardNow,
+    last: Option<&phone_all::CardNow>,
 ) -> WIPOffset<flat::InFeaturesCardNow<'a>> {
     let mut args = flat::InFeaturesCardNowArgs::default();
     match from {
@@ -48522,7 +48822,18 @@ pub(crate) fn in_features_card_now<'a>(
         }
         phone_all::CardNow::Is(its_making) => {
             args.variant = flat::InFeaturesCardNowVariant::Is;
-            args.making = Some(in_features_making_now(to, (&**its_making)));
+            let (last_making,) = match last {
+                Some(phone_all::CardNow::Is(last_making, ..)) => (Some(last_making),),
+                _ => (None,),
+            };
+            args.making =
+                if last_making.is_some_and(|last| std::sync::Arc::ptr_eq(its_making, last)) {
+                    None
+                } else {
+                    Some(in_features_making_now(to, (&**its_making)))
+                };
+            args.making_same =
+                last_making.is_some_and(|last| std::sync::Arc::ptr_eq(its_making, last));
         }
     }
     flat::InFeaturesCardNow::create(to, &args)
@@ -48537,6 +48848,7 @@ pub(crate) fn in_features_making_now<'a>(
         short_key: its_short_key,
         passkey: its_passkey,
         remedy: its_remedy,
+        explanation: its_explanation,
     } = from;
     let args = flat::InFeaturesMakingNowArgs {
         page: Some(in_recovery_page(to, its_page)),
@@ -48550,6 +48862,10 @@ pub(crate) fn in_features_making_now<'a>(
         },
         remedy: match its_remedy {
             Some(it) => Some(computer_name(to, (&**it))),
+            None => None,
+        },
+        explanation: match its_explanation {
+            Some(it) => Some(in_causes_trouble(to, it)),
             None => None,
         },
     };

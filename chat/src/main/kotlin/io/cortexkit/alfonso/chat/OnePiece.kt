@@ -1,9 +1,9 @@
 package io.cortexkit.alfonso.chat
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row as InRow
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -46,6 +46,7 @@ import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.dotted
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.ChatWords
 import io.cortexkit.alfonso.words.PostWords
@@ -63,6 +64,7 @@ internal class InPieces(
     val around: AroundChat, val offered: OfferedInChat, val pictures: ChatPicturesFrom, val faces: FacesOf, val texts: WordsInList, val slide: TalkSlide, val posts: PostWords, val keeps: (String) -> Unit,
     val does: (OnChatPage) -> Unit, val goes: (ToChat) -> Unit, val programs: ChatPrograms? = null,
     val approvals: Map<String, io.cortexkit.alfonso.bridge.approvalwords.GlanceWords> = emptyMap(),
+    val troubleActions: TroubleActions? = null,
 )
 
 @Composable

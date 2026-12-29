@@ -3723,6 +3723,12 @@ enum InProgramsNoInstallVariant : ubyte {
   NamedInSettings,
 }
 
+enum InProgramsExplanationPlace : ubyte {
+  Heading,
+  Reason,
+  Advice,
+}
+
 enum InProgramsPageVariant : ubyte {
   SwitchedOff,
   Looking,
@@ -5256,7 +5262,7 @@ enum InJourneyWhyStoppedVariant : ubyte {
 }
 
 enum InJourneyServiceSaid : ubyte {
-  HasNewerData,
+  HasOtherData,
   CouldntVerify,
   CouldntPrepare,
   Refused,
@@ -6017,6 +6023,8 @@ enum InContextSummaryStands : ubyte {
   WaitsForAccount,
   WaitsForSignIn,
   WaitsForModel,
+  WaitsForSpendLimit,
+  WaitsForSpendCheck,
   Waits,
   Paused,
   PausedAfterFailure,
@@ -6235,6 +6243,13 @@ enum InPanelNotChangedVariant : ubyte {
   NotSent,
   Storage,
   NotKnown,
+}
+
+enum InPanelChangeLineKind : ubyte {
+  Reading,
+  Holds,
+  Problem,
+  Cost,
 }
 
 enum InPanelListIsVariant : ubyte {
@@ -8113,6 +8128,10 @@ enum InPanelOnPanelVariant : ubyte {
   TapsEffort,
   TapsSpeed,
   TriesAgain,
+  OpensChange,
+  KeepsModel,
+  PressesChange,
+  ClosesChange,
 }
 
 enum InFeaturesOnCatalogVariant : ubyte {
@@ -9479,6 +9498,7 @@ table InDetailsWorkRow {
   title: string;
   doing: InDetailsDoing (required);
   failure: string;
+  trouble: InCausesTrouble;
   time: InDetailsWorkTime (required);
   model: InDetailsModelName;
   score: InDetailsScore;
@@ -13847,6 +13867,7 @@ table InAlertsAsker {
 table InCausesNoticeText {
   title: [InCausesParagraph];
   body: [InCausesParagraph];
+  resolution: [InCausesParagraph];
 }
 
 table InAlertsTarget {
@@ -13913,6 +13934,7 @@ table InFeaturesProgramsPage {
   sign_ins: [InFeaturesNeedsOfSignIn];
   sign_ins_same: bool;
   sheet: InProgramsSheet;
+  sheet_same: bool;
   computers: [PairOfComputerKeyAndComputerName];
   computers_same: bool;
 }
@@ -13935,6 +13957,7 @@ table InProgramsLine {
   kind: InProgramsInstallKind (required);
   button: InProgramsOpenWith = null;
   no_install: InProgramsNoInstall;
+  explanation: InProgramsExplanation;
 }
 
 table InProgramsSays {
@@ -13976,6 +13999,11 @@ table InProgramsNoInstall {
   reason: string;
 }
 
+table InProgramsExplanation {
+  place: InProgramsExplanationPlace;
+  trouble: InCausesTrouble (required);
+}
+
 table InFeaturesNeedsOfSignIn {
   computer: string (required);
   sign_in: string (required);
@@ -13995,6 +14023,7 @@ table InProgramsSheet {
   page: InProgramsPage (required);
   buttons: [InProgramsButton];
   is_connected: bool;
+  explanation: InProgramsExplanation;
 }
 
 table InProgramsPage {
@@ -14080,6 +14109,7 @@ table InRunCard {
   time: InDetailsWorkTime (required);
   paused_reason: string;
   failure: string;
+  cause: InSentencesSentence;
   detail: InRunDetail;
   opens: InDetailsTranscript;
   after: [uint];
@@ -16105,6 +16135,8 @@ table InFeaturesJourneyPage {
   name: string;
   its: InJourneyPage;
   its_same: bool;
+  stopped_explanation: InCausesTrouble;
+  stopped_explanation_same: bool;
 }
 
 table InJourneyPage {
@@ -16256,6 +16288,10 @@ table InFeaturesAutomationsPage {
   facts_same: bool;
   sheet: InAutomationsSheet;
   sheet_same: bool;
+  standing_explanation: InCausesTrouble;
+  details_explanation: InCausesTrouble;
+  run_explanations: [InFeaturesRunExplanation];
+  change_explanations: [InFeaturesAutomationRefusal];
   longest_search: uint;
   fonsos: [Fonso];
   fonsos_same: bool;
@@ -16627,6 +16663,16 @@ table InAutomationsQuestion {
   name: InAutomationsName (required);
   computer: InAutomationsComputerName (required);
   for_every_fonso: bool;
+}
+
+table InFeaturesRunExplanation {
+  id: string (required);
+  trouble: InCausesTrouble (required);
+}
+
+table InFeaturesAutomationRefusal {
+  key: InAutomationsAutomationKey (required);
+  trouble: InCausesTrouble (required);
 }
 
 table Fonso {
@@ -17408,6 +17454,8 @@ table InFeaturesContextTab {
   steps_same: bool;
   facts: InContextFacts;
   facts_same: bool;
+  summary_trouble: InCausesTrouble;
+  summary_trouble_same: bool;
   heard_at: long = null;
 }
 
@@ -17626,6 +17674,7 @@ table InNoticesWho {
 
 table InNoticesResolved {
   words: string;
+  read: [InCausesParagraph];
 }
 
 table InNoticesAttachment {
@@ -17907,6 +17956,8 @@ table InPanelPage {
   line: InPanelLine (required);
   stands_in: InPanelStandsIn;
   below: InPanelBelow (required);
+  change: InPanelChangeRow;
+  sheet: InPanelChangeSheet;
   list: InPanelList (required);
   is_current: bool;
 }
@@ -17956,6 +18007,32 @@ table InPanelProvider {
   id: string (required);
   name: string (required);
   is_named: bool;
+}
+
+table InPanelChangeRow {
+  seen: ulong;
+  text: InSentencesSentence (required);
+  problem: bool;
+  keep: InSentencesSentence (required);
+}
+
+table InPanelChangeSheet {
+  seen: ulong;
+  title: InSentencesSentence (required);
+  lines: [InPanelChangeLine];
+  buttons: [InPanelChangeButton];
+}
+
+table InPanelChangeLine {
+  says: InSentencesSentence (required);
+  kind: InPanelChangeLineKind;
+}
+
+table InPanelChangeButton {
+  id: string (required);
+  title: InSentencesSentence (required);
+  below: [InSentencesSentence];
+  filled: bool;
 }
 
 table InPanelList {
@@ -18782,6 +18859,9 @@ table InFeaturesConnectionsPage {
   list_same: bool;
   one: InConnectionsConnectionPage;
   one_same: bool;
+  problem_explanation: InCausesTrouble;
+  change_explanation: InCausesTrouble;
+  draft_explanation: InCausesTrouble;
   tools: InConnectionsToolsPage;
   tools_same: bool;
   history: InConnectionsHistoryPage;
@@ -19184,6 +19264,7 @@ table InFeaturesCardPage {
 table InFeaturesCardNow {
   variant: InFeaturesCardNowVariant;
   making: InFeaturesMakingNow;
+  making_same: bool;
 }
 
 table InFeaturesMakingNow {
@@ -19191,6 +19272,7 @@ table InFeaturesMakingNow {
   short_key: string;
   passkey: string;
   remedy: ComputerName;
+  explanation: InCausesTrouble;
 }
 
 table InRecoveryPage {
@@ -20723,6 +20805,8 @@ table InPanelOnPanel {
   model: string;
   effort: string;
   speed: InPanelSpeed;
+  seen: ulong;
+  button: string;
 }
 
 table InFeaturesOnCatalog {

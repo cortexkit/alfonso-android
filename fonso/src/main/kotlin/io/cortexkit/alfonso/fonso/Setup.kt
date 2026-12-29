@@ -47,6 +47,7 @@ import io.cortexkit.alfonso.ui.below
 import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.plus
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.JourneyWords
 import io.cortexkit.alfonso.words.MakeupWords
@@ -64,6 +65,7 @@ import io.cortexkit.alfonso.words.fonsoName
  */
 internal fun PageScope.setup(
     page: SetupPage, its: Page, madeOf: Summary?, journey: JourneyPage?, has: (AppPart) -> Boolean, does: (OnSetup) -> Unit, doesJourney: (OnJourney) -> Unit,
+    actions: TroubleActions?,
     asksQuiet: (QuietKind) -> Unit, goes: (ToBehind) -> Unit,
 ) {
     val setup = its.setup
@@ -103,7 +105,7 @@ internal fun PageScope.setup(
         val start = journey.its.start?.takeIf { !hasRow && card == null && journey.its.isSaidOutside }?.let(words::start)
         val stop = journey.its.stop?.takeIf { card == null }?.let(words::stopFailed)
         for ((what, said) in listOf("computer start" to start, "computer stop" to stop)) if (said != null) item(what) { Wash(null) { Paragraph(say(said), tone = Tone.Ink) } }
-        if (card != null) item("computer move") { JourneyCard(card, journey, doesJourney) { goes(ToBehind.AddComputer) } }
+        if (card != null) item("computer move") { JourneyCard(card, journey, doesJourney, actions) { goes(ToBehind.AddComputer) } }
     }
     val persona = SetupWords.persona(setup.persona)
     if (persona != null || has(AppPart.MadeOf)) item("made of") {

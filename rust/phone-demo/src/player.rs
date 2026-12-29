@@ -13,6 +13,7 @@ use serde_json::Value;
 
 use crate::account::{Account, Invented};
 use crate::computer::{Due, News, NoAnswer, State};
+use crate::model_changes::ModelChanges;
 #[cfg(feature = "test-world")]
 use crate::test_world::long::{Diary, Long};
 use crate::track::{Event, Track};
@@ -107,6 +108,7 @@ struct Arrival {
 pub struct Player {
     world: World,
     worker: Option<Worker>,
+    model_changes: Option<ModelChanges>,
     way: Way,
     account: Box<dyn Account>,
     states: Vec<State>,
@@ -198,6 +200,7 @@ impl Player {
             cut: vec![false; computers.len()],
             tracks: computers.map(|at| Track::new(&world, at, way)).collect(),
             worker: world.has_worker.then(|| Worker::new(world.began)),
+            model_changes: world.has_worker.then(|| ModelChanges::new(world.began)),
             world,
             way,
             account,
@@ -486,7 +489,12 @@ impl Player {
             self.tell(Some(session), stands, now);
         }
         let there = now + self.opening_takes();
-        for body in opening {
+        for mut body in opening {
+            if computer == 0
+                && let Some(models) = &self.model_changes
+            {
+                models.opening(&call, &mut body);
+            }
             self.tell(Some(session), watcher.notice(body), there);
         }
         self.watches.insert(watcher, Watch { session, call });
@@ -555,6 +563,17 @@ impl Player {
         self.last_call += 1;
         let (time, number) = (self.time_of_day(now), self.last_call);
         if at == 0
+            && let Some(models) = &mut self.model_changes
+            && let Some((answer, watch)) = models.call(call, time)
+        {
+            if let Some((watch, body)) =
+                watch.and_then(|watch| Some((watch, models.notice(watch, time)?)))
+            {
+                self.tell_the_watches(at, &vec![(watch.to_owned(), body)], now);
+            }
+            return Ok(answer);
+        }
+        if at == 0
             && let Some(worker) = &mut self.worker
             && let Some(answer) = worker.call(call, time)
         {
@@ -573,6 +592,12 @@ impl Player {
         {
             worker.add_to_details(&name, body);
         }
+        if at == 0
+            && let Some(models) = &self.model_changes
+            && let Ok(body) = &mut answer
+        {
+            models.details(&name, body);
+        }
         self.tell_the_watches(at, &news, now);
         if answer == Err(NoAnswer::NotOffered) {
             self.not_offered.insert(name);
@@ -584,6 +609,12 @@ impl Player {
     fn tell_the_watches(&mut self, at: usize, notices: &News, now: Millis) {
         let mut news = Vec::new();
         for (call, body) in notices {
+            let mut body = body.clone();
+            if at == 0
+                && let Some(models) = &mut self.model_changes
+            {
+                models.told(call, &mut body);
+            }
             for (watcher, its) in &self.watches {
                 if its.call == *call && self.computer_in(its.session) == Some(at) {
                     news.push((its.session, watcher.notice(body.clone())));

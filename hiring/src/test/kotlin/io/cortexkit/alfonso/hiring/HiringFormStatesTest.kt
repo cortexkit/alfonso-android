@@ -69,17 +69,17 @@ class HiringFormStatesTest : ScreenTest() {
 
     @Test
     fun `a program that isn't there is why there's no model`() {
-        val needs = ModelsWhy.Program(Line(studio, Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null))
+        val needs = ModelsWhy.Program(Line(studio, Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null, null))
         val blocked = form.form.copy(can = Allowed.No(NotYet.ModelMissing), model = null, models = emptyList(), modelsEmpty = needs)
         looks("135-models-program", Display.all, before = { onNode(hasScrollToIndexAction()).performScrollToIndex(5) }) { HiringForm(form.copy(form = blocked), 19, emptyList(), {}, {}, {}) }
-        val found = Line(studio, Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null)
+        val found = Line(studio, Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null, null)
         val setup = form.form.copy(can = Allowed.No(NotYet.ModelMissing), model = null, models = emptyList(), modelsEmpty = ModelsWhy.Program(found))
         looks("135-models-program-setup", Display.all, before = { onNode(hasScrollToIndexAction()).performScrollToIndex(5) }) { HiringForm(form.copy(form = setup), 19, emptyList(), {}, {}, {}) }
     }
 
     @Test
     fun `a program line stands in the model's place, opens its sheet, and leaves the form as it was`() {
-        val line = Line(studio, Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null)
+        val line = Line(studio, Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null, null)
         var why by mutableStateOf<ModelsWhy?>(ModelsWhy.Program(line))
         val opened = ArrayList<Pair<io.cortexkit.alfonso.bridge.ComputerKey, Program>>()
         screen({

@@ -78,9 +78,11 @@ impl Work {
         // As long as nothing has changed it's the same piece, so that nobody has to compare it.
         let known = &self.features.facts().fonsos;
         let has_another_model = self.chats.looks_at_the_next_model();
-        let may_differ = meeting.fonsos_may_differ() || has_another_model;
+        let has_another_change = self.chats.looks_at_model_change();
+        let may_differ = meeting.fonsos_may_differ() || has_another_model || has_another_change;
         let next_model = self.chats.next_model();
-        let new = may_differ.then(|| meeting.fonsos_for_features(next_model));
+        let new =
+            may_differ.then(|| meeting.fonsos_for_features(next_model, self.chats.model_change()));
         let fonsos = match new {
             Some(new) if new[..] != known[..] => new.into(),
             _ => known.clone(),

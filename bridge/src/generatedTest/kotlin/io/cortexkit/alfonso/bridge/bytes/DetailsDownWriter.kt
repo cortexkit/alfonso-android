@@ -54,6 +54,7 @@ internal class DetailsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         val title = from.title?.let { text(it.text) } ?: 0
         val doing = inDetailsDoing(from.doing)
         val failure = from.failure?.let { text(it.text) } ?: 0
+        val trouble = from.trouble?.let { all.causes.inCausesTrouble(it) } ?: 0
         val time = inDetailsWorkTime(from.time)
         val model = from.model?.let { inDetailsModelName(it) } ?: 0
         val score = from.score?.let { inDetailsScore(it) } ?: 0
@@ -64,6 +65,7 @@ internal class DetailsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatInDetailsWorkRow.addTitle(to, title)
         FlatInDetailsWorkRow.addDoing(to, doing)
         FlatInDetailsWorkRow.addFailure(to, failure)
+        FlatInDetailsWorkRow.addTrouble(to, trouble)
         FlatInDetailsWorkRow.addTime(to, time)
         FlatInDetailsWorkRow.addModel(to, model)
         FlatInDetailsWorkRow.addScore(to, score)

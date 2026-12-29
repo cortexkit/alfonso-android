@@ -2138,7 +2138,7 @@
     <string name="doing_waits_money_until">hat das Budget aufgebraucht, Fortsetzung: %1$s</string>
     <string name="doing_waiting">wartet</string>
     <string name="how_failed">Fehlgeschlagen</string>
-    <string name="how_failed_with_reason">Fehlgeschlagen: „%1$s“</string>
+    <string name="how_failed_with_reason">Fehlgeschlagen: %1$s</string>
     <string name="how_stopped">Gestoppt</string>
     <string name="doing_unknown">Der Stand ist nicht bekannt</string>
     <string name="work_in">in „%1$s“</string>
@@ -2643,6 +2643,8 @@
     <string name="context_summary_next">Mit der nächsten Nachricht geht es weiter.</string>
     <string name="context_summary_failed">Verlauf: Zusammenfassung nach einem fehlgeschlagenen Durchlauf pausiert</string>
     <string name="context_summary_again">Nächster Versuch: %1$s</string>
+    <string name="command_spend_limit">Wartet auf dein Ausgabenlimit.</string>
+    <string name="command_spend_check">Wartet auf die Prüfung deiner Ausgabenlimits.</string>
     <string name="context_summarized">Verlauf zusammengefasst</string>
     <string name="context_summarized_at">Verlauf zusammengefasst: %1$s</string>
     <string name="context_summarized_means">Bei der nächsten Modellanfrage des Fonsos ersetzen die Zusammenfassungen diese Nachrichten.</string>
@@ -4497,6 +4499,7 @@
     <string name="recovery_again_note">Du wirst nicht noch einmal um die Genehmigung gebeten.</string>
     <string name="recovery_expired">Anfrage abgelaufen. Fordere die Datei erneut auf %1$s an.</string>
     <string name="recovery_cant_make_ask">Die Datei konnte nicht erstellt werden. Fordere sie auf %1$s noch einmal an.</string>
+    <string name="recovery_ask_again_on">Fordere sie auf %1$s noch einmal an.</string>
     <string name="recovery_no_answer">%1$s hat nicht rechtzeitig geantwortet. Fordere die Datei dort noch einmal an.</string>
     <string name="recovery_was_approved">Dieses Telefon hat das schon einmal genehmigt. Wenn du die Datei nicht hast, fordere sie auf %1$s noch einmal an.</string>
     <string name="recovery_home_on">Der Tresor von %1$s liegt auf %2$s. Fordere die Datei dort an.</string>
@@ -4630,8 +4633,8 @@
     <string name="journey_stopped_by_you_unknown">Du hast das Verschieben gestoppt, bevor der andere Computer den Fonso übernommen hat.</string>
     <string name="journey_stopped_itself">Das Verschieben ließ sich nicht abschließen und brach ab, bevor %1$s den Fonso übernommen hat.</string>
     <string name="journey_stopped_itself_unknown">Das Verschieben ließ sich nicht abschließen und brach ab, bevor der andere Computer den Fonso übernommen hat.</string>
-    <string name="journey_service_newer">„%1$s“ hat auf %3$s neuere Daten für %2$s.</string>
-    <string name="journey_service_newer_unknown">„%1$s“ hat auf dem anderen Computer neuere Daten für %2$s.</string>
+    <string name="journey_service_newer">„%1$s“ hat auf %3$s schon Daten für %2$s, die das Verschieben ersetzen würde.</string>
+    <string name="journey_service_newer_unknown">„%1$s“ hat auf dem anderen Computer schon Daten für %2$s, die das Verschieben ersetzen würde.</string>
     <string name="journey_service_not_verified">„%1$s“ konnte die Daten von %2$s auf %3$s nicht überprüfen.</string>
     <string name="journey_service_not_verified_unknown">„%1$s“ konnte die Daten von %2$s auf dem anderen Computer nicht überprüfen.</string>
     <string name="journey_service_not_prepared">„%1$s“ konnte die Daten von %2$s nicht für das Verschieben vorbereiten.</string>

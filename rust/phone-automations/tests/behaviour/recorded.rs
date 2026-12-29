@@ -123,7 +123,7 @@ fn without_causes(of: &Value) -> Value {
 
 /// Newer services say why, beside everything else. That takes nothing away from what a page shows today.
 #[test]
-fn an_answer_with_causes_shows_the_same_page() {
+fn an_answer_with_causes_keeps_the_same_page_facts() {
     const SET: &str = "flows-causes-v1-pretag2";
     let mut seen = 0;
     let mut same = |name: &str, with: &Value, before: &Value| {
@@ -174,6 +174,141 @@ fn an_answer_with_causes_shows_the_same_page() {
     );
     assert_eq!(changed, after(&[&watch["snapshot"]], &watch["error"]));
     assert_ne!(changed, after(&[&first], &watch["error"]));
+}
+
+fn cause_view(language: &str) -> phone_causes::View<'static> {
+    phone_causes::View {
+        module: "basal",
+        computer: "studio",
+        computer_id: Some("computer-1"),
+        clock_ahead: None,
+        app_version: "1",
+        language: phone_causes::app_language(language),
+        names: &(),
+        fonso: None,
+        may_unlock: false,
+        may_install: false,
+        changes: false,
+        same_again: false,
+    }
+}
+
+#[test]
+fn automation_causes_explain_off_states_without_changing_actions() {
+    let fixture = read("flows-causes-v1-pretag2", "phone-extra.json");
+    let rows = &fixture["overview-states"]["flows"];
+    for (id, has_old_prose) in [("card-ended", true), ("dispatch-rate", false)] {
+        let row = rows
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["flow_id"] == id)
+            .unwrap();
+        let screen = |row: &Value| {
+            let mut phone = Phone::new(1);
+            phone.is_told(0, &snapshot("d", std::slice::from_ref(row)));
+            assert!(phone.all.open(&key(0, id)));
+            let sheet = phone.sheet();
+            (phone, sheet)
+        };
+        let (with, sheet) = screen(row);
+        let (old, before) = screen(&without_causes(row));
+        assert_eq!(before, sheet);
+        let en = with
+            .all
+            .standing_explanation(&sheet, &cause_view("en"))
+            .expect(id);
+        let de = with
+            .all
+            .standing_explanation(&sheet, &cause_view("de"))
+            .expect(id);
+        assert_ne!(en.says, de.says);
+        assert!(
+            old.all
+                .standing_explanation(&before, &cause_view("en"))
+                .is_none()
+        );
+        assert_eq!(en.details.is_some(), has_old_prose);
+        if let Some(details) = en.details {
+            assert!(details.contains(row["disabled"]["reason"].as_str().unwrap()));
+        }
+    }
+}
+
+#[test]
+fn automation_causes_of_the_last_run_and_each_failed_run_keep_the_runs_error() {
+    let fixture = read("flows-causes-v1-pretag2", "phone-extra.json");
+    let mut details = fixture["details-failed"].clone();
+    details["runs"][0]["error"] = json!("could not find the rehearsal document");
+    let mut phone = Phone::new(1);
+    phone.is_told(0, &snapshot("d", &[details.clone()]));
+    assert!(phone.all.open(&key(0, "failed")));
+    phone.goes_on();
+    phone.answers(0, "flow.details", "", &details);
+    let sheet = phone.sheet();
+    let view = cause_view("en");
+    let summary = phone
+        .all
+        .standing_explanation(&sheet, &view)
+        .expect("last_run's cause");
+    let (id, trouble) = phone
+        .all
+        .run_explanations(&view)
+        .next()
+        .expect("runs[0]'s cause");
+    assert_eq!(summary.says, trouble.says);
+    assert_eq!(&*id, "run-failed");
+    assert!(trouble.details.is_none());
+    let Details::Here(full) = sheet.details else {
+        panic!("the recorded details");
+    };
+    assert_eq!(
+        full.runs[0].error.as_ref().unwrap().as_str(),
+        "could not find the rehearsal document"
+    );
+}
+
+#[test]
+fn automation_causes_explain_a_generic_refusal_without_changing_the_action() {
+    let fixture = read("flows-causes-v1-pretag2", "phone-extra.json");
+    let refusal = &fixture["read-failure"]["error"];
+    let code = refusal["code"].as_str().unwrap();
+    let detail = bytes(&refusal["detail"]);
+    let view = cause_view("en");
+
+    let details = |detail| {
+        let mut phone = Phone::new(1);
+        phone.is_told(0, &snapshot("d", &[flow("a")]));
+        assert!(phone.all.open(&key(0, "a")));
+        phone.goes_on();
+        let ask = phone.takes(0, "flow.details", "");
+        phone.hears(ask, Came::Refused(code, detail));
+        let sheet = phone.sheet();
+        let why = phone.all.details_explanation(&sheet, &view);
+        (sheet, why)
+    };
+    let (before, none) = details(None);
+    let (after, why) = details(Some(&detail));
+    assert_eq!(before, after);
+    assert!(none.is_none());
+    assert!(why.is_some());
+
+    let change = |detail| {
+        let mut phone = Phone::new(1);
+        let call = call(&mut phone, "a", Action::Pause);
+        phone.ends(&call, End::Refused(code, detail));
+        let why = phone
+            .all
+            .refused_changes()
+            .next()
+            .and_then(|(_, reasons)| reasons.show_explanation(&view, None));
+        (phone.card(0, "a"), why)
+    };
+    let (before, none) = change(None);
+    let (after, why) = change(Some(&detail));
+    assert_eq!(before, after);
+    assert!(none.is_none());
+    assert!(why.is_some());
 }
 
 /// The frames of one watch with changes, and refusals to open one.
@@ -281,7 +416,7 @@ fn shown(file: &str, sample: &Value) -> String {
         phone.looks(View::Removed);
         if !file.contains("only-removed") {
             let ask = phone.takes(0, "flow.overview", "only_removed");
-            phone.hears(ask, Came::Refused("invalid_params"));
+            phone.hears(ask, Came::Refused("invalid_params", None));
         }
         phone.answers(0, "flow.overview", "_removed", body);
         writeln!(to, "removed: {:?}", told(&phone.page(View::Removed).0)).unwrap();
@@ -352,7 +487,7 @@ fn refused(to: &mut String, file: &str, code: &str) {
         assert!(phone.all.open(&key(0, "a")));
         phone.goes_on();
         let ask = phone.takes(0, "flow.details", "");
-        phone.hears(ask, Came::Refused(code));
+        phone.hears(ask, Came::Refused(code, None));
         writeln!(to, "{:?}", phone.sheet().details).unwrap();
         return;
     }
@@ -364,7 +499,7 @@ fn refused(to: &mut String, file: &str, code: &str) {
         Action::Uninstall
     };
     let call = call(&mut phone, "a", action);
-    phone.ends(&call, End::Refused(code));
+    phone.ends(&call, End::Refused(code, None));
     writeln!(to, "{:?}", phone.card(0, "a").tapped).unwrap();
 }
 

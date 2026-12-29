@@ -96,7 +96,7 @@ fn they_are_read_only_on_their_page_and_page_by_page() {
 fn an_older_computer_sends_the_others_with_them() {
     let mut phone = opened(2);
     let ask = phone.takes(0, OVERVIEW, "only_removed");
-    phone.hears(ask, Came::Refused("invalid_params"));
+    phone.hears(ask, Came::Refused("invalid_params", None));
     let ask = phone.takes(0, OVERVIEW, "");
     assert_eq!(ask.params, r#"{"include_removed":true,"removed_limit":50}"#);
     let mut answer = page(&["a"], 2, Some("next"));
@@ -125,7 +125,7 @@ fn a_lost_place_begins_anew_and_not_for_ever() {
             phone.all.more_removed(&computer(0));
             phone.goes_on();
             let ask = phone.takes(0, OVERVIEW, "removed_cursor");
-            phone.hears(ask, Came::Refused(code));
+            phone.hears(ask, Came::Refused(code, None));
             if round == 0 {
                 assert_eq!(shown(&phone).len(), 2, "what is there stays meanwhile");
                 phone.answers(

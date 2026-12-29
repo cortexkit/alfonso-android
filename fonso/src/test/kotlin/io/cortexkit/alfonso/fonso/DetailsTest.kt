@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -14,8 +15,13 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
@@ -53,6 +59,8 @@ import io.cortexkit.alfonso.bridge.Words
 import io.cortexkit.alfonso.bridge.WorkFacts
 import io.cortexkit.alfonso.bridge.WorkLine
 import io.cortexkit.alfonso.bridge.WorkPart
+import io.cortexkit.alfonso.bridge.causes.Leads
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.details.Card
 import io.cortexkit.alfonso.bridge.details.ClosedAsk
 import io.cortexkit.alfonso.bridge.details.Doing
@@ -81,6 +89,9 @@ import io.cortexkit.alfonso.bridge.features.OpenWorker
 import io.cortexkit.alfonso.bridge.features.Part
 import io.cortexkit.alfonso.bridge.features.ShellsPage
 import io.cortexkit.alfonso.bridge.features.WorkerPage
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.shells.Choice
 import io.cortexkit.alfonso.bridge.shells.Commands
 import io.cortexkit.alfonso.bridge.shells.How as Ran
@@ -117,6 +128,7 @@ import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.LocalOffers
 import io.cortexkit.alfonso.ui.things.Offers
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.ui.things.named
 import io.cortexkit.alfonso.words.R
 import org.junit.Assert.assertEquals
@@ -138,7 +150,7 @@ class DetailsTest : ScreenTest() {
         id: String, title: String?, doing: Doing, time: WorkTime, kind: WorkKind = WorkKind.Mason, part: WorkPart = WorkPart.Other, model: String? = null, score: Long? = null, below: Long = 0,
         of: String? = null, day: Long? = now,
     ) = WorkLine(
-        part, WorkRow(WorkKey(kind, id), title?.let(::OwnWords), doing, null, time, model?.let { ModelName("Anthropic", it) }, score?.let(::Score), below, of?.let(::OwnWords), null, true, if (part == WorkPart.Other) day else null),
+        part, WorkRow(WorkKey(kind, id), title?.let(::OwnWords), doing, null, null, time, model?.let { ModelName("Anthropic", it) }, score?.let(::Score), below, of?.let(::OwnWords), null, true, if (part == WorkPart.Other) day else null),
     )
 
     private val works = listOf(
@@ -180,13 +192,13 @@ class DetailsTest : ScreenTest() {
     /** In the frame of the home page, with its two buttons, its head, and an empty place for the dock. */
     private fun shows(
         details: Details?, shells: ShellsPage? = null, heard: MutableList<Any> = ArrayList(), fonso: FonsoId = juniper, on: ComputerKey = ComputerKey("studio"),
-        wantsShells: Boolean = false, worker: WorkerPage? = null,
+        wantsShells: Boolean = false, worker: WorkerPage? = null, causeActions: TroubleActions? = null,
     ): @Composable () -> Unit = {
         val named = row.named()
         FrameOfFonso(say(named.name), named.face.color, { RoundButton(Sign.Menu, say(R.string.menu), {}) }, { RoundButton(Sign.Filter, say(R.string.home_filter), {}) }, {}, 80.dp) { room ->
             val head = @Composable { StandsRow(named.face, "juniper", Shown(Stands.Well, own("Working")), own("Harbour walk · studio")) }
             DetailsScreen(fonso, "Juniper", details, shells, room, head, { heard += it }, { heard += it }, { heard += it }, {}, computer = on, wantsShells = wantsShells,
-                worker = worker, doesWorker = { heard += it })
+                worker = worker, doesWorker = { heard += it }, causeActions = causeActions)
         }
     }
 
@@ -242,6 +254,121 @@ class DetailsTest : ScreenTest() {
             assertTrue(laid.single().isLineEllipsized(0))
         }
         screen(sheet) { onNodeWithText(reason).assertIsDisplayed() }
+    }
+
+    private val quietCauses = TroubleActions({ _, _ -> }, {}, { false })
+    private fun causeLine(words: String, language: Language = Language.English) = Sentence(language, listOf(Piece.Words(words)))
+    private val noModel = "No model was available for this task."
+    private val notAllowed = "This project doesn’t allow this task to use Example Keyless."
+    private val allowedHelp = "Look at which providers the project’s settings allow."
+    private val allowedProse = "No model was available for it. This project's settings don't allow the model providers that could do this work."
+    private val allowedDetails = "prefrontal: no_model_available (other)\nstriatum: project_provider_not_allowed (settings)\nprovider: example-keyless\nMessage: $allowedProse"
+    private val allowedCause = Trouble(
+        says = causeLine(noModel), short = null, help = causeLine(allowedHelp), doubt = null, reason = causeLine(notAllowed), command = null,
+        link = null, quotes = emptyList(), step = null, canTryAgain = false, code = null, details = allowedDetails, computer = "studio",
+    )
+
+    private fun allowedFor(language: String) = if (language != "de") allowedCause else allowedCause.copy(
+        says = causeLine("Für diese Aufgabe war kein Modell verfügbar.", Language.German),
+        reason = causeLine("Dieses Projekt erlaubt nicht, dass diese Aufgabe Example Keyless verwendet.", Language.German),
+        help = causeLine("Sieh nach, welche Anbieter die Einstellungen des Projekts erlauben.", Language.German),
+    )
+
+    private fun failed(prose: String, trouble: Trouble?, open: Boolean): Details {
+        val line = work("failed", "Port the parser", Doing.Ended(How.Failed), WorkTime.Took(4_000, now - 4_000, now))
+        val row = line.row.copy(failure = OwnWords(prose), trouble = trouble)
+        val shown = if (open) card.copy(row = row, transcript = null, effort = null, request = WholeRequest.Nothing) else null
+        return details.copy(work = listOf(line.copy(row = row)), facts = facts.copy(card = shown))
+    }
+
+    @Test
+    fun `the failed work row shows only the first sentence and gives it room`() {
+        for (display in listOf(Display.Light, Display.Large)) {
+            screen(shows(failed(allowedProse, allowedCause, open = false)), display) {
+                val laid = mutableListOf<TextLayoutResult>()
+                onNodeWithText("Failed: $noModel", substring = true, useUnmergedTree = true)
+                    .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(laid) }
+                val layout = laid.single()
+                assertTrue(!layout.hasVisualOverflow)
+                if (display == Display.Light) assertTrue(layout.lineCount in 1..2) else assertTrue(layout.lineCount > 1)
+                onNodeWithText(notAllowed).assertDoesNotExist()
+                onNodeWithText(allowedHelp).assertDoesNotExist()
+                onNodeWithText("Copy details").assertDoesNotExist()
+            }
+        }
+        val short = allowedCause.copy(short = causeLine("No model was available."))
+        screen(shows(failed(allowedProse, short, open = false))) {
+            onNodeWithText("Failed: No model was available.", substring = true).assertIsDisplayed()
+            onNodeWithText(noModel, substring = true).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `the failed work card reads the reason before the advice and copies the original prose`() {
+        val copied = mutableListOf<String>()
+        val actions = quietCauses.copy(copy = { copied += it; true })
+        screen(shows(failed(allowedProse, allowedCause, open = true), causeActions = actions)) {
+            onNodeWithContentDescription("$noModel\n$notAllowed\n$allowedHelp").assertIsDisplayed()
+            onNodeWithText(allowedProse).assertDoesNotExist()
+            onNodeWithText("Copy details").performScrollTo().performClick()
+        }
+        assertEquals(listOf(allowedDetails), copied)
+    }
+
+    @Test
+    fun `TalkBack reaches copy details after the advice and before Done`() {
+        val heard = lookAt(listOf(Unit), { "work-cause-reading-order" }, Display.Light) {
+            shows(failed(allowedProse, allowedCause, open = true), causeActions = quietCauses)()
+        }.single().says
+        val stops = heard.lineSequence().filter { it.startsWith("text “") || it.startsWith("button “") }.toList()
+        val advice = stops.indexOfFirst { allowedHelp in it }
+        val copy = stops.indexOfFirst { it.startsWith("button “Copy details”") }
+        val done = stops.indexOfFirst { it.startsWith("button “Done”") }
+        assertTrue("Actual reading order:\n$heard", advice >= 0 && advice < copy && copy < done)
+    }
+
+    @Test
+    fun `the failed work card sends its shared step to the answering computer`() {
+        val opened = mutableListOf<Pair<Leads, String?>>()
+        val actions = quietCauses.copy(step = { step, computer -> opened += step to computer })
+        val step = Leads.SignIns("claude")
+        val cause = allowedCause.copy(step = step, computer = "another-computer")
+        screen(shows(failed(allowedProse, cause, open = true), causeActions = actions)) {
+            onNodeWithText("Open sign-ins").performScrollTo().performClick()
+        }
+        assertEquals(listOf(step to "another-computer"), opened)
+    }
+
+    @Test
+    fun failedWorkPictures() {
+        val unusableProse = "No model was available for it. This project's list of allowed model providers can't be used as it is written, so no model can be chosen for its work."
+        val notUsable = allowedCause.copy(
+            reason = causeLine("AI Model Routing can’t use this project’s list of allowed providers."),
+            help = causeLine("Look at the list in the project’s settings, and correct it."),
+            details = "prefrontal: no_model_available (other)\nstriatum: project_provider_rule_unusable (settings)",
+        )
+        val one = allowedCause.copy(
+            says = causeLine("This task ended with an error and delivered nothing."), reason = null, help = null,
+            details = "prefrontal: task_ended_without_result (other)\nMessage: It ended with an error and delivered nothing.",
+        )
+        for (open in listOf(false, true)) {
+            val place = if (open) "card" else "row"
+            looks("work-cause-provider-not-allowed-$place", listOf(Display.Light, Display.Large)) {
+                shows(failed(allowedProse, allowedFor(LocalConfiguration.current.locales[0].language), open), causeActions = quietCauses)()
+            }
+            looks("work-cause-provider-rule-unusable-$place", content = shows(failed(unusableProse, notUsable, open), causeActions = quietCauses))
+            looks("work-cause-one-$place", content = shows(failed("It ended with an error and delivered nothing.", one, open), causeActions = quietCauses))
+            looks("work-cause-unknown-$place", content = shows(failed(allowedProse, null, open), causeActions = quietCauses))
+            looks("work-cause-absent-$place", content = shows(failed("The model run ended with an error.", null, open), causeActions = quietCauses))
+        }
+        looksAfterScroll("work-cause-provider-not-allowed-card-foot", Display.Large, scroll = {
+            val label = activity!!.getString(R.string.worker_copy_details)
+            onNode(hasScrollAction() and hasAnyDescendant(hasText(label)), useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> scroll(0f, 10_000f) }
+            onNodeWithText(label).assertIsDisplayed()
+        }) {
+            shows(failed(allowedProse, allowedFor(LocalConfiguration.current.locales[0].language), open = true), causeActions = quietCauses)()
+        }
     }
 
     @Test

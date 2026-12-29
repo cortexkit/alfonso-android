@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.Bead
 import io.cortexkit.alfonso.bridge.OwnWords
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.Target
+import io.cortexkit.alfonso.bridge.causes.Trouble
 
 /** What kind of work was given away. In the order in which the kinds are offered as a choice. */
 sealed interface WorkKind {
@@ -83,6 +84,8 @@ data class WorkRow(
     val doing: Doing,
     /** What the computer says went wrong, only for failed work. */
     val failure: OwnWords?,
+    /** What went wrong in the app's language, when it knows the cause of the failure. */
+    val trouble: Trouble?,
     /** The one time that is said about it. */
     val time: WorkTime,
     /** The model that does it. */

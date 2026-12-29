@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
 use phone_approval::{NotHere, SigningHere};
-use phone_feature::{Computer, Fonso, NextModel, Offers, OpenRoom};
+use phone_feature::{Computer, Fonso, ModelChangeState, NextModel, Offers, OpenRoom};
 use phone_views::{ApprovalKey, BoardTrouble, ComputerKey, FonsoId, QuestionId};
 
 use super::Meeting;
@@ -35,6 +35,7 @@ impl Meeting {
     pub fn fonsos_for_features(
         &self,
         next_model: Option<&(FonsoId, Arc<NextModel>)>,
+        model_change: Option<&(FonsoId, Arc<ModelChangeState>)>,
     ) -> Vec<Fonso> {
         let mut at_home: HashMap<FonsoId, Arc<str>> =
             self.views.names_at_home().into_iter().collect();
@@ -50,6 +51,9 @@ impl Meeting {
             on: (its.on.as_ref()).and_then(|key| self.find(key).map(|computer| computer.id)),
             next_model: (next_model.filter(|(of, _)| *of == its.fonso))
                 .map(|(_, model)| model.clone()),
+            model_change: model_change
+                .filter(|(of, _)| *of == its.fonso)
+                .map(|(_, change)| change.clone()),
             id: its.fonso,
             name: its.name,
             face: its.face,

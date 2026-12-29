@@ -60,6 +60,10 @@ class ProblemButton(val words: Words, val look: ButtonLook, val staysOpen: Boole
     constructor(words: Words, look: ButtonLook = ButtonLook.Plain, onPress: () -> Unit) : this(words, look, false, onPress)
 }
 
+fun interface ProblemContent {
+    @Composable fun Draw()
+}
+
 /**
  * Why a message hasn't gone out, and what can be done. It floats over the page, above the message if there's room.
  *
@@ -70,6 +74,7 @@ class ProblemButton(val words: Words, val look: ButtonLook, val staysOpen: Boole
 fun ProblemCard(
     title: Words, words: Words?, buttons: List<ProblemButton>, at: MenuPlace, onClose: () -> Unit, note: Words? = null, detail: Words? = null,
     details: Words? = null, onSight: ((Boolean) -> Unit)? = null, progress: Float? = null,
+    explanation: ProblemContent? = null,
 ) {
     BackHandler(onBack = onClose)
     val overlays = LocalOverlays.current
@@ -80,7 +85,7 @@ fun ProblemCard(
             DisposableEffect(over) { onDispose { tells(false) } }
         }
         Layout(
-            { Inside(title, words, buttons, onClose, note, detail, details, progress) }, Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+            { Inside(title, words, buttons, onClose, note, detail, details, progress, explanation) }, Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
         ) { (card), constraints ->
             val side = TALK_SIDE.roundToPx()
             val placed = card.measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = minOf(300.dp.roundToPx() * fontScale.coerceAtMost(1.4f), (constraints.maxWidth - 2 * side).toFloat()).toInt()))
@@ -99,7 +104,7 @@ fun ProblemCard(
 }
 
 @Composable
-private fun Inside(title: Words, words: Words?, buttons: List<ProblemButton>, onClose: () -> Unit, note: Words?, detail: Words?, details: Words?, progress: Float?) {
+private fun Inside(title: Words, words: Words?, buttons: List<ProblemButton>, onClose: () -> Unit, note: Words?, detail: Words?, details: Words?, progress: Float?, explanation: ProblemContent?) {
     var isOpen by remember { mutableStateOf(false) }
     val look = colors
     Column(
@@ -113,6 +118,7 @@ private fun Inside(title: Words, words: Words?, buttons: List<ProblemButton>, on
         if (words != null) Text(words, TextLook.second, look.ink, Modifier.padding(top = 6.dp))
         if (progress != null) Box(Modifier.padding(top = 6.dp)) { Meter(progress, Tone.Ink) }
         if (note != null) Text(note, TextLook.toolDetail, look.soft, Modifier.padding(top = 8.dp))
+        if (explanation != null) Box(Modifier.padding(top = 6.dp)) { explanation.Draw() }
         Box(Modifier.padding(top = 3.dp)) {
             InLine {
                 for (button in buttons) SmallButton(button.words, {

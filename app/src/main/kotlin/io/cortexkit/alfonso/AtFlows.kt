@@ -43,7 +43,7 @@ internal fun AtFlows(core: Core, navigator: Navigator, open: OpenPages, facts: A
     val computers: (ComputerKey) -> ComputerName? = remember(facts?.computers) { { facts?.computers.orEmpty().nameOf(it) } }
     val last = remember { open.keptWith(itsFlows, ::LastFlows) as LastFlows? ?: LastFlows() }
     AtFeature(core, open, itsFlows, core.pages.automations) { page, does ->
-        FlowsArea(place.view, page?.page, last, isTop, page?.number ?: 0, computers, { does(Input.Automations(it)) }) {
+        FlowsArea(place.view, page?.page, last, isTop, page?.number ?: 0, computers, { does(Input.Automations(it)) }, rememberCauseActions(navigator)) {
             when (it) {
                 ToFlows.Back -> navigator.back()
                 is ToFlows.Deeper -> navigator.open(Destination.Flows(it.view))

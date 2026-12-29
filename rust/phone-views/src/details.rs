@@ -11,6 +11,7 @@ use std::{
     sync::Arc,
 };
 
+use phone_causes::{Language, Names, Of, View};
 use phone_details::{
     Card, ClosedAsk, Details, Event, First, Habits, KindChoice, Next, Older, Request, RequestId,
     Tab, WorkKey, WorkKind, WorkRow,
@@ -291,6 +292,8 @@ struct History {
     details: Details,
     /// The computer that it's read from.
     from: Option<ComputerKey>,
+    /// The computer whose newest reading is still on the page.
+    read_from: Option<ComputerKey>,
     /// When each question that is out was asked.
     out: BTreeMap<RequestId, Now>,
     /// When the newest page was asked for that has been answered last.
@@ -314,6 +317,7 @@ impl History {
             number,
             details: Details::new(fonso),
             from,
+            read_from: None,
             out: BTreeMap::new(),
             read: None,
             has_moved: false,
@@ -392,6 +396,14 @@ impl Histories {
                 && !history.has_moved
                 && history.from.as_ref() == Some(computer)
         })
+    }
+
+    pub(crate) fn read_from(&self, fonso: &FonsoId) -> Option<&ComputerKey> {
+        self.all
+            .iter()
+            .find(|it| it.details.fonso() == fonso)?
+            .read_from
+            .as_ref()
     }
 
     fn find(&mut self, fonso: &FonsoId) -> Option<&mut History> {
@@ -531,6 +543,7 @@ impl Histories {
                         let is_newer = history.read.is_none_or(|read| read.steady <= at.steady);
                         if is_newer || history.has_moved {
                             history.read = Some(at);
+                            history.read_from = Some(computer.clone());
                         }
                         history.has_moved = false;
                         history.failing = None;
@@ -627,7 +640,54 @@ pub(crate) struct DetailsPage {
     /// What came with them.
     beside: (WorkFacts, ListFacts, ListFacts),
     shells_offered: Option<bool>,
+    cause_place: Option<(Language, ComputerKey, Arc<ComputerName>)>,
+    pub(crate) cause_options: CauseOptions,
     look_again_at: Option<Millis>,
+}
+
+/// Facts about the answering computer that the history lists do not have.
+#[derive(Default, PartialEq, Eq)]
+pub(crate) struct CauseOptions {
+    pub computer: Option<ComputerKey>,
+    pub app_version: Arc<str>,
+    pub clock_ahead: Option<Millis>,
+    pub may_install: bool,
+}
+
+impl Names for Phone<'_> {
+    fn name(&self, of: Of, id: &str) -> Option<String> {
+        match of {
+            Of::Fonso => self
+                .fonsos
+                .iter()
+                .find(|row| row.fonso.as_str() == id)?
+                .name
+                .who
+                .name
+                .as_deref(),
+            Of::Project => self.fonsos.iter().find_map(|row| {
+                let who = &row.name.who;
+                let run = row.run.as_ref().map(|run| &run.carry);
+                (who.project_id.as_deref() == Some(id))
+                    .then_some(who.project.as_deref())
+                    .flatten()
+                    .or_else(|| {
+                        let run = run?;
+                        (run.project_id.as_deref() == Some(id))
+                            .then_some(run.project.as_deref())
+                            .flatten()
+                    })
+            }),
+            Of::Computer => self
+                .computers
+                .0
+                .iter()
+                .find(|one| one.key.as_str() == id || one.place_id == Some(id))
+                .map(|one| one.name.name.as_ref()),
+            _ => None,
+        }
+        .map(str::to_owned)
+    }
 }
 
 impl DetailsPage {
@@ -643,6 +703,8 @@ impl DetailsPage {
             is_stale: true,
             beside: Default::default(),
             shells_offered: None,
+            cause_place: None,
+            cause_options: CauseOptions::default(),
             look_again_at: None,
         }
     }
@@ -713,7 +775,13 @@ impl DetailsPage {
     }
 
     /// Sets the page as it is now.
-    pub(crate) fn make(&mut self, phone: &Phone<'_>, histories: &mut Histories, now: Now) {
+    pub(crate) fn make(
+        &mut self,
+        phone: &Phone<'_>,
+        histories: &mut Histories,
+        language: Language,
+        now: Now,
+    ) {
         let is_its_own =
             |need: &&NeedsRow| (need.fonso.as_ref()).is_some_and(|asker| asker.fonso == self.fonso);
         let open = phone.bell.iter().filter(is_its_own).cloned().collect();
@@ -722,8 +790,38 @@ impl DetailsPage {
         let Some(history) = histories.find(&self.fonso) else {
             return;
         };
-        if mem::take(&mut self.is_stale) {
-            self.make_lists(&history.details);
+        // After a move the old reading still stands, but it must not offer to change the new computer.
+        let computer = history
+            .read_from
+            .as_ref()
+            .and_then(|key| phone.computers.find(key));
+        let cause_place = computer.map(|one| (language, one.key.clone(), one.name.clone()));
+        let cause_place_changed = self.cause_place != cause_place;
+        self.cause_place = cause_place;
+        let fonso = self.fonso.clone();
+        let options = &self.cause_options;
+        let options_match = computer.is_some_and(|one| Some(one.key) == options.computer.as_ref());
+        let version = options.app_version.clone();
+        let view = computer.map(|one| View {
+            module: phone_wire::services::PREFRONTAL,
+            computer: &one.name.name,
+            computer_id: Some(one.key.as_str()),
+            clock_ahead: if options_match {
+                options.clock_ahead
+            } else {
+                None
+            },
+            app_version: &version,
+            language,
+            names: phone,
+            fonso: Some(fonso.as_str()),
+            may_unlock: false,
+            may_install: options_match && options.may_install && !history.has_moved,
+            changes: false,
+            same_again: false,
+        });
+        if mem::take(&mut self.is_stale) || cause_place_changed {
+            self.make_lists(&history.details, view.as_ref());
         }
         let row = phone.fonsos.iter().find(|row| row.fonso == self.fonso);
         let holder = row.and_then(|row| match &row.location {
@@ -749,7 +847,10 @@ impl DetailsPage {
         let fails_at = fails_at.map(|(at, _)| at).filter(|at| *at > now.steady);
         self.look_again_at = fresh_until.into_iter().chain(fails_at).min();
         let (work, closed, timeline) = self.beside.clone();
-        let card = self.card.as_ref().and_then(|key| history.details.card(key));
+        let card = self
+            .card
+            .as_ref()
+            .and_then(|key| history.details.card_in(key, view.as_ref()));
         self.work.set_facts(DetailsFacts {
             row: row.map(|row| {
                 home::home_row(
@@ -774,8 +875,8 @@ impl DetailsPage {
         });
     }
 
-    fn make_lists(&mut self, details: &Details) {
-        let work = details.work();
+    fn make_lists(&mut self, details: &Details, view: Option<&View<'_>>) {
+        let work = details.work_in(view);
         let line = |part| move |row| WorkLine { part, row };
         let lines = (work.running.into_iter().map(line(WorkPart::Running)))
             .chain(work.paused.into_iter().map(line(WorkPart::Paused)))

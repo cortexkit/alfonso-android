@@ -120,7 +120,7 @@ internal val teamdocs = gmail.copy(
 
 internal fun at(key: ConnectionKey) = OpenConnection(key, connections.find { it.key == key }?.seen)
 internal fun connections(one: ConnectionPage? = null, at: ConnectionsAt = one?.let { ConnectionsAt.One(at(it.key)) } ?: ConnectionsAt.List, list: ListPage = allConnections) =
-    ConnectionsPage(at, list, one, null, null, null, null, false, false, fonsos.map { FaceOf(it.id, face(it.id.text)) })
+    ConnectionsPage(at, list, one, null, null, null, null, null, null, null, false, false, fonsos.map { FaceOf(it.id, face(it.id.text)) })
 
 private fun tool(name: String, label: ToolLabel, standing: ToolStanding, description: String? = null, switch: ToolSwitch? = ToolSwitch.Off) =
     ToolRow(ToolKey(name, "r1"), words(name), description?.let(::words), label, standing, null, switch, false)

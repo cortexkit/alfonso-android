@@ -37,6 +37,7 @@ import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.below
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.ui.things.named
 import io.cortexkit.alfonso.ui.things.rememberOffers
 import io.cortexkit.alfonso.ui.timed
@@ -144,7 +145,7 @@ sealed interface ToComputer {
  * @param computer null while the core has said nothing.
  */
 @Composable
-fun ComputerScreen(computer: PairedRow?, beside: BesideComputer, does: (OnComputer) -> Unit, goes: (ToComputer) -> Unit) {
+fun ComputerScreen(computer: PairedRow?, beside: BesideComputer, does: (OnComputer) -> Unit, goes: (ToComputer) -> Unit, actions: TroubleActions? = null) {
     val name = computer?.name
     val hasFolders = rememberOffers().has(AppPart.Folders, computer?.key)
     Page(computer?.let { say(it.named().name) }, { goes(ToComputer.Back) }, say(R.string.page_back), hasCome = computer != null) {
@@ -178,7 +179,7 @@ fun ComputerScreen(computer: PairedRow?, beside: BesideComputer, does: (OnComput
             RowsCard { Row(say(R.string.leave_computer_yes), start = Start.ASign(Sign.Bin, Tone.Brick), onTap = { does(OnComputer.Remove) }, tone = Tone.Brick) }
         }
     }
-    if (beside.program != null) ProgramSheet(beside.program, ProgramWords(name), { does(OnComputer.Press(beside.program.id, it)) }, { goes(ToComputer.Web(it)) })
+    if (beside.program != null) ProgramSheet(beside.program, ProgramWords(name), { does(OnComputer.Press(beside.program.id, it)) }, { goes(ToComputer.Web(it)) }, actions)
 }
 
 @Composable

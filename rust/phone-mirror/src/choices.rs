@@ -434,6 +434,7 @@ pub const GIVEN_BACK: &[&str] = &[
     "phone_folders::RowKey",
     "phone_folders::SheetId",
     "phone_history::QuestionId",
+    "phone_panel::DecisionId",
     "phone_programs::PageId",
     "phone_recovery::PageId",
     "phone_project::QuestionId",
@@ -461,6 +462,8 @@ const LEFT_OUT: &[(&str, Option<&str>, Option<&str>)] = &[
     // Only the rules of the page need it.
     ("phone_approval::Section::preselected", None, None),
     // What a computer says about a refusal gets its words in Rust, and the page has them beside it.
+    ("phone_context::Summary::reasons", None, Some("None")),
+    ("phone_feature::Fonso::model_change", None, Some("None")),
     ("phone_join::WhyNotPaired::Failed::0", None, Some("None")),
     ("phone_hiring::Reason::reasons", None, Some("None")),
     ("phone_makeup::NotSaved::reasons", None, Some("None")),
@@ -610,6 +613,8 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_notices::LeadsTo::Web::0", "address"),
     ("phone_panel::Below::NotChanged::0", "why"),
     ("phone_panel::ListIs::NothingFound::0", "search"),
+    ("phone_panel::OnPanel::OpensChange::0", "seen"),
+    ("phone_panel::OnPanel::KeepsModel::0", "seen"),
     ("phone_members::How::Refused::0", "why"),
     ("phone_members::RepairEnd::Refused::0", "why"),
     ("phone_setup::ModelList::NothingToChoose::0", "why"),

@@ -10,6 +10,7 @@ publish.workspace = true
 small = ["dep:phone-small"]
 
 [dependencies]
+model-change.workspace = true
 phone-artifacts = { path = "../phone-artifacts" }
 phone-budgets = { path = "../phone-budgets" }
 # For the one tap that the core knows by itself: turning a plugin off is the tap of the page of the permissions.

@@ -2,12 +2,34 @@
 
 use std::{fmt::Write, fs, path::Path};
 
+use phone_causes::{Language, Sentence, View, filed};
 use phone_details::{
     Card, ClosedAsk, Details, Doing, Event, Habits, How, Next, Tab, Transcript, WholeRequest,
     WorkRow, WorkTime,
 };
 
 use crate::support::*;
+
+const VIEW: View<'static> = View {
+    module: "prefrontal",
+    computer: "studio",
+    computer_id: Some("computer-1"),
+    clock_ahead: None,
+    app_version: "1.2.3",
+    language: Language::English,
+    names: &(),
+    fonso: None,
+    may_unlock: false,
+    may_install: false,
+    changes: false,
+    same_again: false,
+};
+
+fn text(sentence: &Sentence) -> String {
+    filed::plain(&vec![filed::Paragraph {
+        lines: vec![sentence.clone()],
+    }])
+}
 
 #[test]
 fn recorded_failed_work_carries_its_failure_in_the_list_and_card() {
@@ -30,6 +52,15 @@ fn recorded_failed_work_carries_its_failure_in_the_list_and_card() {
         row.failure.as_ref().map(|it| it.as_str()),
         Some("It ended with an error and delivered nothing.")
     );
+    let rows = phone.details.work_in(Some(&VIEW)).others;
+    let trouble = rows
+        .iter()
+        .find(|it| it.key == row.key)
+        .unwrap()
+        .trouble
+        .as_ref()
+        .unwrap();
+    assert!(trouble.reason.is_none());
 
     let sample = read(include_str!(
         "../../fixtures/work-row-v1/worker-failed.json"
@@ -61,17 +92,103 @@ fn recorded_failed_work_carries_its_failure_in_the_list_and_card() {
     );
 }
 
+/// A project can say which providers its work may use. When that leaves no model, the row says so, and the card has it whole.
+#[test]
+fn recorded_work_that_its_project_leaves_no_model_says_so() {
+    for (file, says) in [
+        (
+            include_str!(
+                "../../fixtures/work-row-v1/worker-failed-project-provider-not-allowed.json"
+            ),
+            "No model was available for it. This project's settings don't allow the model providers that could do this work.",
+        ),
+        (
+            include_str!(
+                "../../fixtures/work-row-v1/worker-failed-project-provider-rule-unusable.json"
+            ),
+            "No model was available for it. This project's list of allowed model providers can't be used as it is written, so no model can be chosen for its work.",
+        ),
+    ] {
+        let sample: Value = serde_json::from_str(file).expect("recorded answer");
+        let mut listed = sample["reply"]["result"].clone();
+        listed["prompt"] = Value::Null;
+        let mut phone = Phone::with(&newest(&[listed], None, &[], &[]));
+        let row = phone.details.work_in(Some(&VIEW)).others.remove(0);
+        assert_eq!(row.doing, Doing::Ended(How::Failed));
+        assert_eq!(row.failure.as_ref().map(|it| it.as_str()), Some(says));
+        let request = phone.details.whole_request(&row.key).expect("a request");
+        phone.is_answered(&request, &sample["reply"]);
+        let card = phone
+            .details
+            .card_in(&row.key, Some(&VIEW))
+            .expect("its card");
+        assert_eq!(card.row.failure.as_ref().map(|it| it.as_str()), Some(says));
+        let trouble = card.row.trouble.unwrap();
+        assert_eq!(row.trouble.unwrap(), trouble);
+        assert_eq!(text(&trouble.says), "No model was available for this task.");
+        assert!(trouble.reason.is_some());
+        assert!(trouble.help.is_some());
+        assert!(trouble.step.is_none());
+        assert!(trouble.details.unwrap().contains(says));
+
+        let view = View {
+            language: Language::German,
+            ..VIEW
+        };
+        let german = phone
+            .details
+            .card_in(&row.key, Some(&view))
+            .unwrap()
+            .row
+            .trouble
+            .unwrap();
+        assert_eq!(german.says.language, Language::German);
+        assert_ne!(text(&german.says), text(&trouble.says));
+    }
+}
+
+#[test]
+fn recorded_work_with_missing_unreadable_or_unknown_causes_keeps_its_prose() {
+    let sample: Value = serde_json::from_str(include_str!(
+        "../../fixtures/work-row-v1/worker-failed-project-provider-not-allowed.json"
+    ))
+    .unwrap();
+    let result = &sample["reply"]["result"];
+    for causes in [
+        None,
+        Some(json!([result["causes"][0], false])),
+        Some(json!([{"code": "not_in_the_words", "group": "other"}, result["causes"][1]])),
+    ] {
+        let mut row = result.clone();
+        if let Some(causes) = causes {
+            row["causes"] = causes;
+        } else {
+            row.as_object_mut().unwrap().remove("causes");
+        }
+        let phone = Phone::with(&newest(&[row], None, &[], &[]));
+        let actual = phone.details.work_in(Some(&VIEW)).others.remove(0);
+        assert_eq!(actual.doing, Doing::Ended(How::Failed));
+        assert_eq!(
+            actual.failure.as_ref().map(|words| words.as_str()),
+            result["failure"].as_str()
+        );
+        assert!(actual.trouble.is_none());
+    }
+}
+
 #[test]
 fn recorded_work_failure_is_guarded_and_never_used_for_work_in_progress() {
     let mut running = runs("active", 5);
     running["failure"] = json!("This must not appear.");
+    running["causes"] = json!([{"code":"no_model_available", "group":"other"}]);
     let mut failed = done("failed", 5);
     failed["status"] = json!("failed");
     failed["failure"] = json!(format!("One\nline\u{202e} {}", "ü".repeat(700)));
     let mut phone = Phone::new();
     phone.reads(&newest(&[running.clone(), failed], None, &[running], &[]));
-    let page = phone.details.work();
+    let page = phone.details.work_in(Some(&VIEW));
     assert_eq!(page.running[0].failure, None);
+    assert!(page.running[0].trouble.is_none());
     let explanation = page
         .others
         .iter()
@@ -93,7 +210,7 @@ fn recorded_running_work_carries_its_direct_transcript_target() {
     ))
     .expect("a recorded answer");
     let phone = Phone::with(&sample["reply"]);
-    let page = phone.details.work();
+    let page = phone.details.work_in(Some(&VIEW));
     let row = |id| {
         page.running
             .iter()
@@ -178,7 +295,7 @@ fn shown(sample: &Value) -> String {
     }
     phone.is_answered(&request, reply);
     let mut lines = Vec::new();
-    let page = phone.details.work();
+    let page = phone.details.work_in(Some(&VIEW));
     lines.push(format!(
         "runs {:?}, running {:?}, paused {:?}, kinds {:?}",
         page.runs,
@@ -196,7 +313,10 @@ fn shown(sample: &Value) -> String {
     ] {
         for row in rows {
             lines.push(format!("{what} {}", work(row)));
-            let card = phone.details.card(&row.key).expect("a card");
+            let card = phone
+                .details
+                .card_in(&row.key, Some(&VIEW))
+                .expect("a card");
             lines.extend(card_lines(&card));
         }
     }
@@ -238,7 +358,7 @@ fn one_work(phone: &mut Phone, reply: &Value) -> String {
         return format!("asked for with {}, refused: {next:?}", request.params);
     }
     phone.is_answered(&request, reply);
-    let card = phone.details.card(&key).expect("a card");
+    let card = phone.details.card_in(&key, Some(&VIEW)).expect("a card");
     let mut lines = vec![
         format!("asked for with {}", request.params),
         work(&card.row),
@@ -276,14 +396,28 @@ fn work(row: &WorkRow) -> String {
         .unwrap_or_default();
     let open = if row.can_open { ", can be opened" } else { "" };
     let title = row.title.as_ref().map(|title| title.as_str());
+    let cause = row
+        .trouble
+        .as_ref()
+        .map(|it| format!(", cause: {}", text(&it.says)))
+        .unwrap_or_default();
     format!(
-        "{below}{:?} [{}] {title:?}: {doing}, {time}{of}{day}{open}",
+        "{below}{:?} [{}] {title:?}: {doing}, {time}{of}{day}{open}{cause}",
         row.key.kind, row.key.id
     )
 }
 
 fn card_lines(card: &Card) -> Vec<String> {
     let mut lines = Vec::new();
+    if let Some(trouble) = &card.row.trouble {
+        lines.push(format!("    says: {}", text(&trouble.says)));
+        if let Some(reason) = &trouble.reason {
+            lines.push(format!("    reason: {}", text(reason)));
+        }
+        if let Some(help) = &trouble.help {
+            lines.push(format!("    help: {}", text(help)));
+        }
+    }
     match &card.request {
         WholeRequest::Words(words) => lines.push(format!("    asked: {:?}", words.as_str())),
         other => lines.push(format!("    asked: {other:?}")),

@@ -751,11 +751,14 @@ OTHERS Mason [wi_bg_f_delivered] Some("Update the readme"): Ended(Done), took 50
     asked: Nothing
     by "Worker" of Some("Fixture"), effort None
     session None, None, None: no way in
-OTHERS Mason [wi_bg_f_silent] Some("Rename the module"): Ended(Failed), took 50, day 400
+OTHERS Mason [wi_bg_f_silent] Some("Rename the module"): Ended(Failed), took 50, day 400, cause: This task ended with an error and delivered nothing.
+    says: This task ended with an error and delivered nothing.
     asked: Nothing
     by "Worker" of Some("Fixture"), effort None
     session None, None, None: no way in
-OTHERS Mason [wi_bg_f_refused] Some("Port the parser"): Ended(Failed), took 50, day 300
+OTHERS Mason [wi_bg_f_refused] Some("Port the parser"): Ended(Failed), took 50, day 300, cause: OpenAI’s rules stopped this task.
+    says: OpenAI’s rules stopped this task.
+    help: Ask for it in other words, or with another model.
     asked: Nothing
     by "Worker" of Some("Fixture"), effort None
     session None, None, None: no way in
@@ -941,14 +944,37 @@ Mason [wi_bg_f_delivered] Some("Update the readme"): Ended(Done), took 50
 
 == work-row-v1/worker-failed-no-detail.json
 asked for with {"id":"wi_bg_f_silent"}
-Mason [wi_bg_f_silent] Some("Rename the module"): Ended(Failed), took 50
+Mason [wi_bg_f_silent] Some("Rename the module"): Ended(Failed), took 50, cause: This task ended with an error and delivered nothing.
+    says: This task ended with an error and delivered nothing.
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+
+== work-row-v1/worker-failed-project-provider-not-allowed.json
+asked for with {"id":"wi_bg_f_refused"}
+Mason [wi_bg_f_refused] Some("Port the parser"): Ended(Failed), took 50, cause: No model was available for this task.
+    says: No model was available for this task.
+    reason: This project doesn’t allow this task to use Example Keyless.
+    help: Look at which providers the project’s settings allow.
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+
+== work-row-v1/worker-failed-project-provider-rule-unusable.json
+asked for with {"id":"wi_bg_f_refused"}
+Mason [wi_bg_f_refused] Some("Port the parser"): Ended(Failed), took 50, cause: No model was available for this task.
+    says: No model was available for this task.
+    reason: AI Model Routing can’t use this project’s list of allowed providers.
+    help: Look at the list in the project’s settings, and correct it.
     asked: Nothing
     by "Worker" of Some("Fixture"), effort None
     session None, None, None: no way in
 
 == work-row-v1/worker-failed.json
 asked for with {"id":"wi_bg_f_refused"}
-Mason [wi_bg_f_refused] Some("Port the parser"): Ended(Failed), took 50
+Mason [wi_bg_f_refused] Some("Port the parser"): Ended(Failed), took 50, cause: OpenAI’s rules stopped this task.
+    says: OpenAI’s rules stopped this task.
+    help: Ask for it in other words, or with another model.
     asked: Nothing
     by "Worker" of Some("Fixture"), effort None
     session None, None, None: no way in

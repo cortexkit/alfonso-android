@@ -94,7 +94,7 @@ sealed interface More {
     /** Mark notices as needing attention. */
     data object AttentionNotices : More
 
-    /** Wake this recipient during Do not disturb. */
+    /** Wake this recipient during their quiet hours. */
     data class BreakThrough(val recipient: Recipient) : More
 
     /** Mention additional Fonsos in this room. */

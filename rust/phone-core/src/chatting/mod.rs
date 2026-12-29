@@ -1029,6 +1029,19 @@ impl Chatting {
         Some((page.whose.fonso()?, model, stands_in))
     }
 
+    pub fn model_change(
+        &self,
+    ) -> Option<(
+        &FonsoId,
+        model_change::Turn,
+        Option<&model_change::ModelChange>,
+    )> {
+        let (id, _) = self.open.as_ref()?;
+        let page = self.pages.iter().find(|its| its.id == *id)?;
+        let (turn, pending) = self.chats.model_change()?;
+        Some((page.whose.fonso()?, turn, pending))
+    }
+
     /// "Show all" on this page: whose chat it is, and what the row has now.
     pub fn whole(&self, page: PageNumber, row: &str, what: &AllOf) -> Option<(&Whose, RowCopy)> {
         let (id, _) = self.open.as_ref().filter(|(_, its)| *its == page)?;

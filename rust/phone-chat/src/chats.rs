@@ -2124,6 +2124,13 @@ impl Chats {
         Some((stands.model.as_ref()?, stands.fallback.as_ref()))
     }
 
+    /// The turn a model choice could affect, and any change that's already waiting.
+    pub fn model_change(&self) -> Option<(model_change::Turn, Option<&model_change::ModelChange>)> {
+        let page = self.shown_page().filter(|page| page.work.is_none())?;
+        let stands = self.screens.now(&page.sheet.as_ref()?.key)?;
+        Some((stands.turn_to_change(), stands.model_change.as_ref()))
+    }
+
     /// The model that the Fonso of the shown page answers with next, as its computer says it now. A kept copy can be from yesterday, and
     /// says nothing here.
     pub fn answers_with(&self) -> Option<&NextModel> {

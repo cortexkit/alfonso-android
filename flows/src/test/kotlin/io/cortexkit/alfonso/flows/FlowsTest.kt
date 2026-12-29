@@ -44,8 +44,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 @Composable
-internal fun Area(page: AutomationsPage?, does: (OnAutomations) -> Unit = {}, goes: (ToFlows) -> Unit = {}, view: View = page?.view ?: allFlows) =
-    FlowsArea(view, page, LastFlows(), isOnTop = true, core = 1, ::computers, does, goes)
+internal fun Area(page: AutomationsPage?, does: (OnAutomations) -> Unit = {}, goes: (ToFlows) -> Unit = {}, view: View = page?.view ?: allFlows, actions: io.cortexkit.alfonso.ui.things.TroubleActions? = null) =
+    FlowsArea(view, page, LastFlows(), isOnTop = true, core = 1, ::computers, does, actions, goes)
 
 /** The lists of the flows: in groups, one group, found and filtered, the templates, and what was removed, each in every state. */
 class FlowsTest : ScreenTest() {
@@ -224,7 +224,7 @@ class FlowsTest : ScreenTest() {
         var now by mutableStateOf(groups)
         var isOnTop by mutableStateOf(true)
         var core by mutableStateOf(1L)
-        screen({ FlowsArea(allFlows, now, last, isOnTop, core, ::computers, { heard += it }, {}) }) {
+        screen({ FlowsArea(allFlows, now, last, isOnTop, core, ::computers, { heard += it }, goes = {}) }) {
             isOnTop = false
             now = oneGroup
             waitForIdle()
@@ -244,7 +244,7 @@ class FlowsTest : ScreenTest() {
     @Test
     fun `an earlier letter's answer doesn't take away what was typed`() {
         var now by mutableStateOf(groups)
-        screen({ FlowsArea(allFlows, now, LastFlows(), true, 1, ::computers, {}, {}) }) {
+        screen({ FlowsArea(allFlows, now, LastFlows(), true, 1, ::computers, {}, goes = {}) }) {
             onNode(hasSetTextAction()).performTextInput("print")
             now = page(View.Groups("pr", filter()), emptyList(), empty = Empty.NoHits)
             waitForIdle()

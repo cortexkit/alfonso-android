@@ -81,5 +81,6 @@ pub fn fonso(id: impl Into<FonsoId>, name: &str, on: Option<ComputerId>) -> Fons
         leads: false,
         row: None,
         next_model: None,
+        model_change: None,
     }
 }

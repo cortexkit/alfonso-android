@@ -7,6 +7,7 @@ publish.workspace = true
 
 [dependencies]
 phone-board = { path = "../phone-board" }
+phone-causes = { path = "../phone-causes" }
 phone-merge = { path = "../phone-merge" }
 phone-shells = { path = "../phone-shells" }
 serde.workspace = true

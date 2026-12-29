@@ -94,6 +94,8 @@ pub struct Row {
 pub struct Resolved {
     /// What its sender says to that.
     pub words: Option<Arc<str>>,
+    /// The same made from the service's phrases, if there are some.
+    pub read: Option<phone_causes::filed::Paragraphs>,
 }
 
 /// Something that a notice brings along.

@@ -396,8 +396,8 @@ fn a_spend_limit_names_its_card_or_has_none() {
         (json!({ "card_id": too_long }), None),
         (json!({ "card_id": 7 }), None),
     ] {
-        // A running call that ends at the limit asks for the card only while there is one to open, so its page stays then and
-        // goes away by itself otherwise.
+        // A running call that ends at the limit asks for the card only while there is one to open. Its page stays either way, because
+        // it says why the call has ended.
         let mut phone = Phone::runs();
         let ended = json!({ "type": "ended", "failure": {
             "code": "spend_limit_reached", "class": "transient", "message": "m", "detail": detail,
@@ -411,8 +411,7 @@ fn a_spend_limit_names_its_card_or_has_none() {
             (Why::SpendLimit { card: card.clone() }, true),
             "{detail}"
         );
-        let has_card = card.is_some();
-        assert_eq!(phone.page().closes_by_itself, !has_card, "{detail}");
+        assert!(!phone.page().closes_by_itself, "{detail}");
         assert!(phone.page().can_try_again, "{detail}");
 
         // A call that couldn't start stays on its page either way, and says which card if there is one.

@@ -75,6 +75,7 @@ internal fun ProgramSheetOver(program: ProgramPlace?, core: Core, open: OpenPage
                     // A phone without a browser has no page for the terms; the sheet stays as it is.
                 }
             },
+            rememberCauseActions(navigator),
         )
     }
 }

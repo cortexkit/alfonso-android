@@ -41,13 +41,27 @@ public final class InFeaturesAutomationsPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InAutomationsSheet sheet() { return sheet(new io.cortexkit.alfonso.bridge.flat.InAutomationsSheet()); }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsSheet sheet(io.cortexkit.alfonso.bridge.flat.InAutomationsSheet obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean sheetSame() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public long longestSearch() { int o = __offset(18); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble standingExplanation() { return standingExplanation(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble standingExplanation(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble detailsExplanation() { return detailsExplanation(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble detailsExplanation(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRunExplanation runExplanations(int j) { return runExplanations(new io.cortexkit.alfonso.bridge.flat.InFeaturesRunExplanation(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRunExplanation runExplanations(io.cortexkit.alfonso.bridge.flat.InFeaturesRunExplanation obj, int j) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int runExplanationsLength() { int o = __offset(22); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRunExplanation.Vector runExplanationsVector() { return runExplanationsVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesRunExplanation.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRunExplanation.Vector runExplanationsVector(io.cortexkit.alfonso.bridge.flat.InFeaturesRunExplanation.Vector obj) { int o = __offset(22); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesAutomationRefusal changeExplanations(int j) { return changeExplanations(new io.cortexkit.alfonso.bridge.flat.InFeaturesAutomationRefusal(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesAutomationRefusal changeExplanations(io.cortexkit.alfonso.bridge.flat.InFeaturesAutomationRefusal obj, int j) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int changeExplanationsLength() { int o = __offset(24); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesAutomationRefusal.Vector changeExplanationsVector() { return changeExplanationsVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesAutomationRefusal.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesAutomationRefusal.Vector changeExplanationsVector(io.cortexkit.alfonso.bridge.flat.InFeaturesAutomationRefusal.Vector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public long longestSearch() { int o = __offset(26); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
   public io.cortexkit.alfonso.bridge.flat.Fonso fonsos(int j) { return fonsos(new io.cortexkit.alfonso.bridge.flat.Fonso(), j); }
-  public io.cortexkit.alfonso.bridge.flat.Fonso fonsos(io.cortexkit.alfonso.bridge.flat.Fonso obj, int j) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int fonsosLength() { int o = __offset(20); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.Fonso fonsos(io.cortexkit.alfonso.bridge.flat.Fonso obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int fonsosLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.Fonso.Vector fonsosVector() { return fonsosVector(new io.cortexkit.alfonso.bridge.flat.Fonso.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.Fonso.Vector fonsosVector(io.cortexkit.alfonso.bridge.flat.Fonso.Vector obj) { int o = __offset(20); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean fonsosSame() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.Fonso.Vector fonsosVector(io.cortexkit.alfonso.bridge.flat.Fonso.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean fonsosSame() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesAutomationsPage(FlatBufferBuilder builder,
       int viewOffset,
@@ -57,12 +71,20 @@ public final class InFeaturesAutomationsPage extends Table {
       boolean factsSame,
       int sheetOffset,
       boolean sheetSame,
+      int standingExplanationOffset,
+      int detailsExplanationOffset,
+      int runExplanationsOffset,
+      int changeExplanationsOffset,
       long longestSearch,
       int fonsosOffset,
       boolean fonsosSame) {
-    builder.startTable(10);
+    builder.startTable(14);
     InFeaturesAutomationsPage.addFonsos(builder, fonsosOffset);
     InFeaturesAutomationsPage.addLongestSearch(builder, longestSearch);
+    InFeaturesAutomationsPage.addChangeExplanations(builder, changeExplanationsOffset);
+    InFeaturesAutomationsPage.addRunExplanations(builder, runExplanationsOffset);
+    InFeaturesAutomationsPage.addDetailsExplanation(builder, detailsExplanationOffset);
+    InFeaturesAutomationsPage.addStandingExplanation(builder, standingExplanationOffset);
     InFeaturesAutomationsPage.addSheet(builder, sheetOffset);
     InFeaturesAutomationsPage.addFacts(builder, factsOffset);
     InFeaturesAutomationsPage.addLines(builder, linesOffset);
@@ -74,7 +96,7 @@ public final class InFeaturesAutomationsPage extends Table {
     return InFeaturesAutomationsPage.endInFeaturesAutomationsPage(builder);
   }
 
-  public static void startInFeaturesAutomationsPage(FlatBufferBuilder builder) { builder.startTable(10); }
+  public static void startInFeaturesAutomationsPage(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addView(FlatBufferBuilder builder, int viewOffset) { builder.addOffset(0, viewOffset, 0); }
   public static void addLines(FlatBufferBuilder builder, int linesOffset) { builder.addOffset(1, linesOffset, 0); }
   public static int createLinesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
@@ -84,11 +106,19 @@ public final class InFeaturesAutomationsPage extends Table {
   public static void addFactsSame(FlatBufferBuilder builder, boolean factsSame) { builder.addBoolean(4, factsSame, false); }
   public static void addSheet(FlatBufferBuilder builder, int sheetOffset) { builder.addOffset(5, sheetOffset, 0); }
   public static void addSheetSame(FlatBufferBuilder builder, boolean sheetSame) { builder.addBoolean(6, sheetSame, false); }
-  public static void addLongestSearch(FlatBufferBuilder builder, long longestSearch) { builder.addInt(7, (int) longestSearch, (int) 0L); }
-  public static void addFonsos(FlatBufferBuilder builder, int fonsosOffset) { builder.addOffset(8, fonsosOffset, 0); }
+  public static void addStandingExplanation(FlatBufferBuilder builder, int standingExplanationOffset) { builder.addOffset(7, standingExplanationOffset, 0); }
+  public static void addDetailsExplanation(FlatBufferBuilder builder, int detailsExplanationOffset) { builder.addOffset(8, detailsExplanationOffset, 0); }
+  public static void addRunExplanations(FlatBufferBuilder builder, int runExplanationsOffset) { builder.addOffset(9, runExplanationsOffset, 0); }
+  public static int createRunExplanationsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startRunExplanationsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addChangeExplanations(FlatBufferBuilder builder, int changeExplanationsOffset) { builder.addOffset(10, changeExplanationsOffset, 0); }
+  public static int createChangeExplanationsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startChangeExplanationsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addLongestSearch(FlatBufferBuilder builder, long longestSearch) { builder.addInt(11, (int) longestSearch, (int) 0L); }
+  public static void addFonsos(FlatBufferBuilder builder, int fonsosOffset) { builder.addOffset(12, fonsosOffset, 0); }
   public static int createFonsosVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFonsosVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addFonsosSame(FlatBufferBuilder builder, boolean fonsosSame) { builder.addBoolean(9, fonsosSame, false); }
+  public static void addFonsosSame(FlatBufferBuilder builder, boolean fonsosSame) { builder.addBoolean(13, fonsosSame, false); }
   public static int endInFeaturesAutomationsPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // view

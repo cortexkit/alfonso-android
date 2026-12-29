@@ -10,7 +10,7 @@ use phone_wire::services::{MCP_STDIO_ADAPTER, PLEXUS};
 use serde::Serialize;
 
 use crate::{
-    audit,
+    TheirWords, audit,
     changes::{Change, End, Operation, Outcome, Phase, Wish},
     draft::{Draft, Edit},
     history::History,
@@ -1141,6 +1141,7 @@ impl Connections {
             wish,
             identity,
             phase: Phase::Looks(number),
+            explanation: None,
         };
         self.changes.insert(key, change);
     }
@@ -1229,6 +1230,24 @@ impl Connections {
             Outcome::Over(state) => {
                 // The refusal says that something is other than on the screen.
                 let reads = matches!(state, ChangeState::Refused(_));
+                if matches!(
+                    state,
+                    ChangeState::Refused(Refused::StoppedByRule { .. } | Refused::Other { .. })
+                ) && let End::Refused {
+                    detail: Some(detail),
+                    message,
+                    ..
+                } = end
+                    && let Some(reasons) = Members::of_answer(detail)
+                        .ok()
+                        .and_then(|detail| detail.reasons())
+                    && let Some(change) = self.changes.get_mut(&key)
+                {
+                    change.explanation = Some((
+                        reasons,
+                        message.and_then(|message| TheirWords::of(message, limits::DESCRIPTION)),
+                    ));
+                }
                 self.is_over(&key, state);
                 reads
             }
@@ -1481,15 +1500,21 @@ impl Connections {
 
     /// What became of the last try with the draft as it stands.
     pub(crate) fn draft_state(&self) -> Option<ChangeState> {
-        let open = self.open.as_ref()?;
-        let draft = open.draft.as_ref()?;
-        let change = self.change().filter(
-            |change| matches!(&change.wish, Wish::Add { draft: its, .. } if *its == draft.id),
-        );
+        let draft = self.open.as_ref()?.draft.as_ref()?;
         if draft.needs_account() {
             return Some(ChangeState::Refused(Refused::NeedsMailRule));
         }
-        change.filter(|_| open.draft_was_tried).map(Change::state)
+        self.draft_change().map(Change::state)
+    }
+
+    pub(crate) fn draft_change(&self) -> Option<&Change> {
+        let open = self.open.as_ref()?;
+        let draft = open.draft.as_ref()?;
+        self.change().filter(|change| {
+            open.draft_was_tried
+                && !draft.needs_account()
+                && matches!(&change.wish, Wish::Add { draft: its, .. } if *its == draft.id)
+        })
     }
 
     fn chooses(&mut self, tool: ToolKey, is_chosen: bool) {

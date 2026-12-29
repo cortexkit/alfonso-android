@@ -1086,7 +1086,9 @@ impl Flows {
         let (_, is_list) = self.asked.remove(&id)?;
         let came = match &result {
             Ok(body) => phone_automations::Came::Answer(body),
-            Err(Failure::Refused { code, .. }) => phone_automations::Came::Refused(code),
+            Err(Failure::Refused { code, detail, .. }) => {
+                phone_automations::Came::Refused(code, detail.as_deref())
+            }
             Err(_) => phone_automations::Came::NoAnswer,
         };
         let unexpected = self.rules.heard(id, came, clocks(now));

@@ -481,6 +481,7 @@ impl World {
         let known = known.filter(|(_, operation, _)| names.contains(operation));
         let worker = crate::worker::OPERATIONS
             .into_iter()
+            .chain(crate::model_changes::OPERATIONS)
             .filter(|_| self.has_worker && computer == 0);
         Offers::new(
             known

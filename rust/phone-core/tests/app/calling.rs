@@ -639,8 +639,8 @@ fn a_spend_limits_card_on_the_page_opens_its_approval_at_the_calls_computer() {
                 panic!("ended at a spending limit: {:?}", page.state);
             };
             assert_eq!(card.as_deref(), *expected_id);
-            // A card to approve keeps the page waiting for the person; without one, a running call's end closes by itself.
-            assert_eq!(page.closes_by_itself, expected_id.is_none());
+            // It says why the call has ended, so it stays until the person has read it.
+            assert!(!page.closes_by_itself);
 
             if let Some(key) = expected_key {
                 let command = world.open_page(OpenPage::Approval(key.clone()));

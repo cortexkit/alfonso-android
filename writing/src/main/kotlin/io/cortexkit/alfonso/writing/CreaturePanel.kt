@@ -93,7 +93,7 @@ internal val CreaturePage.isList get() = model?.its?.list?.isOpen == true
  * @param most so many files one message takes.
  */
 @Composable
-fun CreaturePanel(page: CreaturePage, ways: List<Way>, most: Long, to: To.AFonso, adds: (Way) -> Unit, does: (OnCreature) -> Unit) =
+fun CreaturePanel(page: CreaturePage, ways: List<Way>, most: Long, to: To.AFonso, adds: (Way) -> Unit, does: (OnCreature) -> Unit) {
     FootPanel(if (page.isList) say(R.string.model_label) else say(fonsoName(to.name))) {
         val model = page.model
         if (model != null && page.isList) Models(model.its.list, model.on, model.trouble, { does(OnCreature.WithModel(it)) }) { computer, program -> does(OnCreature.OpensProgram(computer, program)) }
@@ -104,6 +104,8 @@ fun CreaturePanel(page: CreaturePage, ways: List<Way>, most: Long, to: To.AFonso
             Ways(ways, most, adds)
         }
     }
+    page.model?.its?.sheet?.let { ModelChangeSheet(it) { action -> does(OnCreature.WithModel(action)) } }
+}
 
 @Composable
 private fun Head(page: PanelPage?, to: To.AFonso, does: (OnCreature) -> Unit) {
@@ -119,7 +121,9 @@ private fun Head(page: PanelPage?, to: To.AFonso, does: (OnCreature) -> Unit) {
     ) {
         page?.its?.standsIn?.let { PanelNote(say(PanelWords.standsIn(it)), Tone.Amber) }
         val below = page?.its?.below ?: Below.Room
-        if (below != Below.Nothing) PanelNote(PanelWords.below(below, page?.name ?: to.name, page?.on ?: to.computer)?.let { say(it) }, below.tone)
+        val change = page?.its?.change
+        if (change != null) PendingModelChange(change) { does(OnCreature.WithModel(it)) }
+        else if (below != Below.Nothing) PanelNote(PanelWords.below(below, page?.name ?: to.name, page?.on ?: to.computer)?.let { say(it) }, below.tone)
     }
 }
 

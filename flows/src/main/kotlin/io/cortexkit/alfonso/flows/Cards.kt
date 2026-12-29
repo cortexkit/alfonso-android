@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.flows
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import io.cortexkit.alfonso.bridge.ComputerName as PairedName
 import io.cortexkit.alfonso.bridge.automations.Card
 import io.cortexkit.alfonso.bridge.automations.ComputerName
 import io.cortexkit.alfonso.bridge.automations.GroupCard
@@ -18,6 +19,7 @@ import io.cortexkit.alfonso.ui.CardLine
 import io.cortexkit.alfonso.ui.CardMark
 import io.cortexkit.alfonso.ui.FaceSize
 import io.cortexkit.alfonso.ui.Found
+import io.cortexkit.alfonso.ui.Standing as HowItStands
 import io.cortexkit.alfonso.ui.Stands
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.ThingCard
@@ -25,12 +27,11 @@ import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.troubleBrief
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.ui.together
 import io.cortexkit.alfonso.words.Timed
 import io.cortexkit.alfonso.words.computerName
-import io.cortexkit.alfonso.bridge.ComputerName as PairedName
-import io.cortexkit.alfonso.ui.Standing as HowItStands
 
 /** Several flows that came from the same thing. */
 @Composable
@@ -63,7 +64,10 @@ internal fun OneFlow(card: Card, marks: Marks, names: Names, isAlone: Boolean, o
         standing = if (isOrdinary) null else HowItStands(standsOf(card.standing), line),
         lines = listOfNotNull(
             card.computer?.let { CardLine(named(it)) }, card.update?.let { CardLine(say(words.update(it)), Tone.Amber) }, hold?.let { CardLine(it, Tone.Amber) },
-            card.tapped?.let { CardLine(say(words.tapped(it, card.key.computer)), if (it is Tapped.UnderWay) Tone.Soft else Tone.Amber) },
+            card.tapped?.let {
+                val why = names.changeExplanations[card.key]?.let { cause -> troubleBrief(cause) }
+                CardLine(why ?: say(words.tapped(it, card.key.computer)), if (it is Tapped.UnderWay) Tone.Soft else Tone.Amber)
+            },
         ),
     )
 }

@@ -868,20 +868,19 @@ impl Call {
             turn.act(Action::DeleteLine(self.number));
             None
         });
-        let closes_by_itself = why.closes_by_itself(was_running);
         let can_try_again = why.can_try_again();
-        let page = Page {
+        let mut page = Page {
             state: State::Over { why, was_running },
             is_on_hold: false,
             camera: CameraPage::NotOffered,
             said: None,
             doing: None,
             is_connecting_again: false,
-            closes_by_itself,
             can_try_again,
             causes: self.causes.take(),
             ..self.page()
         };
+        page.closes_by_itself = page.goes_by_itself();
         let give_back = if was_running {
             None
         } else {

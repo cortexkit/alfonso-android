@@ -40,6 +40,7 @@ pub(crate) struct Connection {
     pub state: State,
     pub start_error: Option<StartError>,
     pub problem: Option<TheirWords>,
+    pub problem_reasons: Option<phone_causes::Reasons>,
     pub tools: Option<ToolCounts>,
     pub ask_for_access: Option<bool>,
     pub needs_access: Option<NeedsAccess>,
@@ -260,6 +261,9 @@ fn connection(row: &Members<'_>, links: &Links) -> Row {
             // Only beside the state that it explains.
             problem: (row.object("problem").filter(|_| state == State::NotWorking))
                 .and_then(|problem| TheirWords::of(&problem.text("text")?, limits::DESCRIPTION)),
+            problem_reasons: (state == State::NotWorking)
+                .then(|| row.reasons())
+                .flatten(),
             tools: row.object("tools").and_then(|tools| {
                 Some(ToolCounts {
                     usable: tools.number("usable")?,

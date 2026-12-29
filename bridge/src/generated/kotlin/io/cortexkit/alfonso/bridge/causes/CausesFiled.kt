@@ -15,4 +15,6 @@ data class NoticeText(
     val title: List<Paragraph>?,
     /** The replacement for the original body, if the reader wrote one. */
     val body: List<Paragraph>?,
+    /** The replacement for how it ended, once that's over and the service gave words for it. */
+    val resolution: List<Paragraph>?,
 )

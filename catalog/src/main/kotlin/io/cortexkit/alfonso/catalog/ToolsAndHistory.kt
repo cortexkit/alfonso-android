@@ -49,6 +49,7 @@ import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.timedAll
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.words.ConnectionWords
 import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
@@ -58,7 +59,7 @@ import io.cortexkit.alfonso.words.Sentence
 
 /** What a server offers. New tools stand on top, and no Fonso gets them before the person has said yes. */
 @Composable
-fun ToolsScreen(page: ConnectionsPage?, means: Means, does: (OnConnections) -> Unit, onBack: () -> Unit) {
+fun ToolsScreen(page: ConnectionsPage?, means: Means, does: (OnConnections) -> Unit, onBack: () -> Unit, actions: TroubleActions? = null) {
     OnlyThisWindow()
     val one = page?.one
     var open by rememberSaveable { mutableStateOf<String?>(null) }
@@ -68,7 +69,7 @@ fun ToolsScreen(page: ConnectionsPage?, means: Means, does: (OnConnections) -> U
         overOf(one)?.let { return@Page item("over") { Empty(say(it), Sign.Link) } }
         whose(page, one)
         ConnectionWords.standing(one.standing, one.computer)?.let { item("standing") { Unread(it) { does(OnConnections.Pull) } } }
-        change(one.copy(change = tools.change))
+        change(one.copy(change = tools.change), page.changeExplanation, actions)
         when (val part = tools.tools) {
             PartOfTools.Reading -> item("tools") { RowsCard { Row(say(R.string.conn_tools_reading), start = Start.AWheel) } }
             PartOfTools.CantRead -> item("tools") { Unread(ConnectionWords.toolsPart(part)!!) { does(OnConnections.Pull) } }

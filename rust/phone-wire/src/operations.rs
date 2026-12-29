@@ -279,6 +279,7 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     (PREFRONTAL, "rooms.signal", Change),
     (PREFRONTAL, "rooms.watch_for_user", Watch),
     (PREFRONTAL, "runner_head.flush", Change),
+    (PREFRONTAL, "runner_head.model_change_costs", Question),
     (PREFRONTAL, "runner_head.pending_changes", Question),
     (PREFRONTAL, "runner_head.set_model", Change),
     (PREFRONTAL, "work.graph", Question),

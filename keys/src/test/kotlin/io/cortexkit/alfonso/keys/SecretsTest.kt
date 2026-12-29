@@ -205,7 +205,7 @@ class SecretsTest : ScreenTest() {
 
     @Test
     fun `the saved key sheet opens the existing install sheet for the needed program`() {
-        val needed = ProgramLine(atStudio.key, NeededProgram.ClaudeCode, ProgramSays.Missing, InstallKind.Install, OpenWith.Install, null)
+        val needed = ProgramLine(atStudio.key, NeededProgram.ClaudeCode, ProgramSays.Missing, InstallKind.Install, OpenWith.Install, null, null)
         val saved = secrets(null, sheet = Sheet.Service(service.copy(computer = atStudio, isSaved = true)))
             .copy(savedPrograms = listOf(needed))
         val opened = mutableListOf<Pair<ComputerKey, NeededProgram>>()
@@ -548,7 +548,7 @@ class SecretsTest : ScreenTest() {
         val computer = service.computer.key
         val claude = computer to NeededProgram.ClaudeCode
         val lines = listOf(NeededProgram.ClaudeCode, NeededProgram.Pi).map {
-            ProgramLine(computer, it, ProgramSays.Missing, InstallKind.Install, OpenWith.Install, null)
+            ProgramLine(computer, it, ProgramSays.Missing, InstallKind.Install, OpenWith.Install, null, null)
         }
         val page = secrets(null, sheet = Sheet.Service(service.copy(isSaved = true))).copy(savedPrograms = lines)
         var ready by mutableStateOf(emptySet<Pair<ComputerKey, NeededProgram>>())

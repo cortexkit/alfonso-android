@@ -23,6 +23,7 @@ import io.cortexkit.alfonso.bridge.details.WorkKey as WorkKeyOfDetails
 import io.cortexkit.alfonso.bridge.details.WorkKind as WorkKindOfDetails
 import io.cortexkit.alfonso.bridge.details.WorkRow as WorkRowOfDetails
 import io.cortexkit.alfonso.bridge.details.WorkTime as WorkTimeOfDetails
+import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 import io.cortexkit.alfonso.bridge.flat.InDetailsCard as FlatInDetailsCard
 import io.cortexkit.alfonso.bridge.flat.InDetailsClosedAsk as FlatInDetailsClosedAsk
 import io.cortexkit.alfonso.bridge.flat.InDetailsDoing as FlatInDetailsDoing
@@ -75,12 +76,14 @@ internal class DetailsReader(private val all: DownReader) {
     private val inDetailsWorkRowScore = FlatInDetailsScore()
     private val inDetailsWorkRowTime = FlatInDetailsWorkTime()
     private val inDetailsWorkRowTranscript = FlatInDetailsTranscript()
+    private val inDetailsWorkRowTrouble = FlatInCausesTrouble()
 
     fun inDetailsWorkRow(from: FlatInDetailsWorkRow): WorkRowOfDetails = WorkRowOfDetails(
         key = inDetailsWorkKey(from.key(inDetailsWorkRowKey)),
         title = from.title()?.let { OwnWords(it) },
         doing = inDetailsDoing(from.doing(inDetailsWorkRowDoing)),
         failure = from.failure()?.let { OwnWords(it) },
+        trouble = from.trouble(inDetailsWorkRowTrouble)?.let { all.causes.inCausesTrouble(it) },
         time = inDetailsWorkTime(from.time(inDetailsWorkRowTime)),
         model = from.model(inDetailsWorkRowModel)?.let { inDetailsModelName(it) },
         score = from.score(inDetailsWorkRowScore)?.let { inDetailsScore(it) },

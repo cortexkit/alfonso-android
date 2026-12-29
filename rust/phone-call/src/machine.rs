@@ -354,18 +354,17 @@ impl Calls {
                 && why.is_vague()
             {
                 if let Some(better) = failure.why_ended() {
-                    let asks_for_something = better.asks_for_something();
                     over.page.can_try_again = better.can_try_again();
                     *why = better;
                     over.page.causes = failure.causes;
-                    if asks_for_something {
-                        // The person has to find it there.
-                        over.page.closes_by_itself = false;
-                        over.until = None;
-                    }
                 } else if *why == Why::ComputerEnded && over.page.causes.is_none() {
                     // This is still a generic computer end, but the reply may say what failed.
                     over.page.causes = failure.causes;
+                }
+                if !over.page.goes_by_itself() {
+                    // There is something to read now, so the person has to find it there.
+                    over.page.closes_by_itself = false;
+                    over.until = None;
                 }
             }
             return;

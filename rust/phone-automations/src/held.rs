@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use phone_causes::Reasons;
 use phone_merge::{FonsoId, Millis};
 use serde_json::{Value, value::RawValue};
 
@@ -22,6 +23,7 @@ pub(crate) struct Held {
     pub id: Arc<str>,
     pub state: State,
     pub off: Off,
+    pub off_reasons: Option<Reasons>,
     /// The name that was made for this copy.
     pub name: Option<Name>,
     /// `None` also if it only repeats the id.
@@ -32,6 +34,7 @@ pub(crate) struct Held {
     pub owner: Option<FonsoId>,
     pub reaches: Reaches,
     pub last_run: Option<LastRun>,
+    pub last_run_reasons: Option<Reasons>,
     pub fires: Fires,
     /// It runs once, at a fixed moment. `Some(None)` if that moment can't be read.
     pub once: Option<Option<Millis>>,
@@ -142,9 +145,12 @@ pub(crate) fn read_members(row: &Members<'_>, id: &Arc<str>) -> Option<Held> {
     let (said, written, reminder_note) = params(row, template.as_deref() == Some("remind-at"));
     let (fires, once) = fires(row);
     let title = words("title", limits::NAME).filter(|title| *title.0 != **id);
+    let off = off(row);
+    let last_run = row.object("last_run");
     Some(Held {
         id: id.clone(),
-        off: off(row),
+        off_reasons: off_reasons(row, &off),
+        off,
         name: row.object("name").and_then(|name| read_name(&name)),
         title,
         purpose: words("purpose", limits::TEXT),
@@ -152,12 +158,13 @@ pub(crate) fn read_members(row: &Members<'_>, id: &Arc<str>) -> Option<Held> {
         version: row.number("version"),
         reaches: reaches(row, owner.as_ref()),
         owner,
-        last_run: row.object("last_run").and_then(|run| {
+        last_run: last_run.as_ref().and_then(|run| {
             Some(LastRun {
                 at: run.number("at_ms").filter(|at| is_moment(*at))?,
                 outcome: outcome(&run.text("outcome")?),
             })
         }),
+        last_run_reasons: last_run.as_ref().and_then(Members::reasons),
         fires,
         once,
         ends_with_first_match: is(row, "ends", "first_match"),
@@ -282,6 +289,24 @@ fn off(row: &Members<'_>) -> Off {
         Some("owner") => Off::ByOwner,
         _ => Off::Other,
     }
+}
+
+fn off_reasons(row: &Members<'_>, off: &Off) -> Option<Reasons> {
+    let disabled = row.object("disabled")?;
+    if matches!(off, Off::AfterMove { .. }) {
+        return disabled.reasons();
+    }
+    if *off != Off::Other || matches!(disabled.text("by").as_deref(), Some("operator" | "persona"))
+    {
+        return None;
+    }
+    let causes: Value = disabled.read("causes")?;
+    matches!(
+        causes[0]["code"].as_str(),
+        Some("rate_paused" | "permission_lost" | "approval_expired" | "agent_retired")
+    )
+    .then(|| Reasons::in_list(&causes))
+    .flatten()
 }
 
 fn maker(by: &Members<'_>) -> Option<Maker> {

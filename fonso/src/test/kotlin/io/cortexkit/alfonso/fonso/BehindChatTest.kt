@@ -195,7 +195,7 @@ class BehindChatTest : ScreenTest() {
         looks("119-harnesses", content = shows(with(tab.copy(moveSheet = MoveSheet.Harnesses(harnesses)))))
         looks("119-models", content = shows(with(tab.copy(moveSheet = MoveSheet.Models(claudeCode, ModelList.Models(listOf(opus, Model("anthropic", "claude-sonnet-5", null, null))))))))
         looks("119-models-none", content = shows(with(tab.copy(moveSheet = MoveSheet.Models(claudeCode, ModelList.NothingToChoose(ModelsWhy.NoLoginFits))))))
-        val openCodeLine = ProgramLine(ComputerKey("studio"), Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null)
+        val openCodeLine = ProgramLine(ComputerKey("studio"), Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null, null)
         looks(
             "119-models-program", Display.all,
             content = shows(with(tab.copy(moveSheet = MoveSheet.Models(Harness("opencode2", "OpenCode 2", Program.OpenCode), ModelList.NothingToChoose(ModelsWhy.Program(openCodeLine)))))),
@@ -206,7 +206,7 @@ class BehindChatTest : ScreenTest() {
 
     @Test
     fun `a move sheet for a missing program opens the sheet over it and keeps the move open`() {
-        val line = ProgramLine(ComputerKey("studio"), Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null)
+        val line = ProgramLine(ComputerKey("studio"), Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null, null)
         val harness = Harness("opencode2", "OpenCode 2", Program.OpenCode)
         var moveSheet by mutableStateOf<MoveSheet>(MoveSheet.Models(harness, ModelList.NothingToChoose(ModelsWhy.Program(line))))
         val opened = ArrayList<Pair<ComputerKey, Program>>()
@@ -299,7 +299,7 @@ class BehindChatTest : ScreenTest() {
 
     @Test
     fun `a way is only there where the Fonso's computer offers it, or hasn't said yet`() {
-        val journey = JourneyPage("Juniper", io.cortexkit.alfonso.bridge.journey.Page(juniper, io.cortexkit.alfonso.bridge.journey.Row(canOpen = true), null, null, null, null))
+        val journey = JourneyPage("Juniper", io.cortexkit.alfonso.bridge.journey.Page(juniper, io.cortexkit.alfonso.bridge.journey.Row(canOpen = true), null, null, null, null), null)
         val ways = listOf(
             Triple(Place.Setup, "Made of", AppPart.MadeOf), Triple(Place.Setup, "Move to another computer…", AppPart.Move), Triple(Place.Setup, "Context", AppPart.Context),
             Triple(Place.Team, "Hire a Fonso…", AppPart.Hiring),

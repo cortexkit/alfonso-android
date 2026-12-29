@@ -133,6 +133,7 @@ internal fun OneComputer(page: Destination.Computer, isTop: Boolean, core: Core,
                     is ToComputer.Web -> activity?.opensInBrowser(to.address)
                 }
             },
+            rememberCauseActions(navigator),
         )
     }
     if (isCopied) Said(say(R.string.copied)) { isCopied = false }

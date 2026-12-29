@@ -172,7 +172,7 @@ fn one_that_goes_while_its_sheet_is_open() {
     );
     phone.waits(3 * SECOND);
     let ask = phone.takes(0, DETAILS, "");
-    phone.hears(ask, Came::Refused("not_found"));
+    phone.hears(ask, Came::Refused("not_found", None));
     assert_eq!(phone.sheet().details, Details::Gone);
     // And one that nobody can read any more isn't removed.
     let mut phone = opened(flow("a"));

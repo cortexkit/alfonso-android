@@ -627,6 +627,7 @@ internal object LastPageSamples {
         making.page.line?.let { sink.sentence(RecoveryWords.line(it, card.name)) }
         (making.page.stage as? io.cortexkit.alfonso.bridge.recovery.Stage.Over)?.let { over ->
             sink.sentence(RecoveryWords.end(over.end, card))
+            sink.sentence(RecoveryWords.askAgainOn(card.name))
         }
     }
 

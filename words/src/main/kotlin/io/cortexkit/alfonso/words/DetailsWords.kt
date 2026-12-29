@@ -20,6 +20,7 @@ import io.cortexkit.alfonso.bridge.details.WholeRequest
 import io.cortexkit.alfonso.bridge.details.WorkKind
 import io.cortexkit.alfonso.bridge.details.WorkRow
 import io.cortexkit.alfonso.bridge.details.WorkTime
+import io.cortexkit.alfonso.bridge.sentences.Sentence as SharedSentence
 
 /** The words for the page that says what a Fonso has done. */
 object DetailsWords {
@@ -113,9 +114,11 @@ object DetailsWords {
 
     /** How a piece of work stands. */
     fun doing(row: WorkRow, now: Long, clock: Clock): Timed =
-        failure(row.failure?.text)?.always() ?: doing(row.doing, now, clock)
+        failure(row.failure?.text, row.trouble?.let { it.short ?: it.says })?.always() ?: doing(row.doing, now, clock)
 
-    internal fun failure(reason: String?): Sentence? = quoted(reason)?.let { say(R.string.how_failed_with_reason, it) }
+    internal fun failure(reason: String?, cause: SharedSentence?): Sentence? =
+        cause?.applicationSentence()?.let { say(R.string.how_failed_with_reason, Filling.Words(it)) }
+            ?: quoted(reason)?.let { say(R.string.how_failed_with_reason, words(R.string.quoted, it)) }
 
     fun doing(doing: Doing, now: Long, clock: Clock): Timed = when (doing) {
         Doing.Running -> say(R.string.details_running).always()

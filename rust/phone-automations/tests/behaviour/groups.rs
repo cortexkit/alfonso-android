@@ -262,7 +262,7 @@ fn a_computer_without_templates_says_so_only_there() {
     let mut phone = Phone::new(1);
     phone.is_told(0, &snapshot("d1", &[copy("a", "remind-at")]));
     let ask = phone.takes(0, "flow.templates", "{}");
-    phone.hears(ask, Came::Refused("not_permitted"));
+    phone.hears(ask, Came::Refused("not_permitted", None));
     assert_eq!(phone.notes(), []);
     let view = View::Templates {
         search: String::new(),

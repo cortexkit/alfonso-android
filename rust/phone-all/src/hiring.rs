@@ -1283,6 +1283,9 @@ impl Hiring {
             At::Form(here) => {
                 portraits.extend(here.creature.as_ref().map(picture_of));
                 let mut form = here.form.page().clone();
+                if let Some(ModelsWhy::Program(line)) = &mut form.models_empty {
+                    line.explanation = self.installations.explains(line, facts);
+                }
                 if facts.hires.is_none() && form.can.is_ok() {
                     // Also a new form has to wait: a hire with the same words can have been sent before the app was started.
                     form.can = Err(NotYet::Checking);

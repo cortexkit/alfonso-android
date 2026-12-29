@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.causes.NoticeText
+import io.cortexkit.alfonso.bridge.causes.Paragraph
 import io.cortexkit.alfonso.bridge.changes.MuteScope
 import io.cortexkit.alfonso.bridge.changes.MuteTime
 
@@ -86,6 +87,8 @@ data class Row(
 data class Resolved(
     /** What its sender says to that. */
     val words: String?,
+    /** The same made from the service's phrases, if there are some. */
+    val read: List<Paragraph>?,
 )
 
 /** Something that a notice brings along. */

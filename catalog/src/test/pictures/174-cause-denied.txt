@@ -1,0 +1,29 @@
+sheet “Add a rule”  0,64 360x756
+button “Who, Juniper”  16,90 328x61
+    32,100 26x18 Who
+    32,118 55x21 Juniper
+button “What, Open pages”  16,151 328x63
+    32,163 30x18 What
+    32,181 85.3x21 Open pages
+button “To, This domain and its subdomains”  16,214 328x63
+    32,226 14.7x18 To
+    32,244 235x21 This domain and its subdomains
+field “Site, A rule that says no covers this, so it would never count., harbour-tickets.example”, wrong: A rule that says no covers this, so it would never count.  16,289 328x113
+    16,289 171.3x21 harbour-tickets.example
+    22,289 22.7x18 Site
+    22,366 316x36 in 2 lines A rule that says no covers this, so it would never count.
+one of several “Allow”, chosen  16,421 164x34
+    80.7,430 35x16.3 Allow
+one of several “Don’t allow”, not chosen  180,421 164x34
+    227.7,430 69x16.3 Don’t allow
+text “Juniper may use “Open pages” for “harbour-tickets.example” and its subdomains.”  22,474 316x40
+    22,474 316x40 in 2 lines Juniper may use “Open pages” for “harbour-tickets.example” and its subdomains.
+text “You have forbidden harbour-tickets.example. / Take that back first.”  30,540 277x44
+    30,540 277x20 You have forbidden harbour-tickets.example.
+    30,564 122.3x20 Take that back first.
+button “Copy details”  30,602 78.3x20
+    30,602 78.3x20 Copy details
+button “Add the rule with your fingerprint”  16,660 328x54
+    64,666 235x42 in 2 lines Add the rule with your fingerprint
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

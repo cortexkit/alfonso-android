@@ -7,6 +7,7 @@ import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.approval.NotHere as NotHereOfApproval
+import io.cortexkit.alfonso.bridge.features.AutomationRefusal as AutomationRefusalOfFeatures
 import io.cortexkit.alfonso.bridge.features.AutomationsPage as AutomationsPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.BudgetsPage as BudgetsPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.CardNow as CardNowOfFeatures
@@ -88,6 +89,7 @@ import io.cortexkit.alfonso.bridge.features.ReachPage as ReachPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RecoveryPage as RecoveryPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RefusedMessage as RefusedMessageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestorePage as RestorePageOfFeatures
+import io.cortexkit.alfonso.bridge.features.RunExplanation as RunExplanationOfFeatures
 import io.cortexkit.alfonso.bridge.features.RunPage as RunPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RunsOn as RunsOnOfFeatures
 import io.cortexkit.alfonso.bridge.features.SecretsFonso as SecretsFonsoOfFeatures
@@ -106,6 +108,7 @@ import io.cortexkit.alfonso.bridge.features.VerifyPage as VerifyPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.Whole as WholeOfFeatures
 import io.cortexkit.alfonso.bridge.features.Whom as WhomOfFeatures
 import io.cortexkit.alfonso.bridge.features.WorkerPage as WorkerPageOfFeatures
+import io.cortexkit.alfonso.bridge.flat.InFeaturesAutomationRefusal as FlatInFeaturesAutomationRefusal
 import io.cortexkit.alfonso.bridge.flat.InFeaturesAutomationsPage as FlatInFeaturesAutomationsPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesBudgetsPage as FlatInFeaturesBudgetsPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesCardNow as FlatInFeaturesCardNow
@@ -202,6 +205,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPage as FlatInFeatures
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPageVariant as FlatInFeaturesRecoveryPageVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRefusedMessage as FlatInFeaturesRefusedMessage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestorePage as FlatInFeaturesRestorePage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRunExplanation as FlatInFeaturesRunExplanation
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRunPage as FlatInFeaturesRunPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRunsOn as FlatInFeaturesRunsOn
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso as FlatInFeaturesSecretsFonso
@@ -975,9 +979,11 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
     fun inFeaturesJourneyPage(from: JourneyPageOfFeatures): Int {
         val name = from.name?.let { text(it) } ?: 0
         val its = all.journey.inJourneyPage(from.its)
+        val stoppedExplanation = from.stoppedExplanation?.let { all.causes.inCausesTrouble(it) } ?: 0
         FlatInFeaturesJourneyPage.startInFeaturesJourneyPage(to)
         FlatInFeaturesJourneyPage.addName(to, name)
         FlatInFeaturesJourneyPage.addIts(to, its)
+        FlatInFeaturesJourneyPage.addStoppedExplanation(to, stoppedExplanation)
         return FlatInFeaturesJourneyPage.endInFeaturesJourneyPage(to)
     }
 
@@ -986,15 +992,41 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val lines = places(from.lines) { all.automations.inAutomationsLine(it) }
         val facts = all.automations.inAutomationsFacts(from.facts)
         val sheet = from.sheet?.let { all.automations.inAutomationsSheet(it) } ?: 0
+        val standingExplanation = from.standingExplanation?.let { all.causes.inCausesTrouble(it) } ?: 0
+        val detailsExplanation = from.detailsExplanation?.let { all.causes.inCausesTrouble(it) } ?: 0
+        val runExplanations = places(from.runExplanations) { inFeaturesRunExplanation(it) }
+        val changeExplanations = places(from.changeExplanations) { inFeaturesAutomationRefusal(it) }
         val fonsos = places(from.fonsos) { all.feature.fonso(it) }
         FlatInFeaturesAutomationsPage.startInFeaturesAutomationsPage(to)
         FlatInFeaturesAutomationsPage.addView(to, view)
         FlatInFeaturesAutomationsPage.addLines(to, lines)
         FlatInFeaturesAutomationsPage.addFacts(to, facts)
         FlatInFeaturesAutomationsPage.addSheet(to, sheet)
+        FlatInFeaturesAutomationsPage.addStandingExplanation(to, standingExplanation)
+        FlatInFeaturesAutomationsPage.addDetailsExplanation(to, detailsExplanation)
+        FlatInFeaturesAutomationsPage.addRunExplanations(to, runExplanations)
+        FlatInFeaturesAutomationsPage.addChangeExplanations(to, changeExplanations)
         FlatInFeaturesAutomationsPage.addLongestSearch(to, from.longestSearch)
         FlatInFeaturesAutomationsPage.addFonsos(to, fonsos)
         return FlatInFeaturesAutomationsPage.endInFeaturesAutomationsPage(to)
+    }
+
+    fun inFeaturesRunExplanation(from: RunExplanationOfFeatures): Int {
+        val id = text(from.id)
+        val trouble = all.causes.inCausesTrouble(from.trouble)
+        FlatInFeaturesRunExplanation.startInFeaturesRunExplanation(to)
+        FlatInFeaturesRunExplanation.addId(to, id)
+        FlatInFeaturesRunExplanation.addTrouble(to, trouble)
+        return FlatInFeaturesRunExplanation.endInFeaturesRunExplanation(to)
+    }
+
+    fun inFeaturesAutomationRefusal(from: AutomationRefusalOfFeatures): Int {
+        val key = all.automations.inAutomationsAutomationKey(from.key)
+        val trouble = all.causes.inCausesTrouble(from.trouble)
+        FlatInFeaturesAutomationRefusal.startInFeaturesAutomationRefusal(to)
+        FlatInFeaturesAutomationRefusal.addKey(to, key)
+        FlatInFeaturesAutomationRefusal.addTrouble(to, trouble)
+        return FlatInFeaturesAutomationRefusal.endInFeaturesAutomationRefusal(to)
     }
 
     fun inFeaturesProjectPage(from: ProjectPageOfFeatures): Int {
@@ -1146,9 +1178,11 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
     fun inFeaturesContextTab(from: ContextTabOfFeatures): Int {
         val steps = places(from.steps) { inFeaturesStepsPiece(it) }
         val facts = all.context.inContextFacts(from.facts)
+        val summaryTrouble = from.summaryTrouble?.let { all.causes.inCausesTrouble(it) } ?: 0
         FlatInFeaturesContextTab.startInFeaturesContextTab(to)
         FlatInFeaturesContextTab.addSteps(to, steps)
         FlatInFeaturesContextTab.addFacts(to, facts)
+        FlatInFeaturesContextTab.addSummaryTrouble(to, summaryTrouble)
         from.heardAt?.let { present { FlatInFeaturesContextTab.addHeardAt(to, it) } }
         return FlatInFeaturesContextTab.endInFeaturesContextTab(to)
     }
@@ -1262,6 +1296,9 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val at = inFeaturesConnectionsAt(from.at)
         val list = all.connections.inConnectionsListPage(from.list)
         val one = from.one?.let { all.connections.inConnectionsConnectionPage(it) } ?: 0
+        val problemExplanation = from.problemExplanation?.let { all.causes.inCausesTrouble(it) } ?: 0
+        val changeExplanation = from.changeExplanation?.let { all.causes.inCausesTrouble(it) } ?: 0
+        val draftExplanation = from.draftExplanation?.let { all.causes.inCausesTrouble(it) } ?: 0
         val tools = from.tools?.let { all.connections.inConnectionsToolsPage(it) } ?: 0
         val history = from.history?.let { all.connections.inConnectionsHistoryPage(it) } ?: 0
         val draft = from.draft?.let { all.connections.inConnectionsDraftPage(it) } ?: 0
@@ -1271,6 +1308,9 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesConnectionsPage.addAt(to, at)
         FlatInFeaturesConnectionsPage.addList(to, list)
         FlatInFeaturesConnectionsPage.addOne(to, one)
+        FlatInFeaturesConnectionsPage.addProblemExplanation(to, problemExplanation)
+        FlatInFeaturesConnectionsPage.addChangeExplanation(to, changeExplanation)
+        FlatInFeaturesConnectionsPage.addDraftExplanation(to, draftExplanation)
         FlatInFeaturesConnectionsPage.addTools(to, tools)
         FlatInFeaturesConnectionsPage.addHistory(to, history)
         FlatInFeaturesConnectionsPage.addDraft(to, draft)
@@ -1379,11 +1419,13 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val shortKey = from.shortKey?.let { text(it) } ?: 0
         val passkey = from.passkey?.let { text(it) } ?: 0
         val remedy = from.remedy?.let { all.views.computerName(it) } ?: 0
+        val explanation = from.explanation?.let { all.causes.inCausesTrouble(it) } ?: 0
         FlatInFeaturesMakingNow.startInFeaturesMakingNow(to)
         FlatInFeaturesMakingNow.addPage(to, page)
         FlatInFeaturesMakingNow.addShortKey(to, shortKey)
         FlatInFeaturesMakingNow.addPasskey(to, passkey)
         FlatInFeaturesMakingNow.addRemedy(to, remedy)
+        FlatInFeaturesMakingNow.addExplanation(to, explanation)
         return FlatInFeaturesMakingNow.endInFeaturesMakingNow(to)
     }
 

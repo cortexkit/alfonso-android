@@ -124,8 +124,10 @@ internal class NoticesDownWriter(private val all: DownWriter, to: FlatBufferBuil
 
     fun inNoticesResolved(from: ResolvedOfNotices): Int {
         val words = from.words?.let { text(it) } ?: 0
+        val read = from.read?.let { places(it, evenIfEmpty = true) { all.causes.inCausesParagraph(it) } } ?: 0
         FlatInNoticesResolved.startInNoticesResolved(to)
         FlatInNoticesResolved.addWords(to, words)
+        FlatInNoticesResolved.addRead(to, read)
         return FlatInNoticesResolved.endInNoticesResolved(to)
     }
 

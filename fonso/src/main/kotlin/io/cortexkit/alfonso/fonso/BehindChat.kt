@@ -36,6 +36,7 @@ import io.cortexkit.alfonso.ui.Tabs
 import io.cortexkit.alfonso.ui.colors
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.ui.things.rememberOffers
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.words.R
@@ -81,6 +82,7 @@ private val tabs = listOf(Place.Team, Place.Setup, Place.Context)
 fun BehindChatScreen(
     page: SetupPage?, madeOf: Summary?, context: ContextPage?, journey: JourneyPage?, does: (OnSetup) -> Unit, doesContext: (OnContext) -> Unit,
     doesJourney: (OnJourney) -> Unit, goes: (ToBehind) -> Unit, computer: ComputerKey? = null,
+    troubleActions: TroubleActions? = null,
     opensProgram: (ComputerKey, Program) -> Unit = { _, _ -> },
 ) {
     // Each tab keeps its place while another one is in front.
@@ -114,8 +116,8 @@ fun BehindChatScreen(
         if (page == null) return@Page
         when (page.place) {
             Place.Team -> if (its != null) team(page, its, hasProject = has(AppPart.Project), hires = has(AppPart.Hiring), goes)
-            Place.Setup -> if (its != null) setup(page, its, madeOf, journey, has, does, doesJourney, { quiet = it }, goes)
-            Place.Context -> if (context != null) context(context, doesContext)
+            Place.Setup -> if (its != null) setup(page, its, madeOf, journey, has, does, doesJourney, troubleActions, { quiet = it }, goes)
+            Place.Context -> if (context != null) context(context, doesContext, troubleActions)
             Place.Chat, Place.Panel -> Unit
         }
     }

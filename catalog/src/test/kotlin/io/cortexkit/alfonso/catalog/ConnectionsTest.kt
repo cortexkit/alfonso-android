@@ -7,9 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -17,6 +20,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -56,16 +60,21 @@ import io.cortexkit.alfonso.bridge.connections.WaitsBecause
 import io.cortexkit.alfonso.bridge.features.ConnectionsAt
 import io.cortexkit.alfonso.bridge.features.ConnectionsPage
 import io.cortexkit.alfonso.bridge.features.OnConnections
+import io.cortexkit.alfonso.bridge.causes.Trouble
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.words.Means
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /** The connections of plugins: the list, one of them, its tools, and what was done in the person's name. */
 class ConnectionsTest : ScreenTest() {
-    private fun area(page: ConnectionsPage?, heard: MutableList<Any> = ArrayList(), at: ConnectionsAt = page?.at ?: ConnectionsAt.List): @Composable () -> Unit =
-        { ConnectionsArea(at, page, Around(true, 1, Means.Fingerprint, emptyList(), false), { heard += it }, { heard += it }) }
+    private fun area(page: ConnectionsPage?, heard: MutableList<Any> = ArrayList(), at: ConnectionsAt = page?.at ?: ConnectionsAt.List, actions: TroubleActions? = null): @Composable () -> Unit =
+        { ConnectionsArea(at, page, Around(true, 1, Means.Fingerprint, emptyList(), false), { heard += it }, actions) { heard += it } }
 
     private fun AndroidComposeUiTest<ComponentActivity>.scrollsTo(words: String) {
         onAllNodes(hasScrollToKeyAction()).onLast().performScrollToNode(hasText(words, substring = true))
@@ -86,6 +95,37 @@ class ConnectionsTest : ScreenTest() {
     @Test fun rule() = looks("174-rule", Display.all, content = area(connections(webreader).copy(draft = draft)))
     @Test fun history() = looks("175-history", Display.all, content = area(historyPage()))
     @Test fun tools() = looks("176-tools", Display.all, content = area(toolsPage()))
+
+    private val german = System.getProperty("alfonso.language") == "de"
+    private val quiet = TroubleActions({ _, _ -> }, {}, { false })
+    private fun cause(says: String, help: String, details: String): Trouble {
+        fun line(words: String) = Sentence(if (german) Language.German else Language.English, listOf(Piece.Words(words)))
+        return Trouble(says = line(says), short = null, help = line(help), doubt = null, reason = null, command = null, link = null,
+            quotes = emptyList(), step = null, canTryAgain = false, code = null, details = details, computer = "studio")
+    }
+
+    @Test fun `the proxy explanation replaces the problem prose`() {
+        val original = "dial: the proxy did not answer"
+        val page = connections(gmail.copy(facts = gmailFacts.copy(state = State.NotWorking, problem = words(original))))
+        val problem = cause(
+            if (german) "Der Proxy deines Netzwerks antwortet nicht, deshalb gibt es keine Verbindung." else "Your network’s proxy doesn’t answer, so there’s no connection.",
+            if (german) "Prüfe seine Adresse in den Netzwerkeinstellungen von studio oder frag die Person, die dein Netzwerk verwaltet."
+                else "Check its address in the network settings of studio, or ask whoever runs your network.",
+            "plexus: proxy_unreachable\n$original",
+        )
+        looks("173-cause-proxy", listOf(Display.Light, Display.Large), content = area(page.copy(problemExplanation = problem), actions = quiet))
+    }
+
+    @Test fun `a rule that says no keeps the rule refusal heading`() {
+        val original = "A rule already forbids this target."
+        val page = connections(webreader).copy(draft = draft.copy(state = ChangeState.Refused(Refused.StoppedByRule(words(original), "rule-9"))))
+        looks("174-cause-denied", before = {
+            onNode(hasScrollAction() and hasAnyDescendant(hasSetTextAction()))
+                .performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> scroll(0f, 10_000f) }
+        }, content = area(page.copy(draftExplanation = cause(
+            "You have forbidden harbour-tickets.example.", "Take that back first.", "plexus: forbidden_here\n$original",
+        )), actions = quiet))
+    }
 
     // ---- States without a picture ----
 
@@ -216,7 +256,7 @@ class ConnectionsTest : ScreenTest() {
         var opened by mutableStateOf(true)
         var closes = 0
         screen({
-            if (opened) DraftSheet(editing, connections(webreader), Means.Fingerprint) { event ->
+            if (opened) DraftSheet(editing, connections(webreader), Means.Fingerprint, actions = null, does = { event ->
                 when (event) {
                     OnConnections.EndRule -> { closes++; opened = false }
                     is OnConnections.Draft -> when (val edit = event.edit) {
@@ -226,7 +266,7 @@ class ConnectionsTest : ScreenTest() {
                     }
                     else -> Unit
                 }
-            }
+            })
         }) {
             taps("Cancel")
             assertEquals(1, closes)

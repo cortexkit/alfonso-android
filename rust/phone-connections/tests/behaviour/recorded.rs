@@ -4,6 +4,7 @@
 use std::{fmt::Write, fs, path::Path};
 
 use crate::support::*;
+use phone_causes::{View, app_language};
 
 fn sample(file: &str) -> Value {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures");
@@ -59,9 +60,9 @@ fn without_causes(of: &Value) -> Value {
     }
 }
 
-/// That the computer says why, beside everything else, takes nothing away from what a page shows today.
+/// A cause doesn't change the underlying page or the facts on which its taps are based.
 #[test]
-fn an_answer_with_causes_shows_the_same_page() {
+fn an_answer_with_causes_keeps_the_same_page_facts() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let list =
         fs::read_to_string(root.join("fixtures/SHA256SUMS")).expect("the list of the samples");
@@ -79,6 +80,70 @@ fn an_answer_with_causes_shows_the_same_page() {
         seen += parts[0].len();
     }
     assert!(seen > 10, "{seen}");
+}
+
+pub(super) fn cause_view(language: &str) -> View<'static> {
+    View {
+        module: "plexus",
+        computer: "studio",
+        computer_id: Some("computer-1"),
+        clock_ahead: None,
+        app_version: "1",
+        language: app_language(language),
+        names: &(),
+        fonso: None,
+        may_unlock: false,
+        may_install: false,
+        changes: false,
+        same_again: false,
+    }
+}
+
+#[test]
+fn connection_causes_replace_only_the_problem_text_and_keep_the_buttons() {
+    let proxy = sample("connections-app-v1.25/overview-problems.json");
+    let certificate = sample("reasons-v1.1/overview-certificate.json");
+    for (answer, id, code) in [
+        (&proxy, "plugin-ck__linear", "proxy_unreachable"),
+        (&certificate, "plugin-ck__mcp", "certificate_untrusted"),
+    ] {
+        let open = |answer: &Value| {
+            let mut bench = Bench::new(1);
+            bench.does(Event::Front(Some(Front::List)));
+            bench.hears("connections.overview", answer);
+            let row = bench
+                .all
+                .list()
+                .rows
+                .iter()
+                .find(|row| row.key.id.as_ref() == id)
+                .unwrap()
+                .clone();
+            bench.does(Event::Open {
+                key: row.key,
+                seen: Some(row.seen),
+            });
+            bench.does(Event::Front(Some(Front::Connection)));
+            bench
+        };
+        let with = open(answer);
+        let before = open(&without_causes(answer));
+        let en = with
+            .all
+            .problem_explanation(&cause_view("en"))
+            .expect("the known cause from the cached row");
+        let de = with
+            .all
+            .problem_explanation(&cause_view("de"))
+            .expect("the same facts in German");
+        assert_ne!(en.says, de.says);
+        let original = with.page().facts.unwrap().problem.unwrap();
+        let details = en.details.expect("the original problem is copyable");
+        assert!(details.contains(code));
+        assert!(details.contains(original.as_str()));
+        assert!(before.all.problem_explanation(&cause_view("en")).is_none());
+        assert_eq!(with.page(), before.page());
+    }
 }
 
 /// Finds each answer in a sample. The samples have several shapes.

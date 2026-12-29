@@ -83,7 +83,7 @@ pub enum More {
     OwnerNotices,
     /// Mark notices as needing attention.
     AttentionNotices,
-    /// Wake this recipient during Do not disturb.
+    /// Wake this recipient during their quiet hours.
     BreakThrough(Recipient),
     /// Mention additional Fonsos in this room.
     RoomMentions {

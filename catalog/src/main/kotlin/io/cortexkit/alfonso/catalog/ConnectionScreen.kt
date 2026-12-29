@@ -58,6 +58,9 @@ import io.cortexkit.alfonso.ui.Wash
 import io.cortexkit.alfonso.ui.dotted
 import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.bridge.causes.Trouble as Cause
+import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.ui.things.TroubleLines
 import io.cortexkit.alfonso.words.ConnectionWords
 import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
@@ -65,7 +68,7 @@ import io.cortexkit.alfonso.words.Sentence
 
 /** One connection: what is wrong with it, what the Fonsos may do with it, the exceptions, and what was done in the person's name. */
 @Composable
-fun ConnectionScreen(page: ConnectionsPage?, isOnTop: Boolean, means: Means, does: (OnConnections) -> Unit, goes: (ToConnections) -> Unit) {
+fun ConnectionScreen(page: ConnectionsPage?, isOnTop: Boolean, means: Means, does: (OnConnections) -> Unit, goes: (ToConnections) -> Unit, actions: TroubleActions? = null) {
     val one = page?.one
     val title = page?.titleOf(one)
     /** What a small sheet is open for: the setting of an action, or one rule. */
@@ -79,8 +82,8 @@ fun ConnectionScreen(page: ConnectionsPage?, isOnTop: Boolean, means: Means, doe
         overOf(one)?.let { return@Page item("over") { Empty(say(it), Sign.Link) } }
         whose(page, one)
         ConnectionWords.standing(one.standing, one.computer)?.let { item("standing") { Trouble(it) { does(OnConnections.Pull) } } }
-        one.facts?.let { facts(it, one, does, goes, (page.at as? ConnectionsAt.One)?.openConnection ?: OpenConnection(one.key, null)) }
-        change(one)
+        one.facts?.let { facts(it, one, does, goes, (page.at as? ConnectionsAt.One)?.openConnection ?: OpenConnection(one.key, null), page.problemExplanation, actions) }
+        change(one, page.changeExplanation, actions)
         policies(one, page.faces, does, { setting = it }) { rule = it }
         one.sandbox?.let { sandbox(it, one) }
         uses(page, one, does, goes)
@@ -90,7 +93,7 @@ fun ConnectionScreen(page: ConnectionsPage?, isOnTop: Boolean, means: Means, doe
     policies?.rules?.find { it.id == rule }?.let { RuleSheet(it, page.faces, does) { rule = null } }
     // A page above this one has its own sheets.
     if (page == null || !isOnTop) return
-    page.draft?.let { DraftSheet(it, page, means, does) }
+    page.draft?.let { DraftSheet(it, page, means, does, actions) }
     page.oneUse?.let { UseSheet(it, page.faces) { does(OnConnections.CloseUse) } }
 }
 
@@ -101,13 +104,14 @@ private fun Trouble(words: Sentence, onAgain: () -> Unit) = Wash(null) {
 }
 
 /** How it is, and what is in its way. */
-private fun PageScope.facts(facts: Facts, one: ConnectionPage, does: (OnConnections) -> Unit, goes: (ToConnections) -> Unit, open: OpenConnection) {
+private fun PageScope.facts(facts: Facts, one: ConnectionPage, does: (OnConnections) -> Unit, goes: (ToConnections) -> Unit, open: OpenConnection, explanation: Cause?, actions: TroubleActions?) {
     val state = listOfNotNull(ConnectionWords.factsState(facts, one.computer), ConnectionWords.startError(facts.startError))
     if (state.isNotEmpty()) item("state") {
         Wash(say(state.first())) {
             for (words in state.drop(1)) Paragraph(say(words), tone = Tone.Ink)
             ConnectionWords.startErrorVariable(facts.startError)?.let { Paragraph(say(it), Letters.Code, Tone.Ink) }
-            ConnectionWords.problem(facts)?.let { Paragraph(say(it), tone = Tone.Ink) }
+            if (explanation != null) TroubleLines(explanation, actions, inCard = true)
+            else ConnectionWords.problem(facts)?.let { Paragraph(say(it), tone = Tone.Ink) }
         }
     }
     facts.needsAccess?.let { needs ->
@@ -149,7 +153,7 @@ private fun PageScope.facts(facts: Facts, one: ConnectionPage, does: (OnConnecti
 }
 
 /** What became of the last change. A saved one says nothing, because the page shows it. */
-internal fun PageScope.change(one: ConnectionPage) {
+internal fun PageScope.change(one: ConnectionPage, explanation: Cause?, actions: TroubleActions?) {
     val change = one.change ?: return
     // The sheet of the draft says it while it's open.
     if (change.kind is ChangeKind.AddRule && change.state is ChangeState.Saving) return
@@ -157,13 +161,13 @@ internal fun PageScope.change(one: ConnectionPage) {
     item("change") {
         if (change.state is ChangeState.Saving || change.state == ChangeState.Checking) RowsCard { Row(say(words), start = Start.AWheel) }
         else Wash(null) {
-            Paragraph(say(words), tone = Tone.Ink)
-            ownWords((change.state as? ChangeState.Refused)?.refused)?.let { Paragraph(say(it)) }
+            val refusal = (change.state as? ChangeState.Refused)?.refused
+            if (explanation == null || refusal !is Refused.Other) Paragraph(say(words), tone = Tone.Ink)
+            if (explanation != null) TroubleLines(explanation, actions, inCard = true)
+            else refusal?.let(ConnectionWords::refusedOwn)?.let { Paragraph(say(it)) }
         }
     }
 }
-
-private fun ownWords(refused: Refused?) = refused?.let(ConnectionWords::refusedOwn)
 
 private fun PageScope.policies(one: ConnectionPage, faces: List<FaceOf>, does: (OnConnections) -> Unit, onSetting: (String) -> Unit, onRule: (String) -> Unit) {
     val policies = when (val part = one.policies) {

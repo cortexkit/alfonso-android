@@ -350,7 +350,21 @@ pub struct Fonso {
     /// The model of the next message to it. **Only for the Fonso whose chat is open,** because only the chat says it, and `None` until that
     /// one has. As long as nothing about it has changed, it's the same piece.
     pub next_model: Option<Arc<NextModel>>,
+    /// What the open chat knows about applying a change during the current turn.
+    pub model_change: Option<Arc<ModelChangeState>>,
 }
+
+/// Facts from the chat, not a local record of a request to change models.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ModelChangeState {
+    /// The turn that a new choice could affect.
+    pub turn: model_change::Turn,
+    /// An accepted choice that hasn't taken effect.
+    pub pending: Option<model_change::ModelChange>,
+}
+
+// Causes contain only JSON values, whose numbers are finite.
+impl Eq for ModelChangeState {}
 
 /// The model that the next message to a Fonso would use, in the words of its chat.
 #[derive(Clone, Debug, PartialEq, Eq)]

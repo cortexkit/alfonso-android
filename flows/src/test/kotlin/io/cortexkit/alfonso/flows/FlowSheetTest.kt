@@ -13,7 +13,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.automations.Action
@@ -42,9 +42,15 @@ import io.cortexkit.alfonso.bridge.automations.Tapped
 import io.cortexkit.alfonso.bridge.automations.Update
 import io.cortexkit.alfonso.bridge.automations.Weekday
 import io.cortexkit.alfonso.bridge.features.OnAutomations
+import io.cortexkit.alfonso.bridge.features.RunExplanation
+import io.cortexkit.alfonso.bridge.causes.Trouble
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.keys.ServiceKeySheet
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -72,6 +78,49 @@ class FlowSheetTest : ScreenTest() {
 
     @Test
     fun `one that runs`() = looks("sheet", Display.all) { Area(on(sheet())) }
+
+    private val german = System.getProperty("alfonso.language") == "de"
+    private fun cause(says: String, help: String? = null, details: String? = null): Trouble {
+        fun line(words: String) = Sentence(if (german) Language.German else Language.English, listOf(Piece.Words(words)))
+        return Trouble(says = line(says), short = null, help = help?.let(::line), doubt = null, reason = null, command = null, link = null,
+            quotes = emptyList(), step = null, canTryAgain = false, code = null, details = details, computer = "studio")
+    }
+
+    @Test fun `an automation stays off after an unanswered request`() {
+        val old = "It came along when its Fonso moved here."
+        val after = walk.copy(standing = Standing.AfterMove(their(old)), offer = Offer(false, false, true), does = null)
+        val why = cause(
+            if (german) "Die Genehmigungsanfrage ist ohne Antwort zu Ende gegangen." else "The approval request ended without an answer.",
+            if (german) "Bitte den Fonso, die Automatisierung noch einmal zu installieren. Dann bekommst du eine neue Anfrage."
+                else "Ask the Fonso to install the automation again to get a new request.",
+            "basal: approval_expired\n$old",
+        )
+        val page = on(sheet(after, Details.NotYet)).copy(standingExplanation = why)
+        val actions = TroubleActions({ _, _ -> }, {}, { false })
+        looks("sheet-cause-approval-expired", listOf(Display.Light, Display.Large)) {
+            Area(page, actions = actions)
+        }
+        looks("sheet-cause-approval-expired-end", listOf(Display.Large), before = {
+            mainClock.advanceTimeBy(500)
+            onNode(hasScrollToNodeAction()).performScrollToIndex(4)
+        }) {
+            Area(page, actions = actions)
+        }
+    }
+
+    @Test fun `the reason for repeatedly reaching a limit`() {
+        val why = cause("Automations paused this automation because it repeatedly reached its limit.", "It stays paused until you turn it back on.")
+        looks("sheet-cause-rate-paused") { Area(on(sheet(paused)).copy(standingExplanation = why)) }
+    }
+
+    @Test fun `a failed run keeps the automation's own words below the cause`() {
+        val detail = "could not find the rehearsal document"
+        val run = runs.last().copy(error = their(detail))
+        val why = cause("The run failed. Some steps may have finished.")
+        looks("sheet-cause-run-failed", before = { to(detail) }) {
+            Area(on(sheet(details = Details.Here(plain.copy(runs = listOf(run))))).copy(runExplanations = listOf(RunExplanation(run.id, why))))
+        }
+    }
 
     @Test
     fun `after a move the card says it doesn't run here and the sheet explains it in the computer's sentence`() {

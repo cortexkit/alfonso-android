@@ -2,9 +2,11 @@
 
 use std::{collections::HashSet, sync::Arc};
 
+use phone_causes::{Trouble as Explanation, View};
 use phone_merge::FonsoId;
 
 use crate::{
+    TheirWords,
     audit::Use,
     changes::{Change, Wish},
     connections::{Connections, Held, Lane, Open, Trouble, lives_on, stamp},
@@ -154,15 +156,7 @@ impl Connections {
     }
 
     fn facts(&self, open: &Open) -> Option<Facts> {
-        if open.is_over() {
-            return None;
-        }
-        // While it's being read, the row of the list that was tapped can say the name already.
-        let listed = || {
-            let found = self.lane(&open.key.computer)?.connection(&open.key.id)?;
-            (Some(&found.identity) == open.identity.as_ref()).then_some(found)
-        };
-        let found = open.facts.as_ref().or_else(listed)?;
+        let found = self.connection_facts(open)?;
         // What can be switched there is only said when the computer has just said it.
         let is_here = open.standing == Standing::Here;
         Some(Facts {
@@ -178,6 +172,38 @@ impl Connections {
             lacks_access: found.lacks_access.clone().filter(|_| is_here),
             enabled_for: found.enabled_for.filter(|_| is_here),
         })
+    }
+
+    fn connection_facts<'a>(&'a self, open: &'a Open) -> Option<&'a Connection> {
+        if open.is_over() {
+            return None;
+        }
+        // While it's being read, the row of the list that was tapped can say the name already.
+        let listed = || {
+            let found = self.lane(&open.key.computer)?.connection(&open.key.id)?;
+            (Some(&found.identity) == open.identity.as_ref()).then_some(found)
+        };
+        open.facts.as_ref().or_else(listed)
+    }
+
+    /// What is in the way of the open connection, when the problem has a translated explanation.
+    pub fn problem_explanation(&self, view: &View<'_>) -> Option<Explanation> {
+        let found = self.connection_facts(self.open.as_ref()?)?;
+        found
+            .problem_reasons
+            .as_ref()?
+            .show_explanation(view, found.problem.as_ref().map(TheirWords::as_str))
+    }
+
+    /// Why the last change was refused, for the page or for the draft, respectively.
+    pub fn change_explanation(&self, view: &View<'_>, for_draft: bool) -> Option<Explanation> {
+        let change = if for_draft {
+            self.draft_change()?
+        } else {
+            self.change()?
+        };
+        let (reasons, message) = change.explanation.as_ref()?;
+        reasons.show_explanation(view, message.as_ref().map(TheirWords::as_str))
     }
 
     /// The same as in the list.

@@ -2209,7 +2209,7 @@
     <string name="doing_waits_money_until">agotó su presupuesto; continuará por sí solo: %1$s</string>
     <string name="doing_waiting">en espera</string>
     <string name="how_failed">Falló</string>
-    <string name="how_failed_with_reason">Falló: «%1$s»</string>
+    <string name="how_failed_with_reason">Falló: %1$s</string>
     <string name="how_stopped">Detenido</string>
     <string name="doing_unknown">No se sabe en qué estado está</string>
     <string name="work_in">en «%1$s»</string>
@@ -2726,6 +2726,8 @@
     <string name="context_summary_next">Continuará con el próximo mensaje.</string>
     <string name="context_summary_failed">Resumen del historial en pausa tras una ejecución fallida</string>
     <string name="context_summary_again">Próximo intento: %1$s</string>
+    <string name="command_spend_limit">Esperando por tu límite de gasto.</string>
+    <string name="command_spend_check">Esperando a comprobar tus límites de gasto.</string>
     <string name="context_summarized">Historial resumido</string>
     <string name="context_summarized_at">Historial resumido: %1$s</string>
     <string name="context_summarized_means">Los resúmenes sustituirán a los mensajes en la próxima solicitud.</string>
@@ -4629,6 +4631,7 @@
     <string name="recovery_again_note">No se te volverá a pedir que lo apruebes.</string>
     <string name="recovery_expired">Esta solicitud caducó. Vuelve a pedirlo en %1$s.</string>
     <string name="recovery_cant_make_ask">No se pudo crear el archivo. Vuelve a pedirlo en %1$s.</string>
+    <string name="recovery_ask_again_on">Vuelve a pedirlo en %1$s.</string>
     <string name="recovery_no_answer">%1$s no respondió a tiempo. Vuelve a pedirlo allí.</string>
     <string name="recovery_was_approved">Este teléfono ya aprobó esto una vez. Si no tienes el archivo, vuelve a pedirlo en %1$s.</string>
     <string name="recovery_home_on">La bóveda de %1$s se guarda en %2$s. Pídelo allí.</string>
@@ -4763,8 +4766,8 @@
     <string name="journey_stopped_by_you_unknown">Detuviste el traslado antes de que el otro equipo recibiera al Fonso.</string>
     <string name="journey_stopped_itself">El traslado no se pudo completar y se detuvo antes de que %1$s recibiera al Fonso.</string>
     <string name="journey_stopped_itself_unknown">El traslado no se pudo completar y se detuvo antes de que el otro equipo recibiera al Fonso.</string>
-    <string name="journey_service_newer">«%1$s» tiene datos más recientes de %2$s en %3$s.</string>
-    <string name="journey_service_newer_unknown">«%1$s» tiene datos más recientes de %2$s en el otro equipo.</string>
+    <string name="journey_service_newer">«%1$s» ya tiene en %3$s datos de %2$s que el traslado reemplazaría.</string>
+    <string name="journey_service_newer_unknown">«%1$s» ya tiene en el otro equipo datos de %2$s que el traslado reemplazaría.</string>
     <string name="journey_service_not_verified">«%1$s» no pudo verificar los datos de %2$s en %3$s.</string>
     <string name="journey_service_not_verified_unknown">«%1$s» no pudo verificar los datos de %2$s en el otro equipo.</string>
     <string name="journey_service_not_prepared">«%1$s» no pudo preparar los datos de %2$s para el traslado.</string>

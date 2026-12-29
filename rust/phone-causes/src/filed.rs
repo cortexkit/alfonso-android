@@ -43,6 +43,8 @@ pub struct NoticeText {
     pub title: Option<Paragraphs>,
     /// The replacement for the original body, if the reader wrote one.
     pub body: Option<Paragraphs>,
+    /// The replacement for how it ended, once that's over and the service gave words for it.
+    pub resolution: Option<Paragraphs>,
 }
 
 /// The service responsible for the sender identity. The name is for display, not for looking up phrases.
@@ -75,6 +77,7 @@ pub fn notice(
     Some(NoticeText {
         title: paragraphs(words.title()),
         body: words.body().and_then(paragraphs),
+        resolution: words.resolution().and_then(paragraphs),
     })
 }
 

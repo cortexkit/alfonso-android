@@ -4780,6 +4780,17 @@ pub(crate) fn in_panel_on_panel(
             speed: in_panel_speed(from.speed().ok_or(Malformed)?)?,
         },
         flat::InPanelOnPanelVariant::TriesAgain => phone_panel::OnPanel::TriesAgain,
+        flat::InPanelOnPanelVariant::OpensChange => {
+            phone_panel::OnPanel::OpensChange(phone_panel::DecisionId(from.seen()))
+        }
+        flat::InPanelOnPanelVariant::KeepsModel => {
+            phone_panel::OnPanel::KeepsModel(phone_panel::DecisionId(from.seen()))
+        }
+        flat::InPanelOnPanelVariant::PressesChange => phone_panel::OnPanel::PressesChange {
+            seen: phone_panel::DecisionId(from.seen()),
+            button: from.button().ok_or(Malformed)?.into(),
+        },
+        flat::InPanelOnPanelVariant::ClosesChange => phone_panel::OnPanel::ClosesChange,
         _ => return Err(Malformed),
     })
 }

@@ -6,6 +6,7 @@ import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.SavedForm
 import io.cortexkit.alfonso.bridge.connections.Seen as SeenOfConnections
+import io.cortexkit.alfonso.bridge.features.AutomationRefusal as AutomationRefusalOfFeatures
 import io.cortexkit.alfonso.bridge.features.AutomationsPage as AutomationsPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.BudgetsPage as BudgetsPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.CardNow as CardNowOfFeatures
@@ -90,6 +91,7 @@ import io.cortexkit.alfonso.bridge.features.ReadNow as ReadNowOfFeatures
 import io.cortexkit.alfonso.bridge.features.RecoveryPage as RecoveryPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RefusedMessage as RefusedMessageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestorePage as RestorePageOfFeatures
+import io.cortexkit.alfonso.bridge.features.RunExplanation as RunExplanationOfFeatures
 import io.cortexkit.alfonso.bridge.features.RunPage as RunPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RunsOn as RunsOnOfFeatures
 import io.cortexkit.alfonso.bridge.features.SecretsFonso as SecretsFonsoOfFeatures
@@ -114,6 +116,7 @@ import io.cortexkit.alfonso.bridge.flat.Face as FlatFace
 import io.cortexkit.alfonso.bridge.flat.Fonso as FlatFonso
 import io.cortexkit.alfonso.bridge.flat.InApprovalNotHere as FlatInApprovalNotHere
 import io.cortexkit.alfonso.bridge.flat.InArtifactsPage as FlatInArtifactsPage
+import io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey as FlatInAutomationsAutomationKey
 import io.cortexkit.alfonso.bridge.flat.InAutomationsCard as FlatInAutomationsCard
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFacts as FlatInAutomationsFacts
 import io.cortexkit.alfonso.bridge.flat.InAutomationsLine as FlatInAutomationsLine
@@ -138,6 +141,7 @@ import io.cortexkit.alfonso.bridge.flat.InContextFacts as FlatInContextFacts
 import io.cortexkit.alfonso.bridge.flat.InContextPanelFills as FlatInContextPanelFills
 import io.cortexkit.alfonso.bridge.flat.InContextStepRow as FlatInContextStepRow
 import io.cortexkit.alfonso.bridge.flat.InDetailsWorkKey as FlatInDetailsWorkKey
+import io.cortexkit.alfonso.bridge.flat.InFeaturesAutomationRefusal as FlatInFeaturesAutomationRefusal
 import io.cortexkit.alfonso.bridge.flat.InFeaturesAutomationsPage as FlatInFeaturesAutomationsPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesBudgetsPage as FlatInFeaturesBudgetsPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesCardNow as FlatInFeaturesCardNow
@@ -234,6 +238,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPage as FlatInFeatures
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPageVariant as FlatInFeaturesRecoveryPageVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRefusedMessage as FlatInFeaturesRefusedMessage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestorePage as FlatInFeaturesRestorePage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRunExplanation as FlatInFeaturesRunExplanation
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRunPage as FlatInFeaturesRunPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRunsOn as FlatInFeaturesRunsOn
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso as FlatInFeaturesSecretsFonso
@@ -332,10 +337,16 @@ import io.cortexkit.alfonso.bridge.programs.CardId as CardIdOfPrograms
  * only one thread may use it. Only a type that can hold itself gets a new one each time.
  */
 internal class FeaturesReader(private val all: DownReader) {
+    private val inFeaturesAutomationRefusalKey = FlatInAutomationsAutomationKey()
+    private val inFeaturesAutomationRefusalTrouble = FlatInCausesTrouble()
+    private val inFeaturesAutomationsPageChangeExplanations = FlatInFeaturesAutomationRefusal()
+    private val inFeaturesAutomationsPageDetailsExplanation = FlatInCausesTrouble()
     private val inFeaturesAutomationsPageFacts = FlatInAutomationsFacts()
     private val inFeaturesAutomationsPageFonsos = FlatFonso()
     private val inFeaturesAutomationsPageLines = FlatInAutomationsLine()
+    private val inFeaturesAutomationsPageRunExplanations = FlatInFeaturesRunExplanation()
     private val inFeaturesAutomationsPageSheet = FlatInAutomationsSheet()
+    private val inFeaturesAutomationsPageStandingExplanation = FlatInCausesTrouble()
     private val inFeaturesAutomationsPageView = FlatInAutomationsView()
     private val inFeaturesBudgetsPageCheck = FlatInBudgetsCheckPage()
     private val inFeaturesBudgetsPageComputers = FlatPairOfComputerKeyAndComputerName()
@@ -357,12 +368,15 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesConnectionsAtOneOpenConnection = FlatInFeaturesOpenConnection()
     private val inFeaturesConnectionsAtToolsOpenConnection = FlatInFeaturesOpenConnection()
     private val inFeaturesConnectionsPageAt = FlatInFeaturesConnectionsAt()
+    private val inFeaturesConnectionsPageChangeExplanation = FlatInCausesTrouble()
     private val inFeaturesConnectionsPageDraft = FlatInConnectionsDraftPage()
+    private val inFeaturesConnectionsPageDraftExplanation = FlatInCausesTrouble()
     private val inFeaturesConnectionsPageFaces = FlatInFeaturesFaceOf()
     private val inFeaturesConnectionsPageHistory = FlatInConnectionsHistoryPage()
     private val inFeaturesConnectionsPageList = FlatInConnectionsListPage()
     private val inFeaturesConnectionsPageOne = FlatInConnectionsConnectionPage()
     private val inFeaturesConnectionsPageOneUse = FlatInConnectionsUsePage()
+    private val inFeaturesConnectionsPageProblemExplanation = FlatInCausesTrouble()
     private val inFeaturesConnectionsPageTools = FlatInConnectionsToolsPage()
     private val inFeaturesContextOfFace = FlatFace()
     private val inFeaturesContextOnName = FlatComputerName()
@@ -374,6 +388,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesContextShownTabContextTab = FlatInFeaturesContextTab()
     private val inFeaturesContextTabFacts = FlatInContextFacts()
     private val inFeaturesContextTabSteps = FlatInFeaturesStepsPiece()
+    private val inFeaturesContextTabSummaryTrouble = FlatInCausesTrouble()
     private val inFeaturesFaceOfFace = FlatFace()
     private val inFeaturesFilePageOpening = FlatInRecoveryOpeningPage()
     private val inFeaturesFilePageUnfinished = FlatInFeaturesUnfinishedFile()
@@ -397,6 +412,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesHistoryPageQuestion = FlatInHistoryQuestion()
     private val inFeaturesHistoryPageTroubles = FlatCauseOn()
     private val inFeaturesJourneyPageIts = FlatInJourneyPage()
+    private val inFeaturesJourneyPageStoppedExplanation = FlatInCausesTrouble()
     private val inFeaturesLastWordComputer = FlatComputerName()
     private val inFeaturesLinesLines = FlatInShellsStepLines()
     private val inFeaturesLinesPart = FlatInFeaturesPart()
@@ -422,6 +438,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesMakeupPreviewPageRows = FlatInMakeupPage()
     private val inFeaturesMakeupRefusedAt = FlatInMakeupRefusedAt()
     private val inFeaturesMakeupRefusedTrouble = FlatInCausesTrouble()
+    private val inFeaturesMakingNowExplanation = FlatInCausesTrouble()
     private val inFeaturesMakingNowPage = FlatInRecoveryPage()
     private val inFeaturesMakingNowRemedy = FlatComputerName()
     private val inFeaturesMembersComputerName = FlatComputerName()
@@ -544,6 +561,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesRefusedMessageProgram = FlatInProgramsProgram()
     private val inFeaturesRestorePageCard = FlatInRestoreCard()
     private val inFeaturesRestorePageTrouble = FlatInCausesTrouble()
+    private val inFeaturesRunExplanationTrouble = FlatInCausesTrouble()
     private val inFeaturesRunPageBy = FlatInFeaturesStartedBy()
     private val inFeaturesRunPageComputer = FlatInFeaturesRunsOn()
     private val inFeaturesRunPageShown = FlatInRunShown()
@@ -701,7 +719,7 @@ internal class FeaturesReader(private val all: DownReader) {
     fun inFeaturesProgramsPage(from: FlatInFeaturesProgramsPage, last: ProgramsPageOfFeatures? = null): ProgramsPageOfFeatures = ProgramsPageOfFeatures(
         cards = if (from.cardsSame()) before(last).cards else list(from.cardsLength()) { inFeaturesCardOfMessage(from.cards(inFeaturesProgramsPageCards, it)) },
         signIns = if (from.signInsSame()) before(last).signIns else list(from.signInsLength()) { inFeaturesNeedsOfSignIn(from.signIns(inFeaturesProgramsPageSignIns, it)) },
-        sheet = from.sheet(inFeaturesProgramsPageSheet)?.let { all.programs.inProgramsSheet(it) },
+        sheet = if (from.sheetSame()) before(last).sheet else from.sheet(inFeaturesProgramsPageSheet)?.let { all.programs.inProgramsSheet(it) },
         computers = if (from.computersSame()) before(last).computers else list(from.computersLength()) { pairOfComputerKeyAndComputerName(from.computers(inFeaturesProgramsPageComputers, it)) },
     )
 
@@ -971,6 +989,7 @@ internal class FeaturesReader(private val all: DownReader) {
     fun inFeaturesJourneyPage(from: FlatInFeaturesJourneyPage, last: JourneyPageOfFeatures? = null): JourneyPageOfFeatures = JourneyPageOfFeatures(
         name = from.name(),
         its = if (from.itsSame()) before(last).its else all.journey.inJourneyPage(from.its(inFeaturesJourneyPageIts), last?.its),
+        stoppedExplanation = if (from.stoppedExplanationSame()) before(last).stoppedExplanation else from.stoppedExplanation(inFeaturesJourneyPageStoppedExplanation)?.let { all.causes.inCausesTrouble(it) },
     )
 
     fun inFeaturesAutomationsPage(from: FlatInFeaturesAutomationsPage, last: AutomationsPageOfFeatures? = null): AutomationsPageOfFeatures = AutomationsPageOfFeatures(
@@ -978,8 +997,22 @@ internal class FeaturesReader(private val all: DownReader) {
         lines = if (from.linesSame()) before(last).lines else list(from.linesLength()) { all.automations.inAutomationsLine(from.lines(inFeaturesAutomationsPageLines, it)) },
         facts = if (from.factsSame()) before(last).facts else all.automations.inAutomationsFacts(from.facts(inFeaturesAutomationsPageFacts), last?.facts),
         sheet = if (from.sheetSame()) before(last).sheet else from.sheet(inFeaturesAutomationsPageSheet)?.let { all.automations.inAutomationsSheet(it, last?.sheet) },
+        standingExplanation = from.standingExplanation(inFeaturesAutomationsPageStandingExplanation)?.let { all.causes.inCausesTrouble(it) },
+        detailsExplanation = from.detailsExplanation(inFeaturesAutomationsPageDetailsExplanation)?.let { all.causes.inCausesTrouble(it) },
+        runExplanations = list(from.runExplanationsLength()) { inFeaturesRunExplanation(from.runExplanations(inFeaturesAutomationsPageRunExplanations, it)) },
+        changeExplanations = list(from.changeExplanationsLength()) { inFeaturesAutomationRefusal(from.changeExplanations(inFeaturesAutomationsPageChangeExplanations, it)) },
         longestSearch = from.longestSearch(),
         fonsos = if (from.fonsosSame()) before(last).fonsos else list(from.fonsosLength()) { all.feature.fonso(from.fonsos(inFeaturesAutomationsPageFonsos, it)) },
+    )
+
+    fun inFeaturesRunExplanation(from: FlatInFeaturesRunExplanation): RunExplanationOfFeatures = RunExplanationOfFeatures(
+        id = from.id(),
+        trouble = all.causes.inCausesTrouble(from.trouble(inFeaturesRunExplanationTrouble)),
+    )
+
+    fun inFeaturesAutomationRefusal(from: FlatInFeaturesAutomationRefusal): AutomationRefusalOfFeatures = AutomationRefusalOfFeatures(
+        key = all.automations.inAutomationsAutomationKey(from.key(inFeaturesAutomationRefusalKey)),
+        trouble = all.causes.inCausesTrouble(from.trouble(inFeaturesAutomationRefusalTrouble)),
     )
 
     fun inFeaturesProjectPage(from: FlatInFeaturesProjectPage, last: ProjectPageOfFeatures? = null): ProjectPageOfFeatures = ProjectPageOfFeatures(
@@ -1068,6 +1101,7 @@ internal class FeaturesReader(private val all: DownReader) {
     fun inFeaturesContextTab(from: FlatInFeaturesContextTab, last: ContextTabOfFeatures? = null): ContextTabOfFeatures = ContextTabOfFeatures(
         steps = if (from.stepsSame()) before(last).steps else list(from.stepsLength()) { inFeaturesStepsPiece(from.steps(inFeaturesContextTabSteps, it)) },
         facts = if (from.factsSame()) before(last).facts else all.context.inContextFacts(from.facts(inFeaturesContextTabFacts), last?.facts),
+        summaryTrouble = if (from.summaryTroubleSame()) before(last).summaryTrouble else from.summaryTrouble(inFeaturesContextTabSummaryTrouble)?.let { all.causes.inCausesTrouble(it) },
         heardAt = if (from.hasHeardAt()) from.heardAt() else null,
     )
 
@@ -1132,6 +1166,9 @@ internal class FeaturesReader(private val all: DownReader) {
         at = inFeaturesConnectionsAt(from.at(inFeaturesConnectionsPageAt)),
         list = if (from.listSame()) before(last).list else all.connections.inConnectionsListPage(from.list(inFeaturesConnectionsPageList)),
         one = if (from.oneSame()) before(last).one else from.one(inFeaturesConnectionsPageOne)?.let { all.connections.inConnectionsConnectionPage(it) },
+        problemExplanation = from.problemExplanation(inFeaturesConnectionsPageProblemExplanation)?.let { all.causes.inCausesTrouble(it) },
+        changeExplanation = from.changeExplanation(inFeaturesConnectionsPageChangeExplanation)?.let { all.causes.inCausesTrouble(it) },
+        draftExplanation = from.draftExplanation(inFeaturesConnectionsPageDraftExplanation)?.let { all.causes.inCausesTrouble(it) },
         tools = if (from.toolsSame()) before(last).tools else from.tools(inFeaturesConnectionsPageTools)?.let { all.connections.inConnectionsToolsPage(it) },
         history = if (from.historySame()) before(last).history else from.history(inFeaturesConnectionsPageHistory)?.let { all.connections.inConnectionsHistoryPage(it) },
         draft = if (from.draftSame()) before(last).draft else from.draft(inFeaturesConnectionsPageDraft)?.let { all.connections.inConnectionsDraftPage(it) },
@@ -1162,7 +1199,7 @@ internal class FeaturesReader(private val all: DownReader) {
 
     fun inFeaturesRecoveryPage(from: FlatInFeaturesRecoveryPage, last: RecoveryPageOfFeatures? = null): RecoveryPageOfFeatures = when (val variant = from.variant()) {
         FlatInFeaturesRecoveryPageVariant.Card -> RecoveryPageOfFeatures.Card(
-            cardPage = inFeaturesCardPage(from.cardPage(inFeaturesRecoveryPageCardCardPage)),
+            cardPage = inFeaturesCardPage(from.cardPage(inFeaturesRecoveryPageCardCardPage), (last as? RecoveryPageOfFeatures.Card)?.cardPage),
         )
         FlatInFeaturesRecoveryPageVariant.File -> RecoveryPageOfFeatures.File(
             filePage = inFeaturesFilePage(from.filePage(inFeaturesRecoveryPageFileFilePage), (last as? RecoveryPageOfFeatures.File)?.filePage),
@@ -1170,18 +1207,20 @@ internal class FeaturesReader(private val all: DownReader) {
         else -> throw BadBytes("RecoveryPageOfFeatures $variant")
     }
 
-    fun inFeaturesCardPage(from: FlatInFeaturesCardPage): CardPageOfFeatures = CardPageOfFeatures(
+    fun inFeaturesCardPage(from: FlatInFeaturesCardPage, last: CardPageOfFeatures? = null): CardPageOfFeatures = CardPageOfFeatures(
         computer = ComputerKey(from.computer()),
         name = from.name(inFeaturesCardPageName)?.let { all.views.computerName(it) },
         card = from.card(),
-        now = inFeaturesCardNow(from.now(inFeaturesCardPageNow)),
+        now = inFeaturesCardNow(from.now(inFeaturesCardPageNow), last?.now),
     )
 
-    fun inFeaturesCardNow(from: FlatInFeaturesCardNow): CardNowOfFeatures = when (val variant = from.variant()) {
+    fun inFeaturesCardNow(from: FlatInFeaturesCardNow, last: CardNowOfFeatures? = null): CardNowOfFeatures = when (val variant = from.variant()) {
         FlatInFeaturesCardNowVariant.Reading -> CardNowOfFeatures.Reading
         FlatInFeaturesCardNowVariant.NotRead -> CardNowOfFeatures.NotRead
         FlatInFeaturesCardNowVariant.NoLongerOpen -> CardNowOfFeatures.NoLongerOpen
-        FlatInFeaturesCardNowVariant.Is -> CardNowOfFeatures.Is(making = inFeaturesMakingNow(from.making(inFeaturesCardNowIsMaking)))
+        FlatInFeaturesCardNowVariant.Is -> CardNowOfFeatures.Is(
+            making = if (from.makingSame()) before((last as? CardNowOfFeatures.Is)).making else inFeaturesMakingNow(from.making(inFeaturesCardNowIsMaking)),
+        )
         else -> throw BadBytes("CardNowOfFeatures $variant")
     }
 
@@ -1190,6 +1229,7 @@ internal class FeaturesReader(private val all: DownReader) {
         shortKey = from.shortKey(),
         passkey = from.passkey(),
         remedy = from.remedy(inFeaturesMakingNowRemedy)?.let { all.views.computerName(it) },
+        explanation = from.explanation(inFeaturesMakingNowExplanation)?.let { all.causes.inCausesTrouble(it) },
     )
 
     fun inFeaturesFilePage(from: FlatInFeaturesFilePage, last: FilePageOfFeatures? = null): FilePageOfFeatures = FilePageOfFeatures(

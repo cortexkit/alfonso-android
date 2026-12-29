@@ -24,6 +24,7 @@ pub(crate) struct Chatroom {
     unsent: HashMap<FonsoId, Unsent>,
     /// The model of the next message in the open chat, as the features were told last.
     next_model: Option<(FonsoId, Arc<phone_feature::NextModel>)>,
+    model_change: Option<(FonsoId, Arc<phone_feature::ModelChangeState>)>,
     /// The questions that were being answered from here when the chats were last told what waits for the person.
     answering: BTreeSet<QuestionId>,
     /// Of the last batch of a chat, a step or a search.
@@ -56,6 +57,33 @@ impl Chatroom {
 
     pub fn next_model(&self) -> Option<&(FonsoId, Arc<phone_feature::NextModel>)> {
         self.next_model.as_ref()
+    }
+
+    pub fn looks_at_model_change(&mut self) -> bool {
+        let new = self.chatting.as_ref().and_then(Chatting::model_change);
+        let is_same = match (&new, &self.model_change) {
+            (None, None) => true,
+            (Some((fonso, turn, pending)), Some((of, known))) => {
+                fonso == &of && *turn == known.turn && *pending == known.pending.as_ref()
+            }
+            _ => false,
+        };
+        if !is_same {
+            self.model_change = new.map(|(fonso, turn, pending)| {
+                (
+                    fonso.clone(),
+                    Arc::new(phone_feature::ModelChangeState {
+                        turn,
+                        pending: pending.cloned(),
+                    }),
+                )
+            });
+        }
+        !is_same
+    }
+
+    pub fn model_change(&self) -> Option<&(FonsoId, Arc<phone_feature::ModelChangeState>)> {
+        self.model_change.as_ref()
     }
 }
 

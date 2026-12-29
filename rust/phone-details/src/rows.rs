@@ -128,6 +128,8 @@ pub struct WorkRow {
     pub doing: Doing,
     /// What the computer says went wrong, only for failed work.
     pub failure: Option<OwnWords>,
+    /// What went wrong in the app's language, when it knows the cause of the failure.
+    pub trouble: Option<phone_causes::Trouble>,
     /// The one time that is said about it.
     pub time: WorkTime,
     /// The model that does it.

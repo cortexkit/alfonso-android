@@ -127,6 +127,10 @@ impl<'a> Members<'a> {
         self.read(name)
     }
 
+    pub(crate) fn reasons(&self) -> Option<phone_causes::Reasons> {
+        phone_causes::Reasons::in_list(&self.read("causes")?)
+    }
+
     /// The list `name` of a whole answer. Without it, or with more rows than anybody has, the answer is none.
     pub(crate) fn rows(&self, name: &str) -> Result<Vec<&'a RawValue>, Unexpected> {
         let rows = self.list(name).ok_or_else(|| {

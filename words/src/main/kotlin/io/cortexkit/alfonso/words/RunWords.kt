@@ -126,8 +126,8 @@ object RunWords {
     /** "Running · 24m", or "Failed · Replaced", for which the time would leave no room. */
     fun status(card: Card, now: Long): Timed = status(card, now, state(card.state))
 
-    /** A listener has room for the computer's explanation, even when the drawn card doesn't. */
-    fun spokenStatus(card: Card, now: Long): Timed = status(card, now, DetailsWords.failure(card.failure?.text) ?: state(card.state))
+    /** A listener has room for the explanation, even when the drawn card doesn't. */
+    fun spokenStatus(card: Card, now: Long): Timed = status(card, now, DetailsWords.failure(card.failure?.text, card.cause) ?: state(card.state))
 
     private fun status(card: Card, now: Long, state: Sentence): Timed {
         if (card.detail is Detail.Replaced) return state.then(say(R.string.perm_state_replaced)).always()

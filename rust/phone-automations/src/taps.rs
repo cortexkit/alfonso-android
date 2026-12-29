@@ -22,7 +22,7 @@ pub enum End<'a> {
     /// With this answer.
     Answer(&'a [u8]),
     /// The computer has refused it with this code.
-    Refused(&'a str),
+    Refused(&'a str, Option<&'a [u8]>),
     /// The computer wasn't there in time, and surely nothing was sent.
     NotSent,
     /// Nobody knows whether it has arrived.
@@ -41,6 +41,7 @@ pub(crate) struct Tap {
     ended: Millis,
     /// No list that was asked for after the end has come yet.
     needs_list: bool,
+    pub(crate) reasons: Option<phone_causes::Reasons>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -212,6 +213,7 @@ impl Automations {
             after: 0,
             ended: 0,
             needs_list: false,
+            reasons: None,
         };
         self.taps.insert(key.clone(), tap);
         self.changed();
@@ -248,8 +250,11 @@ impl Automations {
                     (TapState::Checking, true)
                 }
             },
-            End::Refused(code) => {
+            End::Refused(code, detail) => {
                 let why = refusal(code);
+                if matches!(why, Refusal::Other { .. }) {
+                    tap.reasons = detail.and_then(phone_causes::Reasons::of);
+                }
                 // Then the list is wrong, too.
                 let is_gone = matches!(why, Refusal::NotFound | Refusal::Removed);
                 (TapState::Refused(why), is_gone)
@@ -275,6 +280,15 @@ impl Automations {
         }
         self.changed();
         unexpected
+    }
+
+    /// The generic refusals still shown after a tap, with the computer that answered each one.
+    pub fn refused_changes(
+        &self,
+    ) -> impl Iterator<Item = (&AutomationKey, &phone_causes::Reasons)> {
+        self.taps
+            .iter()
+            .filter_map(|(key, tap)| Some((key, tap.reasons.as_ref()?)))
     }
 
     /// Lets a list decide what became of the taps on its computer.

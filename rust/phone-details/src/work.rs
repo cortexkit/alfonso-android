@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use phone_board::OwnWords;
+use phone_causes::Reasons;
 
 use crate::{
     json::{Member, Members},
@@ -17,6 +18,7 @@ pub(crate) struct Work {
     pub key: WorkKey,
     pub title: Option<OwnWords>,
     pub failure: Option<OwnWords>,
+    pub causes: Option<Reasons>,
     /// The work that has started it, with that one's title.
     pub parent: Option<(WorkKey, Option<OwnWords>)>,
     pub score: Option<Score>,
@@ -68,6 +70,7 @@ impl Work {
             key: key(from)?,
             title: from.trimmed("title").map(Into::into),
             failure,
+            causes: from.read("causes").as_ref().and_then(Reasons::in_list),
             parent: from.object("parent").and_then(|parent| {
                 let title = parent.trimmed("title").map(OwnWords::from);
                 Some((key(&parent)?, title))

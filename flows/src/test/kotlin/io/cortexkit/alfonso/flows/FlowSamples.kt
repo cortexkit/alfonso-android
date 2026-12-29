@@ -117,7 +117,7 @@ internal val templates = listOf(
 internal fun page(
     view: View, lines: List<Line>, head: Head = Head.Groups(0), notes: List<Note> = emptyList(), empty: Empty? = null, checkedAt: Long? = null,
     sheet: io.cortexkit.alfonso.bridge.automations.Sheet? = null,
-) = AutomationsPage(view, lines, Facts(head, checkedAt, notes, empty), sheet, 200, fonsos)
+) = AutomationsPage(view, lines, Facts(head, checkedAt, notes, empty), sheet, null, null, emptyList(), emptyList(), 200, fonsos)
 
 internal val groups = page(allFlows, listOf(line(board), line(reminders), line(github), line(files), line(tides)))
 internal val oneGroup = page(View.Group(reminders.key), copies.map { line(it) }, Head.Group(reminders))

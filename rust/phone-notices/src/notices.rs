@@ -948,6 +948,7 @@ impl Notices {
                 self.language,
             )
         });
+        let ended = read.as_ref().and_then(|read| read.resolution.clone());
         Row {
             key: NoticeKey {
                 computer: lane.computer.key.clone(),
@@ -964,6 +965,7 @@ impl Notices {
             is_unread: lane.is_unread(held),
             resolved: (held.state == State::Resolved).then(|| Resolved {
                 words: held.resolution.clone(),
+                read: ended,
             }),
             attachments: held.attachments.clone(),
             updated_at: held.updated_at,

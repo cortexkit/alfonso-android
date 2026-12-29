@@ -180,7 +180,7 @@ pub enum Came<'a> {
     /// With this answer.
     Answer(&'a [u8]),
     /// The computer has refused it with this code.
-    Refused(&'a str),
+    Refused(&'a str, Option<&'a [u8]>),
     /// There was no answer.
     NoAnswer,
 }
@@ -643,8 +643,8 @@ impl Automations {
                     Trouble::NoAnswer
                 }
             },
-            Came::Refused(code) if is_final(code) => Trouble::NotAllowed(refusal(code)),
-            Came::Refused(_) | Came::NoAnswer => Trouble::NoAnswer,
+            Came::Refused(code, _) if is_final(code) => Trouble::NotAllowed(refusal(code)),
+            Came::Refused(..) | Came::NoAnswer => Trouble::NoAnswer,
         };
         if matches!(trouble, Trouble::NotAllowed(_)) {
             self.closed.extend(lane.stop_watching(now));
@@ -673,7 +673,7 @@ impl Automations {
                     return Some(unexpected);
                 }
             },
-            Came::Refused(code) => lane.templates.is_refused = is_final(code),
+            Came::Refused(code, _) => lane.templates.is_refused = is_final(code),
             // It's asked for once more a minute after the last time.
             Came::NoAnswer => lane.templates.wanted = true,
         }
@@ -700,12 +700,14 @@ impl Automations {
                 }
             },
             // With a place in it the refusal is about the place: this computer has already given a page in this form.
-            Came::Refused("invalid_params") if only_removed && lane.removed.cursor().is_none() => {
+            Came::Refused("invalid_params", _)
+                if only_removed && lane.removed.cursor().is_none() =>
+            {
                 lane.knows_no_only_removed = true;
                 lane.removed.again();
             }
-            Came::Refused("invalid_params" | "invalid_cursor") if lane.removed.begin_anew() => {}
-            Came::Refused(_) | Came::NoAnswer => lane.removed.failed(),
+            Came::Refused("invalid_params" | "invalid_cursor", _) if lane.removed.begin_anew() => {}
+            Came::Refused(..) | Came::NoAnswer => lane.removed.failed(),
         }
         None
     }
@@ -714,14 +716,17 @@ impl Automations {
         let sheet = self.sheet.as_mut().filter(|sheet| sheet.is_asked(id))?;
         match came {
             Came::Answer(body) => match read_details(body, flow) {
-                Ok((row, full)) => sheet.here(row, full),
+                Ok(details) => sheet.here(details),
                 Err(unexpected) => {
-                    sheet.failed(Details::NotRead);
+                    sheet.failed(Details::NotRead, None);
                     return Some(unexpected);
                 }
             },
-            Came::Refused("not_found") => sheet.failed(Details::Gone),
-            Came::Refused(_) | Came::NoAnswer => sheet.failed(Details::NotRead),
+            Came::Refused("not_found", _) => sheet.failed(Details::Gone, None),
+            Came::Refused(_, detail) => {
+                sheet.failed(Details::NotRead, detail.and_then(phone_causes::Reasons::of))
+            }
+            Came::NoAnswer => sheet.failed(Details::NotRead, None),
         }
         None
     }

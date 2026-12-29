@@ -83,7 +83,9 @@ features! {
 }
 
 pub use artifacts::{ArtifactOpens, Artifacts, ArtifactsPage, OnArtifacts, OpenArtifacts};
-pub use automations::{Automations, AutomationsPage, OnAutomations};
+pub use automations::{
+    AutomationRefusal, Automations, AutomationsPage, OnAutomations, RunExplanation,
+};
 pub use budgets::{Budgets, BudgetsPage, OnBudgets};
 pub use catalog::{
     Catalog, CatalogPage, Drawn, OnCatalog, OpenCatalog, PackagePage, Picture as PackagePicture,

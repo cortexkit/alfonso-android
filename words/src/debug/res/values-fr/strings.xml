@@ -2209,7 +2209,7 @@
     <string name="doing_waits_money_until">a épuisé son budget, reprise : %1$s</string>
     <string name="doing_waiting">en attente</string>
     <string name="how_failed">Échec</string>
-    <string name="how_failed_with_reason">Échec : « %1$s »</string>
+    <string name="how_failed_with_reason">Échec : %1$s</string>
     <string name="how_stopped">Arrêté</string>
     <string name="doing_unknown">On ne sait pas où en est ce travail</string>
     <string name="work_in">dans « %1$s »</string>
@@ -2726,6 +2726,8 @@
     <string name="context_summary_next">Le résumé reprendra au prochain message.</string>
     <string name="context_summary_failed">Résumé de l’historique en pause après l’échec d’un passage</string>
     <string name="context_summary_again">Nouvel essai : %1$s</string>
+    <string name="command_spend_limit">En attente à cause de votre limite de dépenses.</string>
+    <string name="command_spend_check">En attente de la vérification de vos limites de dépenses.</string>
     <string name="context_summarized">Historique résumé</string>
     <string name="context_summarized_at">Historique résumé · %1$s</string>
     <string name="context_summarized_means">Les résumés remplaceront les anciens messages à la prochaine requête.</string>
@@ -4629,6 +4631,7 @@
     <string name="recovery_again_note">Vous n’aurez pas à l’approuver à nouveau.</string>
     <string name="recovery_expired">Cette demande a expiré. Faites une nouvelle demande sur %1$s.</string>
     <string name="recovery_cant_make_ask">Impossible de créer le fichier. Faites une nouvelle demande sur %1$s.</string>
+    <string name="recovery_ask_again_on">Faites une nouvelle demande sur %1$s.</string>
     <string name="recovery_no_answer">%1$s n’a pas répondu à temps. Faites une nouvelle demande sur cet ordinateur.</string>
     <string name="recovery_was_approved">Ce téléphone a déjà donné une fois cette approbation. Si vous n’avez pas le fichier, faites une nouvelle demande sur %1$s.</string>
     <string name="recovery_home_on">Le coffre de l’ordinateur %1$s est conservé sur %2$s. Faites-y la demande.</string>
@@ -4763,8 +4766,8 @@
     <string name="journey_stopped_by_you_unknown">Vous avez arrêté le déplacement avant que l’autre ordinateur prenne le relais.</string>
     <string name="journey_stopped_itself">Le déplacement n’a pas pu aboutir. Il s’est donc arrêté avant la prise de relais par %1$s.</string>
     <string name="journey_stopped_itself_unknown">Le déplacement n’a pas pu aboutir. Il s’est donc arrêté avant que l’autre ordinateur prenne le relais.</string>
-    <string name="journey_service_newer">Le service « %1$s » a des données plus récentes pour %2$s sur %3$s.</string>
-    <string name="journey_service_newer_unknown">Le service « %1$s » a des données plus récentes pour %2$s sur l’autre ordinateur.</string>
+    <string name="journey_service_newer">Le service « %1$s » a déjà sur %3$s des données pour %2$s que le déplacement remplacerait.</string>
+    <string name="journey_service_newer_unknown">Le service « %1$s » a déjà sur l’autre ordinateur des données pour %2$s que le déplacement remplacerait.</string>
     <string name="journey_service_not_verified">Sur %3$s, le service « %1$s » n’a pas pu vérifier les données qu’il conserve pour %2$s.</string>
     <string name="journey_service_not_verified_unknown">Sur l’autre ordinateur, le service « %1$s » n’a pas pu vérifier les données qu’il conserve pour %2$s.</string>
     <string name="journey_service_not_prepared">Le service « %1$s » n’a pas pu préparer pour le déplacement les données qu’il conserve pour %2$s.</string>

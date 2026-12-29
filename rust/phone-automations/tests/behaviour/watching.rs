@@ -310,7 +310,7 @@ fn templates_that_dont_come_are_said_not_to_be_there() {
     phone.looks(view.clone());
     assert_eq!(phone.page(view.clone()).1.empty, Some(Empty::Reading));
     let studio = |facts: &Facts| matches!(facts.notes[..], [Note::NoTemplates { .. }]);
-    for came in [Came::NoAnswer, Came::Refused("busy")] {
+    for came in [Came::NoAnswer, Came::Refused("busy", None)] {
         let ask = phone.takes(0, "flow.templates", "{}");
         phone.hears(ask, came);
         let (_, facts) = phone.page(view.clone());

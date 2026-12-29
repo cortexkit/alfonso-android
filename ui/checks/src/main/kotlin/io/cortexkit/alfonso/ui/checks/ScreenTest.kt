@@ -69,6 +69,15 @@ abstract class ScreenTest {
         if (wrong.isNotEmpty()) fail(wrong.joinToString("\n\n"))
     }
 
+    /** Reveals a place that may be farther down in another language, so each picture scrolls in the language it is drawn in. */
+    protected fun looksAfterScroll(
+        name: String, display: Display, scroll: AndroidComposeUiTest<ComponentActivity>.() -> Unit, content: @Composable () -> Unit,
+    ) {
+        val language = Kept.language
+        if (language == null) looks(name, listOf(display), scroll, content)
+        else looksIn(language, name + display.suffix, display, NOTHING, content, scroll)
+    }
+
     /**
      * Draws a screen on a phone in English and on one in Hebrew. Both have to look the same and say the same, letter by letter: the app speaks its own
      * language, and only that one has a direction.
@@ -139,7 +148,10 @@ abstract class ScreenTest {
      *
      * [before] looks for English words. So where a page needs it, the page is opened in English, and the phone then changes its language.
      */
-    private fun looksIn(language: String, name: String, display: Display, before: AndroidComposeUiTest<ComponentActivity>.() -> Unit, content: @Composable () -> Unit) {
+    private fun looksIn(
+        language: String, name: String, display: Display, before: AndroidComposeUiTest<ComponentActivity>.() -> Unit, content: @Composable () -> Unit,
+        scroll: AndroidComposeUiTest<ComponentActivity>.() -> Unit = NOTHING,
+    ) {
         val moments = Moments({ NOW }, { STEADY })
         val qualifier = Locale.forLanguageTag(language).let { if (it.script == "Hans") "zh-rCN" else it.language }
         lateinit var english: Says
@@ -150,11 +162,13 @@ abstract class ScreenTest {
             return runOnUiThread { drawn(checkNotNull(activity)).smaller(Display.PIXELS) to Says(owner) }
         }
         fun AndroidComposeUiTest<ComponentActivity>.keep() {
+            scroll()
             val (picture, its) = says()
             Kept.inLanguage(name, picture, its.text, Misfits(english, its))
         }
         opensScreen(content, display, moments, isMoving = false, restores = false) {
             before()
+            scroll()
             english = says().second
             if (before !== NOTHING) {
                 runOnUiThread { changesLanguage(checkNotNull(activity), qualifier) }

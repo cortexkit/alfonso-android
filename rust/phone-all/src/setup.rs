@@ -601,6 +601,20 @@ impl Setup {
             });
             refused.collect()
         };
+        let mut its = self.its.clone();
+        if let Some(page) = &mut its
+            && let Some(MoveSheet::Models {
+                models: Some(ModelList::NothingToChoose(phone_programs::ModelsWhy::Program(line))),
+                ..
+            }) = &page.setup.move_sheet
+            && let Some(explanation) = self.installations.explains(line, facts)
+            && let Some(MoveSheet::Models {
+                models: Some(ModelList::NothingToChoose(phone_programs::ModelsWhy::Program(line))),
+                ..
+            }) = &mut Arc::make_mut(page).setup.move_sheet
+        {
+            line.explanation = Some(explanation);
+        }
         let page = SetupPage {
             refused: self.its.as_ref().map(say).unwrap_or_default().into(),
             place: open.place,
@@ -608,7 +622,7 @@ impl Setup {
             face: facts.face(&head),
             on: on.map(|its| its.name.clone()),
             is_starting: on.is_some_and(|its| its.session.is_some() && standing_of(its).is_none()),
-            its: self.its.clone(),
+            its,
             models_trouble: self
                 .models_reasons
                 .as_ref()
