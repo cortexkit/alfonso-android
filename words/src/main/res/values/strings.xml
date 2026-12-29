@@ -5203,6 +5203,7 @@
     <string name="amount_credit"><xliff:g id="count" example="1">%1$s</xliff:g> credit</string>
     <!-- Units that a service sells in place of money. -->
     <string name="amount_credits"><xliff:g id="count" example="120">%1$s</xliff:g> credits</string>
+    <string name="amount_other" translatable="false"><xliff:g id="amount" example="40">%1$s</xliff:g> “<xliff:g id="unit" example="points">%2$s</xliff:g>”</string>
 
     <!-- [flows] Automations: work that runs by itself on a computer, at a time or when something happens. A template is a pattern from which Fonsos make automations. A run is one time that an automation does its work. -->
     <!-- Title of the page. -->
