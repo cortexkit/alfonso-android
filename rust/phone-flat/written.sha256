@@ -1,6 +1,4 @@
-43780aca5d7af04b3cea9581bf0b137eea7956f8521308af71d87ad6c866c16c  rust/phone-flat/bridge.fbs
-e0b111e044f878c13f9074ddc6283d9f0d6a6ef1d36133578d02def46c402b93  rust/phone-flat/bridge.fbs
-6e8cd827840b63fabd08432fa3f83e4623d15d3f6a7e472c63740c227b7cc8b6  rust/phone-flat/bridge.fbs
+f9771844eb6951768e4d74332fc803fb116924557d84f61a57c796a9cae206ce  rust/phone-flat/bridge.fbs
 558a4e6a9ed4b670ac46eb94d58265e76e18f705abe65b5008302d69ad81fe2b  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountComputers.java
 d5ad1a1682eac5e44910a8c20e81dc6df5d136bcbc6de939013f73371ce6ecbd  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountFacts.java
 d4cf2be476515de78822065f1431c8324337e9628601cd33bbf7e2658e09ea45  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/AccountRow.java
@@ -2706,6 +2704,4 @@ b0cd52f095c34c101c3296219ea6112cd95db09d81ca06f9513ea40b6f2bd63d  bridge/src/gen
 f21b3cb48e385b0963f29c3b78c450982cda101f32825ea441e23b25967abc9a  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WouldBeLost.java
 afcc4539045f3982affb2c0dcd75a56f252dfb22e86075997434f809aa8671f1  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WritingField.java
 e1b65ae06c34af93f8276a5d601325ac8149dcd01198f95e902e2a331c4441da  bridge/src/generated/java/io/cortexkit/alfonso/bridge/flat/WritingFieldVariant.java
-ef5ef9f47c0628b1123c7732cc0a85144355cfb3c6afad65f7ed123bdab1ae67  rust/phone-flat/src/generated/bridge_generated.rs
-d5d18d9f9a4a5287a7c8d86935449a10b778c9f0a44fc5f65db1bbf5b84a8bad  rust/phone-flat/src/generated/bridge_generated.rs
-5b98ac975531afecf09fc7baefb2066f8dd77696e5b6dee1592829febee3fdb0  rust/phone-flat/src/generated/bridge_generated.rs
+6a9bd90503d8b3b06ad2281c4a2630de3bc877d703ee63ad3f4d5b0b2c78c4b1  rust/phone-flat/src/generated/bridge_generated.rs

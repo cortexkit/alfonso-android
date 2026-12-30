@@ -973,5 +973,6 @@ fn page_name(page: &OpenPage) -> &'static str {
         OpenPage::Step(_) => "Step",
         OpenPage::Search(_) => "Search",
         OpenPage::Permissions(_) => "Permissions",
+        OpenPage::SetupRequest(_) => "SetupRequest",
     }
 }
