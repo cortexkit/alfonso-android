@@ -21283,6 +21283,7 @@ pub(crate) fn search_news<'a>(
         state: its_state,
         hits: its_hits,
         has_more: its_has_more,
+        gap: its_gap,
     } = from;
     let args = flat::SearchNewsArgs {
         number: *its_number,
@@ -21296,6 +21297,10 @@ pub(crate) fn search_news<'a>(
             }))
         },
         has_more: *its_has_more,
+        gap: match its_gap {
+            Some(it) => Some(search_gap_words(to, it)),
+            None => None,
+        },
     };
     flat::SearchNews::create(to, &args)
 }
@@ -21345,6 +21350,27 @@ pub(crate) fn in_chat_speaker(from: &phone_chat::Speaker) -> flat::InChatSpeaker
         phone_chat::Speaker::Fonso => flat::InChatSpeaker::Fonso,
         phone_chat::Speaker::Other => flat::InChatSpeaker::Other,
     }
+}
+
+pub(crate) fn search_gap_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::SearchGapWords,
+) -> WIPOffset<flat::SearchGapWords<'a>> {
+    let mut args = flat::SearchGapWordsArgs::default();
+    match from {
+        phone_core::SearchGapWords::Explained(its_sentence) => {
+            args.variant = flat::SearchGapWordsVariant::Explained;
+            args.sentence = Some(in_sentences_sentence(to, its_sentence));
+        }
+        phone_core::SearchGapWords::Quoted(its_quoted) => {
+            args.variant = flat::SearchGapWordsVariant::Quoted;
+            args.quoted = Some(in_causes_quoted(to, its_quoted));
+        }
+        phone_core::SearchGapWords::Unexplained => {
+            args.variant = flat::SearchGapWordsVariant::Unexplained;
+        }
+    }
+    flat::SearchGapWords::create(to, &args)
 }
 
 pub(crate) fn permissions_facts<'a>(

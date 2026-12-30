@@ -73,6 +73,7 @@ import io.cortexkit.alfonso.bridge.RoomLine
 import io.cortexkit.alfonso.bridge.RoomLinks
 import io.cortexkit.alfonso.bridge.RoomsFacts
 import io.cortexkit.alfonso.bridge.RowPictures
+import io.cortexkit.alfonso.bridge.SearchGapWords
 import io.cortexkit.alfonso.bridge.SearchNews
 import io.cortexkit.alfonso.bridge.SentShare
 import io.cortexkit.alfonso.bridge.ShareFacts
@@ -161,6 +162,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalwordsShown as FlatInApprovalwo
 import io.cortexkit.alfonso.bridge.flat.InCallCameraPage as FlatInCallCameraPage
 import io.cortexkit.alfonso.bridge.flat.InCallSaid as FlatInCallSaid
 import io.cortexkit.alfonso.bridge.flat.InCallState as FlatInCallState
+import io.cortexkit.alfonso.bridge.flat.InCausesQuoted as FlatInCausesQuoted
 import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 import io.cortexkit.alfonso.bridge.flat.InChangesDone as FlatInChangesDone
 import io.cortexkit.alfonso.bridge.flat.InChangesOwed as FlatInChangesOwed
@@ -214,6 +216,7 @@ import io.cortexkit.alfonso.bridge.flat.InQuestionField as FlatInQuestionField
 import io.cortexkit.alfonso.bridge.flat.InQuestionNoPhoto as FlatInQuestionNoPhoto
 import io.cortexkit.alfonso.bridge.flat.InQuestionPage as FlatInQuestionPage
 import io.cortexkit.alfonso.bridge.flat.InRoomsRowKey as FlatInRoomsRowKey
+import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 import io.cortexkit.alfonso.bridge.flat.InShare as FlatInShare
 import io.cortexkit.alfonso.bridge.flat.InShellsCopied as FlatInShellsCopied
 import io.cortexkit.alfonso.bridge.flat.InShellsStepLines as FlatInShellsStepLines
@@ -288,6 +291,8 @@ import io.cortexkit.alfonso.bridge.flat.RoomListFacts as FlatRoomListFacts
 import io.cortexkit.alfonso.bridge.flat.RoomNews as FlatRoomNews
 import io.cortexkit.alfonso.bridge.flat.RoomsFacts as FlatRoomsFacts
 import io.cortexkit.alfonso.bridge.flat.RowPictures as FlatRowPictures
+import io.cortexkit.alfonso.bridge.flat.SearchGapWords as FlatSearchGapWords
+import io.cortexkit.alfonso.bridge.flat.SearchGapWordsVariant as FlatSearchGapWordsVariant
 import io.cortexkit.alfonso.bridge.flat.SearchNews as FlatSearchNews
 import io.cortexkit.alfonso.bridge.flat.SentShare as FlatSentShare
 import io.cortexkit.alfonso.bridge.flat.ShareFacts as FlatShareFacts
@@ -524,6 +529,9 @@ internal class CoreReader(private val all: DownReader) {
     private val roomLinksPosts = FlatPostLinks()
     private val roomsFactsPosts = FlatInOutboxMessage()
     private val rowPicturesPictures = FlatPictureShows()
+    private val searchGapWordsExplainedSentence = FlatInSentencesSentence()
+    private val searchGapWordsQuotedQuoted = FlatInCausesQuoted()
+    private val searchNewsGap = FlatSearchGapWords()
     private val searchNewsHits = FlatInChatHit()
     private val sentShareTo = FlatPairOfShareToAndBecame()
     private val shareFactsFonsos = FlatShareFonso()
@@ -1222,7 +1230,19 @@ internal class CoreReader(private val all: DownReader) {
         state = all.chat.inChatFinding(from.state()),
         hits = list(from.hitsLength()) { all.chat.inChatHit(from.hits(searchNewsHits, it)) },
         hasMore = from.hasMore(),
+        gap = from.gap(searchNewsGap)?.let { searchGapWords(it) },
     )
+
+    fun searchGapWords(from: FlatSearchGapWords): SearchGapWords = when (val variant = from.variant()) {
+        FlatSearchGapWordsVariant.Explained -> SearchGapWords.Explained(
+            sentence = all.sentences.inSentencesSentence(from.sentence(searchGapWordsExplainedSentence)),
+        )
+        FlatSearchGapWordsVariant.Quoted -> SearchGapWords.Quoted(
+            quoted = all.causes.inCausesQuoted(from.quoted(searchGapWordsQuotedQuoted)),
+        )
+        FlatSearchGapWordsVariant.Unexplained -> SearchGapWords.Unexplained
+        else -> throw BadBytes("SearchGapWords $variant")
+    }
 
     fun permissionsFacts(from: FlatPermissionsFacts): PermissionsFacts = PermissionsFacts(
         shown = permissionsShown(from.shown(permissionsFactsShown)),

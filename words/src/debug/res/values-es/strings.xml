@@ -1029,6 +1029,7 @@
     <string name="search_empty">Busca un mensaje en este chat.</string>
     <string name="search_looking">Buscando…</string>
     <string name="search_nothing">Sin resultados</string>
+    <string name="search_incomplete">No se buscó en algunos mensajes antiguos de este chat.</string>
     <string name="search_failed">No se pudo buscar en este chat.</string>
     <string name="search_unreachable">Ahora no se puede conectar con %1$s, así que no se busca en los mensajes anteriores.</string>
     <string name="search_unreachable_unknown">Ahora no se puede conectar con el equipo, así que no se busca en los mensajes anteriores.</string>

@@ -956,6 +956,7 @@
   {"key": "search_empty", "file": "Alfonso/Chat/ChatHistorySearchScreen.swift", "iphone": "Find a message in this chat.", "same": true},
   {"key": "search_looking", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "search_nothing", "file": "Alfonso/Chat/ChatHistorySearchScreen.swift", "iphone": "No results", "same": true},
+  {"key": "search_incomplete", "file": null, "iphone": null, "same": false, "why": "new on Android: the search missed some messages without giving a reason"},
   {"key": "search_failed", "file": "Alfonso/Chat/ChatHistorySearchScreen.swift", "iphone": "Couldn't search this chat.", "same": true},
   {"key": "search_unreachable", "file": null, "iphone": null, "same": false, "why": "the iPhone will take the same words"},
   {"key": "search_unreachable_unknown", "file": null, "iphone": null, "same": false, "why": "the iPhone will take the same words"},

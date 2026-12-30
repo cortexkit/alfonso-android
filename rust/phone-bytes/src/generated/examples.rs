@@ -34283,6 +34283,7 @@ pub(crate) fn make_search_news(random: &mut Random) -> phone_core::SearchNews {
         state: make_in_chat_finding(random),
         hits: random.some(|random| (make_in_chat_hit(random)).into()),
         has_more: random.yes(),
+        gap: random.maybe(|random| make_search_gap_words(random)),
     }
 }
 
@@ -34293,6 +34294,7 @@ pub(crate) fn text_search_news(out: &mut String, from: &phone_core::SearchNews) 
         state: its_state,
         hits: its_hits,
         has_more: its_has_more,
+        gap: its_gap,
     } = from;
     out.push_str("SearchNews(");
     out.push_str("number=");
@@ -34307,6 +34309,13 @@ pub(crate) fn text_search_news(out: &mut String, from: &phone_core::SearchNews) 
     });
     out.push_str(", hasMore=");
     let _ = write!(out, "{}", its_has_more);
+    out.push_str(", gap=");
+    match its_gap {
+        Some(it) => {
+            text_search_gap_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -34405,6 +34414,34 @@ pub(crate) fn text_in_chat_speaker(out: &mut String, from: &phone_chat::Speaker)
         }
         phone_chat::Speaker::Other => {
             out.push_str("Other");
+        }
+    }
+}
+
+pub(crate) fn make_search_gap_words(random: &mut Random) -> phone_core::SearchGapWords {
+    match random.variant("phone_core::SearchGapWords", 3) {
+        0 => phone_core::SearchGapWords::Explained(make_in_sentences_sentence(random)),
+        1 => phone_core::SearchGapWords::Quoted(make_in_causes_quoted(random)),
+        _ => phone_core::SearchGapWords::Unexplained,
+    }
+}
+
+pub(crate) fn text_search_gap_words(out: &mut String, from: &phone_core::SearchGapWords) {
+    match from {
+        phone_core::SearchGapWords::Explained(its_sentence) => {
+            out.push_str("Explained(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        phone_core::SearchGapWords::Quoted(its_quoted) => {
+            out.push_str("Quoted(");
+            out.push_str("quoted=");
+            text_in_causes_quoted(out, its_quoted);
+            out.push(')');
+        }
+        phone_core::SearchGapWords::Unexplained => {
+            out.push_str("Unexplained");
         }
     }
 }

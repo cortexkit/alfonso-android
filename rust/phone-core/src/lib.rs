@@ -109,8 +109,8 @@ pub use app::{AccountComputers, AccountRow, AppFacts, Closed, Lacks, PairedRow, 
 pub use calling::{CallNumber, CallOrder, CallPage, CallReport, CallsFacts, OnCall};
 pub use calls::Call;
 pub use chatting::{
-    ChatLinks, ChatOrder, ChatRefusal, ChatReport, OnSearch, OnStep, RowPictures, SearchNews,
-    StepNews, TextLines,
+    ChatLinks, ChatOrder, ChatRefusal, ChatReport, OnSearch, OnStep, RowPictures, SearchGapWords,
+    SearchNews, StepNews, TextLines,
 };
 pub use clock::{Alarm, Clock, Moment, Time};
 pub use commanding::{CommandsFacts, OnCommands};

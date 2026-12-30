@@ -1029,6 +1029,7 @@
     <string name="search_empty">Recherchez un message dans cette discussion.</string>
     <string name="search_looking">Recherche…</string>
     <string name="search_nothing">Aucun résultat</string>
+    <string name="search_incomplete">Certains anciens messages de cette discussion n’ont pas été parcourus.</string>
     <string name="search_failed">Impossible de rechercher dans cette discussion.</string>
     <string name="search_unreachable">%1$s est injoignable pour le moment. La recherche ne porte donc pas sur les messages plus anciens.</string>
     <string name="search_unreachable_unknown">L’ordinateur est injoignable pour le moment. La recherche ne porte donc pas sur les messages plus anciens.</string>

@@ -174,7 +174,7 @@ pub use page::Batch;
 pub use phone_display;
 pub use phone_words;
 pub use rows::*;
-pub use search::{Finding, Hit, Search, SearchAct, Speaker};
+pub use search::{Finding, Hit, Search, SearchAct, SearchGap, Speaker};
 pub use step::{
     Conversation, Copied, DetailState, End, Field, FileChange, First, Head, How, Origin, PassedOn,
     Printing, SpokenLine, Step, StepAct, StepLine, StepLines, StepPage, Text, TextId, What, Whole,

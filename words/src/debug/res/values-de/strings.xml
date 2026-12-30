@@ -992,6 +992,7 @@
     <string name="search_empty">Suche nach einer Nachricht in diesem Chat.</string>
     <string name="search_looking">Wird gesucht…</string>
     <string name="search_nothing">Keine Ergebnisse</string>
+    <string name="search_incomplete">Einige ältere Nachrichten in diesem Chat wurden nicht durchsucht.</string>
     <string name="search_failed">Dieser Chat konnte nicht durchsucht werden.</string>
     <string name="search_unreachable">%1$s ist gerade nicht erreichbar. Deshalb werden ältere Nachrichten nicht durchsucht.</string>
     <string name="search_unreachable_unknown">Der Computer ist gerade nicht erreichbar. Deshalb werden ältere Nachrichten nicht durchsucht.</string>

@@ -955,6 +955,7 @@
     <string name="search_empty">查找这个聊天中的消息。</string>
     <string name="search_looking">正在搜索…</string>
     <string name="search_nothing">没有结果</string>
+    <string name="search_incomplete">未搜索此聊天中的部分较早消息。</string>
     <string name="search_failed">无法搜索这段聊天。</string>
     <string name="search_unreachable">目前无法连接 %1$s，因此未搜索更早的消息。</string>
     <string name="search_unreachable_unknown">目前无法连接电脑，因此未搜索更早的消息。</string>

@@ -61,7 +61,7 @@ use crate::documents::WriteText;
 use crate::driver::{Order, SessionId};
 use crate::pages::{OnChat, OpenChat, OpenTranscript, PageNumber};
 use crate::storing::Job;
-pub use behind::{OnSearch, OnStep, SearchNews, StepNews, TextLines};
+pub use behind::{OnSearch, OnStep, SearchGapWords, SearchNews, StepNews, TextLines};
 pub(crate) use carrying::Chatroom;
 pub use near::{ChatLinks, RowPictures};
 pub use orders::{ChatOrder, ChatRefusal, ChatReport};

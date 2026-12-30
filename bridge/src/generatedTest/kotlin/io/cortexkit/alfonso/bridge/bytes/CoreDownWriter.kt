@@ -72,6 +72,7 @@ import io.cortexkit.alfonso.bridge.RoomLine
 import io.cortexkit.alfonso.bridge.RoomLinks
 import io.cortexkit.alfonso.bridge.RoomsFacts
 import io.cortexkit.alfonso.bridge.RowPictures
+import io.cortexkit.alfonso.bridge.SearchGapWords
 import io.cortexkit.alfonso.bridge.SearchNews
 import io.cortexkit.alfonso.bridge.SentShare
 import io.cortexkit.alfonso.bridge.ShareFacts
@@ -187,6 +188,8 @@ import io.cortexkit.alfonso.bridge.flat.RoomLineStep as FlatRoomLineStep
 import io.cortexkit.alfonso.bridge.flat.RoomLinks as FlatRoomLinks
 import io.cortexkit.alfonso.bridge.flat.RoomsFacts as FlatRoomsFacts
 import io.cortexkit.alfonso.bridge.flat.RowPictures as FlatRowPictures
+import io.cortexkit.alfonso.bridge.flat.SearchGapWords as FlatSearchGapWords
+import io.cortexkit.alfonso.bridge.flat.SearchGapWordsVariant as FlatSearchGapWordsVariant
 import io.cortexkit.alfonso.bridge.flat.SearchNews as FlatSearchNews
 import io.cortexkit.alfonso.bridge.flat.SentShare as FlatSentShare
 import io.cortexkit.alfonso.bridge.flat.ShareFacts as FlatShareFacts
@@ -1860,13 +1863,37 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
 
     fun searchNews(from: SearchNews): Int {
         val hits = places(from.hits) { all.chat.inChatHit(it) }
+        val gap = from.gap?.let { searchGapWords(it) } ?: 0
         FlatSearchNews.startSearchNews(to)
         FlatSearchNews.addNumber(to, from.number)
         FlatSearchNews.addIsWhole(to, from.isWhole)
         FlatSearchNews.addState(to, from.state.ordinal)
         FlatSearchNews.addHits(to, hits)
         FlatSearchNews.addHasMore(to, from.hasMore)
+        FlatSearchNews.addGap(to, gap)
         return FlatSearchNews.endSearchNews(to)
+    }
+
+    fun searchGapWords(from: SearchGapWords): Int = when (from) {
+        is SearchGapWords.Explained -> {
+            val sentence = all.sentences.inSentencesSentence(from.sentence)
+            FlatSearchGapWords.startSearchGapWords(to)
+            FlatSearchGapWords.addVariant(to, FlatSearchGapWordsVariant.Explained)
+            FlatSearchGapWords.addSentence(to, sentence)
+            FlatSearchGapWords.endSearchGapWords(to)
+        }
+        is SearchGapWords.Quoted -> {
+            val quoted = all.causes.inCausesQuoted(from.quoted)
+            FlatSearchGapWords.startSearchGapWords(to)
+            FlatSearchGapWords.addVariant(to, FlatSearchGapWordsVariant.Quoted)
+            FlatSearchGapWords.addQuoted(to, quoted)
+            FlatSearchGapWords.endSearchGapWords(to)
+        }
+        SearchGapWords.Unexplained -> {
+            FlatSearchGapWords.startSearchGapWords(to)
+            FlatSearchGapWords.addVariant(to, FlatSearchGapWordsVariant.Unexplained)
+            FlatSearchGapWords.endSearchGapWords(to)
+        }
     }
 
     fun permissionsFacts(from: PermissionsFacts): Int {

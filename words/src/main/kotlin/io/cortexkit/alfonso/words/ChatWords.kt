@@ -169,14 +169,15 @@ object ChatWords {
     fun levels(fonso: String?): Sentence = say(R.string.chat_detail_about, calledFonso(fonso))
 
     /**
-     * What stands below the field of the search in place of hits. Null when there are some.
+     * What stands below the search field when the page needs a status or a retry prompt.
      *
      * @param hasHits whether any are on the page, also those of before. The search goes from the newest message to the oldest.
+     * @param hasGap the search answered but missed part of the chat, so it can't say there were no results.
      */
-    fun finding(finding: Finding, hasHits: Boolean, computer: ComputerName?): Sentence? = when (finding) {
+    fun finding(finding: Finding, hasHits: Boolean, computer: ComputerName?, hasGap: Boolean = false): Sentence? = when (finding) {
         Finding.Nothing -> say(R.string.search_empty)
         Finding.Looking -> if (hasHits) null else say(R.string.search_looking)
-        Finding.Found -> if (hasHits) null else say(R.string.search_nothing)
+        Finding.Found -> if (hasHits || hasGap) null else say(R.string.search_nothing)
         Finding.Failed -> when {
             !hasHits -> say(R.string.search_failed)
             computer == null -> say(R.string.search_unreachable_unknown)

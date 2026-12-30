@@ -3187,6 +3187,12 @@ enum InChatSpeaker : ubyte {
   Other,
 }
 
+enum SearchGapWordsVariant : ubyte {
+  Explained,
+  Quoted,
+  Unexplained,
+}
+
 enum PermissionsShownVariant : ubyte {
   Holders,
   Holder,
@@ -13254,6 +13260,7 @@ table SearchNews {
   state: InChatFinding;
   hits: [InChatHit];
   has_more: bool;
+  gap: SearchGapWords;
 }
 
 table InChatHit {
@@ -13263,6 +13270,12 @@ table InChatHit {
   words: string (required);
   marks: [PairOfU32AndU32];
   is_cut: bool;
+}
+
+table SearchGapWords {
+  variant: SearchGapWordsVariant;
+  sentence: InSentencesSentence;
+  quoted: InCausesQuoted;
 }
 
 table PermissionsFacts {

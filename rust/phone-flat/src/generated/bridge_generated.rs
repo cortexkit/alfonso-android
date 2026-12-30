@@ -37028,6 +37028,95 @@ impl<'a> flatbuffers::Verifiable for InChatSpeaker {
 
 impl flatbuffers::SimpleToVerifyInSlice for InChatSpeaker {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SEARCH_GAP_WORDS_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SEARCH_GAP_WORDS_VARIANT: u8 = 2;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SEARCH_GAP_WORDS_VARIANT: [SearchGapWordsVariant; 3] = [
+  SearchGapWordsVariant::Explained,
+  SearchGapWordsVariant::Quoted,
+  SearchGapWordsVariant::Unexplained,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct SearchGapWordsVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl SearchGapWordsVariant {
+  pub const Explained: Self = Self(0);
+  pub const Quoted: Self = Self(1);
+  pub const Unexplained: Self = Self(2);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Explained,
+    Self::Quoted,
+    Self::Unexplained,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Explained => Some("Explained"),
+      Self::Quoted => Some("Quoted"),
+      Self::Unexplained => Some("Unexplained"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for SearchGapWordsVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for SearchGapWordsVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for SearchGapWordsVariant {
+    type Output = SearchGapWordsVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for SearchGapWordsVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for SearchGapWordsVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for SearchGapWordsVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_PERMISSIONS_SHOWN_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MAX_PERMISSIONS_SHOWN_VARIANT: u8 = 3;
@@ -199690,6 +199779,7 @@ impl<'a> SearchNews<'a> {
   pub const VT_STATE: flatbuffers::VOffsetT = 8;
   pub const VT_HITS: flatbuffers::VOffsetT = 10;
   pub const VT_HAS_MORE: flatbuffers::VOffsetT = 12;
+  pub const VT_GAP: flatbuffers::VOffsetT = 14;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -199702,6 +199792,7 @@ impl<'a> SearchNews<'a> {
   ) -> flatbuffers::WIPOffset<SearchNews<'bldr>> {
     let mut builder = SearchNewsBuilder::new(_fbb);
     builder.add_number(args.number);
+    if let Some(x) = args.gap { builder.add_gap(x); }
     if let Some(x) = args.hits { builder.add_hits(x); }
     builder.add_has_more(args.has_more);
     builder.add_state(args.state);
@@ -199745,6 +199836,13 @@ impl<'a> SearchNews<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<bool>(SearchNews::VT_HAS_MORE, Some(false)).unwrap()}
   }
+  #[inline]
+  pub fn gap(&self) -> Option<SearchGapWords<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<SearchGapWords>>(SearchNews::VT_GAP, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for SearchNews<'_> {
@@ -199759,6 +199857,7 @@ impl flatbuffers::Verifiable for SearchNews<'_> {
      .visit_field::<InChatFinding>("state", Self::VT_STATE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InChatHit>>>>("hits", Self::VT_HITS, false)?
      .visit_field::<bool>("has_more", Self::VT_HAS_MORE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<SearchGapWords>>("gap", Self::VT_GAP, false)?
      .finish();
     Ok(())
   }
@@ -199769,6 +199868,7 @@ pub struct SearchNewsArgs<'a> {
     pub state: InChatFinding,
     pub hits: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InChatHit<'a>>>>>,
     pub has_more: bool,
+    pub gap: Option<flatbuffers::WIPOffset<SearchGapWords<'a>>>,
 }
 impl<'a> Default for SearchNewsArgs<'a> {
   #[inline]
@@ -199779,6 +199879,7 @@ impl<'a> Default for SearchNewsArgs<'a> {
       state: InChatFinding::Nothing,
       hits: None,
       has_more: false,
+      gap: None,
     }
   }
 }
@@ -199809,6 +199910,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> SearchNewsBuilder<'a, 'b, A> {
     self.fbb_.push_slot::<bool>(SearchNews::VT_HAS_MORE, has_more, false);
   }
   #[inline]
+  pub fn add_gap(&mut self, gap: flatbuffers::WIPOffset<SearchGapWords<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<SearchGapWords>>(SearchNews::VT_GAP, gap);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> SearchNewsBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     SearchNewsBuilder {
@@ -199831,6 +199936,7 @@ impl core::fmt::Debug for SearchNews<'_> {
       ds.field("state", &self.state());
       ds.field("hits", &self.hits());
       ds.field("has_more", &self.has_more());
+      ds.field("gap", &self.gap());
       ds.finish()
   }
 }
@@ -200015,6 +200121,137 @@ impl core::fmt::Debug for InChatHit<'_> {
       ds.field("words", &self.words());
       ds.field("marks", &self.marks());
       ds.field("is_cut", &self.is_cut());
+      ds.finish()
+  }
+}
+pub enum SearchGapWordsOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct SearchGapWords<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for SearchGapWords<'a> {
+  type Inner = SearchGapWords<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> SearchGapWords<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_SENTENCE: flatbuffers::VOffsetT = 6;
+  pub const VT_QUOTED: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    SearchGapWords { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args SearchGapWordsArgs<'args>
+  ) -> flatbuffers::WIPOffset<SearchGapWords<'bldr>> {
+    let mut builder = SearchGapWordsBuilder::new(_fbb);
+    if let Some(x) = args.quoted { builder.add_quoted(x); }
+    if let Some(x) = args.sentence { builder.add_sentence(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> SearchGapWordsVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<SearchGapWordsVariant>(SearchGapWords::VT_VARIANT, Some(SearchGapWordsVariant::Explained)).unwrap()}
+  }
+  #[inline]
+  pub fn sentence(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(SearchGapWords::VT_SENTENCE, None)}
+  }
+  #[inline]
+  pub fn quoted(&self) -> Option<InCausesQuoted<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InCausesQuoted>>(SearchGapWords::VT_QUOTED, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for SearchGapWords<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<SearchGapWordsVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("sentence", Self::VT_SENTENCE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InCausesQuoted>>("quoted", Self::VT_QUOTED, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct SearchGapWordsArgs<'a> {
+    pub variant: SearchGapWordsVariant,
+    pub sentence: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub quoted: Option<flatbuffers::WIPOffset<InCausesQuoted<'a>>>,
+}
+impl<'a> Default for SearchGapWordsArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    SearchGapWordsArgs {
+      variant: SearchGapWordsVariant::Explained,
+      sentence: None,
+      quoted: None,
+    }
+  }
+}
+
+pub struct SearchGapWordsBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> SearchGapWordsBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: SearchGapWordsVariant) {
+    self.fbb_.push_slot::<SearchGapWordsVariant>(SearchGapWords::VT_VARIANT, variant, SearchGapWordsVariant::Explained);
+  }
+  #[inline]
+  pub fn add_sentence(&mut self, sentence: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(SearchGapWords::VT_SENTENCE, sentence);
+  }
+  #[inline]
+  pub fn add_quoted(&mut self, quoted: flatbuffers::WIPOffset<InCausesQuoted<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InCausesQuoted>>(SearchGapWords::VT_QUOTED, quoted);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> SearchGapWordsBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    SearchGapWordsBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<SearchGapWords<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for SearchGapWords<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("SearchGapWords");
+      ds.field("variant", &self.variant());
+      ds.field("sentence", &self.sentence());
+      ds.field("quoted", &self.quoted());
       ds.finish()
   }
 }

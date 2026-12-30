@@ -1687,6 +1687,8 @@
     <string name="search_looking">Searching…</string>
     <!-- In place of the results. -->
     <string name="search_nothing">No results</string>
+    <!-- The search answered but says it missed part of the chat without giving a reason. Not an error; no retry is offered. -->
+    <string name="search_incomplete">Some older messages in this chat weren’t searched.</string>
     <string name="search_failed">Couldn’t search this chat.</string>
     <!-- Below messages that were found already: there may be more that are older. -->
     <string name="search_unreachable"><xliff:g id="computer" example="Studio">%1$s</xliff:g> can’t be reached right now, so older messages aren’t searched.</string>
