@@ -5533,7 +5533,7 @@ Page {
                             number: 1,
                             block: Paragraph(
                                 StyledText {
-                                    text: "Note from the Fonso it reports to: Please decide whether Birch should continue.",
+                                    text: "Note from the Fonso it reports to:\nPlease decide whether Birch should continue.",
                                     styles: [],
                                 },
                             ),
