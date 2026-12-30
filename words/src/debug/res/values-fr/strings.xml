@@ -495,7 +495,6 @@
     <string name="again_move_not_opened">La question n’a pas été rouverte.</string>
     <string name="again_moving">%1$s change d’ordinateur, la question n’a donc pas été rouverte. Réessayez une fois le déplacement terminé.</string>
     <string name="again_moving__the_fonso">Le Fonso change d’ordinateur, la question n’a donc pas été rouverte. Réessayez une fois le déplacement terminé.</string>
-    <string name="again_not_done">Impossible de la rouvrir</string>
     <string name="again_note">La raison, si vous voulez la préciser</string>
     <string name="again_open">Rouvrir</string>
     <string name="again_park_explained">Rouvre la question et la met de côté. Vous répondez quand vous voulez.</string>

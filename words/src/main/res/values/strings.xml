@@ -813,14 +813,12 @@
     <string name="again_explained__the_worker">The worker waits for your new answer then. What is done already stays done.</string>
     <!-- Under the button “Open again” on a closed question. The Fonso or worker that asked. -->
     <string name="again_explained__worker_of"><xliff:g id="lead" example="a name">%1$s</xliff:g>’s worker waits for your new answer then. What is done already stays done.</string>
-    <!-- After a sentence that says that the Fonso may have moved to another computer. -->
+    <!-- The button “Open again” didn’t work, and the question is still closed. The sentence after it says why. -->
     <string name="again_move_not_opened">The question wasn’t opened again.</string>
     <!-- Opening a closed question again was refused, because its Fonso is on the way to another computer. -->
     <string name="again_moving"><xliff:g id="name" example="a name">%1$s</xliff:g> is moving to another computer, so this wasn’t opened again. Try again once the move is done.</string>
     <!-- Opening a closed question again was refused, because its Fonso is on the way to another computer. -->
     <string name="again_moving__the_fonso">The Fonso is moving to another computer, so this wasn’t opened again. Try again once the move is done.</string>
-    <!-- The button “Open again” didn't work. The question is still closed. -->
-    <string name="again_not_done">Couldn’t open it again</string>
     <!-- The empty field above “Open again”. Whoever asked reads this line. -->
     <string name="again_note">Why, if you want to say it</string>
     <!-- A button on a question that is answered or closed. It opens the question again, so that the person can answer it anew. -->

@@ -495,7 +495,6 @@
     <string name="again_move_not_opened">La pregunta no se volvió a abrir.</string>
     <string name="again_moving">%1$s se está trasladando a otro equipo, así que la pregunta no se volvió a abrir. Inténtalo de nuevo cuando termine el traslado.</string>
     <string name="again_moving__the_fonso">El Fonso se está trasladando a otro equipo, así que la pregunta no se volvió a abrir. Inténtalo de nuevo cuando termine el traslado.</string>
-    <string name="again_not_done">No se pudo volver a abrir</string>
     <string name="again_note">El motivo, si quieres indicarlo</string>
     <string name="again_open">Volver a abrir</string>
     <string name="again_park_explained">Vuelve a abrir la pregunta y la aplaza. Respondes cuando quieras.</string>

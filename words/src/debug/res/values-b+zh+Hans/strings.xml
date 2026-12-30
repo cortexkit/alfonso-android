@@ -431,7 +431,6 @@
     <string name="again_move_not_opened">问题没有重新打开。</string>
     <string name="again_moving">%1$s 正在迁移到另一台电脑，因此没能重新打开这个问题。请在迁移完成后再试一次。</string>
     <string name="again_moving__the_fonso">这个 Fonso 正在迁移到另一台电脑，因此没能重新打开这个问题。请在迁移完成后再试一次。</string>
-    <string name="again_not_done">无法重新打开</string>
     <string name="again_note">原因（可不填）</string>
     <string name="again_open">重新打开</string>
     <string name="again_park_explained">重新打开这个问题并搁置。你可以随时回答。</string>

@@ -381,18 +381,13 @@ object QuestionWords {
             What.Keep -> say(R.string.unknown_park)
             What.TakeBack -> say(R.string.unknown_unpark)
             What.Dismiss -> say(R.string.unknown_dismiss)
-            What.OpenAgain -> say(R.string.again_not_done)
-            What.ParkAgain -> say(R.string.not_done_park)
+            What.OpenAgain, What.ParkAgain -> say(R.string.again_settling)
         }
         Why.NeedsChanges -> say(R.string.cant_problems)
         Why.Ended -> notDone(what, say(R.string.cant_not_open))
         Why.Moving -> if (what == What.OpenAgain || what == What.ParkAgain) AgainWords.moving(fonso)
         else notDone(what, nameOf(fonso)?.let { say(R.string.moves_elsewhere, it) } ?: say(R.string.moves_elsewhere_sender_unknown))
-        Why.MovedAway -> {
-            val moved = nameOf(fonso)?.let { say(R.string.moved_away_answer, it) } ?: say(R.string.moved_away_answer_sender_unknown)
-            if (what == What.OpenAgain || what == What.ParkAgain) say(R.string.not_done, Filling.Words(moved), words(R.string.again_move_not_opened))
-            else notDone(what, moved)
-        }
+        Why.MovedAway -> notDone(what, nameOf(fonso)?.let { say(R.string.moved_away_answer, it) } ?: say(R.string.moved_away_answer_sender_unknown))
         is Why.AgainBlocked -> AgainWords.blocked(why.reason)
         Why.WithoutPhotos -> when (what) {
             What.Answer -> say(R.string.photos_nothing_answered)
@@ -417,7 +412,7 @@ object QuestionWords {
             What.Keep -> R.string.not_done_park
             What.TakeBack -> R.string.not_done_unpark
             What.Dismiss -> R.string.not_done_dismiss
-            What.OpenAgain -> R.string.again_not_done
+            What.OpenAgain -> R.string.again_move_not_opened
             What.ParkAgain -> R.string.not_done_park
         }
         return say(R.string.not_done, words(nothing), Filling.Words(why))

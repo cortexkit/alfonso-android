@@ -463,7 +463,6 @@
     <string name="again_move_not_opened">Die Frage wurde nicht erneut geöffnet.</string>
     <string name="again_moving">%1$s wird gerade auf einen anderen Computer verschoben, deshalb wurde die Frage nicht erneut geöffnet. Versuch es danach noch einmal.</string>
     <string name="again_moving__the_fonso">Der Fonso wird gerade auf einen anderen Computer verschoben, deshalb wurde die Frage nicht erneut geöffnet. Versuch es danach noch einmal.</string>
-    <string name="again_not_done">Nicht erneut geöffnet</string>
     <string name="again_note">Warum, wenn du es sagen willst</string>
     <string name="again_open">Erneut öffnen</string>
     <string name="again_park_explained">Öffnet die Frage erneut und stellt sie zurück. Du antwortest, wann du willst.</string>
