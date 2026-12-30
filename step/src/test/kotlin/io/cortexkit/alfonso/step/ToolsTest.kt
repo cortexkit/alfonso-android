@@ -47,6 +47,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** The button at the end of every page of a tool. */
+private const val DETAILS = "“Details”"
+
 /** The pages of the tools whose makers have drawn none. */
 class ToolsTest : ScreenTest() {
     @Composable
@@ -111,9 +114,9 @@ class ToolsTest : ScreenTest() {
         val all = PagesOfTools.all
         assertTrue("only ${all.size}", all.size >= 65)
         for (display in listOf(Display.Light, Display.Large)) {
-            val found = lookAt(all, { it.name.replace('/', '-') + display.suffix }, display) { StepScreen(PagesOfTools.step(it), AroundStep(pictures = PagesOfTools.pictures), {}) {} }
+            val found = lookAt(all, { it.name.replace('/', '-') + display.suffix }, display, last = DETAILS) { StepScreen(PagesOfTools.step(it), AroundStep(pictures = PagesOfTools.pictures), {}) {} }
             assertEquals(emptyList<String>(), all.zip(found).flatMap { (one, its) -> its.wrong.map { "${one.name}: $it" } })
-            for ((one, its) in all.zip(found)) assertTrue("${one.name} leads nowhere", "“Details”" in its.says)
+            for ((one, its) in all.zip(found)) assertTrue("${one.name} leads nowhere", DETAILS in its.says)
         }
     }
 

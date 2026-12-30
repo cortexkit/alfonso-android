@@ -199,8 +199,9 @@ abstract class ScreenTest {
      * the run, so that somebody can go through them. It's much quicker than [looks] for hundreds of them.
      *
      * @param name what the picture of one is called.
+     * @param last stands at the end of every screen. Another thread measures long words, so a screen can still grow after it was scrolled to its end.
      */
-    protected fun <T> lookAt(all: List<T>, name: (T) -> String, display: Display = Display.Long, content: @Composable (T) -> Unit): List<Found> {
+    protected fun <T> lookAt(all: List<T>, name: (T) -> String, display: Display = Display.Long, last: String? = null, content: @Composable (T) -> Unit): List<Found> {
         assumeTrue("whoever asks compares these with the English words", Kept.language == null)
         val found = ArrayList<Found>()
         if (all.isEmpty()) return found
@@ -218,13 +219,23 @@ abstract class ScreenTest {
                 val wrong = says.wrong.toMutableList()
                 // What is longer than even this display is scrolled, so that nothing of it goes unseen.
                 var further = 0
-                while (further++ < 20 && runOnUiThread { goesOn(checkNotNull(onRoot().fetchSemanticsNode().root).semanticsOwner.unmergedRootSemanticsNode) }) {
+                fun reads() {
                     waitForIdle()
                     mainClock.advanceTimeBy(1_000)
                     waitForIdle()
                     val more = runOnUiThread { Says(checkNotNull(onRoot().fetchSemanticsNode().root).semanticsOwner) }
                     words += more.text
                     wrong += more.wrong
+                }
+                fun goesToTheEnd() {
+                    while (further++ < 20 && runOnUiThread { goesOn(checkNotNull(onRoot().fetchSemanticsNode().root).semanticsOwner.unmergedRootSemanticsNode) }) reads()
+                }
+                goesToTheEnd()
+                val deadline = System.nanoTime() + 30_000_000_000
+                while (last != null && last !in words && System.nanoTime() < deadline) {
+                    Thread.sleep(20)
+                    reads()
+                    goesToTheEnd()
                 }
                 found += Found(words, wrong)
             }
