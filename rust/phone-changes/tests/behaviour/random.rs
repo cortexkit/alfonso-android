@@ -33,7 +33,13 @@ fn any_tap(world: &mut World, computer: ComputerId) {
         Of::ItsWorker => lists,
         Of::AtHome | Of::Traveller => computer,
     };
-    let kind = world.random.one_of(Kind::ALL);
+    // This world starts each question open. Reopening's own tests drive the closed revision and its lost reply.
+    let kinds: Vec<_> = Kind::ALL
+        .iter()
+        .copied()
+        .filter(|kind| !matches!(kind, Kind::OpenAgain | Kind::ParkClosed))
+        .collect();
+    let kind = world.random.one_of(&kinds);
     if world.random.once_in(12) {
         // The page still has it.
         let server = world.computer_server(lists);
@@ -94,6 +100,7 @@ fn any_tap(world: &mut World, computer: ComputerId) {
                 revision,
                 words: chance.then(|| words.into()),
             }),
+            Kind::OpenAgain | Kind::ParkClosed => unreachable!(),
             Kind::Stop => Tap::Stop(Stop {
                 harness: "broca".into(),
                 session: "ses_1".into(),
@@ -339,6 +346,9 @@ fn whatever_happens_the_promises_hold() {
     if std::env::var("PHONE_CHANGES_CASE").is_err() {
         let seen = seen.into_inner().expect("no thread panicked");
         for kind in Kind::ALL {
+            if matches!(kind, Kind::OpenAgain | Kind::ParkClosed) {
+                continue;
+            }
             let goes_along = matches!(
                 kind,
                 Kind::Answer | Kind::Clarify | Kind::KeepForLater | Kind::Dismiss

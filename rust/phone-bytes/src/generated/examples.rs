@@ -4591,7 +4591,7 @@ pub(crate) fn text_lost_change(out: &mut String, from: &phone_core::LostChange) 
 }
 
 pub(crate) fn make_in_changes_kind(random: &mut Random) -> phone_changes::Kind {
-    match random.variant("phone_changes::Kind", 22) {
+    match random.variant("phone_changes::Kind", 24) {
         0 => phone_changes::Kind::Answer,
         1 => phone_changes::Kind::Clarify,
         2 => phone_changes::Kind::KeepForLater,
@@ -4613,7 +4613,9 @@ pub(crate) fn make_in_changes_kind(random: &mut Random) -> phone_changes::Kind {
         18 => phone_changes::Kind::ApplyPlan,
         19 => phone_changes::Kind::StartMove,
         20 => phone_changes::Kind::StopMove,
-        _ => phone_changes::Kind::OfAFeature,
+        21 => phone_changes::Kind::OfAFeature,
+        22 => phone_changes::Kind::OpenAgain,
+        _ => phone_changes::Kind::ParkClosed,
     }
 }
 
@@ -4684,6 +4686,12 @@ pub(crate) fn text_in_changes_kind(out: &mut String, from: &phone_changes::Kind)
         }
         phone_changes::Kind::OfAFeature => {
             out.push_str("OfAFeature");
+        }
+        phone_changes::Kind::OpenAgain => {
+            out.push_str("OpenAgain");
+        }
+        phone_changes::Kind::ParkClosed => {
+            out.push_str("ParkClosed");
         }
     }
 }
@@ -12509,6 +12517,8 @@ pub(crate) fn make_in_question_page(random: &mut Random) -> phone_question::Page
         computer: random.maybe(|random| (make_computer_name(random)).into()),
         about: random.maybe(|random| (make_in_question_about(random)).into()),
         kept: random.maybe(|random| make_in_question_kept(random)),
+        closed_actions: random.maybe(|random| make_in_question_closed_actions(random)),
+        previous: random.maybe(|random| make_in_question_previous(random)),
         silence: random.maybe(|random| make_in_question_silence(random)),
         document: random.maybe(|random| make_in_question_reviewed_document(random)),
         waiting: make_in_question_waiting_notes(random),
@@ -12538,6 +12548,8 @@ pub(crate) fn text_in_question_page(out: &mut String, from: &phone_question::Pag
         computer: its_computer,
         about: its_about,
         kept: its_kept,
+        closed_actions: its_closed_actions,
+        previous: its_previous,
         silence: its_silence,
         document: its_document,
         waiting: its_waiting,
@@ -12593,6 +12605,20 @@ pub(crate) fn text_in_question_page(out: &mut String, from: &phone_question::Pag
     match its_kept {
         Some(it) => {
             text_in_question_kept(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", closedActions=");
+    match its_closed_actions {
+        Some(it) => {
+            text_in_question_closed_actions(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", previous=");
+    match its_previous {
+        Some(it) => {
+            text_in_question_previous(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -12998,6 +13024,448 @@ pub(crate) fn text_in_question_kept(out: &mut String, from: &phone_question::Kep
         _ => out.push_str("null"),
     }
     out.push(')');
+}
+
+pub(crate) fn make_in_question_closed_actions(
+    random: &mut Random,
+) -> phone_question::ClosedActions {
+    match random.variant("phone_question::ClosedActions", 2) {
+        0 => phone_question::ClosedActions::Blocked(make_in_question_again_blocked(random)),
+        _ => phone_question::ClosedActions::Offered {
+            open: random.yes(),
+            park: random.yes(),
+            ready: random.yes(),
+            note_fits: random.yes(),
+            editing: random.maybe(|random| make_in_question_again_action(random)),
+            note: random.maybe(|random| make_in_question_text_field(random)),
+        },
+    }
+}
+
+pub(crate) fn text_in_question_closed_actions(
+    out: &mut String,
+    from: &phone_question::ClosedActions,
+) {
+    match from {
+        phone_question::ClosedActions::Blocked(its_reason) => {
+            out.push_str("Blocked(");
+            out.push_str("reason=");
+            text_in_question_again_blocked(out, its_reason);
+            out.push(')');
+        }
+        phone_question::ClosedActions::Offered {
+            open: its_open,
+            park: its_park,
+            ready: its_ready,
+            note_fits: its_note_fits,
+            editing: its_editing,
+            note: its_note,
+        } => {
+            out.push_str("Offered(");
+            out.push_str("open=");
+            let _ = write!(out, "{}", its_open);
+            out.push_str(", park=");
+            let _ = write!(out, "{}", its_park);
+            out.push_str(", ready=");
+            let _ = write!(out, "{}", its_ready);
+            out.push_str(", noteFits=");
+            let _ = write!(out, "{}", its_note_fits);
+            out.push_str(", editing=");
+            match its_editing {
+                Some(it) => {
+                    text_in_question_again_action(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push_str(", note=");
+            match its_note {
+                Some(it) => {
+                    text_in_question_text_field(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_question_again_blocked(random: &mut Random) -> phone_question::AgainBlocked {
+    match random.variant("phone_question::AgainBlocked", 6) {
+        0 => phone_question::AgainBlocked::Fonso,
+        1 => phone_question::AgainBlocked::Work,
+        2 => phone_question::AgainBlocked::Permission,
+        3 => phone_question::AgainBlocked::Review,
+        4 => phone_question::AgainBlocked::AskerGone,
+        _ => phone_question::AgainBlocked::Other,
+    }
+}
+
+pub(crate) fn text_in_question_again_blocked(
+    out: &mut String,
+    from: &phone_question::AgainBlocked,
+) {
+    match from {
+        phone_question::AgainBlocked::Fonso => {
+            out.push_str("Fonso");
+        }
+        phone_question::AgainBlocked::Work => {
+            out.push_str("Work");
+        }
+        phone_question::AgainBlocked::Permission => {
+            out.push_str("Permission");
+        }
+        phone_question::AgainBlocked::Review => {
+            out.push_str("Review");
+        }
+        phone_question::AgainBlocked::AskerGone => {
+            out.push_str("AskerGone");
+        }
+        phone_question::AgainBlocked::Other => {
+            out.push_str("Other");
+        }
+    }
+}
+
+pub(crate) fn make_in_question_again_action(random: &mut Random) -> phone_question::AgainAction {
+    match random.variant("phone_question::AgainAction", 2) {
+        0 => phone_question::AgainAction::Open,
+        _ => phone_question::AgainAction::Park,
+    }
+}
+
+pub(crate) fn text_in_question_again_action(out: &mut String, from: &phone_question::AgainAction) {
+    match from {
+        phone_question::AgainAction::Open => {
+            out.push_str("Open");
+        }
+        phone_question::AgainAction::Park => {
+            out.push_str("Park");
+        }
+    }
+}
+
+pub(crate) fn make_in_question_text_field(random: &mut Random) -> phone_question::TextField {
+    phone_question::TextField {
+        number: (random.count() as u32),
+        text: random.text(),
+        locked: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_question_text_field(out: &mut String, from: &phone_question::TextField) {
+    let phone_question::TextField {
+        number: its_number,
+        text: its_text,
+        locked: its_locked,
+    } = from;
+    out.push_str("TextField(");
+    out.push_str("number=");
+    let _ = write!(out, "{}", its_number);
+    out.push_str(", text=");
+    out.push_str(its_text);
+    out.push_str(", locked=");
+    let _ = write!(out, "{}", its_locked);
+    out.push(')');
+}
+
+pub(crate) fn make_in_question_previous(random: &mut Random) -> phone_question::Previous {
+    phone_question::Previous {
+        by: random.maybe(|random| make_in_question_reopened_by(random)),
+        at: random.maybe(|random| random.number()),
+        note: random.maybe(|random| random.text()),
+        outcome: make_in_question_earlier_outcome(random),
+    }
+}
+
+pub(crate) fn text_in_question_previous(out: &mut String, from: &phone_question::Previous) {
+    let phone_question::Previous {
+        by: its_by,
+        at: its_at,
+        note: its_note,
+        outcome: its_outcome,
+    } = from;
+    out.push_str("Previous(");
+    out.push_str("by=");
+    match its_by {
+        Some(it) => {
+            text_in_question_reopened_by(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", at=");
+    match its_at {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", note=");
+    match its_note {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", outcome=");
+    text_in_question_earlier_outcome(out, its_outcome);
+    out.push(')');
+}
+
+pub(crate) fn make_in_question_reopened_by(random: &mut Random) -> phone_question::ReopenedBy {
+    match random.variant("phone_question::ReopenedBy", 2) {
+        0 => phone_question::ReopenedBy::Person,
+        _ => phone_question::ReopenedBy::Asker,
+    }
+}
+
+pub(crate) fn text_in_question_reopened_by(out: &mut String, from: &phone_question::ReopenedBy) {
+    match from {
+        phone_question::ReopenedBy::Person => {
+            out.push_str("Person");
+        }
+        phone_question::ReopenedBy::Asker => {
+            out.push_str("Asker");
+        }
+    }
+}
+
+pub(crate) fn make_in_question_earlier_outcome(
+    random: &mut Random,
+) -> phone_question::EarlierOutcome {
+    match random.variant("phone_question::EarlierOutcome", 4) {
+        0 => phone_question::EarlierOutcome::Answered(
+            random.maybe(|random| make_in_question_recorded_whole(random)),
+        ),
+        1 => phone_question::EarlierOutcome::Defaulted(
+            random.maybe(|random| make_in_question_recorded_whole(random)),
+        ),
+        2 => phone_question::EarlierOutcome::Dismissed,
+        _ => phone_question::EarlierOutcome::Unknown,
+    }
+}
+
+pub(crate) fn text_in_question_earlier_outcome(
+    out: &mut String,
+    from: &phone_question::EarlierOutcome,
+) {
+    match from {
+        phone_question::EarlierOutcome::Answered(its_answer) => {
+            out.push_str("Answered(");
+            out.push_str("answer=");
+            match its_answer {
+                Some(it) => {
+                    text_in_question_recorded_whole(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_question::EarlierOutcome::Defaulted(its_answer) => {
+            out.push_str("Defaulted(");
+            out.push_str("answer=");
+            match its_answer {
+                Some(it) => {
+                    text_in_question_recorded_whole(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_question::EarlierOutcome::Dismissed => {
+            out.push_str("Dismissed");
+        }
+        phone_question::EarlierOutcome::Unknown => {
+            out.push_str("Unknown");
+        }
+    }
+}
+
+pub(crate) fn make_in_question_recorded_whole(
+    random: &mut Random,
+) -> phone_question::RecordedWhole {
+    match random.variant("phone_question::RecordedWhole", 2) {
+        0 => phone_question::RecordedWhole::Words(random.text()),
+        _ => phone_question::RecordedWhole::Rounds(
+            random.some(|random| make_in_question_round(random)),
+        ),
+    }
+}
+
+pub(crate) fn text_in_question_recorded_whole(
+    out: &mut String,
+    from: &phone_question::RecordedWhole,
+) {
+    match from {
+        phone_question::RecordedWhole::Words(its_text) => {
+            out.push_str("Words(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+        phone_question::RecordedWhole::Rounds(its_rounds) => {
+            out.push_str("Rounds(");
+            out.push_str("rounds=");
+            crate::examples::list(out, its_rounds.iter(), |out, it| {
+                text_in_question_round(out, it);
+            });
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_question_round(random: &mut Random) -> phone_question::Round {
+    phone_question::Round {
+        round: random.number(),
+        items: random.some(|random| make_in_question_recorded_item(random)),
+    }
+}
+
+pub(crate) fn text_in_question_round(out: &mut String, from: &phone_question::Round) {
+    let phone_question::Round {
+        round: its_round,
+        items: its_items,
+    } = from;
+    out.push_str("Round(");
+    out.push_str("round=");
+    let _ = write!(out, "{}", its_round);
+    out.push_str(", items=");
+    crate::examples::list(out, its_items.iter(), |out, it| {
+        text_in_question_recorded_item(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_question_recorded_item(random: &mut Random) -> phone_question::RecordedItem {
+    phone_question::RecordedItem {
+        title: random.text(),
+        answer: random.maybe(|random| make_in_question_recorded_answer(random)),
+        by: random.maybe(|random| make_in_question_chosen_by(random)),
+    }
+}
+
+pub(crate) fn text_in_question_recorded_item(
+    out: &mut String,
+    from: &phone_question::RecordedItem,
+) {
+    let phone_question::RecordedItem {
+        title: its_title,
+        answer: its_answer,
+        by: its_by,
+    } = from;
+    out.push_str("RecordedItem(");
+    out.push_str("title=");
+    out.push_str(its_title);
+    out.push_str(", answer=");
+    match its_answer {
+        Some(it) => {
+            text_in_question_recorded_answer(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", by=");
+    match its_by {
+        Some(it) => {
+            text_in_question_chosen_by(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_question_recorded_answer(
+    random: &mut Random,
+) -> phone_question::RecordedAnswer {
+    match random.variant("phone_question::RecordedAnswer", 4) {
+        0 => phone_question::RecordedAnswer::Options {
+            labels: random.some(|random| random.text()),
+            own: random.maybe(|random| random.text()),
+        },
+        1 => phone_question::RecordedAnswer::Text(random.text()),
+        2 => phone_question::RecordedAnswer::Number {
+            number: random.text(),
+            unit: random.maybe(|random| random.text()),
+        },
+        _ => phone_question::RecordedAnswer::Other(random.text()),
+    }
+}
+
+pub(crate) fn text_in_question_recorded_answer(
+    out: &mut String,
+    from: &phone_question::RecordedAnswer,
+) {
+    match from {
+        phone_question::RecordedAnswer::Options {
+            labels: its_labels,
+            own: its_own,
+        } => {
+            out.push_str("Options(");
+            out.push_str("labels=");
+            crate::examples::list(out, its_labels.iter(), |out, it| {
+                out.push_str(it);
+            });
+            out.push_str(", own=");
+            match its_own {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_question::RecordedAnswer::Text(its_text) => {
+            out.push_str("Text(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+        phone_question::RecordedAnswer::Number {
+            number: its_number,
+            unit: its_unit,
+        } => {
+            out.push_str("Number(");
+            out.push_str("number=");
+            out.push_str(its_number);
+            out.push_str(", unit=");
+            match its_unit {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_question::RecordedAnswer::Other(its_word) => {
+            out.push_str("Other(");
+            out.push_str("word=");
+            out.push_str(its_word);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_question_chosen_by(random: &mut Random) -> phone_question::ChosenBy {
+    match random.variant("phone_question::ChosenBy", 3) {
+        0 => phone_question::ChosenBy::Person,
+        1 => phone_question::ChosenBy::Recommended,
+        _ => phone_question::ChosenBy::Other(random.text()),
+    }
+}
+
+pub(crate) fn text_in_question_chosen_by(out: &mut String, from: &phone_question::ChosenBy) {
+    match from {
+        phone_question::ChosenBy::Person => {
+            out.push_str("Person");
+        }
+        phone_question::ChosenBy::Recommended => {
+            out.push_str("Recommended");
+        }
+        phone_question::ChosenBy::Other(its_word) => {
+            out.push_str("Other(");
+            out.push_str("word=");
+            out.push_str(its_word);
+            out.push(')');
+        }
+    }
 }
 
 pub(crate) fn make_in_question_silence(random: &mut Random) -> phone_question::Silence {
@@ -14073,30 +14541,6 @@ pub(crate) fn text_in_question_leaves(out: &mut String, from: &phone_question::L
     out.push(')');
 }
 
-pub(crate) fn make_in_question_text_field(random: &mut Random) -> phone_question::TextField {
-    phone_question::TextField {
-        number: (random.count() as u32),
-        text: random.text(),
-        locked: random.yes(),
-    }
-}
-
-pub(crate) fn text_in_question_text_field(out: &mut String, from: &phone_question::TextField) {
-    let phone_question::TextField {
-        number: its_number,
-        text: its_text,
-        locked: its_locked,
-    } = from;
-    out.push_str("TextField(");
-    out.push_str("number=");
-    let _ = write!(out, "{}", its_number);
-    out.push_str(", text=");
-    out.push_str(its_text);
-    out.push_str(", locked=");
-    let _ = write!(out, "{}", its_locked);
-    out.push(')');
-}
-
 pub(crate) fn make_in_question_form_row(random: &mut Random) -> phone_question::FormRow {
     phone_question::FormRow {
         id: random.text(),
@@ -14355,161 +14799,6 @@ pub(crate) fn text_in_question_problem(out: &mut String, from: &phone_question::
             out.push_str("Refused(");
             out.push_str("code=");
             out.push_str(its_code);
-            out.push(')');
-        }
-    }
-}
-
-pub(crate) fn make_in_question_round(random: &mut Random) -> phone_question::Round {
-    phone_question::Round {
-        round: random.number(),
-        items: random.some(|random| make_in_question_recorded_item(random)),
-    }
-}
-
-pub(crate) fn text_in_question_round(out: &mut String, from: &phone_question::Round) {
-    let phone_question::Round {
-        round: its_round,
-        items: its_items,
-    } = from;
-    out.push_str("Round(");
-    out.push_str("round=");
-    let _ = write!(out, "{}", its_round);
-    out.push_str(", items=");
-    crate::examples::list(out, its_items.iter(), |out, it| {
-        text_in_question_recorded_item(out, it);
-    });
-    out.push(')');
-}
-
-pub(crate) fn make_in_question_recorded_item(random: &mut Random) -> phone_question::RecordedItem {
-    phone_question::RecordedItem {
-        title: random.text(),
-        answer: random.maybe(|random| make_in_question_recorded_answer(random)),
-        by: random.maybe(|random| make_in_question_chosen_by(random)),
-    }
-}
-
-pub(crate) fn text_in_question_recorded_item(
-    out: &mut String,
-    from: &phone_question::RecordedItem,
-) {
-    let phone_question::RecordedItem {
-        title: its_title,
-        answer: its_answer,
-        by: its_by,
-    } = from;
-    out.push_str("RecordedItem(");
-    out.push_str("title=");
-    out.push_str(its_title);
-    out.push_str(", answer=");
-    match its_answer {
-        Some(it) => {
-            text_in_question_recorded_answer(out, it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", by=");
-    match its_by {
-        Some(it) => {
-            text_in_question_chosen_by(out, it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push(')');
-}
-
-pub(crate) fn make_in_question_recorded_answer(
-    random: &mut Random,
-) -> phone_question::RecordedAnswer {
-    match random.variant("phone_question::RecordedAnswer", 4) {
-        0 => phone_question::RecordedAnswer::Options {
-            labels: random.some(|random| random.text()),
-            own: random.maybe(|random| random.text()),
-        },
-        1 => phone_question::RecordedAnswer::Text(random.text()),
-        2 => phone_question::RecordedAnswer::Number {
-            number: random.text(),
-            unit: random.maybe(|random| random.text()),
-        },
-        _ => phone_question::RecordedAnswer::Other(random.text()),
-    }
-}
-
-pub(crate) fn text_in_question_recorded_answer(
-    out: &mut String,
-    from: &phone_question::RecordedAnswer,
-) {
-    match from {
-        phone_question::RecordedAnswer::Options {
-            labels: its_labels,
-            own: its_own,
-        } => {
-            out.push_str("Options(");
-            out.push_str("labels=");
-            crate::examples::list(out, its_labels.iter(), |out, it| {
-                out.push_str(it);
-            });
-            out.push_str(", own=");
-            match its_own {
-                Some(it) => {
-                    out.push_str(it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        phone_question::RecordedAnswer::Text(its_text) => {
-            out.push_str("Text(");
-            out.push_str("text=");
-            out.push_str(its_text);
-            out.push(')');
-        }
-        phone_question::RecordedAnswer::Number {
-            number: its_number,
-            unit: its_unit,
-        } => {
-            out.push_str("Number(");
-            out.push_str("number=");
-            out.push_str(its_number);
-            out.push_str(", unit=");
-            match its_unit {
-                Some(it) => {
-                    out.push_str(it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        phone_question::RecordedAnswer::Other(its_word) => {
-            out.push_str("Other(");
-            out.push_str("word=");
-            out.push_str(its_word);
-            out.push(')');
-        }
-    }
-}
-
-pub(crate) fn make_in_question_chosen_by(random: &mut Random) -> phone_question::ChosenBy {
-    match random.variant("phone_question::ChosenBy", 3) {
-        0 => phone_question::ChosenBy::Person,
-        1 => phone_question::ChosenBy::Recommended,
-        _ => phone_question::ChosenBy::Other(random.text()),
-    }
-}
-
-pub(crate) fn text_in_question_chosen_by(out: &mut String, from: &phone_question::ChosenBy) {
-    match from {
-        phone_question::ChosenBy::Person => {
-            out.push_str("Person");
-        }
-        phone_question::ChosenBy::Recommended => {
-            out.push_str("Recommended");
-        }
-        phone_question::ChosenBy::Other(its_word) => {
-            out.push_str("Other(");
-            out.push_str("word=");
-            out.push_str(its_word);
             out.push(')');
         }
     }
@@ -15097,39 +15386,6 @@ pub(crate) fn text_in_question_answered_by(out: &mut String, from: &phone_questi
     }
 }
 
-pub(crate) fn make_in_question_recorded_whole(
-    random: &mut Random,
-) -> phone_question::RecordedWhole {
-    match random.variant("phone_question::RecordedWhole", 2) {
-        0 => phone_question::RecordedWhole::Words(random.text()),
-        _ => phone_question::RecordedWhole::Rounds(
-            random.some(|random| make_in_question_round(random)),
-        ),
-    }
-}
-
-pub(crate) fn text_in_question_recorded_whole(
-    out: &mut String,
-    from: &phone_question::RecordedWhole,
-) {
-    match from {
-        phone_question::RecordedWhole::Words(its_text) => {
-            out.push_str("Words(");
-            out.push_str("text=");
-            out.push_str(its_text);
-            out.push(')');
-        }
-        phone_question::RecordedWhole::Rounds(its_rounds) => {
-            out.push_str("Rounds(");
-            out.push_str("rounds=");
-            crate::examples::list(out, its_rounds.iter(), |out, it| {
-                text_in_question_round(out, it);
-            });
-            out.push(')');
-        }
-    }
-}
-
 pub(crate) fn make_in_question_canceled(random: &mut Random) -> phone_question::Canceled {
     match random.variant("phone_question::Canceled", 3) {
         0 => phone_question::Canceled::WorkEnded,
@@ -15189,11 +15445,13 @@ pub(crate) fn text_in_question_sending(out: &mut String, from: &phone_question::
 }
 
 pub(crate) fn make_in_question_what(random: &mut Random) -> phone_question::What {
-    match random.variant("phone_question::What", 5) {
+    match random.variant("phone_question::What", 7) {
         0 => phone_question::What::Answer,
         1 => phone_question::What::AskBack,
         2 => phone_question::What::Keep,
         3 => phone_question::What::TakeBack,
+        4 => phone_question::What::OpenAgain,
+        5 => phone_question::What::ParkAgain,
         _ => phone_question::What::Dismiss,
     }
 }
@@ -15211,6 +15469,12 @@ pub(crate) fn text_in_question_what(out: &mut String, from: &phone_question::Wha
         }
         phone_question::What::TakeBack => {
             out.push_str("TakeBack");
+        }
+        phone_question::What::OpenAgain => {
+            out.push_str("OpenAgain");
+        }
+        phone_question::What::ParkAgain => {
+            out.push_str("ParkAgain");
         }
         phone_question::What::Dismiss => {
             out.push_str("Dismiss");
@@ -15306,28 +15570,35 @@ pub(crate) fn text_in_question_notice(out: &mut String, from: &phone_question::N
 }
 
 pub(crate) fn make_in_question_why(random: &mut Random) -> phone_question::Why {
-    match random.variant("phone_question::Why", 16) {
-        0 => phone_question::Why::Unreachable,
-        1 => phone_question::Why::NotPaired,
-        2 => phone_question::Why::Updating,
-        3 => phone_question::Why::Restoring,
-        4 => phone_question::Why::NotStored,
-        5 => phone_question::Why::Moving,
-        6 => phone_question::Why::MovedAway,
-        7 => phone_question::Why::WithoutPhotos,
-        8 => phone_question::Why::OnlyPhotos,
-        9 => phone_question::Why::TakesNoPhotos,
-        10 => phone_question::Why::Unknown,
-        11 => phone_question::Why::NeedsChanges,
-        12 => phone_question::Why::Ended,
-        13 => phone_question::Why::Notes,
-        14 => phone_question::Why::NewNotes,
+    match random.variant("phone_question::Why", 17) {
+        0 => phone_question::Why::AgainBlocked(make_in_question_again_blocked(random)),
+        1 => phone_question::Why::Unreachable,
+        2 => phone_question::Why::NotPaired,
+        3 => phone_question::Why::Updating,
+        4 => phone_question::Why::Restoring,
+        5 => phone_question::Why::NotStored,
+        6 => phone_question::Why::Moving,
+        7 => phone_question::Why::MovedAway,
+        8 => phone_question::Why::WithoutPhotos,
+        9 => phone_question::Why::OnlyPhotos,
+        10 => phone_question::Why::TakesNoPhotos,
+        11 => phone_question::Why::Unknown,
+        12 => phone_question::Why::NeedsChanges,
+        13 => phone_question::Why::Ended,
+        14 => phone_question::Why::Notes,
+        15 => phone_question::Why::NewNotes,
         _ => phone_question::Why::Refused(random.text()),
     }
 }
 
 pub(crate) fn text_in_question_why(out: &mut String, from: &phone_question::Why) {
     match from {
+        phone_question::Why::AgainBlocked(its_reason) => {
+            out.push_str("AgainBlocked(");
+            out.push_str("reason=");
+            text_in_question_again_blocked(out, its_reason);
+            out.push(')');
+        }
         phone_question::Why::Unreachable => {
             out.push_str("Unreachable");
         }
@@ -36318,13 +36589,14 @@ pub(crate) fn text_writing_field(out: &mut String, from: &phone_core::WritingFie
 }
 
 pub(crate) fn make_in_question_field(random: &mut Random) -> phone_question::Field {
-    match random.variant("phone_question::Field", 6) {
+    match random.variant("phone_question::Field", 7) {
         0 => phone_question::Field::Words,
         1 => phone_question::Field::Question(random.text()),
         2 => phone_question::Field::Own(random.text()),
         3 => phone_question::Field::Reply,
         4 => phone_question::Field::Back,
-        _ => phone_question::Field::Note,
+        5 => phone_question::Field::Note,
+        _ => phone_question::Field::AgainNote,
     }
 }
 
@@ -36353,6 +36625,9 @@ pub(crate) fn text_in_question_field(out: &mut String, from: &phone_question::Fi
         }
         phone_question::Field::Note => {
             out.push_str("Note");
+        }
+        phone_question::Field::AgainNote => {
+            out.push_str("AgainNote");
         }
     }
 }
@@ -80939,7 +81214,7 @@ pub(crate) fn text_page_input(out: &mut String, from: &phone_core::PageInput) {
 }
 
 pub(crate) fn make_on_question(random: &mut Random) -> phone_core::OnQuestion {
-    match random.variant("phone_core::OnQuestion", 17) {
+    match random.variant("phone_core::OnQuestion", 19) {
         0 => phone_core::OnQuestion::Typed {
             field: make_in_question_field(random),
             number: (random.count() as u32),
@@ -80979,14 +81254,22 @@ pub(crate) fn make_on_question(random: &mut Random) -> phone_core::OnQuestion {
         },
         10 => phone_core::OnQuestion::Keep,
         11 => phone_core::OnQuestion::TakeBack,
-        12 => phone_core::OnQuestion::Dismiss {
+        12 => phone_core::OnQuestion::Again {
+            page: (random.number() as u64),
+            action: make_in_question_again_action(random),
+            confirm: random.yes(),
+        },
+        13 => phone_core::OnQuestion::CancelAgain {
             page: (random.number() as u64),
         },
-        13 => phone_core::OnQuestion::Recall,
-        14 => phone_core::OnQuestion::DeleteWords {
+        14 => phone_core::OnQuestion::Dismiss {
             page: (random.number() as u64),
         },
-        15 => phone_core::OnQuestion::WithoutNotes,
+        15 => phone_core::OnQuestion::Recall,
+        16 => phone_core::OnQuestion::DeleteWords {
+            page: (random.number() as u64),
+        },
+        17 => phone_core::OnQuestion::WithoutNotes,
         _ => phone_core::OnQuestion::TryNow,
     }
 }
@@ -81045,6 +81328,16 @@ pub(crate) fn text_on_question(out: &mut String, from: &phone_core::OnQuestion) 
         }
         phone_core::OnQuestion::TakeBack => {
             out.push_str("TakeBack");
+        }
+        phone_core::OnQuestion::Again {
+            page: its_page,
+            action: its_action,
+            confirm: its_confirm,
+        } => {
+            out.push_str("Again(..)");
+        }
+        phone_core::OnQuestion::CancelAgain { page: its_page } => {
+            out.push_str("CancelAgain(..)");
         }
         phone_core::OnQuestion::Dismiss { page: its_page } => {
             out.push_str("Dismiss(..)");

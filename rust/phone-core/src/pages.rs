@@ -317,6 +317,14 @@ pub enum OnQuestion {
     },
     Keep,
     TakeBack,
+    Again {
+        page: u64,
+        action: phone_question::AgainAction,
+        confirm: bool,
+    },
+    CancelAgain {
+        page: u64,
+    },
     Dismiss {
         page: u64,
     },

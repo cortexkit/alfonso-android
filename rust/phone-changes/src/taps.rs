@@ -272,7 +272,12 @@ impl OpenTap {
     fn phone_was_refused(&mut self, turn: &mut Turn) {
         if !matches!(
             self.tap.kind(),
-            Kind::Answer | Kind::Clarify | Kind::Dismiss | Kind::Approve
+            Kind::Answer
+                | Kind::Clarify
+                | Kind::Dismiss
+                | Kind::Approve
+                | Kind::OpenAgain
+                | Kind::ParkClosed
         ) {
             return;
         }

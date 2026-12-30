@@ -590,7 +590,7 @@ impl Doing {
         let record = match &end {
             TapEnd::Recorded(phone_question::Recorded::Question(record)) => Some(record),
             TapEnd::Refused { record, .. } | TapEnd::Unknown { record } => record.as_ref(),
-            TapEnd::Recorded(_) | TapEnd::NotSent(_) => None,
+            TapEnd::Recorded(_) | TapEnd::NotSent(_) | TapEnd::AgainBlocked(_) => None,
         };
         if let Some(record) = record.cloned() {
             machine.learns(record.get());
@@ -682,8 +682,11 @@ impl Doing {
             } else {
                 computer.reach
             },
-            // Nobody says which operations a computer offers. A refusal takes the offer back.
-            offers: Offers::ALL,
+            offers: Offers {
+                reopen: computer.reopen,
+                park_closed: computer.park_closed,
+                ..Offers::ALL
+            },
         });
         Around {
             computers: computers.collect(),

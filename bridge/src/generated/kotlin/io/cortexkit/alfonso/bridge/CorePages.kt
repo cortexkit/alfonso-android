@@ -17,6 +17,7 @@ import io.cortexkit.alfonso.bridge.outbox.FileId
 import io.cortexkit.alfonso.bridge.outbox.FileTrouble
 import io.cortexkit.alfonso.bridge.outbox.Message
 import io.cortexkit.alfonso.bridge.outbox.MessageId
+import io.cortexkit.alfonso.bridge.question.AgainAction
 
 /**
  * The page of one question, approval or card of the account, of a document or the notes on it, or of the permissions.
@@ -434,6 +435,16 @@ sealed interface OnQuestion {
 
     /** The person doesn't want to put it off any more. */
     data object TakeBack : OnQuestion
+
+    /** Show the note field for an action on a closed question, or confirm it once the field is shown. */
+    data class Again(val page: Long, val action: AgainAction, val confirm: Boolean) : OnQuestion {
+        override fun toString() = "Again(..)"
+    }
+
+    /** Close the note field without sending. */
+    data class CancelAgain(val page: Long) : OnQuestion {
+        override fun toString() = "CancelAgain(..)"
+    }
 
     /** The person dismisses the question. It takes two taps, like the answer. */
     data class Dismiss(val page: Long) : OnQuestion {

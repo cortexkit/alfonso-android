@@ -531,6 +531,16 @@ pub(crate) fn in_question_opens(
     })
 }
 
+pub(crate) fn in_question_again_action(
+    from: flat::InQuestionAgainAction,
+) -> Result<phone_question::AgainAction, Malformed> {
+    Ok(match from {
+        flat::InQuestionAgainAction::Open => phone_question::AgainAction::Open,
+        flat::InQuestionAgainAction::Park => phone_question::AgainAction::Park,
+        _ => return Err(Malformed),
+    })
+}
+
 pub(crate) fn in_approval_no_check(
     from: flat::InApprovalNoCheck,
 ) -> Result<phone_approval::NoCheck, Malformed> {
@@ -747,6 +757,7 @@ pub(crate) fn in_question_field(
         flat::InQuestionFieldVariant::Reply => phone_question::Field::Reply,
         flat::InQuestionFieldVariant::Back => phone_question::Field::Back,
         flat::InQuestionFieldVariant::Note => phone_question::Field::Note,
+        flat::InQuestionFieldVariant::AgainNote => phone_question::Field::AgainNote,
         _ => return Err(Malformed),
     })
 }
@@ -2779,6 +2790,14 @@ pub(crate) fn on_question(from: flat::OnQuestion<'_>) -> Result<phone_core::OnQu
         flat::OnQuestionVariant::AskBack => phone_core::OnQuestion::AskBack { page: from.page() },
         flat::OnQuestionVariant::Keep => phone_core::OnQuestion::Keep,
         flat::OnQuestionVariant::TakeBack => phone_core::OnQuestion::TakeBack,
+        flat::OnQuestionVariant::Again => phone_core::OnQuestion::Again {
+            page: from.page(),
+            action: in_question_again_action(from.action())?,
+            confirm: from.confirm(),
+        },
+        flat::OnQuestionVariant::CancelAgain => {
+            phone_core::OnQuestion::CancelAgain { page: from.page() }
+        }
         flat::OnQuestionVariant::Dismiss => phone_core::OnQuestion::Dismiss { page: from.page() },
         flat::OnQuestionVariant::Recall => phone_core::OnQuestion::Recall,
         flat::OnQuestionVariant::DeleteWords => {

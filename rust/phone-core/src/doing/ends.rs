@@ -2,10 +2,12 @@
 
 use phone_approval::{Age, Answered};
 use phone_changes::{
-    Answer, AnswerQuestion, Answers, Choice, Clarify, Dismiss, End, FormAnswer, Keep, KeepForLater,
-    Outcome, Tap, Why, WhyNot,
+    AgainQuestion, Answer, AnswerQuestion, Answers, Choice, Clarify, Dismiss, End, FormAnswer,
+    Keep, KeepForLater, Outcome, Tap, Why, WhyNot,
 };
-use phone_question::{AnswerError, Command, Given, NotSent, Recorded, TapEnd};
+use phone_question::{
+    AgainAction, AgainBlocked, AnswerError, Command, Given, NotSent, Recorded, TapEnd,
+};
 use phone_views::{Json, Millis, NeedsKey};
 use serde_json::Value;
 
@@ -138,6 +140,23 @@ pub(super) fn tap_of(command: Command, round: u64) -> (Tap, Option<Millis>, Sett
             });
             (tap, None, None)
         }
+        Command::Again {
+            question,
+            revision,
+            action,
+            note,
+        } => {
+            let again = AgainQuestion {
+                question: question.as_str().into(),
+                revision,
+                note: note.map(Into::into),
+            };
+            let tap = match action {
+                AgainAction::Open => Tap::OpenAgain(again),
+                AgainAction::Park => Tap::ParkClosed(again),
+            };
+            (tap, None, None)
+        }
         Command::Dismiss {
             question,
             revision,
@@ -207,6 +226,21 @@ pub(super) fn end_for_a_question(end: End, answer: Option<&Answer>, is_updating:
             Why::MovedAway => TapEnd::NotSent(NotSent::MovedAway),
             Why::NotPaired => TapEnd::NotSent(NotSent::NotPaired),
             Why::Photos(_) => TapEnd::NotSent(NotSent::WithoutPhotos),
+            Why::Code(code) if code == "ask_not_reopenable" => {
+                if let Some(end @ TapEnd::AgainBlocked(_)) = body.and_then(TapEnd::read) {
+                    return end;
+                }
+                let detail = match answer {
+                    Some(Answer::Refused { detail, .. }) => detail.as_deref(),
+                    _ => None,
+                };
+                let detail = detail.and_then(|detail| serde_json::from_slice::<Value>(detail).ok());
+                let reason = detail
+                    .as_ref()
+                    .and_then(|detail| detail.get("reason"))
+                    .and_then(Value::as_str);
+                TapEnd::AgainBlocked(AgainBlocked::read(reason.unwrap_or_default()))
+            }
             Why::Code(code) => TapEnd::Refused {
                 code,
                 record: refused.question.map(|now| now.row.raw),

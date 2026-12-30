@@ -227,6 +227,7 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     (PREFRONTAL, "artifact.stat", Question),
     (PREFRONTAL, "ask.get", Question),
     (PREFRONTAL, "ask.keep_for_later", Change),
+    (PREFRONTAL, "ask.reopen", Change),
     (PREFRONTAL, "ask.list_pending_for_user", Question),
     (PREFRONTAL, "ask.persist_answer", Change),
     (PREFRONTAL, "ask.request_clarification", Change),

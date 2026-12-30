@@ -979,6 +979,20 @@ pub(crate) fn on_question<'a>(
         phone_core::OnQuestion::TakeBack => {
             args.variant = flat::OnQuestionVariant::TakeBack;
         }
+        phone_core::OnQuestion::Again {
+            page: its_page,
+            action: its_action,
+            confirm: its_confirm,
+        } => {
+            args.variant = flat::OnQuestionVariant::Again;
+            args.page = *its_page;
+            args.action = in_question_again_action(its_action);
+            args.confirm = *its_confirm;
+        }
+        phone_core::OnQuestion::CancelAgain { page: its_page } => {
+            args.variant = flat::OnQuestionVariant::CancelAgain;
+            args.page = *its_page;
+        }
         phone_core::OnQuestion::Dismiss { page: its_page } => {
             args.variant = flat::OnQuestionVariant::Dismiss;
             args.page = *its_page;

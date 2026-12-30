@@ -24,6 +24,36 @@ fn kept(row: Value) -> Value {
 }
 
 #[test]
+fn reopened_questions_return_once_and_parked_ones_are_not_counted() {
+    let reopen: Value = serde_json::from_str(include_str!(
+        "../../../phone-question/fixtures/ask-open-again-v1.1/pending-list.json"
+    ))
+    .unwrap();
+    let park: Value = serde_json::from_str(include_str!(
+        "../../../phone-question/fixtures/ask-open-again-v1.1/list-after-parking.json"
+    ))
+    .unwrap();
+    let rows = |reply: &Value| reply["reply"]["result"].as_array().unwrap().clone();
+    let mut phone = asks(&[]);
+    phone.draws();
+    assert_eq!(phone.bell.facts.questions, 0);
+
+    phone
+        .reads("studio", Part::Questions, &value!(rows(&reopen)))
+        .draws();
+    assert_eq!(phone.bell.facts.questions, 1);
+    assert_eq!(phone.bell.rows.len(), 1);
+    assert_eq!(phone.bell.rows[0].answer_to, Some(2));
+
+    phone
+        .reads("studio", Part::Questions, &value!(rows(&park)))
+        .draws();
+    assert_eq!(phone.bell.facts.questions, 4);
+    assert_eq!(phone.bell.rows.len(), 5);
+    assert_eq!(phone.bell.rows.iter().filter(|row| row.kept).count(), 1);
+}
+
+#[test]
 fn chat_approval_glances_use_only_the_computer_that_filed_them() {
     let recording: Value = serde_json::from_str(include_str!(
         "../../../phone-core/fixtures/approval-card-words/sandbox-escape-v1.6/partly-read.json"

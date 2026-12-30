@@ -68,6 +68,12 @@ enum class Kind {
 
     /** Changes something for a feature of the app, which this crate doesn't know. */
     OfAFeature,
+
+    /** Opens a closed question again. */
+    OpenAgain,
+
+    /** Opens a closed question again and parks it, in one change. */
+    ParkClosed,
 }
 
 /**

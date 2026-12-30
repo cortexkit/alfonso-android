@@ -863,6 +863,8 @@ fn comes_from_a_command(kind: TapKind) -> bool {
         TapKind::Answer
         | TapKind::Clarify
         | TapKind::Dismiss
+        | TapKind::OpenAgain
+        | TapKind::ParkClosed
         | TapKind::Approve
         | TapKind::Revoke
         | TapKind::UseSavedReset

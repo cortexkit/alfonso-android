@@ -2816,6 +2816,8 @@ pub(crate) fn in_changes_kind(from: &phone_changes::Kind) -> flat::InChangesKind
         phone_changes::Kind::StartMove => flat::InChangesKind::StartMove,
         phone_changes::Kind::StopMove => flat::InChangesKind::StopMove,
         phone_changes::Kind::OfAFeature => flat::InChangesKind::OfAFeature,
+        phone_changes::Kind::OpenAgain => flat::InChangesKind::OpenAgain,
+        phone_changes::Kind::ParkClosed => flat::InChangesKind::ParkClosed,
     }
 }
 
@@ -7523,6 +7525,8 @@ pub(crate) fn in_question_page<'a>(
         computer: its_computer,
         about: its_about,
         kept: its_kept,
+        closed_actions: its_closed_actions,
+        previous: its_previous,
         silence: its_silence,
         document: its_document,
         waiting: its_waiting,
@@ -7562,6 +7566,14 @@ pub(crate) fn in_question_page<'a>(
         },
         kept: match its_kept {
             Some(it) => Some(in_question_kept(to, it)),
+            None => None,
+        },
+        closed_actions: match its_closed_actions {
+            Some(it) => Some(in_question_closed_actions(to, it)),
+            None => None,
+        },
+        previous: match its_previous {
+            Some(it) => Some(in_question_previous(to, it)),
             None => None,
         },
         silence: match its_silence {
@@ -7819,6 +7831,271 @@ pub(crate) fn in_question_kept<'a>(
         },
     };
     flat::InQuestionKept::create(to, &args)
+}
+
+pub(crate) fn in_question_closed_actions<'a>(
+    to: &mut To<'a>,
+    from: &phone_question::ClosedActions,
+) -> WIPOffset<flat::InQuestionClosedActions<'a>> {
+    let mut args = flat::InQuestionClosedActionsArgs::default();
+    match from {
+        phone_question::ClosedActions::Blocked(its_reason) => {
+            args.variant = flat::InQuestionClosedActionsVariant::Blocked;
+            args.reason = in_question_again_blocked(its_reason);
+        }
+        phone_question::ClosedActions::Offered {
+            open: its_open,
+            park: its_park,
+            ready: its_ready,
+            note_fits: its_note_fits,
+            editing: its_editing,
+            note: its_note,
+        } => {
+            args.variant = flat::InQuestionClosedActionsVariant::Offered;
+            args.open = *its_open;
+            args.park = *its_park;
+            args.ready = *its_ready;
+            args.note_fits = *its_note_fits;
+            args.editing = its_editing.as_ref().map(|it| in_question_again_action(it));
+            args.note = match its_note {
+                Some(it) => Some(in_question_text_field(to, it)),
+                None => None,
+            };
+        }
+    }
+    flat::InQuestionClosedActions::create(to, &args)
+}
+
+pub(crate) fn in_question_again_blocked(
+    from: &phone_question::AgainBlocked,
+) -> flat::InQuestionAgainBlocked {
+    match from {
+        phone_question::AgainBlocked::Fonso => flat::InQuestionAgainBlocked::Fonso,
+        phone_question::AgainBlocked::Work => flat::InQuestionAgainBlocked::Work,
+        phone_question::AgainBlocked::Permission => flat::InQuestionAgainBlocked::Permission,
+        phone_question::AgainBlocked::Review => flat::InQuestionAgainBlocked::Review,
+        phone_question::AgainBlocked::AskerGone => flat::InQuestionAgainBlocked::AskerGone,
+        phone_question::AgainBlocked::Other => flat::InQuestionAgainBlocked::Other,
+    }
+}
+
+pub(crate) fn in_question_again_action(
+    from: &phone_question::AgainAction,
+) -> flat::InQuestionAgainAction {
+    match from {
+        phone_question::AgainAction::Open => flat::InQuestionAgainAction::Open,
+        phone_question::AgainAction::Park => flat::InQuestionAgainAction::Park,
+    }
+}
+
+pub(crate) fn in_question_text_field<'a>(
+    to: &mut To<'a>,
+    from: &phone_question::TextField,
+) -> WIPOffset<flat::InQuestionTextField<'a>> {
+    let phone_question::TextField {
+        number: its_number,
+        text: its_text,
+        locked: its_locked,
+    } = from;
+    let args = flat::InQuestionTextFieldArgs {
+        number: *its_number,
+        text: Some(to.create_string(its_text)),
+        locked: *its_locked,
+    };
+    flat::InQuestionTextField::create(to, &args)
+}
+
+pub(crate) fn in_question_previous<'a>(
+    to: &mut To<'a>,
+    from: &phone_question::Previous,
+) -> WIPOffset<flat::InQuestionPrevious<'a>> {
+    let phone_question::Previous {
+        by: its_by,
+        at: its_at,
+        note: its_note,
+        outcome: its_outcome,
+    } = from;
+    let args = flat::InQuestionPreviousArgs {
+        by: its_by.as_ref().map(|it| in_question_reopened_by(it)),
+        at: its_at.as_ref().map(|it| *it),
+        note: match its_note {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        outcome: Some(in_question_earlier_outcome(to, its_outcome)),
+    };
+    flat::InQuestionPrevious::create(to, &args)
+}
+
+pub(crate) fn in_question_reopened_by(
+    from: &phone_question::ReopenedBy,
+) -> flat::InQuestionReopenedBy {
+    match from {
+        phone_question::ReopenedBy::Person => flat::InQuestionReopenedBy::Person,
+        phone_question::ReopenedBy::Asker => flat::InQuestionReopenedBy::Asker,
+    }
+}
+
+pub(crate) fn in_question_earlier_outcome<'a>(
+    to: &mut To<'a>,
+    from: &phone_question::EarlierOutcome,
+) -> WIPOffset<flat::InQuestionEarlierOutcome<'a>> {
+    let mut args = flat::InQuestionEarlierOutcomeArgs::default();
+    match from {
+        phone_question::EarlierOutcome::Answered(its_answer) => {
+            args.variant = flat::InQuestionEarlierOutcomeVariant::Answered;
+            args.answer = match its_answer {
+                Some(it) => Some(in_question_recorded_whole(to, it)),
+                None => None,
+            };
+        }
+        phone_question::EarlierOutcome::Defaulted(its_answer) => {
+            args.variant = flat::InQuestionEarlierOutcomeVariant::Defaulted;
+            args.answer = match its_answer {
+                Some(it) => Some(in_question_recorded_whole(to, it)),
+                None => None,
+            };
+        }
+        phone_question::EarlierOutcome::Dismissed => {
+            args.variant = flat::InQuestionEarlierOutcomeVariant::Dismissed;
+        }
+        phone_question::EarlierOutcome::Unknown => {
+            args.variant = flat::InQuestionEarlierOutcomeVariant::Unknown;
+        }
+    }
+    flat::InQuestionEarlierOutcome::create(to, &args)
+}
+
+pub(crate) fn in_question_recorded_whole<'a>(
+    to: &mut To<'a>,
+    from: &phone_question::RecordedWhole,
+) -> WIPOffset<flat::InQuestionRecordedWhole<'a>> {
+    let mut args = flat::InQuestionRecordedWholeArgs::default();
+    match from {
+        phone_question::RecordedWhole::Words(its_text) => {
+            args.variant = flat::InQuestionRecordedWholeVariant::Words;
+            args.text = Some(to.create_string(its_text));
+        }
+        phone_question::RecordedWhole::Rounds(its_rounds) => {
+            args.variant = flat::InQuestionRecordedWholeVariant::Rounds;
+            args.rounds = if its_rounds.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_rounds.iter(), |to, it| {
+                    in_question_round(to, it)
+                }))
+            };
+        }
+    }
+    flat::InQuestionRecordedWhole::create(to, &args)
+}
+
+pub(crate) fn in_question_round<'a>(
+    to: &mut To<'a>,
+    from: &phone_question::Round,
+) -> WIPOffset<flat::InQuestionRound<'a>> {
+    let phone_question::Round {
+        round: its_round,
+        items: its_items,
+    } = from;
+    let args = flat::InQuestionRoundArgs {
+        round: *its_round,
+        items: if its_items.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_items.iter(), |to, it| {
+                in_question_recorded_item(to, it)
+            }))
+        },
+    };
+    flat::InQuestionRound::create(to, &args)
+}
+
+pub(crate) fn in_question_recorded_item<'a>(
+    to: &mut To<'a>,
+    from: &phone_question::RecordedItem,
+) -> WIPOffset<flat::InQuestionRecordedItem<'a>> {
+    let phone_question::RecordedItem {
+        title: its_title,
+        answer: its_answer,
+        by: its_by,
+    } = from;
+    let args = flat::InQuestionRecordedItemArgs {
+        title: Some(to.create_string(its_title)),
+        answer: match its_answer {
+            Some(it) => Some(in_question_recorded_answer(to, it)),
+            None => None,
+        },
+        by: match its_by {
+            Some(it) => Some(in_question_chosen_by(to, it)),
+            None => None,
+        },
+    };
+    flat::InQuestionRecordedItem::create(to, &args)
+}
+
+pub(crate) fn in_question_recorded_answer<'a>(
+    to: &mut To<'a>,
+    from: &phone_question::RecordedAnswer,
+) -> WIPOffset<flat::InQuestionRecordedAnswer<'a>> {
+    let mut args = flat::InQuestionRecordedAnswerArgs::default();
+    match from {
+        phone_question::RecordedAnswer::Options {
+            labels: its_labels,
+            own: its_own,
+        } => {
+            args.variant = flat::InQuestionRecordedAnswerVariant::Options;
+            args.labels = if its_labels.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_labels.iter(), |to, it| to.create_string(it)))
+            };
+            args.own = match its_own {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+        phone_question::RecordedAnswer::Text(its_text) => {
+            args.variant = flat::InQuestionRecordedAnswerVariant::Text;
+            args.text = Some(to.create_string(its_text));
+        }
+        phone_question::RecordedAnswer::Number {
+            number: its_number,
+            unit: its_unit,
+        } => {
+            args.variant = flat::InQuestionRecordedAnswerVariant::Number;
+            args.number = Some(to.create_string(its_number));
+            args.unit = match its_unit {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+        phone_question::RecordedAnswer::Other(its_word) => {
+            args.variant = flat::InQuestionRecordedAnswerVariant::Other;
+            args.word = Some(to.create_string(its_word));
+        }
+    }
+    flat::InQuestionRecordedAnswer::create(to, &args)
+}
+
+pub(crate) fn in_question_chosen_by<'a>(
+    to: &mut To<'a>,
+    from: &phone_question::ChosenBy,
+) -> WIPOffset<flat::InQuestionChosenBy<'a>> {
+    let mut args = flat::InQuestionChosenByArgs::default();
+    match from {
+        phone_question::ChosenBy::Person => {
+            args.variant = flat::InQuestionChosenByVariant::Person;
+        }
+        phone_question::ChosenBy::Recommended => {
+            args.variant = flat::InQuestionChosenByVariant::Recommended;
+        }
+        phone_question::ChosenBy::Other(its_word) => {
+            args.variant = flat::InQuestionChosenByVariant::Other;
+            args.word = Some(to.create_string(its_word));
+        }
+    }
+    flat::InQuestionChosenBy::create(to, &args)
 }
 
 pub(crate) fn in_question_silence<'a>(
@@ -8491,23 +8768,6 @@ pub(crate) fn in_question_leaves<'a>(
     flat::InQuestionLeaves::create(to, &args)
 }
 
-pub(crate) fn in_question_text_field<'a>(
-    to: &mut To<'a>,
-    from: &phone_question::TextField,
-) -> WIPOffset<flat::InQuestionTextField<'a>> {
-    let phone_question::TextField {
-        number: its_number,
-        text: its_text,
-        locked: its_locked,
-    } = from;
-    let args = flat::InQuestionTextFieldArgs {
-        number: *its_number,
-        text: Some(to.create_string(its_text)),
-        locked: *its_locked,
-    };
-    flat::InQuestionTextField::create(to, &args)
-}
-
 pub(crate) fn in_question_form_row<'a>(
     to: &mut To<'a>,
     from: &phone_question::FormRow,
@@ -8669,114 +8929,6 @@ pub(crate) fn in_question_problem<'a>(
         }
     }
     flat::InQuestionProblem::create(to, &args)
-}
-
-pub(crate) fn in_question_round<'a>(
-    to: &mut To<'a>,
-    from: &phone_question::Round,
-) -> WIPOffset<flat::InQuestionRound<'a>> {
-    let phone_question::Round {
-        round: its_round,
-        items: its_items,
-    } = from;
-    let args = flat::InQuestionRoundArgs {
-        round: *its_round,
-        items: if its_items.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_items.iter(), |to, it| {
-                in_question_recorded_item(to, it)
-            }))
-        },
-    };
-    flat::InQuestionRound::create(to, &args)
-}
-
-pub(crate) fn in_question_recorded_item<'a>(
-    to: &mut To<'a>,
-    from: &phone_question::RecordedItem,
-) -> WIPOffset<flat::InQuestionRecordedItem<'a>> {
-    let phone_question::RecordedItem {
-        title: its_title,
-        answer: its_answer,
-        by: its_by,
-    } = from;
-    let args = flat::InQuestionRecordedItemArgs {
-        title: Some(to.create_string(its_title)),
-        answer: match its_answer {
-            Some(it) => Some(in_question_recorded_answer(to, it)),
-            None => None,
-        },
-        by: match its_by {
-            Some(it) => Some(in_question_chosen_by(to, it)),
-            None => None,
-        },
-    };
-    flat::InQuestionRecordedItem::create(to, &args)
-}
-
-pub(crate) fn in_question_recorded_answer<'a>(
-    to: &mut To<'a>,
-    from: &phone_question::RecordedAnswer,
-) -> WIPOffset<flat::InQuestionRecordedAnswer<'a>> {
-    let mut args = flat::InQuestionRecordedAnswerArgs::default();
-    match from {
-        phone_question::RecordedAnswer::Options {
-            labels: its_labels,
-            own: its_own,
-        } => {
-            args.variant = flat::InQuestionRecordedAnswerVariant::Options;
-            args.labels = if its_labels.is_empty() {
-                None
-            } else {
-                Some(vector(to, its_labels.iter(), |to, it| to.create_string(it)))
-            };
-            args.own = match its_own {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-        }
-        phone_question::RecordedAnswer::Text(its_text) => {
-            args.variant = flat::InQuestionRecordedAnswerVariant::Text;
-            args.text = Some(to.create_string(its_text));
-        }
-        phone_question::RecordedAnswer::Number {
-            number: its_number,
-            unit: its_unit,
-        } => {
-            args.variant = flat::InQuestionRecordedAnswerVariant::Number;
-            args.number = Some(to.create_string(its_number));
-            args.unit = match its_unit {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-        }
-        phone_question::RecordedAnswer::Other(its_word) => {
-            args.variant = flat::InQuestionRecordedAnswerVariant::Other;
-            args.word = Some(to.create_string(its_word));
-        }
-    }
-    flat::InQuestionRecordedAnswer::create(to, &args)
-}
-
-pub(crate) fn in_question_chosen_by<'a>(
-    to: &mut To<'a>,
-    from: &phone_question::ChosenBy,
-) -> WIPOffset<flat::InQuestionChosenBy<'a>> {
-    let mut args = flat::InQuestionChosenByArgs::default();
-    match from {
-        phone_question::ChosenBy::Person => {
-            args.variant = flat::InQuestionChosenByVariant::Person;
-        }
-        phone_question::ChosenBy::Recommended => {
-            args.variant = flat::InQuestionChosenByVariant::Recommended;
-        }
-        phone_question::ChosenBy::Other(its_word) => {
-            args.variant = flat::InQuestionChosenByVariant::Other;
-            args.word = Some(to.create_string(its_word));
-        }
-    }
-    flat::InQuestionChosenBy::create(to, &args)
 }
 
 pub(crate) fn in_question_cannot_answer<'a>(
@@ -9116,30 +9268,6 @@ pub(crate) fn in_question_answered_by(
     }
 }
 
-pub(crate) fn in_question_recorded_whole<'a>(
-    to: &mut To<'a>,
-    from: &phone_question::RecordedWhole,
-) -> WIPOffset<flat::InQuestionRecordedWhole<'a>> {
-    let mut args = flat::InQuestionRecordedWholeArgs::default();
-    match from {
-        phone_question::RecordedWhole::Words(its_text) => {
-            args.variant = flat::InQuestionRecordedWholeVariant::Words;
-            args.text = Some(to.create_string(its_text));
-        }
-        phone_question::RecordedWhole::Rounds(its_rounds) => {
-            args.variant = flat::InQuestionRecordedWholeVariant::Rounds;
-            args.rounds = if its_rounds.is_empty() {
-                None
-            } else {
-                Some(vector(to, its_rounds.iter(), |to, it| {
-                    in_question_round(to, it)
-                }))
-            };
-        }
-    }
-    flat::InQuestionRecordedWhole::create(to, &args)
-}
-
 pub(crate) fn in_question_canceled<'a>(
     to: &mut To<'a>,
     from: &phone_question::Canceled,
@@ -9188,6 +9316,8 @@ pub(crate) fn in_question_what(from: &phone_question::What) -> flat::InQuestionW
         phone_question::What::AskBack => flat::InQuestionWhat::AskBack,
         phone_question::What::Keep => flat::InQuestionWhat::Keep,
         phone_question::What::TakeBack => flat::InQuestionWhat::TakeBack,
+        phone_question::What::OpenAgain => flat::InQuestionWhat::OpenAgain,
+        phone_question::What::ParkAgain => flat::InQuestionWhat::ParkAgain,
         phone_question::What::Dismiss => flat::InQuestionWhat::Dismiss,
     }
 }
@@ -9253,6 +9383,10 @@ pub(crate) fn in_question_why<'a>(
 ) -> WIPOffset<flat::InQuestionWhy<'a>> {
     let mut args = flat::InQuestionWhyArgs::default();
     match from {
+        phone_question::Why::AgainBlocked(its_reason) => {
+            args.variant = flat::InQuestionWhyVariant::AgainBlocked;
+            args.reason = in_question_again_blocked(its_reason);
+        }
         phone_question::Why::Unreachable => {
             args.variant = flat::InQuestionWhyVariant::Unreachable;
         }
@@ -14339,7 +14473,7 @@ pub(crate) fn in_approvalwords_start_words<'a>(
             None
         } else {
             Some(vector(to, its_programs.iter(), |to, it| {
-                pair_of_list_named529_in_order_and_list_named529_in_order(to, (&it.0), (&it.1))
+                pair_of_list_named535_in_order_and_list_named535_in_order(to, (&it.0), (&it.1))
             }))
         },
     };
@@ -23053,6 +23187,9 @@ pub(crate) fn in_question_field<'a>(
         }
         phone_question::Field::Note => {
             args.variant = flat::InQuestionFieldVariant::Note;
+        }
+        phone_question::Field::AgainNote => {
+            args.variant = flat::InQuestionFieldVariant::AgainNote;
         }
     }
     flat::InQuestionField::create(to, &args)
@@ -51779,12 +51916,12 @@ fn pair_of_in_words_target_and_in_documents_opens<'a>(
     flat::PairOfInWordsTargetAndInDocumentsOpens::create(to, &args)
 }
 
-fn pair_of_list_named529_in_order_and_list_named529_in_order<'a>(
+fn pair_of_list_named535_in_order_and_list_named535_in_order<'a>(
     to: &mut To<'a>,
     first: &Vec<approval_words::SettingValue>,
     second: &Vec<approval_words::SettingValue>,
-) -> WIPOffset<flat::PairOfListNamed529InOrderAndListNamed529InOrder<'a>> {
-    let args = flat::PairOfListNamed529InOrderAndListNamed529InOrderArgs {
+) -> WIPOffset<flat::PairOfListNamed535InOrderAndListNamed535InOrder<'a>> {
+    let args = flat::PairOfListNamed535InOrderAndListNamed535InOrderArgs {
         first: if first.is_empty() {
             None
         } else {
@@ -51800,7 +51937,7 @@ fn pair_of_list_named529_in_order_and_list_named529_in_order<'a>(
             }))
         },
     };
-    flat::PairOfListNamed529InOrderAndListNamed529InOrder::create(to, &args)
+    flat::PairOfListNamed535InOrderAndListNamed535InOrder::create(to, &args)
 }
 
 fn pair_of_maybe_text_plain_and_text<'a>(

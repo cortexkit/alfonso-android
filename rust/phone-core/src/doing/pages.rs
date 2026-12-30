@@ -289,6 +289,16 @@ fn event_of(input: OnQuestion) -> Event {
         OnQuestion::AskBack { page } => Event::AskBack { page },
         OnQuestion::Keep => Event::Keep,
         OnQuestion::TakeBack => Event::TakeBack,
+        OnQuestion::Again {
+            page,
+            action,
+            confirm,
+        } => Event::Again {
+            page,
+            action,
+            confirm,
+        },
+        OnQuestion::CancelAgain { page } => Event::CancelAgain { page },
         OnQuestion::Dismiss { page } => Event::Dismiss { page },
         OnQuestion::Recall => Event::Recall,
         OnQuestion::DeleteWords { page } => Event::DeleteWords { page },

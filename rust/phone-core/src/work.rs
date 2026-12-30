@@ -630,6 +630,11 @@ impl Work {
             Report::Chat(report) => self.hears_of_a_chat(report, now),
             Report::Feature(report) => self.features.hears(report, now.steady),
             Report::Offers(session, announced) => {
+                if self.features.offered_in(Some(session.0)).offers != announced.offers
+                    && let Some(meeting) = &mut self.meeting
+                {
+                    meeting.offers_changed();
+                }
                 self.features.are_offered(session.0, announced);
                 self.asks_late_for_secrets(session);
             }
@@ -688,7 +693,7 @@ impl Work {
             }
             let wants = doing.wants();
             if meeting.may_differ() || wants != self.wants {
-                let seen = meeting.see(&wants);
+                let seen = meeting.see(&wants, &self.features);
                 self.wants = wants;
                 doing.sees(seen, now.now());
             }

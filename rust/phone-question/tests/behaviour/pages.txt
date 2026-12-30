@@ -58,6 +58,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -227,6 +229,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         AheadAnyTime,
     ),
@@ -497,6 +501,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         AheadAnyTime,
     ),
@@ -767,6 +773,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -911,6 +919,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -1085,6 +1095,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -1299,6 +1311,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -1439,6 +1453,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -1602,6 +1618,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -1716,6 +1734,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -1868,6 +1888,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -2073,6 +2095,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -2243,6 +2267,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -2429,6 +2455,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -2574,6 +2602,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -2745,6 +2775,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -2886,6 +2918,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -3041,6 +3075,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -3169,6 +3205,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -3266,6 +3304,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -3363,6 +3403,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -3462,6 +3504,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -3553,6 +3597,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -3644,6 +3690,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -3735,6 +3783,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -3828,6 +3878,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -3954,6 +4006,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -4087,6 +4141,8 @@ Page {
             ),
         },
     ),
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -4162,6 +4218,1709 @@ Page {
     own_words: [],
 }
 
+== ask-open-again-v1.1/get-closed.json
+Page {
+    number: 1,
+    question: "ask-open-again-answered",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which name should we ship?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                10000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    closed_actions: Some(
+        Offered {
+            open: true,
+            park: true,
+            ready: true,
+            note_fits: true,
+            editing: None,
+            note: None,
+        },
+    ),
+    previous: None,
+    silence: None,
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: None,
+    answer_photos: None,
+    thread: [],
+    back: None,
+    back_photos: None,
+    note: None,
+    can: Can {
+        send: Err(
+            NotOpen,
+        ),
+        send_words: Err(
+            NotOpen,
+        ),
+        ask_back: Err(
+            NotOpen,
+        ),
+        keep: Err(
+            NotOpen,
+        ),
+        dismiss: Err(
+            NotOpen,
+        ),
+    },
+    state: Settled(
+        Answered {
+            by: None,
+            answer: Some(
+                Words(
+                    "Settings",
+                ),
+            ),
+            is_delivered: false,
+        },
+    ),
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-open-again-v1.1/get-reopened.json
+Page {
+    number: 1,
+    question: "ask-open-again-answered",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which name should we ship?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                10000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    closed_actions: None,
+    previous: Some(
+        Previous {
+            by: Some(
+                Person,
+            ),
+            at: None,
+            note: Some(
+                "I tapped the wrong option.",
+            ),
+            outcome: Answered(
+                Some(
+                    Words(
+                        "Settings",
+                    ),
+                ),
+            ),
+        },
+    ),
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        send_words: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-open-again-v1.1/get-reopened-by-asker.json
+Page {
+    number: 1,
+    question: "ask-open-again-by-fonso",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which name should we ship?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                10000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    closed_actions: None,
+    previous: Some(
+        Previous {
+            by: Some(
+                Asker,
+            ),
+            at: None,
+            note: Some(
+                "We can ship now.",
+            ),
+            outcome: Dismissed,
+        },
+    ),
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        send_words: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-open-again-v1.1/get-reopened-form.json
+Page {
+    number: 1,
+    question: "ask-open-again-form",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Naming plan",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                10000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    closed_actions: None,
+    previous: Some(
+        Previous {
+            by: Some(
+                Person,
+            ),
+            at: None,
+            note: None,
+            outcome: Answered(
+                Some(
+                    Rounds(
+                        [
+                            Round {
+                                round: 1,
+                                items: [
+                                    RecordedItem {
+                                        title: "Label to ship",
+                                        answer: Some(
+                                            Text(
+                                                "Settings",
+                                            ),
+                                        ),
+                                        by: Some(
+                                            Person,
+                                        ),
+                                    },
+                                ],
+                            },
+                        ],
+                    ),
+                ),
+            ),
+        },
+    ),
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Form {
+            questions: [
+                FormRow {
+                    id: "label",
+                    title: "Label to ship",
+                    subtitle: None,
+                    field: Text {
+                        field: TextField {
+                            number: 1,
+                            text: "Home",
+                            locked: false,
+                        },
+                        limit: 200,
+                    },
+                    problem: None,
+                },
+            ],
+            earlier: [],
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Ok(
+            (),
+        ),
+        send_words: Err(
+            NotOffered,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-open-again-v1.1/get-parked.json
+Page {
+    number: 1,
+    question: "ask-open-again-park",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which name should we ship?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                10000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: Some(
+        Kept {
+            at: None,
+            note: Some(
+                "After review",
+            ),
+        },
+    ),
+    closed_actions: None,
+    previous: Some(
+        Previous {
+            by: Some(
+                Person,
+            ),
+            at: None,
+            note: Some(
+                "After review",
+            ),
+            outcome: Answered(
+                Some(
+                    Words(
+                        "Settings",
+                    ),
+                ),
+            ),
+        },
+    ),
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: None,
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        send_words: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-open-again-v1.1/pending-list.json ask-open-again-answered
+Page {
+    number: 1,
+    question: "ask-open-again-answered",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which name should we ship?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                10000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    closed_actions: None,
+    previous: Some(
+        Previous {
+            by: Some(
+                Person,
+            ),
+            at: None,
+            note: Some(
+                "I tapped the wrong option.",
+            ),
+            outcome: Answered(
+                Some(
+                    Words(
+                        "Settings",
+                    ),
+                ),
+            ),
+        },
+    ),
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        send_words: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-open-again-v1.1/list-after-parking.json ask-open-again-answered
+Page {
+    number: 1,
+    question: "ask-open-again-answered",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which name should we ship?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                10000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    closed_actions: None,
+    previous: Some(
+        Previous {
+            by: Some(
+                Person,
+            ),
+            at: None,
+            note: Some(
+                "I tapped the wrong option.",
+            ),
+            outcome: Answered(
+                Some(
+                    Words(
+                        "Settings",
+                    ),
+                ),
+            ),
+        },
+    ),
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        send_words: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-open-again-v1.1/list-after-parking.json ask-open-again-asker
+Page {
+    number: 1,
+    question: "ask-open-again-asker",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which name should we ship?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                10000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    closed_actions: None,
+    previous: Some(
+        Previous {
+            by: Some(
+                Person,
+            ),
+            at: None,
+            note: None,
+            outcome: Dismissed,
+        },
+    ),
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        send_words: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-open-again-v1.1/list-after-parking.json ask-open-again-default
+Page {
+    number: 1,
+    question: "ask-open-again-default",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which name should we ship?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                10000,
+            ),
+            default_decision: Some(
+                "Keep the existing name",
+            ),
+            attachments: [],
+        },
+    ),
+    kept: None,
+    closed_actions: None,
+    previous: Some(
+        Previous {
+            by: Some(
+                Person,
+            ),
+            at: None,
+            note: None,
+            outcome: Defaulted(
+                Some(
+                    Words(
+                        "Keep the existing name",
+                    ),
+                ),
+            ),
+        },
+    ),
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        send_words: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-open-again-v1.1/list-after-parking.json ask-open-again-park
+Page {
+    number: 1,
+    question: "ask-open-again-park",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which name should we ship?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                10000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: Some(
+        Kept {
+            at: None,
+            note: Some(
+                "After review",
+            ),
+        },
+    ),
+    closed_actions: None,
+    previous: Some(
+        Previous {
+            by: Some(
+                Person,
+            ),
+            at: None,
+            note: Some(
+                "After review",
+            ),
+            outcome: Answered(
+                Some(
+                    Words(
+                        "Settings",
+                    ),
+                ),
+            ),
+        },
+    ),
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: None,
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        send_words: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-open-again-v1.1/list-after-parking.json ask-open-again-person
+Page {
+    number: 1,
+    question: "ask-open-again-person",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which name should we ship?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                10000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    closed_actions: None,
+    previous: Some(
+        Previous {
+            by: Some(
+                Person,
+            ),
+            at: None,
+            note: None,
+            outcome: Dismissed,
+        },
+    ),
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        send_words: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
+== ask-open-again-v1.1/list-reopened-by-asker.json ask-open-again-by-fonso
+Page {
+    number: 1,
+    question: "ask-open-again-by-fonso",
+    who: Some(
+        Who {
+            fonso: None,
+            is_worker: false,
+        },
+    ),
+    recipient: None,
+    computer: None,
+    about: Some(
+        About {
+            question: Some(
+                Written {
+                    blocks: [
+                        Numbered {
+                            number: 0,
+                            block: Paragraph(
+                                StyledText {
+                                    text: "Which name should we ship?",
+                                    styles: [],
+                                },
+                            ),
+                        },
+                    ],
+                    of: None,
+                },
+            ),
+            context: None,
+            why: None,
+            scope: None,
+            stops: false,
+            damage: false,
+            hard_to_undo: false,
+            urgency: None,
+            asked_at: Some(
+                10000,
+            ),
+            default_decision: None,
+            attachments: [],
+        },
+    ),
+    kept: None,
+    closed_actions: None,
+    previous: Some(
+        Previous {
+            by: Some(
+                Asker,
+            ),
+            at: None,
+            note: Some(
+                "We can ship now.",
+            ),
+            outcome: Dismissed,
+        },
+    ),
+    silence: Some(
+        Waits,
+    ),
+    document: None,
+    waiting: WaitingNotes {
+        documents: [],
+        on_removed: Count {
+            notes: 0,
+            answers: 0,
+            marks: 0,
+        },
+    },
+    proposal: None,
+    answering: Some(
+        Plain {
+            options: [],
+            words: TextField {
+                number: 1,
+                text: "",
+                locked: false,
+            },
+        },
+    ),
+    answer_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    thread: [],
+    back: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    back_photos: Some(
+        Photos {
+            photos: [],
+            can_add: Ok(
+                4,
+            ),
+            can_remove: true,
+        },
+    ),
+    note: Some(
+        TextField {
+            number: 1,
+            text: "",
+            locked: false,
+        },
+    ),
+    can: Can {
+        send: Err(
+            Nothing,
+        ),
+        send_words: Err(
+            Nothing,
+        ),
+        ask_back: Err(
+            Nothing,
+        ),
+        keep: Ok(
+            (),
+        ),
+        dismiss: Ok(
+            (),
+        ),
+    },
+    state: Open,
+    sending: None,
+    moving: false,
+    armed: None,
+    notice: None,
+    own_words: [],
+}
+
 == ask-thread-delivered-v1/mixed-thread-not-landed.json
 Page {
     number: 1,
@@ -4207,6 +5966,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -4384,6 +6145,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -4587,6 +6350,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -4785,6 +6550,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -4911,6 +6678,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -5037,6 +6806,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),
@@ -5185,6 +6956,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -5320,6 +7093,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -5441,6 +7216,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: None,
     document: None,
     waiting: WaitingNotes {
@@ -5556,6 +7333,8 @@ Page {
         },
     ),
     kept: None,
+    closed_actions: None,
+    previous: None,
     silence: Some(
         Waits,
     ),

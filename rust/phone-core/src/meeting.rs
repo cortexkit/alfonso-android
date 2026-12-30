@@ -1726,6 +1726,10 @@ impl Meeting {
         std::mem::take(&mut self.may_differ)
     }
 
+    pub(crate) fn offers_changed(&mut self) {
+        self.may_differ = true;
+    }
+
     /// The paired computers for their page, if they may be other ones or stand otherwise than at the last call.
     pub fn paired_rows(&mut self) -> Option<Vec<PairedRow>> {
         if !std::mem::take(&mut self.paired_may_differ) {
@@ -1771,15 +1775,25 @@ impl Meeting {
     }
 
     /// How the lists stand, as far as it's wanted.
-    pub fn see(&self, wants: &Wants) -> Seen {
+    pub fn see(&self, wants: &Wants, features: &crate::features::Features) -> Seen {
         let views = &self.views;
         let asked = |key: &ComputerKey, part| self.find(key)?.asked.get(&part).copied();
         let computers = views.computers().into_iter();
-        let computers = computers.map(|(key, name, reach)| SeenComputer {
-            machine: self.find(&key).and_then(|its| its.machine.clone()),
-            key,
-            name,
-            reach,
+        let computers = computers.map(|(key, name, reach)| {
+            let known = self.find(&key);
+            let session = known.and_then(|its| self.session_for_all(its.id, its.session));
+            let offers = features.offered_in(session.map(|id| id.0)).offers;
+            let has = |operation| {
+                offers.of(phone_wire::services::PREFRONTAL, operation) == phone_feature::Offer::Yes
+            };
+            SeenComputer {
+                machine: known.and_then(|its| its.machine.clone()),
+                key,
+                name,
+                reach,
+                reopen: has("ask.reopen"),
+                park_closed: has("ask.keep_for_later"),
+            }
         });
         let all_read = views.questions_are_read();
         let questions = wants.questions.iter().map(|wanted| {

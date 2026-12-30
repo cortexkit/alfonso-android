@@ -776,6 +776,59 @@
     <string name="attachment_no_address">This link can’t be opened here: the ask didn’t include a web address.</string>
     <!-- “Where it lives”: on which computer the file is. -->
     <string name="attachment_no_place">This attachment cannot be opened: the ask did not say where it lives.</string>
+    <!-- Options and earlier outcomes when a closed question opens again. -->
+    <!-- On a closed question, in the place of the button “Open again”. The Fonso or worker that asked was retired or has ended. -->
+    <string name="again_blocked_asker_gone">Nobody who asked this is there any more, so it can’t be opened again.</string>
+    <!-- On a closed question, in the place of the button “Open again”. The question was whether to hire, change or retire a Fonso. -->
+    <string name="again_blocked_fonso">A decision about a Fonso can’t be opened again.</string>
+    <!-- On a closed question, in the place of the button “Open again”. -->
+    <string name="again_blocked_other">This question can’t be opened again.</string>
+    <!-- On a closed question, in the place of the button “Open again”. The question was about a permission. -->
+    <string name="again_blocked_permission">A decision about a permission can’t be opened again.</string>
+    <!-- On a closed question, in the place of the button “Open again”. The question asked for the person's verdict on a document. -->
+    <string name="again_blocked_review">The verdict of a review can’t be opened again.</string>
+    <!-- On a closed question, in the place of the button “Open again”. The question was whether a larger piece of planned work may start. -->
+    <string name="again_blocked_work">A decision about planned work can’t be opened again.</string>
+    <!-- A line on an open question that had been closed before. The Fonso or worker that asked opened it again. -->
+    <string name="again_by_asker"><xliff:g id="name" example="a name">%1$s</xliff:g> opened this question again</string>
+    <!-- A line on an open question that had been closed before. The Fonso or worker that asked opened it again. -->
+    <string name="again_by_asker__the_fonso">The Fonso opened this question again</string>
+    <!-- A line on an open question that had been closed before. The Fonso or worker that asked opened it again. -->
+    <string name="again_by_asker__the_worker">The worker opened this question again</string>
+    <!-- A line on an open question that had been closed before. The Fonso or worker that asked opened it again. -->
+    <string name="again_by_asker__worker_of"><xliff:g id="lead" example="a name">%1$s</xliff:g>’s worker opened this question again</string>
+    <!-- A line on an open question that the person had answered or closed before. -->
+    <string name="again_by_you">You opened this question again</string>
+    <!-- A small label above the answer that the person gave before the question was opened again. -->
+    <string name="again_earlier_answer">Your earlier answer</string>
+    <!-- A small label above what the Fonso went ahead with, because the person hadn't answered in time. The question was opened again since. -->
+    <string name="again_earlier_default">Without your answer, it went ahead with</string>
+    <!-- A line on a question that was opened again. -->
+    <string name="again_earlier_dismissed">It had been dismissed without an answer.</string>
+    <!-- Under the button “Open again” on a closed question. The Fonso or worker that asked. -->
+    <string name="again_explained"><xliff:g id="name" example="a name">%1$s</xliff:g> waits for your new answer then. What is done already stays done.</string>
+    <!-- Under the button “Open again” on a closed question. The Fonso or worker that asked. -->
+    <string name="again_explained__the_fonso">The Fonso waits for your new answer then. What is done already stays done.</string>
+    <!-- Under the button “Open again” on a closed question. The Fonso or worker that asked. -->
+    <string name="again_explained__the_worker">The worker waits for your new answer then. What is done already stays done.</string>
+    <!-- Under the button “Open again” on a closed question. The Fonso or worker that asked. -->
+    <string name="again_explained__worker_of"><xliff:g id="lead" example="a name">%1$s</xliff:g>’s worker waits for your new answer then. What is done already stays done.</string>
+    <!-- After a sentence that says that the Fonso may have moved to another computer. -->
+    <string name="again_move_not_opened">The question wasn’t opened again.</string>
+    <!-- Opening a closed question again was refused, because its Fonso is on the way to another computer. -->
+    <string name="again_moving"><xliff:g id="name" example="a name">%1$s</xliff:g> is moving to another computer, so this wasn’t opened again. Try again once the move is done.</string>
+    <!-- Opening a closed question again was refused, because its Fonso is on the way to another computer. -->
+    <string name="again_moving__the_fonso">The Fonso is moving to another computer, so this wasn’t opened again. Try again once the move is done.</string>
+    <!-- The button “Open again” didn't work. The question is still closed. -->
+    <string name="again_not_done">Couldn’t open it again</string>
+    <!-- The empty field above “Open again”. Whoever asked reads this line. -->
+    <string name="again_note">Why, if you want to say it</string>
+    <!-- A button on a question that is answered or closed. It opens the question again, so that the person can answer it anew. -->
+    <string name="again_open">Open again</string>
+    <!-- Under the button “Park for later” on a question that is answered or closed. -->
+    <string name="again_park_explained">Opens the question again and parks it. You answer it when you want to.</string>
+    <!-- Below a closed question whose button “Open again” was pressed. The app keeps asking, and this line goes away by itself. -->
+    <string name="again_settling">The connection dropped, so it’s not known yet whether the question is open again.</string>
     <!-- Button that puts a question off. “Park” is the app’s word for that; the question stays open. -->
     <string name="park">Park for later</string>
     <!-- “Reminders”: the Fonso hears again and again that the answer is missing. -->

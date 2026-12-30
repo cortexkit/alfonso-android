@@ -89,7 +89,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalwordsVaultWords as FlatInAppro
 import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue as FlatPairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue
 import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndInSentencesSentence as FlatPairOfInSentencesSentenceAndInSentencesSentence
 import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed14InOrder as FlatPairOfInSentencesSentenceAndListNamed14InOrder
-import io.cortexkit.alfonso.bridge.flat.PairOfListNamed529InOrderAndListNamed529InOrder as FlatPairOfListNamed529InOrderAndListNamed529InOrder
+import io.cortexkit.alfonso.bridge.flat.PairOfListNamed535InOrderAndListNamed535InOrder as FlatPairOfListNamed535InOrderAndListNamed535InOrder
 import io.cortexkit.alfonso.bridge.sentences.Sentence as SentenceOfSentences
 
 /** Each function puts one value into the buffer and returns its place there. */
@@ -675,7 +675,7 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
     fun inApprovalwordsStartWords(from: StartWordsOfApprovalwords): Int {
         val title = all.sentences.inSentencesSentence(from.title)
         val note = from.note?.let { all.sentences.inSentencesSentence(it) } ?: 0
-        val programs = places(from.programs) { pairOfListNamed529InOrderAndListNamed529InOrder(it) }
+        val programs = places(from.programs) { pairOfListNamed535InOrderAndListNamed535InOrder(it) }
         FlatInApprovalwordsStartWords.startInApprovalwordsStartWords(to)
         FlatInApprovalwordsStartWords.addTitle(to, title)
         FlatInApprovalwordsStartWords.addNote(to, note)
@@ -768,12 +768,12 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
         return FlatPairOfInSentencesSentenceAndListNamed14InOrder.endPairOfInSentencesSentenceAndListNamed14InOrder(to)
     }
 
-    private fun pairOfListNamed529InOrderAndListNamed529InOrder(from: Pair<List<SettingValueOfApprovalwords>, List<SettingValueOfApprovalwords>>): Int {
+    private fun pairOfListNamed535InOrderAndListNamed535InOrder(from: Pair<List<SettingValueOfApprovalwords>, List<SettingValueOfApprovalwords>>): Int {
         val first = places(from.first) { inApprovalwordsSettingValue(it) }
         val second = places(from.second) { inApprovalwordsSettingValue(it) }
-        FlatPairOfListNamed529InOrderAndListNamed529InOrder.startPairOfListNamed529InOrderAndListNamed529InOrder(to)
-        FlatPairOfListNamed529InOrderAndListNamed529InOrder.addFirst(to, first)
-        FlatPairOfListNamed529InOrderAndListNamed529InOrder.addSecond(to, second)
-        return FlatPairOfListNamed529InOrderAndListNamed529InOrder.endPairOfListNamed529InOrderAndListNamed529InOrder(to)
+        FlatPairOfListNamed535InOrderAndListNamed535InOrder.startPairOfListNamed535InOrderAndListNamed535InOrder(to)
+        FlatPairOfListNamed535InOrderAndListNamed535InOrder.addFirst(to, first)
+        FlatPairOfListNamed535InOrderAndListNamed535InOrder.addSecond(to, second)
+        return FlatPairOfListNamed535InOrderAndListNamed535InOrder.endPairOfListNamed535InOrderAndListNamed535InOrder(to)
     }
 }

@@ -618,6 +618,7 @@ impl Server {
             | Tap::Revoke(_)
             | Tap::OfAFeature(_)
             | Tap::UseSavedReset(_) => ran > 0,
+            Tap::OpenAgain(_) | Tap::ParkClosed(_) => false,
             Tap::Unmute(tap) => !self.mutes.contains(&tap.mute),
         }
     }

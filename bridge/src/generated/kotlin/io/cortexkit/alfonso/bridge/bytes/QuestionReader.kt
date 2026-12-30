@@ -24,8 +24,12 @@ import io.cortexkit.alfonso.bridge.flat.InQuestionCannotAnswer as FlatInQuestion
 import io.cortexkit.alfonso.bridge.flat.InQuestionCannotAnswerVariant as FlatInQuestionCannotAnswerVariant
 import io.cortexkit.alfonso.bridge.flat.InQuestionChosenBy as FlatInQuestionChosenBy
 import io.cortexkit.alfonso.bridge.flat.InQuestionChosenByVariant as FlatInQuestionChosenByVariant
+import io.cortexkit.alfonso.bridge.flat.InQuestionClosedActions as FlatInQuestionClosedActions
+import io.cortexkit.alfonso.bridge.flat.InQuestionClosedActionsVariant as FlatInQuestionClosedActionsVariant
 import io.cortexkit.alfonso.bridge.flat.InQuestionDocumentNotes as FlatInQuestionDocumentNotes
 import io.cortexkit.alfonso.bridge.flat.InQuestionEarlierNotes as FlatInQuestionEarlierNotes
+import io.cortexkit.alfonso.bridge.flat.InQuestionEarlierOutcome as FlatInQuestionEarlierOutcome
+import io.cortexkit.alfonso.bridge.flat.InQuestionEarlierOutcomeVariant as FlatInQuestionEarlierOutcomeVariant
 import io.cortexkit.alfonso.bridge.flat.InQuestionEntry as FlatInQuestionEntry
 import io.cortexkit.alfonso.bridge.flat.InQuestionField as FlatInQuestionField
 import io.cortexkit.alfonso.bridge.flat.InQuestionFieldVariant as FlatInQuestionFieldVariant
@@ -51,6 +55,7 @@ import io.cortexkit.alfonso.bridge.flat.InQuestionPhotoProblem as FlatInQuestion
 import io.cortexkit.alfonso.bridge.flat.InQuestionPhotoProblemVariant as FlatInQuestionPhotoProblemVariant
 import io.cortexkit.alfonso.bridge.flat.InQuestionPhotoRow as FlatInQuestionPhotoRow
 import io.cortexkit.alfonso.bridge.flat.InQuestionPhotos as FlatInQuestionPhotos
+import io.cortexkit.alfonso.bridge.flat.InQuestionPrevious as FlatInQuestionPrevious
 import io.cortexkit.alfonso.bridge.flat.InQuestionProblem as FlatInQuestionProblem
 import io.cortexkit.alfonso.bridge.flat.InQuestionProblemVariant as FlatInQuestionProblemVariant
 import io.cortexkit.alfonso.bridge.flat.InQuestionRecipient as FlatInQuestionRecipient
@@ -83,6 +88,8 @@ import io.cortexkit.alfonso.bridge.flat.InWordsWritten as FlatInWordsWritten
 import io.cortexkit.alfonso.bridge.flat.PairOfU32AndU32 as FlatPairOfU32AndU32
 import io.cortexkit.alfonso.bridge.notes.ReviewId as ReviewIdOfNotes
 import io.cortexkit.alfonso.bridge.question.About as AboutOfQuestion
+import io.cortexkit.alfonso.bridge.question.AgainAction as AgainActionOfQuestion
+import io.cortexkit.alfonso.bridge.question.AgainBlocked as AgainBlockedOfQuestion
 import io.cortexkit.alfonso.bridge.question.Along as AlongOfQuestion
 import io.cortexkit.alfonso.bridge.question.AnsweredBy as AnsweredByOfQuestion
 import io.cortexkit.alfonso.bridge.question.Answering as AnsweringOfQuestion
@@ -93,8 +100,10 @@ import io.cortexkit.alfonso.bridge.question.Can as CanOfQuestion
 import io.cortexkit.alfonso.bridge.question.Canceled as CanceledOfQuestion
 import io.cortexkit.alfonso.bridge.question.CannotAnswer as CannotAnswerOfQuestion
 import io.cortexkit.alfonso.bridge.question.ChosenBy as ChosenByOfQuestion
+import io.cortexkit.alfonso.bridge.question.ClosedActions as ClosedActionsOfQuestion
 import io.cortexkit.alfonso.bridge.question.DocumentNotes as DocumentNotesOfQuestion
 import io.cortexkit.alfonso.bridge.question.EarlierNotes as EarlierNotesOfQuestion
+import io.cortexkit.alfonso.bridge.question.EarlierOutcome as EarlierOutcomeOfQuestion
 import io.cortexkit.alfonso.bridge.question.Entry as EntryOfQuestion
 import io.cortexkit.alfonso.bridge.question.Field as FieldOfQuestion
 import io.cortexkit.alfonso.bridge.question.FormField as FormFieldOfQuestion
@@ -114,11 +123,13 @@ import io.cortexkit.alfonso.bridge.question.Page as PageOfQuestion
 import io.cortexkit.alfonso.bridge.question.PhotoProblem as PhotoProblemOfQuestion
 import io.cortexkit.alfonso.bridge.question.PhotoRow as PhotoRowOfQuestion
 import io.cortexkit.alfonso.bridge.question.Photos as PhotosOfQuestion
+import io.cortexkit.alfonso.bridge.question.Previous as PreviousOfQuestion
 import io.cortexkit.alfonso.bridge.question.Problem as ProblemOfQuestion
 import io.cortexkit.alfonso.bridge.question.Recipient as RecipientOfQuestion
 import io.cortexkit.alfonso.bridge.question.RecordedAnswer as RecordedAnswerOfQuestion
 import io.cortexkit.alfonso.bridge.question.RecordedItem as RecordedItemOfQuestion
 import io.cortexkit.alfonso.bridge.question.RecordedWhole as RecordedWholeOfQuestion
+import io.cortexkit.alfonso.bridge.question.ReopenedBy as ReopenedByOfQuestion
 import io.cortexkit.alfonso.bridge.question.ReviewedDocument as ReviewedDocumentOfQuestion
 import io.cortexkit.alfonso.bridge.question.Round as RoundOfQuestion
 import io.cortexkit.alfonso.bridge.question.Says as SaysOfQuestion
@@ -157,9 +168,12 @@ internal class QuestionReader(private val all: DownReader) {
     private val inQuestionAttachmentKind = FlatInQuestionAttachmentKind()
     private val inQuestionAttachmentOpens = FlatInQuestionOpens()
     private val inQuestionAttachmentPixels = FlatPairOfU32AndU32()
+    private val inQuestionClosedActionsOfferedNote = FlatInQuestionTextField()
     private val inQuestionDocumentNotesEarlier = FlatInQuestionEarlierNotes()
     private val inQuestionDocumentNotesHere = FlatInNotesCount()
     private val inQuestionEarlierNotesCount = FlatInNotesCount()
+    private val inQuestionEarlierOutcomeAnsweredAnswer = FlatInQuestionRecordedWhole()
+    private val inQuestionEarlierOutcomeDefaultedAnswer = FlatInQuestionRecordedWhole()
     private val inQuestionEntryAttachments = FlatInQuestionAttachment()
     private val inQuestionEntrySays = FlatInQuestionSays()
     private val inQuestionEntryWay = FlatInQuestionWay()
@@ -180,12 +194,14 @@ internal class QuestionReader(private val all: DownReader) {
     private val inQuestionPageBack = FlatInQuestionTextField()
     private val inQuestionPageBackPhotos = FlatInQuestionPhotos()
     private val inQuestionPageCan = FlatInQuestionCan()
+    private val inQuestionPageClosedActions = FlatInQuestionClosedActions()
     private val inQuestionPageComputer = FlatComputerName()
     private val inQuestionPageDocument = FlatInQuestionReviewedDocument()
     private val inQuestionPageKept = FlatInQuestionKept()
     private val inQuestionPageNote = FlatInQuestionTextField()
     private val inQuestionPageNotice = FlatInQuestionNotice()
     private val inQuestionPageOwnWords = FlatInQuestionOwnWords()
+    private val inQuestionPagePrevious = FlatInQuestionPrevious()
     private val inQuestionPageProposal = FlatInHiringProposalPage()
     private val inQuestionPageRecipient = FlatInQuestionRecipient()
     private val inQuestionPageSending = FlatInQuestionSending()
@@ -197,6 +213,7 @@ internal class QuestionReader(private val all: DownReader) {
     private val inQuestionPhotoRowProblem = FlatInQuestionPhotoProblem()
     private val inQuestionPhotosCanAdd = FlatCanAdd()
     private val inQuestionPhotosPhotos = FlatInQuestionPhotoRow()
+    private val inQuestionPreviousOutcome = FlatInQuestionEarlierOutcome()
     private val inQuestionRecipientFonso = FlatAsker()
     private val inQuestionRecordedItemAnswer = FlatInQuestionRecordedAnswer()
     private val inQuestionRecordedItemBy = FlatInQuestionChosenBy()
@@ -234,6 +251,8 @@ internal class QuestionReader(private val all: DownReader) {
         computer = from.computer(inQuestionPageComputer)?.let { all.views.computerName(it) },
         about = from.about(inQuestionPageAbout)?.let { inQuestionAbout(it) },
         kept = from.kept(inQuestionPageKept)?.let { inQuestionKept(it) },
+        closedActions = from.closedActions(inQuestionPageClosedActions)?.let { inQuestionClosedActions(it) },
+        previous = from.previous(inQuestionPagePrevious)?.let { inQuestionPrevious(it) },
         silence = from.silence(inQuestionPageSilence)?.let { inQuestionSilence(it) },
         document = from.document(inQuestionPageDocument)?.let { inQuestionReviewedDocument(it) },
         waiting = inQuestionWaitingNotes(from.waiting(inQuestionPageWaiting)),
@@ -305,6 +324,87 @@ internal class QuestionReader(private val all: DownReader) {
         at = if (from.hasAt()) from.at() else null,
         note = from.note(),
     )
+
+    fun inQuestionClosedActions(from: FlatInQuestionClosedActions): ClosedActionsOfQuestion = when (val variant = from.variant()) {
+        FlatInQuestionClosedActionsVariant.Blocked -> ClosedActionsOfQuestion.Blocked(reason = inQuestionAgainBlocked(from.reason()))
+        FlatInQuestionClosedActionsVariant.Offered -> ClosedActionsOfQuestion.Offered(
+            open = from.open(),
+            park = from.park(),
+            ready = from.ready(),
+            noteFits = from.noteFits(),
+            editing = if (from.hasEditing()) inQuestionAgainAction(from.editing()) else null,
+            note = from.note(inQuestionClosedActionsOfferedNote)?.let { inQuestionTextField(it) },
+        )
+        else -> throw BadBytes("ClosedActionsOfQuestion $variant")
+    }
+
+    fun inQuestionAgainBlocked(number: Int): AgainBlockedOfQuestion = AgainBlockedOfQuestion.entries[number]
+
+    fun inQuestionAgainAction(number: Int): AgainActionOfQuestion = AgainActionOfQuestion.entries[number]
+
+    fun inQuestionTextField(from: FlatInQuestionTextField): TextFieldOfQuestion = TextFieldOfQuestion(
+        number = from.number(),
+        text = from.text(),
+        locked = from.locked(),
+    )
+
+    fun inQuestionPrevious(from: FlatInQuestionPrevious): PreviousOfQuestion = PreviousOfQuestion(
+        by = if (from.hasBy()) inQuestionReopenedBy(from.by()) else null,
+        at = if (from.hasAt()) from.at() else null,
+        note = from.note(),
+        outcome = inQuestionEarlierOutcome(from.outcome(inQuestionPreviousOutcome)),
+    )
+
+    fun inQuestionReopenedBy(number: Int): ReopenedByOfQuestion = ReopenedByOfQuestion.entries[number]
+
+    fun inQuestionEarlierOutcome(from: FlatInQuestionEarlierOutcome): EarlierOutcomeOfQuestion = when (val variant = from.variant()) {
+        FlatInQuestionEarlierOutcomeVariant.Answered -> EarlierOutcomeOfQuestion.Answered(
+            answer = from.answer(inQuestionEarlierOutcomeAnsweredAnswer)?.let { inQuestionRecordedWhole(it) },
+        )
+        FlatInQuestionEarlierOutcomeVariant.Defaulted -> EarlierOutcomeOfQuestion.Defaulted(
+            answer = from.answer(inQuestionEarlierOutcomeDefaultedAnswer)?.let { inQuestionRecordedWhole(it) },
+        )
+        FlatInQuestionEarlierOutcomeVariant.Dismissed -> EarlierOutcomeOfQuestion.Dismissed
+        FlatInQuestionEarlierOutcomeVariant.Unknown -> EarlierOutcomeOfQuestion.Unknown
+        else -> throw BadBytes("EarlierOutcomeOfQuestion $variant")
+    }
+
+    fun inQuestionRecordedWhole(from: FlatInQuestionRecordedWhole): RecordedWholeOfQuestion = when (val variant = from.variant()) {
+        FlatInQuestionRecordedWholeVariant.Words -> RecordedWholeOfQuestion.Words(text = from.text())
+        FlatInQuestionRecordedWholeVariant.Rounds -> RecordedWholeOfQuestion.Rounds(
+            rounds = list(from.roundsLength()) { inQuestionRound(from.rounds(inQuestionRecordedWholeRoundsRounds, it)) },
+        )
+        else -> throw BadBytes("RecordedWholeOfQuestion $variant")
+    }
+
+    fun inQuestionRound(from: FlatInQuestionRound): RoundOfQuestion = RoundOfQuestion(
+        round = from.round(),
+        items = list(from.itemsLength()) { inQuestionRecordedItem(from.items(inQuestionRoundItems, it)) },
+    )
+
+    fun inQuestionRecordedItem(from: FlatInQuestionRecordedItem): RecordedItemOfQuestion = RecordedItemOfQuestion(
+        title = from.title(),
+        answer = from.answer(inQuestionRecordedItemAnswer)?.let { inQuestionRecordedAnswer(it) },
+        by = from.by(inQuestionRecordedItemBy)?.let { inQuestionChosenBy(it) },
+    )
+
+    fun inQuestionRecordedAnswer(from: FlatInQuestionRecordedAnswer): RecordedAnswerOfQuestion = when (val variant = from.variant()) {
+        FlatInQuestionRecordedAnswerVariant.Options -> RecordedAnswerOfQuestion.Options(
+            labels = list(from.labelsLength()) { from.labels(it) },
+            own = from.own(),
+        )
+        FlatInQuestionRecordedAnswerVariant.Text -> RecordedAnswerOfQuestion.Text(text = from.text())
+        FlatInQuestionRecordedAnswerVariant.Number -> RecordedAnswerOfQuestion.Number(number = from.number(), unit = from.unit())
+        FlatInQuestionRecordedAnswerVariant.Other -> RecordedAnswerOfQuestion.Other(word = from.word())
+        else -> throw BadBytes("RecordedAnswerOfQuestion $variant")
+    }
+
+    fun inQuestionChosenBy(from: FlatInQuestionChosenBy): ChosenByOfQuestion = when (val variant = from.variant()) {
+        FlatInQuestionChosenByVariant.Person -> ChosenByOfQuestion.Person
+        FlatInQuestionChosenByVariant.Recommended -> ChosenByOfQuestion.Recommended
+        FlatInQuestionChosenByVariant.Other -> ChosenByOfQuestion.Other(word = from.word())
+        else -> throw BadBytes("ChosenByOfQuestion $variant")
+    }
 
     fun inQuestionSilence(from: FlatInQuestionSilence): SilenceOfQuestion = when (val variant = from.variant()) {
         FlatInQuestionSilenceVariant.Waits -> SilenceOfQuestion.Waits
@@ -384,12 +484,6 @@ internal class QuestionReader(private val all: DownReader) {
         notes = all.notes.inNotesCount(from.notes(inQuestionLeavesNotes)),
     )
 
-    fun inQuestionTextField(from: FlatInQuestionTextField): TextFieldOfQuestion = TextFieldOfQuestion(
-        number = from.number(),
-        text = from.text(),
-        locked = from.locked(),
-    )
-
     fun inQuestionFormRow(from: FlatInQuestionFormRow): FormRowOfQuestion = FormRowOfQuestion(
         id = from.id(),
         title = from.title(),
@@ -443,35 +537,6 @@ internal class QuestionReader(private val all: DownReader) {
         FlatInQuestionProblemVariant.NotAnOption -> ProblemOfQuestion.NotAnOption
         FlatInQuestionProblemVariant.Refused -> ProblemOfQuestion.Refused(code = from.code())
         else -> throw BadBytes("ProblemOfQuestion $variant")
-    }
-
-    fun inQuestionRound(from: FlatInQuestionRound): RoundOfQuestion = RoundOfQuestion(
-        round = from.round(),
-        items = list(from.itemsLength()) { inQuestionRecordedItem(from.items(inQuestionRoundItems, it)) },
-    )
-
-    fun inQuestionRecordedItem(from: FlatInQuestionRecordedItem): RecordedItemOfQuestion = RecordedItemOfQuestion(
-        title = from.title(),
-        answer = from.answer(inQuestionRecordedItemAnswer)?.let { inQuestionRecordedAnswer(it) },
-        by = from.by(inQuestionRecordedItemBy)?.let { inQuestionChosenBy(it) },
-    )
-
-    fun inQuestionRecordedAnswer(from: FlatInQuestionRecordedAnswer): RecordedAnswerOfQuestion = when (val variant = from.variant()) {
-        FlatInQuestionRecordedAnswerVariant.Options -> RecordedAnswerOfQuestion.Options(
-            labels = list(from.labelsLength()) { from.labels(it) },
-            own = from.own(),
-        )
-        FlatInQuestionRecordedAnswerVariant.Text -> RecordedAnswerOfQuestion.Text(text = from.text())
-        FlatInQuestionRecordedAnswerVariant.Number -> RecordedAnswerOfQuestion.Number(number = from.number(), unit = from.unit())
-        FlatInQuestionRecordedAnswerVariant.Other -> RecordedAnswerOfQuestion.Other(word = from.word())
-        else -> throw BadBytes("RecordedAnswerOfQuestion $variant")
-    }
-
-    fun inQuestionChosenBy(from: FlatInQuestionChosenBy): ChosenByOfQuestion = when (val variant = from.variant()) {
-        FlatInQuestionChosenByVariant.Person -> ChosenByOfQuestion.Person
-        FlatInQuestionChosenByVariant.Recommended -> ChosenByOfQuestion.Recommended
-        FlatInQuestionChosenByVariant.Other -> ChosenByOfQuestion.Other(word = from.word())
-        else -> throw BadBytes("ChosenByOfQuestion $variant")
     }
 
     fun inQuestionCannotAnswer(from: FlatInQuestionCannotAnswer): CannotAnswerOfQuestion = when (val variant = from.variant()) {
@@ -578,14 +643,6 @@ internal class QuestionReader(private val all: DownReader) {
 
     fun inQuestionAnsweredBy(number: Int): AnsweredByOfQuestion = AnsweredByOfQuestion.entries[number]
 
-    fun inQuestionRecordedWhole(from: FlatInQuestionRecordedWhole): RecordedWholeOfQuestion = when (val variant = from.variant()) {
-        FlatInQuestionRecordedWholeVariant.Words -> RecordedWholeOfQuestion.Words(text = from.text())
-        FlatInQuestionRecordedWholeVariant.Rounds -> RecordedWholeOfQuestion.Rounds(
-            rounds = list(from.roundsLength()) { inQuestionRound(from.rounds(inQuestionRecordedWholeRoundsRounds, it)) },
-        )
-        else -> throw BadBytes("RecordedWholeOfQuestion $variant")
-    }
-
     fun inQuestionCanceled(from: FlatInQuestionCanceled): CanceledOfQuestion = when (val variant = from.variant()) {
         FlatInQuestionCanceledVariant.WorkEnded -> CanceledOfQuestion.WorkEnded
         FlatInQuestionCanceledVariant.Unsaid -> CanceledOfQuestion.Unsaid
@@ -624,6 +681,7 @@ internal class QuestionReader(private val all: DownReader) {
     }
 
     fun inQuestionWhy(from: FlatInQuestionWhy): WhyOfQuestion = when (val variant = from.variant()) {
+        FlatInQuestionWhyVariant.AgainBlocked -> WhyOfQuestion.AgainBlocked(reason = inQuestionAgainBlocked(from.reason()))
         FlatInQuestionWhyVariant.Unreachable -> WhyOfQuestion.Unreachable
         FlatInQuestionWhyVariant.NotPaired -> WhyOfQuestion.NotPaired
         FlatInQuestionWhyVariant.Updating -> WhyOfQuestion.Updating
@@ -664,6 +722,7 @@ internal class QuestionReader(private val all: DownReader) {
         FlatInQuestionFieldVariant.Reply -> FieldOfQuestion.Reply
         FlatInQuestionFieldVariant.Back -> FieldOfQuestion.Back
         FlatInQuestionFieldVariant.Note -> FieldOfQuestion.Note
+        FlatInQuestionFieldVariant.AgainNote -> FieldOfQuestion.AgainNote
         else -> throw BadBytes("FieldOfQuestion $variant")
     }
 

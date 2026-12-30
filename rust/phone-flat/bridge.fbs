@@ -613,6 +613,8 @@ enum InChangesKind : ubyte {
   StartMove,
   StopMove,
   OfAFeature,
+  OpenAgain,
+  ParkClosed,
 }
 
 enum FieldVariant : ubyte {
@@ -1376,6 +1378,55 @@ enum InQuestionOpensVariant : ubyte {
   Web,
 }
 
+enum InQuestionClosedActionsVariant : ubyte {
+  Blocked,
+  Offered,
+}
+
+enum InQuestionAgainBlocked : ubyte {
+  Fonso,
+  Work,
+  Permission,
+  Review,
+  AskerGone,
+  Other,
+}
+
+enum InQuestionAgainAction : ubyte {
+  Open,
+  Park,
+}
+
+enum InQuestionReopenedBy : ubyte {
+  Person,
+  Asker,
+}
+
+enum InQuestionEarlierOutcomeVariant : ubyte {
+  Answered,
+  Defaulted,
+  Dismissed,
+  Unknown,
+}
+
+enum InQuestionRecordedWholeVariant : ubyte {
+  Words,
+  Rounds,
+}
+
+enum InQuestionRecordedAnswerVariant : ubyte {
+  Options,
+  Text,
+  Number,
+  Other,
+}
+
+enum InQuestionChosenByVariant : ubyte {
+  Person,
+  Recommended,
+  Other,
+}
+
 enum InQuestionSilenceVariant : ubyte {
   Waits,
   NeverAhead,
@@ -1487,19 +1538,6 @@ enum InQuestionProblemVariant : ubyte {
   Refused,
 }
 
-enum InQuestionRecordedAnswerVariant : ubyte {
-  Options,
-  Text,
-  Number,
-  Other,
-}
-
-enum InQuestionChosenByVariant : ubyte {
-  Person,
-  Recommended,
-  Other,
-}
-
 enum InQuestionCannotAnswerVariant : ubyte {
   Unreadable,
   Hiring,
@@ -1575,11 +1613,6 @@ enum InQuestionAnsweredBy : ubyte {
   AnotherFonso,
 }
 
-enum InQuestionRecordedWholeVariant : ubyte {
-  Words,
-  Rounds,
-}
-
 enum InQuestionCanceledVariant : ubyte {
   WorkEnded,
   Unsaid,
@@ -1591,6 +1624,8 @@ enum InQuestionWhat : ubyte {
   AskBack,
   Keep,
   TakeBack,
+  OpenAgain,
+  ParkAgain,
   Dismiss,
 }
 
@@ -1609,6 +1644,7 @@ enum InQuestionNoticeVariant : ubyte {
 }
 
 enum InQuestionWhyVariant : ubyte {
+  AgainBlocked,
   Unreachable,
   NotPaired,
   Updating,
@@ -3409,6 +3445,7 @@ enum InQuestionFieldVariant : ubyte {
   Reply,
   Back,
   Note,
+  AgainNote,
 }
 
 enum InNotesFieldVariant : ubyte {
@@ -7489,6 +7526,8 @@ enum OnQuestionVariant : ubyte {
   AskBack,
   Keep,
   TakeBack,
+  Again,
+  CancelAgain,
   Dismiss,
   Recall,
   DeleteWords,
@@ -10077,6 +10116,8 @@ table InQuestionPage {
   computer: ComputerName;
   about: InQuestionAbout;
   kept: InQuestionKept;
+  closed_actions: InQuestionClosedActions;
+  previous: InQuestionPrevious;
   silence: InQuestionSilence;
   document: InQuestionReviewedDocument;
   waiting: InQuestionWaitingNotes (required);
@@ -10143,6 +10184,67 @@ table InQuestionOpens {
 table InQuestionKept {
   at: long = null;
   note: string;
+}
+
+table InQuestionClosedActions {
+  variant: InQuestionClosedActionsVariant;
+  reason: InQuestionAgainBlocked;
+  open: bool;
+  park: bool;
+  ready: bool;
+  note_fits: bool;
+  editing: InQuestionAgainAction = null;
+  note: InQuestionTextField;
+}
+
+table InQuestionTextField {
+  number: uint;
+  text: string (required);
+  locked: bool;
+}
+
+table InQuestionPrevious {
+  by: InQuestionReopenedBy = null;
+  at: long = null;
+  note: string;
+  outcome: InQuestionEarlierOutcome (required);
+}
+
+table InQuestionEarlierOutcome {
+  variant: InQuestionEarlierOutcomeVariant;
+  answer: InQuestionRecordedWhole;
+}
+
+table InQuestionRecordedWhole {
+  variant: InQuestionRecordedWholeVariant;
+  text: string;
+  rounds: [InQuestionRound];
+}
+
+table InQuestionRound {
+  round: long;
+  items: [InQuestionRecordedItem];
+}
+
+table InQuestionRecordedItem {
+  title: string (required);
+  answer: InQuestionRecordedAnswer;
+  by: InQuestionChosenBy;
+}
+
+table InQuestionRecordedAnswer {
+  variant: InQuestionRecordedAnswerVariant;
+  labels: [string];
+  own: string;
+  text: string;
+  number: string;
+  unit: string;
+  word: string;
+}
+
+table InQuestionChosenBy {
+  variant: InQuestionChosenByVariant;
+  word: string;
 }
 
 table InQuestionSilence {
@@ -10299,12 +10401,6 @@ table InQuestionLeaves {
   notes: InNotesCount (required);
 }
 
-table InQuestionTextField {
-  number: uint;
-  text: string (required);
-  locked: bool;
-}
-
 table InQuestionFormRow {
   id: string (required);
   title: string (required);
@@ -10342,32 +10438,6 @@ table InQuestionProblem {
   step: double;
   from: double;
   code: string;
-}
-
-table InQuestionRound {
-  round: long;
-  items: [InQuestionRecordedItem];
-}
-
-table InQuestionRecordedItem {
-  title: string (required);
-  answer: InQuestionRecordedAnswer;
-  by: InQuestionChosenBy;
-}
-
-table InQuestionRecordedAnswer {
-  variant: InQuestionRecordedAnswerVariant;
-  labels: [string];
-  own: string;
-  text: string;
-  number: string;
-  unit: string;
-  word: string;
-}
-
-table InQuestionChosenBy {
-  variant: InQuestionChosenByVariant;
-  word: string;
 }
 
 table InQuestionCannotAnswer {
@@ -10446,12 +10516,6 @@ table InQuestionSettled {
   canceled: InQuestionCanceled;
 }
 
-table InQuestionRecordedWhole {
-  variant: InQuestionRecordedWholeVariant;
-  text: string;
-  rounds: [InQuestionRound];
-}
-
 table InQuestionCanceled {
   variant: InQuestionCanceledVariant;
   word: string;
@@ -10478,6 +10542,7 @@ table InQuestionNotice {
 
 table InQuestionWhy {
   variant: InQuestionWhyVariant;
+  reason: InQuestionAgainBlocked;
   code: string;
 }
 
@@ -11623,7 +11688,7 @@ table InApprovalwordsEntryWords {
 table InApprovalwordsStartWords {
   title: InSentencesSentence (required);
   note: InSentencesSentence;
-  programs: [PairOfListNamed529InOrderAndListNamed529InOrder];
+  programs: [PairOfListNamed535InOrderAndListNamed535InOrder];
 }
 
 table InApprovalwordsRollbackWords {
@@ -20145,6 +20210,8 @@ table OnQuestion {
   stepped_question: string;
   up: bool;
   page: ulong;
+  action: InQuestionAgainAction;
+  confirm: bool;
 }
 
 table OnApproval {
@@ -21116,7 +21183,7 @@ table PairOfInWordsTargetAndInDocumentsOpens {
   second: InDocumentsOpens (required);
 }
 
-table PairOfListNamed529InOrderAndListNamed529InOrder {
+table PairOfListNamed535InOrderAndListNamed535InOrder {
   first: [InApprovalwordsSettingValue];
   second: [InApprovalwordsSettingValue];
 }

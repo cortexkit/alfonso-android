@@ -16,7 +16,7 @@ use crate::harness::{StartMove, StopMove};
 use crate::lanes::Order;
 use crate::limits::{FEATURE, RESET, REVOKE, RUN, STOP, TAP, Time};
 use crate::plan::ApplyPlan;
-use crate::questions::{AnswerQuestion, Clarify, Dismiss, KeepForLater, Photo};
+use crate::questions::{AgainQuestion, AnswerQuestion, Clarify, Dismiss, KeepForLater, Photo};
 use crate::reading::{PHOTOS_ARE_GONE, Read, Seen, body, refusal};
 use crate::resets::UseSavedReset;
 use crate::revoke::Revoke;
@@ -799,6 +799,34 @@ table! {
         ends_at_once: &[],
         doubt: Doubt::ItsPageReads,
     };
+    /// Opens a closed question again.
+    OpenAgain(AgainQuestion) = closed_question("ask.reopen", "ask.reopen");
+    /// Opens a closed question again and parks it, in one change.
+    ParkClosed(AgainQuestion) = closed_question("ask.park_closed", "ask.keep_for_later");
+}
+
+const fn closed_question(word: &'static str, operation: &'static str) -> Entry<AgainQuestion> {
+    Entry {
+        word,
+        service: PREFRONTAL,
+        operation,
+        order: |tap| Order::question(&tap.question),
+        goes_along: |_| false,
+        photos: |_| &[],
+        can_be_taken_back: false,
+        time: TAP,
+        after_a_start: AfterAStart::Asks,
+        params: AgainQuestion::params,
+        read: AgainQuestion::read,
+        settles: &[],
+        ends_at_once: &[
+            "ask_revised",
+            "agent_move_frozen",
+            "session_moving",
+            "agent_moving",
+        ],
+        doubt: Doubt::ItsPageReads,
+    }
 }
 
 impl Tap {

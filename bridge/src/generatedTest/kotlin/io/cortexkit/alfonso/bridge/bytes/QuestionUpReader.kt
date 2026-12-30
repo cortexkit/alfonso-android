@@ -11,6 +11,7 @@ import io.cortexkit.alfonso.bridge.flat.InQuestionOpensVariant as FlatInQuestion
 import io.cortexkit.alfonso.bridge.flat.InQuestionQuestionText as FlatInQuestionQuestionText
 import io.cortexkit.alfonso.bridge.flat.InQuestionQuestionTextVariant as FlatInQuestionQuestionTextVariant
 import io.cortexkit.alfonso.bridge.flat.PairOfU32AndU32 as FlatPairOfU32AndU32
+import io.cortexkit.alfonso.bridge.question.AgainAction as AgainActionOfQuestion
 import io.cortexkit.alfonso.bridge.question.Attachment as AttachmentOfQuestion
 import io.cortexkit.alfonso.bridge.question.AttachmentKind as AttachmentKindOfQuestion
 import io.cortexkit.alfonso.bridge.question.DecimalMark as DecimalMarkOfQuestion
@@ -52,6 +53,8 @@ internal class QuestionUpReader(private val all: UpReader) {
         else -> throw BadBytes("OpensOfQuestion $variant")
     }
 
+    fun inQuestionAgainAction(number: Int): AgainActionOfQuestion = AgainActionOfQuestion.entries[number]
+
     fun inQuestionField(from: FlatInQuestionField): FieldOfQuestion = when (val variant = from.variant()) {
         FlatInQuestionFieldVariant.Words -> FieldOfQuestion.Words
         FlatInQuestionFieldVariant.Question -> FieldOfQuestion.Question(question = from.question())
@@ -59,6 +62,7 @@ internal class QuestionUpReader(private val all: UpReader) {
         FlatInQuestionFieldVariant.Reply -> FieldOfQuestion.Reply
         FlatInQuestionFieldVariant.Back -> FieldOfQuestion.Back
         FlatInQuestionFieldVariant.Note -> FieldOfQuestion.Note
+        FlatInQuestionFieldVariant.AgainNote -> FieldOfQuestion.AgainNote
         else -> throw BadBytes("FieldOfQuestion $variant")
     }
 

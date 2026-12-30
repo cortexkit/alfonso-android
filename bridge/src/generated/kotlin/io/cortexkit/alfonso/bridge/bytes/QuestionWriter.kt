@@ -119,6 +119,11 @@ internal class QuestionWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInQuestionField.addVariant(to, FlatInQuestionFieldVariant.Note)
             FlatInQuestionField.endInQuestionField(to)
         }
+        FieldOfQuestion.AgainNote -> {
+            FlatInQuestionField.startInQuestionField(to)
+            FlatInQuestionField.addVariant(to, FlatInQuestionFieldVariant.AgainNote)
+            FlatInQuestionField.endInQuestionField(to)
+        }
     }
 
     fun inQuestionQuestionText(from: QuestionTextOfQuestion): Int = when (from) {

@@ -228,6 +228,8 @@ impl Bench {
                 mark: None,
             }),
             reach: Reach::Answering,
+            reopen: true,
+            park_closed: true,
             machine: None,
         });
         let mut bench = Self {

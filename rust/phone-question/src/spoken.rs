@@ -60,6 +60,7 @@ impl Half {
             Field::Reply => &self.reply,
             Field::Back => &self.back,
             Field::Note => &self.note,
+            Field::AgainNote => &self.again_note,
             Field::Question(id) => {
                 let text = touched(id).and_then(|its| its.text.as_deref());
                 text.unwrap_or_default()
@@ -96,6 +97,7 @@ impl Half {
             Field::Reply => self.reply.clone_from(&text),
             Field::Back => self.back.clone_from(&text),
             Field::Note => self.note.clone_from(&text),
+            Field::AgainNote => self.again_note.clone_from(&text),
             Field::Question(id) => self.touch(into.round, id).text = Some(text.clone()),
             Field::Own(id) => self.touch(into.round, id).own.clone_from(&text),
         }
@@ -152,7 +154,7 @@ impl Question {
         let mut add = |field: Field, its| {
             let round = match &field {
                 Field::Question(_) | Field::Own(_) => round,
-                Field::Words | Field::Reply | Field::Back | Field::Note => 0,
+                Field::Words | Field::Reply | Field::Back | Field::Note | Field::AgainNote => 0,
             };
             fields.push((SpokenInto { field, round }, its));
         };
@@ -191,10 +193,13 @@ impl Question {
     }
 
     pub(crate) fn is_said(&mut self, into: &SpokenInto, said: &Said) {
+        if into.field == Field::AgainNote {
+            return;
+        }
         let round = self.record.as_ref().and_then(Record::round);
         let is_here = match &into.field {
             Field::Question(_) | Field::Own(_) => round.unwrap_or_default() == into.round,
-            Field::Words | Field::Reply | Field::Back | Field::Note => true,
+            Field::Words | Field::Reply | Field::Back | Field::Note | Field::AgainNote => true,
         };
         let shown = self.screen.get(&into.field).filter(|_| is_here).cloned();
         let text = match &shown {

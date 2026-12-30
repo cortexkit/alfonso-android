@@ -126,6 +126,7 @@
 //! `notes` and `photos` what goes along with an answer, `hiring` the yes and the no to a proposal, and `show` builds the page. `wire` writes the requests and reads the replies.
 //! `outcome` is for others: how a question stands, for a row that only names it.
 
+mod again;
 mod answer;
 mod events;
 mod form;
@@ -145,6 +146,7 @@ mod taps;
 mod turn;
 mod wire;
 
+pub use again::{AgainAction, AgainBlocked, ClosedActions, EarlierOutcome, Previous, ReopenedBy};
 pub use answer::{Answer, Given};
 pub use events::{
     Action, AnswerError, Around, Command, Computer, DecimalMark, Event, Field, HalfWritten, Listed,

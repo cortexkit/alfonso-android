@@ -8,6 +8,8 @@ use phone_notes::{Count, Problem as NotesProblem, ReviewId};
 use phone_views::{Asker, ComputerName};
 use phone_words::Written;
 
+use crate::{AgainBlocked, ClosedActions, Previous};
+
 /// The whole page.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Page {
@@ -29,6 +31,10 @@ pub struct Page {
     pub about: Option<Arc<About>>,
     /// It's put off, but still open.
     pub kept: Option<Kept>,
+    /// What can be done with the last outcome, if the computer says.
+    pub closed_actions: Option<ClosedActions>,
+    /// What happened before this reopening, only on the open question.
+    pub previous: Option<Previous>,
     /// What happens if nobody answers. Only while it's open.
     pub silence: Option<Silence>,
     /// The document that it's about, if it asks for a verdict on one. Only while it's open.
@@ -825,6 +831,10 @@ pub enum What {
     Keep,
     /// Not to put it off any more.
     TakeBack,
+    /// To reopen a closed question.
+    OpenAgain,
+    /// To reopen a closed question and park it in the same step.
+    ParkAgain,
     /// To dismiss it.
     Dismiss,
 }
@@ -832,6 +842,8 @@ pub enum What {
 /// Why something wasn't done.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Why {
+    /// The question cannot be opened again.
+    AgainBlocked(AgainBlocked),
     /// The computer couldn't be reached.
     Unreachable,
     /// The computer said that it no longer knows this phone.

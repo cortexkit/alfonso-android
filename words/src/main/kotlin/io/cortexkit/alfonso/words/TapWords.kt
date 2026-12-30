@@ -99,7 +99,8 @@ object TapWords {
     fun kind(kind: Kind): Sentence = when (kind) {
         Kind.Answer -> say(R.string.kind_answer)
         Kind.Clarify -> say(R.string.kind_ask_back)
-        Kind.KeepForLater -> say(R.string.kind_park)
+        Kind.KeepForLater, Kind.ParkClosed -> say(R.string.kind_park)
+        Kind.OpenAgain -> say(R.string.again_open)
         Kind.Dismiss -> say(R.string.kind_dismiss)
         Kind.Approve -> say(R.string.kind_approve)
         Kind.Stop -> say(R.string.kind_stop)

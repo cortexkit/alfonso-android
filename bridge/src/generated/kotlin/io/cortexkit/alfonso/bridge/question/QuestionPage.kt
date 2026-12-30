@@ -35,6 +35,10 @@ data class Page(
     val about: About?,
     /** It's put off, but still open. */
     val kept: Kept?,
+    /** What can be done with the last outcome, if the computer says. */
+    val closedActions: ClosedActions?,
+    /** What happened before this reopening, only on the open question. */
+    val previous: Previous?,
     /** What happens if nobody answers. Only while it's open. */
     val silence: Silence?,
     /** The document that it's about, if it asks for a verdict on one. Only while it's open. */
@@ -889,12 +893,21 @@ enum class What {
     /** Not to put it off any more. */
     TakeBack,
 
+    /** To reopen a closed question. */
+    OpenAgain,
+
+    /** To reopen a closed question and park it in the same step. */
+    ParkAgain,
+
     /** To dismiss it. */
     Dismiss,
 }
 
 /** Why something wasn't done. */
 sealed interface Why {
+    /** The question cannot be opened again. */
+    data class AgainBlocked(val reason: io.cortexkit.alfonso.bridge.question.AgainBlocked) : Why
+
     /** The computer couldn't be reached. */
     data object Unreachable : Why
 

@@ -71,9 +71,19 @@ impl Details {
 
     /// The list of closed questions, as it is now. The open ones are on the home page's list for all Fonsos.
     pub fn asks(&self) -> AsksPage {
+        self.asks_excluding_open(&BTreeSet::new())
+    }
+
+    /// The pending list is read separately from the history. Don't show its questions twice, but keep the history's cursor.
+    pub fn asks_excluding_open(&self, open: &BTreeSet<QuestionId>) -> AsksPage {
         AsksPage {
             first: self.first(Tab::Asks, &self.asks),
-            closed: self.asks.rows().cloned().collect(),
+            closed: self
+                .asks
+                .rows()
+                .filter(|row| !open.contains(&row.id))
+                .cloned()
+                .collect(),
             older: self.older_of(Tab::Asks, &self.asks),
             unreadable: crate::count(self.asks.unreadable().count()),
         }

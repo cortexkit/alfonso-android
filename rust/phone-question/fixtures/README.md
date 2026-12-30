@@ -12,6 +12,9 @@ hired Fonso that went to its head (`ask-recipient-v1-pretag`, 26 December 2026, 
 The three refusals with `causes`, `ask-dismiss-checked-v1/dismiss-stale-refused.json`, `ask-keep-for-later-v1/refused-not-open.json` and
 `refused-not-user.json`, come from the version after 0.1.2, before its tag. Only the causes are new in them.
 
+The service that answers `ask.get` and `ask.reopen` publishes these exchanges in the Agent Coordination
+tag `ask-open-again-v1.1`. The copy here includes its original README and checksums.
+
 | Folder | Files here |
 |---|---|
 | `ask-attachments-v1` | 17 |
@@ -20,6 +23,7 @@ The three refusals with `causes`, `ask-dismiss-checked-v1/dismiss-stale-refused.
 | `ask-form-v1` | 7 |
 | `ask-head-agent-v1` | 2 |
 | `ask-keep-for-later-v1` | 7 |
+| `ask-open-again-v1.1` | 23 |
 | `ask-recipient-v1` | 5 |
 | `ask-thread-delivered-v1` | 3 |
 | `phone-watch-v1` | 1 |

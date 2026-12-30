@@ -1,11 +1,11 @@
 //! The way of a tap: waiting for its computer, the line on the disk, sending, and what each kind does after a doubt.
 
 use phone_changes::{
-    Action, AgreeToPost, AnswerQuestion, Answers, ApplyPlan, Approve, Call, Clarify, ClearDnd,
-    Command, CommandId, ComputerId, CreateRoom, Dismiss, Done, End, EndRoom, Event, Given, Invite,
-    Keep, KeepForLater, Kind, Leave, Member, Model, Notes, OfAFeature, Order, Outcome, Refused,
-    Remove, Revoke, RunCommand, RunState, Runs, SavedReset, SetDnd, StartMove, Stop, StopMove,
-    StorageTrouble, Tap, Unmute, UseSavedReset, When, Whom, Why, WhyNot,
+    Action, AgainQuestion, AgreeToPost, AnswerQuestion, Answers, ApplyPlan, Approve, Call, Clarify,
+    ClearDnd, Command, CommandId, ComputerId, CreateRoom, Dismiss, Done, End, EndRoom, Event,
+    Given, Invite, Keep, KeepForLater, Kind, Leave, Member, Model, Notes, OfAFeature, Order,
+    Outcome, Refused, Remove, Revoke, RunCommand, RunState, Runs, SavedReset, SetDnd, StartMove,
+    Stop, StopMove, StorageTrouble, Tap, Unmute, UseSavedReset, When, Whom, Why, WhyNot,
 };
 use serde_json::json;
 
@@ -24,7 +24,12 @@ fn a_phone_refused_stops_only_unsent_answers_and_decisions() {
     for (tap, _) in each().into_iter().filter(|(tap, _)| {
         matches!(
             tap.kind(),
-            Kind::Answer | Kind::Clarify | Kind::Dismiss | Kind::Approve
+            Kind::Answer
+                | Kind::Clarify
+                | Kind::Dismiss
+                | Kind::Approve
+                | Kind::OpenAgain
+                | Kind::ParkClosed
         )
     }) {
         let id = phone.tap(tap);
@@ -180,6 +185,22 @@ pub fn each() -> Vec<(Tap, &'static str)> {
             STOPPING,
         ),
         (of_a_feature("feature.tap", None), r#"["whatever it says"]"#),
+        (
+            Tap::OpenAgain(AgainQuestion {
+                question: question(),
+                revision: 1,
+                note: None,
+            }),
+            r#"{"id":"ask-1","revision":2,"previous":{"outcome":"answered"}}"#,
+        ),
+        (
+            Tap::ParkClosed(AgainQuestion {
+                question: question(),
+                revision: 1,
+                note: None,
+            }),
+            r#"{"id":"ask-1","kept_for_later":{"at_ms":1}}"#,
+        ),
     ];
     let kinds: Vec<Kind> = taps.iter().map(|(tap, _)| tap.kind()).collect();
     assert_eq!(kinds, Kind::ALL, "one of each");

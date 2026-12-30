@@ -132,6 +132,7 @@ fun QuestionScreen(page: Page?, opening: Long, coming: List<Coming>, pictures: L
     val isNewText = page?.notice.let { it is Notice.AnswerSent || it is Notice.AlreadyAnswered || it is Notice.Updated || it is Notice.FormChanged }
     // What has changed stands at the top, and whoever has just sent an answer is at the other end of the page.
     LaunchedEffect(page?.notice?.takeIf { isNewText }) { if (isNewText) list.goTo(0) }
+    LaunchedEffect(page?.previous) { if (page?.previous != null) list.goTo(0) }
     var sheet by rememberSaveable { mutableStateOf(OnTop.Nothing) }
     val isForAnother = page?.recipient != null
     // Once the person has read it as a question to another Fonso, it stays laid out like that, also when it's passed on to them.
@@ -148,11 +149,13 @@ fun QuestionScreen(page: Page?, opening: Long, coming: List<Coming>, pictures: L
         // What happens without an answer is only said to the person. Above the options it would push them down when the question is passed on.
         if (!isPassedOn) silence(page)
         ended(scope)
+        previousOutcome(page)
         if (isForAnother) toRead(scope) else if (page.answering != null) answers(scope)
         if (isPassedOn) silence(page)
         unsent(scope)
         talks(scope)
         puts(scope)
+        closedActions(scope)
     }
     if (page != null) when (sheet) {
         OnTop.Nothing -> Unit
@@ -412,6 +415,8 @@ fun OnQuestion.seenOn(page: Long): OnQuestion = when (this) {
     is OnQuestion.Decline -> OnQuestion.Decline(page)
     is OnQuestion.AskBack -> OnQuestion.AskBack(page)
     is OnQuestion.Dismiss -> OnQuestion.Dismiss(page)
+    is OnQuestion.Again -> OnQuestion.Again(page, action, confirm)
+    is OnQuestion.CancelAgain -> OnQuestion.CancelAgain(page)
     is OnQuestion.DeleteWords -> OnQuestion.DeleteWords(page)
     is OnQuestion.Typed, is OnQuestion.Chose, is OnQuestion.Ticked, is OnQuestion.OwnWords, is OnQuestion.Stepped, OnQuestion.Keep, OnQuestion.TakeBack,
     OnQuestion.Recall, OnQuestion.WithoutNotes, OnQuestion.TryNow,

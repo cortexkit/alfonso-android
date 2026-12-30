@@ -483,6 +483,8 @@ const LEFT_OUT: &[(&str, Option<&str>, Option<&str>)] = &[
     // Taps that the rules of a page give inside Rust, because only they know what was on the screen. As a command of a screen the core
     // refuses them.
     ("phone_changes::Tap::UseSavedReset", None, None),
+    ("phone_changes::Tap::OpenAgain", None, None),
+    ("phone_changes::Tap::ParkClosed", None, None),
     ("phone_changes::Tap::ApplyPlan", None, None),
     ("phone_changes::Tap::StartMove", None, None),
     ("phone_changes::Tap::StopMove", None, None),
@@ -821,6 +823,10 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_question::Silence::AheadAt::0", "at"),
     ("phone_question::Way::Reached::0", "at"),
     ("phone_question::Why::Refused::0", "code"),
+    ("phone_question::Why::AgainBlocked::0", "reason"),
+    ("phone_question::ClosedActions::Blocked::0", "reason"),
+    ("phone_question::EarlierOutcome::Answered::0", "answer"),
+    ("phone_question::EarlierOutcome::Defaulted::0", "answer"),
     ("phone_core::OnCommands::Pick::0", "command"),
     ("phone_commands::Given::Choice::0", "value"),
     ("phone_commands::Given::Switch::0", "is_on"),

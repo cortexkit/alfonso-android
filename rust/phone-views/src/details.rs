@@ -20,7 +20,7 @@ use phone_merge::{ComputerKey, FonsoId, FonsoRow, Keyed, Location, Millis, Quest
 use phone_wire::RunningWork;
 
 use crate::{
-    bell::NeedsRow,
+    bell::{NeedsKey, NeedsRow},
     computers::ComputerName,
     facts::Facts,
     fonso::{BoardTrouble, Phone},
@@ -630,6 +630,7 @@ pub(crate) struct DetailsPage {
     work: Page<WorkLine, DetailsFacts>,
     open: Page<NeedsRow, ()>,
     closed: Page<ClosedLine, ()>,
+    open_questions: BTreeSet<QuestionId>,
     timeline: Page<EventLine, ()>,
     /// The work whose card is open.
     card: Option<WorkKey>,
@@ -697,6 +698,7 @@ impl DetailsPage {
             work: Page::new(DetailsFacts::default()),
             open: Page::new(()),
             closed: Page::new(()),
+            open_questions: BTreeSet::new(),
             timeline: Page::new(()),
             card: None,
             awaited: None,
@@ -784,7 +786,16 @@ impl DetailsPage {
     ) {
         let is_its_own =
             |need: &&NeedsRow| (need.fonso.as_ref()).is_some_and(|asker| asker.fonso == self.fonso);
-        let open = phone.bell.iter().filter(is_its_own).cloned().collect();
+        let open: Vec<_> = phone.bell.iter().filter(is_its_own).cloned().collect();
+        let open_questions = open
+            .iter()
+            .filter_map(|row| match &row.key {
+                NeedsKey::Question(id) if !row.ended => Some(id.clone()),
+                _ => None,
+            })
+            .collect();
+        let open_changed = self.open_questions != open_questions;
+        self.open_questions = open_questions;
         self.open.set(open, ());
 
         let Some(history) = histories.find(&self.fonso) else {
@@ -822,6 +833,8 @@ impl DetailsPage {
         });
         if mem::take(&mut self.is_stale) || cause_place_changed {
             self.make_lists(&history.details, view.as_ref());
+        } else if open_changed {
+            self.beside.1 = self.make_closed(&history.details);
         }
         let row = phone.fonsos.iter().find(|row| row.fonso == self.fonso);
         let holder = row.and_then(|row| match &row.location {
@@ -882,9 +895,7 @@ impl DetailsPage {
             .chain(work.paused.into_iter().map(line(WorkPart::Paused)))
             .chain(work.others.into_iter().map(line(WorkPart::Other)));
         self.work.set_rows(lines.collect());
-        let closed = details.asks();
-        self.closed
-            .set_rows(closed.closed.into_iter().map(ClosedLine).collect());
+        let of_asks = self.make_closed(details);
         let timeline = details.timeline();
         self.timeline
             .set_rows(timeline.events.into_iter().map(EventLine).collect());
@@ -900,17 +911,23 @@ impl DetailsPage {
             running_count: work.running_count,
             paused_count: work.paused_count,
         };
-        let of_asks = ListFacts {
-            first: closed.first,
-            older: closed.older,
-            unreadable: closed.unreadable,
-        };
         let of_events = ListFacts {
             first: timeline.first,
             older: timeline.older,
             unreadable: timeline.unreadable,
         };
         self.beside = (of_work, of_asks, of_events);
+    }
+
+    fn make_closed(&mut self, details: &Details) -> ListFacts {
+        let closed = details.asks_excluding_open(&self.open_questions);
+        self.closed
+            .set_rows(closed.closed.into_iter().map(ClosedLine).collect());
+        ListFacts {
+            first: closed.first,
+            older: closed.older,
+            unreadable: closed.unreadable,
+        }
     }
 
     pub(crate) fn has_news(&self) -> bool {

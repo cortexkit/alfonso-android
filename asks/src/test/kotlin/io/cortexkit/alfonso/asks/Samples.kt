@@ -92,7 +92,8 @@ internal val none = Count(0, 0, 0)
 private val nothing = Allowed.No(io.cortexkit.alfonso.bridge.question.NotYet.Nothing)
 
 internal fun page(answering: Answering? = Answering.Plain(options, field())) = Page(
-    number = 7, QuestionId("a"), Who(asker("Juniper"), isWorker = false), recipient = null, ComputerName("home-pc", null), about(), kept = null, Silence.Waits, document = null,
+    number = 7, QuestionId("a"), Who(asker("Juniper"), isWorker = false), recipient = null, ComputerName("home-pc", null), about(), kept = null,
+    closedActions = null, previous = null, Silence.Waits, document = null,
     WaitingNotes(emptyList(), none), proposal = null, answering, answerPhotos = null, thread = emptyList(), back = field(), backPhotos = null, note = field(),
     Can(nothing, nothing, nothing, Allowed.Yes, Allowed.Yes), Open,
     sending = null, moving = false, armed = null, notice = null, ownWords = emptyList(),

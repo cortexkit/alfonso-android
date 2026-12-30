@@ -1144,6 +1144,20 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatOnQuestion.addVariant(to, FlatOnQuestionVariant.TakeBack)
             FlatOnQuestion.endOnQuestion(to)
         }
+        is OnQuestion.Again -> {
+            FlatOnQuestion.startOnQuestion(to)
+            FlatOnQuestion.addVariant(to, FlatOnQuestionVariant.Again)
+            FlatOnQuestion.addPage(to, from.page)
+            FlatOnQuestion.addAction(to, from.action.ordinal)
+            FlatOnQuestion.addConfirm(to, from.confirm)
+            FlatOnQuestion.endOnQuestion(to)
+        }
+        is OnQuestion.CancelAgain -> {
+            FlatOnQuestion.startOnQuestion(to)
+            FlatOnQuestion.addVariant(to, FlatOnQuestionVariant.CancelAgain)
+            FlatOnQuestion.addPage(to, from.page)
+            FlatOnQuestion.endOnQuestion(to)
+        }
         is OnQuestion.Dismiss -> {
             FlatOnQuestion.startOnQuestion(to)
             FlatOnQuestion.addVariant(to, FlatOnQuestionVariant.Dismiss)
