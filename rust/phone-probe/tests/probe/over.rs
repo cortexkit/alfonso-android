@@ -40,6 +40,8 @@ fn a_command_is_followed_to_its_end_and_the_chat_stands_where_it_stood() {
         chat.prints("bed 1 is wet\nbed 2 is wet\nand now the third one, which takes longer\n");
     });
     let mut script = paired(&world, &folder);
+    // Pairing shows random words to compare, and "garden" can be one of them.
+    let paired = script.transcript.len();
     let calls = calls(&mut script);
     let [read, runs] = &calls[..] else {
         panic!("{calls:?}")
@@ -58,7 +60,7 @@ fn a_command_is_followed_to_its_end_and_the_chat_stands_where_it_stood() {
     let not_yet = json!({"until": {"step": "Ada", "complete": true}, "timeout_ms": 1_000});
     assert_eq!(script.fails("wait", not_yet).0, "timeout");
     // Nobody has asked for words.
-    let all = script.transcript.join("\n");
+    let all = script.transcript[paired..].join("\n");
     assert!(!all.contains("sprinkle") && !all.contains("garden") && !all.contains("is wet"));
     let page = state(&mut script, "step");
     assert_eq!(page["in"]["command"]["words"], "sprinkle --all");

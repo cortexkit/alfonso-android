@@ -46,6 +46,8 @@ fn a_chat_opens_and_says_with_each_word_only_the_word() {
         chat.rest();
     });
     let mut script = paired(&world, &folder);
+    // Pairing shows random words to compare, and "garden" can be one of them.
+    let paired = script.transcript.len();
     let chat = json!({"page": "chat", "fonso": "Ada"});
     let code = script.fails("state", chat.clone()).0;
     assert_eq!(code, "not_shown");
@@ -56,7 +58,7 @@ fn a_chat_opens_and_says_with_each_word_only_the_word() {
     assert_eq!(page["rows"][0]["kind"], "person");
     assert_eq!(page["rows"][0]["length"], 25);
     assert_eq!(page["rows"][1]["kind"], "words");
-    let all = script.transcript.join("\n");
+    let all = script.transcript[paired..].join("\n");
     assert!(!all.contains("garden") && !all.contains("Sunflowers"));
     assert_eq!(
         words(&state(&mut script)),
