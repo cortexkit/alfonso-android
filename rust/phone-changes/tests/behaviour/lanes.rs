@@ -92,7 +92,7 @@ fn every_tap_names_what_it_has_to_wait_for_and_none_waits_here() {
         [
             ("ask.persist_answer", Order::Now),
             ("ask.request_clarification", question.clone()),
-            ("ask.keep_for_later", question),
+            ("ask.keep_for_later", question.clone()),
             ("ask.resolve_user_ask_checked", Order::Now),
             ("consent.answer", Order::Now),
             ("session.stop", Order::Now),
@@ -112,6 +112,8 @@ fn every_tap_names_what_it_has_to_wait_for_and_none_waits_here() {
             ("agent.switch_harness", Order::harness("agent_1")),
             ("agent.switch_harness_cancel", Order::Now),
             ("feature.tap", Order::feature("small", "one")),
+            ("ask.reopen", question.clone()),
+            ("ask.keep_for_later", question),
         ]
     );
 }
