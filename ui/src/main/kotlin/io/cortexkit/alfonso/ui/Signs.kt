@@ -215,6 +215,9 @@ enum class Sign(private val lines: String, internal val turns: Boolean = false) 
     Bookmark("M7 4.500h10v15l-5-4-5 4z"),
     Braces("M9 5c-2 0-2.500 1-2.500 2.500v2c0 1.500-.8 2.500-2 2.500 1.200 0 2 1 2 2.500v2c0 1.500.5 2.500 2.500 2.500M15 5c2 0 2.500 1 2.500 2.500v2c0 1.500.8 2.500 2 2.500-1.200 0-2 1-2 2.500v2c0 1.500-.5 2.500-2.500 2.500"),
     PersonPlus("M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM19 8v6m-3-3h6"),
+
+    /** Opens the explanations of a page. It has no circle of its own, because the round button is one. */
+    Info("M12 11v6.500M12 6.500v.3"),
     ;
 
     /** Read when it's needed for the first time, and then kept: most pages show a handful of them. */

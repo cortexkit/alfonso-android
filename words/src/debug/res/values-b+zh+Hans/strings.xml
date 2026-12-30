@@ -3425,7 +3425,6 @@
     <string name="quota_reset_storage">未发送。这部手机没能先把操作记录下来；没有记录，就可能误将重置机会多用一次。</string>
     <string name="quota_reset_unsure">没有收到响应，重置可能已经生效。再次按住即可确认，不会再用掉一次重置机会。</string>
     <string name="budgets_title">预算</string>
-    <string name="budgets_about">针对实际收费的支出设置限额：API 密钥、网关、预付余额、付费媒体和付费搜索。通过订阅进行的调用按 $0 计算，因为套餐费用是固定的。</string>
     <string name="budgets_reading">正在读取支出…</string>
     <string name="budgets_read">读取时间：%1$s</string>
     <string name="budgets_apply_on">这些限额适用于 %1$s。总额也计入其他电脑报告的同一天或同一月的支出。</string>
@@ -3443,13 +3442,10 @@
     <string name="budgets_older">%1$s 上的“支出跟踪”暂时无法限制支出。请更新 %2$s 上的 CortexKit，然后再设置限额。</string>
     <string name="budgets_closed">这部手机暂时无法读取 %1$s 的支出。</string>
     <string name="budgets_as_of">这里显示的是截至 %1$s 的金额。</string>
-    <string name="budgets_overall">总计</string>
     <string name="budgets_by_computer">按电脑</string>
     <string name="budgets_fonsos">Fonso</string>
     <string name="budgets_projects">项目</string>
-    <string name="budgets_sign_ins">按用量收费的登录</string>
     <string name="budgets_media">生成的媒体</string>
-    <string name="budgets_at_limit">已达到限额</string>
     <string name="budgets_reached">已达到的限额</string>
     <plurals name="budget_uncounted">
         <item quantity="other">%2$s 本月调用了 %1$d 次。由于尚未设置计费方式，费用不计入任何限额。</item>
@@ -3462,21 +3458,13 @@
         <item quantity="other">本月调用 %1$d 次</item>
     </plurals>
     <string name="budget_another_key">另一个 API 密钥</string>
-    <string name="budget_all_usage">所有付费用量</string>
-    <string name="budget_all_usage_text">所有 Fonso、项目和登录合计</string>
-    <string name="budget_every_fonso">每个 Fonso</string>
-    <string name="budget_every_fonso_text">适用于没有单独设置限额的 Fonso</string>
     <string name="budget_another_sign_in">另一个登录</string>
-    <string name="budget_own_limits">有单独的限额</string>
-    <string name="budget_uses_default">使用适用于每个 Fonso 的限额</string>
     <string name="budget_api_key">API 密钥</string>
     <string name="budget_api_key_named">API 密钥 · %1$s</string>
     <plurals name="budget_folded">
         <item quantity="other">另有 %1$d 个本月没有支出</item>
     </plurals>
     <string name="budget_not_synced">尚未同步</string>
-    <string name="budget_reported">报告时间：%1$s</string>
-    <string name="budget_out_of_date">数据未更新 · 上次报告：%1$s</string>
     <string name="budget_no_report">还没有报告</string>
     <string name="budget_differs_limits">它的限额不同。</string>
     <string name="budget_differs_refuses">达到限额时，它会拒绝付费工作。</string>
@@ -3489,18 +3477,11 @@
     <string name="budget_today">今天</string>
     <string name="budget_this_month">本月</string>
     <string name="budget_of">/ %1$s</string>
-    <string name="budget_no_limit">无限额</string>
     <string name="budget_mark_refuses">已达到限额</string>
     <string name="budget_mark_asks">会先询问你</string>
-    <string name="budget_held">今天显示的金额中，有 %1$s 是为正在进行的工作预留的。实际费用确定前，这笔预留金额仍算在今天的总额里。</string>
-    <plurals name="budget_not_priced">
-        <item quantity="other">还有 %1$d 次付费调用未确定费用，今天的支出可能还会上升。</item>
-    </plurals>
-    <string name="budget_parts">已付 %1$s · 已预留 %2$s · 预计 %3$s</string>
     <string name="budget_only_today">这份报告计入今天，但不计入本月。</string>
     <string name="budget_only_month">这份报告计入本月，但不计入今天。</string>
     <string name="budget_counts_nothing">这份报告不计入今天，也不计入本月。</string>
-    <string name="budget_includes_last">这个总额包含最近一次报告的金额。</string>
     <string name="budget_media_on">这些规则适用于 %1$s。语音消息、听写和通话不计入。</string>
     <string name="budget_media_across">这些规则适用于 %1$s。采用相同规则和周期的电脑，会合并计算 Fonso 生成媒体的支出。语音消息、听写和通话不计入。</string>
     <string name="budget_media_alone">这些规则适用于 %1$s。媒体预算只计算 %1$s 上的支出。语音消息、听写和通话不计入。</string>
@@ -3508,17 +3489,10 @@
     <plurals name="budget_media_hidden">
         <item quantity="other">有 %1$d 条规则无法在这部手机上显示。</item>
     </plurals>
-    <string name="budget_media_default">每次都询问（默认）</string>
-    <string name="budget_media_default_text">没有相符的规则时适用。</string>
-    <string name="budget_change_on">请在 %1$s 上的 Alfonso 中更改这项设置。</string>
-    <string name="budget_refuses">拒绝</string>
     <string name="budget_refuses_text">超出限额的付费工作会被拒绝。正在运行的任务会暂停，等你提高限额，或等当天或当月结束后再继续。</string>
-    <string name="budget_asks">先询问我</string>
     <string name="budget_asks_text">你会收到一张批准卡片，上面写着这项工作可以追加多少支出。你可以允许这笔支出，也可以不允许。</string>
     <string name="budget_asks_extra">通话和听写都无法等你在批准卡片上回答。达到限额时，会结束通话或听写，并告诉你原因。</string>
-    <string name="budget_goes_on">%1$s 无法连接其他电脑时：继续工作</string>
     <string name="budget_goes_on_text">检查限额时，会以最近一次报告的本周期总额为准。</string>
-    <string name="budget_stops">%1$s 无法连接其他电脑时：停止付费工作</string>
     <string name="budget_stops_text">如果 %1$s 连续 60 秒未同步，受常规支出限额约束的工作就会停止，直到 %1$s 完成同步。</string>
     <string name="budget_stops_media">只有媒体预算仍按上次已知的总额计算。</string>
     <string name="budget_a_sign_in">一个登录</string>

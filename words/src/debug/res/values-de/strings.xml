@@ -3537,7 +3537,6 @@
     <string name="quota_reset_storage">Nicht gesendet. Dieses Telefon konnte den Versuch vorher nicht speichern, und ohne das könnte aus Versehen ein zweiter Reset verwendet werden.</string>
     <string name="quota_reset_unsure">Die Antwort ging verloren, der Reset hat also vielleicht schon geklappt. Halte die Taste noch einmal gedrückt, um es herauszufinden. Ein zweiter Reset kann dabei nicht verwendet werden.</string>
     <string name="budgets_title">Budgets</string>
-    <string name="budgets_about">Diese Limits gelten für tatsächliche Kosten: für API-Schlüssel, Gateways, vorausbezahltes Guthaben, bezahlte Medien und bezahlte Suchanfragen. Ein Aufruf im Abo zählt mit 0 $, weil der Tarif einen festen Preis hat.</string>
     <string name="budgets_reading">Ausgaben werden geladen…</string>
     <string name="budgets_read">Stand: %1$s</string>
     <string name="budgets_apply_on">Diese Limits gelten auf %1$s. Die Summen enthalten auch Ausgaben, die andere Computer für denselben Tag oder Monat gemeldet haben.</string>
@@ -3555,13 +3554,10 @@
     <string name="budgets_older">„Ausgabenübersicht“ kann auf %1$s noch keine Ausgaben begrenzen. Aktualisiere CortexKit auf %2$s, um Limits festzulegen.</string>
     <string name="budgets_closed">Dieses Telefon kann die Ausgaben von %1$s noch nicht lesen.</string>
     <string name="budgets_as_of">Du siehst die Beträge mit dem Stand %1$s.</string>
-    <string name="budgets_overall">Insgesamt</string>
     <string name="budgets_by_computer">Nach Computer</string>
     <string name="budgets_fonsos">Fonsos</string>
     <string name="budgets_projects">Projekte</string>
-    <string name="budgets_sign_ins">Anmeldungen mit Kosten pro Nutzung</string>
     <string name="budgets_media">Erzeugte Medien</string>
-    <string name="budgets_at_limit">Am Limit</string>
     <string name="budgets_reached">Erreichte Limits</string>
     <plurals name="budget_uncounted">
         <item quantity="one">Die Kosten für %2$s zählen zu keinem Limit. Diesen Monat: %1$d Aufruf. Wie der Anbieter abrechnet, ist nicht angegeben.</item>
@@ -3577,13 +3573,7 @@
         <item quantity="other">%1$d Aufrufe in diesem Monat</item>
     </plurals>
     <string name="budget_another_key">Ein anderer API-Schlüssel</string>
-    <string name="budget_all_usage">Bezahlte Nutzung insgesamt</string>
-    <string name="budget_all_usage_text">Alle Fonsos, Projekte und Anmeldungen zusammen</string>
-    <string name="budget_every_fonso">Jeder Fonso</string>
-    <string name="budget_every_fonso_text">Für jeden Fonso ohne eigenes Limit</string>
     <string name="budget_another_sign_in">Eine andere Anmeldung</string>
-    <string name="budget_own_limits">Eigene Limits</string>
-    <string name="budget_uses_default">Es gilt das Limit für jeden Fonso</string>
     <string name="budget_api_key">API-Schlüssel</string>
     <string name="budget_api_key_named">API-Schlüssel · %1$s</string>
     <plurals name="budget_folded">
@@ -3591,8 +3581,6 @@
         <item quantity="other">%1$d weitere Einträge ohne Ausgaben in diesem Monat</item>
     </plurals>
     <string name="budget_not_synced">Noch nicht synchronisiert</string>
-    <string name="budget_reported">Gemeldet: %1$s</string>
-    <string name="budget_out_of_date">Nicht mehr aktuell · Letzter Bericht: %1$s</string>
     <string name="budget_no_report">Noch kein Bericht</string>
     <string name="budget_differs_limits">Dort gelten andere Limits.</string>
     <string name="budget_differs_refuses">Ist dort ein Limit erreicht, wird bezahlte Arbeit abgelehnt.</string>
@@ -3605,19 +3593,11 @@
     <string name="budget_today">Heute</string>
     <string name="budget_this_month">Diesen Monat</string>
     <string name="budget_of">von %1$s</string>
-    <string name="budget_no_limit">kein Limit</string>
     <string name="budget_mark_refuses">Am Limit</string>
     <string name="budget_mark_asks">Fragt dich zuerst</string>
-    <string name="budget_held">Von der heutigen Summe sind %1$s für laufende Aufträge reserviert. Der Betrag zählt mit, bis die tatsächlichen Kosten feststehen.</string>
-    <plurals name="budget_not_priced">
-        <item quantity="one">Der Preis für %1$d kostenpflichtigen Aufruf steht noch nicht fest. Die heutigen Beträge können deshalb noch steigen.</item>
-        <item quantity="other">Die Preise für %1$d kostenpflichtige Aufrufe stehen noch nicht fest. Die heutigen Beträge können deshalb noch steigen.</item>
-    </plurals>
-    <string name="budget_parts">Berechnet %1$s · Reserviert %2$s · Geschätzt %3$s</string>
     <string name="budget_only_today">Dieser Bericht zählt für heute, aber nicht für diesen Monat.</string>
     <string name="budget_only_month">Dieser Bericht zählt für diesen Monat, aber nicht für heute.</string>
     <string name="budget_counts_nothing">Dieser Bericht zählt weder für heute noch für diesen Monat.</string>
-    <string name="budget_includes_last">In dieser Summe ist der zuletzt gemeldete Betrag enthalten.</string>
     <string name="budget_media_on">Diese Regeln gelten auf %1$s. Sprachnachrichten, Diktate und Anrufe zählen nicht.</string>
     <string name="budget_media_across">Diese Regeln gelten auf %1$s. Medien, die Fonsos erstellen, zählen über alle Computer mit derselben Regel und demselben Zeitraum zusammen. Sprachnachrichten, Diktate und Anrufe zählen nicht.</string>
     <string name="budget_media_alone">Diese Regeln gelten auf %1$s. Für Medienbudgets zählen nur die Ausgaben auf %1$s. Sprachnachrichten, Diktate und Anrufe zählen nicht.</string>
@@ -3626,17 +3606,10 @@
         <item quantity="one">%1$d Regel kann auf diesem Telefon nicht angezeigt werden.</item>
         <item quantity="other">%1$d Regeln können auf diesem Telefon nicht angezeigt werden.</item>
     </plurals>
-    <string name="budget_media_default">Jedes Mal fragen (Standard)</string>
-    <string name="budget_media_default_text">Gilt, wenn keine Regel passt.</string>
-    <string name="budget_change_on">Ändere diese Einstellung in Alfonso auf %1$s.</string>
-    <string name="budget_refuses">Ablehnen</string>
     <string name="budget_refuses_text">Bezahlte Arbeit, die ein Limit überschreiten würde, wird abgelehnt. Ein laufender Auftrag pausiert. Weiter geht es, wenn du das Limit erhöhst oder der Tag oder Monat endet.</string>
-    <string name="budget_asks">Mich zuerst fragen</string>
     <string name="budget_asks_text">Auf der Genehmigungskarte steht, wie viel der Auftrag mit deiner Zustimmung zusätzlich ausgeben darf. Du entscheidest, ob du diesen Betrag erlaubst.</string>
     <string name="budget_asks_extra">Anrufe und Diktate können nicht auf eine Genehmigung warten. Ist ein Limit erreicht, enden sie mit einem Hinweis.</string>
-    <string name="budget_goes_on">Wenn %1$s die anderen nicht erreicht: Weitermachen</string>
     <string name="budget_goes_on_text">Für die Limits zählen dann die zuletzt gemeldeten Summen für diesen Zeitraum.</string>
-    <string name="budget_stops">Wenn %1$s die anderen nicht erreicht: Bezahlte Arbeit stoppen</string>
     <string name="budget_stops_text">Wenn %1$s die Ausgaben 60 Sekunden lang nicht synchronisiert hat, stoppt Arbeit mit einem normalen Ausgabenlimit, bis %1$s wieder synchronisiert.</string>
     <string name="budget_stops_media">Nur für Medienbudgets zählen weiterhin die zuletzt bekannten Summen.</string>
     <string name="budget_a_sign_in">Eine Anmeldung</string>

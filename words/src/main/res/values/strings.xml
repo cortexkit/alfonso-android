@@ -5884,8 +5884,16 @@
     <!-- [budgets] What the Fonsos have spent, and the limits for it. Media are pictures, videos, speech and music that a paid service makes. A sign-in is an account or a key for a service. -->
     <!-- Title of the page. -->
     <string name="budgets_title">Budgets</string>
+    <!-- Title of a sheet with explanations, and the name of the button that opens it. -->
+    <string name="budget_how">How limits work</string>
+    <!-- Heading above what the limits include. -->
+    <string name="budget_what_counts">What counts</string>
     <!-- “Gateways”: services that pass requests on to several AI companies. -->
-    <string name="budgets_about">Limits on money that is really charged: API keys, gateways, prepaid credit, paid media and paid searches. A call on a subscription counts as $0, because the plan’s fee is fixed.</string>
+    <string name="budget_what_counts_text">Only money that is really charged: API keys, gateways, prepaid credit, paid media and searches. Subscriptions count as $0.</string>
+    <!-- “Plan”: a subscription. -->
+    <string name="budget_what_counts_extras">What you use beyond a plan and pay for counts, too.</string>
+    <!-- Heading above on which computer the limits are set. -->
+    <string name="budget_whose">Whose limits these are</string>
     <string name="budgets_reading">Reading what was spent…</string>
     <!-- At the top of the page: when the amounts were read. The past of the verb. -->
     <string name="budgets_read">Read <xliff:g id="age" example="5 min ago">%1$s</xliff:g></string>
@@ -5894,6 +5902,7 @@
     <string name="budgets_zone">Days and months follow <xliff:g id="zone" example="Madrid">%1$s</xliff:g>.</string>
     <!-- A day begins at midnight there. -->
     <string name="budgets_zone_id">Days and months follow the time zone “<xliff:g id="zone" example="Europe/Madrid">%1$s</xliff:g>”.</string>
+    <string name="budgets_zone_unknown">The time zone for days and months isn’t known.</string>
     <string name="budgets_no_limits">No general spending limits are set on <xliff:g id="computer" example="Studio">%1$s</xliff:g>. Media rules are separate.</string>
     <!-- Entry: the limits on this computer are others than on the one above. -->
     <string name="budgets_differ">Limits differ on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
@@ -5910,19 +5919,45 @@
     <string name="budgets_older"><xliff:g id="computer" example="Studio">%1$s</xliff:g>’s Spending Tracker can’t limit spending yet. Update CortexKit on <xliff:g id="computer" example="Studio">%2$s</xliff:g> to set limits.</string>
     <string name="budgets_closed">This phone can’t read <xliff:g id="computer" example="Studio">%1$s</xliff:g>’s spending yet.</string>
     <string name="budgets_as_of">These are the amounts as of <xliff:g id="time" example="24 Dec, 14:05">%1$s</xliff:g>.</string>
-    <!-- Heading above what everybody has spent together. -->
-    <string name="budgets_overall">Overall</string>
     <!-- Heading above what was spent on each computer. -->
-    <string name="budgets_by_computer">By computer</string>
+    <string name="budgets_by_computer">Computers</string>
     <!-- Heading above what each Fonso has spent. -->
     <string name="budgets_fonsos">Fonsos</string>
     <!-- Heading above what was spent for each project. -->
     <string name="budgets_projects">Projects</string>
-    <string name="budgets_sign_ins">Sign-ins that charge per use</string>
+    <!-- Heading above what was spent with each account or key that charges for every use. -->
+    <string name="budgets_per_use">Paid per use</string>
+    <!-- Button that leads to another page. “Quotas” is the title of that page. -->
+    <string name="budget_subscriptions_link">Subscriptions are on Quotas</string>
     <!-- Heading above the rules for media. -->
     <string name="budgets_media">Generated media</string>
-    <!-- Heading above what happens when a limit is used up. -->
-    <string name="budgets_at_limit">At a limit</string>
+    <!-- Heading above how the limits are set. -->
+    <string name="budgets_rules">Rules</string>
+    <!-- Entry: the limit that each Fonso has by itself. -->
+    <string name="budget_each_fonso">Limit for each Fonso</string>
+    <!-- Entry: the limit of each Fonso that has none of its own. -->
+    <string name="budget_each_other_fonso">Limit for each other Fonso</string>
+    <!-- In place of an amount: there is no such limit. -->
+    <string name="budget_none">None</string>
+    <!-- Entry, and a heading: what happens when a limit is used up. -->
+    <string name="budget_at_limit">At a limit</string>
+    <!-- What happens at a limit. -->
+    <string name="budget_work_refused">Paid work is refused</string>
+    <!-- Entry: what happens when a computer can’t reach the others. -->
+    <string name="budget_out_of_contact">Computers out of contact</string>
+    <!-- What happens when a computer can’t reach the others. -->
+    <string name="budget_work_goes_on">Paid work goes on</string>
+    <!-- What happens when a computer can’t reach the others. -->
+    <string name="budget_work_stops">Paid work stops</string>
+    <string name="budget_unreachable">If other computers can’t be reached</string>
+    <string name="budget_why_changes">Why today’s amount can change</string>
+    <!-- “Hold”: put aside. -->
+    <string name="budget_why_changes_text">Running jobs hold some money until their real cost is known. Calls without a price are added once they have one.</string>
+    <!-- Heading above what is set differently on other computers. -->
+    <string name="budget_differences">Differences between computers</string>
+    <!-- Heading above where one changes a limit. -->
+    <string name="budget_changing">Changing limits</string>
+    <string name="budget_changing_text">You change limits and media rules in Alfonso on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
     <!-- Heading above when limits were used up. “Reached” isn’t a command. -->
     <string name="budgets_reached">Limits reached</string>
     <!-- “Counts”: includes. {name} is a key for a service. -->
@@ -5943,17 +5978,8 @@
     </plurals>
     <!-- In place of the name of a key. An API key lets a program use a service. -->
     <string name="budget_another_key">Another API key</string>
-    <!-- Entry: what everybody has spent together. -->
-    <string name="budget_all_usage">All paid usage</string>
-    <string name="budget_all_usage_text">Every Fonso, project and sign-in together</string>
-    <!-- Entry: the limit that each Fonso has by itself. -->
-    <string name="budget_every_fonso">Every Fonso</string>
-    <string name="budget_every_fonso_text">For a Fonso with no limit of its own</string>
     <!-- In place of the name of an account or a key. -->
     <string name="budget_another_sign_in">Another sign-in</string>
-    <!-- Below a Fonso: somebody has set limits only for it. -->
-    <string name="budget_own_limits">Its own limits</string>
-    <string name="budget_uses_default">Uses the limit for every Fonso</string>
     <!-- Below the name of a company: what kind of access it is. A key lets a program use a service. -->
     <string name="budget_api_key">API key</string>
     <!-- Below the name of a company. {label} is the person’s own word for the key. -->
@@ -5964,10 +5990,12 @@
     </plurals>
     <!-- Below a computer: it hasn’t told the others what was spent there. -->
     <string name="budget_not_synced">Not synced yet</string>
-    <!-- Below a computer: when it last said what was spent there. -->
-    <string name="budget_reported">Reported <xliff:g id="time" example="today at 14:02">%1$s</xliff:g></string>
-    <!-- “Out of date”: old. -->
-    <string name="budget_out_of_date">Out of date · Last report <xliff:g id="time" example="24 Dec at 14:02">%1$s</xliff:g></string>
+    <!-- Below a computer: when it last said what was spent there. That is some time ago. -->
+    <string name="budget_last_report">Last report <xliff:g id="time" example="24 Dec at 14:02">%1$s</xliff:g></string>
+    <!-- Below a computer. “Its” is that computer’s. -->
+    <string name="budget_limits_differ">Its limits are different</string>
+    <!-- Below a computer. “Its” is that computer’s. -->
+    <string name="budget_rules_differ">Its rules are different</string>
     <!-- Below a computer: it hasn’t said what was spent there. -->
     <string name="budget_no_report">No report yet</string>
     <!-- “Its” is the other computer’s. -->
@@ -5990,28 +6018,27 @@
     <string name="budget_today">Today</string>
     <!-- Label below an amount. -->
     <string name="budget_this_month">This month</string>
+    <!-- Heading above a narrow column with the amounts of this month. Room for at most 9 letters. -->
+    <string name="budget_month">Month</string>
     <string name="budget_no_amount" translatable="false">—</string>
+    <!-- Read aloud in place of an amount that no computer has reported. On the screen it’s a dash. -->
+    <string name="budget_no_amount_said">not reported</string>
     <!-- Stands behind an amount: “$3.20 of $20.00”. -->
     <string name="budget_of">of <xliff:g id="amount" example="$20.00">%1$s</xliff:g></string>
-    <!-- Stands behind an amount or in its place. Small at the beginning. -->
-    <string name="budget_no_limit">no limit</string>
+    <!-- Below an amount. -->
+    <string name="budget_no_limit_line">No limit</string>
     <!-- Mark of a Fonso or an account: nothing more is spent. -->
     <string name="budget_mark_refuses">At its limit</string>
     <!-- Mark of a Fonso or an account: the person is asked before more is spent. -->
     <string name="budget_mark_asks">Asks you first</string>
-    <!-- “Held”: put aside. “It” is that amount. -->
-    <string name="budget_held"><xliff:g id="amount" example="$4.10">%1$s</xliff:g> of today’s amount is held for jobs that are running now. It is counted until their real cost is known.</string>
-    <!-- “Priced”: it’s known what it costs. -->
-    <plurals name="budget_not_priced">
-        <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> paid call isn’t priced yet, so today’s amounts may rise.</item>
-        <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> paid calls aren’t priced yet, so today’s amounts may rise.</item>
+    <!-- “Price”: it isn’t known what they cost. -->
+    <plurals name="budget_no_price">
+        <item quantity="one"><xliff:g id="calls" example="1">%1$d</xliff:g> call has no price yet</item>
+        <item quantity="other"><xliff:g id="calls" example="3">%1$d</xliff:g> calls have no price yet</item>
     </plurals>
-    <!-- Below an amount: what it’s made of. “Held”: put aside for work that goes on now. “Estimated”: the service names no price. -->
-    <string name="budget_parts">Charged <xliff:g id="charged" example="$1.20">%1$s</xliff:g> · Held <xliff:g id="held" example="$0.40">%2$s</xliff:g> · Estimated <xliff:g id="estimated" example="$0.10">%3$s</xliff:g></string>
     <string name="budget_only_today">This report counts for today but not for this month.</string>
     <string name="budget_only_month">This report counts for this month but not for today.</string>
     <string name="budget_counts_nothing">This report doesn’t count for today or this month.</string>
-    <string name="budget_includes_last">This total includes the last amount reported.</string>
     <string name="budget_media_on">These rules apply on <xliff:g id="computer" example="Studio">%1$s</xliff:g>. Voice messages, dictation and calls don’t count.</string>
     <!-- “Period”: day or month. -->
     <string name="budget_media_across">These rules apply on <xliff:g id="computer" example="Studio">%1$s</xliff:g>. Media made by Fonsos counts across computers with the same rule and period. Voice messages, dictation and calls don’t count.</string>
@@ -6022,23 +6049,12 @@
         <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> rule can’t be shown on this phone.</item>
         <item quantity="other"><xliff:g id="count" example="3">%1$d</xliff:g> rules can’t be shown on this phone.</item>
     </plurals>
-    <!-- Entry: what counts when there is no rule. -->
-    <string name="budget_media_default">Ask every time (default)</string>
-    <!-- “Matches”: is meant for it. -->
-    <string name="budget_media_default_text">Applies when no rule matches.</string>
-    <string name="budget_change_on">Change this setting in Alfonso on <xliff:g id="computer" example="Studio">%1$s</xliff:g>.</string>
-    <!-- What happens at a limit: the work isn’t done. -->
-    <string name="budget_refuses">Refuse</string>
     <string name="budget_refuses_text">Paid work over a limit is refused. A running job pauses, and goes on when you raise the limit or the day or month ends.</string>
-    <!-- What happens at a limit: the person is asked. -->
-    <string name="budget_asks">Ask me first</string>
     <!-- A card is a request on this phone. -->
     <string name="budget_asks_text">You get an approval card that says how much more the job may spend. You allow that much, or you don’t.</string>
     <!-- “Dictation”: speech that becomes text. -->
     <string name="budget_asks_extra">A call or a dictation can’t wait for a card. At a limit it ends, and says so.</string>
-    <string name="budget_goes_on">When <xliff:g id="computer" example="Studio">%1$s</xliff:g> can’t reach the others: Keep going</string>
     <string name="budget_goes_on_text">Limits are checked with the last totals reported for this period.</string>
-    <string name="budget_stops">When <xliff:g id="computer" example="Studio">%1$s</xliff:g> can’t reach the others: Stop paid work</string>
     <string name="budget_stops_text">If <xliff:g id="computer" example="Studio">%1$s</xliff:g> hasn’t synced for 60 seconds, work covered by a regular spending limit stops until <xliff:g id="computer" example="Studio">%1$s</xliff:g> syncs.</string>
     <string name="budget_stops_media">Only media allowances still use the last known totals.</string>
     <!-- In place of the name of an account or a key. -->
@@ -6065,6 +6081,10 @@
     <string name="budget_waits">Waiting for your answer</string>
     <!-- For which media a rule is: every kind. -->
     <string name="budget_all_media">All generated media</string>
+    <!-- For which media an entry is: every kind for which there is no rule. -->
+    <string name="budget_media_else">Everything else</string>
+    <!-- What happens without a rule: the person is asked each time. -->
+    <string name="budget_asks_always">Asks every time</string>
     <!-- For which media a rule is. -->
     <string name="budget_images">Images</string>
     <!-- For which media a rule is. -->

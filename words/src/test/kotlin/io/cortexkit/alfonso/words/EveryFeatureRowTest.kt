@@ -324,15 +324,38 @@ class EveryFeatureRowTest {
             }
             shown?.let { reply ->
                 ours { words.read(reply, it) }
-                ours(words.change(reply))
+                // What a rule is called and which computers have a row of their own depends on the other rows.
+                val fewer = reply.copy(rows = reply.rows.filter { it.what !is What.Computer && it.what !is What.Fonso && it.what !is What.MediaRule })
+                for (one in listOf(reply, fewer)) {
+                    words.differ(one).forEach(::ours)
+                    one.rows.mapNotNull { words.rule(it, one) }.forEach { rule -> (rule.values + rule.name).forEach(::ours) }
+                    // The zone and the missing limits are said once for each page, and the examples have all of them in one.
+                    for (about in one.rows.filter { it.what is What.About }) {
+                        words.explained(one.copy(rows = one.rows.filter { it === about || it.what !is What.About })).forEach { (it.lines + it.title).forEach(::ours) }
+                    }
+                }
+                ours(words.noLimit())
                 for (row in reply.rows) {
                     ours(words.title(row.what, reply))
-                    for (line in words.text(row.what, reply, moment()).indices) ours { words.text(row.what, reply, it).getOrNull(line) }
-                    (row.what as? What.Uncounted)?.let { ours(words.uncounted(it)) }
+                    ours(words.second(row.what))
+                    when (val what = row.what) {
+                        is What.Computer -> {
+                            ours { words.outOfDate(what.report, it) }
+                            words.differ(what).forEach(::ours)
+                        }
+                        is What.Uncounted -> {
+                            ours(words.uncounted(what))
+                            ours(words.calls(what))
+                        }
+                        is What.MediaRule -> ours(words.allows(what.mediaRule.allowance))
+                        is What.AboutMedia -> ours(words.hidden(what))
+                        is What.Reached -> ours { words.at(what, it) }
+                        else -> Unit
+                    }
                     row.amounts?.let { amounts ->
                         for (amount in listOf(amounts.today, amounts.month)) {
-                            ours(words.amount(amount, row.what))
-                            ours(words.limit(amount, row.what))
+                            ours(words.spent(amount))
+                            ours(words.limitOf(amount))
                         }
                         amounts.mark?.let { ours(words.mark(it)) }
                     }
@@ -358,7 +381,7 @@ class EveryFeatureRowTest {
         read(
             "budgets", reads, setOf("budgets_", "budget_"),
             labels = setOf(
-                "budgets_title", "budgets_about", "budget_uncounted_many", "budget_today", "budget_this_month",
+                "budgets_title", "budget_how", "budget_uncounted_many", "budget_today", "budget_this_month", "budget_month", "budget_no_amount_said", "budget_subscriptions_link",
                 "budget_check", "budget_check_fonso", "budget_check_project",
             ),
         )

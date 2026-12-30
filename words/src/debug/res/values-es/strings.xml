@@ -3649,7 +3649,6 @@
     <string name="quota_reset_storage">No enviado. Este teléfono no pudo registrarlo primero, y sin ese registro se podría gastar otro por error.</string>
     <string name="quota_reset_unsure">Se perdió la respuesta, así que puede que el restablecimiento se haya hecho. Mantén pulsado otra vez para comprobarlo sin gastar un segundo restablecimiento.</string>
     <string name="budgets_title">Presupuestos</string>
-    <string name="budgets_about">Límites para el dinero que se cobra de verdad: claves de API, pasarelas, saldo de prepago, contenido multimedia de pago y búsquedas de pago. Una llamada con una suscripción cuenta como $0, porque el precio del plan es fijo.</string>
     <string name="budgets_reading">Leyendo los gastos…</string>
     <string name="budgets_read">Última lectura: %1$s</string>
     <string name="budgets_apply_on">Estos límites se aplican en %1$s. Los totales incluyen los gastos que comunicaron otros equipos para el mismo día o mes.</string>
@@ -3667,13 +3666,10 @@
     <string name="budgets_older">«Control de gastos» todavía no puede limitar los gastos en %1$s. Para poner límites, actualiza CortexKit en %2$s.</string>
     <string name="budgets_closed">Este teléfono todavía no puede consultar los gastos de %1$s.</string>
     <string name="budgets_as_of">Se muestran los importes de la última lectura: %1$s.</string>
-    <string name="budgets_overall">En total</string>
     <string name="budgets_by_computer">Por equipo</string>
     <string name="budgets_fonsos">Fonsos</string>
     <string name="budgets_projects">Proyectos</string>
-    <string name="budgets_sign_ins">Sesiones con pago por uso</string>
     <string name="budgets_media">Contenido multimedia generado</string>
-    <string name="budgets_at_limit">Al llegar a un límite</string>
     <string name="budgets_reached">Límites alcanzados</string>
     <plurals name="budget_uncounted">
         <item quantity="one">El uso de %2$s no cuenta para ningún límite: %1$d llamada este mes y no se indicó cómo se paga.</item>
@@ -3692,13 +3688,7 @@
         <item quantity="other">%1$d llamadas este mes</item>
     </plurals>
     <string name="budget_another_key">Otra clave de API</string>
-    <string name="budget_all_usage">Todo el uso de pago</string>
-    <string name="budget_all_usage_text">Incluye todos los Fonsos, proyectos y sesiones</string>
-    <string name="budget_every_fonso">Cada Fonso</string>
-    <string name="budget_every_fonso_text">Para los Fonsos sin límite propio</string>
     <string name="budget_another_sign_in">Otra sesión</string>
-    <string name="budget_own_limits">Límites propios</string>
-    <string name="budget_uses_default">Se aplica el límite de «Cada Fonso»</string>
     <string name="budget_api_key">Clave de API</string>
     <string name="budget_api_key_named">Clave de API · %1$s</string>
     <plurals name="budget_folded">
@@ -3707,8 +3697,6 @@
         <item quantity="other">%1$d más no han gastado nada este mes</item>
     </plurals>
     <string name="budget_not_synced">Todavía sin sincronizar</string>
-    <string name="budget_reported">Último informe: %1$s</string>
-    <string name="budget_out_of_date">Desactualizado · Último informe: %1$s</string>
     <string name="budget_no_report">Todavía sin informe</string>
     <string name="budget_differs_limits">Sus límites son distintos.</string>
     <string name="budget_differs_refuses">Al llegar a un límite, rechaza el trabajo de pago.</string>
@@ -3721,20 +3709,11 @@
     <string name="budget_today">Hoy</string>
     <string name="budget_this_month">Este mes</string>
     <string name="budget_of">de %1$s</string>
-    <string name="budget_no_limit">sin límite</string>
     <string name="budget_mark_refuses">Límite alcanzado</string>
     <string name="budget_mark_asks">Te pregunta primero</string>
-    <string name="budget_held">Importe de hoy reservado para trabajos en curso: %1$s. La reserva cuenta hasta que se sepa cuánto han costado.</string>
-    <plurals name="budget_not_priced">
-        <item quantity="one">Todavía no se sabe el coste de %1$d llamada de pago. Los importes de hoy pueden subir.</item>
-        <item quantity="many">Todavía no se sabe el coste de %1$d de llamadas de pago. Los importes de hoy pueden subir.</item>
-        <item quantity="other">Todavía no se sabe el coste de %1$d llamadas de pago. Los importes de hoy pueden subir.</item>
-    </plurals>
-    <string name="budget_parts">Cobrado: %1$s · Reservado: %2$s · Estimado: %3$s</string>
     <string name="budget_only_today">Este informe cuenta para hoy, pero no para este mes.</string>
     <string name="budget_only_month">Este informe cuenta para este mes, pero no para hoy.</string>
     <string name="budget_counts_nothing">Este informe no cuenta para hoy ni para este mes.</string>
-    <string name="budget_includes_last">Este total incluye el último importe comunicado.</string>
     <string name="budget_media_on">Estas reglas se aplican en %1$s. Los mensajes de voz, el dictado y las llamadas no cuentan.</string>
     <string name="budget_media_across">Estas reglas se aplican en %1$s. El contenido multimedia generado por los Fonsos cuenta en todos los equipos con la misma regla y el mismo periodo. Los mensajes de voz, el dictado y las llamadas no cuentan.</string>
     <string name="budget_media_alone">Estas reglas se aplican en %1$s. Los presupuestos de contenido multimedia solo cuentan los gastos en %1$s. Los mensajes de voz, el dictado y las llamadas no cuentan.</string>
@@ -3744,17 +3723,10 @@
         <item quantity="many">%1$d de reglas no se pueden mostrar en este teléfono.</item>
         <item quantity="other">%1$d reglas no se pueden mostrar en este teléfono.</item>
     </plurals>
-    <string name="budget_media_default">Preguntar cada vez (predeterminado)</string>
-    <string name="budget_media_default_text">Se aplica si no hay ninguna regla que encaje.</string>
-    <string name="budget_change_on">Cambia este ajuste desde Alfonso en %1$s.</string>
-    <string name="budget_refuses">Rechazar</string>
     <string name="budget_refuses_text">Se rechaza el trabajo de pago que supere un límite. Un trabajo en curso se pone en pausa y continúa cuando subes el límite o cuando termina el día o el mes.</string>
-    <string name="budget_asks">Preguntarme primero</string>
     <string name="budget_asks_text">La tarjeta de aprobación te indica cuánto más puede gastar el trabajo. Tú decides si permites ese importe.</string>
     <string name="budget_asks_extra">Las llamadas y los dictados no pueden esperar una aprobación. Si llegan a un límite, terminan con un aviso.</string>
-    <string name="budget_goes_on">Si %1$s no puede conectar con los demás: Continuar</string>
     <string name="budget_goes_on_text">Los límites se comprueban con los últimos totales comunicados para este periodo.</string>
-    <string name="budget_stops">Si %1$s no puede conectar con los demás: Detener el trabajo de pago</string>
     <string name="budget_stops_text">Si %1$s lleva 60 segundos sin sincronizarse, el trabajo sujeto a un límite de gasto normal se detiene hasta que %1$s se sincronice.</string>
     <string name="budget_stops_media">Solo los presupuestos de contenido multimedia siguen usando los últimos totales conocidos.</string>
     <string name="budget_a_sign_in">Una sesión</string>

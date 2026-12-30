@@ -3649,7 +3649,6 @@
     <string name="quota_reset_storage">Demande non envoyée. Ce téléphone n’a pas pu l’enregistrer d’abord. Sans cela, une deuxième réinitialisation pourrait être utilisée par erreur.</string>
     <string name="quota_reset_unsure">La réponse n’est pas arrivée. La réinitialisation a donc peut-être eu lieu. Maintenez à nouveau le bouton pour vérifier : cet appui ne peut pas utiliser une deuxième réinitialisation en réserve.</string>
     <string name="budgets_title">Budgets</string>
-    <string name="budgets_about">Ces limites portent sur les dépenses réellement facturées : clés d’API, passerelles, crédit prépayé, médias et recherches payants. Une requête comprise dans un abonnement compte pour 0 $, car le prix de la formule est fixe.</string>
     <string name="budgets_reading">Chargement des dépenses…</string>
     <string name="budgets_read">Montants lus %1$s</string>
     <string name="budgets_apply_on">Ces limites s’appliquent sur %1$s. Les totaux incluent les dépenses communiquées par d’autres ordinateurs pour le même jour ou le même mois.</string>
@@ -3667,13 +3666,10 @@
     <string name="budgets_older">« Suivi des dépenses » ne peut pas encore limiter les dépenses sur %1$s. Mettez à jour CortexKit sur %2$s pour fixer des limites.</string>
     <string name="budgets_closed">Ce téléphone ne peut pas encore lire les dépenses sur %1$s.</string>
     <string name="budgets_as_of">Dernier relevé des montants : %1$s.</string>
-    <string name="budgets_overall">Au total</string>
     <string name="budgets_by_computer">Par ordinateur</string>
     <string name="budgets_fonsos">Fonsos</string>
     <string name="budgets_projects">Projets</string>
-    <string name="budgets_sign_ins">Sessions facturées à l’usage</string>
     <string name="budgets_media">Médias générés</string>
-    <string name="budgets_at_limit">Une fois la limite atteinte</string>
     <string name="budgets_reached">Limites atteintes</string>
     <plurals name="budget_uncounted">
         <item quantity="one">Aucune limite ne prend en compte %2$s : %1$d requête ce mois-ci, sans mode de facturation renseigné.</item>
@@ -3692,13 +3688,7 @@
         <item quantity="other">%1$d requêtes ce mois-ci</item>
     </plurals>
     <string name="budget_another_key">Une autre clé d’API</string>
-    <string name="budget_all_usage">Total des dépenses</string>
-    <string name="budget_all_usage_text">Tous les Fonsos, projets et sessions réunis</string>
-    <string name="budget_every_fonso">Chaque Fonso</string>
-    <string name="budget_every_fonso_text">Pour les Fonsos qui n’ont pas leur propre limite</string>
     <string name="budget_another_sign_in">Une autre session</string>
-    <string name="budget_own_limits">Ses propres limites</string>
-    <string name="budget_uses_default">Utilise la limite par défaut pour chaque Fonso</string>
     <string name="budget_api_key">Clé d’API</string>
     <string name="budget_api_key_named">Clé d’API · %1$s</string>
     <plurals name="budget_folded">
@@ -3707,8 +3697,6 @@
         <item quantity="other">Sans dépenses ce mois-ci : %1$d de plus</item>
     </plurals>
     <string name="budget_not_synced">Pas encore synchronisé</string>
-    <string name="budget_reported">Dernier relevé : %1$s</string>
-    <string name="budget_out_of_date">Pas à jour · Dernier relevé : %1$s</string>
     <string name="budget_no_report">Aucun relevé pour le moment</string>
     <string name="budget_differs_limits">Ses limites sont différentes.</string>
     <string name="budget_differs_refuses">Une fois la limite atteinte, il refuse tout travail payant.</string>
@@ -3721,20 +3709,11 @@
     <string name="budget_today">Aujourd’hui</string>
     <string name="budget_this_month">Ce mois-ci</string>
     <string name="budget_of">sur %1$s</string>
-    <string name="budget_no_limit">sans limite</string>
     <string name="budget_mark_refuses">Limite atteinte</string>
     <string name="budget_mark_asks">Accord préalable</string>
-    <string name="budget_held">Montant du jour réservé aux tâches en cours : %1$s. Cette somme est comptée jusqu’à ce que leur coût réel soit connu.</string>
-    <plurals name="budget_not_priced">
-        <item quantity="one">Coût inconnu : %1$d requête payante. Les montants du jour peuvent augmenter.</item>
-        <item quantity="many">Coût inconnu : %1$d de requêtes payantes. Les montants du jour peuvent augmenter.</item>
-        <item quantity="other">Coût inconnu : %1$d requêtes payantes. Les montants du jour peuvent augmenter.</item>
-    </plurals>
-    <string name="budget_parts">Facturé : %1$s · Réservé : %2$s · Estimé : %3$s</string>
     <string name="budget_only_today">Ce relevé compte pour aujourd’hui, mais pas pour ce mois-ci.</string>
     <string name="budget_only_month">Ce relevé compte pour ce mois-ci, mais pas pour aujourd’hui.</string>
     <string name="budget_counts_nothing">Ce relevé ne compte ni pour aujourd’hui ni pour ce mois-ci.</string>
-    <string name="budget_includes_last">Ce total inclut le dernier montant communiqué.</string>
     <string name="budget_media_on">Ces règles s’appliquent sur %1$s. Les messages vocaux, la dictée et les appels ne comptent pas.</string>
     <string name="budget_media_across">Ces règles s’appliquent sur %1$s. Les dépenses liées aux médias créés par les Fonsos s’additionnent sur les ordinateurs qui appliquent la même règle et la même période. Les messages vocaux, la dictée et les appels ne comptent pas.</string>
     <string name="budget_media_alone">Ces règles s’appliquent sur %1$s. Les budgets médias ne comptent que les dépenses faites sur %1$s. Les messages vocaux, la dictée et les appels ne comptent pas.</string>
@@ -3744,17 +3723,10 @@
         <item quantity="many">%1$d de règles ne peuvent pas s’afficher sur ce téléphone.</item>
         <item quantity="other">%1$d règles ne peuvent pas s’afficher sur ce téléphone.</item>
     </plurals>
-    <string name="budget_media_default">Demander à chaque fois (par défaut)</string>
-    <string name="budget_media_default_text">S’applique si aucune autre règle ne convient.</string>
-    <string name="budget_change_on">Modifiez ce réglage dans Alfonso sur %1$s.</string>
-    <string name="budget_refuses">Refuser</string>
     <string name="budget_refuses_text">Tout travail payant qui dépasserait une limite est refusé. Une tâche en cours est mise en pause. Elle reprend si vous relevez la limite ou à la fin de la journée ou du mois.</string>
-    <string name="budget_asks">Me demander d’abord</string>
     <string name="budget_asks_text">Vous recevez une carte d’approbation qui indique combien la tâche peut dépenser en plus. À vous d’autoriser ce montant ou non.</string>
     <string name="budget_asks_extra">Un appel ou une dictée ne peut pas attendre une carte d’approbation. Une fois la limite atteinte, l’appel ou la dictée s’arrête et un message vous en informe.</string>
-    <string name="budget_goes_on">Quand %1$s ne peut pas joindre les autres : Continuer</string>
     <string name="budget_goes_on_text">Les limites sont vérifiées avec les derniers totaux communiqués pour cette période.</string>
-    <string name="budget_stops">Quand %1$s ne peut pas joindre les autres : Arrêter le travail payant</string>
     <string name="budget_stops_text">Après 60 secondes sans synchronisation sur %1$s, le travail soumis à une limite de dépenses ordinaire s’arrête jusqu’à la prochaine synchronisation sur %1$s.</string>
     <string name="budget_stops_media">Seuls les budgets médias utilisent encore les derniers totaux connus.</string>
     <string name="budget_a_sign_in">Une session</string>

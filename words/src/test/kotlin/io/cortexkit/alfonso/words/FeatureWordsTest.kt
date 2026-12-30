@@ -27,12 +27,19 @@ import io.cortexkit.alfonso.bridge.automations.Sheet as OneFlowSheet
 import io.cortexkit.alfonso.bridge.automations.Standing as FlowStanding
 import io.cortexkit.alfonso.bridge.automations.TheirWords
 import io.cortexkit.alfonso.bridge.budgets.Amount as Spent
+import io.cortexkit.alfonso.bridge.budgets.Amounts
 import io.cortexkit.alfonso.bridge.budgets.AtLimit
+import io.cortexkit.alfonso.bridge.budgets.Difference
+import io.cortexkit.alfonso.bridge.budgets.Note
 import io.cortexkit.alfonso.bridge.budgets.ShortList as Folded
 import io.cortexkit.alfonso.bridge.budgets.Outcome
 import io.cortexkit.alfonso.bridge.budgets.Reported
+import io.cortexkit.alfonso.bridge.budgets.Row
+import io.cortexkit.alfonso.bridge.budgets.RowKey
+import io.cortexkit.alfonso.bridge.budgets.Section
 import io.cortexkit.alfonso.bridge.budgets.Span
 import io.cortexkit.alfonso.bridge.budgets.What
+import io.cortexkit.alfonso.bridge.budgets.WhenUnreachable
 import io.cortexkit.alfonso.bridge.budgets.WhichComputer
 import io.cortexkit.alfonso.bridge.budgets.Who
 import io.cortexkit.alfonso.bridge.features.AutomationsPage
@@ -306,28 +313,100 @@ class FeatureWordsTest {
         val words = BudgetWords({ null }, utc)
         val shown = InventedBudgets.shown()
         fun title(what: What) = Finished.text(words.title(what, shown)!!)
-        fun text(what: What) = words.text(what, shown, now).map { Finished.text(it.words) }
+        fun at(what: What.Reached) = Finished.text(words.at(what, now).words)
         val juniper = What.Reached(Who.Fonso(null, "Juniper"), Span.Day, InventedBudgets.dollars(5), at("2026-12-24T14:02:00Z"), Outcome.Waits(ComputerKey("k"), "c"))
         assertEquals("Juniper reached its daily limit of $5.00.", title(juniper))
-        assertEquals(listOf("Today 14:02 · Waiting for your answer"), text(juniper))
-        assertEquals(listOf("Yesterday 22:41 · Refused"), text(juniper.copy(at = at("2026-12-23T22:41:00Z"), outcome = Outcome.Refused)))
+        assertEquals("Today 14:02 · Waiting for your answer", at(juniper))
+        assertEquals("Yesterday 22:41 · Refused", at(juniper.copy(at = at("2026-12-23T22:41:00Z"), outcome = Outcome.Refused)))
         assertEquals("“Harbour” reached its monthly limit of $5.00.", title(juniper.copy(whose = Who.Project("Harbour"), span = Span.Month)))
-        fun computer(report: Reported) = text(What.Computer(WhichComputer(null, "home-pc"), report, emptyList())).single()
-        assertEquals("Reported today at 14:02", computer(Reported.At(at("2026-12-24T14:02:00Z"))))
-        assertEquals("Out of date · Last report today at 09:12", computer(Reported.OutOfDate(at("2026-12-24T09:12:00Z"))))
-        val about = What.About("Europe/Madrid", noLimits = false, emptyList())
-        assertEquals("Days and months follow Central European Time.", text(about).last())
+        fun report(report: Reported) = words.outOfDate(report, now)?.let { Finished.text(it.words) }
+        assertNull("a report that is up to date is nothing to say", report(Reported.At(at("2026-12-24T14:02:00Z"))))
+        assertEquals("Last report today at 09:12", report(Reported.OutOfDate(at("2026-12-24T09:12:00Z"))))
+        assertEquals("the hour alone would be taken for today's", "Last report 22 Dec at 09:12", report(Reported.OutOfDate(at("2026-12-22T09:12:00Z"))))
+        assertEquals("Not synced yet", report(Reported.NotSynced))
+        assertEquals("No report yet", report(Reported.Nothing))
         assertEquals("14 more haven’t spent this month", title(What.More(Folded.Fonsos, 14, false)))
         assertEquals("1 more hasn’t spent this month", title(What.More(Folded.Fonsos, 1, false)))
 
-        fun amount(spent: Long?, limit: Long?, what: What = What.Overall) =
-            Spent(spent, limit, false, null).let { listOfNotNull(words.amount(it, what), words.limit(it, what)).joinToString(" ", transform = Finished::text) }
+        fun amount(spent: Long?, limit: Long?) = Spent(spent, limit, false, null).let { listOfNotNull(words.spent(it), words.limitOf(it)).joinToString(" ", transform = Finished::text) }
         assertEquals("$14.20 of $25.00", amount(14_200_000_000, InventedBudgets.dollars(25)))
-        assertEquals("$71.90 no limit", amount(71_900_000_000, null))
+        assertEquals("one spender without a limit has no words about it", "$71.90", amount(71_900_000_000, null))
+        assertEquals("No limit", Finished.text(words.noLimit()))
         assertEquals("nobody has reported it, so it's no 0", "— of $25.00", amount(null, InventedBudgets.dollars(25)))
-        assertEquals("the part of a computer has no limit", "$1.60", amount(1_600_000_000, null, What.Computer(WhichComputer(null, null), Reported.Nothing, emptyList())))
-        assertEquals("$25.00", amount(null, InventedBudgets.dollars(25), What.EveryFonso))
+        assertEquals("$0.00", amount(0, null))
         assertEquals("At its limit", Finished.text(words.mark(AtLimit.Refuses)))
+    }
+
+    private val budgets = BudgetWords({ null }, utc)
+
+    @Test
+    fun `the rules of a computer, and whose limit is meant`() {
+        fun rule(what: What, vararg others: What, amounts: Amounts? = null): Pair<String, List<String>> {
+            val row = Row(RowKey("rule"), Section.AtLimit, what, amounts, emptyList())
+            val shown = InventedBudgets.shown(*others).let { it.copy(rows = it.rows + row) }
+            return budgets.rule(row, shown)!!.let { Finished.text(it.name) to it.values.map(Finished::text) }
+        }
+        fun limits(day: Long?, month: Long?) = Amounts(Spent(null, day, false, null), Spent(null, month, false, null), null)
+        val own = What.Fonso(FonsoId("juniper"), "Juniper", ownLimits = true, folded = false)
+        assertEquals("Limit for each Fonso" to listOf("None"), rule(What.EveryFonso, own.copy(ownLimits = false), amounts = limits(null, null)))
+        assertEquals("Limit for each other Fonso" to listOf("$5.00 a day", "$50.00 a month"), rule(What.EveryFonso, own, amounts = limits(InventedBudgets.dollars(5), InventedBudgets.dollars(50))))
+        assertEquals("At a limit" to listOf("Asks you first"), rule(What.AtLimit(AtLimit.AsksFirst)))
+        assertEquals("At a limit" to listOf("Paid work is refused"), rule(What.AtLimit(AtLimit.Refuses)))
+        assertEquals("Computers out of contact" to listOf("Paid work stops"), rule(What.WhenUnreachable(WhenUnreachable.StopsPaidWork, true)))
+        assertEquals("Computers out of contact" to listOf("Paid work goes on"), rule(What.WhenUnreachable(WhenUnreachable.KeepsGoing, true)))
+        assertEquals("All generated media" to listOf("Asks every time"), rule(What.NoMediaRule))
+    }
+
+    @Test
+    fun `how limits work is told with the settings of this computer`() {
+        fun explained(vararg rows: What) = budgets.explained(InventedBudgets.shown(*rows)).associate { Finished.text(it.title) to it.lines.map(Finished::text) }
+        val attic = WhichComputer(null, "attic")
+        val usual = explained(What.About("Europe/Madrid", noLimits = false, emptyList()), What.AtLimit(AtLimit.AsksFirst), What.WhenUnreachable(WhenUnreachable.StopsPaidWork, true))
+        assertEquals(
+            listOf("What counts", "Whose limits these are", "At a limit", "If other computers can’t be reached", "Why today’s amount can change", "Changing limits"), usual.keys.toList(),
+        )
+        assertEquals("Days and months follow Central European Time.", usual.getValue("Whose limits these are").last())
+        assertEquals(listOf("A call or a dictation can’t wait for a card. At a limit it ends, and says so."), usual.getValue("At a limit").drop(1))
+        assertEquals("Only media allowances still use the last known totals.", usual.getValue("If other computers can’t be reached").last())
+        assertEquals(listOf("You change limits and media rules in Alfonso on studio."), usual.getValue("Changing limits"))
+
+        val other = explained(
+            What.About("", noLimits = true, listOf(attic, WhichComputer(null, null))), What.AtLimit(AtLimit.Refuses), What.WhenUnreachable(WhenUnreachable.KeepsGoing, true),
+            What.Computer(attic, Reported.Nothing, listOf(Difference.AtLimit(AtLimit.Refuses, AtLimit.AsksFirst), Difference.TimeZone("", "Europe/Madrid"))),
+            What.AboutMedia(acrossComputers = null, unreadable = 0, isUnreadable = false),
+        )
+        assertEquals("No general spending limits are set on studio. Media rules are separate.", other.getValue("Whose limits these are").first())
+        assertEquals("The time zone for days and months isn’t known.", other.getValue("Whose limits these are").last())
+        assertEquals(1, other.getValue("At a limit").size)
+        assertEquals(listOf("Limits are checked with the last totals reported for this period."), other.getValue("If other computers can’t be reached"))
+        assertEquals(
+            listOf("attic · At a limit, it asks you first.", "attic · Its days and months follow Central European Time.", "Another computer · Something is set differently there, and this app can’t show what."),
+            other.getValue("Differences between computers"),
+        )
+        assertEquals(listOf("These rules apply on studio. Voice messages, dictation and calls don’t count."), other.getValue("Generated media"))
+    }
+
+    @Test
+    fun `a computer with other settings says so in its row, and one without a row above`() {
+        val attic = WhichComputer(null, "attic")
+        fun row(vararg differs: Difference) = budgets.differ(What.Computer(attic, Reported.At(now), differs.toList())).map(Finished::text)
+        assertEquals(emptyList<String>(), row())
+        assertEquals(listOf("Its limits are different"), row(Difference.Limits))
+        assertEquals(listOf("Its rules are different"), row(Difference.Something, Difference.AtLimit(AtLimit.Refuses, AtLimit.AsksFirst)))
+        val about = What.About("Europe/Madrid", false, listOf(attic))
+        assertEquals(listOf("Limits differ on attic"), budgets.differ(InventedBudgets.shown(about)).map(Finished::text))
+        assertEquals(emptyList<String>(), budgets.differ(InventedBudgets.shown(about, What.Computer(attic, Reported.At(now), listOf(Difference.Limits)))).map(Finished::text))
+    }
+
+    @Test
+    fun `only what may be wrong with an amount stands beside it`() {
+        fun note(note: Note) = budgets.note(note)?.let(Finished::text)
+        assertEquals("1 call has no price yet", note(Note.NotPriced(1)))
+        assertEquals("208 calls have no price yet", note(Note.NotPriced(208)))
+        assertEquals("This report counts for today but not for this month.", note(Note.CountsOnlyFor(Span.Day)))
+        assertNull(note(Note.HeldToday(1)))
+        assertNull(note(Note.Parts(Span.Day, 1, 1, 1)))
+        assertNull(note(Note.IncludesLastReport))
     }
 
     // ---- Sign-ins ----
@@ -408,7 +487,7 @@ class FeatureWordsTest {
         val most = mapOf(
             "flow_pause" to 12, "flow_resume" to 12, "flow_uninstall" to 12, "flow_uninstalling" to 14, "flows_title" to 12, "flows_templates" to 10,
             "flows_filter_failed" to 12, "budget_mark_refuses" to 14, "budget_mark_asks" to 14, "open_card" to 14, "budget_today" to 12,
-            "budget_this_month" to 12, "perm_confirm" to 14, "perm_again" to 14, "secret_kind_key" to 12, "secret_kind_login" to 12,
+            "budget_this_month" to 12, "budget_month" to 9, "perm_confirm" to 14, "perm_again" to 14, "secret_kind_key" to 12, "secret_kind_login" to 12,
             "secret_kind_sudo" to 18, "secret_save" to 10, "sign_in_save" to 10, "quota_hold" to 24, "quota_hold_again" to 24, "verify_approve" to 10,
             "verify_scroll" to 30, "verify_close_without" to 30, "history_allowed_now" to 14, "history_title" to 14, "history_all_fonsos" to 14,
         )

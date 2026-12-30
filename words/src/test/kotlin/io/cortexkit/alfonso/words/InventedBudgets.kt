@@ -68,6 +68,7 @@ object InventedBudgets {
             add(What.AboutMedia(isSo, if (isSo) 1 else 2, false))
             add(What.WhenUnreachable(if (isSo) WhenUnreachable.KeepsGoing else WhenUnreachable.StopsPaidWork, true))
         }
+        add(What.About("", false, emptyList()))
         add(What.AboutMedia(null, 0, true))
         for (calls in listOf(0L, 1L, 214L)) {
             add(What.Uncounted("a", openRouter, calls))
