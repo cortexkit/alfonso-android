@@ -38,5 +38,5 @@ class OffersTest : ScreenTest() {
         assertEquals(onlyWhereOffered, isThere("For paid usage, see the Budgets page.", AppPart.Budgets, AppPart.Quotas) { QuotasScreen(QuotaSamples(now).withState(PageState.Nothing), {}, {}) })
 
     @Test
-    fun `the way to the quotas`() = assertEquals(onlyWhereOffered, isThere("Quotas", AppPart.Quotas, AppPart.Budgets) { BudgetsScreen(budgets.withRows(budgets.unknown()), {}, {}) })
+    fun `the way to the quotas`() = assertEquals(onlyWhereOffered, isThere("Subscriptions are on Quotas", AppPart.Quotas, AppPart.Budgets) { BudgetsScreen(budgets.withRows(budgets.unknown()), {}, {}) })
 }
