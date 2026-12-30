@@ -15,6 +15,7 @@ import io.cortexkit.alfonso.bridge.OpenNotes
 import io.cortexkit.alfonso.bridge.OpenTranscript
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.RoomId
+import io.cortexkit.alfonso.bridge.SetupRequest
 import io.cortexkit.alfonso.bridge.Stage
 import io.cortexkit.alfonso.bridge.WouldBeLost
 import io.cortexkit.alfonso.bridge.alerts.Ticket
@@ -199,6 +200,98 @@ class NavigatorTest {
         assertEquals("while Android asks for the person", Where(), where)
         isReady()
         assertEquals(Where(above = listOf(question)), where)
+    }
+
+    @Test
+    fun `only an account alert can open during setup and its result uses one page`() {
+        val setup = app(Stage.NoComputer, JoinPage.NoComputer(false))
+        val device = CardId(CardKind.Device, "first")
+        navigator.stands(setup, isAsked = false)
+        navigator.setupWaits(true)
+        navigator.fromOutside("question", Target.Page(question))
+        assertEquals(Where(), where)
+        navigator.fromOutside(Ticket("account"), Target.Page(Destination.Arrived))
+        assertEquals(listOf(Destination.SetupArrival), where.above)
+        navigator.finishesSetupAlert(device)
+        assertEquals(listOf(Destination.Device(device, overSetup = true)), where.above)
+        isReady()
+        assertEquals(listOf(Destination.Device(device, overSetup = true)), where.above)
+        assertTrue(navigator.back())
+        assertEquals(Where(), where)
+        navigator.finishesSetupAlert(device)
+        assertEquals(Where(), where)
+    }
+
+    @Test
+    fun `setup takes an offer only when it is visible and not doing anything else`() {
+        val setup = app(Stage.NoComputer, JoinPage.NoComputer(false))
+        val offer = SetupRequest(card = CardId(CardKind.Device, "first"), handle = 7)
+        navigator.stands(setup, isAsked = false, request = offer)
+        assertEquals(Where(), where)
+        navigator.stands(setup, isAsked = true, request = offer)
+        navigator.setupWaits(true)
+        assertEquals(Where(), where)
+        navigator.stands(setup, isAsked = false, isSetupCovered = true, request = offer)
+        assertEquals(Where(), where)
+        navigator.stands(setup, isAsked = false, isDeleting = true, request = offer)
+        assertEquals(Where(), where)
+        navigator.stands(app(Stage.NoComputer, JoinPage.Joining(null)), isAsked = false, request = offer)
+        assertEquals(Where(), where)
+        navigator.stands(setup, isAsked = false, request = offer)
+        assertEquals(listOf(Destination.Device(offer.card, offer.handle)), where.above)
+    }
+
+    @Test
+    fun `back takes the next offer but the saved page cannot bring back an old request`() {
+        val setup = app(Stage.NoComputer, JoinPage.NoComputer(false))
+        val first = SetupRequest(card = CardId(CardKind.Device, "first"), handle = 7)
+        val second = SetupRequest(card = CardId(CardKind.Device, "second"), handle = 8)
+        navigator.setupWaits(true)
+        navigator.stands(setup, isAsked = false, request = first)
+        assertTrue(navigator.back())
+        navigator.stands(setup, isAsked = false, request = first)
+        assertEquals(Where(), where)
+        navigator.stands(setup, isAsked = false, request = second)
+        assertEquals(listOf(Destination.Device(second.card, second.handle)), where.above)
+        val restored = Navigator {}
+        restored.goesOn(navigator.note(10), 11, endedItself = false, stage = Stage.NoComputer)
+        restored.stands(setup, isAsked = false)
+        restored.setupWaits(true)
+        assertEquals(Where(), restored.where.value)
+        navigator.stands(setup, isAsked = false, isDeleting = true)
+        assertEquals(Where(), where)
+        navigator.startsOver()
+        navigator.setupWaits(true)
+        assertEquals(Where(), where)
+    }
+
+    @Test
+    fun `a real return can reopen a closed request but rotation and Android pages cannot`() {
+        val setup = app(Stage.NoComputer, JoinPage.NoComputer(false))
+        val first = SetupRequest(card = CardId(CardKind.Device, "first"), handle = 7)
+        navigator.setupWaits(true)
+        navigator.stands(setup, isAsked = false, request = first)
+        assertTrue(navigator.back())
+        // The activity can be remade without a new visit, and the same navigator is kept.
+        repeat(2) {
+            navigator.setupWentBehind(hasLeftApp = false)
+            assertNull(navigator.returnsToSetup())
+            navigator.stands(setup, isAsked = true, request = first)
+            navigator.stands(setup, isAsked = false, request = first)
+            assertEquals(Where(), where)
+        }
+
+        navigator.setupWentBehind(hasLeftApp = true)
+        val visit = navigator.returnsToSetup()
+        assertNotNull(visit)
+        navigator.stands(setup, isAsked = false, request = first.copy(handle = 9))
+        assertEquals("an offer from before the return isn't enough", Where(), where)
+        val fresh = first.copy(handle = 10)
+        navigator.stands(setup, isAsked = false, request = fresh, visit = visit)
+        assertEquals(listOf(Destination.Device(fresh.card, fresh.handle)), where.above)
+        assertTrue(navigator.back())
+        navigator.stands(setup, isAsked = false, request = fresh, visit = visit)
+        assertEquals(Where(), where)
     }
 
     @Test
@@ -459,8 +552,11 @@ class NavigatorTest {
                 assertTrue("back takes too long", steps.size <= where.above.size + 4)
             }
         }
-        // Each of them is read again as it was written. The page of a persona is never written, see the next test, and the search in a chat and a step of the work end with the process.
-        val notKept = setOf(Destination.Persona::class, Destination.SearchInChat::class, Destination.FoundInChat::class, Destination.Step::class, Destination.WorkTranscript::class)
+        // The setup alert has a separate walk above: it needs a live account and cannot be restored from a note.
+        val notKept = setOf(
+            Destination.Persona::class, Destination.SearchInChat::class, Destination.FoundInChat::class,
+            Destination.Step::class, Destination.WorkTranscript::class, Destination.SetupArrival::class,
+        )
         assertEquals("a page that no walk has opened", Destination::class.sealedSubclasses.toSet() - notKept, kinds)
     }
 

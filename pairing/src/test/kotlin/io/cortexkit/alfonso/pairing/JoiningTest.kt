@@ -173,15 +173,19 @@ class JoiningTest : ScreenTest() {
     @Test
     fun `settings is named and disappears while scanning`() {
         var taps = 0
-        val actions = NoComputerActions({ taps++ }, null) {}
+        val waiting = ArrayList<Boolean>()
+        val actions = NoComputerActions({ taps++ }, null, waits = { waiting += it }) {}
         screen({ Joining(noComputer, account = aComputer, actions = actions) }, Display.Large) {
             val settings = onNodeWithContentDescription("Settings")
             settings.performTouchInput { click() }
             assertEquals(1, taps)
+            assertEquals(true, waiting.last())
             onNodeWithText("Scan the code").performScrollTo().performTouchInput { click() }
             settings.assertDoesNotExist()
+            assertEquals(false, waiting.last())
             runOnUiThread { activity!!.onBackPressedDispatcher.onBackPressed() }
             settings.assertExists()
+            assertEquals(true, waiting.last())
         }
     }
 

@@ -1301,7 +1301,7 @@ impl Work {
 
     /// The phone has left its account.
     pub(crate) fn forget_the_devices(&mut self, now: Time) {
-        self.devices = NewDevices::new(self.seed, now);
+        self.devices.forget_account(self.seed, now);
         self.alerting = Alerting::default();
     }
 
@@ -1686,7 +1686,7 @@ impl Work {
                     OpenPage::Approval(_) => self.view == View::Approval,
                     OpenPage::Notes(_) => self.view == View::Notes,
                     OpenPage::Document(_) => self.view == View::Document,
-                    OpenPage::Card(_) => self.view == View::Account,
+                    OpenPage::Card(_) | OpenPage::SetupRequest(_) => self.view == View::Account,
                     OpenPage::Chat(_) | OpenPage::Transcript(_) => self.view == View::Chat,
                     // The chat that they lie over ended with the last core.
                     OpenPage::Step(_) | OpenPage::Search(_) => false,

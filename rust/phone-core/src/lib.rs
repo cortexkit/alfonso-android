@@ -118,7 +118,7 @@ pub use commanding::{CommandsFacts, OnCommands};
 pub use core::Stepped;
 pub use core::{Cores, Handle, Outside, Record};
 pub use demo::DemoKeys;
-pub use devices::AccountFacts;
+pub use devices::{AccountFacts, SetupRequest};
 pub use documents::{
     CopyIs, DocumentNews, DocumentText, DocumentWork, Filled, LinkIn, Offers, OnDocument,
     OpenDocument, PictureShows, PostLinks, RoomLinks, RowShows, RowsFrom, RowsNews, TextColors,

@@ -228,7 +228,14 @@ impl Work {
                 return doing.owes_for(id, &computer, owed, now.now());
             }
             // A tap on an alert is as good in the next core. The others were made on what an earlier one has shown.
-            Kind::Account(input) if command.again && input != OnAccount::AlertTapped => {}
+            Kind::Account(input)
+                if command.again
+                    && !matches!(
+                        input,
+                        OnAccount::AlertTapped
+                            | OnAccount::SetupAlertTapped
+                            | OnAccount::SetupReturned { .. }
+                    ) => {}
             Kind::Account(input) => self.on_account(input, now),
             Kind::Told(told) => {
                 if let Some(doing) = &mut self.doing {
@@ -584,12 +591,18 @@ impl Work {
                 page
             }
         };
+        let from_setup = matches!(page, OpenPage::SetupRequest(_));
         let (view, card, form) = match &page {
             OpenPage::Question { .. } => (View::Question, None, None),
             OpenPage::Approval(_) => (View::Approval, None, None),
             OpenPage::Notes(_) => (View::Notes, None, None),
             OpenPage::Document(_) => (View::Document, None, None),
             OpenPage::Card(id) => (View::Account, Some(id.clone()), None),
+            OpenPage::SetupRequest(handle) => (
+                View::Account,
+                Some(self.setup_card(*handle).ok_or(Refused::Gone)?),
+                None,
+            ),
             OpenPage::Chat(_) | OpenPage::Transcript(_) => return self.opens_the_chat(page, now),
             OpenPage::Step(_) | OpenPage::Search(_) => return Err(Refused::Malformed),
             OpenPage::Permissions(form) => (View::Permissions, None, Some(form.clone())),
@@ -604,7 +617,8 @@ impl Work {
             meeting.opens_permissions(form, number, now.now());
         }
         if let Some(id) = card {
-            self.tell_devices(phone_devices::Event::Open(id), now);
+            self.tell_devices(phone_devices::Event::Open(id.clone()), now);
+            self.remember_setup_card(&id, from_setup);
         }
         Ok(())
     }

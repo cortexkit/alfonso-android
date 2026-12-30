@@ -34,12 +34,15 @@
 //! Android only when the rules say `OpenPrompt`. What Android gives goes back through the rules, and only their `GiveSignature`
 //! leads to the driver.
 
+use std::collections::BTreeSet;
+
 use phone_approval::phone_signed::PublicKey;
 use phone_approval::{NoCheck, SignEnd, SignId};
 use phone_deletion::Page as Asking;
 use phone_devices::{
     Action, Approvals, Arrival, CallId, CardId, Deletion, DeletionStands, Devices, Event, KeyLook,
-    NoKey, P256PublicKey, Page, Private, PromptFor, Section, SignerError, TerminalReason,
+    Kind, NoKey, P256PublicKey, Page, Place, Private, PromptFor, Section, SignerError,
+    TerminalReason,
 };
 use phone_views::{Input, Millis, OfTheAccount};
 use sha2::{Digest as _, Sha256};
@@ -85,6 +88,19 @@ pub struct AccountFacts {
     pub arrival: Option<Arrival>,
     /// How this phone stands with its approval key, for the settings.
     pub approvals: Approvals,
+    /// The oldest new-device request not yet opened on setup on this visit.
+    pub setup_request: Option<SetupRequest>,
+    /// Which return to setup the request is for; `None` on the first visit.
+    pub setup_visit: Option<PageNumber>,
+}
+
+/// A request that can open over setup. The handle is only valid for this offer from the core.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SetupRequest {
+    /// The request whose page will be shown.
+    pub card: CardId,
+    /// The handle identifies this offer, so a command from an earlier account can't open it.
+    pub handle: PageNumber,
 }
 
 /// The name of the phone's approval key in Android's Keystore.
@@ -184,6 +200,11 @@ pub(crate) struct NewDevices {
     shows_deletion: bool,
     /// The card whose page is open, and the number of this opening.
     opening: Option<(CardId, PageNumber)>,
+    /// New-device requests already opened on this visit to setup.
+    setup_opened: BTreeSet<String>,
+    setup_visit: Option<PageNumber>,
+    /// An alert resolved to a request over setup; the page may arrive after pairing finishes.
+    setup_alert: Option<CardId>,
     facts: AccountFacts,
     /// The page as the screen has it.
     taken: Option<AccountFacts>,
@@ -211,6 +232,8 @@ impl NewDevices {
                 offers_deletion: false,
                 arrival: None,
                 approvals: rules.approvals(),
+                setup_request: None,
+                setup_visit: None,
             },
             rules,
             key: None,
@@ -227,6 +250,9 @@ impl NewDevices {
             ids: Ids::new(seed ^ OTHER_NUMBERS, now.now()),
             shows_deletion: false,
             opening: None,
+            setup_opened: BTreeSet::new(),
+            setup_visit: None,
+            setup_alert: None,
             taken: None,
             revision: 0,
             told: None,
@@ -298,6 +324,21 @@ impl NewDevices {
         if card.is_none() {
             self.opening = None;
         }
+        let setup_request = self
+            .rules
+            .setup_request(|id| self.setup_opened.contains(&id.id))
+            .map(|card| {
+                let handle = self
+                    .facts
+                    .setup_request
+                    .as_ref()
+                    .filter(|old| old.card == *card)
+                    .map_or_else(|| self.ids.next(), |old| old.handle);
+                SetupRequest {
+                    card: card.clone(),
+                    handle,
+                }
+            });
         self.facts = AccountFacts {
             section: self.rules.section(),
             card,
@@ -306,6 +347,8 @@ impl NewDevices {
             offers_deletion: self.asker.is_offered(),
             arrival: self.rules.arrival(),
             approvals: self.rules.approvals(),
+            setup_request,
+            setup_visit: self.setup_visit,
         };
     }
 
@@ -334,6 +377,13 @@ impl NewDevices {
     pub fn start_over(&mut self) {
         self.taken = None;
     }
+
+    pub fn forget_account(&mut self, seed: u64, now: Time) {
+        let mut cleared = Self::new(seed, now);
+        // A command already in flight must not name an opening in the next account.
+        std::mem::swap(&mut self.ids, &mut cleared.ids);
+        *self = cleared;
+    }
 }
 
 impl Work {
@@ -343,7 +393,11 @@ impl Work {
     pub(crate) fn tell_devices(&mut self, event: Event, now: Time) {
         let needs_the_account = matches!(
             event,
-            Event::Notice(_) | Event::Names(_) | Event::Connected | Event::Open(_)
+            Event::Notice(_)
+                | Event::Names(_)
+                | Event::Connected
+                | Event::Open(_)
+                | Event::SetupReturned
         );
         if self.devices.key.is_none() && needs_the_account {
             self.devices.keeps(event);
@@ -393,7 +447,27 @@ impl Work {
     /// What the person does with it outside of the page of a card.
     pub(crate) fn on_account(&mut self, input: OnAccount, now: Time) {
         let event = match input {
+            OnAccount::AlertTapped | OnAccount::SetupAlertTapped if self.is_leaving() => return,
             OnAccount::AlertTapped => Event::AlertTapped,
+            OnAccount::SetupAlertTapped => Event::SetupAlertTapped,
+            OnAccount::SetupReturned { visit } => {
+                if self.is_leaving()
+                    || !self.membership.signed_in
+                    || !self.membership.computers.is_empty()
+                    || self.devices.setup_visit == Some(visit)
+                {
+                    return;
+                }
+                self.devices.setup_visit = Some(visit);
+                // A request left on screen is still open on this visit.
+                self.devices.setup_opened.retain(|id| {
+                    self.devices
+                        .opening
+                        .as_ref()
+                        .is_some_and(|(card, _)| card.id == *id)
+                });
+                Event::SetupReturned
+            }
             OnAccount::LookAgain => Event::LookAgain,
             // It would be registered just when the account lets the phone go.
             OnAccount::SetUp if self.is_leaving() => return,
@@ -402,13 +476,41 @@ impl Work {
             OnAccount::CancelDeletion(id) => Event::CancelDeletion(id),
             OnAccount::Delete(input) => return self.on_deleting(input, now),
         };
-        if event == Event::AlertTapped {
+        if matches!(event, Event::AlertTapped | Event::SetupAlertTapped) {
             // What was to be opened before it is passed by now.
+            self.devices.setup_alert = None;
             self.devices
                 .early
                 .retain(|it| !matches!(it, Event::Open(_)));
         }
         self.tell_devices(event, now);
+    }
+
+    pub(crate) fn setup_card(&self, handle: PageNumber) -> Option<CardId> {
+        let request = self.devices.facts.setup_request.as_ref()?;
+        (request.handle == handle && !self.is_leaving() && self.membership.signed_in)
+            .then(|| request.card.clone())
+    }
+
+    /// Count only a request that navigation actually opened, not one offered behind a prompt.
+    pub(crate) fn remember_setup_card(&mut self, card: &CardId, from_setup: bool) {
+        if card.kind != Kind::Device
+            || self
+                .devices
+                .opening
+                .as_ref()
+                .is_none_or(|(id, _)| id != card)
+        {
+            return;
+        }
+        let from_alert = self
+            .devices
+            .setup_alert
+            .take_if(|id| *id == *card)
+            .is_some();
+        if (from_setup || from_alert) && self.devices.setup_opened.insert(card.id.clone()) {
+            self.devices.look();
+        }
     }
 
     /// What the person does on the page of a card. An input for another opening than the present one was made on what the screen
@@ -429,6 +531,9 @@ impl Work {
 
     /// The person looks at another page now.
     pub(crate) fn devices_see_the_view(&mut self, view: &View, now: Time) {
+        if *view != View::Account {
+            self.devices.setup_alert = None;
+        }
         if *view != View::Account && self.devices.has_a_page() {
             self.devices
                 .early
@@ -502,7 +607,12 @@ impl Work {
                 }
                 self.doing(Doing::second_key_goes);
             }
-            Action::Show(place) => self.shared.show_place(place),
+            Action::Show(place) => {
+                if let Place::SetupRequest(id) = &place {
+                    self.devices.setup_alert = Some(id.clone());
+                }
+                self.shared.show_place(place);
+            }
             // An alert that has come since the lists were asked for may be about something that they don't have yet.
             Action::ClearAlerts => self.job(Job::FindAlertsOfTheAccount(self.devices.asked_at)),
             Action::AccountEnded(reason) => match reason {
@@ -722,6 +832,9 @@ impl Work {
                 self.job(Job::Member);
             }
         } else if !has_joined && self.devices.key.is_some() {
+            self.devices.setup_opened.clear();
+            self.devices.setup_visit = None;
+            self.devices.setup_alert = None;
             self.tell_devices(Event::SignedOut, now);
             self.devices.key = None;
             self.devices.tap = None;

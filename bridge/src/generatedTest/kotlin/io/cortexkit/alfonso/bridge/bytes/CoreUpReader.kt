@@ -443,6 +443,7 @@ internal class CoreUpReader(private val all: UpReader) {
         FlatOpenPageVariant.Step -> OpenPage.Step(step = openStep(from.step(openPageStepStep)))
         FlatOpenPageVariant.Search -> OpenPage.Search(chat = from.searchChat())
         FlatOpenPageVariant.Permissions -> OpenPage.Permissions(form = permissionsForm(from.form(openPagePermissionsForm)))
+        FlatOpenPageVariant.SetupRequest -> OpenPage.SetupRequest(handle = from.handle())
         else -> throw BadBytes("OpenPage $variant")
     }
 
@@ -888,6 +889,8 @@ internal class CoreUpReader(private val all: UpReader) {
             deletion = all.devices.inDevicesCardId(from.deletion(onAccountCancelDeletionDeletion)),
         )
         FlatOnAccountVariant.Delete -> OnAccount.Delete(what = onDeleting(from.what(onAccountDeleteWhat)))
+        FlatOnAccountVariant.SetupAlertTapped -> OnAccount.SetupAlertTapped
+        FlatOnAccountVariant.SetupReturned -> OnAccount.SetupReturned(visit = from.visit())
         else -> throw BadBytes("OnAccount $variant")
     }
 

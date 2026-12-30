@@ -44,6 +44,9 @@ private fun List<Destination>.kept() = takeWhile {
         // Its title is somebody's own words, and the next process doesn't open a transcript by itself.
         is Destination.WorkTranscript -> false
         is Destination.Persona -> false
+        // Setup requests come from the current account, not from a note about the last process.
+        is Destination.Device -> !it.overSetup
+        Destination.SetupArrival -> false
         else -> true
     }
 }
@@ -105,6 +108,7 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             is Destination.Approval -> listOf("approval", page.computer.text, page.id.text)
             is Destination.Device -> listOf("device", page.card.kind.name, page.card.id)
             Destination.Arrived -> listOf("arrived")
+            Destination.SetupArrival -> error("An account alert over setup isn't restored")
             is Destination.History -> listOf("history", page.fonso?.text)
             Destination.Catalog -> listOf("catalog")
             is Destination.CatalogPackage -> listOf("package", page.id.kind, page.id.name)

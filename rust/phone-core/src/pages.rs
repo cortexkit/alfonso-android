@@ -57,6 +57,8 @@ pub enum OpenPage {
     Search(PageNumber),
     /// What may be done without asking, in this form. Its page is [`View::Permissions`](crate::View::Permissions).
     Permissions(PermissionsForm),
+    /// The new-device request offered over setup, by the handle of that offer.
+    SetupRequest(PageNumber),
 }
 
 /// Which chat is opened, and how.
@@ -121,6 +123,7 @@ impl fmt::Debug for OpenPage {
             Self::Notes(notes) => f.debug_tuple("Notes").field(notes).finish(),
             Self::Document(document) => f.debug_tuple("Document").field(document).finish(),
             Self::Card(card) => f.debug_tuple("Card").field(card).finish(),
+            Self::SetupRequest(handle) => f.debug_tuple("SetupRequest").field(handle).finish(),
             Self::Chat(chat) => f.debug_tuple("Chat").field(chat).finish(),
             Self::Transcript(work) => f.debug_tuple("Transcript").field(work).finish(),
             Self::Step(step) => f.debug_tuple("Step").field(step).finish(),
@@ -257,6 +260,13 @@ pub enum OnAccount {
     /// every record.** The return from the browser is the same command as for the first sign-in,
     /// [`OnJoining::Returned`](crate::OnJoining::Returned).
     Delete(OnDeleting),
+    /// An account alert was tapped over setup. It can only lead to a new-device request, not the bell.
+    SetupAlertTapped,
+    /// The phone returned to setup after really leaving the app.
+    SetupReturned {
+        /// Distinguishes the list of this visit from older ones.
+        visit: PageNumber,
+    },
 }
 
 /// What the person does on the page of a question. The meaning of each stands at the event of the same name in

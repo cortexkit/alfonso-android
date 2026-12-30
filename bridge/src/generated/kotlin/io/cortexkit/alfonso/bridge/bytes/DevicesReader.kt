@@ -77,6 +77,7 @@ internal class DevicesReader(private val all: DownReader) {
     private val inDevicesPageSilence = FlatInDevicesSilence()
     private val inDevicesPageState = FlatInDevicesState()
     private val inDevicesPlacePageCard = FlatInDevicesCardId()
+    private val inDevicesPlaceSetupRequestCard = FlatInDevicesCardId()
     private val inDevicesRowCardRow = FlatInDevicesCardRow()
     private val inDevicesSectionRows = FlatInDevicesRow()
     private val inDevicesStateEndedEnded = FlatInDevicesEnded()
@@ -246,6 +247,7 @@ internal class DevicesReader(private val all: DownReader) {
     fun inDevicesPlace(from: FlatInDevicesPlace): PlaceOfDevices = when (val variant = from.variant()) {
         FlatInDevicesPlaceVariant.Page -> PlaceOfDevices.Page(card = inDevicesCardId(from.card(inDevicesPlacePageCard)))
         FlatInDevicesPlaceVariant.Bell -> PlaceOfDevices.Bell
+        FlatInDevicesPlaceVariant.SetupRequest -> PlaceOfDevices.SetupRequest(card = inDevicesCardId(from.card(inDevicesPlaceSetupRequestCard)))
         else -> throw BadBytes("PlaceOfDevices $variant")
     }
 }

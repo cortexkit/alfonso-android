@@ -41488,12 +41488,13 @@ impl flatbuffers::SimpleToVerifyInSlice for InCallKind {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_DEVICES_PLACE_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_DEVICES_PLACE_VARIANT: u8 = 1;
+pub const ENUM_MAX_IN_DEVICES_PLACE_VARIANT: u8 = 2;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_DEVICES_PLACE_VARIANT: [InDevicesPlaceVariant; 2] = [
+pub const ENUM_VALUES_IN_DEVICES_PLACE_VARIANT: [InDevicesPlaceVariant; 3] = [
   InDevicesPlaceVariant::Page,
   InDevicesPlaceVariant::Bell,
+  InDevicesPlaceVariant::SetupRequest,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -41503,18 +41504,21 @@ pub struct InDevicesPlaceVariant(pub u8);
 impl InDevicesPlaceVariant {
   pub const Page: Self = Self(0);
   pub const Bell: Self = Self(1);
+  pub const SetupRequest: Self = Self(2);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 1;
+  pub const ENUM_MAX: u8 = 2;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Page,
     Self::Bell,
+    Self::SetupRequest,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
     match self {
       Self::Page => Some("Page"),
       Self::Bell => Some("Bell"),
+      Self::SetupRequest => Some("SetupRequest"),
       _ => None,
     }
   }
@@ -87031,10 +87035,10 @@ impl flatbuffers::SimpleToVerifyInSlice for Computers {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_OPEN_PAGE_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_OPEN_PAGE_VARIANT: u8 = 9;
+pub const ENUM_MAX_OPEN_PAGE_VARIANT: u8 = 10;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_OPEN_PAGE_VARIANT: [OpenPageVariant; 10] = [
+pub const ENUM_VALUES_OPEN_PAGE_VARIANT: [OpenPageVariant; 11] = [
   OpenPageVariant::Question,
   OpenPageVariant::Approval,
   OpenPageVariant::Notes,
@@ -87045,6 +87049,7 @@ pub const ENUM_VALUES_OPEN_PAGE_VARIANT: [OpenPageVariant; 10] = [
   OpenPageVariant::Step,
   OpenPageVariant::Search,
   OpenPageVariant::Permissions,
+  OpenPageVariant::SetupRequest,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -87062,9 +87067,10 @@ impl OpenPageVariant {
   pub const Step: Self = Self(7);
   pub const Search: Self = Self(8);
   pub const Permissions: Self = Self(9);
+  pub const SetupRequest: Self = Self(10);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 9;
+  pub const ENUM_MAX: u8 = 10;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Question,
     Self::Approval,
@@ -87076,6 +87082,7 @@ impl OpenPageVariant {
     Self::Step,
     Self::Search,
     Self::Permissions,
+    Self::SetupRequest,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -87090,6 +87097,7 @@ impl OpenPageVariant {
       Self::Step => Some("Step"),
       Self::Search => Some("Search"),
       Self::Permissions => Some("Permissions"),
+      Self::SetupRequest => Some("SetupRequest"),
       _ => None,
     }
   }
@@ -90933,16 +90941,18 @@ impl flatbuffers::SimpleToVerifyInSlice for InChangesMemberVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_ON_ACCOUNT_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_ON_ACCOUNT_VARIANT: u8 = 5;
+pub const ENUM_MAX_ON_ACCOUNT_VARIANT: u8 = 7;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_ON_ACCOUNT_VARIANT: [OnAccountVariant; 6] = [
+pub const ENUM_VALUES_ON_ACCOUNT_VARIANT: [OnAccountVariant; 8] = [
   OnAccountVariant::AlertTapped,
   OnAccountVariant::LookAgain,
   OnAccountVariant::SetUp,
   OnAccountVariant::LeaveSetUp,
   OnAccountVariant::CancelDeletion,
   OnAccountVariant::Delete,
+  OnAccountVariant::SetupAlertTapped,
+  OnAccountVariant::SetupReturned,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -90956,9 +90966,11 @@ impl OnAccountVariant {
   pub const LeaveSetUp: Self = Self(3);
   pub const CancelDeletion: Self = Self(4);
   pub const Delete: Self = Self(5);
+  pub const SetupAlertTapped: Self = Self(6);
+  pub const SetupReturned: Self = Self(7);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 5;
+  pub const ENUM_MAX: u8 = 7;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::AlertTapped,
     Self::LookAgain,
@@ -90966,6 +90978,8 @@ impl OnAccountVariant {
     Self::LeaveSetUp,
     Self::CancelDeletion,
     Self::Delete,
+    Self::SetupAlertTapped,
+    Self::SetupReturned,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -90976,6 +90990,8 @@ impl OnAccountVariant {
       Self::LeaveSetUp => Some("LeaveSetUp"),
       Self::CancelDeletion => Some("CancelDeletion"),
       Self::Delete => Some("Delete"),
+      Self::SetupAlertTapped => Some("SetupAlertTapped"),
+      Self::SetupReturned => Some("SetupReturned"),
       _ => None,
     }
   }
@@ -175263,6 +175279,8 @@ impl<'a> AccountFacts<'a> {
   pub const VT_OFFERS_DELETION: flatbuffers::VOffsetT = 12;
   pub const VT_ARRIVAL: flatbuffers::VOffsetT = 14;
   pub const VT_APPROVALS: flatbuffers::VOffsetT = 16;
+  pub const VT_SETUP_REQUEST: flatbuffers::VOffsetT = 18;
+  pub const VT_SETUP_VISIT: flatbuffers::VOffsetT = 20;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -175274,6 +175292,8 @@ impl<'a> AccountFacts<'a> {
     args: &'args AccountFactsArgs<'args>
   ) -> flatbuffers::WIPOffset<AccountFacts<'bldr>> {
     let mut builder = AccountFactsBuilder::new(_fbb);
+    if let Some(x) = args.setup_visit { builder.add_setup_visit(x); }
+    if let Some(x) = args.setup_request { builder.add_setup_request(x); }
     if let Some(x) = args.approvals { builder.add_approvals(x); }
     if let Some(x) = args.asking { builder.add_asking(x); }
     if let Some(x) = args.deletion { builder.add_deletion(x); }
@@ -175334,6 +175354,20 @@ impl<'a> AccountFacts<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InDevicesApprovals>>(AccountFacts::VT_APPROVALS, None).unwrap()}
   }
+  #[inline]
+  pub fn setup_request(&self) -> Option<SetupRequest<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<SetupRequest>>(AccountFacts::VT_SETUP_REQUEST, None)}
+  }
+  #[inline]
+  pub fn setup_visit(&self) -> Option<u64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(AccountFacts::VT_SETUP_VISIT, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for AccountFacts<'_> {
@@ -175350,6 +175384,8 @@ impl flatbuffers::Verifiable for AccountFacts<'_> {
      .visit_field::<bool>("offers_deletion", Self::VT_OFFERS_DELETION, false)?
      .visit_field::<InDevicesArrival>("arrival", Self::VT_ARRIVAL, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InDevicesApprovals>>("approvals", Self::VT_APPROVALS, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<SetupRequest>>("setup_request", Self::VT_SETUP_REQUEST, false)?
+     .visit_field::<u64>("setup_visit", Self::VT_SETUP_VISIT, false)?
      .finish();
     Ok(())
   }
@@ -175362,6 +175398,8 @@ pub struct AccountFactsArgs<'a> {
     pub offers_deletion: bool,
     pub arrival: Option<InDevicesArrival>,
     pub approvals: Option<flatbuffers::WIPOffset<InDevicesApprovals<'a>>>,
+    pub setup_request: Option<flatbuffers::WIPOffset<SetupRequest<'a>>>,
+    pub setup_visit: Option<u64>,
 }
 impl<'a> Default for AccountFactsArgs<'a> {
   #[inline]
@@ -175374,6 +175412,8 @@ impl<'a> Default for AccountFactsArgs<'a> {
       offers_deletion: false,
       arrival: None,
       approvals: None, // required field
+      setup_request: None,
+      setup_visit: None,
     }
   }
 }
@@ -175412,6 +175452,14 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> AccountFactsBuilder<'a, 'b, A> 
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InDevicesApprovals>>(AccountFacts::VT_APPROVALS, approvals);
   }
   #[inline]
+  pub fn add_setup_request(&mut self, setup_request: flatbuffers::WIPOffset<SetupRequest<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<SetupRequest>>(AccountFacts::VT_SETUP_REQUEST, setup_request);
+  }
+  #[inline]
+  pub fn add_setup_visit(&mut self, setup_visit: u64) {
+    self.fbb_.push_slot_always::<u64>(AccountFacts::VT_SETUP_VISIT, setup_visit);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> AccountFactsBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     AccountFactsBuilder {
@@ -175438,6 +175486,8 @@ impl core::fmt::Debug for AccountFacts<'_> {
       ds.field("offers_deletion", &self.offers_deletion());
       ds.field("arrival", &self.arrival());
       ds.field("approvals", &self.approvals());
+      ds.field("setup_request", &self.setup_request());
+      ds.field("setup_visit", &self.setup_visit());
       ds.finish()
   }
 }
@@ -178497,6 +178547,121 @@ impl core::fmt::Debug for InDeletionLine<'_> {
       ds.field("ways", &self.ways());
       ds.field("again_at", &self.again_at());
       ds.field("wait_s", &self.wait_s());
+      ds.finish()
+  }
+}
+pub enum SetupRequestOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct SetupRequest<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for SetupRequest<'a> {
+  type Inner = SetupRequest<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> SetupRequest<'a> {
+  pub const VT_CARD: flatbuffers::VOffsetT = 4;
+  pub const VT_HANDLE: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    SetupRequest { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args SetupRequestArgs<'args>
+  ) -> flatbuffers::WIPOffset<SetupRequest<'bldr>> {
+    let mut builder = SetupRequestBuilder::new(_fbb);
+    builder.add_handle(args.handle);
+    if let Some(x) = args.card { builder.add_card(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn card(&self) -> InDevicesCardId<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InDevicesCardId>>(SetupRequest::VT_CARD, None).unwrap()}
+  }
+  #[inline]
+  pub fn handle(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(SetupRequest::VT_HANDLE, Some(0)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for SetupRequest<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InDevicesCardId>>("card", Self::VT_CARD, true)?
+     .visit_field::<u64>("handle", Self::VT_HANDLE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct SetupRequestArgs<'a> {
+    pub card: Option<flatbuffers::WIPOffset<InDevicesCardId<'a>>>,
+    pub handle: u64,
+}
+impl<'a> Default for SetupRequestArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    SetupRequestArgs {
+      card: None, // required field
+      handle: 0,
+    }
+  }
+}
+
+pub struct SetupRequestBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> SetupRequestBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_card(&mut self, card: flatbuffers::WIPOffset<InDevicesCardId<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InDevicesCardId>>(SetupRequest::VT_CARD, card);
+  }
+  #[inline]
+  pub fn add_handle(&mut self, handle: u64) {
+    self.fbb_.push_slot::<u64>(SetupRequest::VT_HANDLE, handle, 0);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> SetupRequestBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    SetupRequestBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<SetupRequest<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, SetupRequest::VT_CARD,"card");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for SetupRequest<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("SetupRequest");
+      ds.field("card", &self.card());
+      ds.field("handle", &self.handle());
       ds.finish()
   }
 }
@@ -340339,6 +340504,7 @@ impl<'a> OpenPage<'a> {
   pub const VT_STEP: flatbuffers::VOffsetT = 22;
   pub const VT_SEARCH_CHAT: flatbuffers::VOffsetT = 24;
   pub const VT_FORM: flatbuffers::VOffsetT = 26;
+  pub const VT_HANDLE: flatbuffers::VOffsetT = 28;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -340350,6 +340516,7 @@ impl<'a> OpenPage<'a> {
     args: &'args OpenPageArgs<'args>
   ) -> flatbuffers::WIPOffset<OpenPage<'bldr>> {
     let mut builder = OpenPageBuilder::new(_fbb);
+    builder.add_handle(args.handle);
     builder.add_search_chat(args.search_chat);
     if let Some(x) = args.form { builder.add_form(x); }
     if let Some(x) = args.step { builder.add_step(x); }
@@ -340450,6 +340617,13 @@ impl<'a> OpenPage<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PermissionsForm>>(OpenPage::VT_FORM, None)}
   }
+  #[inline]
+  pub fn handle(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(OpenPage::VT_HANDLE, Some(0)).unwrap()}
+  }
 }
 
 impl flatbuffers::Verifiable for OpenPage<'_> {
@@ -340471,6 +340645,7 @@ impl flatbuffers::Verifiable for OpenPage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<OpenStep>>("step", Self::VT_STEP, false)?
      .visit_field::<u64>("search_chat", Self::VT_SEARCH_CHAT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<PermissionsForm>>("form", Self::VT_FORM, false)?
+     .visit_field::<u64>("handle", Self::VT_HANDLE, false)?
      .finish();
     Ok(())
   }
@@ -340488,6 +340663,7 @@ pub struct OpenPageArgs<'a> {
     pub step: Option<flatbuffers::WIPOffset<OpenStep<'a>>>,
     pub search_chat: u64,
     pub form: Option<flatbuffers::WIPOffset<PermissionsForm<'a>>>,
+    pub handle: u64,
 }
 impl<'a> Default for OpenPageArgs<'a> {
   #[inline]
@@ -340505,6 +340681,7 @@ impl<'a> Default for OpenPageArgs<'a> {
       step: None,
       search_chat: 0,
       form: None,
+      handle: 0,
     }
   }
 }
@@ -340563,6 +340740,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> OpenPageBuilder<'a, 'b, A> {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PermissionsForm>>(OpenPage::VT_FORM, form);
   }
   #[inline]
+  pub fn add_handle(&mut self, handle: u64) {
+    self.fbb_.push_slot::<u64>(OpenPage::VT_HANDLE, handle, 0);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> OpenPageBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     OpenPageBuilder {
@@ -340592,6 +340773,7 @@ impl core::fmt::Debug for OpenPage<'_> {
       ds.field("step", &self.step());
       ds.field("search_chat", &self.search_chat());
       ds.field("form", &self.form());
+      ds.field("handle", &self.handle());
       ds.finish()
   }
 }
@@ -351025,6 +351207,7 @@ impl<'a> OnAccount<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
   pub const VT_DELETION: flatbuffers::VOffsetT = 6;
   pub const VT_WHAT: flatbuffers::VOffsetT = 8;
+  pub const VT_VISIT: flatbuffers::VOffsetT = 10;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -351036,6 +351219,7 @@ impl<'a> OnAccount<'a> {
     args: &'args OnAccountArgs<'args>
   ) -> flatbuffers::WIPOffset<OnAccount<'bldr>> {
     let mut builder = OnAccountBuilder::new(_fbb);
+    builder.add_visit(args.visit);
     if let Some(x) = args.what { builder.add_what(x); }
     if let Some(x) = args.deletion { builder.add_deletion(x); }
     builder.add_variant(args.variant);
@@ -351064,6 +351248,13 @@ impl<'a> OnAccount<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<OnDeleting>>(OnAccount::VT_WHAT, None)}
   }
+  #[inline]
+  pub fn visit(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(OnAccount::VT_VISIT, Some(0)).unwrap()}
+  }
 }
 
 impl flatbuffers::Verifiable for OnAccount<'_> {
@@ -351076,6 +351267,7 @@ impl flatbuffers::Verifiable for OnAccount<'_> {
      .visit_field::<OnAccountVariant>("variant", Self::VT_VARIANT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InDevicesCardId>>("deletion", Self::VT_DELETION, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<OnDeleting>>("what", Self::VT_WHAT, false)?
+     .visit_field::<u64>("visit", Self::VT_VISIT, false)?
      .finish();
     Ok(())
   }
@@ -351084,6 +351276,7 @@ pub struct OnAccountArgs<'a> {
     pub variant: OnAccountVariant,
     pub deletion: Option<flatbuffers::WIPOffset<InDevicesCardId<'a>>>,
     pub what: Option<flatbuffers::WIPOffset<OnDeleting<'a>>>,
+    pub visit: u64,
 }
 impl<'a> Default for OnAccountArgs<'a> {
   #[inline]
@@ -351092,6 +351285,7 @@ impl<'a> Default for OnAccountArgs<'a> {
       variant: OnAccountVariant::AlertTapped,
       deletion: None,
       what: None,
+      visit: 0,
     }
   }
 }
@@ -351114,6 +351308,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> OnAccountBuilder<'a, 'b, A> {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<OnDeleting>>(OnAccount::VT_WHAT, what);
   }
   #[inline]
+  pub fn add_visit(&mut self, visit: u64) {
+    self.fbb_.push_slot::<u64>(OnAccount::VT_VISIT, visit, 0);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> OnAccountBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     OnAccountBuilder {
@@ -351134,6 +351332,7 @@ impl core::fmt::Debug for OnAccount<'_> {
       ds.field("variant", &self.variant());
       ds.field("deletion", &self.deletion());
       ds.field("what", &self.what());
+      ds.field("visit", &self.visit());
       ds.finish()
   }
 }

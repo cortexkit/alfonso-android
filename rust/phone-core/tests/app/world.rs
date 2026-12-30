@@ -687,7 +687,7 @@ impl World {
             OpenPage::Approval(_) => View::Approval,
             OpenPage::Notes(_) => View::Notes,
             OpenPage::Document(_) => View::Document,
-            OpenPage::Card(_) => View::Account,
+            OpenPage::Card(_) | OpenPage::SetupRequest(_) => View::Account,
             OpenPage::Chat(_) | OpenPage::Transcript(_) => View::Chat,
             OpenPage::Step(_) | OpenPage::Search(_) => panic!("see `over`"),
             OpenPage::Permissions(_) => View::Permissions,

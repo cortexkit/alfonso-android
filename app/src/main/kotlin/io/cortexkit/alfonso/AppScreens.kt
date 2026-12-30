@@ -12,12 +12,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
 import io.cortexkit.alfonso.asks.rememberBellPlace
 import io.cortexkit.alfonso.bridge.AccountTrouble
 import io.cortexkit.alfonso.bridge.AppFacts
@@ -32,6 +37,7 @@ import io.cortexkit.alfonso.bridge.OnLeaving
 import io.cortexkit.alfonso.bridge.Older
 import io.cortexkit.alfonso.bridge.Reach
 import io.cortexkit.alfonso.bridge.Stage
+import io.cortexkit.alfonso.bridge.devices.DeletionStands
 import io.cortexkit.alfonso.bridge.devices.Key
 import io.cortexkit.alfonso.bridge.join.Proof
 import io.cortexkit.alfonso.bridge.join.Secret
@@ -78,23 +84,34 @@ internal fun AppScreens(core: Core, navigator: Navigator, open: OpenPages, says:
     val restart by core.offersRestart.collectAsStateWithLifecycle()
     val sheets by core.sheets.collectAsStateWithLifecycle()
     val account by core.leftAccounts.collectAsStateWithLifecycle()
+    val accountPage by core.pages.account.collectAsStateWithLifecycle()
+    val verify by core.pages.verify.collectAsStateWithLifecycle()
+    val where by navigator.where.collectAsStateWithLifecycle()
+    val life by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val facts = app?.facts
-    LaunchedEffect(facts, sheets) { navigator.stands(facts, sheets.isNotEmpty()) }
-    LaunchedEffect(facts) { lastTime.stands(facts) }
     val application = LocalContext.current.applicationContext as AlfonsoApplication
     val activity = LocalActivity.current
+    val deletion = accountPage?.facts?.deletion?.stands
+    val isDeleting = deletion != null && deletion !is DeletionStands.Cancelled
+    val isSetupCovered = life != Lifecycle.State.RESUMED || (activity as? MainActivity)?.hasSetupAndroidPage == true || restart || facts.isTooOld() || verify?.page != null ||
+        application.linksInTexts.asked.value != null || application.screens.callPlace.isShown
+    val request = accountPage?.facts?.setupRequest
+    val visit = accountPage?.facts?.setupVisit
+    LaunchedEffect(facts, sheets, isDeleting, isSetupCovered, request, visit, account) {
+        navigator.stands(facts, sheets.isNotEmpty(), isDeleting, isSetupCovered, request, visit)
+    }
+    LaunchedEffect(facts) { lastTime.stands(facts) }
     val goesOn = facts?.computers?.any { it.reach == Reach.Answering } == true || application.screens.callPlace.page != null
     // With another account nothing may be left of the fields and places of the one before.
     WithTooOld(facts.isTooOld(), goesOn, { activity?.let { application.exchange.follow(it, STORE) } }) { key(account) {
         val stage = facts?.stage ?: Stage.Starting
-        val verify by core.pages.verify.collectAsStateWithLifecycle()
         // It takes nothing away from the page below, and leaving goes before it.
         val offer = facts?.offer?.takeIf { facts.stage == Stage.Ready && facts.joining == null && facts.leaving == null }
         UnderSheets(isCovered = offer != null || facts?.leaving != null || verify?.page != null) {
             if (stage == Stage.Starting || stage is Stage.CantOpen) {
                 BeforeCore(stage, restart, lastTime) { StageScreen(stage, restart, { core.command(Kind.KeysAgain) }, core::restart) }
             } else WithRestart(restart, core::restart) {
-                if (facts?.joining != null && facts.joining !is JoinPage.NoComputer) Joins(core, facts, says, putOff)
+                if (facts?.joining != null && facts.joining !is JoinPage.NoComputer && (where.above.isEmpty() || !navigator.isOverSetup)) Joins(core, facts, says, putOff)
                 else Ordinary(core, navigator, open, facts, says, putOff)
             }
         }
@@ -112,11 +129,14 @@ internal fun AppFacts?.isTooOld() = (this?.accountTrouble as? AccountTrouble.NoC
 private const val STORE = "https://play.google.com/store/apps/details?id=io.cortexkit.alfonso"
 
 @Composable
-private fun Joins(core: Core, facts: AppFacts, says: AndroidSays, putOff: PutOff, noComputer: NoComputerActions? = null) {
-    val goes = rememberErrands(core, putOff)
+private fun Joins(
+    core: Core, facts: AppFacts, says: AndroidSays, putOff: PutOff, noComputer: NoComputerActions? = null,
+    send: (Kind) -> Unit = { core.command(it) },
+) {
+    val goes = rememberErrands(putOff, overSetup = noComputer != null, send = send)
     JoiningScreen(
-        facts.joining ?: return, phone(says, putOff), facts.accountComputers, facts.unfinished, facts.signedOut, facts.lost, { core.command(Kind.Joining(it)) }, goes,
-        facts.accountTrouble, noComputer,
+        facts.joining ?: return, phone(says, putOff), facts.accountComputers, facts.unfinished, facts.signedOut, facts.lost,
+        { if (noComputer?.canAct?.invoke() != false) send(Kind.Joining(it)) }, { if (noComputer?.canAct?.invoke() != false) goes(it) }, facts.accountTrouble, noComputer,
     ) { CodeCamera(it) }
 }
 
@@ -131,25 +151,33 @@ private fun phone(says: AndroidSays, putOff: PutOff) = ThisPhone(
 
 /** What the pages of joining want from Android and from the rest of the app. */
 @Composable
-private fun rememberErrands(core: Core, putOff: PutOff): (ToJoining) -> Unit {
+private fun rememberErrands(putOff: PutOff, overSetup: Boolean = false, send: (Kind) -> Unit): (ToJoining) -> Unit {
     val activity = LocalActivity.current ?: return {}
+    val sends by rememberUpdatedState(send)
     var isCopied by remember { mutableStateOf(false) }
     // Whatever the answer is, the page isn't shown again. `host/` hears of the answer when the activity is in front again, and tells the core.
-    val network = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { putOff.add(Question.Network) }
+    val main = activity as? MainActivity
+    val network = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        if (overSetup) main?.hasSetupAndroidPage = false
+        putOff.add(Question.Network)
+    }
     if (isCopied) Said(say(R.string.copied)) { isCopied = false }
-    return remember(core, putOff, activity, network) {
+    return remember(putOff, activity, network, overSetup) {
         { errand ->
             when (errand) {
                 ToJoining.ShareLink -> activity.shares(ADDRESS)
                 ToJoining.CopyLink -> isCopied = activity.copies(ADDRESS)
                 is ToJoining.CopyCommand -> isCopied = activity.copies(errand.text)
-                ToJoining.Paste -> core.command(Kind.Joining(OnJoining.Scanned(Secret(activity.pasted()))))
+                ToJoining.Paste -> sends(Kind.Joining(OnJoining.Scanned(Secret(activity.pasted()))))
                 // An older Android doesn't ask, and there the page before the question never comes.
-                ToJoining.AskForNetwork -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) network.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+                ToJoining.AskForNetwork -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
+                    if (overSetup) main?.hasSetupAndroidPage = true
+                    network.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
+                }
                 ToJoining.NoNetwork -> putOff.add(Question.Network)
-                ToJoining.Settings -> activity.opensOwnSettings()
-                ToJoining.SignOut -> core.command(Kind.Leave(OnLeaving.Ask))
-                ToJoining.HasRead -> core.command(Kind.ForgetLost)
+                ToJoining.Settings -> activity.opensOwnSettings(overSetup)
+                ToJoining.SignOut -> sends(Kind.Leave(OnLeaving.Ask))
+                ToJoining.HasRead -> sends(Kind.ForgetLost)
                 ToJoining.Privacy -> activity.opensInBrowser(PRIVACY)
                 ToJoining.Terms -> activity.opensInBrowser(TERMS)
             }
@@ -160,7 +188,7 @@ private fun rememberErrands(core: Core, putOff: PutOff): (ToJoining) -> Unit {
 private const val ADDRESS = "https://$INSTALL"
 
 private fun Activity.shares(address: String) =
-    (application as AlfonsoApplication).exchange.givingOut.share(address, INSTALL) { if (it is GivingOut.Result.Opens) startActivity(it.page) }
+    (application as AlfonsoApplication).exchange.givingOut.share(address, INSTALL) { if (it is GivingOut.Result.Opens) opensAndroidPage(it.page, overSetup = true) }
 
 @Composable
 private fun Leaves(core: Core, facts: AppFacts) {
@@ -182,7 +210,7 @@ private fun Leaves(core: Core, facts: AppFacts) {
  */
 @Composable
 internal fun AddsComputer(core: Core, navigator: Navigator, facts: AppFacts?, says: AndroidSays, putOff: PutOff, knowsHow: Boolean = false) = AddComputer(
-    phone(says, putOff), facts?.accountComputers, facts?.unfinished.orEmpty(), { core.command(Kind.Joining(it)); navigator.back() }, rememberErrands(core, putOff), { navigator.back() }, isAgain = knowsHow,
+    phone(says, putOff), facts?.accountComputers, facts?.unfinished.orEmpty(), { core.command(Kind.Joining(it)); navigator.back() }, rememberErrands(putOff) { core.command(it) }, { navigator.back() }, isAgain = knowsHow,
     trouble = facts?.accountTrouble,
 ) { CodeCamera(it) }
 
@@ -206,11 +234,12 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     val where by navigator.where.collectAsStateWithLifecycle()
     val withoutComputer = facts?.joining is JoinPage.NoComputer
     val inSettings = where.above.firstOrNull() is Destination.Settings
+    val overSetup = where.above.isNotEmpty() && navigator.isOverSetup
     val approvals = account?.facts?.approvals
     val checks = says.checks
     // Only once there's somebody for whom something could be approved. It goes by itself when the key is there. A demo needs no key.
     val isDemo by core.isDemo.collectAsStateWithLifecycle()
-    val asksForApprovals = !withoutComputer && !inSettings && !isDemo && home?.rows?.isNotEmpty() == true && checks != null && putOff.isOpen(Question.Approvals) &&
+    val asksForApprovals = !withoutComputer && !overSetup && !inSettings && !isDemo && home?.rows?.isNotEmpty() == true && checks != null && putOff.isOpen(Question.Approvals) &&
         (approvals?.key == Key.ToSetUp || approvals?.key == Key.NoScreenLock || approvals?.key == Key.NoFinger || approvals?.key == Key.NoSensor)
     if (asksForApprovals) {
         val activity = LocalActivity.current
@@ -235,7 +264,20 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
         if (!inSettings || withoutComputer) settingsBeforePairing = inSettings && withoutComputer
     }
     val desk = (LocalWindowLayout.current as? WindowLayout.Desk)?.takeUnless {
-        withoutComputer || inSettings && settingsBeforePairing || last?.coversDesk == true || facts?.stage == Stage.SignedOut || unconfirmed
+        withoutComputer || overSetup || inSettings && settingsBeforePairing || last?.coversDesk == true || facts?.stage == Stage.SignedOut || unconfirmed
+    }
+    var pendingSetupInputs by remember { mutableIntStateOf(0) }
+    val setupCanAct = remember(navigator) { { navigator.where.value.above.isEmpty() } }
+    val sendSetup = remember(core, navigator) {
+        { kind: Kind ->
+            if (kind is Kind.Leave || kind is Kind.Joining && (kind.what is OnJoining.Confirm || kind.what is OnJoining.Scanned)) {
+                // The core hasn't shown the sign-out question or the pairing yet.
+                navigator.setupWaits(false)
+                pendingSetupInputs++
+                core.command(kind) { pendingSetupInputs-- }
+            } else core.command(kind)
+            Unit
+        }
     }
     val screens = (LocalContext.current.applicationContext as AlfonsoApplication).screens
     val makeupExit = screens.leavingMakeupAtDesk
@@ -247,8 +289,12 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
                 when (page) {
                     OnStack.Home -> if (facts != null && withoutComputer) {
                         val settings: (() -> Unit)? = if (facts.leaving == null) ({ navigator.opensSettingsBeforePairing() }) else null
-                        UnderSheets(isCovered = last != null || facts.leaving != null) {
-                            Joins(core, facts, says, putOff, NoComputerActions(settings, account?.facts?.deletion) { core.command(Kind.Account(it)) })
+                        val covered = last != null || facts.leaving != null
+                        UnderSheets(isCovered = covered) {
+                            val actions = NoComputerActions(settings, account?.facts?.deletion, covered || pendingSetupInputs != 0, navigator::setupWaits, setupCanAct) {
+                                if (setupCanAct()) core.command(Kind.Account(it))
+                            }
+                            Joins(core, facts, says, putOff, actions, sendSetup)
                         }
                     } else AtHome(core, navigator, open, facts, home, where.pane)
                     is OnStack.Above -> DeskPage(desk != null && !page.page.coversDesk) {

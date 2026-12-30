@@ -84,15 +84,20 @@ internal fun Activity.copies(text: String): Boolean {
 }
 
 /** This app's page in Android's settings. */
-internal fun Activity.opensOwnSettings() = startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+internal fun Activity.opensOwnSettings(overSetup: Boolean = false) =
+    opensAndroidPage(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)), overSetup)
 
 /** Where a person sets up a finger, a face or a screen lock. */
-internal fun Activity.opensLockSettings() = startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+internal fun Activity.opensLockSettings(overSetup: Boolean = false) = opensAndroidPage(Intent(Settings.ACTION_SECURITY_SETTINGS), overSetup)
 
 /** Some Android 10 devices only expose enrollment through the security page. */
 @Suppress("DEPRECATION") // ACTION_BIOMETRIC_ENROLL isn't available on Android 10.
-internal fun Activity.opensFingerSettings() = try {
-    startActivity(Intent(Settings.ACTION_FINGERPRINT_ENROLL))
+internal fun Activity.opensFingerSettings(overSetup: Boolean = false) = try {
+    opensAndroidPage(Intent(Settings.ACTION_FINGERPRINT_ENROLL), overSetup)
 } catch (_: ActivityNotFoundException) {
-    opensLockSettings()
+    opensLockSettings(overSetup)
+}
+
+internal fun Activity.opensAndroidPage(intent: Intent, overSetup: Boolean) {
+    if (overSetup && this is MainActivity) showsSetupAndroidPage(intent) else startActivity(intent)
 }

@@ -18,8 +18,8 @@ use phone_core::{
     AccountFacts, Alarm, AlertsAre, Answer, AppFacts, ApprovalKeyIs, Ask, Clock, Command,
     ComputerKey, Computers, Config, Content, Cores, DemoKeys, End, Field, Given, Handle, Kind,
     LeavingStep, ListChange, Moment, OnAccount, OnCard, OnJoining, OnLeaving, OpenPage, Outside,
-    PageInput, PhoneNetwork, Prompt, ProofAnswer, PushAddress, Signal, Sizes, Stage, Time, ToFonso,
-    View, WhySignedOut, Zeroizing,
+    PageInput, PhoneNetwork, Prompt, ProofAnswer, PushAddress, Refused, Signal, Sizes, Stage, Time,
+    ToFonso, View, WhySignedOut, Zeroizing,
 };
 use phone_files::File;
 use phone_files::fakes::{Chat as FakeChat, ChatViews, Takes, digest};
@@ -210,6 +210,7 @@ struct App {
     _alerts_folder: Folder,
     last_command: u64,
     ends: Vec<(u64, End)>,
+    pairs: bool,
     // The runtime goes last.
     _runtime: Runtime,
 }
@@ -248,6 +249,7 @@ impl App {
             _alerts_folder: alerts_folder,
             last_command: 0,
             ends: Vec::new(),
+            pairs: true,
             _runtime: runtime,
         };
         app.opens();
@@ -433,7 +435,9 @@ impl App {
             Page::EmailCode {
                 checking: false, ..
             } => OnJoining::EnterCode(Secret::new(MAILED)),
-            Page::NoComputer { .. } => OnJoining::Scanned(Secret::new(self.computer.shows_code())),
+            Page::NoComputer { .. } if self.pairs => {
+                OnJoining::Scanned(Secret::new(self.computer.shows_code()))
+            }
             Page::Pairing {
                 phase: Phase::Words(words),
                 ..
@@ -629,6 +633,158 @@ impl App {
             "the code has got out"
         );
     }
+}
+
+#[test]
+fn setup_requests_arrive_without_push_and_only_open_once_per_visit() {
+    let mut app = App::new(|| SignInWith::Email(Address::new("reader@example.test")));
+    app.pairs = false;
+    app.until("setup and the first account list", |app| {
+        app.stage() == Some(&Stage::NoComputer) && app.account.is_some()
+    });
+    let first = app.service.somebody_joins("Juniper laptop");
+    let offered = |app: &App| app.account.as_ref()?.setup_request.clone();
+    app.until(
+        "the account connection to bring the request without a push",
+        |app| offered(app).is_some_and(|request| request.card.id == first.id),
+    );
+    assert!(app.card().is_none());
+    assert!(app.prompts.is_empty());
+
+    let second = app.service.somebody_joins("Cedar laptop");
+    app.until("both requests", |app| {
+        app.account
+            .as_ref()
+            .is_some_and(|facts| facts.section.rows.len() == 2)
+    });
+    let request = offered(&app).expect("setup has an offer");
+    assert_eq!(request.card.id, first.id);
+    app.command(Kind::Open(OpenPage::SetupRequest(request.handle)));
+    app.until("the ordinary device page and the next offer", |app| {
+        app.card().is_some_and(|page| page.id == request.card)
+            && offered(app).is_some_and(|request| request.card.id == second.id)
+    });
+    assert_eq!(app.state(), Some(State::Waiting));
+    app.command(Kind::Show(View::Home));
+    app.until("the page to close without answering", |app| {
+        app.card().is_none()
+    });
+    assert!(
+        app.service
+            .requests()
+            .iter()
+            .all(|(_, state, _)| state == "pending")
+    );
+
+    let reread = app.command_at(None, Kind::Account(OnAccount::LookAgain));
+    app.until("a list refresh in the same visit", |app| {
+        app.ends.iter().any(|(id, _)| *id == reread)
+            && app.account.as_ref().is_some_and(|facts| {
+                facts.section.check == phone_core::phone_devices::Check::Checked
+            })
+    });
+    assert_eq!(
+        offered(&app).expect("the second still waits").card.id,
+        second.id
+    );
+
+    app.command(Kind::Show(View::Account));
+    app.command(Kind::Account(OnAccount::SetupAlertTapped));
+    app.until(
+        "a tap to reopen the already seen first request instead of the bell",
+        |app| {
+            app.place == Some(Place::SetupRequest(request.card.clone()))
+                && app.card().is_some_and(|page| page.id == request.card)
+        },
+    );
+    app.command(Kind::Show(View::Home));
+
+    app.command(Kind::Account(OnAccount::SetupReturned { visit: 1 }));
+    app.until(
+        "a fresh read to offer the still pending first request on return",
+        |app| {
+            app.account
+                .as_ref()
+                .is_some_and(|facts| facts.setup_visit == Some(1))
+                && offered(app).is_some_and(|request| request.card.id == first.id)
+        },
+    );
+    let stale = app.command_at(None, Kind::Open(OpenPage::SetupRequest(request.handle)));
+    app.until("the previous visit's opening to be refused", |app| {
+        app.ends
+            .iter()
+            .any(|(id, end)| *id == stale && *end == End::Refused(Refused::Gone))
+    });
+
+    app.cores.close(app.handle);
+    app.account = None;
+    app.place = None;
+    app.opens();
+    app.until("a fresh read after restart", |app| {
+        app.stage() == Some(&Stage::NoComputer)
+            && app
+                .account
+                .as_ref()
+                .is_some_and(|facts| facts.section.rows.len() == 2)
+    });
+    assert_eq!(
+        offered(&app)
+            .expect("both are live and this process hasn't opened either")
+            .card
+            .id,
+        first.id
+    );
+    app.command(Kind::Show(View::Account));
+    app.command(Kind::Account(OnAccount::SetupAlertTapped));
+    app.until(
+        "a tapped alert to reopen the first request rather than the bell",
+        |app| {
+            app.place == Some(Place::SetupRequest(request.card.clone()))
+                && app.card().is_some_and(|page| page.id == request.card)
+        },
+    );
+    app.command(Kind::Open(OpenPage::Card(request.card.clone())));
+    app.until(
+        "the alert opening to count as an opening on this visit",
+        |app| offered(app).is_some_and(|request| request.card.id == second.id),
+    );
+    app.command(Kind::Account(OnAccount::SetUp));
+    app.until("the key to be registered", |app| {
+        app.account
+            .as_ref()
+            .is_some_and(|facts| facts.approvals.key == Key::Ready)
+    });
+    std::thread::sleep(Duration::from_millis(800));
+    let version = app.card().expect("the same page is open").version;
+    app.on_card(OnCard::Tap(Tap {
+        version,
+        button: Button::Yes,
+    }));
+    app.until("the code field", |app| {
+        app.state() == Some(State::Typing(Entry::Incomplete { missing: 12 }))
+    });
+    let version = app.card().expect("the code field is open").version;
+    app.on_card(OnCard::Typed(version, Typed::new(first.code)));
+    app.until("the right code", |app| {
+        app.state() == Some(State::Typing(Entry::Right))
+    });
+    std::thread::sleep(Duration::from_millis(800));
+    app.on_card(OnCard::Confirm(version));
+    app.until("the open page to show the answer from this phone", |app| {
+        app.state() == Some(State::Ended(Ended::ByThisPhone(How::Joined)))
+    });
+    app.command(Kind::Show(View::Home));
+    app.command(Kind::Account(OnAccount::SetupReturned { visit: 2 }));
+    app.until(
+        "the fresh list to leave only the unanswered request",
+        |app| {
+            app.account
+                .as_ref()
+                .is_some_and(|facts| facts.setup_visit == Some(2))
+                && offered(app).is_some_and(|request| request.card.id == second.id)
+        },
+    );
+    app.cores.close(app.handle);
 }
 
 /// The key, a tapped alert, the page, the code, the prompt and the answer: every step of a yes goes through the loop and the driver.

@@ -25965,6 +25965,8 @@ pub(crate) fn make_account_facts(random: &mut Random) -> phone_core::AccountFact
         offers_deletion: random.yes(),
         arrival: random.maybe(|random| make_in_devices_arrival(random)),
         approvals: make_in_devices_approvals(random),
+        setup_request: random.maybe(|random| make_setup_request(random)),
+        setup_visit: random.maybe(|random| (random.number() as u64)),
     }
 }
 
@@ -25977,6 +25979,8 @@ pub(crate) fn text_account_facts(out: &mut String, from: &phone_core::AccountFac
         offers_deletion: its_offers_deletion,
         arrival: its_arrival,
         approvals: its_approvals,
+        setup_request: its_setup_request,
+        setup_visit: its_setup_visit,
     } = from;
     out.push_str("AccountFacts(");
     out.push_str("section=");
@@ -26017,6 +26021,20 @@ pub(crate) fn text_account_facts(out: &mut String, from: &phone_core::AccountFac
     }
     out.push_str(", approvals=");
     text_in_devices_approvals(out, its_approvals);
+    out.push_str(", setupRequest=");
+    match its_setup_request {
+        Some(it) => {
+            text_setup_request(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", setupVisit=");
+    match its_setup_visit {
+        Some(it) => {
+            let _ = write!(out, "{}", *it as i64);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -27459,6 +27477,26 @@ pub(crate) fn text_in_devices_arrival(out: &mut String, from: &phone_devices::Ar
             out.push_str("Failed");
         }
     }
+}
+
+pub(crate) fn make_setup_request(random: &mut Random) -> phone_core::SetupRequest {
+    phone_core::SetupRequest {
+        card: make_in_devices_card_id(random),
+        handle: (random.number() as u64),
+    }
+}
+
+pub(crate) fn text_setup_request(out: &mut String, from: &phone_core::SetupRequest) {
+    let phone_core::SetupRequest {
+        card: its_card,
+        handle: its_handle,
+    } = from;
+    out.push_str("SetupRequest(");
+    out.push_str("card=");
+    text_in_devices_card_id(out, its_card);
+    out.push_str(", handle=");
+    let _ = write!(out, "{}", *its_handle as i64);
+    out.push(')');
 }
 
 pub(crate) fn make_in_chat_batch(random: &mut Random) -> phone_chat::Batch {
@@ -37402,9 +37440,10 @@ pub(crate) fn text_in_call_camera_id(out: &mut String, from: &phone_call::Camera
 }
 
 pub(crate) fn make_in_devices_place(random: &mut Random) -> phone_devices::Place {
-    match random.variant("phone_devices::Place", 2) {
+    match random.variant("phone_devices::Place", 3) {
         0 => phone_devices::Place::Page(make_in_devices_card_id(random)),
-        _ => phone_devices::Place::Bell,
+        1 => phone_devices::Place::Bell,
+        _ => phone_devices::Place::SetupRequest(make_in_devices_card_id(random)),
     }
 }
 
@@ -37418,6 +37457,12 @@ pub(crate) fn text_in_devices_place(out: &mut String, from: &phone_devices::Plac
         }
         phone_devices::Place::Bell => {
             out.push_str("Bell");
+        }
+        phone_devices::Place::SetupRequest(its_card) => {
+            out.push_str("SetupRequest(");
+            out.push_str("card=");
+            text_in_devices_card_id(out, its_card);
+            out.push(')');
         }
     }
 }
@@ -80059,7 +80104,7 @@ pub(crate) fn text_sizes(out: &mut String, from: &phone_pictures::Sizes) {
 }
 
 pub(crate) fn make_open_page(random: &mut Random) -> phone_core::OpenPage {
-    match random.variant("phone_core::OpenPage", 10) {
+    match random.variant("phone_core::OpenPage", 11) {
         0 => phone_core::OpenPage::Question {
             question: make_question_id(random),
             sender: random.maybe(|random| make_computer_key(random)),
@@ -80072,7 +80117,8 @@ pub(crate) fn make_open_page(random: &mut Random) -> phone_core::OpenPage {
         6 => phone_core::OpenPage::Transcript(make_open_transcript(random)),
         7 => phone_core::OpenPage::Step(make_open_step(random)),
         8 => phone_core::OpenPage::Search((random.number() as u64)),
-        _ => phone_core::OpenPage::Permissions(make_permissions_form(random)),
+        9 => phone_core::OpenPage::Permissions(make_permissions_form(random)),
+        _ => phone_core::OpenPage::SetupRequest((random.number() as u64)),
     }
 }
 
@@ -80110,6 +80156,9 @@ pub(crate) fn text_open_page(out: &mut String, from: &phone_core::OpenPage) {
         }
         phone_core::OpenPage::Permissions(its_form) => {
             out.push_str("Permissions(..)");
+        }
+        phone_core::OpenPage::SetupRequest(its_handle) => {
+            out.push_str("SetupRequest(..)");
         }
     }
 }
@@ -82677,13 +82726,17 @@ pub(crate) fn text_in_changes_revoke(out: &mut String, from: &phone_changes::Rev
 }
 
 pub(crate) fn make_on_account(random: &mut Random) -> phone_core::OnAccount {
-    match random.variant("phone_core::OnAccount", 6) {
+    match random.variant("phone_core::OnAccount", 8) {
         0 => phone_core::OnAccount::AlertTapped,
         1 => phone_core::OnAccount::LookAgain,
         2 => phone_core::OnAccount::SetUp,
         3 => phone_core::OnAccount::LeaveSetUp,
         4 => phone_core::OnAccount::CancelDeletion(make_in_devices_card_id(random)),
-        _ => phone_core::OnAccount::Delete(make_on_deleting(random)),
+        5 => phone_core::OnAccount::Delete(make_on_deleting(random)),
+        6 => phone_core::OnAccount::SetupAlertTapped,
+        _ => phone_core::OnAccount::SetupReturned {
+            visit: (random.number() as u64),
+        },
     }
 }
 
@@ -82711,6 +82764,15 @@ pub(crate) fn text_on_account(out: &mut String, from: &phone_core::OnAccount) {
             out.push_str("Delete(");
             out.push_str("what=");
             text_on_deleting(out, its_what);
+            out.push(')');
+        }
+        phone_core::OnAccount::SetupAlertTapped => {
+            out.push_str("SetupAlertTapped");
+        }
+        phone_core::OnAccount::SetupReturned { visit: its_visit } => {
+            out.push_str("SetupReturned(");
+            out.push_str("visit=");
+            let _ = write!(out, "{}", *its_visit as i64);
             out.push(')');
         }
     }

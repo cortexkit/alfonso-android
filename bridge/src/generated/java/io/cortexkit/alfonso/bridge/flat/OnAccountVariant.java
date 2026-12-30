@@ -11,8 +11,10 @@ public final class OnAccountVariant {
   public static final int LeaveSetUp = 3;
   public static final int CancelDeletion = 4;
   public static final int Delete = 5;
+  public static final int SetupAlertTapped = 6;
+  public static final int SetupReturned = 7;
 
-  public static final String[] names = { "AlertTapped", "LookAgain", "SetUp", "LeaveSetUp", "CancelDeletion", "Delete", };
+  public static final String[] names = { "AlertTapped", "LookAgain", "SetUp", "LeaveSetUp", "CancelDeletion", "Delete", "SetupAlertTapped", "SetupReturned", };
 
   public static String name(int e) { return names[e]; }
 }

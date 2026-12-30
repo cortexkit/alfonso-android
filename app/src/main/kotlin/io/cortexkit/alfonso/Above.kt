@@ -48,8 +48,8 @@ internal fun Above(
     is Destination.Removal, is Destination.Step -> Unit
     is Destination.Permissions -> AtPermissions(core, navigator, permissions, page, isTop, home, says.checks)
     is Destination.Approval -> ApprovalPlace(core, navigator, page, home, says)
-    is Destination.Device -> DevicePlace(core, navigator, page, facts?.accountAddress, says)
-    Destination.Arrived -> ArrivedPlace(core, navigator, facts?.accountAddress)
+    is Destination.Device -> DevicePlace(core, navigator, page, facts?.accountAddress, says, isGone = open.isGone(page))
+    Destination.Arrived, Destination.SetupArrival -> ArrivedPlace(core, navigator, facts?.accountAddress, page)
     is Destination.SearchInChat -> AtSearch(page, core, navigator)
     is Destination.FoundInChat -> AtFound(page, core, navigator, open)
     is Destination.WorkTranscript -> AtWorkTranscript(page, core, navigator)

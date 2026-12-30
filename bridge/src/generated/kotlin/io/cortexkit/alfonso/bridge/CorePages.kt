@@ -97,6 +97,11 @@ sealed interface OpenPage {
     data class Permissions(val form: PermissionsForm) : OpenPage {
         override fun toString() = "Permissions(..)"
     }
+
+    /** The new-device request offered over setup, by the handle of that offer. */
+    data class SetupRequest(val handle: Long) : OpenPage {
+        override fun toString() = "SetupRequest(..)"
+    }
 }
 
 /** Which chat is opened, and how. */
@@ -336,6 +341,15 @@ sealed interface OnAccount {
      * [OnJoining.Returned].
      */
     data class Delete(val what: OnDeleting) : OnAccount
+
+    /** An account alert was tapped over setup. It can only lead to a new-device request, not the bell. */
+    data object SetupAlertTapped : OnAccount
+
+    /** The phone returned to setup after really leaving the app. */
+    data class SetupReturned(
+        /** Distinguishes the list of this visit from older ones. */
+        val visit: Long,
+    ) : OnAccount
 }
 
 /**

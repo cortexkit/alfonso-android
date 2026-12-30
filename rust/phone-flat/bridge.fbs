@@ -3557,6 +3557,7 @@ enum InCallKind : ubyte {
 enum InDevicesPlaceVariant : ubyte {
   Page,
   Bell,
+  SetupRequest,
 }
 
 enum GoToVariant : ubyte {
@@ -7362,6 +7363,7 @@ enum OpenPageVariant : ubyte {
   Step,
   Search,
   Permissions,
+  SetupRequest,
 }
 
 enum OpenNotesVariant : ubyte {
@@ -7716,6 +7718,8 @@ enum OnAccountVariant : ubyte {
   LeaveSetUp,
   CancelDeletion,
   Delete,
+  SetupAlertTapped,
+  SetupReturned,
 }
 
 enum OnDeletingVariant : ubyte {
@@ -12081,6 +12085,8 @@ table AccountFacts {
   offers_deletion: bool;
   arrival: InDevicesArrival = null;
   approvals: InDevicesApprovals (required);
+  setup_request: SetupRequest;
+  setup_visit: ulong = null;
 }
 
 table InDevicesSection {
@@ -12228,6 +12234,11 @@ table InDeletionLine {
   ways: [InJoinWay];
   again_at: long;
   wait_s: uint;
+}
+
+table SetupRequest {
+  card: InDevicesCardId (required);
+  handle: ulong;
 }
 
 table InChatBatch {
@@ -19951,6 +19962,7 @@ table OpenPage {
   step: OpenStep;
   search_chat: ulong;
   form: PermissionsForm;
+  handle: ulong;
 }
 
 table OpenNotes {
@@ -20461,6 +20473,7 @@ table OnAccount {
   variant: OnAccountVariant;
   deletion: InDevicesCardId;
   what: OnDeleting;
+  visit: ulong;
 }
 
 table OnDeleting {

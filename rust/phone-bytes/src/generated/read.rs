@@ -2298,6 +2298,7 @@ pub(crate) fn open_page(from: flat::OpenPage<'_>) -> Result<phone_core::OpenPage
         flat::OpenPageVariant::Permissions => {
             phone_core::OpenPage::Permissions(permissions_form(from.form().ok_or(Malformed)?)?)
         }
+        flat::OpenPageVariant::SetupRequest => phone_core::OpenPage::SetupRequest(from.handle()),
         _ => return Err(Malformed),
     })
 }
@@ -3624,6 +3625,10 @@ pub(crate) fn on_account(from: flat::OnAccount<'_>) -> Result<phone_core::OnAcco
         flat::OnAccountVariant::Delete => {
             phone_core::OnAccount::Delete(on_deleting(from.what().ok_or(Malformed)?)?)
         }
+        flat::OnAccountVariant::SetupAlertTapped => phone_core::OnAccount::SetupAlertTapped,
+        flat::OnAccountVariant::SetupReturned => phone_core::OnAccount::SetupReturned {
+            visit: from.visit(),
+        },
         _ => return Err(Malformed),
     })
 }

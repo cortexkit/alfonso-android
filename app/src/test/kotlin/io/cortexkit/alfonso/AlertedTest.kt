@@ -29,6 +29,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import io.cortexkit.alfonso.bridge.join.Page as JoinPage
 
 class AlertedTest {
     private val studio = ComputerKey("studio")
@@ -106,6 +107,27 @@ class AlertedTest {
             navigator.goesTo(place)
             assertEquals("$place", Where(sheet = Sheet.Bell), navigator.where.value)
         }
+    }
+
+    @Test
+    fun `the account alert opens and queries the request before the first pairing`() {
+        val core = ForgetfulCore()
+        val navigator = Navigator {}
+        val pages = OpenPages(core, { error("no chat is opened here") }, ::needsAtHome, ::needs)
+        navigator.stands(readyApp.copy(stage = Stage.NoComputer, joining = JoinPage.NoComputer(false)), isAsked = false)
+        navigator.setupWaits(true)
+        navigator.goesTo(Ticket("a"), Target.Account, core)
+        pages.follows(navigator.where.value, null)
+        assertEquals(listOf(Kind.Show(View.Account), Kind.Account(OnAccount.SetupAlertTapped)), core.heard.takeLast(2))
+
+        val card = CardId(CardKind.Device, "first")
+        navigator.goesTo(Place.SetupRequest(card))
+        pages.follows(navigator.where.value, null)
+        assertEquals(listOf(Destination.Device(card, overSetup = true)), navigator.where.value.above)
+        assertEquals(Kind.Open(OpenPage.Card(card)), core.heard.last())
+        assertTrue(navigator.back())
+        navigator.goesTo(Place.SetupRequest(card))
+        assertEquals(Where(), navigator.where.value)
     }
 
     private val readyApp = AppFacts(

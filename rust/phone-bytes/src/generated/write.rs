@@ -16317,6 +16317,8 @@ pub(crate) fn account_facts<'a>(
         offers_deletion: its_offers_deletion,
         arrival: its_arrival,
         approvals: its_approvals,
+        setup_request: its_setup_request,
+        setup_visit: its_setup_visit,
     } = from;
     let args = flat::AccountFactsArgs {
         section: Some(in_devices_section(to, its_section)),
@@ -16335,6 +16337,11 @@ pub(crate) fn account_facts<'a>(
         offers_deletion: *its_offers_deletion,
         arrival: its_arrival.as_ref().map(|it| in_devices_arrival(it)),
         approvals: Some(in_devices_approvals(to, its_approvals)),
+        setup_request: match its_setup_request {
+            Some(it) => Some(setup_request(to, it)),
+            None => None,
+        },
+        setup_visit: its_setup_visit.as_ref().map(|it| *it),
     };
     flat::AccountFacts::create(to, &args)
 }
@@ -17067,6 +17074,21 @@ pub(crate) fn in_devices_arrival(from: &phone_devices::Arrival) -> flat::InDevic
         phone_devices::Arrival::NothingWaits => flat::InDevicesArrival::NothingWaits,
         phone_devices::Arrival::Failed => flat::InDevicesArrival::Failed,
     }
+}
+
+pub(crate) fn setup_request<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::SetupRequest,
+) -> WIPOffset<flat::SetupRequest<'a>> {
+    let phone_core::SetupRequest {
+        card: its_card,
+        handle: its_handle,
+    } = from;
+    let args = flat::SetupRequestArgs {
+        card: Some(in_devices_card_id(to, its_card)),
+        handle: *its_handle,
+    };
+    flat::SetupRequest::create(to, &args)
 }
 
 pub(crate) fn in_chat_batch<'a>(
@@ -23769,6 +23791,10 @@ pub(crate) fn in_devices_place<'a>(
         }
         phone_devices::Place::Bell => {
             args.variant = flat::InDevicesPlaceVariant::Bell;
+        }
+        phone_devices::Place::SetupRequest(its_card) => {
+            args.variant = flat::InDevicesPlaceVariant::SetupRequest;
+            args.card = Some(in_devices_card_id(to, its_card));
         }
     }
     flat::InDevicesPlace::create(to, &args)

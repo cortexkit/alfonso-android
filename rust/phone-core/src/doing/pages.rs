@@ -72,6 +72,7 @@ impl Doing {
             // They're opened in `devices`, `chatting`, `documents` and the other half of the loop, and only close what was open
             // here.
             OpenPage::Card(_)
+            | OpenPage::SetupRequest(_)
             | OpenPage::Chat(_)
             | OpenPage::Transcript(_)
             | OpenPage::Document(_)

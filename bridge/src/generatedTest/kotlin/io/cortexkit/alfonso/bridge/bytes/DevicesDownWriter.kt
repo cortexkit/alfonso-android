@@ -328,5 +328,12 @@ internal class DevicesDownWriter(private val all: DownWriter, to: FlatBufferBuil
             FlatInDevicesPlace.addVariant(to, FlatInDevicesPlaceVariant.Bell)
             FlatInDevicesPlace.endInDevicesPlace(to)
         }
+        is PlaceOfDevices.SetupRequest -> {
+            val card = inDevicesCardId(from.card)
+            FlatInDevicesPlace.startInDevicesPlace(to)
+            FlatInDevicesPlace.addVariant(to, FlatInDevicesPlaceVariant.SetupRequest)
+            FlatInDevicesPlace.addCard(to, card)
+            FlatInDevicesPlace.endInDevicesPlace(to)
+        }
     }
 }

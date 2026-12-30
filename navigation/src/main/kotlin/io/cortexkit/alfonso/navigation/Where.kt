@@ -94,10 +94,13 @@ sealed interface Destination {
     data class Approval(val computer: ComputerKey, val id: ApprovalId) : Destination
 
     /** A new device of the account, or one that is being removed. It belongs to no computer. */
-    data class Device(val card: CardId) : Destination
+    data class Device(val card: CardId, val setupHandle: Long? = null, val overSetup: Boolean = setupHandle != null) : Destination
 
     /** After a tapped alert of the account, which names nothing: it stands there until the account has said what waits, and says so when nothing does. */
     data object Arrived : Destination
+
+    /** The same checking page when the person tapped an alert before pairing, where there's no bell. */
+    data object SetupArrival : Destination
 
     /** @property fonso whose page it is. Null for the answers to all of them. */
     data class History(val fonso: FonsoId?) : Destination {

@@ -24,7 +24,10 @@ import io.cortexkit.alfonso.bridge.join.Unfinished
 data class ThisPhone(val network: NetworkRight)
 
 /** Account actions that are available before the phone has a paired computer. */
-data class NoComputerActions(val settings: (() -> Unit)?, val deletion: Deletion?, val does: (OnAccount) -> Unit)
+data class NoComputerActions(
+    val settings: (() -> Unit)?, val deletion: Deletion?, val isCovered: Boolean = false,
+    val waits: (Boolean) -> Unit = {}, val canAct: () -> Boolean = { true }, val does: (OnAccount) -> Unit,
+)
 
 /** Android 17 asks the person before an app may reach the other devices in a network. Older ones don't. */
 enum class NetworkRight {

@@ -75,6 +75,7 @@ import io.cortexkit.alfonso.bridge.RowPictures
 import io.cortexkit.alfonso.bridge.SearchGapWords
 import io.cortexkit.alfonso.bridge.SearchNews
 import io.cortexkit.alfonso.bridge.SentShare
+import io.cortexkit.alfonso.bridge.SetupRequest
 import io.cortexkit.alfonso.bridge.ShareFacts
 import io.cortexkit.alfonso.bridge.ShareTo
 import io.cortexkit.alfonso.bridge.Shortcut
@@ -192,6 +193,7 @@ import io.cortexkit.alfonso.bridge.flat.SearchGapWords as FlatSearchGapWords
 import io.cortexkit.alfonso.bridge.flat.SearchGapWordsVariant as FlatSearchGapWordsVariant
 import io.cortexkit.alfonso.bridge.flat.SearchNews as FlatSearchNews
 import io.cortexkit.alfonso.bridge.flat.SentShare as FlatSentShare
+import io.cortexkit.alfonso.bridge.flat.SetupRequest as FlatSetupRequest
 import io.cortexkit.alfonso.bridge.flat.ShareFacts as FlatShareFacts
 import io.cortexkit.alfonso.bridge.flat.ShareTo as FlatShareTo
 import io.cortexkit.alfonso.bridge.flat.ShareToVariant as FlatShareToVariant
@@ -1788,6 +1790,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         val deletion = from.deletion?.let { all.devices.inDevicesDeletion(it) } ?: 0
         val asking = from.asking?.let { all.deletion.inDeletionPage(it) } ?: 0
         val approvals = all.devices.inDevicesApprovals(from.approvals)
+        val setupRequest = from.setupRequest?.let { setupRequest(it) } ?: 0
         FlatAccountFacts.startAccountFacts(to)
         FlatAccountFacts.addSection(to, section)
         FlatAccountFacts.addCard(to, card)
@@ -1796,7 +1799,17 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatAccountFacts.addOffersDeletion(to, from.offersDeletion)
         from.arrival?.let { present { FlatAccountFacts.addArrival(to, it.ordinal) } }
         FlatAccountFacts.addApprovals(to, approvals)
+        FlatAccountFacts.addSetupRequest(to, setupRequest)
+        from.setupVisit?.let { present { FlatAccountFacts.addSetupVisit(to, it) } }
         return FlatAccountFacts.endAccountFacts(to)
+    }
+
+    fun setupRequest(from: SetupRequest): Int {
+        val card = all.devices.inDevicesCardId(from.card)
+        FlatSetupRequest.startSetupRequest(to)
+        FlatSetupRequest.addCard(to, card)
+        FlatSetupRequest.addHandle(to, from.handle)
+        return FlatSetupRequest.endSetupRequest(to)
     }
 
     fun rowPictures(from: RowPictures): Int {

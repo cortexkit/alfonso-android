@@ -52,9 +52,10 @@ import io.cortexkit.alfonso.bridge.members.Open as OpenMembers
 internal fun needs(page: Destination): List<Needs> = when (page) {
     is Destination.Question -> listOf(Needs.OfCore(Kind.Open(OpenPage.Question(page.id, page.computer))))
     is Destination.Approval -> listOf(Needs.OfCore(Kind.Open(OpenPage.Approval(ApprovalKey(page.computer, page.id)))))
-    is Destination.Device -> listOf(Needs.OfCore(Kind.Open(OpenPage.Card(page.card))))
+    is Destination.Device -> listOf(Needs.OfCore(Kind.Open(page.setupHandle?.let { OpenPage.SetupRequest(it) } ?: OpenPage.Card(page.card))))
     // The core forgets the tapped alert with every other page that it shows, so it hears of it after this one, and again whenever this one comes back.
     Destination.Arrived -> listOf(Needs.OfCore(Kind.Show(View.Account), Kind.Account(OnAccount.AlertTapped)))
+    Destination.SetupArrival -> listOf(Needs.OfCore(Kind.Show(View.Account), Kind.Account(OnAccount.SetupAlertTapped)))
     // What is allowed now stays open beside the history of all, or each turn to that tab would read the permissions of every computer anew.
     is Destination.History -> if (page.fonso == null) listOf(itsPermissions, historyOf(page)) else listOf(historyOf(page))
     Destination.Catalog, is Destination.CatalogPackage -> listOf(itsCatalog)

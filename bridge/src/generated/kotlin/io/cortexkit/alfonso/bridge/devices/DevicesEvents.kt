@@ -63,4 +63,7 @@ sealed interface Place {
 
     /** The bell, at the section of the account. */
     data object Bell : Place
+
+    /** The new-device page reached from the alert over setup, in place of its checking page. */
+    data class SetupRequest(val card: CardId) : Place
 }

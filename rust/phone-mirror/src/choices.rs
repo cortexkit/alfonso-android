@@ -676,6 +676,7 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_core::WritingField::Note::1", "field"),
     ("phone_documents::Shows::Large::0", "bytes"),
     ("phone_core::OpenPage::Search::0", "chat"),
+    ("phone_core::OpenPage::SetupRequest::0", "handle"),
     ("phone_views::OnDetails::Work::0", "id"),
     ("phone_shells::Copied::TooLarge::0", "bytes"),
     ("phone_shells::What::Lost::0", "bytes"),

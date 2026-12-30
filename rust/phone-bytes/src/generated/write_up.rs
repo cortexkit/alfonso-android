@@ -192,6 +192,10 @@ pub(crate) fn open_page<'a>(
             args.variant = flat::OpenPageVariant::Permissions;
             args.form = Some(permissions_form(to, its_form));
         }
+        phone_core::OpenPage::SetupRequest(its_handle) => {
+            args.variant = flat::OpenPageVariant::SetupRequest;
+            args.handle = *its_handle;
+        }
     }
     flat::OpenPage::create(to, &args)
 }
@@ -2290,6 +2294,13 @@ pub(crate) fn on_account<'a>(
         phone_core::OnAccount::Delete(its_what) => {
             args.variant = flat::OnAccountVariant::Delete;
             args.what = Some(on_deleting(to, its_what));
+        }
+        phone_core::OnAccount::SetupAlertTapped => {
+            args.variant = flat::OnAccountVariant::SetupAlertTapped;
+        }
+        phone_core::OnAccount::SetupReturned { visit: its_visit } => {
+            args.variant = flat::OnAccountVariant::SetupReturned;
+            args.visit = *its_visit;
         }
     }
     flat::OnAccount::create(to, &args)

@@ -66,15 +66,16 @@ internal fun NoComputerPage(
 ) {
     var isAdding by rememberSaveable { mutableStateOf(false) }
     if (!page.afterAll) return AddComputer(
-        phone, account, unfinished, does, goes, { isAdding = false }, isFirst = !isAdding, adds = { isAdding = true }, signsOut = true,
+        phone, account, unfinished, does, goes, { isAdding = false }, isFirst = !isAdding, adds = { if (actions?.canAct?.invoke() != false) isAdding = true }, signsOut = true,
         trouble = trouble, noComputer = actions, camera = camera,
     )
     Back(does)
+    LaunchedEffect(actions?.isCovered) { actions?.waits?.invoke(!actions.isCovered) }
     val heading = JoinWords.page(page) ?: return
     FirstComputerPage(
         say(heading.title), actions,
         foot = {
-            MainButton(say(R.string.scan_title), { does(OnJoining.Close); isAdding = true })
+            MainButton(say(R.string.scan_title), { if (actions?.canAct?.invoke() != false) { does(OnJoining.Close); isAdding = true } })
             MainButton(say(R.string.leave_phone_yes), { goes(ToJoining.SignOut) }, look = ButtonLook.DangerPlain)
         },
     ) { heading.text?.let { FullWords(say(it)) } }
@@ -157,6 +158,8 @@ fun AddComputer(
 
     /** Android's question comes before the computer is called, because the core tries the way through the network at once. */
     fun goesOn(to: Then) {
+        if (noComputer?.canAct?.invoke() == false) return
+        noComputer?.waits?.invoke(false)
         then = to
         when {
             phone.network == NetworkRight.ToAsk -> step = Step.Network
@@ -170,7 +173,9 @@ fun AddComputer(
     }
     // It can leave the list while its page is open: it was removed, or paired from elsewhere.
     val row = account?.rows?.find { it.key.text == chosen }
-    when (if (step == Step.Confirm && row == null) Step.Show else step) {
+    val shown = if (step == Step.Confirm && row == null) Step.Show else step
+    LaunchedEffect(shown, noComputer?.isCovered) { noComputer?.waits?.invoke(shown == Step.Show && !noComputer.isCovered) }
+    when (shown) {
         Step.Show -> {
             val rows = account?.rows.orEmpty()
             if (isFirst && rows.isEmpty()) return InstallPage(account != null, unfinished, trouble, does, goes, adds, noComputer)

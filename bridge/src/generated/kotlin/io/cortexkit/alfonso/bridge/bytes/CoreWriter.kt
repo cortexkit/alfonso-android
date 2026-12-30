@@ -466,6 +466,12 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatOpenPage.addForm(to, form)
             FlatOpenPage.endOpenPage(to)
         }
+        is OpenPage.SetupRequest -> {
+            FlatOpenPage.startOpenPage(to)
+            FlatOpenPage.addVariant(to, FlatOpenPageVariant.SetupRequest)
+            FlatOpenPage.addHandle(to, from.handle)
+            FlatOpenPage.endOpenPage(to)
+        }
     }
 
     fun openNotes(from: OpenNotes): Int = when (from) {
@@ -1757,6 +1763,17 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatOnAccount.startOnAccount(to)
             FlatOnAccount.addVariant(to, FlatOnAccountVariant.Delete)
             FlatOnAccount.addWhat(to, what)
+            FlatOnAccount.endOnAccount(to)
+        }
+        OnAccount.SetupAlertTapped -> {
+            FlatOnAccount.startOnAccount(to)
+            FlatOnAccount.addVariant(to, FlatOnAccountVariant.SetupAlertTapped)
+            FlatOnAccount.endOnAccount(to)
+        }
+        is OnAccount.SetupReturned -> {
+            FlatOnAccount.startOnAccount(to)
+            FlatOnAccount.addVariant(to, FlatOnAccountVariant.SetupReturned)
+            FlatOnAccount.addVisit(to, from.visit)
             FlatOnAccount.endOnAccount(to)
         }
     }

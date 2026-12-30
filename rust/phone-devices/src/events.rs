@@ -58,6 +58,10 @@ pub enum Event {
     AlertCame,
     /// The person has tapped an alert of the account. It names nothing, so the lists say what it was about.
     AlertTapped,
+    /// An account alert was tapped before pairing, where the bell is not available.
+    SetupAlertTapped,
+    /// The person returned to setup after leaving the app. A list from before the return isn't enough to open a request.
+    SetupReturned,
 
     // ---- What the person does ----
     /// The bell is opened.
@@ -302,4 +306,6 @@ pub enum Place {
     Page(CardId),
     /// The bell, at the section of the account.
     Bell,
+    /// The new-device page reached from the alert over setup, in place of its checking page.
+    SetupRequest(CardId),
 }

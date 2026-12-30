@@ -76,6 +76,7 @@ import io.cortexkit.alfonso.bridge.RowPictures
 import io.cortexkit.alfonso.bridge.SearchGapWords
 import io.cortexkit.alfonso.bridge.SearchNews
 import io.cortexkit.alfonso.bridge.SentShare
+import io.cortexkit.alfonso.bridge.SetupRequest
 import io.cortexkit.alfonso.bridge.ShareFacts
 import io.cortexkit.alfonso.bridge.ShareTo
 import io.cortexkit.alfonso.bridge.Shortcut
@@ -172,6 +173,7 @@ import io.cortexkit.alfonso.bridge.flat.InChatStep as FlatInChatStep
 import io.cortexkit.alfonso.bridge.flat.InCommandsPage as FlatInCommandsPage
 import io.cortexkit.alfonso.bridge.flat.InDeletionPage as FlatInDeletionPage
 import io.cortexkit.alfonso.bridge.flat.InDevicesApprovals as FlatInDevicesApprovals
+import io.cortexkit.alfonso.bridge.flat.InDevicesCardId as FlatInDevicesCardId
 import io.cortexkit.alfonso.bridge.flat.InDevicesDeletion as FlatInDevicesDeletion
 import io.cortexkit.alfonso.bridge.flat.InDevicesPage as FlatInDevicesPage
 import io.cortexkit.alfonso.bridge.flat.InDevicesPlace as FlatInDevicesPlace
@@ -295,6 +297,7 @@ import io.cortexkit.alfonso.bridge.flat.SearchGapWords as FlatSearchGapWords
 import io.cortexkit.alfonso.bridge.flat.SearchGapWordsVariant as FlatSearchGapWordsVariant
 import io.cortexkit.alfonso.bridge.flat.SearchNews as FlatSearchNews
 import io.cortexkit.alfonso.bridge.flat.SentShare as FlatSentShare
+import io.cortexkit.alfonso.bridge.flat.SetupRequest as FlatSetupRequest
 import io.cortexkit.alfonso.bridge.flat.ShareFacts as FlatShareFacts
 import io.cortexkit.alfonso.bridge.flat.ShareFonso as FlatShareFonso
 import io.cortexkit.alfonso.bridge.flat.ShareRoom as FlatShareRoom
@@ -344,6 +347,7 @@ internal class CoreReader(private val all: DownReader) {
     private val accountFactsCard = FlatPairOfU64AndInDevicesPage()
     private val accountFactsDeletion = FlatInDevicesDeletion()
     private val accountFactsSection = FlatInDevicesSection()
+    private val accountFactsSetupRequest = FlatSetupRequest()
     private val accountRowName = FlatComputerName()
     private val appFactsAccountComputers = FlatAccountComputers()
     private val appFactsAccountTrouble = FlatAccountTrouble()
@@ -534,6 +538,7 @@ internal class CoreReader(private val all: DownReader) {
     private val searchNewsGap = FlatSearchGapWords()
     private val searchNewsHits = FlatInChatHit()
     private val sentShareTo = FlatPairOfShareToAndBecame()
+    private val setupRequestCard = FlatInDevicesCardId()
     private val shareFactsFonsos = FlatShareFonso()
     private val shareFactsRooms = FlatShareRoom()
     private val shareFactsSent = FlatSentShare()
@@ -1186,6 +1191,13 @@ internal class CoreReader(private val all: DownReader) {
         offersDeletion = from.offersDeletion(),
         arrival = if (from.hasArrival()) all.devices.inDevicesArrival(from.arrival()) else null,
         approvals = all.devices.inDevicesApprovals(from.approvals(accountFactsApprovals)),
+        setupRequest = from.setupRequest(accountFactsSetupRequest)?.let { setupRequest(it) },
+        setupVisit = if (from.hasSetupVisit()) from.setupVisit() else null,
+    )
+
+    fun setupRequest(from: FlatSetupRequest): SetupRequest = SetupRequest(
+        card = all.devices.inDevicesCardId(from.card(setupRequestCard)),
+        handle = from.handle(),
     )
 
     fun rowPictures(from: FlatRowPictures): RowPictures = RowPictures(

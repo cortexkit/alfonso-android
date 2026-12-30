@@ -27,6 +27,8 @@ pub struct Devices {
     pub(crate) turn: Turn,
     pub(crate) is_front: bool,
     pub(crate) target: Option<Target>,
+    /// The event that began this visit to setup. Only a read begun since then can offer a request again.
+    pub(crate) setup_since: Option<u64>,
     pub(crate) member: Option<Known>,
 }
 
@@ -41,6 +43,8 @@ impl fmt::Debug for Devices {
 pub(crate) struct Target {
     /// The card, if the tap named one. An alert names none.
     pub card: Option<CardId>,
+    /// Setup can show a new-device request, but has no bell.
+    pub for_setup: bool,
     /// The event of the tap. A list that was asked for before it may not have the news yet.
     pub since: u64,
     pub arrival: Arrival,
@@ -141,6 +145,7 @@ impl Devices {
             turn: Turn::new(now),
             is_front: false,
             target: None,
+            setup_since: None,
             member: None,
         }
     }
@@ -178,6 +183,7 @@ impl Devices {
         match event {
             Event::SignedIn(member) => {
                 self.forget();
+                self.setup_since = Some(self.turn.count);
                 self.turn.act(Action::LookAtKey);
                 self.member = Some(Known::new(member, &self.turn));
                 self.want(true);
@@ -202,11 +208,12 @@ impl Devices {
                 self.is_front = false;
                 return;
             }
-            Event::AlertTapped => {
+            alert @ (Event::AlertTapped | Event::SetupAlertTapped) => {
                 // After a cold start this can come before the store is open. The target waits for it.
                 self.leave();
                 self.target = Some(Target {
                     card: None,
+                    for_setup: alert == Event::SetupAlertTapped,
                     since: self.turn.count,
                     arrival: Arrival::Checking,
                 });
@@ -230,6 +237,11 @@ impl Devices {
                     target.arrival = Arrival::Checking;
                 }
                 self.want(true);
+                return;
+            }
+            Event::SetupReturned => {
+                self.setup_since = Some(self.turn.count);
+                self.want(false);
                 return;
             }
             Event::Connected => {
@@ -307,6 +319,7 @@ impl Devices {
 
     /// Drops the membership with everything that is open for it.
     fn forget(&mut self) {
+        self.setup_since = None;
         if let Some(mut known) = self.member.take() {
             known.leave_page(&mut self.turn);
             known.leave_set_up(false, &mut self.turn);
@@ -334,6 +347,7 @@ impl Devices {
             // The row was tapped just when the card went.
             self.target = Some(Target {
                 card: Some(id),
+                for_setup: false,
                 since,
                 arrival: Arrival::Checking,
             });
@@ -343,12 +357,32 @@ impl Devices {
         self.want_if_old();
     }
 
+    /// Oldest live new-device request not excluded by the caller. The bell's ordering already
+    /// puts requests of the same kind in order of when they were asked for.
+    pub fn setup_request(&self, excludes: impl Fn(&CardId) -> bool) -> Option<&CardId> {
+        if self.setup_since.is_some() {
+            return None;
+        }
+        self.member.as_ref()?.setup_request(excludes)
+    }
+
     /// Goes where a tap wanted to, now that a list is there that was asked for after it.
     pub(crate) fn arrive(&mut self, begun: u64) {
         let (Some(known), Some(target)) = (&mut self.member, &mut self.target) else {
             return;
         };
         if target.arrival == Arrival::NothingWaits || begun < target.since {
+            return;
+        }
+        if target.for_setup {
+            if let Some(id) = known.setup_request(|_| false).cloned()
+                && known.open_page(&id, &mut self.turn)
+            {
+                self.target = None;
+                self.turn.act(Action::Show(Place::SetupRequest(id)));
+            } else if !known.reads.is_wished() {
+                target.arrival = Arrival::NothingWaits;
+            }
             return;
         }
         let rows = known.count_rows();
@@ -643,6 +677,24 @@ impl Known {
             face: None,
         });
         true
+    }
+
+    fn setup_request(&self, excludes: impl Fn(&CardId) -> bool) -> Option<&CardId> {
+        if self.deletions.waits().is_some() {
+            return None;
+        }
+        self.held.iter().find_map(|held| {
+            let id = &held.id;
+            (id.kind == Kind::Device
+                && !excludes(id)
+                && held.doubt.is_none()
+                && !self.calls.iter().any(|call| call.id == *id)
+                && !self
+                    .said
+                    .get(id)
+                    .is_some_and(|(version, _)| *version >= cards::version(&held.card)))
+            .then_some(id)
+        })
     }
 
     fn leave_page(&mut self, turn: &mut Turn) {

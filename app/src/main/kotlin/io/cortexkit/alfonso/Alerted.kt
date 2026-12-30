@@ -24,17 +24,24 @@ internal fun Navigator.goesTo(ticket: Ticket, alert: Target, core: Sends) {
     val before = where.value
     if (!fromOutside(ticket, placeOf(alert))) return
     // The page for it tells the core of the tap when it's opened. When it was there already, nothing is opened, and it's a new alert all the same.
-    if (alert == Target.Account && where.value == before && before.above.lastOrNull() == Destination.Arrived) core.send(Kind.Account(OnAccount.AlertTapped))
+    if (alert == Target.Account && !isWaiting(ticket) && where.value == before) {
+        when (before.above.lastOrNull()) {
+            Destination.Arrived -> core.send(Kind.Account(OnAccount.AlertTapped))
+            Destination.SetupArrival -> core.send(Kind.Account(OnAccount.SetupAlertTapped))
+            else -> Unit
+        }
+    }
 }
 
 /** Where an alert of the account has led, see [Core.goTo]. */
-internal fun Navigator.goesTo(place: Place) = comes(
+internal fun Navigator.goesTo(place: Place) {
     when (place) {
         // A deletion of the account has no page of its own: how it stands and how it's stopped is on its card in the bell.
-        is Place.Page -> if (place.card.kind == CardKind.Deletion) Outside.Bell else Outside.Page(Destination.Device(place.card))
-        Place.Bell -> Outside.Bell
-    },
-)
+        is Place.Page -> comes(if (place.card.kind == CardKind.Deletion) Outside.Bell else Outside.Page(Destination.Device(place.card)))
+        is Place.SetupRequest -> finishesSetupAlert(place.card)
+        Place.Bell -> comes(Outside.Bell)
+    }
+}
 
 // Each comes only once, so each gets a ticket of its own.
 private fun Navigator.comes(target: Outside) = fromOutside(UUID.randomUUID().toString(), target)

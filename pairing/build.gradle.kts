@@ -13,4 +13,6 @@ dependencies {
     implementation(project(":ui:things"))
     implementation(project(":words"))
     implementation(libs.androidx.activity.compose)
+    // The setup overlay test opens the real approval screen so its buttons and accessibility are exercised together with setup.
+    testImplementation(project(":approvals"))
 }

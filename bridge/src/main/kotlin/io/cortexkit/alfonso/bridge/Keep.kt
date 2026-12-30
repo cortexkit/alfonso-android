@@ -26,7 +26,8 @@ internal sealed interface Keep {
 /** A new kind of command needs its line here: nobody else can know what the end of a core means for it. */
 internal val Kind.keep: Keep
     get() = when (this) {
-        is Kind.Show, is Kind.Open -> Keep.Newest("the shown page")
+        is Kind.Show -> Keep.Newest("the shown page")
+        is Kind.Open -> if (page is OpenPage.SetupRequest) Keep.WithItsCore else Keep.Newest("the shown page")
         is Kind.Draft -> Keep.Newest(field)
         // The last one that came into the middle is the shown page, and those before it are of no interest.
         is Kind.Dock -> if (command is DockCommand.Passes) Keep.Newest("the shown page") else Keep.Always
@@ -41,7 +42,7 @@ internal val Kind.keep: Keep
         is Kind.AlertsOf, is Kind.Clear,
         -> Keep.Always
         // A hold of the button means something only to the core whose button it was, and a proof stays nowhere.
-        is Kind.Account -> if (what is OnAccount.Delete) Keep.WithItsCore else Keep.Always
+        is Kind.Account -> if (what is OnAccount.Delete || what == OnAccount.SetupAlertTapped) Keep.WithItsCore else Keep.Always
         // It names the page of the record by the number that it has in this core. Its end has what was asked for.
         is Kind.OnRecord, Kind.CheckComputer -> Keep.WithItsCore
         is Kind.Feature -> when (what) {
@@ -90,7 +91,7 @@ internal val OpenPage.view: View
         is OpenPage.Approval -> View.Approval
         is OpenPage.Notes -> View.Notes
         is OpenPage.Document -> View.Document
-        is OpenPage.Card -> View.Account
+        is OpenPage.Card, is OpenPage.SetupRequest -> View.Account
         is OpenPage.Chat, is OpenPage.Transcript -> View.Chat
         is OpenPage.Step -> View.Step
         is OpenPage.Search -> View.Search

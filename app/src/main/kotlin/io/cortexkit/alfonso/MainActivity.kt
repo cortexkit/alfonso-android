@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -15,11 +16,17 @@ import android.view.Menu
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import io.cortexkit.alfonso.page.Pages
+import io.cortexkit.alfonso.bridge.Kind
+import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.ui.AlfonsoLook
 import io.cortexkit.alfonso.ui.LocalWindowLayout
 import io.cortexkit.alfonso.ui.windowLayout
@@ -27,6 +34,19 @@ import io.cortexkit.alfonso.ui.windowLayout
 /** The only screen of the app. All pages live in it, see [AppScreens]. */
 class MainActivity : ComponentActivity() {
     internal var deskKeys: DeskKeys? = null
+    internal var hasSetupAndroidPage by mutableStateOf(false)
+    private val setupAndroidPage = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { hasSetupAndroidPage = false }
+
+    /** A chooser or system settings can stop this activity without the person leaving setup. */
+    internal fun showsSetupAndroidPage(intent: Intent) {
+        hasSetupAndroidPage = true
+        try {
+            setupAndroidPage.launch(intent)
+        } catch (error: ActivityNotFoundException) {
+            hasSetupAndroidPage = false
+            throw error
+        }
+    }
 
     // Android lets every screen take the keys first. The library only marks its own version of this function as its own.
     @SuppressLint("RestrictedApi")
@@ -93,6 +113,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         val app = application as AlfonsoApplication
         app.screens.isUp = true
+        app.screens.navigator.returnsToSetup()?.let { app.core.command(Kind.Account(OnAccount.SetupReturned(it))) }
         Pages.appShows = true
         app.exchange.shortcuts.again()
         app.screens.says.look()
@@ -109,6 +130,7 @@ class MainActivity : ComponentActivity() {
         // that has gone dark is still this app's. During a call the app goes on in the back, and a change of its icon could end both.
         val isBusy = app.core.sheets.value.isNotEmpty() || app.screens.callPlace.page != null
         val hasLeft = !isChangingConfigurations && !isBusy && getSystemService(PowerManager::class.java).isInteractive
+        app.screens.navigator.setupWentBehind(hasLeft && !hasSetupAndroidPage)
         if (hasLeft) app.screens.settings.leaves()
     }
 
