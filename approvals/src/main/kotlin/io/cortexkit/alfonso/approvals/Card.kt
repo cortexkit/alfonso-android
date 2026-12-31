@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso.approvals
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -271,6 +272,12 @@ private fun signOf(kind: String) = when (kind) {
 
 private fun PageScope.toRead(page: Page, text: OpenedText?, lines: List<Revealed>?, taps: Taps, words: Shown?) {
     val toRead = page.text ?: return
+    // The text is the computer's and stays English. What it says to protect the person, such as that a deletion can't be undone, stands here in
+    // their language, and above it, so that nobody can get to the end without having passed it.
+    val notes = words?.toRead?.notes.orEmpty()
+    if (notes.isNotEmpty()) item("text notes") {
+        Card { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { for (note in notes) Paragraph(say(note), Letters.Body) } }
+    }
     words?.toRead?.label?.let { section(say(it.applicationSentence())) }
     val how = toRead.`is`
     when {

@@ -637,6 +637,11 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
     }
 
     fun inApprovalOutcome(from: OutcomeOfApproval): Int = when (from) {
+        OutcomeOfApproval.Awaited -> {
+            FlatInApprovalOutcome.startInApprovalOutcome(to)
+            FlatInApprovalOutcome.addVariant(to, FlatInApprovalOutcomeVariant.Awaited)
+            FlatInApprovalOutcome.endInApprovalOutcome(to)
+        }
         OutcomeOfApproval.Done -> {
             FlatInApprovalOutcome.startInApprovalOutcome(to)
             FlatInApprovalOutcome.addVariant(to, FlatInApprovalOutcomeVariant.Done)
@@ -1627,6 +1632,11 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         LineOfApproval.PhoneNotAccepted -> {
             FlatInApprovalLine.startInApprovalLine(to)
             FlatInApprovalLine.addVariant(to, FlatInApprovalLineVariant.PhoneNotAccepted)
+            FlatInApprovalLine.endInApprovalLine(to)
+        }
+        LineOfApproval.YesNotAccepted -> {
+            FlatInApprovalLine.startInApprovalLine(to)
+            FlatInApprovalLine.addVariant(to, FlatInApprovalLineVariant.YesNotAccepted)
             FlatInApprovalLine.endInApprovalLine(to)
         }
         LineOfApproval.NotAnswered -> {

@@ -117,6 +117,13 @@ internal class HistoryDownWriter(private val all: DownWriter, to: FlatBufferBuil
             FlatInHistoryWho.addText(to, text)
             FlatInHistoryWho.endInHistoryWho(to)
         }
+        is WhoOfHistory.Part -> {
+            val partText = text(from.text)
+            FlatInHistoryWho.startInHistoryWho(to)
+            FlatInHistoryWho.addVariant(to, FlatInHistoryWhoVariant.Part)
+            FlatInHistoryWho.addPartText(to, partText)
+            FlatInHistoryWho.endInHistoryWho(to)
+        }
         WhoOfHistory.NotNamed -> {
             FlatInHistoryWho.startInHistoryWho(to)
             FlatInHistoryWho.addVariant(to, FlatInHistoryWhoVariant.NotNamed)

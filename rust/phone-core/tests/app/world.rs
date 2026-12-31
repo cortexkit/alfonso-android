@@ -1987,10 +1987,15 @@ impl World {
                     time,
                 } => {
                     let at = self.at_named(&computer);
+                    if call.operation == "realtime.token"
+                        && std::mem::take(&mut self.caller.loses_token_session)
+                    {
+                        self.break_session(at, 0);
+                    }
                     if self.living_session(at) == Some(session) {
                         self.look_begins(look, at, call, time);
                     } else {
-                        self.report(Report::Looked(look, None, None));
+                        self.report(Report::LookNotSent(look));
                     }
                 }
                 Order::Fetch {

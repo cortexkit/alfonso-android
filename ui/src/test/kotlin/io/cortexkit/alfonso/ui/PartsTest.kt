@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalTestApi::class)
+
 package io.cortexkit.alfonso.ui
 
 import androidx.compose.foundation.background
@@ -9,9 +11,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Sentence
 import org.junit.Assert.assertEquals
@@ -282,8 +292,8 @@ class PartsTest : ScreenTest() {
             null, {}, say(R.string.page_close), asks = Asking(own("Juniper asks"), own("On home-pc"), FaceOf("juniper.png")),
             foot = {
                 MainButton(own("Scroll down to allow"), {}, look = ButtonLook.Quiet)
-                MainButton(own("Send it once"), {}, sign = Sign.Finger, below = listOf(own("Verify it’s you to approve")))
-                MainButton(own("Always allow"), {}, look = ButtonLook.Plain, sign = Sign.Finger, below = listOf(own("Juniper may send email with Gmail to anna@harbour-print.example."), own("On studio and home-pc")))
+                MainButton(own("Send it once"), {}, below = listOf(own("Verify it’s you to approve")), check = Means.Fingerprint)
+                MainButton(own("Always allow"), {}, look = ButtonLook.Plain, below = listOf(own("Juniper may send email with Gmail to anna@harbour-print.example."), own("On studio and home-pc")), check = Means.Fingerprint)
             },
             last = { MainButton(own("Don’t send"), {}, look = ButtonLook.Plain) },
         ) {
@@ -296,7 +306,7 @@ class PartsTest : ScreenTest() {
                 }
             }
             item("code") { DigitsField(own("Code"), 12, "407193852", {}) }
-            item("armed") { MainButton(own("Always allow these programs for this project"), {}, look = ButtonLook.Armed, sign = Sign.Finger) }
+            item("armed") { MainButton(own("Always allow these programs for this project"), {}, look = ButtonLook.Armed, check = Means.Fingerprint) }
         }
     }
 
@@ -333,7 +343,7 @@ class PartsTest : ScreenTest() {
         ) {
             item("main") {
                 Column {
-                    MainButton(own("Allow with your fingerprint"), {}, sign = Sign.Finger)
+                    MainButton(own("Allow"), {}, check = Means.Fingerprint)
                     MainButton(own("Sign in with Google"), {}, look = ButtonLook.Plain, logo = Logo.Google)
                     TwoButtons({ Button44(own("Cancel"), {}) }, { Button44(own("Hire Harbour-letters"), {}, look = ButtonLook.Dark) })
                     MainButton(own("Remove from this phone"), {}, look = ButtonLook.Danger)
@@ -344,6 +354,63 @@ class PartsTest : ScreenTest() {
                 }
             }
         }
+    }
+
+    /** TalkBack puts together what the parts of a button say. A description of the whole button would silence the small lines, and with them what is allowed. */
+    @Test
+    fun `TalkBack hears the check and the small lines of a button`() = screen({
+        MainButton(own("Always allow"), {}, below = listOf(own("On studio and home-pc")), check = Means.Fingerprint)
+    }) {
+        val button = onNode(hasClickAction()).fetchSemanticsNode()
+        val nodes = (button.root as ViewRootForTest).view.accessibilityNodeProvider
+        fun heard(id: Int) = checkNotNull(nodes.createAccessibilityNodeInfo(id)).let { it.contentDescription ?: it.text }?.toString()
+        fun part(words: String) = heard(onNodeWithText(words, useUnmergedTree = true).fetchSemanticsNode().id)
+        assertEquals("the button says nothing in place of its parts", null, heard(button.id))
+        assertEquals("Always allow, with your fingerprint", part("Always allow"))
+        assertEquals("On studio and home-pc", part("On studio and home-pc"))
+    }
+
+    @Test
+    fun `the sign of each check, and none before it is known`() = looks("checks", Display.all) {
+        Page(own("Checks"), {}, say(R.string.page_back)) {
+            item("main") {
+                Column {
+                    MainButton(own("Allow once"), {}, check = Means.Fingerprint)
+                    MainButton(own("Allow once"), {}, check = Means.Face)
+                    MainButton(own("Allow once"), {}, look = ButtonLook.Plain, check = Means.ScreenLock)
+                    MainButton(own("Allow once, then verify it’s you"), {}, check = null)
+                    MainButton(own("Waiting for you to verify it’s you…"), {}, Press.UnderWay, check = Means.Face)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `somebody who can't see the sign hears the check behind the words`() {
+        for ((means, said) in listOf(
+            Means.Fingerprint to "Allow once, with your fingerprint", Means.Face to "Allow once, with your face", Means.ScreenLock to "Allow once, with your screen lock", null to null,
+        )) screen({ MainButton(own("Allow once"), {}, below = listOf(own("On studio")), check = means) }) {
+            onNode(hasText("Allow once") and hasText("On studio") and hasClickAction()).assertExists()
+            if (said == null) onNode(hasContentDescription("with your", substring = true)).assertDoesNotExist()
+            else onNode(hasContentDescription(said) and hasClickAction()).assertExists()
+        }
+    }
+
+    @Test
+    fun `a value before and after`() = looks("before-and-after", Display.all) {
+        val (before, after) = own("Before") to own("After")
+        Page(own("Changes"), {}, say(R.string.page_back)) {
+            item("short") { Card { BeforeAndAfter(before, own("Off"), after, own("On")) } }
+            item("two lines") { Card { BeforeAndAfter(before, own("30 minutes"), after, own("Every hour, on the hour")) } }
+            item("a long word") { Card { BeforeAndAfter(before, own("Off"), after, own("Harbourmasternotifications")) } }
+            item("long") { Card { BeforeAndAfter(before, exact("~/Work/orchard"), after, own("~/Work/orchard, ~/Library/Application Support")) } }
+        }
+    }
+
+    @Test
+    fun `a value before and after is said as one thing`() = screen({ BeforeAndAfter(own("Before"), own("Off"), own("After"), own("On")) }) {
+        onNodeWithContentDescription("Before: Off. After: On.").assertExists()
+        onNode(hasText("Off")).assertDoesNotExist()
     }
 
     @Test

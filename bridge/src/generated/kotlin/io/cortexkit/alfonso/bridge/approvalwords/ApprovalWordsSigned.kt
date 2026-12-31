@@ -112,6 +112,12 @@ data class PermissionRow(
     val resource: Sentence?,
     /** The app's word for each ability. */
     val effects: List<Sentence>,
+    /**
+     * What each ability is, in the order of [PermissionRow.effects]. Show it in place of the ability's `label`, which
+     * is signed in English. `null` where the words here wouldn't be sure to say the same: then show the `label` as it
+     * came.
+     */
+    val abilities: List<ApprovalSentenceSlot>,
     /** The limit on the HTTP methods, if one is named. */
     val methods: Sentence?,
     /** Where a saved item may go, if given. */

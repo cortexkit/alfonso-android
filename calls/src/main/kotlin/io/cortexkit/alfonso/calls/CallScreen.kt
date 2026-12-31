@@ -234,7 +234,7 @@ private fun AfterCall(page: CallPage, around: AroundCall, does: (OnCall) -> Unit
     if (card != null) MainButton(say(R.string.open_card), { goes(ToCall.Card(card)) })
     else step?.let { (label, open) -> MainButton(label, open) }
     // As long as nobody has answered the card, another call ends at the same limit, so that one comes second.
-    if (page.canTryAgain) MainButton(say(CallWords.tryAgainLabel()), { does(OnCall.Begin(page.fonso)) }, look = if (card == null && step == null) ButtonLook.Dark else ButtonLook.Plain)
+    if (page.canTryAgain) MainButton(say(CallWords.tryAgainLabel()), { does(OnCall.Begin(page.fonso, language = null)) }, look = if (card == null && step == null) ButtonLook.Dark else ButtonLook.Plain)
     else if (isMicrophone) MainButton(say(R.string.open_settings), { goes(ToCall.Settings) })
     MainButton(say(CallWords.closeLabel()), { does(OnCall.Close) }, look = ButtonLook.Plain)
 }

@@ -15,8 +15,8 @@ text “Can use a new operation: plexus.github_read”  30,314 260x40
     30,314 260x40 in 2 lines Can use a new operation: plexus.github_read
 text “plexus.github_read”  30,359 132x5
     30,359 132x19 plexus.github_read
-button “Update, then verify it’s you”  16,364 288x52
-    69,379.7 190x21 Update, then verify it’s you
+button “Update”  16,364 288x52
+    134.3,379.7 51.3x21 Update
 text “Allow the new access above first.”  24,426 192x18
     24,426 192x18 Allow the new access above first.
 button “Check again”  16,458 288x52

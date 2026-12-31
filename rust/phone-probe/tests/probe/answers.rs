@@ -90,7 +90,7 @@ fn a_no_goes_also_after_the_computer_has_refused_the_yes_of_this_phone() {
     let allow = json!({"approval": "el_1", "option": "allow"});
     for _ in 0..2 {
         let (code, _) = script.fails("answer", allow.clone());
-        assert_eq!(code, "phone_not_accepted");
+        assert_eq!(code, "yes_not_accepted");
     }
     assert_eq!(world.was_answered().1, json!(null));
     assert_eq!(

@@ -9,10 +9,9 @@ text “Read, change, send, cancel and repeat test runs”  32,325.3 296x112
     32,325.3 296x112 in 3 lines Read, change, send, cancel and repeat test runs
 text “Juniper will have to ask again.”  22,463.3 316x74.7
     22,463.3 316x74.7 in 2 lines Juniper will have to ask again.
-one of several “On all computers, home-pc, studio and attic”, not chosen  16,552 328x76
+one of several “On all computers, home-pc, studio and attic”, not chosen  16,552 328x43
     30,564 206x38 On all computers
-    30,603 291.3x37.3 home-pc, studio and attic
-button “Scroll down to revoke”  16,628 328x86
-    36,634 263x74 in 2 lines Scroll down to revoke
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+button “Scroll down to revoke”  16,595 328x104
+    61,610 238x74 in 2 lines Scroll down to revoke
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -267,7 +268,7 @@ class ConnectionsTest : ScreenTest() {
             waitForIdle()
             mainClock.advanceTimeBy(1_000)
             taps("Don’t allow")
-            taps("Add the rule with your fingerprint")
+            taps("Add the rule")
             assertEquals(listOf<Any>(OnConnections.Draft(Edit.WholeDomain(false)), OnConnections.Draft(Edit.Effect(RuleEffect.Deny)), OnConnections.AddRule(Stamp(3))), heard)
         }
     }
@@ -284,6 +285,9 @@ class ConnectionsTest : ScreenTest() {
     }
 
     private fun AndroidComposeUiTest<ComponentActivity>.has(words: String) = onAllNodesWithText(words).fetchSemanticsNodes().size
+
+    /** What TalkBack hears. The words alone would also be found on the choice in the draft below. */
+    private fun AndroidComposeUiTest<ComponentActivity>.says(words: String) = onAllNodes(hasContentDescription(words)).fetchSemanticsNodes().size
 
     /** On the sheet at the top, because the draft below it has some of the same words. */
     private fun AndroidComposeUiTest<ComponentActivity>.tapsOnTop(words: String) {
@@ -325,24 +329,24 @@ class ConnectionsTest : ScreenTest() {
         var page by mutableStateOf(asking(asks(id = 5, lines = 30)))
         screen({ area(page, heard)() }) {
             stands()
-            assertEquals(0, has("Allow with your fingerprint"))
+            assertEquals(0, says("Allow, with your fingerprint"))
             var presses = 0
             while (has("Scroll down to allow") > 0 && presses++ < 20) {
                 tapsOnTop("Scroll down to allow")
                 stands()
             }
-            assertEquals(1, has("Allow with your fingerprint"))
+            assertEquals(1, says("Allow, with your fingerprint"))
             // Another sheet has come in its place, and nobody has read that one yet.
             page = asking(asks(id = 6, lines = 30))
             waitForIdle()
             stands()
-            assertEquals(0, has("Allow with your fingerprint"))
+            assertEquals(0, says("Allow, with your fingerprint"))
             assertEquals(1, has("Scroll down to allow"))
             // One that fits is read as soon as it stands.
             page = asking(asks(id = 7))
             waitForIdle()
             stands()
-            tapsOnTop("Allow with your fingerprint")
+            tapsOnTop("Allow")
             assertEquals(listOf<Any>(OnConnections.Signs(QuestionId(7))), heard)
             heard.clear()
             tapsOnTop("Cancel")
@@ -372,7 +376,7 @@ class ConnectionsTest : ScreenTest() {
         // The draft below has a choice with the same word, but nothing of a covered sheet is there to be read or pressed.
         button(asks(takesATap = true)) {
             assertEquals(1, has("Allow"))
-            onAllNodes(hasText("with your", substring = true)).fetchSemanticsNodes().let { assertEquals(0, it.size) }
+            assertEquals("no check comes, so none is promised", 0, says("Allow, with your fingerprint"))
             tapsOnTop("Allow")
             assertEquals(listOf<Any>(OnConnections.Signs(QuestionId(5))), heard)
         }
@@ -384,7 +388,7 @@ class ConnectionsTest : ScreenTest() {
         }
         for (takesATap in listOf(true, false)) button(asks(takesATap = takesATap), NotHere.NotAccepted) {
             assertEquals(0, has("Allow"))
-            assertEquals(0, has("Allow with your fingerprint"))
+            assertEquals(0, says("Allow, with your fingerprint"))
             assertEquals(0, has("Scroll down to allow"))
         }
     }
@@ -504,7 +508,7 @@ class ConnectionsTest : ScreenTest() {
         val heard = ArrayList<Any>()
         screen(area(toolsPage(), heard)) {
             taps("list_comments")
-            taps("Approve 2 with your fingerprint")
+            taps("Approve 2")
             taps("search_pages")
             taps("Turn off")
             assertEquals(listOf<Any>(OnConnections.Choose(ToolKey("list_comments", "r1"), false), OnConnections.Approve(Stamp(8)), OnConnections.SwitchTool(ToolKey("search_pages", "r1"), false)), heard)

@@ -12,7 +12,7 @@ heading “Key, KEY”  22,301.3 53.7x35.3
 text “Saved, It’s never shown.”  32,344.7 184.7x93.7
     32,356.7 72.7x35 Saved
     32,391.7 184.7x34.7 It’s never shown.
-button “Replace…, New password, Replace…”  32,441 139.3x42.3
+button “Replace…, New password, Replace…”  32,439 139.3x46.3
     45,447 113.3x30.3 Replace…
-button “Save websites”, can't be pressed  16,728 328x52
-    90,735.7 180x37 Save websites
+button “Save websites”, can't be pressed  16,713 328x67
+    90,728 180x37 Save websites

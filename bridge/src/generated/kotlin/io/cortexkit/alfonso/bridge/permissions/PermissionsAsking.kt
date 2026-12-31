@@ -124,6 +124,13 @@ data class Question(
     val subject: TheirWords,
     /** The computer's own sentence about it. */
     val sentence: TheirWords?,
+    /** As in [OtherRow.namesActions], for the [Question.sentence]. */
+    val namesActions: Boolean,
+    /**
+     * The same texts in the language of the app, as the row has them. Show each of them in place of the computer's own
+     * text, which stays for the others.
+     */
+    val read: PermissionText?,
     /** For a rule about mail, whom it's about. */
     val mail: Mail?,
     /** What the module says about the time afterwards, to be shown word for word. */

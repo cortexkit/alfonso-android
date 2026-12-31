@@ -613,6 +613,7 @@ fn a_person_who_taps_quickly_makes_one_call() {
         call: CallNumber(2),
         computer: MAC,
         fonso: "another".to_owned(),
+        language: None,
     };
     assert_eq!(phone.does(other.clone()), []);
     assert_eq!(phone.page().call, CALL);

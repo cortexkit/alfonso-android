@@ -13,8 +13,8 @@ text “Some tools are treated as read-only, so they run without asking you: Get
     30,267 260x60 in 3 lines Some tools are treated as read-only, so they run without asking you: Get issue, Search issues.
 text “No additional access.”  16,351 288x45
     66,365.7 155.3x21 No additional access.
-button “Update, then verify it’s you”  16,396 288x52
-    69,411.7 190x21 Update, then verify it’s you
+button “Update”  16,396 288x52
+    134.3,411.7 51.3x21 Update
 button “Check again”  16,458 288x52
     115.7,473.7 88.7x21 Check again
 button “Cancel”  16,520 288x52

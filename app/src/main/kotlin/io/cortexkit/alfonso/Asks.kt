@@ -215,7 +215,7 @@ private object PicksPhotos : ActivityResultContract<Int, List<Uri>>() {
 }
 
 @Composable
-internal fun OpenHistoryPage(core: Core, navigator: Navigator, open: OpenPages, history: Destination.History, isTop: Boolean) =
+internal fun OpenHistoryPage(core: Core, navigator: Navigator, open: OpenPages, history: Destination.History, isTop: Boolean, says: AndroidSays) =
     AtFeature(core, open, historyOf(history), core.pages.history) { shown, does ->
         // Below another page it waits: "back" would close the one on top.
         val isOver = shown?.isOver == true && isTop
@@ -227,5 +227,5 @@ internal fun OpenHistoryPage(core: Core, navigator: Navigator, open: OpenPages, 
                 is ToHistory.Permissions -> navigator.open(Destination.Permissions(HolderKey.Fonso(to.fonso)))
             }
         }
-        HistoryScreen(shown?.page, { does(Input.History(it)) }, goes, rememberCauseActions(navigator))
+        HistoryScreen(shown?.page, says.means, { does(Input.History(it)) }, goes, rememberCauseActions(navigator))
     }

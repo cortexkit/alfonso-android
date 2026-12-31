@@ -2023,9 +2023,11 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
     fun onCall(from: OnCall): Int = when (from) {
         is OnCall.Begin -> {
             val fonso = text(from.fonso.text)
+            val language = from.language?.let { text(it) } ?: 0
             FlatOnCall.startOnCall(to)
             FlatOnCall.addVariant(to, FlatOnCallVariant.Begin)
             FlatOnCall.addFonso(to, fonso)
+            FlatOnCall.addLanguage(to, language)
             FlatOnCall.endOnCall(to)
         }
         is OnCall.Agree -> {

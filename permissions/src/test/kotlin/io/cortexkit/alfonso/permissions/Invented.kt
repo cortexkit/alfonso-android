@@ -101,11 +101,11 @@ internal val refused = permission(
 internal fun of(rows: List<Row>, notes: List<Note> = emptyList(), holder: HolderRow = one(juniper, "Juniper", rows.size.toLong()), checkedAt: Long? = 0) =
     HolderPage(holder, rows, checkedAt, notes, emptyList(), null, emptyList())
 
-internal fun other(row: Row) = OtherRow(row.key, row.holder, row.line ?: row.sentence ?: row.subject, row.mail)
+internal fun other(row: Row) = OtherRow(row.key, row.holder, row.line ?: row.sentence ?: row.subject, namesActions = false, row.mail)
 internal fun which(name: String?, paired: ComputerName? = null) = WhichComputer(paired, name, "5c0e91ab")
 
 internal fun question(row: Row, change: Change, choices: List<Choice>, silent: List<ComputerName> = emptyList(), note: String? = null, asksAgain: Boolean = true) = Question(
-    QuestionId(7), change, row.key, row.holder, "Juniper", false, row.heldBy, row.subject, row.sentence, row.mail, note?.let(::TheirWords), asksAgain, emptyList(), choices,
+    QuestionId(7), change, row.key, row.holder, "Juniper", false, row.heldBy, row.subject, row.sentence, false, row.read, row.mail, note?.let(::TheirWords), asksAgain, emptyList(), choices,
     fleetTargets = emptyList(), silent = silent, elsewhere = row.elsewhere,
 )
 

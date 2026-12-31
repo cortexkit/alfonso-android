@@ -64,6 +64,7 @@ import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.ui.things.LocalOffers
 import io.cortexkit.alfonso.ui.things.Offers
 import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.words.Means
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -107,7 +108,7 @@ class HistoryTest : ScreenTest() {
                 copy(words = said.words, answer = answer?.copy(words = checkNotNull(said.answer).words))
             }
         }
-        HistoryScreen(worded, does, goes, actions)
+        HistoryScreen(worded, Means.Fingerprint, does, goes, actions)
     }
 
     /** Only the core can make one, so that no page answers a question that it didn't get. */
@@ -316,7 +317,7 @@ class HistoryTest : ScreenTest() {
                 onNodeWithContentDescription("Back").performTouchInput { click() }
             },
         )
-        assertEquals(listOf(OnHistory.Delete(question)), taps(shown().copy(question = Question(question, studio))) { press("Delete with your fingerprint") })
+        assertEquals(listOf(OnHistory.Delete(question)), taps(shown().copy(question = Question(question, studio))) { press("Delete") })
         assertEquals(listOf<Any>(OnHistory.Dismiss), taps(shown().copy(question = Question(question, studio))) { press("Cancel") })
         assertEquals(listOf(ToHistory.Permissions(juniper.id), OnHistory.Close), taps(opened) { press("Juniper’s permissions"); onNodeWithContentDescription("Back").performTouchInput { click() } })
         assertEquals(listOf<Any>(OnHistory.ShowAll), taps(shown(page.copy(rows = emptyList(), empty = Empty.NoneOfThese))) { press("Show all") })

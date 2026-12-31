@@ -980,7 +980,10 @@ impl Meeting {
             }
             Report::Membership(membership) => self.pair(&membership, now),
             // The other half of the loop has made them.
-            Report::ChangeLeaves(_) | Report::ChangeEnded(..) | Report::Looked(..) => {}
+            Report::ChangeLeaves(_)
+            | Report::ChangeEnded(..)
+            | Report::Looked(..)
+            | Report::LookNotSent(_) => {}
             // The requests of the account belong to no computer, see `devices`.
             Report::Devices(_)
             | Report::Deleting(_)

@@ -53,6 +53,7 @@ import io.cortexkit.alfonso.bridge.Lacks
 import io.cortexkit.alfonso.bridge.Leaves
 import io.cortexkit.alfonso.bridge.LeavingFacts
 import io.cortexkit.alfonso.bridge.LeavingStep
+import io.cortexkit.alfonso.bridge.LeftOutWords
 import io.cortexkit.alfonso.bridge.LinkIn
 import io.cortexkit.alfonso.bridge.LinkedHeading
 import io.cortexkit.alfonso.bridge.ListChange
@@ -290,6 +291,7 @@ import io.cortexkit.alfonso.bridge.flat.LeavesVariant as FlatLeavesVariant
 import io.cortexkit.alfonso.bridge.flat.LeavingFacts as FlatLeavingFacts
 import io.cortexkit.alfonso.bridge.flat.LeavingStep as FlatLeavingStep
 import io.cortexkit.alfonso.bridge.flat.LeavingStepVariant as FlatLeavingStepVariant
+import io.cortexkit.alfonso.bridge.flat.LeftOutWords as FlatLeftOutWords
 import io.cortexkit.alfonso.bridge.flat.LineColors as FlatLineColors
 import io.cortexkit.alfonso.bridge.flat.LinkIn as FlatLinkIn
 import io.cortexkit.alfonso.bridge.flat.LinkInVariant as FlatLinkInVariant
@@ -567,13 +569,15 @@ internal class CoreReader(private val all: DownReader) {
     private val inFieldTakes = FlatInFilesLimits()
     private val inFieldTrouble = FlatInOutboxFileTrouble()
     private val inShareFiles = FlatInFilesFile()
-    private val insteadWordsLeftOut = FlatInSentencesSentence()
+    private val insteadWordsLeftOut = FlatLeftOutWords()
     private val insteadWordsTitle = FlatInSentencesSentence()
     private val keysReminderWords = FlatInRemovecomputerKeysLeft()
     private val keysToChangeWords = FlatInRemovecomputerKeyPage()
     private val leavingFactsLost = FlatWouldBeLost()
     private val leavingFactsStep = FlatLeavingStep()
     private val leavingFactsWhat = FlatLeaves()
+    private val leftOutWordsName = FlatInSentencesSentence()
+    private val leftOutWordsReason = FlatInSentencesSentence()
     private val linkInChatChat = FlatInDocumentsChat()
     private val linkedHeadingHeading = FlatInSentencesSentence()
     private val listWordsChecked = FlatInSentencesSentence()
@@ -674,6 +678,7 @@ internal class CoreReader(private val all: DownReader) {
     private val questionWordsAfterwards = FlatInSentencesSentence()
     private val questionWordsChoices = FlatChoiceWords()
     private val questionWordsMail = FlatInSentencesSentence()
+    private val questionWordsSentence = FlatInSentencesSentence()
     private val questionWordsTitle = FlatInSentencesSentence()
     private val questionWordsWhom = FlatInSentencesSentence()
     private val recordFactsText = FlatRecordText()
@@ -706,7 +711,7 @@ internal class CoreReader(private val all: DownReader) {
     private val sheetWordsAfterwards = FlatInSentencesSentence()
     private val sheetWordsBlocked = FlatInSentencesSentence()
     private val sheetWordsButton = FlatInSentencesSentence()
-    private val sheetWordsLeftOut = FlatInSentencesSentence()
+    private val sheetWordsLeftOut = FlatLeftOutWords()
     private val sheetWordsNotSigned = FlatInSentencesSentence()
     private val sheetWordsParts = FlatPartWords()
     private val sheetWordsScroll = FlatInSentencesSentence()
@@ -1603,6 +1608,7 @@ internal class CoreReader(private val all: DownReader) {
     fun questionWords(from: FlatQuestionWords): QuestionWords = QuestionWords(
         title = all.sentences.inSentencesSentence(from.title(questionWordsTitle)),
         whom = all.sentences.inSentencesSentence(from.whom(questionWordsWhom)),
+        sentence = from.sentence(questionWordsSentence)?.let { all.sentences.inSentencesSentence(it) },
         mail = list(from.mailLength()) { all.sentences.inSentencesSentence(from.mail(questionWordsMail, it)) },
         afterwards = list(from.afterwardsLength()) { all.sentences.inSentencesSentence(from.afterwards(questionWordsAfterwards, it)) },
         choices = list(from.choicesLength()) { choiceWords(from.choices(questionWordsChoices, it)) },
@@ -1618,7 +1624,7 @@ internal class CoreReader(private val all: DownReader) {
         title = all.sentences.inSentencesSentence(from.title(sheetWordsTitle)),
         some = from.some(sheetWordsSome)?.let { all.sentences.inSentencesSentence(it) },
         parts = list(from.partsLength()) { partWords(from.parts(sheetWordsParts, it)) },
-        leftOut = list(from.leftOutLength()) { all.sentences.inSentencesSentence(from.leftOut(sheetWordsLeftOut, it)) },
+        leftOut = list(from.leftOutLength()) { leftOutWords(from.leftOut(sheetWordsLeftOut, it)) },
         afterwards = list(from.afterwardsLength()) { all.sentences.inSentencesSentence(from.afterwards(sheetWordsAfterwards, it)) },
         button = from.button(sheetWordsButton)?.let { all.sentences.inSentencesSentence(it) },
         scroll = from.scroll(sheetWordsScroll)?.let { all.sentences.inSentencesSentence(it) },
@@ -1630,9 +1636,14 @@ internal class CoreReader(private val all: DownReader) {
         reach = list(from.reachLength()) { all.sentences.inSentencesSentence(from.reach(partWordsReach, it)) },
     )
 
+    fun leftOutWords(from: FlatLeftOutWords): LeftOutWords = LeftOutWords(
+        name = from.name(leftOutWordsName)?.let { all.sentences.inSentencesSentence(it) },
+        reason = all.sentences.inSentencesSentence(from.reason(leftOutWordsReason)),
+    )
+
     fun insteadWords(from: FlatInsteadWords): InsteadWords = InsteadWords(
         title = from.title(insteadWordsTitle)?.let { all.sentences.inSentencesSentence(it) },
-        leftOut = list(from.leftOutLength()) { all.sentences.inSentencesSentence(from.leftOut(insteadWordsLeftOut, it)) },
+        leftOut = list(from.leftOutLength()) { leftOutWords(from.leftOut(insteadWordsLeftOut, it)) },
     )
 
     fun permissionTrouble(from: FlatPermissionTrouble): PermissionTrouble = PermissionTrouble(

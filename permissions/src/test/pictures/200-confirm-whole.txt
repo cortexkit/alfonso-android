@@ -21,7 +21,7 @@ text “This rule has changed in the meantime.”  32,564 226.7x18
     32,564 226.7x18 This rule has changed in the meantime.
 text “This belongs together and can only be confirmed as a whole.”  22,608 316x40
     22,608 316x40 in 2 lines This belongs together and can only be confirmed as a whole.
-button “Confirm with your fingerprint”  16,662 328x52
-    90,677.7 208.3x21 Confirm with your fingerprint
+button “Confirm, with your fingerprint, Confirm”  16,662 328x52
+    165,677.7 58x21 Confirm
 button “Cancel”  16,724 328x52
     155.3,739.7 49.3x21 Cancel

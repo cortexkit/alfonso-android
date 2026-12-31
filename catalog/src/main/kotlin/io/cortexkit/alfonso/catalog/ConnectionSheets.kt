@@ -80,7 +80,7 @@ internal val ConnectionsPage.sharingOfDraft: RuleSharing? get() {
  * first, so that no rule is ever saved for everybody by mistake.
  */
 @Composable
-internal fun DraftSheet(draft: DraftPage, page: ConnectionsPage, means: Means, does: (OnConnections) -> Unit, actions: TroubleActions?) {
+internal fun DraftSheet(draft: DraftPage, page: ConnectionsPage, means: Means?, does: (OnConnections) -> Unit, actions: TroubleActions?) {
     OnlyThisWindow()
     var picks by rememberSaveable { mutableStateOf(Picks.Nothing) }
     val target = listOf(draft.action?.id, draft.kind?.name)
@@ -155,7 +155,7 @@ private fun Said(draft: DraftPage, explanation: Trouble?, actions: TroubleAction
 }
 
 @Composable
-private fun DraftButtons(draft: DraftPage, page: ConnectionsPage, means: Means, does: (OnConnections) -> Unit, onClose: () -> Unit) {
+private fun DraftButtons(draft: DraftPage, page: ConnectionsPage, means: Means?, does: (OnConnections) -> Unit, onClose: () -> Unit) {
     val missing = ConnectionWords.missing(draft.missing)
     val press = when {
         page.isAdding || page.ruleSheet != null -> Press.UnderWay
@@ -168,7 +168,7 @@ private fun DraftButtons(draft: DraftPage, page: ConnectionsPage, means: Means, 
     }
     page.onlyHere?.let { Scope(it) }
     Seen(draft.stamp) { seen ->
-        MainButton(say(ConnectionWords.addRuleButton(draft.asksThePerson, means)), { does(OnConnections.AddRule(seen())) }, press, sign = if (draft.asksThePerson) Sign.Finger else null)
+        MainButton(say(ConnectionWords.addRuleButton()), { does(OnConnections.AddRule(seen())) }, press, check = means.takeIf { draft.asksThePerson })
     }
     MainButton(say(R.string.cancel), onClose, look = ButtonLook.Plain)
 }
@@ -187,11 +187,11 @@ private fun Scope(only: OnlyHere) = Column(Modifier.padding(start = 22.dp, end =
  * @param cannotSign why this phone can't sign it now. Then there's no button for it.
  */
 @Composable
-internal fun RuleSigningSheet(asked: RuleSheet, cannotSign: NotHere?, means: Means, does: (OnConnections) -> Unit) = SigningSheet(
+internal fun RuleSigningSheet(asked: RuleSheet, cannotSign: NotHere?, means: Means?, does: (OnConnections) -> Unit) = SigningSheet(
     asked.sheet, say(PermissionWords.title(asked.sheet)), asked.hasChanged, cannotSign?.let { say(PermissionWords.cannotSign(it, asked.sheet)) },
-    yes = say(ConnectionWords.signButton(asked.takesATap, means)), pending = say(ConnectionWords.signing(asked.takesATap)),
+    yes = say(ConnectionWords.signButton()), pending = say(ConnectionWords.signing(asked.takesATap)),
     onSign = { does(OnConnections.Signs(it)) }, onClose = { does(OnConnections.ClosesSheet(it)) },
-    sign = if (asked.takesATap) null else Sign.Finger, id = if (asked.sheet.needsId) asked.sheet.holder.id else null,
+    check = means.takeUnless { asked.takesATap }, id = if (asked.sheet.needsId) asked.sheet.holder.id else null,
 )
 
 @Composable

@@ -97,6 +97,23 @@ class VerifyTest : AllowingTest() {
     @Test fun `no screen lock`() = looks("verify-no-lock", sheet.copy(approve = Approve.NotHere(NotHere.NoScreenLock)))
     @Test fun `it's over`() = looks("verify-over", sheet.copy(stage = Stage.Over, approve = Approve.Waits, decline = Decline.Waits, close = Close.WithoutAnswering))
 
+    @Test
+    fun `verify a pairing or hub change in the phone language`() {
+        org.junit.Assume.assumeTrue("These pictures are for language runs", pictureLanguage.isNotEmpty())
+        val questions = org.json.JSONObject(checkNotNull(javaClass.getResourceAsStream("/verify-pair-and-hub.json")).bufferedReader().use { it.readText() })
+        for (request in listOf("pair", "hub")) {
+            val question = questions.getJSONObject(request)
+            looks("verify-computer-$request") {
+                val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].toLanguageTag()
+                val askedBy = "Connected Devices"
+                val asks = androidx.compose.runtime.remember(question, language) {
+                    io.cortexkit.alfonso.bridge.PagesInWords(language).verify(question, askedBy, "home-pc", sheet.computer)
+                }
+                Shown(page(sheet.copy(askedBy = askedBy, asks = asks, scope = Scope.AllDevices, close = Close.WithoutAnswering)))
+            }
+        }
+    }
+
     private fun keyStanding(line: String): Sheet {
         fun sentence(value: String) = Sentence(Language.English, listOf(Piece.Words(value)))
         val note = io.cortexkit.alfonso.bridge.approvalwords.Heading(sentence("Confirm this on home-pc"), sentence(line), null)
@@ -122,7 +139,7 @@ class VerifyTest : AllowingTest() {
         screen({ Shown(page) { heard += it } }) {
             mainClock.advanceTimeBy(1_000)
             waitForIdle()
-            onNodeWithText("Approve with your fingerprint").performTouchInput { click() }
+            onNodeWithText("Approve").performTouchInput { click() }
             onNodeWithText("Decline").performTouchInput { click() }
             onNodeWithText("Close without answering").performTouchInput { click() }
             runOnUiThread { activity!!.onBackPressedDispatcher.onBackPressed() }

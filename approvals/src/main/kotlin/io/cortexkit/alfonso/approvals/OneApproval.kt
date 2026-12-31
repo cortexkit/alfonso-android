@@ -27,7 +27,7 @@ import io.cortexkit.alfonso.words.R
  */
 @Composable
 fun OneApproval(
-    card: ApprovalKey, newest: ApprovalPage?, means: Means, faces: (String) -> Face?, does: (number: Long, what: OnApproval) -> Unit, goes: (ToApproval) -> Unit,
+    card: ApprovalKey, newest: ApprovalPage?, means: Means?, faces: (String) -> Face?, does: (number: Long, what: OnApproval) -> Unit, goes: (ToApproval) -> Unit,
 ) = key(card) { // Another card has other buttons, also where they look the same: a finger that went down on one of this card can't be lifted on one of the next.
     // One that lies below another page, or that moves away, keeps what it has shown.
     val last = remember { arrayOfNulls<ApprovalPage>(1) }

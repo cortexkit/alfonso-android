@@ -79,6 +79,7 @@ import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.Clock
 import io.cortexkit.alfonso.words.HistoryWords
+import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.bridge.permissions.ComputerName as KeyedName
 import io.cortexkit.alfonso.ui.Empty as EmptyPart
@@ -99,10 +100,11 @@ sealed interface ToHistory {
  * The history of answers: who allowed what, when, and from where. One answer lies over the list, and the list stays where it was.
  *
  * @param page null while the core has said nothing yet.
+ * @param means how this phone checks the person before a history is deleted. Null as long as nobody knows it.
  * @param actions what the links in a computer's reason do.
  */
 @Composable
-fun HistoryScreen(page: HistoryPage?, does: (OnHistory) -> Unit, goes: (ToHistory) -> Unit, actions: TroubleActions? = null) {
+fun HistoryScreen(page: HistoryPage?, means: Means?, does: (OnHistory) -> Unit, goes: (ToHistory) -> Unit, actions: TroubleActions? = null) {
     val list = rememberPage()
     val answer = page?.answer
     if (answer != null) {
@@ -133,7 +135,7 @@ fun HistoryScreen(page: HistoryPage?, does: (OnHistory) -> Unit, goes: (ToHistor
     if (question != null && asks != null) Sheet(
         { does(OnHistory.Dismiss) }, say(asks.title), asks.paragraphs.map { say(it) }.reduceOrNull { above, below -> above.below(below) },
         foot = {
-            MainButton(say(asks.button), { does(OnHistory.Delete(question.id)) }, look = ButtonLook.Danger, sign = Sign.Finger)
+            MainButton(say(asks.button), { does(OnHistory.Delete(question.id)) }, look = ButtonLook.Danger, check = means)
             MainButton(say(R.string.cancel), { does(OnHistory.Dismiss) }, look = ButtonLook.Plain)
         },
     )
@@ -276,7 +278,7 @@ private fun HistoryPage.faceOf(who: Who, forWhom: List<Named>): FaceOf {
     val fonso = when (who) {
         is Who.Fonso -> who.named
         is Who.Worker -> who.of
-        is Who.Other, Who.NotNamed -> forWhom.firstOrNull()
+        is Who.Part, is Who.Other, Who.NotNamed -> forWhom.firstOrNull()
     }
     return faces.find { it.fonso == fonso?.id }?.face?.shown() ?: FaceOf(null)
 }

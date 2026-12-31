@@ -19,7 +19,9 @@ class ClosedRowsTest : AllowingTest() {
         JSONObject(file.readText()).getJSONObject("result")
     }
 
-    private fun page() = checkNotNull(pageOfRecordedCard(card.toString(), "fed-computer:${"1".repeat(32)}", card.getLong("createdAtMs") + 1_000, steady))
+    private fun page(language: String = "en") = checkNotNull(
+        pageOfRecordedCard(card.toString(), "fed-computer:${"1".repeat(32)}", card.getLong("createdAtMs") + 1_000, steady, language = language),
+    )
 
     @Test
     fun theProgramAndWhatIsSaidAboveOpenFromClosedRows() {
@@ -42,8 +44,8 @@ class ClosedRowsTest : AllowingTest() {
 
     @Test
     fun picturesOfClosedRows() {
-        val page = page()
         looks("automation-update", before = { draw() }) {
+            val page = pictureCard(::page)
             ApprovalScreen(page.page, page.text, page.face, Means.Fingerprint, { null }, {}, {}, page.words)
         }
     }

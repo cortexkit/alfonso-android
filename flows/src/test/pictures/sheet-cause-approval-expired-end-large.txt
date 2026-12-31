@@ -2,23 +2,23 @@ sheet “harbour-walk #14”  0,64 360x756
 heading “harbour-walk #14”  22,100 270x42.3
     22,100 270x42.3 harbour-walk #14
 button “Close”  302,92 44x44
-text “Came from, Made from GitHub watches by Juniper”  32,146.3 296x33.3
-    32,100.3 296x79.3 in 2 lines Made from GitHub watches by Juniper
-text “Reaches, Juniper”  32,186.7 296x74.3
-    32,186.7 95.3x34.7 Reaches
-    32,221.3 90x39.7 Juniper
-text “Runs on, A pull request gets feedback”  32,268 296x114
-    32,268 90x34.7 Runs on
-    32,302.7 296x79.3 in 2 lines A pull request gets feedback
-text “Computer, home-pc”  32,389 296x74.3
-    32,389 110.3x34.7 Computer
-    32,423.7 104.7x39.7 home-pc
-text “Current version, 3”  32,470.3 296x74.3
-    32,470.3 168.7x34.7 Current version
-    32,505 15.3x39.7 3
-text “Its runs show here once it’s installed.”  24,570.7 312x69.3
-    24,570.7 312x69.3 in 2 lines Its runs show here once it’s installed.
-button “Uninstall”  16,654 328x52
-    125,661.7 110.3x37 Uninstall
+text “Came from, Made from GitHub watches by Juniper”  32,146.3 296x18.3
+    32,85.3 296x79.3 in 2 lines Made from GitHub watches by Juniper
+text “Reaches, Juniper”  32,171.7 296x74.3
+    32,171.7 95.3x34.7 Reaches
+    32,206.3 90x39.7 Juniper
+text “Runs on, A pull request gets feedback”  32,253 296x114
+    32,253 90x34.7 Runs on
+    32,287.7 296x79.3 in 2 lines A pull request gets feedback
+text “Computer, home-pc”  32,374 296x74.3
+    32,374 110.3x34.7 Computer
+    32,408.7 104.7x39.7 home-pc
+text “Current version, 3”  32,455.3 296x74.3
+    32,455.3 168.7x34.7 Current version
+    32,490 15.3x39.7 3
+text “Its runs show here once it’s installed.”  24,555.7 312x69.3
+    24,555.7 312x69.3 in 2 lines Its runs show here once it’s installed.
+button “Uninstall”  16,639 328x67
+    125,654 110.3x37 Uninstall
 button “Copy details”  22,721.3 144.3x37.3
     22,721.3 144.3x37.3 Copy details

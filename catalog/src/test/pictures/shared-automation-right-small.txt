@@ -13,8 +13,8 @@ text “plexus.github_read”  30,281 132x19
     30,281 132x19 plexus.github_read
 box “Allow more access for “GitHub activity””, off  30,310 260x54
     61,318 229x42 in 2 lines Allow more access for “GitHub activity”
-button “Update, then verify it’s you”  16,364 288x52
-    69,379.7 190x21 Update, then verify it’s you
+button “Update”  16,364 288x52
+    134.3,379.7 51.3x21 Update
 text “Allow the new access above first.”  24,426 192x18
     24,426 192x18 Allow the new access above first.
 button “Check again”  16,458 288x52

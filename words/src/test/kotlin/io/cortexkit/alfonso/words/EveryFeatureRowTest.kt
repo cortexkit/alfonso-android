@@ -529,7 +529,7 @@ class EveryFeatureRowTest {
                     val other = MemberComputer("fed-computer:01234567", null, null)
                     ours(words.question(question.copy(ofAnother = other)))
                     ours(words.question(question.copy(ofAnother = other.copy(id = ""))))
-                    Means.entries.forEach { ours(words.yes(question, it)) }
+                    ours(words.yes(question))
                 }
                 is SecretSheet.Add -> form(sheet.formPage, page.list, words)
                 is SecretSheet.Keep -> {
@@ -713,7 +713,7 @@ class EveryFeatureRowTest {
             }
             ours { VerifyWords.expires(sheet, it) }
             ours(VerifyWords.checkCode(sheet))
-            Means.entries.forEach { ours(VerifyWords.approve(sheet, it)) }
+            ours(VerifyWords.approve(sheet))
             ours(VerifyWords.decline(sheet))
             ours(VerifyWords.close(sheet))
             ours(VerifyWords.scope(sheet))

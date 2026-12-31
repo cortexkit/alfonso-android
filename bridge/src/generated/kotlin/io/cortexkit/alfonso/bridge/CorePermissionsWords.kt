@@ -284,6 +284,12 @@ data class QuestionWords(
     /** Who has it. */
     val whom: io.cortexkit.alfonso.bridge.sentences.Sentence,
     /**
+     * The question's own [sentence][Question.sentence] in the person's language. It's there when that only names what a
+     * signed permission allows, such as "Read, Send", and all of the names are known. Otherwise the screen shows the
+     * computer's words.
+     */
+    val sentence: io.cortexkit.alfonso.bridge.sentences.Sentence?,
+    /**
      * Whom a rule about mail is about, one line for each thing. A computer that isn't paired has its id beside its name
      * here.
      */
@@ -324,11 +330,8 @@ data class SheetWords(
     val some: io.cortexkit.alfonso.bridge.sentences.Sentence?,
     /** One for each of [Sheet.parts][io.cortexkit.alfonso.bridge.permissions.Sheet.parts], in the same order. */
     val parts: List<PartWords>,
-    /**
-     * Why each of [Sheet.leftOut][io.cortexkit.alfonso.bridge.permissions.Sheet.leftOut] isn't on it, in the same
-     * order.
-     */
-    val leftOut: List<io.cortexkit.alfonso.bridge.sentences.Sentence>,
+    /** One for each of [Sheet.leftOut][io.cortexkit.alfonso.bridge.permissions.Sheet.leftOut], in the same order. */
+    val leftOut: List<LeftOutWords>,
     /** What a yes leads to. */
     val afterwards: List<io.cortexkit.alfonso.bridge.sentences.Sentence>,
     /** The button that signs, or that Android is asking the person. `null` when this phone can't sign. */
@@ -363,10 +366,25 @@ data class PartWords(
 data class InsteadWords(
     /** Why there's nothing to ask. `null` when each row has a reason of its own. */
     val title: io.cortexkit.alfonso.bridge.sentences.Sentence?,
-    /**
-     * The reason of each row that was left out, in the order of the rows. Empty when one reason holds for all of them.
-     */
-    val leftOut: List<io.cortexkit.alfonso.bridge.sentences.Sentence>,
+    /** One for each row that was left out, in the order of the rows. Empty when one reason holds for all of them. */
+    val leftOut: List<LeftOutWords>,
 ) {
     override fun toString() = "InsteadWords(..)"
+}
+
+/**
+ * A permission that can't be signed together with the others.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+data class LeftOutWords(
+    /**
+     * Its [words][OtherRow.words] in the person's language, when they only name what a signed permission allows and all
+     * of the names are known. Otherwise the screen shows the computer's words.
+     */
+    val name: io.cortexkit.alfonso.bridge.sentences.Sentence?,
+    /** Why it's left out. */
+    val reason: io.cortexkit.alfonso.bridge.sentences.Sentence,
+) {
+    override fun toString() = "LeftOutWords(..)"
 }

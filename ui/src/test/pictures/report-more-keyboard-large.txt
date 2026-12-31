@@ -1,7 +1,7 @@
 sheet “Report this”  0,64 320x576
-button “Cancel”  16,98 95x44
+button “Cancel”  16,95 95x50
     34,107 59x26 Cancel
-button “Send”  224,98 80x44
+button “Send”  224,95 80x50
     242,107 44x26 Send
 heading “Report this”  124,90 87x60
     124,90 87x60 in 2 lines Report this

@@ -15,8 +15,8 @@ text “Board reminders, Automation, Already installed”  16,255 288x63
     185.3,277 102.7x19 Already installed
 text “@cortexkit/flow-board-tidy, Version 9.0.4”  16,318 288x32
     32,330 195.7x21 @cortexkit/flow-board-tidy
-button “Update, then verify it’s you”, can't be pressed  16,350 288x52
-    69,365.7 190x21 Update, then verify it’s you
+button “Update”, can't be pressed  16,350 288x52
+    134.3,365.7 51.3x21 Update
 text “This update deletes what the automation has saved. Approve it in Alfonso on a computer.”  24,408 272x36
     24,408 272x36 in 2 lines This update deletes what the automation has saved. Approve it in Alfonso on a computer.
 button “Check again”  16,458 288x52

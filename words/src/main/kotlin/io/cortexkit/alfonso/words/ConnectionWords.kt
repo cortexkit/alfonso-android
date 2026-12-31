@@ -448,14 +448,13 @@ object ConnectionWords {
     fun approveBlock(approve: Approve): Sentence? =
         if (approve.onlyOnTheComputer) say(R.string.conn_only_computer_program) else null
 
-    fun approveButton(approve: Approve, means: Means): Sentence? {
+    fun approveButton(approve: Approve): Sentence? {
         if (approve.onlyOnTheComputer || approve.goes <= 0) return null
-        val base = if (approve.goes == approve.chosen) {
+        return if (approve.goes == approve.chosen) {
             say(R.string.conn_approve_n, number(approve.goes))
         } else {
             say(R.string.conn_approve_part, number(approve.goes), number(approve.chosen))
         }
-        return means.with(base)
     }
 
     // ---- Changes of a setting, a rule, tools or access ----
@@ -567,10 +566,7 @@ object ConnectionWords {
     fun whoPlaceholder(): Sentence = say(R.string.conn_choose_fonso)
     fun actionPlaceholder(): Sentence = say(R.string.conn_choose_action)
 
-    fun addRuleButton(asksThePerson: Boolean, means: Means): Sentence {
-        val base = say(R.string.conn_add_rule_base)
-        return if (asksThePerson) means.with(base) else base
-    }
+    fun addRuleButton(): Sentence = say(R.string.conn_add_rule_base)
 
     /**
      * A local rule stays local. Round up so we never suggest asking for a new permission on all computers too early.
@@ -582,8 +578,8 @@ object ConnectionWords {
         return clock.near(at, now).let { Timed(say(R.string.conn_only_here_until, Filling.Time(it.text)), it.changesAt) }
     }
 
-    /** What stands on the button that signs the rule for all computers. A tap asks nobody to verify anything, so its button doesn't say so. */
-    fun signButton(takesATap: Boolean, means: Means): Sentence = if (takesATap) effect(Effect.Allow) else OutsideApprovalWords.allowWith(means)
+    /** What stands on the button that signs the rule for all computers. Whether a tap is enough is told by the sign of the check, which isn't there then. */
+    fun signButton(): Sentence = effect(Effect.Allow)
 
     /** The same while the signature is made. */
     fun signing(takesATap: Boolean): Sentence = if (takesATap) effect(Effect.Allow) else say(R.string.approval_verifying)

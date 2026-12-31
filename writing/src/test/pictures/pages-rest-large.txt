@@ -5,7 +5,7 @@ field “Your answer, The map.”  16,92 328x56
     16,92 200x37 The map.
 button “Add photos”  34,150 44x44
 button “Dictate text in this field”  82,150 44x44
-button “Send answer”  156,150.7 176x42.3
+button “Send answer”  156,148.7 176x46.3
     169,156.7 150x30.3 Send answer
 field “Why (optional), Mention the upper path.”  16,255.7 274x98
     16,255.7 246x74 in 2 lines Mention the upper path.

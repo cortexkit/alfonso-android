@@ -23,8 +23,8 @@ text “Can change, Nothing”  16,466 328x42
     64,477 84x20 Can change
     156,477 49.3x20 Nothing
 button “Calendars this pack may read”  16,520 328x2
-button “Install, then verify it’s you”, can't be pressed  16,522 328x52
-    102.3,537.7 183.3x21 Install, then verify it’s you
+button “Install”, can't be pressed  16,522 328x52
+    157.7,537.7 44.7x21 Install
 text “Choose at least 1 in “Calendars this pack may read””  24,580 296.7x18
     24,580 296.7x18 Choose at least 1 in “Calendars this pack may read”
 text “studio then asks once more, because not all of this comes from CortexKit.”  24,612 312x36

@@ -172,7 +172,8 @@ object ApprovalWords {
             Ending.PersonStopped, Ending.ApprovalRecorded -> return null
         }
         return when (val outcome = settled.outcome) {
-            null -> say(R.string.outcome_waiting)
+            null -> null
+            Outcome.Awaited -> say(R.string.outcome_waiting)
             Outcome.Done -> say(R.string.outcome_done)
             is Outcome.NotDone -> notDone(outcome.reason)
             Outcome.NotKnown -> say(R.string.outcome_unknown)
@@ -271,6 +272,7 @@ object ApprovalWords {
         is CardLine.NoCheck -> noCheck(line.why)
         CardLine.NotOffered -> say(R.string.line_not_offered)
         CardLine.PhoneNotAccepted -> say(R.string.line_phone_not_accepted, inside(computerOf(page.place)))
+        CardLine.YesNotAccepted -> say(R.string.line_yes_not_accepted, inside(computerOf(page.place)))
         CardLine.NotAnswered -> say(R.string.line_not_answered)
         CardLine.NotSent -> if (page.what?.field?.cleared == true) say(R.string.approval_sealed_not_sent)
             else say(R.string.line_not_sent, first(computerOf(page.place)))
@@ -425,13 +427,6 @@ object ApprovalWords {
     }
 
     private fun cardTitle(check: Check): Line = check.question.text.ifBlank { null }?.let(Line::Own) ?: Line.Ours(say(R.string.check_title))
-
-    /** What stands on the main button when it has no words of the card. It names what this phone has. */
-    fun allowWith(means: Means): Sentence = when (means) {
-        Means.Fingerprint -> say(R.string.check_allow_fingerprint)
-        Means.Face -> say(R.string.check_allow_face)
-        Means.ScreenLock -> say(R.string.check_allow_screen_lock)
-    }
 
     private fun nameIn(who: Who?): Filling? = when (who) {
         is Who.Fonso -> aFonso(who.fonso.name)

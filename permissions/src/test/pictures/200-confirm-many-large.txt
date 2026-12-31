@@ -7,9 +7,9 @@ text “Juniper may send email with Gmail to walker-0@harbour.example.”  32,25
     32,251.3 296x149.3 in 4 lines Juniper may send email with Gmail to walker-0@harbour.example.
 text “On studio and home-pc”  32,406.7 276.7x35.3
     32,406.7 276.7x35.3 On studio and home-pc
-text “Juniper may send email with Gmail to walker-1@harbour.example.”  32,482 296x146
+text “Juniper may send email with Gmail to walker-1@harbour.example.”  32,482 296x113
     32,482 296x149.3 in 4 lines Juniper may send email with Gmail to walker-1@harbour.example.
-button “Scroll down to confirm”  16,628 328x86
-    36,634 263x74 in 2 lines Scroll down to confirm
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+button “Scroll down to confirm”  16,595 328x104
+    61,610 238x74 in 2 lines Scroll down to confirm
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

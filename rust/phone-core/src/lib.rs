@@ -166,10 +166,10 @@ pub use pages::{
 pub use permissions::{
     AboutPermission, AlsoEnding, AlsoEndingWords, AlsoEnds, AskingWords, ChoiceWords,
     ConfirmAllWords, ConfirmWords, EndsWithChoice, HolderPageWords, HolderWords, InsteadWords,
-    LinkedHeading, ListWords, OnPermissions, PartWords, PermissionLines, PermissionTrouble,
-    PermissionWarning, PermissionWords, PermissionsFacts, PermissionsForm, PermissionsFound,
-    PermissionsNote, PermissionsShown, PermissionsWords, ProblemWords, QuestionWords, SheetWords,
-    StateWords, StoppedWords, WentBackWords,
+    LeftOutWords, LinkedHeading, ListWords, OnPermissions, PartWords, PermissionLines,
+    PermissionTrouble, PermissionWarning, PermissionWords, PermissionsFacts, PermissionsForm,
+    PermissionsFound, PermissionsNote, PermissionsShown, PermissionsWords, ProblemWords,
+    QuestionWords, SheetWords, StateWords, StoppedWords, WentBackWords,
 };
 pub use record_page::{OnRecord, RecordFacts, RecordText, record_clock, record_folder, recorder};
 pub use removing::{KeysReminder, KeysToChange, OnRemoval, RemovalFacts, RemovalOffer};

@@ -234,7 +234,7 @@ class BesideTheCoreTest {
     )
 
     private fun ability(note: AbilityNote? = null, unavailable: String? = null, reads: List<String>? = null) =
-        AbilityRow("@cortexkit/ability-calendar", "Calendar", "1.0.0", false, true, true, true, unavailable, reads, false, false, true, note)
+        AbilityRow("@cortexkit/ability-calendar", "Calendar", "1.0.0", false, true, false, null, false, true, true, unavailable, reads, false, false, true, note)
 
     private fun notSaved(code: String?, reason: String? = null, turningOn: Boolean = true) = NotSaved(code, reason, null, turningOn)
 

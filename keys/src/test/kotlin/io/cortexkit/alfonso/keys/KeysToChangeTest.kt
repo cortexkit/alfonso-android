@@ -33,6 +33,7 @@ import io.cortexkit.alfonso.bridge.KeysToChange
 import io.cortexkit.alfonso.bridge.removecomputer.KeyPage
 import io.cortexkit.alfonso.bridge.removecomputer.KeyRow
 import io.cortexkit.alfonso.bridge.removecomputer.KeysLeft
+import io.cortexkit.alfonso.bridge.RemovalInWords
 import io.cortexkit.alfonso.bridge.sentences.Language
 import io.cortexkit.alfonso.bridge.sentences.Piece
 import io.cortexkit.alfonso.bridge.sentences.Sentence
@@ -71,7 +72,17 @@ class KeysToChangeTest : ScreenTest() {
 
     @Test
     fun `the list`() {
-        looks("111-keys-to-change", Display.all) { KeysToChangeScreen(list(ticked = 2)) {} }
+        looks("111-keys-to-change", Display.all) {
+            val language = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].toLanguageTag()
+            val page = androidx.compose.runtime.remember(language) {
+                val base = list(ticked = 2)
+                if (System.getProperty("alfonso.language").isNullOrEmpty()) base else {
+                    val words = RemovalInWords.keys(language)
+                    base.copy(words = words, rows = List(words.rows.size) { 60L + it })
+                }
+            }
+            KeysToChangeScreen(page) {}
+        }
         looks("111-keys-to-change-end", listOf(Display.Large, Display.Small), before = end) { KeysToChangeScreen(list(ticked = 2)) {} }
         looks("111-keys-to-change-all-ticked") { KeysToChangeScreen(list(ticked = keys.size)) {} }
         looks("111-keys-to-change-being-written") { KeysToChangeScreen(list(ticked = 2, isWritten = false)) {} }

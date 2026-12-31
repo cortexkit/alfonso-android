@@ -222,7 +222,7 @@ class ApprovalTest : AllowingTest() {
     @Test fun `a permission`() = looks("permission", grant)
     @Test fun `an automation`() = looks("flow", listOf(Display.Long)) { Shown(flow) }
     @Test fun `access to the vault`() = looks("vault-access", access)
-    @Test fun `changed settings`() = looks("214-settings", settings())
+    @Test fun `changed settings`() = looks("214-settings", settings(), on = Display.all)
     @Test fun `settings and one more`() = looks("215-settings-more", settings(Line.Replaced))
     @Test fun `something newer`() = looks("31-newer", newer)
 
@@ -391,10 +391,10 @@ class ApprovalTest : AllowingTest() {
         val heard = ArrayList<OnApproval>()
         screen({ Shown(sudo(command = longCommand()), does = { heard += it }) }) {
             draw()
-            onNodeWithText("fingerprint", substring = true).assertDoesNotExist()
+            onNodeWithText("Allow once").assertDoesNotExist()
             onNodeWithText("Decline").assertIsDisplayed()
             scrollsToAllow()
-            onNodeWithText("fingerprint", substring = true).performTouchInput { click() }
+            onNodeWithText("Allow once").performTouchInput { click() }
             assertEquals(listOf<OnApproval>(OnApproval.Allow(Allow(Version(1), "once", listOf("r1")))), heard)
         }
     }
@@ -436,7 +436,7 @@ class ApprovalTest : AllowingTest() {
         screen({ Shown(secrets(), does = { heard += it }) }) {
             onNodeWithContentDescription("tide-table").performTouchInput { click() }
             onNodeWithText("For a day").performTouchInput { click() }
-            onNodeWithText("Allow both with your fingerprint").performTouchInput { click() }
+            onNodeWithText("Allow both").performTouchInput { click() }
             onNodeWithText("Decline").performTouchInput { click() }
             assertEquals(
                 listOf(
@@ -506,7 +506,7 @@ class ApprovalTest : AllowingTest() {
 
     @Test
     fun `the exact values of settings are one press away`() {
-        screen({ Shown(settings()) }) {
+        screen({ Shown(settings()) }, Display.Long) {
             onNodeWithText("/clock/interval_minutes").assertDoesNotExist()
             onNodeWithText("Exact values").performTouchInput { click() }
             waitForIdle()

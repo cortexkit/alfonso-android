@@ -272,12 +272,12 @@ object SignedWords {
         )
     }
 
-    /** What stands on the button for the yes. It counts what is switched on, and names what this phone has. */
-    fun yes(yes: Yes, signed: Signed, means: Means): Sentence {
+    /** What stands on the button for the yes. It counts what is switched on. */
+    fun yes(yes: Yes, signed: Signed): Sentence {
         if (yes.isArmed) return say(R.string.offer_armed)
         val (on, all) = yes.things.size.toLong() to signed.things.size.toLong()
-        val action = when {
-            yes.choice.lasts == Lasts.UntilRevoked -> return say(R.string.act_allow_revoked)
+        return when {
+            yes.choice.lasts == Lasts.UntilRevoked -> say(R.string.act_allow_revoked)
             signed.facts is Facts.Settings -> say(R.string.act_approve)
             all > 1 && on < all -> say(R.string.act_allow_some, number(on), number(all))
             all == 2L -> say(R.string.act_allow_both)
@@ -285,12 +285,6 @@ object SignedWords {
             yes.choice.lasts == Lasts.Once -> say(R.string.act_allow_once)
             else -> say(R.string.act_allow)
         }
-        val with = when (means) {
-            Means.Fingerprint -> R.string.with_fingerprint
-            Means.Face -> R.string.with_face
-            Means.ScreenLock -> R.string.with_screen_lock
-        }
-        return say(with, Filling.Words(action))
     }
 
     /** Whether a choice covers the Fonso's workers, too. Null where the card doesn't let anybody choose that. */

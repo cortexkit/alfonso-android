@@ -1005,7 +1005,7 @@ internal class CoreUpReader(private val all: UpReader) {
     }
 
     fun onCall(from: FlatOnCall): OnCall = when (val variant = from.variant()) {
-        FlatOnCallVariant.Begin -> OnCall.Begin(fonso = FonsoId(from.fonso()))
+        FlatOnCallVariant.Begin -> OnCall.Begin(fonso = FonsoId(from.fonso()), language = from.language())
         FlatOnCallVariant.Agree -> OnCall.Agree(text = from.text())
         FlatOnCallVariant.Decline -> OnCall.Decline(text = from.text())
         FlatOnCallVariant.NotNow -> OnCall.NotNow

@@ -238,7 +238,7 @@ structs! {
     allowed::Ends { at, over, with }
     allowed::MailRule { account, from, to, connection, sent_from, reads_like_another }
     allowed::Place { computer, seen, state, stopped_by, waiting, can_confirm, problem, read_problem }
-    allowed::OtherRow { row, holder, words, mail }
+    allowed::OtherRow { row, holder, words, names_actions, mail }
     allowed::RemovalOn { computer, state }
     allowed::AllowedOn { computer, state }
     allowed::Elsewhere { computer, state, why }
@@ -250,8 +250,8 @@ structs! {
     allowed::Found { holder, rows }
     PermissionsFound { text, found, checked_at, notes, said }
     allowed::Question {
-        id, change, row, holder, holder_name, needs_id, held_by, subject, sentence, mail, removal_note, asks_again, counts_again, choices,
-        fleet_targets, silent, elsewhere; also_ends: Vec::new()
+        id, change, row, holder, holder_name, needs_id, held_by, subject, sentence, names_actions, read, mail, removal_note,
+        asks_again, counts_again, choices, fleet_targets, silent, elsewhere; also_ends: Vec::new()
     }
     allowed::Sheet {
         id, change, computer, holder, holder_name, needs_id, parts, belongs_together, waiting, left_out, asks_again, counts_again, not_known,
@@ -401,9 +401,7 @@ pub fn page(told: &[u8]) -> Example {
     let told: Value = serde_json::from_slice(told).expect("JSON");
     let language = phone_causes::app_language(text(&told["language"]));
     let check = match text(&told["check"]) {
-        "Fingerprint" => CheckBy::Fingerprint,
-        "Face" => CheckBy::Face,
-        "ScreenLock" => CheckBy::ScreenLock,
+        "Fingerprint" | "Face" | "ScreenLock" => CheckBy::Icon,
         _ => CheckBy::ThenVerify,
     };
     match text(&told["page"]) {
@@ -453,6 +451,49 @@ pub fn page(told: &[u8]) -> Example {
                 tapped_troubles: Arc::new([]),
             };
             feature("folders", phone_all::Page::Folders(page))
+        }
+        "verify" => {
+            use phone_verify::{Approve, Asks, Back, Close, Decline, Scope, Sheet, SheetId, Stage};
+
+            let name = text(&told["computer"]);
+            let computer = text(&told["key"]);
+            let asked_by = text(&told["askedBy"]);
+            let on = card_words::on_computer(name, Some(computer), language);
+            let words = card_words::read_beside(
+                text(&told["summary"]),
+                &told["words"],
+                asked_by,
+                &on,
+                &card_words::Reader {
+                    language,
+                    names: &(),
+                },
+            )
+            .expect("the recorded verification question has display words");
+            let sheet = Sheet {
+                id: SheetId(1),
+                computer: computer.to_owned(),
+                asked_by: Some(asked_by.to_owned()),
+                asks: Asks::Words(words.into()),
+                scope: Scope::AllDevices,
+                ends_at: None,
+                stage: Stage::Open,
+                key_note: None,
+                approve: Approve::Works,
+                decline: Decline::Works,
+                close: Some(Close::WithoutAnswering),
+                back: Back::Closes,
+                failure: None,
+                works_from: 0,
+            };
+            feature(
+                "verify",
+                phone_all::Page::Verify(phone_all::verify::VerifyPage {
+                    sheet: Some(Arc::new(sheet)),
+                    computer: None,
+                    said: None,
+                }),
+            )
         }
         other => panic!("no page is called {other:?}"),
     }

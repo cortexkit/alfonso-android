@@ -1,5 +1,5 @@
 sheet “Send to”  0,124.3 360x695.7
-button “Done”  267.3,156.3 80.7x44
+button “Done”  267.3,153.3 80.7x50
     285.3,165.3 44.7x26 Done
 text “Juniper, Sent”, is said when it changes  16,206.3 328x95.7
     82,218.3 95.3x37 Juniper

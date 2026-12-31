@@ -7,5 +7,5 @@ text “Make a recovery passkey file”  22,108.7 316x84.7
 text “The vault couldn’t get confirmation. / Ask again on studio.”  58,219.3 270x115.3
     58,219.3 270x74 in 2 lines The vault couldn’t get confirmation.
     58,297.3 234x37.3 Ask again on studio.
-button “Done”  16,728 328x52
-    147.7,735.7 65x37 Done
+button “Done”  16,713 328x67
+    147.7,728 65x37 Done

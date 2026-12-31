@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.bridge.bytes
 import io.cortexkit.alfonso.bridge.ApprovalPage
 import io.cortexkit.alfonso.bridge.Batch
 import io.cortexkit.alfonso.bridge.Bytes
+import io.cortexkit.alfonso.bridge.CallNumber
 import io.cortexkit.alfonso.bridge.ChatPage
 import io.cortexkit.alfonso.bridge.Command
 import io.cortexkit.alfonso.bridge.ComputerKey
@@ -15,6 +16,7 @@ import io.cortexkit.alfonso.bridge.Given
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.Made
 import io.cortexkit.alfonso.bridge.OfFeature
+import io.cortexkit.alfonso.bridge.OnCall
 import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.OpenFeatures
@@ -32,6 +34,7 @@ import io.cortexkit.alfonso.bridge.features.HiringAt
 import io.cortexkit.alfonso.bridge.features.Open
 import io.cortexkit.alfonso.bridge.features.OpenHiring
 import io.cortexkit.alfonso.bridge.features.ProgramsPage
+import io.cortexkit.alfonso.bridge.isSecret
 import io.cortexkit.alfonso.bridge.join.Secret
 import io.cortexkit.alfonso.bridge.stepPageAfter
 import io.cortexkit.alfonso.bridge.shells.Copied
@@ -392,5 +395,15 @@ class CrossingTest {
         assertFalse(secret in OnJoining.EnterCode(Secret(secret)).toString())
         assertEquals("3 bytes", Bytes(byteArrayOf(1, 2, 3)).toString())
         assertFalse("a page isn't a text", ApprovalPage::class.java.declaredMethods.any { it.name == "toString" })
+    }
+
+    @Test
+    fun `the call locale stays out of text and restart notes`() {
+        val language = "zh-Hant-TW"
+        val begin = OnCall.Begin(FonsoId("juniper"), language)
+        val kind = Kind.Call(CallNumber(1, 2), begin)
+        assertTrue(kind.isSecret)
+        assertFalse(language in begin.toString())
+        assertFalse(language in kind.toString())
     }
 }

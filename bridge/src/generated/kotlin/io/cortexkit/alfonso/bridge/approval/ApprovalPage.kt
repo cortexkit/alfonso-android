@@ -287,7 +287,10 @@ data class Settled(
      * says: an older app can have answered with the same option for its own computer alone.
      */
     val lasting: List<PermissionLine>,
-    /** What became of the thing that was allowed. `null` as long as the computer hasn't said it. */
+    /**
+     * What became of the thing that was allowed. `null` if the computer says nothing about it, and for many requests
+     * nothing ever comes.
+     */
     val outcome: Outcome?,
     /**
      * Another card that has taken the place of this one and waits on the same computer. The page offers to open it, and
@@ -347,6 +350,9 @@ enum class By {
 
 /** What became of something that was allowed. */
 sealed interface Outcome {
+    /** The one who asked can still say it. This ends by itself after a while, because the report can be lost. */
+    data object Awaited : Outcome
+
     /** It was done. */
     data object Done : Outcome
 
@@ -589,6 +595,12 @@ sealed interface Line {
 
     /** "This phone can't answer approvals on studio", with the way to its proof. */
     data object PhoneNotAccepted : Line
+
+    /**
+     * "This phone isn't set up to approve on studio yet. You can still decline.", with the way to its proof. The
+     * computer has refused a yes.
+     */
+    data object YesNotAccepted : Line
 
     /** "The request wasn't answered. Try again." */
     data object NotAnswered : Line

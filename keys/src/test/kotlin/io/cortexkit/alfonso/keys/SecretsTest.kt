@@ -290,13 +290,13 @@ class SecretsTest : ScreenTest() {
             page = secrets(list(all.shown), sheet = Sheet.Delete(delete))
             mainClock.advanceTimeBy(1_000)
             waitForIdle()
-            onNodeWithText("Delete with your fingerprint").performTouchInput { click() }
+            onNodeWithText("Delete").performTouchInput { click() }
             onNodeWithText("Cancel").performTouchInput { click() }
             assertEquals(listOf<Any>(OnSecrets.Confirm(sheetId(2)), OnSecrets.Dismiss(sheetId(2))), heard)
             heard.clear()
             page = secrets(list(all.shown), sheet = Sheet.Delete(delete), cantSign = NotHere.NoScreenLock)
             waitForIdle()
-            onNodeWithText("Delete with your fingerprint").performTouchInput { click() }
+            onNodeWithText("Delete").performTouchInput { click() }
             assertEquals(emptyList<Any>(), heard)
         }
     }

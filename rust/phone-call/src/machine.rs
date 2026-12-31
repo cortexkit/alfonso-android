@@ -197,7 +197,8 @@ impl Calls {
                 call,
                 computer,
                 fonso,
-            } => self.begins(call, computer, fonso),
+                language,
+            } => self.begins(call, computer, fonso, language),
             Event::Agreed(provider) => {
                 self.agreed.insert(provider);
             }
@@ -312,7 +313,13 @@ impl Calls {
         }
     }
 
-    fn begins(&mut self, call: CallNumber, computer: ComputerId, fonso: String) {
+    fn begins(
+        &mut self,
+        call: CallNumber,
+        computer: ComputerId,
+        fonso: String,
+        language: Option<crate::Language>,
+    ) {
         let is_known = self.over.as_ref().is_some_and(|it| it.page.call == call)
             || self.leaving.as_ref().is_some_and(|it| it.number == call)
             || self.owed.iter().any(|owed| owed.call == call);
@@ -327,6 +334,7 @@ impl Calls {
                 call,
                 computer,
                 fonso,
+                language,
                 self.agreed.clone(),
                 known,
                 &self.turn,

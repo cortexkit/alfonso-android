@@ -37,8 +37,11 @@ internal class AndroidSays(
     var checks by mutableStateOf<Checks?>(null)
         private set
 
-    /** Until Android has said it, and on a phone that has neither a finger nor a face set up, it's the screen lock. */
-    val means get() = (checks as? Checks.With)?.means ?: Means.ScreenLock
+    /**
+     * How this phone checks the person. Null until Android has said it, and on one with Android 10 that has neither a finger nor a face set up. The
+     * core hears the same, so where no button can show the sign of the check, its words say that a check comes.
+     */
+    val means get() = (checks as? Checks.With)?.means
 
     fun look() = worker.execute {
         val network = Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||

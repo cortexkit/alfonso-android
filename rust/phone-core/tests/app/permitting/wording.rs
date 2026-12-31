@@ -79,7 +79,7 @@ fn every_word_is_in_the_language_of_the_moment() {
 }
 
 #[test]
-fn the_button_that_signs_names_the_check_of_this_phone() {
+fn the_button_that_signs_says_that_a_check_comes_until_the_app_can_draw_its_sign() {
     let (mut world, _) = with_a_record(Some(0));
     world.presses_for_a_sheet();
     let button = |world: &World| {
@@ -89,12 +89,13 @@ fn the_button_that_signs_names_the_check_of_this_phone() {
         sentences::text(sheet.button.as_ref().expect("this phone can sign"))
     };
     assert_eq!(button(&world), "Confirm, then verify it’s you");
-    for (check, expected) in [
-        (ApprovalCheck::Fingerprint, "Confirm with your fingerprint"),
-        (ApprovalCheck::ScreenLock, "Confirm with your screen lock"),
+    for check in [
+        ApprovalCheck::Fingerprint,
+        ApprovalCheck::Face,
+        ApprovalCheck::ScreenLock,
     ] {
         world.command(Kind::PhoneSpeech(PhoneSpeech { check: Some(check) }));
         world.run(0);
-        assert_eq!(button(&world), expected);
+        assert_eq!(button(&world), "Confirm");
     }
 }

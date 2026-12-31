@@ -32,7 +32,7 @@ pub type SavedLabels = BTreeMap<ComputerKey, KeyLabels>;
 pub struct Facts {
     /// What language the app's own pages speak.
     pub language: phone_causes::Language,
-    /// What Android uses to verify it's the person, for the wording of a feature's buttons.
+    /// How the words on a feature's buttons speak of Android's check of the person: not at all where the app draws the sign of the check.
     pub check_by: approval_words::CheckBy,
     /// The version of the app that draws these pages.
     pub app_version: Arc<str>,

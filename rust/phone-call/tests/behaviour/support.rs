@@ -346,6 +346,7 @@ impl Phone {
             call: CALL,
             computer: MAC,
             fonso: FONSO.to_owned(),
+            language: None,
         })
     }
 

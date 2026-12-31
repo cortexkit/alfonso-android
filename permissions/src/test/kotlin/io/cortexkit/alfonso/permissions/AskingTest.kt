@@ -12,8 +12,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.ApprovalCheck
+import io.cortexkit.alfonso.bridge.AskingWords
 import io.cortexkit.alfonso.bridge.OnPermissions
 import io.cortexkit.alfonso.bridge.PermissionWarning
+import io.cortexkit.alfonso.bridge.PermissionsShown
 import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.permissions.AllowedState
 import io.cortexkit.alfonso.bridge.permissions.Asking
@@ -30,6 +32,7 @@ import io.cortexkit.alfonso.bridge.permissions.SheetState
 import io.cortexkit.alfonso.bridge.permissions.SignedChange
 import io.cortexkit.alfonso.bridge.permissions.TheirWords
 import io.cortexkit.alfonso.bridge.permissions.WhyLeftOut
+import io.cortexkit.alfonso.bridge.sentences.Piece
 import io.cortexkit.alfonso.bridge.signed.TimeState
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
@@ -99,6 +102,12 @@ class AskingTest : ScreenTest() {
     )
 
     @Test
+    fun `the scope of allowing again in the phone language`() {
+        org.junit.Assume.assumeTrue("These pictures are for language runs", !System.getProperty("alfonso.language").isNullOrEmpty())
+        seen("allow-again-on-all-computers", content = over(Asking.Ask(question(refused, Change.AllowAgain, both))))
+    }
+
+    @Test
     fun `what is signed`() {
         seen("200-again", Display.all, over(Asking.Sign(lift)))
         seen("200-confirm", Display.all, over(Asking.Sign(confirm)))
@@ -119,6 +128,29 @@ class AskingTest : ScreenTest() {
         seen("200-confirm-whole", content = over(Asking.Sign(whole)))
     }
 
+    @Test
+    fun `each permission that isn't on the sheet keeps its reason when only one name is known`() {
+        val comment = LeftOut(other(tides).copy(words = TheirWords("Post a comment"), namesActions = true), WhyLeftOut.Changed)
+        val unknown = LeftOut(other(tides).copy(words = TheirWords("Merge everything"), namesActions = true), WhyLeftOut.NotReady)
+        for (all in listOf(listOf(comment, unknown), listOf(unknown, comment))) {
+            val asking = Asking.Sign(confirm.copy(leftOut = all))
+            var reasons = emptyList<String>()
+            screen({
+                val words = inWords(PermissionsShown.Question, asking).words.asking as AskingWords.Sheet
+                reasons = words.words.leftOut.map { one -> one.reason.pieces.joinToString("") { (it as Piece.Words).text } }
+                AskingSheet(asking, null, ApprovalCheck.Fingerprint) {}
+            }, Display.Long, language = "de-") {
+                mainClock.advanceTimeBy(1_000)
+                draw()
+                assertEquals(2, reasons.toSet().size)
+                val names = all.map { if (it == comment) "Einen Kommentar schreiben" else "Merge everything" }
+                val from = names.zip(reasons).flatMap { it.toList() }.map { onNodeWithText(it).assertExists().fetchSemanticsNode().boundsInRoot.top }
+                assertEquals("each reason stands right below its name", from.sorted(), from)
+                onNodeWithText("Post a comment").assertDoesNotExist()
+            }
+        }
+    }
+
     private fun taps(asking: Asking, vararg expected: Pair<String, OnPermissions>) {
         for ((words, wanted) in expected) {
             val heard = ArrayList<Any>()
@@ -137,7 +169,7 @@ class AskingTest : ScreenTest() {
         val question = QuestionId(7)
         taps(Asking.Ask(shared), "Revoke on all computers" to OnPermissions.Confirm(question, null), "Cancel" to OnPermissions.Dismiss)
         taps(Asking.Ask(question(refused, Change.AllowAgain, listOf(Choice.Only(home)))), "Allow again on home-pc" to OnPermissions.Confirm(question, home.key))
-        taps(Asking.Sign(lift), "Allow again with your fingerprint" to OnPermissions.Sign(QuestionId(9)), "Cancel" to OnPermissions.Dismiss)
+        taps(Asking.Sign(lift), "Allow again" to OnPermissions.Sign(QuestionId(9)), "Cancel" to OnPermissions.Dismiss)
         taps(Asking.NoAnswer(home), "Try again" to OnPermissions.Again, "Done" to OnPermissions.Dismiss)
         taps(Asking.NothingLeft(listOf(LeftOut(other(refused), WhyLeftOut.NotReady))), "Try again" to OnPermissions.Again)
         taps(Asking.Over, "Done" to OnPermissions.Dismiss)
@@ -152,7 +184,7 @@ class AskingTest : ScreenTest() {
         var asking by mutableStateOf(Asking.Sign(lift))
         var warnings by mutableStateOf(emptyList<PermissionWarning>())
         screen({ AskingSheet(asking, null, ApprovalCheck.Fingerprint, warnings = warnings) { heard += it } }, Display.Long) {
-            val label = "Allow again with your fingerprint"
+            val label = "Allow again"
             mainClock.advanceTimeBy(1_000)
             draw()
             onNodeWithText(label).performTouchInput { down(center) }
@@ -231,7 +263,7 @@ class AskingTest : ScreenTest() {
             draw()
             var presses = 0
             while (runCatching { onNodeWithText("Scroll down to confirm").assertExists() }.isSuccess) {
-                onNodeWithText("Confirm with your fingerprint").assertDoesNotExist()
+                onNodeWithText("Confirm").assertDoesNotExist()
                 onNodeWithText("Scroll down to confirm").performTouchInput { click() }
                 mainClock.advanceTimeBy(1_000)
                 draw()
@@ -240,7 +272,7 @@ class AskingTest : ScreenTest() {
             assertTrue("$presses", presses in 4..12)
             onNodeWithText("Juniper may send email with Gmail to walker-31@harbour.example.").assertExists()
             assertEquals(emptyList<Any>(), heard)
-            onNodeWithText("Confirm with your fingerprint").performTouchInput { click() }
+            onNodeWithText("Confirm").performTouchInput { click() }
             assertEquals(listOf(OnPermissions.Sign(QuestionId(9))), heard)
         }
     }

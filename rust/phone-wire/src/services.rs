@@ -98,6 +98,8 @@ words! {
     EditsKeys: CLAUSTRUM, EDITS_KEYS = "secret-edit/v1";
     /// A vault can say which keys and passwords a computer had, if it was asked before that computer left the account.
     SecretCopies: CLAUSTRUM, SECRET_COPIES = "secret-copies/v1";
+    /// Voice and Media accepts the person's language in a token request.
+    RealtimeLanguages: COLLICULUS, REALTIME_LANGUAGES = "realtime-languages/v1";
 }
 
 fn has(words: &ServiceWords, word: Word) -> bool {
@@ -120,6 +122,8 @@ pub struct Extras {
     pub edits_keys: bool,
     /// The vault can name what a computer had.
     pub names_copies: bool,
+    /// Voice and Media accepts languages when starting a call.
+    pub realtime_languages: bool,
 }
 
 impl Extras {
@@ -132,6 +136,7 @@ impl Extras {
             deletes_elsewhere: has(words, Word::DeleteElsewhere),
             edits_keys: has(words, Word::EditsKeys),
             names_copies: has(words, Word::SecretCopies),
+            realtime_languages: has(words, Word::RealtimeLanguages),
         }
     }
 }

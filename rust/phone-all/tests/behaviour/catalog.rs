@@ -1677,7 +1677,7 @@ fn ticks_for_all_computers_are_signed_before_anything_is_written_down() {
     hand.answers(number, &answer_for_ticks(&review, &chosen));
     let before = hand.phone.page().words.clone();
     let mut facts = (*hand.phone.facts).clone();
-    facts.check_by = package_words::CheckBy::Fingerprint;
+    facts.check_by = package_words::CheckBy::Icon;
     hand.learns(facts);
     let after = &hand.phone.page().words;
     let button = |words: &phone_all::CatalogWords| {

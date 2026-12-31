@@ -86,7 +86,7 @@ sealed interface OnDevice {
  *   mail tells it.
  */
 @Composable
-fun DeviceScreen(page: Page, address: Address?, means: Means, overSetup: Boolean = false, does: (OnDevice) -> Unit) {
+fun DeviceScreen(page: Page, address: Address?, means: Means?, overSetup: Boolean = false, does: (OnDevice) -> Unit) {
     OnlyThisWindow()
     if (page.code != null || page.state is State.Typing) NoScreenshots()
     val content = @Composable {
@@ -104,7 +104,7 @@ fun DeviceScreen(page: Page, address: Address?, means: Means, overSetup: Boolean
 }
 
 @Composable
-private fun Device(page: Page, address: Address?, means: Means, taps: (Button) -> Unit, confirms: () -> Unit, overSetup: Boolean, does: (OnDevice) -> Unit) {
+private fun Device(page: Page, address: Address?, means: Means?, taps: (Button) -> Unit, confirms: () -> Unit, overSetup: Boolean, does: (OnDevice) -> Unit) {
     val state = page.state
     val answering = state as? State.Answering
     // While the answer is on its way the field stays, because after a check that was cancelled the code is still there.
@@ -215,7 +215,7 @@ private fun SetsUp(page: Page, does: (OnDevice) -> Unit) {
 
 /** The no stands first and works with one press. A yes only opens the field, and the one behind the field asks Android who is there. */
 @Composable
-private fun DeviceButtons(page: Page, means: Means, taps: (Button) -> Unit, confirms: () -> Unit) = Column {
+private fun DeviceButtons(page: Page, means: Means?, taps: (Button) -> Unit, confirms: () -> Unit) = Column {
     val state = page.state
     if (state !is State.Waiting && state !is State.Typing) return@Column
     if (page.no) MainButton(say(DeviceWords.button(Button.No, page.about)), { taps(Button.No) }, look = ButtonLook.Plain)
@@ -228,7 +228,7 @@ private fun DeviceButtons(page: Page, means: Means, taps: (Button) -> Unit, conf
             // What is wrong stands at the field.
             Entry.TooMany, Entry.Wrong -> Press.Not(say(DeviceWords.typing(page)))
         }
-        MainButton(say(DeviceWords.confirm(page.about, means)), confirms, press, sign = Sign.Finger)
+        MainButton(say(DeviceWords.button(Button.Yes, page.about)), confirms, press, check = means)
     }
 }
 

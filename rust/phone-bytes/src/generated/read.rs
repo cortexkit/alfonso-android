@@ -4142,9 +4142,13 @@ pub(crate) fn on_voice(from: flat::OnVoice<'_>) -> Result<phone_core::OnVoice, M
 
 pub(crate) fn on_call(from: flat::OnCall<'_>) -> Result<phone_core::OnCall, Malformed> {
     Ok(match from.variant() {
-        flat::OnCallVariant::Begin => {
-            phone_core::OnCall::Begin(from.fonso().ok_or(Malformed)?.into())
-        }
+        flat::OnCallVariant::Begin => phone_core::OnCall::Begin {
+            fonso: from.fonso().ok_or(Malformed)?.into(),
+            language: match from.language() {
+                Some(it) => Some(it.into()),
+                None => None,
+            },
+        },
         flat::OnCallVariant::Agree => {
             phone_core::OnCall::Agree(from.text().ok_or(Malformed)?.into())
         }
@@ -5056,6 +5060,10 @@ pub(crate) fn in_makeup_tap(from: flat::InMakeupTap<'_>) -> Result<phone_makeup:
             on: from.on(),
         },
         flat::InMakeupTapVariant::Ability => phone_makeup::Tap::Ability {
+            id: from.id().ok_or(Malformed)?.into(),
+            on: from.on(),
+        },
+        flat::InMakeupTapVariant::AbilityChanges => phone_makeup::Tap::AbilityChanges {
             id: from.id().ok_or(Malformed)?.into(),
             on: from.on(),
         },

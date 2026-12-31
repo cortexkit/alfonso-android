@@ -673,6 +673,7 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
         FlatInPermissionsOtherRow.addRow(to, row)
         FlatInPermissionsOtherRow.addHolder(to, holder)
         FlatInPermissionsOtherRow.addWords(to, words)
+        FlatInPermissionsOtherRow.addNamesActions(to, from.namesActions)
         FlatInPermissionsOtherRow.addMail(to, mail)
         return FlatInPermissionsOtherRow.endInPermissionsOtherRow(to)
     }
@@ -779,6 +780,7 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
         val heldBy = from.heldBy?.let { text(it.text) } ?: 0
         val subject = text(from.subject.text)
         val sentence = from.sentence?.let { text(it.text) } ?: 0
+        val read = from.read?.let { inPermissionsPermissionText(it) } ?: 0
         val mail = from.mail?.let { inPermissionsMail(it) } ?: 0
         val removalNote = from.removalNote?.let { text(it.text) } ?: 0
         val countsAgain = places(from.countsAgain) { inPermissionsOtherRow(it) }
@@ -796,6 +798,8 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
         FlatInPermissionsQuestion.addHeldBy(to, heldBy)
         FlatInPermissionsQuestion.addSubject(to, subject)
         FlatInPermissionsQuestion.addSentence(to, sentence)
+        FlatInPermissionsQuestion.addNamesActions(to, from.namesActions)
+        FlatInPermissionsQuestion.addRead(to, read)
         FlatInPermissionsQuestion.addMail(to, mail)
         FlatInPermissionsQuestion.addRemovalNote(to, removalNote)
         FlatInPermissionsQuestion.addAsksAgain(to, from.asksAgain)

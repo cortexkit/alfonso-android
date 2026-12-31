@@ -2,22 +2,22 @@ sheet “harbour-walk #14”  0,64 360x756
 heading “harbour-walk #14”  22,100 270x42.3
     22,100 270x42.3 harbour-walk #14
 button “Close”  302,92 44x44
-heading “Recent runs, RECENT RUNS”  22,166.7 193.7x35.3
-    22,166.7 193.7x35.3 RECENT RUNS
-text “pull_request, Succeeded, 4m ago”  16,210 328x98.3
-    32,222 138.7x37 Succeeded
-    32,259 176x37.3 pull_request
-    241,241.3 87x35.3 4m ago
-text “check_run, Failed, 2h ago”  16,308.3 328x98.3
-    32,320.3 75.3x37 Failed
-    32,357.3 132x37.3 check_run
-    249.3,339.7 78.7x35.3 2h ago
-button “Manifest”  16,418.7 328x61
-    32,430.7 111.3x37 Manifest
-text “This automation needs your approval. / Review the approval request.”  58,503.7 272x153.3
-    58,503.7 272x74.7 in 2 lines This automation needs your approval.
-    58,582.3 272x74.7 in 2 lines Review the approval request.
-button “Open approval”  58,667.3 168.3x37.3
-    58,667.3 168.3x37.3 Open approval
-button “Resume”  16,734 328x52
-    129,741.7 102.3x37 Resume
+heading “Recent runs, RECENT RUNS”  22,151.7 193.7x35.3
+    22,151.7 193.7x35.3 RECENT RUNS
+text “pull_request, Succeeded, 4m ago”  16,195 328x98.3
+    32,207 138.7x37 Succeeded
+    32,244 176x37.3 pull_request
+    241,226.3 87x35.3 4m ago
+text “check_run, Failed, 2h ago”  16,293.3 328x98.3
+    32,305.3 75.3x37 Failed
+    32,342.3 132x37.3 check_run
+    249.3,324.7 78.7x35.3 2h ago
+button “Manifest”  16,403.7 328x61
+    32,415.7 111.3x37 Manifest
+text “This automation needs your approval. / Review the approval request.”  58,488.7 272x153.3
+    58,488.7 272x74.7 in 2 lines This automation needs your approval.
+    58,567.3 272x74.7 in 2 lines Review the approval request.
+button “Open approval”  58,652.3 168.3x37.3
+    58,652.3 168.3x37.3 Open approval
+button “Resume”  16,719 328x67
+    129,734 102.3x37 Resume

@@ -62,6 +62,12 @@ const FIRST: u64 = 3 << 60;
 /// Something that somebody else has to do.
 pub(crate) enum ToDo {
     Order(Order),
+    Look {
+        look: LookNumber,
+        computer: ComputerKey,
+        request: Request,
+        time: Millis,
+    },
     Job(CallJob),
     Android(CallOrder),
     Note(Note),
@@ -101,6 +107,8 @@ pub(crate) struct Calling {
     offers_revision: u64,
     /// The questions and changes that are out.
     asks: BTreeMap<u64, AskId>,
+    /// The first look that may have sent a token, and whether it included the language.
+    token_language: Option<(LookNumber, bool)>,
     /// The watches that are open, each with its computer.
     watches: BTreeMap<u64, (WatchId, ComputerId)>,
     posts: BTreeMap<u64, PostId>,
@@ -164,6 +172,7 @@ impl Calling {
             computers: Vec::new(),
             offers_revision: 0,
             asks: BTreeMap::new(),
+            token_language: None,
             watches: BTreeMap::new(),
             posts: BTreeMap::new(),
             last: FIRST,
@@ -302,6 +311,7 @@ impl Calling {
         name: Option<String>,
         on: u32,
         chosen: Option<FonsoId>,
+        language: Option<phone_call::Language>,
     ) -> bool {
         if self
             .calls
@@ -322,10 +332,13 @@ impl Calling {
             call,
             computer,
             fonso: fonso.as_str().to_owned(),
+            language,
         });
         let has_begun = self.calls.page().is_some_and(|page| page.call == call);
         if !has_begun {
             self.with = before;
+        } else {
+            self.token_language = None;
         }
         has_begun
     }
@@ -351,7 +364,7 @@ impl Calling {
         let call = Number::from(call);
         self.tell(match input {
             // These have a way of their own, because a computer belongs to them.
-            OnCall::Begin(_) | OnCall::Agree(_) => return,
+            OnCall::Begin { .. } | OnCall::Agree(_) => return,
             OnCall::Decline(_) | OnCall::NotNow => Event::DiscardSelection(call),
             OnCall::HangUp => Event::HangUp(call),
             OnCall::Mute(is_muted) => Event::Mute(call, is_muted),
@@ -494,6 +507,20 @@ impl Calling {
         self.has_ended(look.0, answer.map_or(Outcome::Unknown, outcome));
     }
 
+    pub fn look_was_not_sent(&mut self, look: LookNumber) {
+        if self.asks.contains_key(&look.0)
+            && self.token_language.is_some_and(|(first, _)| first == look)
+        {
+            self.token_language = None;
+        }
+        self.has_ended(look.0, Outcome::DidNotRun);
+    }
+
+    /// A retry must keep its first shape unless the driver knows that nothing went out.
+    pub fn token_language(&mut self, look: LookNumber, can_send: bool) -> bool {
+        self.token_language.get_or_insert((look, can_send)).1
+    }
+
     pub fn change_ended(&mut self, change: ChangeNumber, end: ChangeEnd) {
         self.has_ended(
             change.0,
@@ -509,7 +536,9 @@ impl Calling {
     /// Nobody could take this question, so it surely hasn't left.
     pub fn was_not_taken(&mut self, order: &Order) {
         match order {
-            Order::Look { look, .. } => self.has_ended(look.0, Outcome::DidNotRun),
+            Order::Look { look, .. } | Order::LookInSession { look, .. } => {
+                self.look_was_not_sent(*look);
+            }
             Order::Change { change, .. } => self.has_ended(change.0, Outcome::DidNotRun),
             Order::Post { post, .. } => self.posted(*post, None),
             Order::Chat(ChatOrder::Watch { number, .. }) => {
@@ -726,17 +755,16 @@ impl Calling {
         let Some(computer) = self.key_of(computer) else {
             return self.waits.push(Event::Ended(ask, Outcome::DidNotRun));
         };
-        let call = call_of(request);
         let number = self.next();
         self.asks.insert(number, ask);
         let sequence = match how {
             How::Question => {
-                return self.act(ToDo::Order(Order::Look {
+                return self.act(ToDo::Look {
                     look: LookNumber(number),
                     computer,
-                    call,
+                    request,
                     time,
-                }));
+                });
             }
             How::Change => Sequence::Now,
             How::ChangeInTurn(name) => Sequence::call_permission(&name),
@@ -746,7 +774,7 @@ impl Calling {
             change: ChangeNumber(number),
             computer,
             sequence,
-            call,
+            call: call_of(request),
             piece: None,
             time,
         }));

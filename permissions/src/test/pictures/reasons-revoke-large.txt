@@ -7,7 +7,7 @@ text “The key for the printer’s website, Use it to order prints, home-pc, st
     32,291.7 172x67.3 in 2 lines home-pc, studio
     32,359 172x138.7 in 4 lines home-pc: Couldn’t revoke this. It’s still allowed.
     32,497.7 172x173.3 in 5 lines studio can’t do that right now, so nothing was changed. Try again later.
-button “Revoke, The key for the printer’s website, Revoke”  216,367 112x42.3
+button “Revoke, The key for the printer’s website, Revoke”  216,365 112x46.3
     229,373 86x30.3 Revoke
 text “home-pc:”  32,677 103.3x34.7
     32,677 103.3x34.7 home-pc:

@@ -207,7 +207,12 @@ internal class Screens(private val application: AlfonsoApplication, private val 
     /** The words in all fields for messages. */
     val writings = Writings.of(application, core, application.exchange, worker)
 
-    val callPlace = CallPlace({ call, what, then -> core.command(Kind.Call(call, what), then = then) }, application.calls::hangUp, application.calls::startCamera) {
+    val callPlace = CallPlace(
+        { call, what, then -> core.command(Kind.Call(call, what), then = then) },
+        application.calls::hangUp,
+        application.calls::startCamera,
+        language = { callLanguage(application) },
+    ) {
         // Android's page for a finger and the like waits as long as the phone is locked.
         application.androidPages.looksAgain()
     }

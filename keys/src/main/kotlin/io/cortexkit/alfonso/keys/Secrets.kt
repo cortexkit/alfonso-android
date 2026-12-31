@@ -103,7 +103,7 @@ internal fun secretWords(page: SecretsPage?): SecretWords {
  * @param means how Android checks the person on this phone.
  */
 @Composable
-fun SecretsScreen(page: SecretsPage?, means: Means, does: (OnSecrets) -> Unit, goes: (ToKeys) -> Unit) {
+fun SecretsScreen(page: SecretsPage?, means: Means?, does: (OnSecrets) -> Unit, goes: (ToKeys) -> Unit) {
     val open = (page?.sheet as? Sheet.Edit)?.editPage
     // A closed page still slides away, and then the core has nothing of it any more.
     val last = remember { arrayOfNulls<EditPage>(1) }
@@ -120,7 +120,7 @@ fun SecretsScreen(page: SecretsPage?, means: Means, does: (OnSecrets) -> Unit, g
 private const val LIST = -1L
 
 @Composable
-private fun SecretsList(page: SecretsPage?, means: Means, does: (OnSecrets) -> Unit, goes: (ToKeys) -> Unit) {
+private fun SecretsList(page: SecretsPage?, means: Means?, does: (OnSecrets) -> Unit, goes: (ToKeys) -> Unit) {
     // Not only with the form: whoever gets a picture of this page knows where the keys go and what they're called.
     NoScreenshots()
     val list = page?.list

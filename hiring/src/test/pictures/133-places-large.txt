@@ -10,7 +10,7 @@ button “Into Garden · reports to Moss, On home-pc”  16,318 328x132.7
 button “A workspace head for the Harbour workspace, On studio · Also on attic (away)”  16,450.7 328x204.3
     66,462.7 237x111 in 3 lines A workspace head for the Harbour workspace
     66,573.7 237x69.3 in 2 lines On studio · Also on attic (away)
-text “A workspace head for the Home workspace, On studio, Set this workspace’s folder on its computer first.”  16,655 328x69
+text “A workspace head for the Home workspace, On studio, Set this workspace’s folder on its computer first.”  16,655 328x54
     66,667 262x111 in 3 lines A workspace head for the Home workspace
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

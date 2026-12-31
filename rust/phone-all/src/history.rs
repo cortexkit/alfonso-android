@@ -538,7 +538,7 @@ fn may_come(reach: Reach) -> bool {
 fn asker(who: &Who) -> Option<&Named> {
     match who {
         Who::Fonso(fonso) | Who::Worker { of: fonso, .. } => Some(fonso),
-        Who::Other(_) | Who::NotNamed => None,
+        Who::Part(_) | Who::Other(_) | Who::NotNamed => None,
     }
 }
 

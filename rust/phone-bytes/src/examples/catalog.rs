@@ -41,7 +41,7 @@ impl<F: Feature> Replay<F> {
         Self {
             feature: F::new(Random::system()),
             facts: Arc::new(Facts {
-                check_by: package_words::CheckBy::Fingerprint,
+                check_by: package_words::CheckBy::Icon,
                 on_top: Some(PAGE),
                 in_front: true,
                 has_network: true,

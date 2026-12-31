@@ -10149,6 +10149,9 @@ pub(crate) fn in_approval_outcome<'a>(
 ) -> WIPOffset<flat::InApprovalOutcome<'a>> {
     let mut args = flat::InApprovalOutcomeArgs::default();
     match from {
+        phone_approval::Outcome::Awaited => {
+            args.variant = flat::InApprovalOutcomeVariant::Awaited;
+        }
         phone_approval::Outcome::Done => {
             args.variant = flat::InApprovalOutcomeVariant::Done;
         }
@@ -13641,6 +13644,9 @@ pub(crate) fn in_approval_line<'a>(
         phone_approval::Line::PhoneNotAccepted => {
             args.variant = flat::InApprovalLineVariant::PhoneNotAccepted;
         }
+        phone_approval::Line::YesNotAccepted => {
+            args.variant = flat::InApprovalLineVariant::YesNotAccepted;
+        }
         phone_approval::Line::NotAnswered => {
             args.variant = flat::InApprovalLineVariant::NotAnswered;
         }
@@ -14391,12 +14397,20 @@ pub(crate) fn in_approvalwords_text_words<'a>(
     let approval_words::TextWords {
         label: its_label,
         status: its_status,
+        notes: its_notes,
     } = from;
     let args = flat::InApprovalwordsTextWordsArgs {
         label: Some(in_sentences_sentence(to, its_label)),
         status: match its_status {
             Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
+        },
+        notes: if its_notes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_notes.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
         },
     };
     flat::InApprovalwordsTextWords::create(to, &args)
@@ -14770,6 +14784,7 @@ pub(crate) fn in_approvalwords_permission_row<'a>(
         unnamed: its_unnamed,
         resource: its_resource,
         effects: its_effects,
+        abilities: its_abilities,
         methods: its_methods,
         destination: its_destination,
         signs_in: its_signs_in,
@@ -14792,6 +14807,16 @@ pub(crate) fn in_approvalwords_permission_row<'a>(
                 in_sentences_sentence(to, it)
             }))
         },
+        abilities: {
+            let crossing = crate::shown::approval_sentence_slots(its_abilities);
+            if (&crossing).is_empty() {
+                None
+            } else {
+                Some(vector(to, (&crossing).iter(), |to, it| {
+                    approval_sentence_slot(to, it)
+                }))
+            }
+        },
         methods: match its_methods {
             Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
@@ -14813,6 +14838,7 @@ pub(crate) fn in_approvalwords_settings_words<'a>(
     from: &approval_words::SettingsWords,
 ) -> WIPOffset<flat::InApprovalwordsSettingsWords<'a>> {
     let approval_words::SettingsWords {
+        before_and_after: its_before_and_after,
         changes: its_changes,
         exact: its_exact,
         safety: its_safety,
@@ -14831,6 +14857,14 @@ pub(crate) fn in_approvalwords_settings_words<'a>(
         no_note: its_no_note,
     } = from;
     let args = flat::InApprovalwordsSettingsWordsArgs {
+        before_and_after: match its_before_and_after {
+            Some(it) => Some(pair_of_in_sentences_sentence_and_in_sentences_sentence(
+                to,
+                (&it.0),
+                (&it.1),
+            )),
+            None => None,
+        },
         changes: if its_changes.is_empty() {
             None
         } else {
@@ -14930,6 +14964,9 @@ pub(crate) fn in_approvalwords_change_words<'a>(
 ) -> WIPOffset<flat::InApprovalwordsChangeWords<'a>> {
     let approval_words::ChangeWords {
         module: its_module,
+        title: its_title,
+        from: its_from,
+        to: its_to,
         values: its_values,
         sources: its_sources,
         applies: its_applies,
@@ -14938,6 +14975,18 @@ pub(crate) fn in_approvalwords_change_words<'a>(
     } = from;
     let args = flat::InApprovalwordsChangeWordsArgs {
         module: match its_module {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        title: match its_title {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        from: match its_from {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        to: match its_to {
             Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
@@ -23380,12 +23429,14 @@ pub(crate) fn in_permissions_other_row<'a>(
         row: its_row,
         holder: its_holder,
         words: its_words,
+        names_actions: its_names_actions,
         mail: its_mail,
     } = from;
     let args = flat::InPermissionsOtherRowArgs {
         row: Some(to.create_string(its_row.as_str())),
         holder: Some(in_permissions_holder_key(to, its_holder)),
         words: Some(to.create_string(its_words.as_str())),
+        names_actions: *its_names_actions,
         mail: match its_mail {
             Some(it) => Some(in_permissions_mail(to, it)),
             None => None,
@@ -23925,6 +23976,7 @@ pub(crate) fn question_words<'a>(
     let phone_core::QuestionWords {
         title: its_title,
         whom: its_whom,
+        sentence: its_sentence,
         mail: its_mail,
         afterwards: its_afterwards,
         choices: its_choices,
@@ -23932,6 +23984,10 @@ pub(crate) fn question_words<'a>(
     let args = flat::QuestionWordsArgs {
         title: Some(in_sentences_sentence(to, its_title)),
         whom: Some(in_sentences_sentence(to, its_whom)),
+        sentence: match its_sentence {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
         mail: if its_mail.is_empty() {
             None
         } else {
@@ -24007,7 +24063,7 @@ pub(crate) fn sheet_words<'a>(
             None
         } else {
             Some(vector(to, its_left_out.iter(), |to, it| {
-                in_sentences_sentence(to, it)
+                left_out_words(to, it)
             }))
         },
         afterwards: if its_afterwards.is_empty() {
@@ -24054,6 +24110,24 @@ pub(crate) fn part_words<'a>(
     flat::PartWords::create(to, &args)
 }
 
+pub(crate) fn left_out_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::LeftOutWords,
+) -> WIPOffset<flat::LeftOutWords<'a>> {
+    let phone_core::LeftOutWords {
+        name: its_name,
+        reason: its_reason,
+    } = from;
+    let args = flat::LeftOutWordsArgs {
+        name: match its_name {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        reason: Some(in_sentences_sentence(to, its_reason)),
+    };
+    flat::LeftOutWords::create(to, &args)
+}
+
 pub(crate) fn instead_words<'a>(
     to: &mut To<'a>,
     from: &phone_core::InsteadWords,
@@ -24071,7 +24145,7 @@ pub(crate) fn instead_words<'a>(
             None
         } else {
             Some(vector(to, its_left_out.iter(), |to, it| {
-                in_sentences_sentence(to, it)
+                left_out_words(to, it)
             }))
         },
     };
@@ -24159,6 +24233,8 @@ pub(crate) fn in_permissions_question<'a>(
         held_by: its_held_by,
         subject: its_subject,
         sentence: its_sentence,
+        names_actions: its_names_actions,
+        read: its_read,
         mail: its_mail,
         removal_note: its_removal_note,
         asks_again: its_asks_again,
@@ -24186,6 +24262,11 @@ pub(crate) fn in_permissions_question<'a>(
         subject: Some(to.create_string(its_subject.as_str())),
         sentence: match its_sentence {
             Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+        names_actions: *its_names_actions,
+        read: match its_read {
+            Some(it) => Some(in_permissions_permission_text(to, it)),
             None => None,
         },
         mail: match its_mail {
@@ -33909,6 +33990,10 @@ pub(crate) fn in_history_who<'a>(
         phone_history::Who::Other(its_text) => {
             args.variant = flat::InHistoryWhoVariant::Other;
             args.text = Some(in_approval_card_text(to, its_text));
+        }
+        phone_history::Who::Part(its_text) => {
+            args.variant = flat::InHistoryWhoVariant::Part;
+            args.part_text = Some(to.create_string(its_text));
         }
         phone_history::Who::NotNamed => {
             args.variant = flat::InHistoryWhoVariant::NotNamed;
@@ -43659,6 +43744,9 @@ pub(crate) fn in_makeup_ability_row<'a>(
         version: its_version,
         acts: its_acts,
         checked: its_checked,
+        saved_changes: its_saved_changes,
+        changes: its_changes,
+        can_edit_changes: its_can_edit_changes,
         can_change: its_can_change,
         is_changed: its_is_changed,
         unavailable: its_unavailable,
@@ -43674,6 +43762,9 @@ pub(crate) fn in_makeup_ability_row<'a>(
         version: Some(to.create_string(its_version)),
         acts: *its_acts,
         checked: its_checked.as_ref().map(|it| *it),
+        saved_changes: *its_saved_changes,
+        changes: its_changes.as_ref().map(|it| *it),
+        can_edit_changes: *its_can_edit_changes,
         can_change: *its_can_change,
         is_changed: *its_is_changed,
         unavailable: match its_unavailable {
@@ -43720,6 +43811,12 @@ pub(crate) fn in_makeup_ability_note<'a>(
         }
         phone_makeup::AbilityNote::ChooseAgain => {
             args.variant = flat::InMakeupAbilityNoteVariant::ChooseAgain;
+        }
+        phone_makeup::AbilityNote::ChangesStillOff => {
+            args.variant = flat::InMakeupAbilityNoteVariant::ChangesStillOff;
+        }
+        phone_makeup::AbilityNote::SaveUnconfirmed => {
+            args.variant = flat::InMakeupAbilityNoteVariant::SaveUnconfirmed;
         }
         phone_makeup::AbilityNote::NotKnown => {
             args.variant = flat::InMakeupAbilityNoteVariant::NotKnown;
@@ -51399,7 +51496,7 @@ pub(crate) fn in_packagewords_computer_says<'a>(
             None
         } else {
             Some(vector(to, its_check.iter(), |to, it| {
-                pair_of_in_sentences_sentence_and_maybe_named1596(to, (&it.0), (&it.1))
+                pair_of_in_sentences_sentence_and_maybe_named1597(to, (&it.0), (&it.1))
             }))
         },
     };
@@ -51447,7 +51544,7 @@ pub(crate) fn in_packagewords_version_says<'a>(
             None => None,
         },
         needed: match its_needed {
-            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1596_in_order(
+            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1597_in_order(
                 to,
                 (&it.0),
                 (&it.1),
@@ -52113,7 +52210,7 @@ pub(crate) fn in_packagewords_plugin_says<'a>(
             None => None,
         },
         changes: match its_changes {
-            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1912_in_order(
+            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1913_in_order(
                 to,
                 (&it.0),
                 (&it.1),
@@ -52218,7 +52315,7 @@ pub(crate) fn in_packagewords_notes_says<'a>(
             None
         } else {
             Some(vector(to, its_versions.iter(), |to, it| {
-                pair_of_in_packagewords_line_and_list_named1597_in_order(to, (&it.0), (&it.1))
+                pair_of_in_packagewords_line_and_list_named1598_in_order(to, (&it.0), (&it.1))
             }))
         },
         missing: match its_missing {
@@ -57915,12 +58012,12 @@ fn pair_of_in_packagewords_line_and_list_named14_in_order<'a>(
     flat::PairOfInPackagewordsLineAndListNamed14InOrder::create(to, &args)
 }
 
-fn pair_of_in_packagewords_line_and_list_named1597_in_order<'a>(
+fn pair_of_in_packagewords_line_and_list_named1598_in_order<'a>(
     to: &mut To<'a>,
     first: &package_words::Line,
     second: &Vec<phone_install::Prose>,
-) -> WIPOffset<flat::PairOfInPackagewordsLineAndListNamed1597InOrder<'a>> {
-    let args = flat::PairOfInPackagewordsLineAndListNamed1597InOrderArgs {
+) -> WIPOffset<flat::PairOfInPackagewordsLineAndListNamed1598InOrder<'a>> {
+    let args = flat::PairOfInPackagewordsLineAndListNamed1598InOrderArgs {
         first: Some(in_packagewords_line(to, first)),
         second: if second.is_empty() {
             None
@@ -57928,7 +58025,7 @@ fn pair_of_in_packagewords_line_and_list_named1597_in_order<'a>(
             Some(vector(to, second.iter(), |to, it| in_install_prose(to, it)))
         },
     };
-    flat::PairOfInPackagewordsLineAndListNamed1597InOrder::create(to, &args)
+    flat::PairOfInPackagewordsLineAndListNamed1598InOrder::create(to, &args)
 }
 
 fn pair_of_in_sentences_sentence_and_in_sentences_sentence<'a>(
@@ -57961,12 +58058,12 @@ fn pair_of_in_sentences_sentence_and_list_named14_in_order<'a>(
     flat::PairOfInSentencesSentenceAndListNamed14InOrder::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_list_named1596_in_order<'a>(
+fn pair_of_in_sentences_sentence_and_list_named1597_in_order<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Vec<package_words::Line>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1596InOrder<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndListNamed1596InOrderArgs {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1597InOrder<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndListNamed1597InOrderArgs {
         first: Some(in_sentences_sentence(to, first)),
         second: if second.is_empty() {
             None
@@ -57976,15 +58073,15 @@ fn pair_of_in_sentences_sentence_and_list_named1596_in_order<'a>(
             }))
         },
     };
-    flat::PairOfInSentencesSentenceAndListNamed1596InOrder::create(to, &args)
+    flat::PairOfInSentencesSentenceAndListNamed1597InOrder::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_list_named1912_in_order<'a>(
+fn pair_of_in_sentences_sentence_and_list_named1913_in_order<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Vec<package_words::install::ChangeSays>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1912InOrder<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndListNamed1912InOrderArgs {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1913InOrder<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndListNamed1913InOrderArgs {
         first: Some(in_sentences_sentence(to, first)),
         second: if second.is_empty() {
             None
@@ -57994,7 +58091,7 @@ fn pair_of_in_sentences_sentence_and_list_named1912_in_order<'a>(
             }))
         },
     };
-    flat::PairOfInSentencesSentenceAndListNamed1912InOrder::create(to, &args)
+    flat::PairOfInSentencesSentenceAndListNamed1913InOrder::create(to, &args)
 }
 
 fn pair_of_in_sentences_sentence_and_maybe_named14<'a>(
@@ -58012,19 +58109,19 @@ fn pair_of_in_sentences_sentence_and_maybe_named14<'a>(
     flat::PairOfInSentencesSentenceAndMaybeNamed14::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_maybe_named1596<'a>(
+fn pair_of_in_sentences_sentence_and_maybe_named1597<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Option<package_words::Line>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndMaybeNamed1596<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndMaybeNamed1596Args {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndMaybeNamed1597<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndMaybeNamed1597Args {
         first: Some(in_sentences_sentence(to, first)),
         second: match second {
             Some(it) => Some(in_packagewords_line(to, it)),
             None => None,
         },
     };
-    flat::PairOfInSentencesSentenceAndMaybeNamed1596::create(to, &args)
+    flat::PairOfInSentencesSentenceAndMaybeNamed1597::create(to, &args)
 }
 
 fn pair_of_in_setup_model_and_in_setup_model<'a>(

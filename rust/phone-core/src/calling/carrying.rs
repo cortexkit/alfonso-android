@@ -1,16 +1,18 @@
 //! The loop's part: what the person, Android, the storage and the driver say goes to [`Calling`], and what it wants done goes out.
 
-use phone_call::{NEEDED, NEEDED_FOR_GOOGLE, Now};
+use phone_call::{Language, NEEDED, NEEDED_FOR_GOOGLE, Now, Request};
+use phone_changes::Answer;
 use phone_feature::Offer;
 use phone_store::{Error, KeptCallEnd};
-use phone_views::{ComputerKey, Runs};
+use phone_views::{ComputerKey, Millis, Runs};
 
 use super::storing::{CallJob, CallStored};
 use super::{
     CallNumber, CallOrder, CallReport, Calling, CallsFacts, Offered, OnCall, SeenComputer, ToDo,
+    call_of,
 };
 use crate::clock::Time;
-use crate::driver::Order;
+use crate::driver::{LookNumber, Order};
 use crate::joining::Leaves;
 use crate::kotlin::{Batch, CommandId, Content, End, Refused, View};
 use crate::storing::Job;
@@ -74,8 +76,13 @@ impl Work {
     ) {
         let end = match input {
             // The person has tapped long ago, and what an earlier core has begun is over.
-            OnCall::Begin(_) | OnCall::Agree(_) if again => End::NotSent,
-            OnCall::Begin(fonso) => self.calls(call, fonso, now),
+            OnCall::Begin { .. } | OnCall::Agree(_) if again => End::NotSent,
+            OnCall::Begin { fonso, language } => self.calls(
+                call,
+                fonso,
+                language.as_deref().and_then(Language::from_locale),
+                now,
+            ),
             OnCall::Agree(provider) => self.agrees(call, provider, now),
             input => {
                 self.calling(now, |calling| calling.on_call(call, input));
@@ -129,7 +136,13 @@ impl Work {
     }
 
     /// Every call that this phone makes goes through here, "Try again" included.
-    fn calls(&mut self, call: CallNumber, fonso: phone_views::FonsoId, now: Time) -> End {
+    fn calls(
+        &mut self,
+        call: CallNumber,
+        fonso: phone_views::FonsoId,
+        language: Option<Language>,
+        now: Time,
+    ) -> End {
         if self.is_leaving() || self.has_a_call() || !self.has_microphone {
             return End::Refused(Refused::NotNow);
         }
@@ -152,7 +165,14 @@ impl Work {
         }
         let name = meeting.name_of_the_fonso(&fonso);
         calling.now = now_of(now);
-        if !calling.begins(call, fonso, name, number, meeting.chosen().cloned()) {
+        if !calling.begins(
+            call,
+            fonso,
+            name,
+            number,
+            meeting.chosen().cloned(),
+            language,
+        ) {
             return End::Refused(Refused::NotNow);
         }
         End::Done
@@ -282,9 +302,66 @@ impl Work {
                     ToDo::Job(job) => self.job(Job::Call(job)),
                     ToDo::Note(note) => self.note(note),
                     ToDo::Order(order) => self.order_for_a_call(order, now),
+                    ToDo::Look {
+                        look,
+                        computer,
+                        request,
+                        time,
+                    } => {
+                        if let Some(order) = self.look_for_a_call(look, computer, request, time) {
+                            self.order_for_a_call(order, now);
+                        }
+                    }
                 }
             }
         }
+    }
+
+    fn look_for_a_call(
+        &mut self,
+        look: LookNumber,
+        computer: ComputerKey,
+        mut request: Request,
+        time: Millis,
+    ) -> Option<Order> {
+        if request.has_language() {
+            let session = self.meeting.as_ref().and_then(|meeting| {
+                meeting
+                    .paired_sessions()
+                    .find_map(|(key, session)| if *key == computer { session } else { None })
+            });
+            let capable =
+                session.filter(|its| self.features.extras(Some(its.0)).realtime_languages);
+            let calling = self.calling.as_mut()?;
+            if calling.token_language(look, capable.is_some()) {
+                let Some(session) = capable else {
+                    // An older computer would refuse the language, but dropping it could change a request it already took.
+                    calling.looked(
+                        look,
+                        Some(Answer::Refused {
+                            code: "invalid_params".into(),
+                            detail: None,
+                            message: None,
+                        }),
+                    );
+                    return None;
+                };
+                return Some(Order::LookInSession {
+                    look,
+                    computer,
+                    session,
+                    call: call_of(request),
+                    time,
+                });
+            }
+            request.omit_language();
+        }
+        Some(Order::Look {
+            look,
+            computer,
+            call: call_of(request),
+            time,
+        })
     }
 
     /// Before there's a driver nobody can be asked, and then each question has its end here.

@@ -453,9 +453,11 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
     fun inApprovalwordsTextWords(from: TextWordsOfApprovalwords): Int {
         val label = all.sentences.inSentencesSentence(from.label)
         val status = from.status?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val notes = places(from.notes) { all.sentences.inSentencesSentence(it) }
         FlatInApprovalwordsTextWords.startInApprovalwordsTextWords(to)
         FlatInApprovalwordsTextWords.addLabel(to, label)
         FlatInApprovalwordsTextWords.addStatus(to, status)
+        FlatInApprovalwordsTextWords.addNotes(to, notes)
         return FlatInApprovalwordsTextWords.endInApprovalwordsTextWords(to)
     }
 
@@ -625,6 +627,7 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
         val unnamed = from.unnamed?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val resource = from.resource?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val effects = places(from.effects) { all.sentences.inSentencesSentence(it) }
+        val abilities = places(from.abilities) { all.bytes.approvalSentenceSlot(it) }
         val methods = from.methods?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val destination = from.destination?.let { inApprovalwordsDestinationWords(it) } ?: 0
         val signsIn = from.signsIn?.let { all.sentences.inSentencesSentence(it) } ?: 0
@@ -634,6 +637,7 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
         FlatInApprovalwordsPermissionRow.addUnnamed(to, unnamed)
         FlatInApprovalwordsPermissionRow.addResource(to, resource)
         FlatInApprovalwordsPermissionRow.addEffects(to, effects)
+        FlatInApprovalwordsPermissionRow.addAbilities(to, abilities)
         FlatInApprovalwordsPermissionRow.addMethods(to, methods)
         FlatInApprovalwordsPermissionRow.addDestination(to, destination)
         FlatInApprovalwordsPermissionRow.addSignsIn(to, signsIn)
@@ -641,6 +645,7 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
     }
 
     fun inApprovalwordsSettingsWords(from: SettingsWordsOfApprovalwords): Int {
+        val beforeAndAfter = from.beforeAndAfter?.let { pairOfInSentencesSentenceAndInSentencesSentence(it) } ?: 0
         val changes = places(from.changes) { inApprovalwordsChangeWords(it) }
         val exact = from.exact?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val safety = from.safety?.let { pairOfInSentencesSentenceAndInSentencesSentence(it) } ?: 0
@@ -658,6 +663,7 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
         val notShown = from.notShown?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val noNote = from.noNote?.let { all.sentences.inSentencesSentence(it) } ?: 0
         FlatInApprovalwordsSettingsWords.startInApprovalwordsSettingsWords(to)
+        FlatInApprovalwordsSettingsWords.addBeforeAndAfter(to, beforeAndAfter)
         FlatInApprovalwordsSettingsWords.addChanges(to, changes)
         FlatInApprovalwordsSettingsWords.addExact(to, exact)
         FlatInApprovalwordsSettingsWords.addSafety(to, safety)
@@ -679,6 +685,9 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
 
     fun inApprovalwordsChangeWords(from: ChangeWordsOfApprovalwords): Int {
         val module = from.module?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val title = from.title?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val itsFrom = from.from?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val itsTo = from.to?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val values = from.values?.let { pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue(it) } ?: 0
         val sources = from.sources?.let { pairOfInSentencesSentenceAndInSentencesSentence(it) } ?: 0
         val applies = from.applies?.let { all.sentences.inSentencesSentence(it) } ?: 0
@@ -686,6 +695,9 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
         val changedBy = from.changedBy?.let { inApprovalwordsChangedByWords(it) } ?: 0
         FlatInApprovalwordsChangeWords.startInApprovalwordsChangeWords(to)
         FlatInApprovalwordsChangeWords.addModule(to, module)
+        FlatInApprovalwordsChangeWords.addTitle(to, title)
+        FlatInApprovalwordsChangeWords.addFrom(to, itsFrom)
+        FlatInApprovalwordsChangeWords.addTo(to, itsTo)
         FlatInApprovalwordsChangeWords.addValues(to, values)
         FlatInApprovalwordsChangeWords.addSources(to, sources)
         FlatInApprovalwordsChangeWords.addApplies(to, applies)

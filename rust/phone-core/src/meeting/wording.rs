@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use permission_words::Reading;
 use permission_words::permissions::{
     self as shared, Around, Command, LeftOutSays, Line, NoteSays, Role,
 };
@@ -18,9 +19,9 @@ use sentences::{Of, Piece, Sentence};
 use super::endings::with_words;
 use crate::permissions::{
     AskingWords, ChoiceWords, ConfirmAllWords, ConfirmWords, HolderPageWords, HolderWords,
-    InsteadWords, ListWords, PartWords, PermissionLines, PermissionWords, PermissionsFound,
-    PermissionsShown, PermissionsWords, ProblemWords, QuestionWords, SheetWords, StateWords,
-    StoppedWords, WentBackWords,
+    InsteadWords, LeftOutWords, ListWords, PartWords, PermissionLines, PermissionWords,
+    PermissionsFound, PermissionsShown, PermissionsWords, ProblemWords, QuestionWords, SheetWords,
+    StateWords, StoppedWords, WentBackWords,
 };
 
 /// All words of a page, and when the age of the list has other ones, on the steady clock.
@@ -258,7 +259,11 @@ impl Lines {
 
 /// A line of the app is one sentence. `None` for what a computer has written.
 fn sentence(line: Line) -> Option<Sentence> {
-    let paragraphs = card_words::filed::paragraphs(&line.says.text)?;
+    first_line(&line.says)
+}
+
+fn first_line(says: &Reading) -> Option<Sentence> {
+    let paragraphs = card_words::filed::paragraphs(&says.text)?;
     paragraphs.into_iter().flat_map(|one| one.lines).next()
 }
 
@@ -488,13 +493,20 @@ fn asking_words(
     match asking {
         Asking::Ask(question) => {
             let says = shared::question(question, app);
-            let ours = says.paragraphs.into_iter();
-            let ours = ours.filter_map(|one| card_words::filed::paragraphs(&one.text));
+            // The computer's own words come first: what it covers, who holds it, and its sentence. The screen has all of them from the question. Only
+            // the sentence can come translated, when it's nothing but names of actions.
+            let mut paragraphs = says.paragraphs.into_iter();
+            let has_sentence =
+                question.sentence.is_some() && !matches!(question.mail, Some(Mail::Rule(_)));
+            let sentence =
+                has_sentence.then(|| paragraphs.nth(1 + usize::from(question.held_by.is_some())));
+            let ours = paragraphs.filter_map(|one| card_words::filed::paragraphs(&one.text));
             let after = says.afterwards.into_iter().chain(says.silent);
             let choices = says.choices.into_iter();
             AskingWords::Question(QuestionWords {
                 title: says.title,
                 whom: says.whom,
+                sentence: sentence.flatten().as_ref().and_then(first_line),
                 mail: ours.flatten().flat_map(|one| one.lines).collect(),
                 afterwards: after.chain(says.elsewhere).collect(),
                 choices: choices
@@ -517,7 +529,7 @@ fn asking_words(
                         reach: part.where_.into_iter().chain(part.ends).collect(),
                     })
                     .collect(),
-                left_out: reasons(says.left_out),
+                left_out: left_out(says.left_out),
                 afterwards: says.afterwards,
                 button: says.button,
                 scroll: says.scroll,
@@ -529,14 +541,19 @@ fn asking_words(
             let says = shared::asking(asking, app);
             AskingWords::Instead(InsteadWords {
                 title: says.status,
-                left_out: reasons(says.left_out),
+                left_out: left_out(says.left_out),
             })
         }
     }
 }
 
-fn reasons(left_out: Vec<LeftOutSays>) -> Vec<Sentence> {
-    left_out.into_iter().map(|one| one.reason).collect()
+fn left_out(all: Vec<LeftOutSays>) -> Vec<LeftOutWords> {
+    all.into_iter()
+        .map(|one| LeftOutWords {
+            name: first_line(&one.subject),
+            reason: one.reason,
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -548,6 +565,7 @@ mod tests {
         NotRevoked, OtherRow, RemovalOn, TheirWords, Waiting, WhichComputer,
     };
 
+    use super::super::endings::tests::question;
     use super::*;
 
     fn written(text: &str) -> TheirWords {
@@ -681,8 +699,97 @@ mod tests {
             row: "no".into(),
             holder: HolderKey::AnyFonso,
             words: written("Never"),
+            names_actions: false,
             mail: None,
         })
+    }
+
+    /// The computer writes these names in English. A question and a permission that is left out show them translated, but only when every
+    /// name is known: half a translation would hide the rest.
+    #[test]
+    fn the_names_of_signed_actions_come_in_the_persons_language() {
+        let facts = Facts {
+            language: sentences::Language::German,
+            ..Facts::default()
+        };
+        let says = |names: &str, names_actions| {
+            let mut asked = question(phone_permissions::Change::Revoke);
+            asked.held_by = Some(written("Juniper"));
+            asked.sentence = Some(written(names));
+            asked.names_actions = names_actions;
+            let left = phone_permissions::LeftOut {
+                row: OtherRow {
+                    row: "more".into(),
+                    holder: HolderKey::AnyFonso,
+                    words: written(names),
+                    names_actions,
+                    mail: None,
+                },
+                why: phone_permissions::WhyLeftOut::Changed,
+            };
+            with_words(&facts, 1_000, |around| {
+                let asked = Asking::Ask(Box::new(asked));
+                let AskingWords::Question(asks) = asking_words(&asked, None, around) else {
+                    panic!("it's a question");
+                };
+                assert_eq!(asks.mail, [], "it stands there only once");
+                let left = Asking::NothingLeft(vec![left]);
+                let AskingWords::Instead(instead) = asking_words(&left, None, around) else {
+                    panic!("nothing is asked");
+                };
+                [&asks.sentence, &instead.left_out[0].name]
+                    .map(|one| one.as_ref().map(sentences::text))
+            })
+        };
+        let german = Some("Einen Kommentar schreiben".to_owned());
+        assert_eq!(says("Post a comment", true), [german.clone(), german]);
+        assert_eq!(says("Post a comment, Merge everything", true), [None, None]);
+        assert_eq!(says("Post a comment", false), [None, None]);
+    }
+
+    /// The screen puts these beside the permissions by their place, so one without a translated name keeps its place and its reason.
+    #[test]
+    fn each_permission_that_is_left_out_keeps_its_reason_when_only_one_name_is_known() {
+        use phone_permissions::{LeftOut, WhyLeftOut};
+
+        let facts = Facts {
+            language: sentences::Language::German,
+            ..Facts::default()
+        };
+        let left = |names: &str, names_actions, why| LeftOut {
+            row: OtherRow {
+                row: names.into(),
+                holder: HolderKey::AnyFonso,
+                words: written(names),
+                names_actions,
+                mail: None,
+            },
+            why,
+        };
+        let all = vec![
+            left("Merge everything", true, WhyLeftOut::Changed),
+            left("Post a comment", true, WhyLeftOut::NotReady),
+            left("Website: reading only", false, WhyLeftOut::NotPossible),
+        ];
+        with_words(&facts, 1_000, |around| {
+            let shared = shared::asking(&Asking::NothingLeft(all.clone()), around.app);
+            let reasons: Vec<_> = shared.left_out.into_iter().map(|one| one.reason).collect();
+            let says = asking_words(&Asking::NothingLeft(all.clone()), None, around);
+            let AskingWords::Instead(instead) = says else {
+                panic!("nothing is asked");
+            };
+            let names = instead.left_out.iter();
+            let names = names.map(|one| one.name.as_ref().map(sentences::text));
+            assert_eq!(
+                names.collect::<Vec<_>>(),
+                [None, Some("Einen Kommentar schreiben".into()), None]
+            );
+            let ours: Vec<_> = instead.left_out.iter().map(|one| &one.reason).collect();
+            assert_eq!(ours, reasons.iter().collect::<Vec<_>>());
+            let different: std::collections::BTreeSet<_> =
+                reasons.iter().map(sentences::text).collect();
+            assert_eq!(different.len(), 3, "each has its own: {different:?}");
+        });
     }
 
     /// How often each sentence is there.

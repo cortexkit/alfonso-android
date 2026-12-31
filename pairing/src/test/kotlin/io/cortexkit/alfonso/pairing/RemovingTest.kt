@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -42,6 +44,7 @@ import io.cortexkit.alfonso.bridge.LostChange
 import io.cortexkit.alfonso.bridge.LostMessage
 import io.cortexkit.alfonso.bridge.OnLeaving
 import io.cortexkit.alfonso.bridge.OnRemoval
+import io.cortexkit.alfonso.bridge.RemovalInWords
 import io.cortexkit.alfonso.bridge.Stage
 import io.cortexkit.alfonso.bridge.WouldBeLost
 import io.cortexkit.alfonso.bridge.changes.Kind
@@ -50,6 +53,7 @@ import io.cortexkit.alfonso.bridge.devices.EffectiveAction
 import io.cortexkit.alfonso.bridge.devices.LossFactsStatus
 import io.cortexkit.alfonso.bridge.devices.RemovalSheet
 import io.cortexkit.alfonso.bridge.removecomputer.Press
+import io.cortexkit.alfonso.bridge.removecomputer.Page
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import org.junit.Assert.assertEquals
@@ -79,16 +83,25 @@ class RemovingTest : ScreenTest() {
         RemovingSheet(sheet, lost, { if (it == cedar) "Cedar" else null }, { heard += it }, if (hasComputer) ({ heard += OpensKeys(it) }) else null)
     }
 
+    private fun picture(base: RemovalSheet, lost: WouldBeLost = nothing, words: (String) -> Page): @Composable () -> Unit = {
+        val language = LocalConfiguration.current.locales[0].toLanguageTag()
+        val shown = remember(base, language) {
+            if (System.getProperty("alfonso.language").isNullOrEmpty()) base
+            else base.copy(rendered = base.rendered.copy(page = words(language)))
+        }
+        sheet(shown, lost)()
+    }
+
     // ---- How it looks ----
 
     @Test
     fun `the question`() {
         looks("30-removing-waits", content = sheet(waits))
         looks("30-removing", Display.all, content = sheet(question()))
-        looks("30-removing-lost", Display.all, content = sheet(question(loses = true), bridge))
+        looks("30-removing-lost", Display.all, content = picture(question(loses = true), bridge) { RemovalInWords.question(it, lastApprover = false) })
         looks("30-removing-lost-much", content = sheet(question(loses = true), much))
         looks("30-removing-lost-unread", listOf(Display.Light, Display.Large), content = sheet(unread))
-        looks("30-removing-last-approver", Display.all, content = sheet(lastApprover, bridge))
+        looks("30-removing-last-approver", Display.all, content = picture(lastApprover, bridge) { RemovalInWords.question(it, lastApprover = true) })
         looks("30-removing-changed", content = sheet(question(listOf(CHANGED, LAST_APPROVER))))
         looks("30-removing-unreached", content = sheet(unreached))
         looks("30-removing-busy", listOf(Display.Light, Display.Large), content = sheet(busy, bridge))
@@ -103,7 +116,7 @@ class RemovingTest : ScreenTest() {
         looks("31-removed-others", Display.all, content = sheet(retiring.copy(rendered = retiring.rendered.copy(others = others(now)))))
         looks("31-removed-entry", content = sheet(entry))
         looks("31-removed-keys", Display.all, content = sheet(removed(names = names(more = 4))))
-        looks("31-removed-four-keys", content = sheet(removed(names = names())))
+        looks("31-removed-four-keys", content = picture(removed(names = names()), words = RemovalInWords::removed))
         looks("31-removed-others-and-keys", content = sheet(removed(others = others(now).take(1), names = names(more = 4))))
         looks("31-removed-still-busy", content = sheet(removed(dismissal = Dismissal.Busy)))
         looks("31-removed-last-computer", listOf(Display.Light, Display.Large), content = sheet(removed(), hasComputer = false))

@@ -13,7 +13,7 @@ text “Took, <1m, 2:05 PM to 2:06 PM”  16,539.3 328x96.3
     32,588.3 289.3x35.3 <1m, 2:05 PM to 2:06 PM
 text “What Juniper asked for”  22,647.7 257.7x34.7
     22,647.7 257.7x34.7 What Juniper asked for
-text “What it was asked to do isn’t recorded.”  22,692.3 316x31.7
+text “What it was asked to do isn’t recorded.”  22,692.3 316x16.7
     22,692.3 316x74.7 in 2 lines What it was asked to do isn’t recorded.
-button “Done”  16,724 328x52
-    147.7,731.7 65x37 Done
+button “Done”  16,709 328x67
+    147.7,724 65x37 Done

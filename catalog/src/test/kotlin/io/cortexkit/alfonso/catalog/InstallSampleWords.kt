@@ -26,11 +26,15 @@ import io.cortexkit.alfonso.bridge.packagewords.TicksSays
 import io.cortexkit.alfonso.bridge.packagewords.UsedBySays
 import io.cortexkit.alfonso.bridge.packagewords.YesSays
 
+/** As the crate `package-words` says it: only what the ticks allow is signed on this phone. Without that the computer asks, and the words say so. */
+internal fun yesWords(page: Page) =
+    (if (page.asked.what is What.Update) "Update" else "Install") + if ((page.permissions?.ticked ?: 0) > 0) "" else ", then verify it’s you"
+
 internal fun installSampleWords(words: CatalogWords, page: Page): CatalogWords {
     val update = page.asked.what is What.Update
     val deciding = (page.state == State.Reviewing || page.state == State.Signing) && page.review != null
     val yes = if (deciding) YesSays(
-        label(if (update) "Update with your fingerprint" else "Install with your fingerprint"), page.state == State.Signing,
+        label(yesWords(page)), page.state == State.Signing,
         page.noYes?.let { label("Not ready") }, null, null,
     ) else null
     return words.copy(

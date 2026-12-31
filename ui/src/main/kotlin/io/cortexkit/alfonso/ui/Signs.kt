@@ -36,6 +36,9 @@ enum class Sign(private val lines: String, internal val turns: Boolean = false) 
     /** On a card that leads to the page where something is answered. */
     Go("M5 12h14M13 6l6 6-6 6", turns = true),
 
+    /** The same downwards, between two things that stand below each other. */
+    GoDown("M12 5v14M6 13l6 6 6-6"),
+
     /** Something unfolds. */
     Down("M7 10l5 5 5-5"),
     Up("M7 14l5-5 5 5"),
@@ -59,8 +62,9 @@ enum class Sign(private val lines: String, internal val turns: Boolean = false) 
     Bell("M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4"),
     BellOff("M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4M4 4l16 16"),
 
-    /** The check of the person. */
+    /** How the phone checks that it's the person: these two, or a [Lock]. A button gets the right one with `check` of a [MainButton]. */
     Finger("M7 11a5 5 0 0 1 10 0c0 4-.5 6-1.5 8M12 11c0 4-.5 6.5-2 9M9.5 11a2.5 2.5 0 0 1 5 0c0 4-.3 6-1 8.5M4.5 13.5c0-7 3-9.5 7.5-9.5s7.5 3 7.5 7.5"),
+    Face("M4.5 8.5V7A2.5 2.5 0 0 1 7 4.5h1.5M15.5 4.5H17A2.5 2.5 0 0 1 19.500 7v1.5M19.500 15.5V17a2.5 2.5 0 0 1-2.5 2.500h-1.5M8.500 19.500H7A2.5 2.5 0 0 1 4.5 17v-1.5M9 9.300v1.200M15 9.300v1.200M12.200 9.300v3.500h-1M9 15.300c1.700 1.400 4.300 1.400 6 0"),
     Shield("M12 3.5l7 2.5v5.5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6zM9 12l2.2 2.2L15.2 10"),
     Lock("M7.5 11h9a2 2 0 0 1 2 2v5a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-5a2 2 0 0 1 2 -2zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"),
     Key("M4.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0zM11.5 12H20v3M16.5 12v2.5"),

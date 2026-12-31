@@ -147,9 +147,6 @@ object DeviceWords {
         }
     }
 
-    /** The yes once the code is typed, with what this phone asks for before it. */
-    fun confirm(about: About, means: Means): Sentence = means.with(button(Button.Yes, about))
-
     /** What to type into the field for the code. */
     fun typing(page: Page): Sentence = when {
         // Only a removal shows its code, because the device that goes may be lost.

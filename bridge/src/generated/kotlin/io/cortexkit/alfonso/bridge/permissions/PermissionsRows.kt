@@ -480,6 +480,11 @@ data class OtherRow(
     val holder: HolderKey,
     /** Its words: [the whole sentence][Row.line], the computer's own one, or what it covers if there's none. */
     val words: TheirWords,
+    /**
+     * The words are only the English names of what a signed permission of the vault allows, such as "Read, Send".
+     * `permission-words` says them in the person's language.
+     */
+    val namesActions: Boolean,
     /** For a rule about mail, whom it's about. The words may say less. */
     val mail: Mail?,
 ) {

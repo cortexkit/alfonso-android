@@ -18,8 +18,8 @@ import io.cortexkit.alfonso.words.R
  * @param cannotSign why this phone can't sign it. Then there's no button for it.
  */
 @Composable
-internal fun PluginSheet(asked: SignSheet, cannotSign: NotHere?, computer: ComputerName?, words: MakeupWords, means: Means, does: (OnMakeup) -> Unit) = SigningSheet(
+internal fun PluginSheet(asked: SignSheet, cannotSign: NotHere?, computer: ComputerName?, words: MakeupWords, means: Means?, does: (OnMakeup) -> Unit) = SigningSheet(
     asked.sheet, say(words.turnOn(asked.sheet.parts.size)), asked.hasChanged, cannotSign?.let { say(OutsideApprovalWords.notHere(it, computer, computer)) },
-    yes = say(OutsideApprovalWords.allowWith(means)), pending = say(R.string.approval_verifying),
-    onSign = { does(OnMakeup.Signs(it)) }, onClose = { does(OnMakeup.ClosesSheet(it)) },
+    yes = say(OutsideApprovalWords.allow()), pending = say(R.string.approval_verifying),
+    onSign = { does(OnMakeup.Signs(it)) }, onClose = { does(OnMakeup.ClosesSheet(it)) }, check = means,
 )

@@ -54,12 +54,16 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.design.TextLook
+import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
+import io.cortexkit.alfonso.words.SpokenWords
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -106,17 +110,28 @@ private fun ButtonLook.of(colors: Colors) = when (this) {
  * While it's under way, the wheel stands at its end, and the words stay exactly where they were.
  *
  * @param onPress what happens. The page that comes after it says through [press] how it stands.
+ * @param check how this phone checks the person after the press. Its sign stands on the button, so the words never speak of it. Null when there's no
+ *   check, and as long as Android hasn't said which one it is.
  * @param below small lines on the button itself, for what belongs to the press: exactly what is allowed, and where.
  */
 @Composable
 fun MainButton(
     words: Words, onPress: () -> Unit, press: Press = Press.Yes, look: ButtonLook = ButtonLook.Dark, sign: Sign? = null, logo: Logo? = null,
-    below: List<Words> = emptyList(),
+    below: List<Words> = emptyList(), check: Means? = null,
 ) {
+    // While something is under way, the words tell that, and nothing is left to be checked.
+    val said = if (check == null || press == Press.UnderWay) words else words.saidWith(say(SpokenWords.check(check)))
     Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) {
-        ButtonBody(words, onPress, press, look.of(colors), sign, logo, 52.dp, 26.dp, 20.dp, TextLook.button, Modifier.fillMaxWidth(), below)
+        ButtonBody(said, onPress, press, look.of(colors), check?.sign ?: sign, logo, 52.dp, 26.dp, 20.dp, TextLook.button, Modifier.fillMaxWidth(), below)
         Reason(press, Modifier.padding(start = 8.dp, end = 8.dp, bottom = 4.dp))
     }
+}
+
+/** The one place that knows which sign a check has. */
+private val Means.sign get() = when (this) {
+    Means.Fingerprint -> Sign.Finger
+    Means.Face -> Sign.Face
+    Means.ScreenLock -> Sign.Lock
 }
 
 /** Two buttons beside each other at the foot of a form, with half of the width each if their words allow it. When they don't fit at all, one stands below the other. */
@@ -328,17 +343,20 @@ internal fun ButtonBody(
                 logo != null -> Drawn(logo, 18.dp, look.words)
                 sign != null -> Drawn(sign, size, look.words)
             }
-            if (below.isEmpty()) Text(words, letters, look.words, Modifier.weight(1f, fill = false), TextAlign.Center)
+            // Lines of the same length: otherwise a last word can stand alone below a full line.
+            if (below.isEmpty()) Text(words, letters, look.words, Modifier.weight(1f, fill = false), TextAlign.Center, breaks = LineBreak.Heading)
             else Column(Modifier.weight(1f, fill = false).padding(vertical = 5.dp), Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally) {
                 Text(words, letters, look.words, align = TextAlign.Center)
                 for (line in below) Text(line, TextLook.toolDetail, look.below, align = TextAlign.Center)
             }
         }
     }
+    // As much room above and below two lines as a single one has in a button of the least height. Small lines below the words fill it by themselves.
+    val above = if (below.isNotEmpty()) 6.dp else if (isWide) 15.dp else if (height >= 44.dp) 12.dp else 8.dp
     val outside = modifier.alpha(if (press.isPale) 0.35f else 1f)
         .box(look.fill, corner, look.line)
         .then(touch)
-        .heightIn(min = height).padding(horizontal = sides, vertical = 6.dp)
+        .heightIn(min = height).padding(horizontal = sides, vertical = above)
     if (isWide) WithWheelAtEnd(press == Press.UnderWay, look, outside, inMiddle = below.isNotEmpty(), inside) else Box(outside, Alignment.Center) { inside() }
 }
 
@@ -359,7 +377,9 @@ private fun WithWheelAtEnd(turns: Boolean, look: ButtonColors, modifier: Modifie
     val loose = constraints.copy(minWidth = 0, minHeight = 0)
     val atEnd = (16.dp + 9.dp).roundToPx()
     val most = constraints.maxWidth - atEnd
-    val middle = parts[0].measure(loose.copy(maxWidth = (if (inMiddle) most - atEnd else most).coerceAtLeast(0)))
+    // Words that take several lines anyway stand in the middle, too.
+    val wraps = parts[0].maxIntrinsicWidth(Constraints.Infinity) > most
+    val middle = parts[0].measure(loose.copy(maxWidth = (if (inMiddle || wraps) most - atEnd else most).coerceAtLeast(0)))
     val wheel = parts.getOrNull(1)?.measure(loose)
     val height = maxOf(constraints.minHeight, middle.height)
     layout(constraints.maxWidth, height) {

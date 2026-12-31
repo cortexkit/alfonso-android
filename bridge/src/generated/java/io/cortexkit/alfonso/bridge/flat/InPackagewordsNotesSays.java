@@ -31,11 +31,11 @@ public final class InPackagewordsNotesSays extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence title(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence by() { return by(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence by(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1597InOrder versions(int j) { return versions(new io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1597InOrder(), j); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1597InOrder versions(io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1597InOrder obj, int j) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1598InOrder versions(int j) { return versions(new io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1598InOrder(), j); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1598InOrder versions(io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1598InOrder obj, int j) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int versionsLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
-  public io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1597InOrder.Vector versionsVector() { return versionsVector(new io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1597InOrder.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1597InOrder.Vector versionsVector(io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1597InOrder.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1598InOrder.Vector versionsVector() { return versionsVector(new io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1598InOrder.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1598InOrder.Vector versionsVector(io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1598InOrder.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence missing() { return missing(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence missing(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 

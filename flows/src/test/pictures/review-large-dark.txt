@@ -20,9 +20,7 @@ button “Automations that can go on, 5”  16,471.7 328x98
 button “Reminders to check, 3”  16,569.7 328x98
     32,581.7 244.3x74 in 2 lines Reminders to check
     288.3,601 14.7x35.3 3
-button “Switch 5 back on”  32,683.7 296x52
-    69,691.3 214x37 Switch 5 back on
-button “Keep all off”  32,745.7 296x52
-    108.7,753.3 142.7x37 Keep all off
-text “If you switch them back on, they resume from now. Missed runs aren’t repeated. You can also switch them on one at a time later.”  40,807.7 280x12.3
-    40,807.7 280x208 in 6 lines If you switch them back on, they resume from now. Missed runs aren’t repeated. You can also switch them on one at a time later.
+button “Switch 5 back on”  32,683.7 296x67
+    69,698.7 214x37 Switch 5 back on
+button “Keep all off”  32,760.7 296x59.3
+    108.7,775.7 142.7x37 Keep all off

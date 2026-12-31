@@ -144,7 +144,7 @@ pub(super) fn with_words<R>(facts: &Facts, now: Millis, says: impl FnOnce(&Aroun
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use phone_permissions::{
         Change, Choice, ComputerName, HolderKey, LinkedEnd, Mail, MailRule, MailTo, OtherRow,
         Question, QuestionId, TheirWords,
@@ -157,7 +157,7 @@ mod tests {
     }
 
     /// A question about a permission with which a rule about mail ends.
-    fn question(change: Change) -> Question {
+    pub(in crate::meeting) fn question(change: Change) -> Question {
         let computer = Arc::new(ComputerName {
             key: "studio".into(),
             name: "studio".into(),
@@ -181,6 +181,8 @@ mod tests {
             held_by: None,
             subject: words("Send mail as Mila"),
             sentence: None,
+            names_actions: false,
+            read: None,
             mail: None,
             removal_note: None,
             asks_again: false,
@@ -190,6 +192,7 @@ mod tests {
                     row: "more".into(),
                     holder: HolderKey::Programs,
                     words: words("Send mail"),
+                    names_actions: false,
                     mail: Some(Mail::Rule(rule)),
                 },
                 on: vec![computer.clone()],

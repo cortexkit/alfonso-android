@@ -24,10 +24,12 @@ import io.cortexkit.alfonso.bridge.AlsoEnds
 import io.cortexkit.alfonso.bridge.AskingWords
 import io.cortexkit.alfonso.bridge.ChoiceWords
 import io.cortexkit.alfonso.bridge.OnPermissions
+import io.cortexkit.alfonso.bridge.LeftOutWords
 import io.cortexkit.alfonso.bridge.PermissionWarning
 import io.cortexkit.alfonso.bridge.QuestionWords
 import io.cortexkit.alfonso.bridge.SheetWords
 import io.cortexkit.alfonso.bridge.approval.NotHere
+import io.cortexkit.alfonso.bridge.causes.Paragraph as PermissionParagraph
 import io.cortexkit.alfonso.bridge.permissions.Asking
 import io.cortexkit.alfonso.bridge.permissions.Change
 import io.cortexkit.alfonso.bridge.permissions.Choice
@@ -62,8 +64,10 @@ import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberSheet
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.TroubleLines
+import io.cortexkit.alfonso.ui.things.filed
 import io.cortexkit.alfonso.ui.things.id
 import io.cortexkit.alfonso.ui.things.say
+import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.PermissionWords as OwnWords
 import io.cortexkit.alfonso.words.R
 import kotlinx.coroutines.launch
@@ -77,11 +81,12 @@ import kotlinx.coroutines.launch
  * @param words what the core says on it. Null while the core has said nothing.
  * @param cannotSign why this phone can't sign what stands there. Then there's no button for it.
  * @param reasons those of the page below. The sheet has the one that says why nothing can be asked.
+ * @param means how this phone checks the person before it signs. Null as long as nobody knows it.
  * @param alsoEnds what a yes ends beside what it's about, for each choice. The core sends it together with the question.
  */
 @Composable
 fun AskingSheet(
-    asking: Asking, words: AskingWords?, cannotSign: NotHere?, reasons: Reasons = NoReasons, alsoEnds: AlsoEnds? = null,
+    asking: Asking, words: AskingWords?, cannotSign: NotHere?, means: Means?, reasons: Reasons = NoReasons, alsoEnds: AlsoEnds? = null,
     warnings: List<PermissionWarning> = emptyList(), does: (OnPermissions) -> Unit,
 ) {
     OnlyThisWindow()
@@ -130,7 +135,7 @@ fun AskingSheet(
                 }
                 is Asking.Sign -> if (cannotSign == null && signs != null) {
                     // A finger that went down on the old sheet did not agree to the new words.
-                    if (isRead || asking.sheet.state == SheetState.Signing) key(asking.sheet.id) { signs.button?.let { Yes(asking.sheet, it, does) } }
+                    if (isRead || asking.sheet.state == SheetState.Signing) key(asking.sheet.id) { signs.button?.let { Yes(asking.sheet, it, means, does) } }
                     // Whoever signs has had every line in front of them.
                     else signs.scroll?.let { MainButton(say(it), { scope.launch { state.goOn() } }, look = ButtonLook.Quiet) }
                 }
@@ -188,22 +193,26 @@ private fun Yes(choice: Choice, words: ChoiceWords, question: Question, does: (O
 )
 
 @Composable
-private fun Yes(sheet: ToSign, button: Sentence, does: (OnPermissions) -> Unit) = MainButton(
-    say(button), { does(OnPermissions.Sign(sheet.id)) }, if (sheet.state == SheetState.Signing) Press.UnderWay else Press.Yes, sign = Sign.Finger,
+private fun Yes(sheet: ToSign, button: Sentence, means: Means?, does: (OnPermissions) -> Unit) = MainButton(
+    say(button), { does(OnPermissions.Sign(sheet.id)) }, if (sheet.state == SheetState.Signing) Press.UnderWay else Press.Yes, check = means,
 )
 
 /** What would be taken back, and what follows from it. */
 @Composable
 private fun ColumnScope.About(question: Question, words: QuestionWords, chosen: Int, alsoEnds: AlsoEnds?, chooses: (Int) -> Unit) {
+    // The same texts as on the row that was pressed, in the person's language where all of them is known.
+    val read = question.read
     Id(question.holder, question.needsId)
     Card {
-        Paragraph(own(question.subject.text), Letters.Title)
+        Paragraph(translated(read?.subject, question.subject.text), Letters.Title)
         question.heldBy?.let { Paragraph(own(it.text)) }
         // The computer's own sentence can say less than the rule about mail, which stands there in full.
-        question.sentence?.takeIf { question.mail !is Mail.Rule }?.let { Paragraph(own(it.text)) }
+        question.sentence?.takeIf { question.mail !is Mail.Rule }?.let {
+            Paragraph(filed(read?.scope?.map { one -> one.lines }, null) ?: inPersonsWords(words.sentence, it.text))
+        }
         for (one in words.mail) Paragraph(say(one))
     }
-    Below(listOfNotNull(question.removalNote?.let { own(it.text) }) + words.afterwards.map { say(it) })
+    Below(listOfNotNull(question.removalNote?.let { translated(read?.removalNote, it.text) }) + words.afterwards.map { say(it) })
     // Above the choices, so that it's in sight before the button on a small phone, too.
     if (alsoEnds?.question == question.id) OneInRoomOfAll(alsoEnds.choices.size, chosen) { EndsToo(alsoEnds.heading, alsoEnds.choices[it].ends) }
     if (words.choices.size > 1) words.choices.forEachIndexed { at, choice -> Option(say(choice.title), at == chosen, { chooses(at) }, choice.text?.let { say(it) }) }
@@ -246,14 +255,22 @@ private fun ColumnScope.About(sheet: ToSign, words: SheetWords) {
 
 /** What isn't on the sheet although the person has pressed on it, each with its reason. */
 @Composable
-private fun NotNow(all: List<LeftOut>, reasons: List<Sentence>) = Card {
+private fun NotNow(all: List<LeftOut>, words: List<LeftOutWords>) = Card {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         all.forEachIndexed { at, one -> Column {
-            Paragraph(own(one.row.words.text), Letters.Second, Tone.Ink)
-            reasons.getOrNull(at)?.let { Paragraph(say(it), Letters.Small, Tone.Amber) }
+            val says = words.getOrNull(at)
+            Paragraph(inPersonsWords(says?.name, one.row.words.text), Letters.Second, Tone.Ink)
+            says?.let { Paragraph(say(it.reason), Letters.Small, Tone.Amber) }
         } }
     }
 }
+
+@Composable
+private fun translated(read: List<PermissionParagraph>?, written: String) = filed(read?.map { it.lines }, written) ?: own(written)
+
+/** The core's translation of the computer's words, which it only has when these are names of actions. Otherwise the words as they are. */
+@Composable
+private fun inPersonsWords(translated: Sentence?, written: String) = translated?.let { say(it) } ?: own(written)
 
 /** The id of the holder, where the name doesn't say who it is. */
 @Composable

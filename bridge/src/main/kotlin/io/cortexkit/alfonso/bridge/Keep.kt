@@ -81,10 +81,12 @@ internal val Kind.isSecret: Boolean
             else -> false
         }
         is Kind.OnPage -> (input as? PageInput.Approval)?.what is OnApproval.Send
+        // A new process won't replay a tap to call, so the raw locale doesn't need to be written to disk.
+        is Kind.Call -> (what as? OnCall.Begin)?.language != null
         is Kind.Show, is Kind.Draft, is Kind.Tap, is Kind.Owe, is Kind.Told, is Kind.Post, is Kind.Send,
         is Kind.OnMessage, is Kind.AddFile, is Kind.RemoveFile, is Kind.ReadDraft, is Kind.Dock, is Kind.BellOrder,
         is Kind.OnDetails, is Kind.OnRoom, is Kind.Stage, is Kind.Unstage, is Kind.ReadStaged, is Kind.Share,
-        Kind.ForgetLost, is Kind.Leave, is Kind.Unpair, Kind.KeysAgain, is Kind.Feature, is Kind.Voice, is Kind.Call, Kind.SendWhatWaits, is Kind.AlertsOf, is Kind.Clear,
+        Kind.ForgetLost, is Kind.Leave, is Kind.Unpair, Kind.KeysAgain, is Kind.Feature, is Kind.Voice, Kind.SendWhatWaits, is Kind.AlertsOf, is Kind.Clear,
         is Kind.OnRecord, Kind.CheckComputer, is Kind.RemovePhone, is Kind.Removing, Kind.Malformed, is Kind.Layout, is Kind.PhoneSpeech,
         -> false
     }

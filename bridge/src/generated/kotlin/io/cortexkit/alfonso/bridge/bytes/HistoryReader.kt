@@ -146,6 +146,7 @@ internal class HistoryReader(private val all: DownReader) {
         FlatInHistoryWhoVariant.Other -> WhoOfHistory.Other(
             text = all.approval.inApprovalCardText(from.text(inHistoryWhoOtherText)),
         )
+        FlatInHistoryWhoVariant.Part -> WhoOfHistory.Part(text = from.partText())
         FlatInHistoryWhoVariant.NotNamed -> WhoOfHistory.NotNamed
         else -> throw BadBytes("WhoOfHistory $variant")
     }

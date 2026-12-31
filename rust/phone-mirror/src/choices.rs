@@ -262,6 +262,14 @@ pub const CROSS_AS: &[CrossAs] = &[
         example: "random.some::<_, Vec<_>>(|random| random.maybe(make_in_sentences_sentence))",
     },
     CrossAs {
+        member: "approval_words::PermissionRow::abilities",
+        ty: "Vec<ApprovalSentenceSlot>",
+        seen_from: &["phone_bytes"],
+        how: "phone_bytes::shown::approval_sentence_slots({})",
+        back: None,
+        example: "random.some::<_, Vec<_>>(|random| random.maybe(make_in_sentences_sentence))",
+    },
+    CrossAs {
         member: "approval_words::SignedWords::lengths",
         ty: "Vec<ApprovalSentenceSlot>",
         seen_from: &["phone_bytes"],

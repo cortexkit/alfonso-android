@@ -993,13 +993,16 @@
     <string name="approval_capabilities">What it can do</string>
     <!-- Title of a page with more about a Fonso or a request. Also the button that leads there. A noun. -->
     <string name="details">Details</string>
-
-    <!-- [approvals] The button that allows something, with what the phone asks for before it. -->
-    <string name="check_allow_fingerprint">Allow with your fingerprint</string>
-    <string name="check_allow_face">Allow with your face</string>
-    <string name="check_allow_screen_lock">Allow with your screen lock</string>
     <!-- Small line below the button: on which computer it is allowed. -->
     <string name="check_on">on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
+
+    <!-- [approvals] A screen reader says one of these behind the words of a button, after a comma: “Allow once, with your fingerprint”. On the button itself a sign shows how the phone checks that it’s the person: a fingerprint, a face or a lock. Nobody sees these words. Say them in the fewest words that are natural after such a button, without a verb and without a form of address if your language can. -->
+    <!-- As in “Allow once, with your fingerprint”. -->
+    <string name="check_said_fingerprint">with your fingerprint</string>
+    <!-- As in “Allow once, with your face”. -->
+    <string name="check_said_face">with your face</string>
+    <!-- The screen lock is the PIN, pattern or password of the phone. -->
+    <string name="check_said_screen_lock">with your screen lock</string>
 
     <!-- [account] The first start of the app, and signing in to the account with an email, a passkey, Google, GitHub or Apple. -->
     <string name="welcome_title" translatable="false">Alfonso</string>
@@ -2482,12 +2485,6 @@
     <string name="how_long">How long</string>
     <!-- Button that says yes to a request. -->
     <string name="act_approve">Approve</string>
-    <!-- A button. {action} is what it does, as another button says it. If the verb has to stand at the end in your language, put the rest in brackets behind it. -->
-    <string name="with_fingerprint"><xliff:g id="action" example="Allow">%1$s</xliff:g> with your fingerprint</string>
-    <!-- A button. {action} is what it does, as another button says it. -->
-    <string name="with_face"><xliff:g id="action" example="Allow">%1$s</xliff:g> with your face</string>
-    <!-- A button. {action} is what it does, as another button says it. -->
-    <string name="with_screen_lock"><xliff:g id="action" example="Allow">%1$s</xliff:g> with your screen lock</string>
     <string name="permission_install_use">Install and allow this access?</string>
     <!-- Below a permission: older ones end with it. -->
     <plurals name="permission_replaces">
@@ -2512,6 +2509,8 @@
     <string name="settings_loosens">Loosens a protection</string>
     <!-- Heading above the values as they stand in the file. -->
     <string name="settings_exact">Exact values</string>
+    <!-- Only a screen reader says this: how a setting was and how it becomes. {before} and {after} are the two small labels, {from} and {to} the values. Usually only the punctuation is yours. -->
+    <string name="settings_change_said"><xliff:g id="before" example="Before">%1$s</xliff:g>: <xliff:g id="from" example="Off">%2$s</xliff:g>. <xliff:g id="after" example="After">%3$s</xliff:g>: <xliff:g id="to" example="On">%4$s</xliff:g>.</string>
     <string name="settings_programs">Programs that will run</string>
     <!-- Heading above the files that are changed. -->
     <string name="settings_files">Settings files</string>
@@ -3802,6 +3801,20 @@
     <string name="makeup_can_read">It can read.</string>
     <!-- “It” is the ability. -->
     <string name="makeup_can_act">It can read and make changes.</string>
+    <!-- A checkbox under Calendar, Contacts or Reminders. “It” is the Fonso. -->
+    <string name="makeup_ability_changes">It can make changes</string>
+    <!-- Help below the checkbox for Calendar. The name belongs to the Fonso, not the computer. -->
+    <string name="makeup_calendar_changes_help">Only in the calendars you picked. <xliff:g id="fonso" example="Ada">%1$s</xliff:g> asks first, unless you allowed that kind of change before.</string>
+    <!-- Help below the checkbox for Contacts. “Groups” are groups in the person’s address book. -->
+    <string name="makeup_contacts_changes_help">Only in the groups you picked. <xliff:g id="fonso" example="Ada">%1$s</xliff:g> asks first, unless you allowed that kind of change before.</string>
+    <!-- Help below the checkbox for Reminders. “Lists” are lists of reminders. -->
+    <string name="makeup_reminders_changes_help">Only in the lists you picked. <xliff:g id="fonso" example="Ada">%1$s</xliff:g> asks first, unless you allowed that kind of change before.</string>
+    <!-- The read permission was saved, but the permission to edit was not. “It” is the Fonso. -->
+    <string name="makeup_ability_changes_still_off">It can read. Making changes is still off.</string>
+    <!-- The computer does not know whether it saved this permission. -->
+    <string name="makeup_ability_save_unconfirmed">This computer couldn’t confirm the change. Check the Fonso’s access before trying again.</string>
+    <!-- The Fonso’s access was edited from elsewhere; the page reads it again before the person makes a fresh choice. -->
+    <string name="makeup_ability_changes_required"><xliff:g id="fonso" example="Ada">%1$s</xliff:g>’s access changed on this computer meanwhile. Check it and save again.</string>
     <!-- “It reads”, not a command: what the ability may read. -->
     <string name="makeup_reads">Reads: <xliff:g id="names" example="Work, Family">%1$s</xliff:g></string>
     <!-- “It reads”: the ability. -->

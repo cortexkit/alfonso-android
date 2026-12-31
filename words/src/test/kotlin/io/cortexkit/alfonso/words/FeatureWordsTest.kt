@@ -449,7 +449,7 @@ class FeatureWordsTest {
         assertEquals("Expires in 4:41.", Finished.text(VerifyWords.expires(sheet, now)))
         assertEquals("the time left is never less than it says", "Expires in 0:01.", Finished.text(VerifyWords.expires(sheet, now + 281 * SECOND - 1)))
         assertNull(VerifyWords.expires(sheet, now + 281 * SECOND))
-        assertEquals("Approve with your fingerprint", Finished.text(VerifyWords.approve(sheet, Means.Fingerprint)!!))
+        assertEquals("Approve", Finished.text(VerifyWords.approve(sheet)!!))
         assertEquals("Delete the history on studio?", Finished.text(VerifyWords.check(CheckFor.DeleteHistory(studio))))
         assertEquals("Verify it’s you | Run “Forget old notes”?", Finished.text(VerifyWords.checkToRun("Forget old notes")))
     }

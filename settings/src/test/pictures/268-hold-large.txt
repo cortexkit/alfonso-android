@@ -5,7 +5,7 @@ heading “Deletion starts in 48 hours at the earliest.”  22,100 316x135
     22,100 316x135 in 3 lines Deletion starts in 48 hours at the earliest.
 text “This deletes your account and everything CortexKit keeps for it online: sign-ins, devices, notifications, GitHub connections, the computers CortexKit lends you for builds, and cloud backups.”  32,263 296x336
     32,263 296x336 in 9 lines This deletes your account and everything CortexKit keeps for it online: sign-ins, devices, notifications, GitHub connections, the computers CortexKit lends you for builds, and cloud backups.
-text “It starts no earlier than 48 hours after you confirm. Every device gets a notice, and you can cancel from any device or from the email. Once it starts, it can’t be undone. Most of it is gone within minutes, and all of it within 30 days. An email tells you when your account is gone.”  32,612 296x80
+text “It starts no earlier than 48 hours after you confirm. Every device gets a notice, and you can cancel from any device or from the email. Once it starts, it can’t be undone. Most of it is gone within minutes, and all of it within 30 days. An email tells you when your account is gone.”  32,612 296x62
     32,612 296x448 in 12 lines It starts no earlier than 48 hours after you confirm. Every device gets a notice, and you can cancel from any device or from the email. Once it starts, it can’t be undone. Most of it is gone within minutes, and all of it within 30 days. An email tells you when your account is gone.
-button “Hold to delete account”  16,694 328x86
-    36,700 263x74 in 2 lines Hold to delete account
+button “Hold to delete account”  16,676 328x104
+    61,691 238x74 in 2 lines Hold to delete account

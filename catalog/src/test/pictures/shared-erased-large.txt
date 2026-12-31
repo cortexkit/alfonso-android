@@ -9,14 +9,13 @@ text “Verified first-party version, Software Head, CortexKit, @cortexkit/perso
     54,202.3 186x37 Software Head
     74,239.3 103.7x34.7 CortexKit
     54,274 284x74.7 in 2 lines @cortexkit/persona-swe-head
-text “Board reminders, Automation, Already installed”  16,360.7 328x56.7
+text “Board reminders, Automation, Already installed”  16,360.7 328x45.7
     32,372.7 209.7x37 Board reminders
-    32,409.7 130.3x34.7 Automation
-button “Update, then verify it’s you”, can't be pressed  16,417.3 328x86
-    64,423.3 235x74 in 2 lines Update, then verify it’s you
-text “This update deletes what the automation has saved. Approve it in Alfonso on a computer.”  24,509.3 312x138.7
-    24,509.3 312x138.7 in 4 lines This update deletes what the automation has saved. Approve it in Alfonso on a computer.
-button “Check again”  16,662 328x52
-    102.7,669.7 154.7x37 Check again
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+button “Update”, can't be pressed  16,406.3 328x67
+    135.7,421.3 89x37 Update
+text “This update deletes what the automation has saved. Approve it in Alfonso on a computer.”  24,479.3 312x138.7
+    24,479.3 312x138.7 in 4 lines This update deletes what the automation has saved. Approve it in Alfonso on a computer.
+button “Check again”  16,632 328x67
+    102.7,647 154.7x37 Check again
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

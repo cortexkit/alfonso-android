@@ -601,10 +601,10 @@
     <string name="approval_sealed_not_sent">Envoi impossible. Aucune réponse n’a été donnée.</string>
     <string name="approval_capabilities">Actions possibles</string>
     <string name="details">Détails</string>
-    <string name="check_allow_fingerprint">Autoriser avec votre empreinte</string>
-    <string name="check_allow_face">Autoriser avec votre visage</string>
-    <string name="check_allow_screen_lock">Autoriser avec le verrouillage de l’écran</string>
     <string name="check_on">sur %1$s</string>
+    <string name="check_said_fingerprint">avec votre empreinte</string>
+    <string name="check_said_face">avec votre visage</string>
+    <string name="check_said_screen_lock">avec le verrouillage de l’écran</string>
     <string name="welcome_text">Vos Fonsos travaillent sur votre propre ordinateur. Ici, vous leur parlez, vous répondez à leurs questions et vous approuvez ce qu’ils font, où que vous soyez.</string>
     <string name="welcome_start">Commencer</string>
     <string name="sign_in_title">Se connecter à CortexKit</string>
@@ -1524,9 +1524,6 @@
     <string name="lasts_installed">Tant que cette version est installée</string>
     <string name="how_long">Durée</string>
     <string name="act_approve">Approuver</string>
-    <string name="with_fingerprint">%1$s avec votre empreinte</string>
-    <string name="with_face">%1$s avec votre visage</string>
-    <string name="with_screen_lock">%1$s avec le verrouillage de l’écran</string>
     <string name="permission_install_use">Installer l’automatisation et autoriser cet accès ?</string>
     <plurals name="permission_replaces">
         <item quantity="one">Remplace %1$d autorisation précédente</item>
@@ -1541,6 +1538,7 @@
     <string name="install_you_allow">Ce que vous autorisez</string>
     <string name="settings_loosens">Affaiblit une protection</string>
     <string name="settings_exact">Valeurs exactes</string>
+    <string name="settings_change_said">%1$s : %2$s. %3$s : %4$s.</string>
     <string name="settings_programs">Programmes qui s’exécuteront si vous approuvez</string>
     <string name="settings_files">Fichiers de réglages</string>
     <string name="settings_not_shown">Parties que cette application ne peut pas afficher</string>

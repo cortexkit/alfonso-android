@@ -9,11 +9,9 @@ text “To a room: The crane comes on Monday.”  30,403 300x37.3
     30,403 300x37.3 To a room: The crane comes on Monday.
 text “To Moss: The bridge is closed until Friday, so please take the road along the river.”  30,445.3 300x37.3
     30,445.3 300x37.3 To Moss: The bridge is closed until Friday, so please take the road along the river.
-text “To a Fonso: 2 files”  30,487.7 208.3x26.3
-    30,487.7 208.3x37.3 To a Fonso: 2 files
-text “After this, none of your devices can approve a new one.”  30,526 300x112
-    30,526 300x112 in 3 lines After this, none of your devices can approve a new one.
-button “Remove this phone”  16,662 328x52
-    58,669.7 241x37 Remove this phone
-button “Keep it”  16,724 328x52
-    136.7,731.7 86.7x37 Keep it
+text “After this, none of your devices can approve a new one.”  30,496 300x112
+    30,496 300x112 in 3 lines After this, none of your devices can approve a new one.
+button “Remove this phone”  16,632 328x67
+    58,647 241x37 Remove this phone
+button “Keep it”  16,709 328x67
+    136.7,724 86.7x37 Keep it

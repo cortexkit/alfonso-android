@@ -81,6 +81,10 @@ pub struct Caller {
     pub requests: Vec<Call>,
     /// Android says nothing about a new call until the person allows the microphone.
     pub asks_for_the_microphone: bool,
+    /// The session for the next token has already ended when the driver would send it.
+    pub loses_token_session: bool,
+    /// The next token reaches the computer, but its session ends before the answer is heard.
+    pub loses_token_answer: bool,
     last: u64,
     /// How often each thing has happened.
     pub seen: BTreeMap<&'static str, u32>,
@@ -469,6 +473,10 @@ impl World {
 
     /// The person taps the phone beside this Fonso's name.
     pub fn calls_a_fonso(&mut self, fonso: &str) -> (CallNumber, u64) {
+        self.calls_in(fonso, None)
+    }
+
+    pub fn calls_in(&mut self, fonso: &str, language: Option<&str>) -> (CallNumber, u64) {
         // What was said for less than a second counts as nothing, also when a call cuts it off.
         self.throws_away_what_is_too_short();
         self.caller.last += 1;
@@ -476,7 +484,13 @@ impl World {
             high: 0xC0FF_EE00_0000_0000,
             low: self.caller.last,
         };
-        let command = self.command(Kind::Call(call, OnCall::Begin(fonso.into())));
+        let command = self.command(Kind::Call(
+            call,
+            OnCall::Begin {
+                fonso: fonso.into(),
+                language: language.map(str::to_owned),
+            },
+        ));
         self.notes_a_call(format!("{command} calls {fonso}: {call:?}"));
         (call, command)
     }

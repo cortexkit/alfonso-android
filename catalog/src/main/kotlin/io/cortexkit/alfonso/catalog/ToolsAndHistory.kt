@@ -59,7 +59,7 @@ import io.cortexkit.alfonso.words.Sentence
 
 /** What a server offers. New tools stand on top, and no Fonso gets them before the person has said yes. */
 @Composable
-fun ToolsScreen(page: ConnectionsPage?, means: Means, does: (OnConnections) -> Unit, onBack: () -> Unit, actions: TroubleActions? = null) {
+fun ToolsScreen(page: ConnectionsPage?, means: Means?, does: (OnConnections) -> Unit, onBack: () -> Unit, actions: TroubleActions? = null) {
     OnlyThisWindow()
     val one = page?.one
     var open by rememberSaveable { mutableStateOf<String?>(null) }
@@ -88,7 +88,7 @@ private fun Unread(words: Sentence, onAgain: () -> Unit) = Wash(null) {
     SmallButton(say(ConnectionWords.tryAgain()), onAgain)
 }
 
-private fun PageScope.tools(tools: Tools, page: ToolsPage, one: ConnectionPage, means: Means, does: (OnConnections) -> Unit, onOpen: (String) -> Unit) {
+private fun PageScope.tools(tools: Tools, page: ToolsPage, one: ConnectionPage, means: Means?, does: (OnConnections) -> Unit, onOpen: (String) -> Unit) {
     ConnectionWords.toolsListingNote(tools)?.let { note(say(it)) }
     if (tools.waiting.isNotEmpty()) {
         ConnectionWords.toolsIntro(tools)?.let { note(say(it)) }
@@ -96,8 +96,8 @@ private fun PageScope.tools(tools: Tools, page: ToolsPage, one: ConnectionPage, 
         // Only a server that the person has added has an address of its own here.
         if (one.facts?.site != null) note(say(R.string.conn_own_server))
         ConnectionWords.approveBlock(tools.approve)?.let { note(say(it)) }
-        ConnectionWords.approveButton(tools.approve, means)?.let { words ->
-            item("approve") { Seen(tools.approve.stamp) { seen -> MainButton(say(words), { does(OnConnections.Approve(seen())) }, if (page.canChange) Press.Yes else Press.UnderWay, sign = Sign.Finger) } }
+        ConnectionWords.approveButton(tools.approve)?.let { words ->
+            item("approve") { Seen(tools.approve.stamp) { seen -> MainButton(say(words), { does(OnConnections.Approve(seen())) }, if (page.canChange) Press.Yes else Press.UnderWay, check = means) } }
         }
     }
     if (tools.others.isNotEmpty()) {

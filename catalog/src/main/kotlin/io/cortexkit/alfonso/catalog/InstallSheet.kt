@@ -37,7 +37,6 @@ import io.cortexkit.alfonso.ui.Paragraph
 import io.cortexkit.alfonso.ui.Press
 import io.cortexkit.alfonso.ui.Seen
 import io.cortexkit.alfonso.ui.Sheet
-import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.Tabs
 import io.cortexkit.alfonso.ui.Watched
 import io.cortexkit.alfonso.ui.exact
@@ -54,9 +53,15 @@ import kotlinx.coroutines.launch
 /** What the parts of a review need besides the review itself. */
 @Immutable
 internal data class OfSheet(
-    val sheet: Install, val words: InstallSays, val page: CatalogPage, val pictures: Pictures, val fonsos: List<KnownFonso>, val does: (OnCatalog) -> Unit,
-    val goes: (ToCatalog) -> Unit,
+    val sheet: Install, val words: InstallSays, val page: CatalogPage, val pictures: Pictures, val fonsos: List<KnownFonso>, val means: Means?,
+    val does: (OnCatalog) -> Unit, val goes: (ToCatalog) -> Unit,
 ) {
+    /**
+     * The check that comes right after the yes. This phone signs only what the ticks allow for good. Without that the computer decides whether and how
+     * it asks, and the words of the yes say so.
+     */
+    val check get() = means.takeIf { (sheet.permissions?.ticked ?: 0) > 0 }
+
     fun nameOf(fonso: String) = fonsos.find { it.id.text == fonso }?.of
 }
 
@@ -66,10 +71,10 @@ internal data class OfSheet(
  * It's one sheet with the whole review as long as somebody can still decide, and a smaller one from the yes on. Closing it takes nothing back.
  */
 @Composable
-fun InstallSheet(page: CatalogPage, pictures: Pictures, fonsos: List<KnownFonso>, means: Means, does: (OnCatalog) -> Unit, goes: (ToCatalog) -> Unit) {
+fun InstallSheet(page: CatalogPage, pictures: Pictures, fonsos: List<KnownFonso>, means: Means?, does: (OnCatalog) -> Unit, goes: (ToCatalog) -> Unit) {
     val sheet = page.sheet ?: return
     val words = page.words.install ?: return
-    val of = remember(sheet, page, pictures, fonsos, does, goes) { OfSheet(sheet, words, page, pictures, fonsos, does, goes) }
+    val of = remember(sheet, page, pictures, fonsos, means, does, goes) { OfSheet(sheet, words, page, pictures, fonsos, means, does, goes) }
     when (sheet.state) {
         State.Checking, State.Reviewing, State.Signing, is State.Failed -> ReviewSheet(of)
         State.Saving, is State.NoReply, State.NeverArrived, is State.Saved, is State.Refused, is State.NotSent -> OutcomeSheet(of)
@@ -162,8 +167,8 @@ private fun Yes(of: OfSheet, yes: YesSays, seen: () -> Install, onRows: () -> Un
     if (!opensRows) yes.scroll?.let { Note(shared(it)) }
     when {
         // The boxes say it themselves, and a tap leads to them.
-        sheet.noYes == NoYes.AllowMoreAccess -> key("to the boxes") { MainButton(words, onBoxes, look = ButtonLook.Quiet, sign = Sign.Finger) }
-        opensRows -> key("rows") { MainButton(words, onRows, look = if (isOver(sheet.yesReadyAt)) ButtonLook.Dark else ButtonLook.Quiet, sign = Sign.Finger) }
+        sheet.noYes == NoYes.AllowMoreAccess -> key("to the boxes") { MainButton(words, onBoxes, look = ButtonLook.Quiet, check = of.check) }
+        opensRows -> key("rows") { MainButton(words, onRows, look = if (isOver(sheet.yesReadyAt)) ButtonLook.Dark else ButtonLook.Quiet, check = of.check) }
         // In the place of the yes, and another button: a finger that went down on it can't be lifted on the yes.
         sheet.waitsForTheEnd -> key("goes on") { MainButton(say(R.string.text_scroll), goesOn, look = ButtonLook.Quiet) }
         else -> key("yes") { TheYes(of, yes, seen) }
@@ -200,7 +205,7 @@ private fun TheYes(of: OfSheet, yes: YesSays, seen: () -> Install) {
             val drawn = seen()
             drawn.review?.let { of.does(OnCatalog.Yes(Drawn(drawn.version, drawn.choices, it.id, it.digest))) }
         },
-        press, if (isReady || press != Press.Yes) ButtonLook.Dark else ButtonLook.Quiet, Sign.Finger,
+        press, if (isReady || press != Press.Yes) ButtonLook.Dark else ButtonLook.Quiet, check = of.check,
     )
 }
 

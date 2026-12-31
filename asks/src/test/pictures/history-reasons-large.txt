@@ -13,7 +13,7 @@ DropdownList “All Fonsos”  16,198 165x42.3
     29,204 123x30.3 All Fonsos
 text “laptop refused, so the history there wasn’t deleted.”  32,243.3 197.7x164
     32,255.3 197.7x140 in 4 lines laptop refused, so the history there wasn’t deleted.
-button “Done, laptop refused, so the history there wasn’t deleted., Done”  241.7,304 86.3x42.3
+button “Done, laptop refused, so the history there wasn’t deleted., Done”  241.7,302 86.3x46.3
     254.7,310 60.3x30.3 Done
 text “Approvals can’t read or save something. The disk may be full.”  32,407.3 296x112
     32,407.3 296x112 in 3 lines Approvals can’t read or save something. The disk may be full.

@@ -8,7 +8,7 @@ text “studio doesn’t accept approvals from this phone”  32,248.3 296x111
     32,248.3 296x111 in 3 lines studio doesn’t accept approvals from this phone
 text “Confirm changes to settings and “Verify it’s you” on studio itself. If you ask again, studio asks once more after the next approval from this phone.”  32,359.3 296x282.3
     32,359.3 296x282.3 in 7 lines Confirm changes to settings and “Verify it’s you” on studio itself. If you ask again, studio asks once more after the next approval from this phone.
-button “Ask again”  32,652.3 142x42.3
+button “Ask again”  32,650.3 142x46.3
     45,658.3 116x30.3 Ask again
 text “That didn’t work. Nothing has changed on studio.”  32,697.7 296x121
     32,697.7 296x121 in 3 lines That didn’t work. Nothing has changed on studio.

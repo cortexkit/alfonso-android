@@ -36,7 +36,7 @@ impl From<phone_call::CallNumber> for CallNumber {
 }
 
 /// What the person does about a call. Each one gets a reply at once, and what comes of it stands in [`View::Calls`](crate::View::Calls).
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub enum OnCall {
     /// The person has tapped the phone beside this Fonso's name, or "Try again". The number is a new one.
     ///
@@ -45,7 +45,12 @@ pub enum OnCall {
     ///
     /// Only the route is looked up first. If it goes to a provider that the person hasn't agreed to yet, [`CallsFacts::asks`] has the
     /// question, and only [`Agree`](Self::Agree) with the same number and provider lets the call go on.
-    Begin(FonsoId),
+    Begin {
+        /// Whom the person calls.
+        fonso: FonsoId,
+        /// The current locale from Android, kept out of logs.
+        language: Option<String>,
+    },
     /// "Agree and call", in the answer to [`CallsFacts::asks`], with [`CallConsent::provider`] as the person has read it. A second one, and
     /// one to a question that is over or about another provider, does nothing. The computer's setting is looked at once more then: if it
     /// leads to yet another provider, the next question comes under the same number.
@@ -66,6 +71,23 @@ pub enum OnCall {
     TurnCamera,
     /// The person has closed the page of a call that is over.
     Close,
+}
+
+impl fmt::Debug for OnCall {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Begin { .. } => f.write_str("Begin(..)"),
+            Self::Agree(who) => f.debug_tuple("Agree").field(who).finish(),
+            Self::Decline(who) => f.debug_tuple("Decline").field(who).finish(),
+            Self::NotNow => f.write_str("NotNow"),
+            Self::HangUp => f.write_str("HangUp"),
+            Self::Mute(muted) => f.debug_tuple("Mute").field(muted).finish(),
+            Self::Resume => f.write_str("Resume"),
+            Self::Camera(on) => f.debug_tuple("Camera").field(on).finish(),
+            Self::TurnCamera => f.write_str("TurnCamera"),
+            Self::Close => f.write_str("Close"),
+        }
+    }
 }
 
 /// What Android says about a call, with the names of `phone_call`'s events. It gets no reply, and **what one core hasn't heard is never

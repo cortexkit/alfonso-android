@@ -418,7 +418,13 @@ impl World {
             } else if is_of_a_history {
                 self.computers[at].history(call, &self.truth)
             } else if call.operation == "realtime.token" {
-                self.serves_a_call(at, call)
+                let answer = self.serves_a_call(at, call);
+                if std::mem::take(&mut self.caller.loses_token_answer) {
+                    self.break_session(at, 0);
+                    self.has_looked(look, None, None);
+                    return;
+                }
+                answer
             } else if call.operation == "media.prepare" {
                 let now = self.now();
                 self.speaker

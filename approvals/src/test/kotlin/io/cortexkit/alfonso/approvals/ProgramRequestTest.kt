@@ -31,7 +31,7 @@ import org.junit.Test
 class ProgramRequestTest : AllowingTest() {
     private val arguments = listOf("backup", "\"/Users/mila/Garden notes\"")
     private val warning = "restic gets the password named “Garden backup”. CortexKit can’t check what restic does with it."
-    private val allow = "Allow once with your fingerprint"
+    private val allow = "Allow once"
     private fun sentence(text: String) = Sentence(Language.English, listOf(Piece.Words(text)))
 
     @Composable

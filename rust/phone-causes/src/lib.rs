@@ -202,9 +202,9 @@ impl Reasons {
             let version = sentences::outside(view.app_version).unwrap_or_default();
             format!("{words}\nComputer: {name}\nApp version: {version}")
         });
-        let command = first.command.map(|text| Command {
+        let command = first.command.take().map(|text| Command {
             title: pieces(cause_words::command_title(view.language, &first.command_on)),
-            text: text.to_owned(),
+            text: text.into_owned(),
         });
         // A failed task can name a different service's reason. That service knows what will fix it.
         let second_with_help = second

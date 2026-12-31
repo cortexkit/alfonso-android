@@ -119,9 +119,8 @@ class ConnectionWordsTest {
 
     @Test
     fun `a button for a tap promises no check of the person`() {
-        for (means in Means.entries) assertEquals("Allow", Finished.text(ConnectionWords.signButton(takesATap = true, means)))
-        assertEquals("Allow with your fingerprint", Finished.text(ConnectionWords.signButton(takesATap = false, Means.Fingerprint)))
-        assertEquals("Allow with your face", Finished.text(ConnectionWords.signButton(takesATap = false, Means.Face)))
+        // Whether one comes is told by the sign beside these words.
+        assertEquals("Allow", Finished.text(ConnectionWords.signButton()))
         assertEquals("Allow", Finished.text(ConnectionWords.signing(takesATap = true)))
         assertEquals("Waiting for you to verify it’s you…", Finished.text(ConnectionWords.signing(takesATap = false)))
     }
@@ -366,9 +365,9 @@ class ConnectionWordsTest {
             Approve(Stamp(1), chosen = 2, goes = 2, onlyOnTheComputer = true),
         )) {
             out.show("Approve block", ConnectionWords.approveBlock(approve))
-            Means.values().forEach { means -> out.show("Approve button $approve $means", ConnectionWords.approveButton(approve, means)) }
+            out.show("Approve button $approve", ConnectionWords.approveButton(approve))
         }
-        assertEquals("Approve 2 with your fingerprint", Finished.text(ConnectionWords.approveButton(Approve(Stamp(1), 2, 2, false), Means.Fingerprint)!!))
+        assertEquals("Approve 2", Finished.text(ConnectionWords.approveButton(Approve(Stamp(1), 2, 2, false))!!))
 
         // Changes and refusals.
         val ckinds = listOf<ChangeKind>(
@@ -420,15 +419,13 @@ class ConnectionWordsTest {
         }
         out.show("Who placeholder", ConnectionWords.whoPlaceholder())
         out.show("Action placeholder", ConnectionWords.actionPlaceholder())
-        for (asks in listOf(false, true)) for (means in Means.values()) out.show("Add rule btn $asks $means", ConnectionWords.addRuleButton(asks, means))
-        assertEquals("Add the rule with your fingerprint", Finished.text(ConnectionWords.addRuleButton(true, Means.Fingerprint)))
+        out.show("Add rule btn", ConnectionWords.addRuleButton())
+        assertEquals("Add the rule", Finished.text(ConnectionWords.addRuleButton()))
 
         for (from in listOf(null, now() + 1)) out.show("Only here $from", ConnectionWords.onlyHere(OnlyHere(from, false), now(), utc).words)
         for (sharing in sharings.keys) out.show("Sharing ${sharing::class.simpleName}", ConnectionWords.sharing(sharing))
-        for (tap in listOf(false, true)) {
-            for (means in Means.values()) out.show("Sign button $tap $means", ConnectionWords.signButton(tap, means))
-            out.show("Signing $tap", ConnectionWords.signing(tap))
-        }
+        out.show("Sign button", ConnectionWords.signButton())
+        for (tap in listOf(false, true)) out.show("Signing $tap", ConnectionWords.signing(tap))
 
         for (who in whos) for (eff in listOf(RuleEffect.Allow, RuleEffect.Deny)) for (act in listOf<RuleAction>(RuleAction.One(TheirWords("Send mail")), RuleAction.Every(exceptMail = false), RuleAction.Every(exceptMail = true))) {
             for (reach in reaches) {

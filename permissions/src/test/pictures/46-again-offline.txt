@@ -11,7 +11,7 @@ text “What you allowed before counts again, unless another “Don’t allow”
     22,536 316x40 in 2 lines What you allowed before counts again, unless another “Don’t allow” covers it.
 heading “studio isn’t answering, so its permissions aren’t listed here.”  30,602 300x36
     30,602 300x36 in 2 lines studio isn’t answering, so its permissions aren’t listed here.
-button “Allow again with your fingerprint”  16,662 328x52
-    65,677.7 234x21 Allow again with your fingerprint
+button “Allow again, with your fingerprint, Allow again”  16,662 328x52
+    152.3,677.7 83.7x21 Allow again
 button “Cancel”  16,724 328x52
     155.3,739.7 49.3x21 Cancel

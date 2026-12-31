@@ -65,7 +65,7 @@ import io.cortexkit.alfonso.words.R
  * @param onFonso leads to the page of a Fonso that works there.
  */
 @Composable
-fun ProjectScreen(page: ProjectPage?, means: Means, does: (OnProject) -> Unit, onFonso: (FonsoId) -> Unit, onBack: () -> Unit) {
+fun ProjectScreen(page: ProjectPage?, means: Means?, does: (OnProject) -> Unit, onFonso: (FonsoId) -> Unit, onBack: () -> Unit) {
     val its = page?.page
     val words = page?.words?.page
     var chooses by rememberSaveable { mutableStateOf(Chooses.Nothing) }

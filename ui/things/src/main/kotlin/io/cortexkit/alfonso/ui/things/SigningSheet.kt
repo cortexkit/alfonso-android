@@ -32,6 +32,7 @@ import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberSheet
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.timed
+import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.PermissionWords
 import io.cortexkit.alfonso.words.R
 import kotlinx.coroutines.launch
@@ -45,14 +46,15 @@ import io.cortexkit.alfonso.bridge.permissions.Sheet as ToSign
  *
  * @param hasChanged the person has signed this before, and it has become another one since.
  * @param cannotSign why this phone can't sign it. Then there's no button for it.
- * @param yes what stands on the button that signs, with [sign].
+ * @param yes what stands on the button that signs, beside the sign of the [check].
+ * @param check how this phone checks the person for the signature. Null when a tap is enough, or when nobody knows it yet.
  * @param pending what stands on it while the signature is made. It can't be pressed then.
  * @param id what tells the holder from another one of the same name, where the name isn't enough.
  */
 @Composable
 fun SigningSheet(
     sheet: ToSign, title: Words, hasChanged: Boolean, cannotSign: Words?, yes: Words, pending: Words, onSign: (QuestionId) -> Unit, onClose: (QuestionId) -> Unit,
-    sign: Sign? = Sign.Finger, id: String? = null,
+    check: Means?, id: String? = null,
 ) {
     OnlyThisWindow()
     val state = rememberSheet(sheet.id)
@@ -65,7 +67,7 @@ fun SigningSheet(
         foot = {
             if (cannotSign == null) {
                 if (sheet.state == SheetState.Signing) MainButton(pending, {}, Press.UnderWay)
-                else if (isRead) MainButton(yes, { onSign(sheet.id) }, sign = sign)
+                else if (isRead) MainButton(yes, { onSign(sheet.id) }, check = check)
                 else MainButton(say(R.string.text_scroll), { scope.launch { state.goOn() } }, look = ButtonLook.Quiet)
             }
             MainButton(say(R.string.cancel), closes, look = ButtonLook.Plain)

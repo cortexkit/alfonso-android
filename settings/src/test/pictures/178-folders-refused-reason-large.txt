@@ -8,7 +8,7 @@ text “Approve only folders you trust. Fonsos can read and change the files in 
 text “The disk is full, so Fonsos and Projects can’t save anything. / Free up some space, then try again.”  32,304 296x190.7
     32,304 296x112 in 3 lines The disk is full, so Fonsos and Projects can’t save anything.
     32,420 296x74.7 in 2 lines Free up some space, then try again.
-button “Try again”  32,503.3 135x42.3
+button “Try again”  32,501.3 135x46.3
     45,509.3 109x30.3 Try again
 heading “Workspaces, WORKSPACES”  22,590.7 192.3x35.3
     22,590.7 192.3x35.3 WORKSPACES

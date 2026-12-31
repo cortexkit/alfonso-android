@@ -6,9 +6,9 @@ text “Type this code on the device that approves this phone.”  22,307.3 316x
     22,307.3 316x121 in 3 lines Type this code on the device that approves this phone.
 text “4071 9385”  32,450.3 296x48
     32,450.3 296x48 4071 9385
-heading “Before you cancel”  30,552.3 202x34.7
-    30,552.3 202x34.7 Before you cancel
-text “If you cancel, this phone can’t ask again for 24 hours.”  30,592 300x112
-    30,592 300x112 in 3 lines If you cancel, this phone can’t ask again for 24 hours.
-button “Cancel request”  16,728 328x52
-    86,735.7 188.3x37 Cancel request
+heading “Before you cancel”  30,537.3 202x34.7
+    30,537.3 202x34.7 Before you cancel
+text “If you cancel, this phone can’t ask again for 24 hours.”  30,577 300x112
+    30,577 300x112 in 3 lines If you cancel, this phone can’t ask again for 24 hours.
+button “Cancel request”  16,713 328x67
+    86,728 188.3x37 Cancel request

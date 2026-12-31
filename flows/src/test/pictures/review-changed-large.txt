@@ -23,4 +23,3 @@ button “Reminders to check, 3”  16,696.7 328x98
     32,708.7 244.3x74 in 2 lines Reminders to check
     288.3,728 14.7x35.3 3
 button “Switch 4 back on”  32,810.7 296x9.3
-    69,818.3 214x37 Switch 4 back on

@@ -51,7 +51,8 @@ use crate::work::Message;
 ///   them away.
 /// - **Each [`Order::Change`] gets exactly one [`Report::ChangeEnded`],** whatever happens to the session, the link or the
 ///   computer meanwhile. Whoever made the change waits for it, and holds back the next one until then.
-/// - Each [`Order::Look`], [`Order::LookInSession`] and [`Order::Fetch`] gets one [`Report::Looked`], unless it was forgotten.
+/// - Each [`Order::Look`], [`Order::LookInSession`] and [`Order::Fetch`] gets one [`Report::Looked`], unless it was forgotten or a
+///   pinned look gets [`Report::LookNotSent`] instead.
 /// - A [`Report::ProofWanted`] waits for an [`Order::Proof`] only for a short while, because a new session waits for it, too.
 ///   One that comes too late is thrown away. For a [`Report::NewProofKeyWanted`] the while is longer.
 /// - **The first report is [`Report::Standing`].** Whatever an end of the app has interrupted is finished before it.
@@ -706,6 +707,8 @@ pub enum Report {
     ChangeEnded(ChangeNumber, ChangeEnd),
     /// The answer to a look and the session that supplied it, if known. Without a session the answer cannot identify a pairing.
     Looked(LookNumber, Option<Answer>, Option<SessionId>),
+    /// A look pinned to a session stopped before it could be handed to the wire.
+    LookNotSent(LookNumber),
     /// A new session waits for the proof that this is a genuine app. The answer is an [`Order::Proof`].
     ProofWanted {
         /// Its number.

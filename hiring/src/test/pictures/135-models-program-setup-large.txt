@@ -8,17 +8,16 @@ button “Runner, Model Runner”  16,131.7 328x95.7
     32,178.3 176x37 Model Runner
 text “Needs OpenCode 2, and yours on studio isn’t set up for CortexKit yet.”  32,227.3 164.3x234
     32,239.3 164.3x210 in 6 lines Needs OpenCode 2, and yours on studio isn’t set up for CortexKit yet.
-button “Set up…, Needs OpenCode 2, and yours on studio isn’t set up for CortexKit yet., Set up…”  208.3,323 119.7x42.3
+button “Set up…, Needs OpenCode 2, and yours on studio isn’t set up for CortexKit yet., Set up…”  208.3,321 119.7x46.3
     221.3,329 93.7x30.3 Set up…
 text “Only models Model Runner can run are listed.”  24,473.3 312x69.3
     24,473.3 312x69.3 in 2 lines Only models Model Runner can run are listed.
 heading “Avatar”  22,556.7 73x34.7
     22,556.7 73x34.7 Avatar
-button “Another”  16,596.3 328x37
-    236.7,609.7 91.3x35.3 Another
-button “Cancel”  16,635.3 328x48
-    138.7,641.3 82.7x36 Cancel
-button “Hire Harbour-letters”, can't be pressed  16,693.3 328x48
-    57.7,699.3 245x36 Hire Harbour-letters
+button “Another”  16,596.3 328x13
+button “Cancel”  16,611.3 328x60
+    138.7,623.3 82.7x36 Cancel
+button “Hire Harbour-letters”, can't be pressed  16,681.3 328x60
+    57.7,693.3 245x36 Hire Harbour-letters
 text “Choose a model first.”  22,747.3 237.7x34.7
     22,747.3 237.7x34.7 Choose a model first.

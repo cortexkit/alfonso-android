@@ -601,10 +601,10 @@
     <string name="approval_sealed_not_sent">No se pudo enviar. No se respondió nada.</string>
     <string name="approval_capabilities">Lo que puede hacer</string>
     <string name="details">Detalles</string>
-    <string name="check_allow_fingerprint">Permitir con tu huella</string>
-    <string name="check_allow_face">Permitir con tu rostro</string>
-    <string name="check_allow_screen_lock">Permitir con tu bloqueo de pantalla</string>
     <string name="check_on">en %1$s</string>
+    <string name="check_said_fingerprint">con tu huella</string>
+    <string name="check_said_face">con tu rostro</string>
+    <string name="check_said_screen_lock">con tu bloqueo de pantalla</string>
     <string name="welcome_text">Tus Fonsos funcionan en tu propio equipo. Aquí hablas con ellos, respondes a sus preguntas y apruebas lo que hacen, estés donde estés.</string>
     <string name="welcome_start">Empezar</string>
     <string name="sign_in_title">Inicia sesión en CortexKit</string>
@@ -1524,9 +1524,6 @@
     <string name="lasts_installed">Mientras esta versión esté instalada</string>
     <string name="how_long">Duración</string>
     <string name="act_approve">Aprobar</string>
-    <string name="with_fingerprint">%1$s con tu huella</string>
-    <string name="with_face">%1$s con tu rostro</string>
-    <string name="with_screen_lock">%1$s con tu bloqueo de pantalla</string>
     <string name="permission_install_use">¿Instalar y permitir este acceso?</string>
     <plurals name="permission_replaces">
         <item quantity="one">Reemplaza un permiso anterior</item>
@@ -1541,6 +1538,7 @@
     <string name="install_you_allow">Lo que permites</string>
     <string name="settings_loosens">Debilita una protección</string>
     <string name="settings_exact">Valores exactos</string>
+    <string name="settings_change_said">%1$s: %2$s. %3$s: %4$s.</string>
     <string name="settings_programs">Programas que se ejecutarán</string>
     <string name="settings_files">Archivos de ajustes</string>
     <string name="settings_not_shown">Partes que esta aplicación no puede mostrar</string>

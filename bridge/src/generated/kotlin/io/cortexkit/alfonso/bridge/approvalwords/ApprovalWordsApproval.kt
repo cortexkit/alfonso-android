@@ -207,6 +207,12 @@ data class TextWords(
     val label: Sentence,
     /** What stands in its place or in the button until it is read. */
     val status: Sentence?,
+    /**
+     * Sentences of the service that asks about the text, such as what a lasting yes allows from then on, or that a
+     * deletion can't be undone. **All of them have to stand above the text,** each as a paragraph of its own. The text
+     * itself stays in English and has them, too, so there are none when the card is shown in English.
+     */
+    val notes: List<Sentence>,
 )
 
 /** App words around the project and programs on a command card. */

@@ -90,7 +90,7 @@ class InstallTest : ScreenTest() {
         val heard = ArrayList<Any>()
         screen(sheet(lead, heard = heard)) {
             mainClock.advanceTimeBy(1_000)
-            onNodeWithText("Install with your fingerprint").performTouchInput { click() }
+            onNodeWithText("Install, then verify it’s you").performTouchInput { click() }
             onNodeWithText("Cancel").performTouchInput { click() }
             assertEquals(listOf<Any>(OnCatalog.Yes(Drawn(Version(7), ChoicesVersion(3), "review-1", "d1")), OnCatalog.CloseSheet), heard)
         }
@@ -102,7 +102,7 @@ class InstallTest : ScreenTest() {
         var shown by mutableStateOf(lead)
         screen({ sheet(shown, heard = heard)() }) {
             mainClock.advanceTimeBy(1_000)
-            val button = onNodeWithText("Install with your fingerprint")
+            val button = onNodeWithText("Install, then verify it’s you")
             button.performTouchInput { down(center) }
             shown = lead.copy(version = Version(8), review = installPersona.copy(id = "review-9", digest = "d9"))
             waitForIdle()
@@ -118,7 +118,7 @@ class InstallTest : ScreenTest() {
             val heard = ArrayList<Any>()
             screen(sheet(sheet(addPersona, installPersona, noYes = no), heard = heard)) {
                 mainClock.advanceTimeBy(1_000)
-                onNodeWithText("Install with your fingerprint").performTouchInput { click() }
+                onNodeWithText("Install, then verify it’s you").performTouchInput { click() }
                 waitForIdle()
                 assertTrue("$no: $heard", heard.none { it is OnCatalog.Yes })
             }
@@ -133,7 +133,7 @@ class InstallTest : ScreenTest() {
             // The pale yes only leads to the box, also from the tab that has none.
             opens("Details")
             assertTrue(onAllNodesWithText("Allow more access for GitHub activity").fetchSemanticsNodes().isEmpty())
-            onNodeWithText("Update with your fingerprint").performTouchInput { click() }
+            onNodeWithText("Update, then verify it’s you").performTouchInput { click() }
             waitForIdle()
             onNodeWithText("Allow more access for GitHub activity").performTouchInput { click() }
             assertEquals(listOf<Any>(OnCatalog.TickAccess(Version(7), "@cortexkit/flow-github", true)), heard)
@@ -181,7 +181,7 @@ class InstallTest : ScreenTest() {
         val heard = ArrayList<Any>()
         screen(sheet(ticked(wasRead = false), heard = heard)) {
             mainClock.advanceTimeBy(1_000)
-            assertTrue(onAllNodesWithText("Install with your fingerprint", substring = true).fetchSemanticsNodes().isEmpty())
+            assertTrue(onAllNodes(hasText("Install") and hasClickAction()).fetchSemanticsNodes().isEmpty())
             draw()
             assertTrue("the first tab doesn't have them: $heard", heard.isEmpty())
             // The first press only opens the tab on which they stand.
@@ -214,7 +214,7 @@ class InstallTest : ScreenTest() {
                 }
                 assertEquals("a tab grants nothing, ticks nothing and asks for nothing", emptyList<Any>(), heard)
                 opens("Details")
-                onNodeWithText("Update with your fingerprint").performTouchInput { click() }
+                onNodeWithText(yesWords(its)).performTouchInput { click() }
                 waitForIdle()
                 val drawn = its.review!!.let { Drawn(its.version, its.choices, it.id, it.digest) }
                 assertEquals(if (its.canSayYes) listOf<Any>(OnCatalog.Yes(drawn)) else emptyList(), heard)

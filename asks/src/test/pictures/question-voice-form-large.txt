@@ -22,10 +22,9 @@ field “What should stand on top?, The upper path”  16,521 274x61
 button “Dictate text in this field”  298,536 44x44
 text “One line is enough.”  22,588 210.7x34.7
     22,588 210.7x34.7 One line is enough.
-button “Send answers”  16,640.7 328x52
-    92,648.3 176x37 Send answers
-heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,718.7 316x67.3
-    22,718.7 316x67.3 in 2 lines ASK JUNIPER A QUESTION
-field “Ask Juniper a question, Ask for clarification, ”  16,794 328x26
-    16,794 200x37 
-    32,807 241.3x40.3 Ask for clarification
+button “Send answers”  16,640.7 328x67
+    92,655.7 176x37 Send answers
+heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,733.7 316x67.3
+    22,733.7 316x67.3 in 2 lines ASK JUNIPER A QUESTION
+field “Ask Juniper a question, Ask for clarification, ”  16,809 328x11
+    16,809 200x37 

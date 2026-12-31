@@ -1,11 +1,11 @@
 sheet “Report this”  0,64 360x756
-button “Cancel”  16,92 95x44
-    34,101 59x26 Cancel
-button “Send”  264,92 80x44
-    282,101 44x26 Send
-heading “Report this”  124,99 111.3x30
-    124,99 111.3x30 Report this
-one of several “Help with something illegal or dangerous”, not chosen  16,146 328x100
+button “Cancel”  16,90 95x50
+    34,102 59x26 Cancel
+button “Send”  264,90 80x50
+    282,102 44x26 Send
+heading “Report this”  124,100 111.3x30
+    124,100 111.3x30 Report this
+one of several “Help with something illegal or dangerous”, not chosen  16,148 328x98
     64,153.3 264x80.7 in 2 lines Help with something illegal or dangerous
 one of several “Deceives people”, not chosen  16,246 328x64.3
     64,258 203.7x40.3 Deceives people

@@ -17,8 +17,8 @@ text “Service connection, Linear, The server supplies the tool list.”  16,27
 text “URL, https://Mcp.example.com/Team-A/mcp”  16,357 288x39
     64,368 84x20 URL
     156,368 132x40 in 2 lines https://Mcp.example.com/Team-A/mcp
-button “Install, then verify it’s you”  16,396 288x52
-    75.7,411.7 183.3x21 Install, then verify it’s you
+button “Install”  16,396 288x52
+    137.7,411.7 44.7x21 Install
 button “Check again”  16,458 288x52
     115.7,473.7 88.7x21 Check again
 button “Cancel”  16,520 288x52

@@ -537,10 +537,10 @@
     <string name="approval_sealed_not_sent">无法发送。没有作出任何回答。</string>
     <string name="approval_capabilities">它能做什么</string>
     <string name="details">详细信息</string>
-    <string name="check_allow_fingerprint">允许，用指纹验证</string>
-    <string name="check_allow_face">允许，用面容验证</string>
-    <string name="check_allow_screen_lock">允许，用锁屏密码验证</string>
     <string name="check_on">在 %1$s 上</string>
+    <string name="check_said_fingerprint">用指纹验证</string>
+    <string name="check_said_face">用面容验证</string>
+    <string name="check_said_screen_lock">用锁屏密码验证</string>
     <string name="welcome_text">你的 Fonso 在你自己的电脑上运行。无论身在何处，你都可以在这里和它们聊天、回答它们的问题，并批准它们要做的事。</string>
     <string name="welcome_start">开始使用</string>
     <string name="sign_in_title">登录 CortexKit</string>
@@ -1406,9 +1406,6 @@
     <string name="lasts_installed">直到这个版本被卸载或更换</string>
     <string name="how_long">有效时长</string>
     <string name="act_approve">批准</string>
-    <string name="with_fingerprint">%1$s，用指纹验证</string>
-    <string name="with_face">%1$s，用面容验证</string>
-    <string name="with_screen_lock">%1$s，用锁屏密码验证</string>
     <string name="permission_install_use">安装并允许这项访问权限吗？</string>
     <plurals name="permission_replaces">
         <item quantity="other">取代以前的 %1$d 项权限</item>
@@ -1421,6 +1418,7 @@
     <string name="install_you_allow">你将允许的内容</string>
     <string name="settings_loosens">会削弱一项保护</string>
     <string name="settings_exact">具体的值</string>
+    <string name="settings_change_said">%1$s：%2$s。%3$s：%4$s。</string>
     <string name="settings_programs">批准后将运行的程序</string>
     <string name="settings_files">设置文件</string>
     <string name="settings_not_shown">这个应用无法显示的部分</string>

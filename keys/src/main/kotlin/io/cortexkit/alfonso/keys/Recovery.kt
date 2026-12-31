@@ -103,7 +103,7 @@ sealed interface ToRecovery {
  */
 @Composable
 fun RecoveryScreen(
-    page: RecoveryPage?, means: Means, does: (OnRecovery) -> Unit, goes: (ToRecovery) -> Unit,
+    page: RecoveryPage?, means: Means?, does: (OnRecovery) -> Unit, goes: (ToRecovery) -> Unit,
     leftBehind: List<String?> = emptyList(), sawLeftBehind: () -> Unit = {},
     actions: TroubleActions? = null,
 ) = when (page) {
@@ -119,7 +119,7 @@ fun RecoveryScreen(
 
 @Composable
 private fun AskedFile(
-    card: CardPage, means: Means, does: (OnRecovery) -> Unit, goes: (ToRecovery) -> Unit,
+    card: CardPage, means: Means?, does: (OnRecovery) -> Unit, goes: (ToRecovery) -> Unit,
     leftBehind: List<String?>, sawLeftBehind: () -> Unit,
     actions: TroubleActions?,
 ) {
@@ -247,7 +247,7 @@ private fun markOf(mark: RecoveryMark, stage: Stage): StepMark = when (mark) {
 }
 
 @Composable
-private fun Buttons(making: MakingNow, computer: ComputerName?, means: Means, touches: (Touch) -> Unit, goes: (ToRecovery) -> Unit) {
+private fun Buttons(making: MakingNow, computer: ComputerName?, means: Means?, touches: (Touch) -> Unit, goes: (ToRecovery) -> Unit) {
     val page = making.page
     val stage = page.stage
     // The core takes no touch before this moment, so that a finger that wanted something else doesn't meet a new button. It doesn't look ready either.
@@ -255,7 +255,7 @@ private fun Buttons(making: MakingNow, computer: ComputerName?, means: Means, to
     Failure(page.line?.let { say(RecoveryWords.line(it, computer)) })
     when (stage) {
         Stage.Asked -> {
-            if (page.make == Make.Works) MainButton(say(RecoveryWords.make(means)), { touches(Touch.Make) }, look = look, sign = Sign.Finger)
+            if (page.make == Make.Works) MainButton(say(RecoveryWords.button(Touch.Make)), { touches(Touch.Make) }, look = look, check = means)
             else if ((page.make as? Make.Not)?.why == NoMake.NotHere(NotHere.NoScreenLock)) MainButton(say(R.string.open_settings), { goes(ToRecovery.LockSettings) })
         }
         Stage.CannotLock -> if (page.make == Make.Works) MainButton(say(RecoveryWords.button(Touch.AnotherManager)), { touches(Touch.AnotherManager) }, look = look)

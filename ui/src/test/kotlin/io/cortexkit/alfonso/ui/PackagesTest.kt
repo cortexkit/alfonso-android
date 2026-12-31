@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.fonsoName
 import org.junit.Assert.assertEquals
@@ -79,7 +80,7 @@ class PackagesTest : ScreenTest() {
     fun `a sheet with a long list and buttons`() = looks("sheet-foot", displays) {
         Page(own("Tidy the board"), {}, say(R.string.page_back)) {}
         ListSheet({}, own("Update this flow?"), isAboutOne = true, foot = {
-            MainButton(own("Update with your fingerprint"), {}, sign = Sign.Finger)
+            MainButton(own("Update"), {}, check = Means.Fingerprint)
             MainButton(own("Cancel"), {}, look = ButtonLook.Plain)
         }) {
             item("head") { PackageHead(PackageSign(Sign.Flow), own("Tidy the board"), Publisher(own("CortexKit · 4.8.0 → 5.0.0"), seal), null) }

@@ -17,6 +17,7 @@ import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.permissions.Asking
 import io.cortexkit.alfonso.bridge.permissions.HolderPage
 import io.cortexkit.alfonso.bridge.permissions.RowKey
+import io.cortexkit.alfonso.words.Means
 
 // The screens with the sentences that the core really has for these pages, in the language of the phone. So no test writes them down a second time.
 
@@ -61,4 +62,4 @@ internal fun HolderScreen(
 internal fun AskingSheet(
     asking: Asking, cannotSign: NotHere?, check: ApprovalCheck, reasons: Reasons = NoReasons, alsoEnds: AlsoEnds? = null, warnings: List<PermissionWarning> = emptyList(),
     does: (OnPermissions) -> Unit,
-) = AskingSheet(asking, inWords(PermissionsShown.Question, asking, cannotSign, check).words.asking, cannotSign, reasons, alsoEnds, warnings, does)
+) = AskingSheet(asking, inWords(PermissionsShown.Question, asking, cannotSign, check).words.asking, cannotSign, Means.valueOf(check.name), reasons, alsoEnds, warnings, does)

@@ -636,6 +636,21 @@ impl Work {
 
     /// Gives a word of the driver to the part that it's for.
     fn hears(&mut self, report: Report, now: Time) {
+        let report = match report {
+            Report::LookNotSent(look) => {
+                if self
+                    .calling
+                    .as_ref()
+                    .is_some_and(|its| its.has_asked(look.0))
+                {
+                    self.tells_the_calls(now, |calling| calling.look_was_not_sent(look));
+                    return;
+                }
+                // Other readers treat a look that didn't leave like any look with no answer.
+                Report::Looked(look, None, None)
+            }
+            other => other,
+        };
         match report {
             Report::Membership(membership) => self.join(membership, now),
             Report::ChangeEnded(change, end) if self.approval_keys.is_registering(change) => {

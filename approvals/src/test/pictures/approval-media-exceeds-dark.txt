@@ -26,7 +26,7 @@ text “This request exceeds 2 allowances and a spending limit.”  24,511 312x4
 text “Mara · Video, One-off $2.00 · $0.12 left”  16,559 328x10
 text “The provider may charge more than the reserved amount.”  24,577 312x40
     24,577 312x40 in 2 lines The provider may charge more than the reserved amount.
-button “Approve once, Verify it’s you to approve”  16,623 328x63
+button “Approve once, with your fingerprint, Approve once, Verify it’s you to approve”  16,623 328x63
     145,634 98.7x21 Approve once
     123.7,657 141x18 Verify it’s you to approve
 button “Decline”  16,696 328x52

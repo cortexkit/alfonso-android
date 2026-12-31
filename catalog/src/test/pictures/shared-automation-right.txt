@@ -24,8 +24,8 @@ text “Board reminders, Automation, Already installed”  16,446 328x63
 text “@cortexkit/flow-board-tidy, Version 9.0.4”  16,509 328x59
     32,521 195.7x21 @cortexkit/flow-board-tidy
     32,542 76x18 Version 9.0.4
-button “Update, then verify it’s you”  16,568 328x52
-    99,583.7 190x21 Update, then verify it’s you
+button “Update”  16,568 328x52
+    154.3,583.7 51.3x21 Update
 text “Allow the new access above first.”  24,630 192x18
     24,630 192x18 Allow the new access above first.
 button “Check again”  16,662 328x52

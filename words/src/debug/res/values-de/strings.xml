@@ -569,10 +569,10 @@
     <string name="approval_sealed_not_sent">Das konnte nicht gesendet werden. Die Anfrage wurde nicht beantwortet.</string>
     <string name="approval_capabilities">Was damit möglich ist</string>
     <string name="details">Details</string>
-    <string name="check_allow_fingerprint">Mit deinem Fingerabdruck erlauben</string>
-    <string name="check_allow_face">Mit deinem Gesicht erlauben</string>
-    <string name="check_allow_screen_lock">Mit deiner Bildschirmsperre erlauben</string>
     <string name="check_on">auf %1$s</string>
+    <string name="check_said_fingerprint">mit deinem Fingerabdruck</string>
+    <string name="check_said_face">mit deinem Gesicht</string>
+    <string name="check_said_screen_lock">mit deiner Bildschirmsperre</string>
     <string name="welcome_text">Deine Fonsos laufen auf deinem eigenen Computer. Hier sprichst du mit ihnen, beantwortest ihre Fragen und genehmigst, was sie tun, egal wo du bist.</string>
     <string name="welcome_start">Los geht’s</string>
     <string name="sign_in_title">Bei CortexKit anmelden</string>
@@ -1465,9 +1465,6 @@
     <string name="lasts_installed">Solange diese Version installiert ist</string>
     <string name="how_long">Wie lange</string>
     <string name="act_approve">Genehmigen</string>
-    <string name="with_fingerprint">%1$s (mit deinem Fingerabdruck)</string>
-    <string name="with_face">%1$s (mit deinem Gesicht)</string>
-    <string name="with_screen_lock">%1$s (mit deiner Bildschirmsperre)</string>
     <string name="permission_install_use">Installieren und diesen Zugriff erlauben?</string>
     <plurals name="permission_replaces">
         <item quantity="one">Ersetzt eine frühere Berechtigung</item>
@@ -1481,6 +1478,7 @@
     <string name="install_you_allow">Was du erlaubst</string>
     <string name="settings_loosens">Schwächt einen Schutz</string>
     <string name="settings_exact">Genaue Werte</string>
+    <string name="settings_change_said">%1$s: %2$s. %3$s: %4$s.</string>
     <string name="settings_programs">Programme, die dann laufen</string>
     <string name="settings_files">Einstellungsdateien</string>
     <string name="settings_not_shown">Teile, die diese App nicht anzeigen kann</string>

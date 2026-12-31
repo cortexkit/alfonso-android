@@ -23,8 +23,8 @@ text “Keep this Fonso's forgotten work and dependencies visible without changi
 text “Can read, How busy this Fonso is: its status, model and chat, and counts of its work, questions and messages. It can't see what they say., What's on this Fonso's board”  16,518 328x36
     64,529 84x20 Can read
     156,529 172x100 in 5 lines How busy this Fonso is: its status, model and chat, and counts of its work, questions and messages. It can't see what they say.
-button “Update, then verify it’s you”, can't be pressed  16,554 328x52
-    99,569.7 190x21 Update, then verify it’s you
+button “Update”, can't be pressed  16,554 328x52
+    154.3,569.7 51.3x21 Update
 text “This update deletes what the automation has saved. Approve it in Alfonso on a computer.”  24,612 312x36
     24,612 312x36 in 2 lines This update deletes what the automation has saved. Approve it in Alfonso on a computer.
 button “Check again”  16,662 328x52

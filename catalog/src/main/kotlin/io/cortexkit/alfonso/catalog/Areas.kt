@@ -32,7 +32,7 @@ class Around(
     val isOnTop: Boolean,
     /** Another number when the core began anew. It then knows only what the area was opened with. */
     val core: Long,
-    val means: Means,
+    val means: Means?,
     val fonsos: List<KnownFonso>,
     /** Whether the page on which something is turned on for one Fonso can be opened. */
     val leadsToMadeOf: Boolean,

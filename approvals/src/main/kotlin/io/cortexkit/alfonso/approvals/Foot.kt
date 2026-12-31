@@ -46,6 +46,7 @@ import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.ui.saidAs
 import io.cortexkit.alfonso.ui.things.packagesOf
 import io.cortexkit.alfonso.ui.things.rememberOffers
+import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.bridge.approvalwords.Shown
 
@@ -65,6 +66,7 @@ internal class Foot(
     private val page: Page, private val taps: Taps, private val goes: (ToApproval) -> Unit, private val wasSeen: Boolean, private val goesOn: () -> Unit,
     private val opensRows: (String) -> Unit, private val answers: (String) -> Unit,
     private val words: Shown,
+    private val means: Means?,
     private val computerRefusesPhone: Boolean,
 ) {
     /** While a newer card is on its way the page stands as it was, and the core does nothing with what is pressed. */
@@ -153,7 +155,7 @@ internal class Foot(
         }
         MainButton(
             folder?.let { say(it.button) } ?: titleOf(one), { if (one.opensRows) opensRows(one.id) else answers(one.id) }, press, look,
-            if (one.needsCheck) Sign.Finger else null, below = belowOf(one),
+            below = belowOf(one), check = checkOf(one),
         )
         if ((one.pale as? Pale.NotHere)?.why == NotHere.NoScreenLock) SetsUpLock()
     }
@@ -161,7 +163,7 @@ internal class Foot(
     /** The yes itself, on the sheet with everything that it allows. */
     @Composable
     fun YesOnSheet(one: Offer) = key(one.id) {
-        MainButton(titleOf(one), { answers(one.id) }, if (one.isReady) Press.Yes else press(one), if (one.isArmed) ButtonLook.Armed else ButtonLook.Dark, if (one.needsCheck) Sign.Finger else null, below = listOfNotNull(hintOf(one), thenATap(one)))
+        MainButton(titleOf(one), { answers(one.id) }, if (one.isReady) Press.Yes else press(one), if (one.isArmed) ButtonLook.Armed else ButtonLook.Dark, below = listOfNotNull(hintOf(one), thenATap(one)), check = checkOf(one))
     }
 
     /** One that stands apart. The first press only arms it, and then its words say what the next one does. */
@@ -170,12 +172,14 @@ internal class Foot(
         Column {
             MainButton(
                 titleOf(one), { if (one.opensRows) opensRows(one.id) else answers(one.id) }, press(one), if (one.isArmed) ButtonLook.Armed else if (one.allows) ButtonLook.DangerPlain else ButtonLook.Plain,
-                if (one.needsCheck) Sign.Finger else null, below = listOfNotNull(one.detail?.cardWords()) + allowedBy(one),
+                below = listOfNotNull(one.detail?.cardWords()) + allowedBy(one), check = checkOf(one),
             )
             // Below the button and not on it: so nothing moves under a finger that is about to press again.
             hintOf(one)?.let { News { Box(Modifier.padding(horizontal = 24.dp).padding(bottom = 10.dp)) { Paragraph(it, Letters.Second, if (one.isArmed) Tone.Amber else Tone.Soft) } } }
         }
     }
+
+    private fun checkOf(one: Offer) = means.takeIf { one.needsCheck }
 
     private val Offer.opensRows get() = signs?.rows?.let { it.onASheet && !it.wasRead } == true
 
@@ -235,7 +239,7 @@ internal class Foot(
         val yes = signed.yes
         val noYes = signed.noYes
         if (yes != null && signed.programCanBeShown(words.signed)) key("yes ${yes.choice.id}") {
-            words.signed?.yes?.let { MainButton(say(it), taps::allow, look = if (yes.isArmed) ButtonLook.Armed else ButtonLook.Dark, sign = Sign.Finger) }
+            words.signed?.yes?.let { MainButton(say(it), taps::allow, look = if (yes.isArmed) ButtonLook.Armed else ButtonLook.Dark, check = means) }
         } else if (noYes != null) {
             val isWorking = noYes == NoYes.NotReadYet || (noYes as? NoYes.NotHere)?.why == NotHere.Preparing
             words.signed?.noYes.orEmpty().forEach { Because(say(it), isWorking) }

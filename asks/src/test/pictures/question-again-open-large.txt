@@ -18,7 +18,7 @@ heading “Your answer, YOUR ANSWER”  22,509 205.3x35.3
 field “Your answer, Type an answer, ”  16,552.3 328x59.3
     16,552.3 200x37 
     32,565.3 195x40.3 Type an answer
-button “Send answer”, can't be pressed  156,614.3 176x42.3
+button “Send answer”, can't be pressed  156,612.3 176x46.3
     169,620.3 150x30.3 Send answer
 text “Type an answer first.”  97.3,665.7 230.7x34.7
     97.3,665.7 230.7x34.7 Type an answer first.

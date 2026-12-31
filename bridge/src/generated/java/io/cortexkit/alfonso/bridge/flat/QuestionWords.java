@@ -31,47 +31,52 @@ public final class QuestionWords extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence title(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence whom() { return whom(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence whom(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence sentence() { return sentence(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence sentence(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence mail(int j) { return mail(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence mail(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj, int j) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int mailLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence mail(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj, int j) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int mailLength() { int o = __offset(10); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector mailVector() { return mailVector(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector mailVector(io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector mailVector(io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence afterwards(int j) { return afterwards(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence afterwards(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj, int j) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int afterwardsLength() { int o = __offset(10); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence afterwards(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj, int j) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int afterwardsLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector afterwardsVector() { return afterwardsVector(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector afterwardsVector(io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector afterwardsVector(io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.ChoiceWords choices(int j) { return choices(new io.cortexkit.alfonso.bridge.flat.ChoiceWords(), j); }
-  public io.cortexkit.alfonso.bridge.flat.ChoiceWords choices(io.cortexkit.alfonso.bridge.flat.ChoiceWords obj, int j) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int choicesLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.ChoiceWords choices(io.cortexkit.alfonso.bridge.flat.ChoiceWords obj, int j) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int choicesLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.ChoiceWords.Vector choicesVector() { return choicesVector(new io.cortexkit.alfonso.bridge.flat.ChoiceWords.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.ChoiceWords.Vector choicesVector(io.cortexkit.alfonso.bridge.flat.ChoiceWords.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.ChoiceWords.Vector choicesVector(io.cortexkit.alfonso.bridge.flat.ChoiceWords.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createQuestionWords(FlatBufferBuilder builder,
       int titleOffset,
       int whomOffset,
+      int sentenceOffset,
       int mailOffset,
       int afterwardsOffset,
       int choicesOffset) {
-    builder.startTable(5);
+    builder.startTable(6);
     QuestionWords.addChoices(builder, choicesOffset);
     QuestionWords.addAfterwards(builder, afterwardsOffset);
     QuestionWords.addMail(builder, mailOffset);
+    QuestionWords.addSentence(builder, sentenceOffset);
     QuestionWords.addWhom(builder, whomOffset);
     QuestionWords.addTitle(builder, titleOffset);
     return QuestionWords.endQuestionWords(builder);
   }
 
-  public static void startQuestionWords(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startQuestionWords(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(0, titleOffset, 0); }
   public static void addWhom(FlatBufferBuilder builder, int whomOffset) { builder.addOffset(1, whomOffset, 0); }
-  public static void addMail(FlatBufferBuilder builder, int mailOffset) { builder.addOffset(2, mailOffset, 0); }
+  public static void addSentence(FlatBufferBuilder builder, int sentenceOffset) { builder.addOffset(2, sentenceOffset, 0); }
+  public static void addMail(FlatBufferBuilder builder, int mailOffset) { builder.addOffset(3, mailOffset, 0); }
   public static int createMailVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startMailVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addAfterwards(FlatBufferBuilder builder, int afterwardsOffset) { builder.addOffset(3, afterwardsOffset, 0); }
+  public static void addAfterwards(FlatBufferBuilder builder, int afterwardsOffset) { builder.addOffset(4, afterwardsOffset, 0); }
   public static int createAfterwardsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startAfterwardsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addChoices(FlatBufferBuilder builder, int choicesOffset) { builder.addOffset(4, choicesOffset, 0); }
+  public static void addChoices(FlatBufferBuilder builder, int choicesOffset) { builder.addOffset(5, choicesOffset, 0); }
   public static int createChoicesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startChoicesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endQuestionWords(FlatBufferBuilder builder) {

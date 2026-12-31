@@ -1,5 +1,9 @@
 package io.cortexkit.alfonso
 
+import android.app.LocaleManager
+import android.content.Context
+import android.content.res.Resources
+import android.os.Build
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +18,19 @@ import io.cortexkit.alfonso.bridge.call.State
 import io.cortexkit.alfonso.navigation.Where
 import java.security.SecureRandom
 
+internal fun callLanguage(app: () -> String?, phone: () -> String?): String? = app() ?: phone()
+
+internal fun callLanguage(context: Context): String? {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val manager = context.getSystemService(LocaleManager::class.java)
+        if (manager != null) {
+            return callLanguage({ manager.applicationLocales[0]?.toLanguageTag() }, { manager.systemLocales[0]?.toLanguageTag() })
+        }
+    }
+    // The app's resources can fall back to a translation that isn't the phone's first language.
+    return Resources.getSystem().configuration.locales[0]?.toLanguageTag()
+}
+
 /**
  * Whether the page of a call lies over the other pages, and what may be seen of the app while the phone is locked. There's one for the process,
  * because a call outlives the activity. Only the main thread uses it.
@@ -24,11 +41,13 @@ import java.security.SecureRandom
  * @param command tells the core what the person does.
  * @param hangUp ends a call on this phone without waiting for the core, and tells the core.
  * @param startCamera asks for the permission first.
+ * @param language reads the current locale for a new call.
  * @param onLock called whenever [isLocked] has changed.
  */
 @Stable
 internal class CallPlace(
     private val command: (CallNumber, OnCall, (End) -> Unit) -> Unit, private val hangUp: (CallNumber) -> Unit, private val startCamera: (CallNumber) -> Unit,
+    private val language: () -> String?,
     private val onLock: () -> Unit,
 ) {
     /** The page of the call as the core has made it last. */
@@ -56,7 +75,7 @@ internal class CallPlace(
         val number = CallNumber(random.nextLong(), random.nextLong())
         starting = number
         opens()
-        command(number, OnCall.Begin(fonso)) { ends(number, fonso, it) }
+        command(number, OnCall.Begin(fonso, language())) { ends(number, fonso, it) }
     }
 
     // ---- The question before the first call with a provider ----

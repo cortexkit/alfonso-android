@@ -51,6 +51,7 @@ import io.cortexkit.alfonso.bridge.Lacks
 import io.cortexkit.alfonso.bridge.Leaves
 import io.cortexkit.alfonso.bridge.LeavingFacts
 import io.cortexkit.alfonso.bridge.LeavingStep
+import io.cortexkit.alfonso.bridge.LeftOutWords
 import io.cortexkit.alfonso.bridge.LinkIn
 import io.cortexkit.alfonso.bridge.LinkedHeading
 import io.cortexkit.alfonso.bridge.ListChange
@@ -189,6 +190,7 @@ import io.cortexkit.alfonso.bridge.flat.LeavesVariant as FlatLeavesVariant
 import io.cortexkit.alfonso.bridge.flat.LeavingFacts as FlatLeavingFacts
 import io.cortexkit.alfonso.bridge.flat.LeavingStep as FlatLeavingStep
 import io.cortexkit.alfonso.bridge.flat.LeavingStepVariant as FlatLeavingStepVariant
+import io.cortexkit.alfonso.bridge.flat.LeftOutWords as FlatLeftOutWords
 import io.cortexkit.alfonso.bridge.flat.LinkIn as FlatLinkIn
 import io.cortexkit.alfonso.bridge.flat.LinkInVariant as FlatLinkInVariant
 import io.cortexkit.alfonso.bridge.flat.LinkedHeading as FlatLinkedHeading
@@ -2307,12 +2309,14 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
     fun questionWords(from: QuestionWords): Int {
         val title = all.sentences.inSentencesSentence(from.title)
         val whom = all.sentences.inSentencesSentence(from.whom)
+        val sentence = from.sentence?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val mail = places(from.mail) { all.sentences.inSentencesSentence(it) }
         val afterwards = places(from.afterwards) { all.sentences.inSentencesSentence(it) }
         val choices = places(from.choices) { choiceWords(it) }
         FlatQuestionWords.startQuestionWords(to)
         FlatQuestionWords.addTitle(to, title)
         FlatQuestionWords.addWhom(to, whom)
+        FlatQuestionWords.addSentence(to, sentence)
         FlatQuestionWords.addMail(to, mail)
         FlatQuestionWords.addAfterwards(to, afterwards)
         FlatQuestionWords.addChoices(to, choices)
@@ -2334,7 +2338,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         val title = all.sentences.inSentencesSentence(from.title)
         val some = from.some?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val parts = places(from.parts) { partWords(it) }
-        val leftOut = places(from.leftOut) { all.sentences.inSentencesSentence(it) }
+        val leftOut = places(from.leftOut) { leftOutWords(it) }
         val afterwards = places(from.afterwards) { all.sentences.inSentencesSentence(it) }
         val button = from.button?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val scroll = from.scroll?.let { all.sentences.inSentencesSentence(it) } ?: 0
@@ -2360,9 +2364,18 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         return FlatPartWords.endPartWords(to)
     }
 
+    fun leftOutWords(from: LeftOutWords): Int {
+        val name = from.name?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val reason = all.sentences.inSentencesSentence(from.reason)
+        FlatLeftOutWords.startLeftOutWords(to)
+        FlatLeftOutWords.addName(to, name)
+        FlatLeftOutWords.addReason(to, reason)
+        return FlatLeftOutWords.endLeftOutWords(to)
+    }
+
     fun insteadWords(from: InsteadWords): Int {
         val title = from.title?.let { all.sentences.inSentencesSentence(it) } ?: 0
-        val leftOut = places(from.leftOut) { all.sentences.inSentencesSentence(it) }
+        val leftOut = places(from.leftOut) { leftOutWords(it) }
         FlatInsteadWords.startInsteadWords(to)
         FlatInsteadWords.addTitle(to, title)
         FlatInsteadWords.addLeftOut(to, leftOut)

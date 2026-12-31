@@ -400,17 +400,20 @@ extern "system" fn card<'a>(
     real: jlong,
     steady: jlong,
     picks: JByteArray<'a>,
+    language: JByteArray<'a>,
 ) -> JByteArray<'a> {
     env.with_env(|env: &mut Env<'a>| -> Result<_> {
         let card = bytes(env, &card)?;
         let vault = bytes(env, &vault)?;
         let picks = bytes(env, &picks)?;
+        let language = bytes(env, &language)?;
         let recorded = cards::Recorded {
             card: &card,
             vault: &String::from_utf8_lossy(&vault),
             real,
             steady,
             picks: &picks,
+            language: &String::from_utf8_lossy(&language),
         };
         let words = "Dear Anna, the tide tables are ready. ";
         let made = cards::open(&recorded, |size| words.chars().cycle().take(size).collect());
@@ -455,6 +458,25 @@ extern "system" fn in_words<'a>(
     env.with_env(|env: &mut Env<'a>| -> Result<_> {
         let page = bytes(env, &page)?;
         env.byte_array_from_slice(&worded::page(&page).bytes)
+    })
+    .resolve::<ExceptionWithoutWords>()
+}
+
+#[unsafe(export_name = "Java_io_cortexkit_alfonso_bridge_TestHooks_removal")]
+extern "system" fn removal<'a>(
+    mut env: EnvUnowned<'a>,
+    _: JObject<'a>,
+    which: JByteArray<'a>,
+    language: JByteArray<'a>,
+) -> JByteArray<'a> {
+    env.with_env(|env: &mut Env<'a>| -> Result<_> {
+        let which = bytes(env, &which)?;
+        let language = bytes(env, &language)?;
+        let page = examples::removal::page(
+            &String::from_utf8_lossy(&which),
+            &String::from_utf8_lossy(&language),
+        );
+        env.byte_array_from_slice(&page)
     })
     .resolve::<ExceptionWithoutWords>()
 }

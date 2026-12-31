@@ -23,8 +23,8 @@ text “You can approve before connecting. Each one starts working once it’s c
     24,506 312x36 in 2 lines You can approve before connecting. Each one starts working once it’s connected.
 text “Expires in 10 min”  24,556 98.7x18
     24,556 98.7x18 Expires in 10 min
-button “Install, then verify it’s you”  16,600 328x52
-    102.3,615.7 183.3x21 Install, then verify it’s you
+button “Install”  16,600 328x52
+    157.7,615.7 44.7x21 Install
 button “Check again”  16,662 328x52
     135.7,677.7 88.7x21 Check again
 button “Cancel”  16,724 328x52

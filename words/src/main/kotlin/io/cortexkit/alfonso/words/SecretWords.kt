@@ -525,9 +525,8 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
         }
     }
 
-    /** "Delete with your fingerprint". While Android asks, it says that it waits. */
-    fun yes(question: DeleteQuestion, means: Means): Sentence =
-        if (question.isSigning) say(R.string.approval_verifying) else means.with(R.string.secret_delete_yes)
+    /** "Delete". While Android asks, it says that it waits. */
+    fun yes(question: DeleteQuestion): Sentence = say(if (question.isSigning) R.string.approval_verifying else R.string.secret_delete_yes)
 
     // ---- Adding one ----
 

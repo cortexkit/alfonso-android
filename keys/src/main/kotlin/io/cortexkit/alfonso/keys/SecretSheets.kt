@@ -82,7 +82,7 @@ import io.cortexkit.alfonso.words.size
 
 /** What lies over the secrets. Each sheet belongs to the vault from whose list it was opened: the core ends it when the list is another one's. */
 @Composable
-internal fun SecretSheet(sheet: Sheet, page: SecretsPage, means: Means, does: (OnSecrets) -> Unit) {
+internal fun SecretSheet(sheet: Sheet, page: SecretsPage, means: Means?, does: (OnSecrets) -> Unit) {
     val words = secretWords(page)
     when (sheet) {
         is Sheet.Revoke -> RevokeSheet(sheet.revokeQuestion, words, does)
@@ -126,7 +126,7 @@ private fun RevokeReportedSheet(question: ReportQuestion, words: SecretWords, do
 }
 
 @Composable
-private fun DeleteSheet(question: DeleteQuestion, page: SecretsPage, means: Means, words: SecretWords, does: (OnSecrets) -> Unit) {
+private fun DeleteSheet(question: DeleteQuestion, page: SecretsPage, means: Means?, words: SecretWords, does: (OnSecrets) -> Unit) {
     val closes = { does(OnSecrets.Dismiss(question.id)) }
     val heading = words.question(question)
     // The card can come from another computer than the page's.
@@ -137,7 +137,7 @@ private fun DeleteSheet(question: DeleteQuestion, page: SecretsPage, means: Mean
         closes, say(heading.title), heading.text?.let { say(it) }, isHeld = question.isSigning,
         foot = {
             val press = if (question.isSigning) Press.UnderWay else if (why != null) Press.Not(say(why)) else Press.Yes
-            MainButton(say(words.yes(question, means)), { does(OnSecrets.Confirm(question.id)) }, press, ButtonLook.Danger, Sign.Finger)
+            MainButton(say(words.yes(question)), { does(OnSecrets.Confirm(question.id)) }, press, ButtonLook.Danger, check = means)
             // Android asks just now, over this sheet, and has a "Cancel" of its own.
             if (!question.isSigning) MainButton(say(R.string.cancel), closes, look = ButtonLook.Plain)
         },

@@ -52,6 +52,7 @@ import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.plus
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.filed
 import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.then
@@ -282,7 +283,11 @@ private fun PageScope.permission(key: String, permission: Permission, signed: Si
                 // The label is the guard's word, and the key is what counts.
                 if (what.label != what.key) add { Exactly(what.key) }
             }
-            for ((effect, ability) in row.abilities.withIndex()) add { said?.effects?.getOrNull(effect)?.let { Line(say(it), own(ability.label)) } }
+            for ((which, ability) in row.abilities.withIndex()) add {
+                // The English name is what is signed. Where nobody has translated exactly that, it stands here itself.
+                val name = said?.abilities?.getOrNull(which)?.sentence?.let { say(it) } ?: filed(null, ability.label) ?: own(ability.label)
+                said?.effects?.getOrNull(which)?.let { Line(say(it), name) }
+            }
             said?.methods?.let { add { Inside { Fact(Sign.Filter, say(it)) } } }
             row.subject.destination?.let { add { Inside { GoesTo(it, said?.destination) } } }
             said?.signsIn?.let { add { Inside { Fact(Sign.Tick, say(it)) } } }

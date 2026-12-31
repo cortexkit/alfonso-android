@@ -182,6 +182,7 @@ internal class PermissionsReader(private val all: DownReader) {
     private val inPermissionsQuestionFleetTargets = FlatInPermissionsWhichComputer()
     private val inPermissionsQuestionHolder = FlatInPermissionsHolderKey()
     private val inPermissionsQuestionMail = FlatInPermissionsMail()
+    private val inPermissionsQuestionRead = FlatInPermissionsPermissionText()
     private val inPermissionsQuestionSilent = FlatInPermissionsComputerName()
     private val inPermissionsRemovalOnComputer = FlatInPermissionsWhichComputer()
     private val inPermissionsRowElsewhere = FlatInPermissionsElsewhere()
@@ -490,6 +491,7 @@ internal class PermissionsReader(private val all: DownReader) {
         row = RowKeyOfPermissions(from.row()),
         holder = inPermissionsHolderKey(from.holder(inPermissionsOtherRowHolder)),
         words = TheirWordsOfPermissions(from.words()),
+        namesActions = from.namesActions(),
         mail = from.mail(inPermissionsOtherRowMail)?.let { inPermissionsMail(it) },
     )
 
@@ -552,6 +554,8 @@ internal class PermissionsReader(private val all: DownReader) {
         heldBy = from.heldBy()?.let { TheirWordsOfPermissions(it) },
         subject = TheirWordsOfPermissions(from.subject()),
         sentence = from.sentence()?.let { TheirWordsOfPermissions(it) },
+        namesActions = from.namesActions(),
+        read = from.read(inPermissionsQuestionRead)?.let { inPermissionsPermissionText(it) },
         mail = from.mail(inPermissionsQuestionMail)?.let { inPermissionsMail(it) },
         removalNote = from.removalNote()?.let { TheirWordsOfPermissions(it) },
         asksAgain = from.asksAgain(),

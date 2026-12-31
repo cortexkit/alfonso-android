@@ -11,9 +11,7 @@ text “Juniper will have to ask again.”  22,463.3 316x74.7
     22,463.3 316x74.7 in 2 lines Juniper will have to ask again.
 heading “This also ends:”  22,552 181x39.7
     22,552 181x39.7 This also ends:
-text “Start test runs and releases”  22,597.7 316x30.3
-    40,597.7 298x79.3 in 2 lines Start test runs and releases
-button “Scroll down to revoke”  16,628 328x86
-    36,634 263x74 in 2 lines Scroll down to revoke
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+button “Scroll down to revoke”  16,595 328x104
+    61,610 238x74 in 2 lines Scroll down to revoke
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

@@ -2,7 +2,7 @@
 //! all apps.
 //!
 //! **What a computer has written about a permission isn't here:** what it's about, how far it goes, who holds it and what is wrong with it. The
-//! screen takes that from the rows and puts it among these sentences.
+//! screen takes that from the rows and puts it among these sentences. Only the names of what a signed permission allows have a translation here.
 
 use std::fmt;
 
@@ -280,6 +280,9 @@ pub struct QuestionWords {
     pub title: Sentence,
     /// Who has it.
     pub whom: Sentence,
+    /// The question's own [sentence](phone_permissions::Question::sentence) in the person's language. It's there when that only names what a
+    /// signed permission allows, such as "Read, Send", and all of the names are known. Otherwise the screen shows the computer's words.
+    pub sentence: Option<Sentence>,
     /// Whom a rule about mail is about, one line for each thing. A computer that isn't paired has its id beside its name here.
     pub mail: Vec<Sentence>,
     /// What a yes leads to, and where it doesn't reach.
@@ -322,8 +325,8 @@ pub struct SheetWords {
     pub some: Option<Sentence>,
     /// One for each of [`parts`](phone_permissions::Sheet::parts), in the same order.
     pub parts: Vec<PartWords>,
-    /// Why each of [`left_out`](phone_permissions::Sheet::left_out) isn't on it, in the same order.
-    pub left_out: Vec<Sentence>,
+    /// One for each of [`left_out`](phone_permissions::Sheet::left_out), in the same order.
+    pub left_out: Vec<LeftOutWords>,
     /// What a yes leads to.
     pub afterwards: Vec<Sentence>,
     /// The button that signs, or that Android is asking the person. `None` when this phone can't sign.
@@ -362,8 +365,25 @@ impl fmt::Debug for PartWords {
 pub struct InsteadWords {
     /// Why there's nothing to ask. `None` when each row has a reason of its own.
     pub title: Option<Sentence>,
-    /// The reason of each row that was left out, in the order of the rows. Empty when one reason holds for all of them.
-    pub left_out: Vec<Sentence>,
+    /// One for each row that was left out, in the order of the rows. Empty when one reason holds for all of them.
+    pub left_out: Vec<LeftOutWords>,
+}
+
+/// A permission that can't be signed together with the others.
+#[derive(Clone, PartialEq, Eq)]
+pub struct LeftOutWords {
+    /// Its [words](phone_permissions::OtherRow::words) in the person's language, when they only name what a signed permission allows and all of
+    /// the names are known. Otherwise the screen shows the computer's words.
+    pub name: Option<Sentence>,
+    /// Why it's left out.
+    pub reason: Sentence,
+}
+
+/// Without the words.
+impl fmt::Debug for LeftOutWords {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("LeftOutWords(..)")
+    }
 }
 
 /// Without the words.

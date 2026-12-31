@@ -567,6 +567,7 @@ internal class ApprovalReader(private val all: DownReader) {
     fun inApprovalBy(number: Int): ByOfApproval = ByOfApproval.entries[number]
 
     fun inApprovalOutcome(from: FlatInApprovalOutcome): OutcomeOfApproval = when (val variant = from.variant()) {
+        FlatInApprovalOutcomeVariant.Awaited -> OutcomeOfApproval.Awaited
         FlatInApprovalOutcomeVariant.Done -> OutcomeOfApproval.Done
         FlatInApprovalOutcomeVariant.NotDone -> OutcomeOfApproval.NotDone(reason = from.reason())
         FlatInApprovalOutcomeVariant.NotKnown -> OutcomeOfApproval.NotKnown
@@ -1029,6 +1030,7 @@ internal class ApprovalReader(private val all: DownReader) {
         FlatInApprovalLineVariant.NoCheck -> LineOfApproval.NoCheck(why = inApprovalNoCheck(from.why()))
         FlatInApprovalLineVariant.NotOffered -> LineOfApproval.NotOffered
         FlatInApprovalLineVariant.PhoneNotAccepted -> LineOfApproval.PhoneNotAccepted
+        FlatInApprovalLineVariant.YesNotAccepted -> LineOfApproval.YesNotAccepted
         FlatInApprovalLineVariant.NotAnswered -> LineOfApproval.NotAnswered
         FlatInApprovalLineVariant.NotSent -> LineOfApproval.NotSent
         FlatInApprovalLineVariant.Signed -> LineOfApproval.Signed(line = inApprovalSignedLine(from.line(inApprovalLineSignedLine)))

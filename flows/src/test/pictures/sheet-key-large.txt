@@ -16,7 +16,7 @@ text “harbour-tides”  58,533.3 190.7x37.3
     58,533.3 190.7x37.3 harbour-tides
 text “It can be added until 4:06 PM.”  58,575.7 272x74.7
     58,575.7 272x74.7 in 2 lines It can be added until 4:06 PM.
-button “Add key…, Key for “tide-tables”, Add key…”  58,658 137.3x42.3
+button “Add key…, Key for “tide-tables”, Add key…”  58,656 137.3x46.3
     71,664 111.3x30.3 Add key…
 text “Key for “openai””  58,708.3 202.7x37
     58,708.3 202.7x37 Key for “openai”

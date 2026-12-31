@@ -205,6 +205,10 @@ fn chat_waiting_words_distinguish_a_spending_check_from_a_limit() {
         reason(&words, stop(Why::SpendingPlacementChanged)).0,
         "The spending check was for a different key or cost. Send it again to check the current cost."
     );
+    assert_eq!(
+        reason(&words, stop(Why::CostDeclined)).0,
+        "You didn’t allow what this message costs, so it wasn’t sent."
+    );
 }
 
 #[test]

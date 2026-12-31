@@ -61,6 +61,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -71,6 +72,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -91,6 +93,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.design.TextLook
 import io.cortexkit.alfonso.words.R
@@ -148,7 +151,7 @@ fun Field(
     val name = if (showsLabel) Modifier else Modifier.semantics { contentDescription = label.said }
     val place = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).comesFirst(isFirst)
     Writes(state, touches, typed, isLong, press, wrong, onDone, place.then(name), input = input) { inner ->
-        Around(label.takeIf { showsLabel }, note, wrong, hint?.takeIf { state.text.isEmpty() }, isWriting, null, inner)
+        Around(label.takeIf { showsLabel }, note, wrong, hint?.takeIf { state.text.isEmpty() }, isWriting, end = null, inner = inner)
     }
 }
 
@@ -188,7 +191,7 @@ fun Field(
     }
     FollowsCore(state, text, onType)
     Writes(state, touches, typed, isLong, press, wrong, null, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).comesFirst(isFirst).then(if (isLabelSeen) Modifier else Modifier.semantics { contentDescription = label.said })) { inner ->
-        Around(label.takeIf { isLabelSeen }, note, wrong, hint?.takeIf { state.text.isEmpty() }, isWriting, null, inner)
+        Around(label.takeIf { isLabelSeen }, note, wrong, hint?.takeIf { state.text.isEmpty() }, isWriting, end = null, inner = inner)
     }
 }
 
@@ -296,6 +299,20 @@ private fun Modifier.staysInSight(isWriting: Boolean, sight: BringIntoViewReques
         }
     }
     return bringIntoViewRequester(own)
+}
+
+/**
+ * The frame around the letters of a [SecretField]. With a keyboard and large letters the whole field, with its label and its note, can be higher
+ * than the room, and then what scrolls stops as soon as the line with the cursor is in sight. The eye beside it would hang over the edge of the page,
+ * into the button below.
+ */
+private class FrameInSight {
+    private val sight = BringIntoViewRequester()
+    private var size = IntSize.Zero
+    val modifier = Modifier.bringIntoViewRequester(sight).onSizeChanged { size = it }
+
+    /** @param below the lowest part of a page fades, so the frame keeps away from it. */
+    suspend fun show(below: Float) = sight.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + below))
 }
 
 /** Tab goes on to what comes next, as in a field with one line. By itself a field with several lines would write it, and a keyboard would never get out. */
@@ -587,6 +604,8 @@ fun SecretField(
     var isOpen by remember { mutableStateOf(isShown) }
     val touches = remember { MutableInteractionSource() }
     val isWriting by touches.collectIsFocusedAsState()
+    val frame = remember { FrameInSight() }
+    val fade = with(LocalDensity.current) { FADE.toPx() }
     TellsBytes(state, if (editor == null) isFilled else null, onType) { emptied++ }
     val unkept = LocalUnkept.current
     if (unkept != null) {
@@ -597,7 +616,7 @@ fun SecretField(
     val look = colors
     BasicSecureTextField(
         state,
-        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).staysInSight(isWriting).fillMaxWidth().alpha(if (press == Press.Yes) 1f else 0.42f)
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).staysInSight(isWriting) { frame.show(fade) }.fillMaxWidth().alpha(if (press == Press.Yes) 1f else 0.42f)
             .semantics {
                 if (!showsLabel) contentDescription = label.said
                 if (wrong != null) error(wrong.said)
@@ -614,7 +633,7 @@ fun SecretField(
         // Whether the last letter is seen for a moment is one of Android's own settings.
         textObfuscationMode = if (isOpen) TextObfuscationMode.Visible else TextObfuscationMode.System,
         decorator = { inner ->
-            Around(label.takeIf { showsLabel }, note, wrong, hint?.takeIf { state.text.isEmpty() }, isWriting, end = {
+            Around(label.takeIf { showsLabel }, note, wrong, hint?.takeIf { state.text.isEmpty() }, isWriting, frame.modifier, end = {
                 val name = say(if (isOpen) R.string.field_hide else R.string.field_show)
                 Box(Modifier.semantics { contentDescription = name.said }.roomForFinger().pressed(Press.Yes, 12.dp) { isOpen = !isOpen }, Alignment.Center) {
                     Drawn(if (isOpen) Sign.EyeOff else Sign.Eye, 20.dp, look.soft)
@@ -835,11 +854,13 @@ internal fun widthOf(wrong: Words?, isWriting: Boolean) = if (wrong != null || i
 
 /** The label belongs to the field and not to the page, so that TalkBack says it with the field, and a tap on it leads into it. */
 @Composable
-private fun Around(label: Words?, note: Words?, wrong: Words?, hint: Words?, isWriting: Boolean, end: (@Composable () -> Unit)?, inner: @Composable () -> Unit) {
+private fun Around(
+    label: Words?, note: Words?, wrong: Words?, hint: Words?, isWriting: Boolean, modifier: Modifier = Modifier, end: (@Composable () -> Unit)?, inner: @Composable () -> Unit,
+) {
     val look = colors
     Column {
         if (label != null) Text(label, TextLook.label, look.soft, Modifier.padding(start = 6.dp, end = 6.dp, bottom = 5.dp))
-        Row(Modifier.fillMaxWidth().box(look.card, 14.dp, lineOf(wrong, isWriting), widthOf(wrong, isWriting)).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier.fillMaxWidth().box(look.card, 14.dp, lineOf(wrong, isWriting), widthOf(wrong, isWriting)).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).padding(horizontal = 14.dp, vertical = 12.dp)) {
                 if (hint != null) Text(hint, TextLook.body, look.faint)
                 inner()

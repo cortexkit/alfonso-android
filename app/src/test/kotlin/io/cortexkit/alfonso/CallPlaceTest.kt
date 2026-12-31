@@ -24,11 +24,14 @@ private const val HARBOUR = "Harbour Voices"
 class CallPlaceTest {
     private val did = ArrayList<Any>()
     private var then: (End) -> Unit = {}
+    private var appLanguage: String? = null
+    private var phoneLanguage: String? = null
 
     /** What Android was told last: whether the app may stand before the lock. */
     private var mayStand: Boolean? = null
     private val place = CallPlace(
-        { call, what, then -> did += call to what; this.then = then }, { did += "hangs up $it" }, { did += "asks for the camera" }, { did += "lock" },
+        { call, what, then -> did += call to what; this.then = then }, { did += "hangs up $it" }, { did += "asks for the camera" },
+        language = { callLanguage({ appLanguage }, { phoneLanguage }) }, onLock = { did += "lock" },
     ).apply { follows { mayStand = it } }
 
     private val juniper = FonsoId("juniper")
@@ -56,10 +59,24 @@ class CallPlaceTest {
     @Test
     fun `no number comes twice`() {
         place.begins(juniper)
-        place.does(one, OnCall.Begin(juniper))
+        place.does(one, OnCall.Begin(juniper, language = null))
         val numbers = did.map { (it as Pair<*, *>).first }
         assertEquals(2, numbers.toSet().size)
         assertNotEquals(one, numbers[1])
+    }
+
+    @Test
+    fun `a new call reads the app language first and a retry reads it again`() {
+        appLanguage = "tr-TR"
+        phoneLanguage = "nl-NL"
+        place.begins(juniper)
+        assertEquals(OnCall.Begin(juniper, "tr-TR"), (did.single() as Pair<*, *>).second)
+        then(End.Done)
+        stands(failed)
+
+        appLanguage = null
+        place.does(one, OnCall.Begin(juniper, "tr-TR"))
+        assertEquals(OnCall.Begin(juniper, "nl-NL"), (did.last() as Pair<*, *>).second)
     }
 
     @Test
@@ -72,7 +89,7 @@ class CallPlaceTest {
         // On the page of a call that is over, "Try again" leaves that page where it was.
         place.opens()
         stands(failed)
-        place.does(one, OnCall.Begin(juniper))
+        place.does(one, OnCall.Begin(juniper, language = null))
         then(End.Refused(Refused.NotNow))
         assertTrue(place.isShown)
     }
@@ -130,7 +147,7 @@ class CallPlaceTest {
         place.begins(juniper)
         val begin = did.single() as Pair<*, *>
         val number = begin.first as CallNumber
-        assertEquals(OnCall.Begin(juniper), begin.second)
+        assertEquals(OnCall.Begin(juniper, language = null), begin.second)
         then(End.Done)
         val drawn = notice(number)
         place.stands(null, isLeaving = false, drawn)
@@ -217,7 +234,7 @@ class CallPlaceTest {
 
         place.opens()
         stands(failed)
-        place.does(one, OnCall.Begin(juniper))
+        place.does(one, OnCall.Begin(juniper, language = null))
         val second = notice(CallNumber(5, 6))
         place.stands(failed, isLeaving = false, second)
         assertEquals("each attempt asks for itself", second, place.consent)

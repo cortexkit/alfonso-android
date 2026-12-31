@@ -10,8 +10,8 @@ text “@example/flow-board-tidy, @example, @example/flow-board-tidy, Test-vecto
     54,206 60.7x18 @example
     54,224 176x19 @example/flow-board-tidy
     54,246 244x36 in 2 lines Test-vector flow; only its id and version are exercised
-button “Install, then verify it’s you”, can't be pressed  16,300 288x52
-    75.7,315.7 183.3x21 Install, then verify it’s you
+button “Install”, can't be pressed  16,300 288x52
+    137.7,315.7 44.7x21 Install
 text “Choose at least 1 in “Calendars this pack may read””  24,358 272x36
     24,358 272x36 in 2 lines Choose at least 1 in “Calendars this pack may read”
 text “studio then asks once more, because not all of this comes from CortexKit.”  24,408 272x36

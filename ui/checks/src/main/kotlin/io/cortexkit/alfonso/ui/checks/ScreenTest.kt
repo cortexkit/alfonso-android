@@ -160,7 +160,7 @@ abstract class ScreenTest {
             mainClock.advanceTimeBy(1_000)
             waitForIdle()
             val owner = checkNotNull(onRoot().fetchSemanticsNode().root).semanticsOwner
-            return runOnUiThread { drawn(checkNotNull(activity)).smaller(Display.PIXELS) to Says(owner) }
+            return runOnUiThread { drawn(checkNotNull(activity)) to Says(owner) }
         }
         fun AndroidComposeUiTest<ComponentActivity>.keep() {
             scroll()
@@ -357,8 +357,9 @@ internal object Kept {
 
     fun lookedAt(name: String) = File(written, "looked-at/$name.png")
 
-    fun inLanguage(name: String, picture: Picture, says: String, misfits: Misfits) {
-        picture.write(File(written, "new/$name.png"))
+    fun inLanguage(name: String, large: Picture, says: String, misfits: Misfits) {
+        large.write(File(written, "large/$name.png"))
+        large.smaller(Display.PIXELS).write(File(written, "new/$name.png"))
         File(written, "new/$name.txt").writeText(says)
         for ((kind, lines) in listOf("misfits" to misfits.lines, "stayed" to misfits.stayed)) {
             File(written, kind).mkdirs()

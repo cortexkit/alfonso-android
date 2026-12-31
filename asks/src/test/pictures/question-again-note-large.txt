@@ -19,7 +19,7 @@ field “Why, if you want to say it, I tapped the wrong option.”  32,585.3 296
     32,585.3 268x74 in 2 lines I tapped the wrong option.
 text “The Fonso waits for your new answer then. What is done already stays done.”  32,695.3 296x104
     32,695.3 296x104 in 3 lines The Fonso waits for your new answer then. What is done already stays done.
-button “Cancel”  32,810 106.3x10
+button “Cancel”  32,808 106.3x12
     45,816 80.3x30.3 Cancel
-button “Open again”  169.7,810 158.3x10
+button “Open again”  169.7,808 158.3x12
     182.7,816 132.3x30.3 Open again

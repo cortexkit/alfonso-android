@@ -11,7 +11,7 @@ field “Or answer in your own words, Type an answer, ”  16,310 328x59.3
     16,310 200x37 
     32,323 195x40.3 Type an answer
 button “Dictate text in this field”  34,371.3 44x44
-button “Send answer”, can't be pressed  156,372 176x42.3
+button “Send answer”, can't be pressed  156,370 176x46.3
     169,378 150x30.3 Send answer
 text “Choose an answer first.”  65.7,423.3 262.3x34.7
     65.7,423.3 262.3x34.7 Choose an answer first.

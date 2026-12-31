@@ -8,7 +8,7 @@ text “Key goes in the Authorization header, as a bearer token”  32,208.3 296
     32,208.3 296x112 in 3 lines Key goes in the Authorization header, as a bearer token
 text “No Fonso may use it yet. A Fonso asks first, and you approve here.”  32,346.3 296x104
     32,346.3 296x104 in 3 lines No Fonso may use it yet. A Fonso asks first, and you approve here.
-button “Delete deploy-key”  32,471 261.7x42.3
+button “Delete deploy-key”  32,469 261.7x46.3
     71,477 209.7x30.3 Delete deploy-key
 heading “studio, STUDIO”  22,549.3 104.7x35.3
     22,549.3 104.7x35.3 STUDIO

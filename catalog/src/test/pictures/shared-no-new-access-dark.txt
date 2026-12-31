@@ -22,8 +22,8 @@ text “URL, https://new.example.test/mcp”  16,474 328x62
     156,485 172x40 in 2 lines https://new.example.test/mcp
 text “Fonsos will need permission to use this plugin again after the update.”  16,536 328x64
     32,548 296x42 in 2 lines Fonsos will need permission to use this plugin again after the update.
-button “Update, then verify it’s you”  16,600 328x52
-    99,615.7 190x21 Update, then verify it’s you
+button “Update”  16,600 328x52
+    154.3,615.7 51.3x21 Update
 button “Check again”  16,662 328x52
     135.7,677.7 88.7x21 Check again
 button “Cancel”  16,724 328x52

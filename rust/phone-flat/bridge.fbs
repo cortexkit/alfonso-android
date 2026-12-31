@@ -1729,6 +1729,7 @@ enum InApprovalBy : ubyte {
 }
 
 enum InApprovalOutcomeVariant : ubyte {
+  Awaited,
   Done,
   NotDone,
   NotKnown,
@@ -2126,6 +2127,7 @@ enum InApprovalLineVariant : ubyte {
   NoCheck,
   NotOffered,
   PhoneNotAccepted,
+  YesNotAccepted,
   NotAnswered,
   NotSent,
   Signed,
@@ -4850,6 +4852,7 @@ enum InHistoryWhoVariant : ubyte {
   Fonso,
   Worker,
   Other,
+  Part,
   NotNamed,
 }
 
@@ -6088,6 +6091,8 @@ enum InMakeupAbilityNoteVariant : ubyte {
   NotSaved,
   NotRead,
   ChooseAgain,
+  ChangesStillOff,
+  SaveUnconfirmed,
   NotKnown,
 }
 
@@ -8428,6 +8433,7 @@ enum InMakeupTapVariant : ubyte {
   Skill,
   Plugin,
   Ability,
+  AbilityChanges,
   Pick,
 }
 
@@ -12014,6 +12020,7 @@ table InApprovalwordsPermissionWords {
 table InApprovalwordsTextWords {
   label: InSentencesSentence (required);
   status: InSentencesSentence;
+  notes: [InSentencesSentence];
 }
 
 table InApprovalwordsProgramWords {
@@ -12108,12 +12115,14 @@ table InApprovalwordsPermissionRow {
   unnamed: InSentencesSentence;
   resource: InSentencesSentence;
   effects: [InSentencesSentence];
+  abilities: [ApprovalSentenceSlot];
   methods: InSentencesSentence;
   destination: InApprovalwordsDestinationWords;
   signs_in: InSentencesSentence;
 }
 
 table InApprovalwordsSettingsWords {
+  before_and_after: PairOfInSentencesSentenceAndInSentencesSentence;
   changes: [InApprovalwordsChangeWords];
   exact: InSentencesSentence;
   safety: PairOfInSentencesSentenceAndInSentencesSentence;
@@ -12134,6 +12143,9 @@ table InApprovalwordsSettingsWords {
 
 table InApprovalwordsChangeWords {
   module: InSentencesSentence;
+  title: InSentencesSentence;
+  from: InSentencesSentence;
+  to: InSentencesSentence;
   values: PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue;
   sources: PairOfInSentencesSentenceAndInSentencesSentence;
   applies: InSentencesSentence;
@@ -14119,6 +14131,7 @@ table InPermissionsOtherRow {
   row: string (required);
   holder: InPermissionsHolderKey (required);
   words: string (required);
+  names_actions: bool;
   mail: InPermissionsMail;
 }
 
@@ -14245,6 +14258,7 @@ table AskingWords {
 table QuestionWords {
   title: InSentencesSentence (required);
   whom: InSentencesSentence (required);
+  sentence: InSentencesSentence;
   mail: [InSentencesSentence];
   afterwards: [InSentencesSentence];
   choices: [ChoiceWords];
@@ -14260,7 +14274,7 @@ table SheetWords {
   title: InSentencesSentence (required);
   some: InSentencesSentence;
   parts: [PartWords];
-  left_out: [InSentencesSentence];
+  left_out: [LeftOutWords];
   afterwards: [InSentencesSentence];
   button: InSentencesSentence;
   scroll: InSentencesSentence;
@@ -14272,9 +14286,14 @@ table PartWords {
   reach: [InSentencesSentence];
 }
 
+table LeftOutWords {
+  name: InSentencesSentence;
+  reason: InSentencesSentence (required);
+}
+
 table InsteadWords {
   title: InSentencesSentence;
-  left_out: [InSentencesSentence];
+  left_out: [LeftOutWords];
 }
 
 table InPermissionsAsking {
@@ -14296,6 +14315,8 @@ table InPermissionsQuestion {
   held_by: string;
   subject: string (required);
   sentence: string;
+  names_actions: bool;
+  read: InPermissionsPermissionText;
   mail: InPermissionsMail;
   removal_note: string;
   asks_again: bool;
@@ -16371,6 +16392,7 @@ table InHistoryWho {
   of: InHistoryNamed;
   title: InApprovalCardText;
   text: InApprovalCardText;
+  part_text: string;
 }
 
 table InHistoryNamed {
@@ -18567,6 +18589,9 @@ table InMakeupAbilityRow {
   version: string (required);
   acts: bool;
   checked: bool = null;
+  saved_changes: bool;
+  changes: bool = null;
+  can_edit_changes: bool;
   can_change: bool;
   is_changed: bool;
   unavailable: string;
@@ -20259,7 +20284,7 @@ table InPackagewordsComputerSays {
   review: InSentencesSentence;
   chosen: InSentencesSentence;
   versions: [InPackagewordsVersionSays];
-  check: [PairOfInSentencesSentenceAndMaybeNamed1596];
+  check: [PairOfInSentencesSentenceAndMaybeNamed1597];
 }
 
 table InPackagewordsVersionSays {
@@ -20270,7 +20295,7 @@ table InPackagewordsVersionSays {
   state: InSentencesSentence (required);
   update: [InSentencesSentence];
   came_by_itself: InSentencesSentence;
-  needed: PairOfInSentencesSentenceAndListNamed1596InOrder;
+  needed: PairOfInSentencesSentenceAndListNamed1597InOrder;
   memory: [InPackagewordsLine];
   github: [InPackagewordsFact];
   users: InPackagewordsUsersSays;
@@ -20419,7 +20444,7 @@ table InPackagewordsPluginSays {
   no_service: InSentencesSentence;
   sign_ins: InPackagewordsFact;
   scopes: InPackagewordsScopesSays;
-  changes: PairOfInSentencesSentenceAndListNamed1912InOrder;
+  changes: PairOfInSentencesSentenceAndListNamed1913InOrder;
   keeps_access: InSentencesSentence;
 }
 
@@ -20446,7 +20471,7 @@ table InPackagewordsScopeSays {
 table InPackagewordsNotesSays {
   title: InSentencesSentence (required);
   by: InSentencesSentence (required);
-  versions: [PairOfInPackagewordsLineAndListNamed1597InOrder];
+  versions: [PairOfInPackagewordsLineAndListNamed1598InOrder];
   missing: InSentencesSentence;
 }
 
@@ -22344,6 +22369,7 @@ table OnVoice {
 table OnCall {
   variant: OnCallVariant;
   fonso: string;
+  language: string;
   text: string;
   on: bool;
 }
@@ -22961,7 +22987,7 @@ table PairOfInPackagewordsLineAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInPackagewordsLineAndListNamed1597InOrder {
+table PairOfInPackagewordsLineAndListNamed1598InOrder {
   first: InPackagewordsLine (required);
   second: [InInstallProse];
 }
@@ -22976,12 +23002,12 @@ table PairOfInSentencesSentenceAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInSentencesSentenceAndListNamed1596InOrder {
+table PairOfInSentencesSentenceAndListNamed1597InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsLine];
 }
 
-table PairOfInSentencesSentenceAndListNamed1912InOrder {
+table PairOfInSentencesSentenceAndListNamed1913InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsChangeSays];
 }
@@ -22991,7 +23017,7 @@ table PairOfInSentencesSentenceAndMaybeNamed14 {
   second: InSentencesSentence;
 }
 
-table PairOfInSentencesSentenceAndMaybeNamed1596 {
+table PairOfInSentencesSentenceAndMaybeNamed1597 {
   first: InSentencesSentence (required);
   second: InPackagewordsLine;
 }

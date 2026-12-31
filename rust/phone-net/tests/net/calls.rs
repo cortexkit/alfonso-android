@@ -393,7 +393,7 @@ fn a_scoped_look_cannot_reach_the_replacement_session() {
         time: LONG,
     };
     scene.order(look(1, at.session));
-    assert_eq!(scene.next(), Report::Looked(LookNumber(1), None, None));
+    assert_eq!(scene.next(), Report::LookNotSent(LookNumber(1)));
     assert!(calls_in(&at.computer.log()).is_empty());
 
     scene.order(look(2, next));
@@ -403,6 +403,26 @@ fn a_scoped_look_cannot_reach_the_replacement_session() {
         Report::Looked(LookNumber(2), Some(answer), Some(next))
     );
     assert_eq!(calls_in(&at.computer.log()).len(), 1);
+}
+
+#[test]
+fn a_scoped_look_without_a_reply_is_not_reported_unsent() {
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    at.computer.answers("ask.list", |_| Reply::Later);
+    let look = LookNumber(1);
+    scene.order(Order::LookInSession {
+        look,
+        computer: at.key,
+        session: at.session,
+        call: call(READ, "{}"),
+        time: LONG,
+    });
+    scene.asked(&at.computer, 1);
+    at.computer.breaks();
+    let told = [scene.next(), scene.next()];
+    assert!(told.contains(&Report::Looked(look, None, None)), "{told:?}");
+    assert!(told.contains(&Report::SessionDown(at.link)), "{told:?}");
 }
 
 #[test]
@@ -495,7 +515,7 @@ fn a_queued_pairing_page_never_goes_out_for_a_replaced_pairing() {
             .count();
         if replace_pairing {
             assert_eq!(page_calls, 0, "the old session sent the queued page");
-            assert_eq!(looked, Report::Looked(look, None, None));
+            assert_eq!(looked, Report::LookNotSent(look));
         } else {
             assert_eq!(page_calls, 1);
             let answer = Said::Body(b"page".to_vec());

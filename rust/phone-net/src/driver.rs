@@ -680,7 +680,7 @@ impl Desk {
                         Some(session),
                     );
                 } else {
-                    self.shared.outlet.tell(Report::Looked(look, None, None));
+                    self.shared.outlet.tell(Report::LookNotSent(look));
                 }
             }
             Order::Fetch {

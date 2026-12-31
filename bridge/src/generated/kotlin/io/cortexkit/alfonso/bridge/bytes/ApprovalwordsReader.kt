@@ -120,9 +120,12 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     private val inApprovalwordsAuthorWordsWrote = FlatInSentencesSentence()
     private val inApprovalwordsChangeWordsApplies = FlatInSentencesSentence()
     private val inApprovalwordsChangeWordsChangedBy = FlatInApprovalwordsChangedByWords()
+    private val inApprovalwordsChangeWordsFrom = FlatInSentencesSentence()
     private val inApprovalwordsChangeWordsLoosens = FlatInSentencesSentence()
     private val inApprovalwordsChangeWordsModule = FlatInSentencesSentence()
     private val inApprovalwordsChangeWordsSources = FlatPairOfInSentencesSentenceAndInSentencesSentence()
+    private val inApprovalwordsChangeWordsTitle = FlatInSentencesSentence()
+    private val inApprovalwordsChangeWordsTo = FlatInSentencesSentence()
     private val inApprovalwordsChangeWordsValues = FlatPairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue()
     private val inApprovalwordsChangedByWordsAuthors = FlatInApprovalwordsAuthorWords()
     private val inApprovalwordsChangedByWordsOthers = FlatInSentencesSentence()
@@ -203,6 +206,7 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     private val inApprovalwordsOptionWordsThenATap = FlatInSentencesSentence()
     private val inApprovalwordsOptionWordsTitle = FlatInSentencesSentence()
     private val inApprovalwordsOptionWordsWaits = FlatInSentencesSentence()
+    private val inApprovalwordsPermissionRowAbilities = FlatApprovalSentenceSlot()
     private val inApprovalwordsPermissionRowDestination = FlatInApprovalwordsDestinationWords()
     private val inApprovalwordsPermissionRowEffects = FlatInSentencesSentence()
     private val inApprovalwordsPermissionRowHolder = FlatInSentencesSentence()
@@ -250,6 +254,7 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     private val inApprovalwordsSectionWordsMissing = FlatInSentencesSentence()
     private val inApprovalwordsSectionWordsRows = FlatInApprovalwordsRowWords()
     private val inApprovalwordsSettingValueAppSentence = FlatInSentencesSentence()
+    private val inApprovalwordsSettingsWordsBeforeAndAfter = FlatPairOfInSentencesSentenceAndInSentencesSentence()
     private val inApprovalwordsSettingsWordsChanges = FlatInApprovalwordsChangeWords()
     private val inApprovalwordsSettingsWordsEffects = FlatInSentencesSentence()
     private val inApprovalwordsSettingsWordsEffectsTitle = FlatInSentencesSentence()
@@ -324,6 +329,7 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     private val inApprovalwordsStartWordsPrograms = FlatPairOfListNamed566InOrderAndListNamed566InOrder()
     private val inApprovalwordsStartWordsTitle = FlatInSentencesSentence()
     private val inApprovalwordsTextWordsLabel = FlatInSentencesSentence()
+    private val inApprovalwordsTextWordsNotes = FlatInSentencesSentence()
     private val inApprovalwordsTextWordsStatus = FlatInSentencesSentence()
     private val inApprovalwordsTicksWordsPermissions = FlatInApprovalwordsPermissionWords()
     private val inApprovalwordsTicksWordsReason = FlatInSentencesSentence()
@@ -518,6 +524,7 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     fun inApprovalwordsTextWords(from: FlatInApprovalwordsTextWords): TextWordsOfApprovalwords = TextWordsOfApprovalwords(
         label = all.sentences.inSentencesSentence(from.label(inApprovalwordsTextWordsLabel)),
         status = from.status(inApprovalwordsTextWordsStatus)?.let { all.sentences.inSentencesSentence(it) },
+        notes = list(from.notesLength()) { all.sentences.inSentencesSentence(from.notes(inApprovalwordsTextWordsNotes, it)) },
     )
 
     fun inApprovalwordsProgramWords(from: FlatInApprovalwordsProgramWords): ProgramWordsOfApprovalwords = ProgramWordsOfApprovalwords(
@@ -612,12 +619,14 @@ internal class ApprovalwordsReader(private val all: DownReader) {
         unnamed = from.unnamed(inApprovalwordsPermissionRowUnnamed)?.let { all.sentences.inSentencesSentence(it) },
         resource = from.resource(inApprovalwordsPermissionRowResource)?.let { all.sentences.inSentencesSentence(it) },
         effects = list(from.effectsLength()) { all.sentences.inSentencesSentence(from.effects(inApprovalwordsPermissionRowEffects, it)) },
+        abilities = list(from.abilitiesLength()) { all.bytes.approvalSentenceSlot(from.abilities(inApprovalwordsPermissionRowAbilities, it)) },
         methods = from.methods(inApprovalwordsPermissionRowMethods)?.let { all.sentences.inSentencesSentence(it) },
         destination = from.destination(inApprovalwordsPermissionRowDestination)?.let { inApprovalwordsDestinationWords(it) },
         signsIn = from.signsIn(inApprovalwordsPermissionRowSignsIn)?.let { all.sentences.inSentencesSentence(it) },
     )
 
     fun inApprovalwordsSettingsWords(from: FlatInApprovalwordsSettingsWords): SettingsWordsOfApprovalwords = SettingsWordsOfApprovalwords(
+        beforeAndAfter = from.beforeAndAfter(inApprovalwordsSettingsWordsBeforeAndAfter)?.let { pairOfInSentencesSentenceAndInSentencesSentence(it) },
         changes = list(from.changesLength()) { inApprovalwordsChangeWords(from.changes(inApprovalwordsSettingsWordsChanges, it)) },
         exact = from.exact(inApprovalwordsSettingsWordsExact)?.let { all.sentences.inSentencesSentence(it) },
         safety = from.safety(inApprovalwordsSettingsWordsSafety)?.let { pairOfInSentencesSentenceAndInSentencesSentence(it) },
@@ -638,6 +647,9 @@ internal class ApprovalwordsReader(private val all: DownReader) {
 
     fun inApprovalwordsChangeWords(from: FlatInApprovalwordsChangeWords): ChangeWordsOfApprovalwords = ChangeWordsOfApprovalwords(
         module = from.module(inApprovalwordsChangeWordsModule)?.let { all.sentences.inSentencesSentence(it) },
+        title = from.title(inApprovalwordsChangeWordsTitle)?.let { all.sentences.inSentencesSentence(it) },
+        from = from.from(inApprovalwordsChangeWordsFrom)?.let { all.sentences.inSentencesSentence(it) },
+        to = from.to(inApprovalwordsChangeWordsTo)?.let { all.sentences.inSentencesSentence(it) },
         values = from.values(inApprovalwordsChangeWordsValues)?.let { pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue(it) },
         sources = from.sources(inApprovalwordsChangeWordsSources)?.let { pairOfInSentencesSentenceAndInSentencesSentence(it) },
         applies = from.applies(inApprovalwordsChangeWordsApplies)?.let { all.sentences.inSentencesSentence(it) },

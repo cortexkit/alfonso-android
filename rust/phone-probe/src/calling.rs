@@ -126,7 +126,13 @@ impl Calling {
                         calls: Some(call),
                         ..Telephone::default()
                     };
-                    let begins = Kind::Call(call, OnCall::Begin(fonso.clone()));
+                    let begins = Kind::Call(
+                        call,
+                        OnCall::Begin {
+                            fonso: fonso.clone(),
+                            language: None,
+                        },
+                    );
                     self.step = Step::Begins(phone.asks(None, begins), call);
                 }
                 Step::Begins(command, call) => match phone.take_end(command)? {

@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.approvals
 
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import io.cortexkit.alfonso.bridge.ApprovalSentenceSlot
 import io.cortexkit.alfonso.bridge.ApprovalPage
 import io.cortexkit.alfonso.bridge.OnApproval
 import io.cortexkit.alfonso.bridge.approval.ChoicesVersion
@@ -28,6 +29,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 
@@ -41,6 +43,37 @@ class RecordedTest : AllowingTest() {
     private class Card(val name: String, val page: ApprovalPage) {
         /** As it's drawn. */
         var shown = page.page
+    }
+
+    @Test
+    fun `recorded decisions in the phone language`() {
+        assumeTrue("These pictures are for language runs", pictureLanguage.isNotEmpty())
+        // The indices select replies from the fixture in the same order as recorded.txt, which lists what each card says.
+        val examples = listOf(
+            Triple("outside-command-once", "phone-ordinary-cards-v1.7/sandbox-escape.json", 0),
+            Triple("outside-command-lasting", "phone-ordinary-cards-v1.7/sandbox-escape.json", 3),
+            Triple("read-before-sending-email", "gmail-send-card-served-v2/always-allow-phone-answer-unverified.json", 0),
+            Triple("saved-password-website", "grant-hour-v1/login-card-in-its-last-hour.json", 2),
+            Triple("saved-password-program", "secret-program-input-v1/routes.json", 2),
+            Triple("plugin-more-access", "vault-access-cards-served-v1/grant-with-computer-get-reply.json", 0),
+            Triple("approve-settings-change", "config-plan-filed-v1/service-settings-with-decline-does.json", 6),
+            Triple("approval-key-waiting", "config-plan-filed-v1/service-settings-with-decline-does.json", 6),
+            Triple("spend-over-limit", "consent-requester-astrocyte-run-v1/over-phone-get-reply.json", 0),
+        )
+        val roots = System.getProperty("alfonso.cards").split(File.pathSeparator)
+        for ((name, file, index) in examples) {
+            val recording = roots.map { File(it, file) }.single { it.isFile }
+            val raw = cardsIn(recording)[index]
+            val display = when (name) {
+                "read-before-sending-email" -> Display.Small
+                "outside-command-lasting", "saved-password-program", "saved-password-website" -> Display.DeskPortrait
+                else -> Display.Light
+            }
+            looks(name, listOf(display), before = { draw() }) {
+                val card = pictureCard { checkNotNull(pageOf(raw, language = it, keyWaiting = name == "approval-key-waiting")) }
+                ApprovalScreen(card.page, card.text, card.face, Means.Fingerprint, { null }, {}, {}, card.words)
+            }
+        }
     }
 
     @Test
@@ -157,8 +190,30 @@ class RecordedTest : AllowingTest() {
         return listOfNotNull(path, relative?.let { "~$it" })
     }
 
+    /** The English name is what is signed. A name that the shared words don't know stands there itself, and never nothing. */
+    @Test
+    fun `what a signed permission allows stands in the person's language`() {
+        assumeTrue("It chooses its own language", pictureLanguage.isEmpty())
+        val source = System.getProperty("alfonso.cards")!!.split(File.pathSeparator).map { File(it, "grant-hour-v1/login-card-in-its-last-hour.json") }.first { it.isFile }
+        val raw = JSONObject(source.readText()).getJSONObject("paired-phone").getJSONObject("get").getJSONObject("reply").getJSONObject("result")
+        val card = checkNotNull(pageOf(raw, language = "tr"))
+        val signed = checkNotNull(card.words.signed)
+        val unknown = signed.copy(permissions = signed.permissions.map { one ->
+            one.copy(rows = one.rows.map { row -> row.copy(abilities = row.abilities.map { ApprovalSentenceSlot(null) }) })
+        })
+        val (turkish, english) = "Bu giriş bilgisiyle oturum açmak" to "Sign in with this login"
+        for ((words, there, gone) in listOf(Triple(card.words, turkish, english), Triple(card.words.copy(signed = unknown), english, turkish))) {
+            screen({ ApprovalScreen(card.page, card.text, card.face, Means.Fingerprint, { null }, {}, {}, words) }, Display.Long, language = "tr-") {
+                draw()
+                onNodeWithText(there, substring = true).assertExists()
+                onNodeWithText(gone, substring = true).assertDoesNotExist()
+            }
+        }
+    }
+
     @Test
     fun selectedHourOnPairedPhone() {
+        assumeTrue("This test presses and checks the English duration choices", pictureLanguage.isEmpty())
         val duration = "For an hour after you allow it"
         val cards = listOf("key-card", "login-card-in-its-last-hour").map { file ->
             val path = "grant-hour-v1/$file.json"
@@ -188,16 +243,19 @@ class RecordedTest : AllowingTest() {
             assertTrue(says, "agent-A, Cedar" in says)
             assertTrue(says, "On Study computer · 22222222" in says)
             assertTrue(says, "Covers only this Fonso, not its workers." in says)
-            assertTrue(says, "button “Allow with your fingerprint”" in says)
+            assertTrue(says, "button “Allow, with your fingerprint" in says)
             // The request can expire before an hour passes. That deadline is not the duration of a grant.
             if (card.name.startsWith("login-")) assertTrue(says, "Expires in 30 min" in says)
         }
     }
 
-    private fun pageOf(card: JSONObject, length: String? = null): ApprovalPage? {
+    private fun pageOf(card: JSONObject, length: String? = null, language: String = "en", keyWaiting: Boolean = false): ApprovalPage? {
         val made = card.optLong("createdAtMs").takeIf { it > 0 } ?: now
         val ends = card.optLong("expiresAtMs").takeIf { it > 0 } ?: Long.MAX_VALUE
-        return pageOfRecordedCard(card.toString(), vaultOf(card) ?: "fed-computer:${"1".repeat(32)}", minOf(made + 60_000, ends - 1_000), steady, length = length, folderChoice = true)
+        return pageOfRecordedCard(
+            card.toString(), vaultOf(card) ?: "fed-computer:${"1".repeat(32)}", minOf(made + 60_000, ends - 1_000), steady,
+            length = length, folderChoice = true, language = language, keyWaiting = keyWaiting,
+        )
     }
 
     private fun cardsIn(file: File): List<JSONObject> {

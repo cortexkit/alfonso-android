@@ -186,7 +186,7 @@ class RecoveryTest : ScreenTest() {
                 for (one in words) onNodeWithText(one).performTouchInput { click() }
                 return heard.toList()
             }
-            assertEquals(listOf(touch(Touch.Make), touch(Touch.Decline)), taps("Make it with your fingerprint", "Decline", on = asked))
+            assertEquals(listOf(touch(Touch.Make), touch(Touch.Decline)), taps("Make it", "Decline", on = asked))
             heard.clear()
             onNodeWithContentDescription("Close").performTouchInput { click() }
             assertEquals(listOf<Any>(touch(Touch.Close)), heard)

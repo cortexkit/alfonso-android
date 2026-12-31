@@ -36,11 +36,11 @@ public final class SheetWords extends Table {
   public int partsLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.PartWords.Vector partsVector() { return partsVector(new io.cortexkit.alfonso.bridge.flat.PartWords.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.PartWords.Vector partsVector(io.cortexkit.alfonso.bridge.flat.PartWords.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence leftOut(int j) { return leftOut(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence leftOut(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj, int j) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.LeftOutWords leftOut(int j) { return leftOut(new io.cortexkit.alfonso.bridge.flat.LeftOutWords(), j); }
+  public io.cortexkit.alfonso.bridge.flat.LeftOutWords leftOut(io.cortexkit.alfonso.bridge.flat.LeftOutWords obj, int j) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int leftOutLength() { int o = __offset(10); return o != 0 ? __vector_len(o) : 0; }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector leftOutVector() { return leftOutVector(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector leftOutVector(io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.LeftOutWords.Vector leftOutVector() { return leftOutVector(new io.cortexkit.alfonso.bridge.flat.LeftOutWords.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.LeftOutWords.Vector leftOutVector(io.cortexkit.alfonso.bridge.flat.LeftOutWords.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence afterwards(int j) { return afterwards(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence(), j); }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence afterwards(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj, int j) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int afterwardsLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }

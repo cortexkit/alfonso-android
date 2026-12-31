@@ -179,6 +179,9 @@ sealed interface Who {
     /** Somebody else, as the computer calls them: a quick session, a project, another computer. */
     data class Other(val text: CardText) : Who
 
+    /** A part of CortexKit has asked by itself, such as `astrocyte`. This is its id and not its name. */
+    data class Part(val text: String) : Who
+
     /** The computer doesn't say it. */
     data object NotNamed : Who
 }

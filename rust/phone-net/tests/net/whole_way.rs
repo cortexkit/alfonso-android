@@ -13,7 +13,9 @@ use chat_files_fakes::{Chat as FakeChat, ChatViews, Takes, digest};
 use chat_outbox::{Address as Chat, ComputerId, FileId};
 use fed_core::identity::DeviceKeypair;
 use phone_core::phone_alerts::Alerts;
-use phone_core::phone_devices::account_removal::{EffectiveAction, Page as Removal};
+use phone_core::phone_devices::account_removal::{
+    DisplayedActions, EffectiveAction, Page as Removal,
+};
 use phone_core::phone_devices::{
     Button, Ended, Entry, How, Key, Place, PromptFor, Row, State, Tap, Typed,
 };
@@ -1136,6 +1138,28 @@ impl App {
         assert!(self.ends.contains(&(id, End::Done)), "{what:?}");
     }
 
+    /// Presses a button of the open sheet. A computer or the service can change the page in the same moment. The press then counts for
+    /// nothing, and the person presses again on the page that stands there now.
+    fn presses(&mut self, button: impl Fn(DisplayedActions) -> OnRemoval) {
+        loop {
+            let shown = self.removal().expect("it's open").actions;
+            let id = self.command_at(None, Kind::Removing(button(shown)));
+            self.until("the end of the press", |app| {
+                app.ends.iter().any(|(its, _)| *its == id)
+            });
+            let end = self.ends.iter().find(|(its, _)| *its == id);
+            match end.map(|(_, end)| end) {
+                Some(End::Done) => return,
+                Some(End::Refused(Refused::Changed)) => {
+                    self.until("the changed page", |app| {
+                        app.removal().is_some_and(|page| page.actions != shown)
+                    });
+                }
+                other => panic!("{:?}: {other:?}", button(shown)),
+            }
+        }
+    }
+
     /// The person opens the sheet of this computer and says yes. Android signs at once.
     fn removes(&mut self, computer: &str) {
         let offers = &self.facts.as_ref().expect("the first page").removal.offers;
@@ -1143,8 +1167,7 @@ impl App {
         let open = offer.expect("it has a line").open;
         self.on_removal(OnRemoval::Open(open));
         self.until("the question", |app| app.can(EffectiveAction::Remove));
-        let shown = self.removal().expect("it's open").actions;
-        self.on_removal(OnRemoval::Remove(shown));
+        self.presses(OnRemoval::Remove);
     }
 
     fn is_removed(&self) -> bool {
@@ -1194,8 +1217,7 @@ fn a_lost_computer_is_removed_and_the_other_one_names_its_keys_with_the_real_dri
     assert_eq!(app.paired(), 1);
     let facts = &app.facts.as_ref().expect("a page").removal;
     assert_eq!(facts.reminders.len(), 1);
-    let shown = app.removal().expect("it's open").actions;
-    app.on_removal(OnRemoval::OpenTheList(shown));
+    app.presses(OnRemoval::OpenTheList);
     app.until("the list", |app| {
         let facts = app.facts.as_ref();
         facts.is_some_and(|facts| facts.removal.list.is_some() && facts.removal.page.is_none())

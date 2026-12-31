@@ -496,7 +496,7 @@ impl Computers {
                 of: Of::Fonso(fonso.id.clone()),
                 size: PortraitSize::Head,
             }),
-            Who::Other(_) | Who::NotNamed => None,
+            Who::Part(_) | Who::Other(_) | Who::NotNamed => None,
         };
         if open.face != head.map(|head| facts.face(&head)) {
             return Err("the answer has another face".to_owned());
@@ -1241,18 +1241,18 @@ fn the_words_are_those_of_the_language_and_the_check_of_the_moment() {
     assert_eq!(english[3], "Delete, then verify it’s you");
 
     let mut its = Facts::clone(&phone.facts);
-    its.check_by = CheckBy::Fingerprint;
+    its.check_by = CheckBy::Icon;
     phone.learns(its.clone());
-    let with_a_finger = said(&phone);
-    assert_eq!(with_a_finger[3], "Delete with your fingerprint");
-    assert_eq!(with_a_finger[..3], english[..3]);
+    let with_a_sign = said(&phone);
+    assert_eq!(with_a_sign[3], "Delete");
+    assert_eq!(with_a_sign[..3], english[..3]);
 
     its.language = Language::German;
     let orders = phone.learns(its);
     assert!(asks(&orders).is_empty(), "nothing is read for that");
     let german = said(&phone);
     for at in [0, 2, 3] {
-        assert_ne!(german[at], with_a_finger[at]);
+        assert_ne!(german[at], with_a_sign[at]);
     }
     // It only names a device, so its words are the same.
     let row = &phone.page().words.rows[0];

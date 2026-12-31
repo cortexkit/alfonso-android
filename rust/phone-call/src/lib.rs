@@ -38,7 +38,7 @@
 //!
 //! // The computer says first who would speak.
 //! let call = CallNumber(7);
-//! let actions = calls.handle(Event::Call { call, computer, fonso: "fonso-1".into() }, now);
+//! let actions = calls.handle(Event::Call { call, computer, fonso: "fonso-1".into(), language: None }, now);
 //! let [Action::Ask { ask, request, .. }] = &actions[..] else { panic!("only the route") };
 //! assert_eq!(request.operation, "route.select");
 //!
@@ -164,8 +164,8 @@ mod words;
 
 pub use events::{
     Action, Address, Answer, AskId, CallNumber, CameraId, CameraTrouble, CloseId, ComputerId,
-    EndLine, Event, Hindrance, How, Kind, Lens, Message, Millis, Note, Notice, Now, Outcome,
-    PostId, Request, SayId, Sdp, Side, WatchId,
+    EndLine, Event, Hindrance, How, Kind, Language, Lens, Message, Millis, Note, Notice, Now,
+    Outcome, PostId, Request, SayId, Sdp, Side, WatchId,
 };
 pub use gate::Gate;
 pub use limits::HEARD;

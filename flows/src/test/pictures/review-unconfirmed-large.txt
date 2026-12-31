@@ -14,7 +14,7 @@ heading “studio was brought back”  32,260 296x84.7
     32,260 296x84.7 in 2 lines studio was brought back
 text “Couldn’t confirm which choice was recorded.”  46,368.7 268x91
     46,368.7 268x91 in 3 lines Couldn’t confirm which choice was recorded.
-button “Check again”  46,467.3 170.3x42.3
+button “Check again”  46,465.3 170.3x46.3
     59,473.3 144.3x30.3 Check again
 button “Automations that can go on, 5”, can't be pressed  16,536.7 328x98
     32,548.7 244.3x74 in 2 lines Automations that can go on
@@ -22,7 +22,5 @@ button “Automations that can go on, 5”, can't be pressed  16,536.7 328x98
 button “Reminders to check, 3”, can't be pressed  16,634.7 328x98
     32,646.7 244.3x74 in 2 lines Reminders to check
     288.3,666 14.7x35.3 3
-button “Switch 5 back on”, can't be pressed  32,748.7 296x52
-    69,756.3 214x37 Switch 5 back on
-button “Keep all off”, can't be pressed  32,810.7 296x9.3
-    108.7,818.3 142.7x37 Keep all off
+button “Switch 5 back on”, can't be pressed  32,748.7 296x67
+    69,763.7 214x37 Switch 5 back on

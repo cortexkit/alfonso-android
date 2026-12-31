@@ -1136,6 +1136,7 @@ fn a_new_call_does_not_wait_for_the_last_count_of_the_old_one() {
         call,
         computer: MAC,
         fonso: FONSO.to_owned(),
+        language: None,
     };
     assert_eq!(phone.does(call(CALL)), [], "that one is over");
     let actions = phone.does(call(next));

@@ -69,7 +69,7 @@ import io.cortexkit.alfonso.words.Sentence
 
 /** One connection: what is wrong with it, what the Fonsos may do with it, the exceptions, and what was done in the person's name. */
 @Composable
-fun ConnectionScreen(page: ConnectionsPage?, isOnTop: Boolean, means: Means, does: (OnConnections) -> Unit, goes: (ToConnections) -> Unit, actions: TroubleActions? = null) {
+fun ConnectionScreen(page: ConnectionsPage?, isOnTop: Boolean, means: Means?, does: (OnConnections) -> Unit, goes: (ToConnections) -> Unit, actions: TroubleActions? = null) {
     val one = page?.one
     val title = page?.titleOf(one)
     /** What a small sheet is open for: the setting of an action, or one rule. */

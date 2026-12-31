@@ -228,7 +228,7 @@ class WordsTest {
     fun `an approval`() {
         val once = CardText("Allow once", CardAt.Piece)
         assertEquals("You chose: “Allow once” | Done", settled(Ending.Allowed(once), By.ThisPhone, Outcome.Done))
-        assertEquals("Answered on another device: “Allow once” | Waiting for the Fonso to act on it.", settled(Ending.Allowed(once), By.AnotherDevice))
+        assertEquals("Answered on another device: “Allow once” | Waiting for the Fonso to act on it.", settled(Ending.Allowed(once), By.AnotherDevice, Outcome.Awaited))
         assertEquals("You allowed it | Approved, but it didn’t run.", settled(Ending.Allowed(null), By.ThisPhone, Outcome.NotDone("new_reason")))
         assertEquals("nobody can say that it was allowed", "Already answered: a choice this app cannot name", settled(Ending.Unclear(null), By.ThisPhone, Outcome.Done))
         assertEquals("Expired without an answer", settled(Ending.Expired, By.Nobody))

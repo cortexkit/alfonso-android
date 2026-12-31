@@ -7,11 +7,11 @@ heading “What it loses”  32,291 162.3x37
     32,291 162.3x37 What it loses
 text “Its place in your account”  32,333 296x74.7
     49.7,333 278.3x74.7 in 2 lines Its place in your account
-text “Its connection to your other computers and phones”  32,412.7 296x101.3
+text “Its connection to your other computers and phones”  32,412.7 296x71.3
     49.7,412.7 278.3x112 in 3 lines Its connection to your other computers and phones
-text “After this, none of your devices can approve a new one.”  30,526 300x112
-    30,526 300x112 in 3 lines After this, none of your devices can approve a new one.
-button “Remove it”  16,662 328x52
-    117,669.7 126x37 Remove it
-button “Keep it”  16,724 328x52
-    136.7,731.7 86.7x37 Keep it
+text “After this, none of your devices can approve a new one.”  30,496 300x112
+    30,496 300x112 in 3 lines After this, none of your devices can approve a new one.
+button “Remove it”  16,632 328x67
+    117,647 126x37 Remove it
+button “Keep it”  16,709 328x67
+    136.7,724 86.7x37 Keep it

@@ -45,8 +45,9 @@ class FolderChoiceTest : AllowingTest() {
 
     private fun recorded(name: String) = cards.getJSONObject(name).getJSONObject("get").getJSONObject("reply").getJSONObject("result")
 
-    private fun open(card: JSONObject, folder: String? = null) = checkNotNull(pageOfRecordedCard(
+    private fun open(card: JSONObject, folder: String? = null, language: String = "en") = checkNotNull(pageOfRecordedCard(
         card.toString(), "fed-computer:${"1".repeat(32)}", card.getLong("createdAtMs") + 1_000, steady, folderChoice = true, folder = folder,
+        language = language,
     ))
 
     private fun isFolder(path: String) = SemanticsMatcher("folder $path") { node ->
@@ -56,6 +57,9 @@ class FolderChoiceTest : AllowingTest() {
     @Composable
     private fun Show(card: ApprovalPage, page: Page = card.page, words: Shown = card.words, send: (OnApproval) -> Unit = {}) =
         ApprovalScreen(page, card.text, card.face, Means.Fingerprint, { null }, send, {}, words)
+
+    @Composable
+    private fun Picture(card: JSONObject, folder: String? = null) = Show(pictureCard { open(card, folder, it) })
 
     @Test
     fun everyRecordedFolderHasItsOwnSelectionAndConfirmation() {
@@ -200,27 +204,23 @@ class FolderChoiceTest : AllowingTest() {
     @Test
     fun picturesOfWhatIsLeftOut() {
         val sizes = listOf(Display.Light, Display.Small, Display.Large)
-        looks("left-out-covers", sizes, before = { draw() }) { Show(open(namedTooBriefly)) }
-        looks("left-out-also-covers", sizes, before = { draw() }) { Show(open(notNamed)) }
+        looks("left-out-covers", sizes, before = { draw() }) { Picture(namedTooBriefly) }
+        looks("left-out-also-covers", sizes, before = { draw() }) { Picture(notNamed) }
     }
 
     @Test
     fun picturesOfFolderChoice() {
         val card = recorded("phone-with")
-        val suggested = open(card)
-        val narrower = open(card, "allow_scope_4")
-        val narrowest = open(card, "allow_scope_1")
-        val windows = open(recorded("windows-drive"))
-        val hebrew = open(recorded("rtl-folder"), "allow_scope_2")
-        looks("folder-suggested", listOf(Display.Light, Display.Small), before = { draw() }) { Show(suggested) }
-        looks("folder-suggested-end", listOf(Display.Small), before = { draw(); scrollsToAllow() }) { Show(suggested) }
-        looks("folder-narrower", before = { draw() }) { Show(narrower) }
-        looks("folder-narrowest", before = { draw() }) { Show(narrowest) }
-        looks("folder-narrowest", listOf(Display.Large), before = {
+        looks("folder-suggested", listOf(Display.Light, Display.Small), before = { draw() }) { Picture(card) }
+        looksAfterScroll("folder-suggested-end", Display.Small, scroll = { draw(); scrollsToAllow() }) { Picture(card) }
+        looks("folder-narrower", before = { draw() }) { Picture(card, "allow_scope_4") }
+        looks("folder-narrowest", before = { draw() }) { Picture(card, "allow_scope_1") }
+        looksAfterScroll("folder-narrowest", Display.Large, scroll = {
             draw()
-            if (onAllNodesWithText("Scroll down to allow").fetchSemanticsNodes().isNotEmpty()) scrollsToAllow()
-        }) { Show(narrowest) }
-        looks("folder-windows", before = { draw() }) { Show(windows) }
-        looks("folder-hebrew", before = { draw() }) { Show(hebrew) }
+            val label = checkNotNull(activity).getString(io.cortexkit.alfonso.words.R.string.text_scroll)
+            if (onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty()) scrollsToAllow()
+        }) { Picture(card, "allow_scope_1") }
+        looks("folder-windows", before = { draw() }) { Picture(recorded("windows-drive")) }
+        looks("folder-hebrew", before = { draw() }) { Picture(recorded("rtl-folder"), "allow_scope_2") }
     }
 }

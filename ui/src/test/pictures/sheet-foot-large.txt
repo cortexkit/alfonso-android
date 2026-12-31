@@ -10,9 +10,9 @@ text “A package that comes along”  32,387.3 296x74.7
     32,387.3 296x74.7 in 2 lines A package that comes along
 text “A package that comes along”  32,502 296x74.7
     32,502 296x74.7 in 2 lines A package that comes along
-text “A package that comes along”  32,616.7 296x11.3
+text “A package that comes along”  32,616.7 296x15.3
     32,616.7 296x74.7 in 2 lines A package that comes along
-button “Update with your fingerprint”  16,628 328x86
-    64,634 235x74 in 2 lines Update with your fingerprint
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+button “Update, with your fingerprint, Update”  16,632 328x67
+    149.7,647 89x37 Update
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

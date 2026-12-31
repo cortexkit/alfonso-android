@@ -159,7 +159,7 @@ fn approval_phone_speech_changes_only_the_wording() {
     assert!(
         bench
             .doing
-            .with_approval_words(|app| matches!(app.check, approval_words::CheckBy::Fingerprint))
+            .with_approval_words(|app| matches!(app.check, approval_words::CheckBy::Icon))
     );
     bench.doing.changes_phone_speech(fingerprint);
     assert!(!bench.doing.has_news(&View::Approval));

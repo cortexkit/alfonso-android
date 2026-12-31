@@ -9,9 +9,9 @@ text “To summarize, 1,199 messages”  30,438.3 143x145.3
 text “Whole history, about 1.2M tokens”  187,438.3 143x145.3
     187,438.3 143x69.3 in 2 lines Whole history
     187,507.7 143x76 in 2 lines about 1.2M tokens
-button “Open the artifact”  30,590.3 222.7x42.3
+button “Open the artifact”  30,588.3 222.7x46.3
     43,596.3 196.7x30.3 Open the artifact
-button “Dismiss”  30,646.3 119.7x42.3
+button “Dismiss”  30,644.3 119.7x46.3
     43,652.3 93.7x30.3 Dismiss
 button “Juniper”  12,746 44x44
 field “Message Juniper, ”  64,729.7 284x60.3

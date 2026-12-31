@@ -18,6 +18,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextGeometricTransform
@@ -128,6 +129,9 @@ fun text(words: Words): String = words.said
 /** The same on the screen, and [said] for TalkBack: for a number that says nothing by itself, or a button that needs what is above it. */
 fun Words.saidAs(said: Words) = Words(shown, said.said, isOwn = isOwn)
 
+/** The same on the screen, and [more] behind it for TalkBack: what only a sign beside the words shows. */
+internal fun Words.saidWith(more: Words) = copy(said = "$said, ${more.said}")
+
 /** Two sentences, one behind the other. */
 operator fun Words.plus(next: Words) = joined(listOf(this, next), " ")
 
@@ -203,8 +207,9 @@ internal fun Text(
     align: TextAlign = TextAlign.Unspecified,
     lines: Int = Int.MAX_VALUE,
     minLines: Int = 1,
+    breaks: LineBreak = LineBreak.Unspecified,
 ) {
-    val style = LocalLook.current.style(look)
+    val style = LocalLook.current.style(look).merge(lineBreak = breaks)
     if (words.marks.isNotEmpty() || words.languages.isNotEmpty()) {
         val warns = colors.amber
         val marked = remember(words, warns) { buildAnnotatedString {

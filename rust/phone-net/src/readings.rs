@@ -168,7 +168,8 @@ pub(crate) fn look(
             answer = look_for(&shared, &computer, &call, deadline(time), who, session, #[cfg(feature = "traffic")] look) => answer,
         };
         lock(&shared.looks).remove(&look);
-        let (answer, session) = answer.unzip();
+        let not_sent = answer.is_err();
+        let (answer, session) = answer.ok().flatten().unzip();
         shared.note(Line::Called {
             computer: computer.number,
             operation: call.operation,
@@ -180,9 +181,16 @@ pub(crate) fn look(
             .to_owned(),
             took: since(begun),
         });
-        shared.outlet.tell(Report::Looked(look, answer, session));
+        let report = if not_sent {
+            Report::LookNotSent(look)
+        } else {
+            Report::Looked(look, answer, session)
+        };
+        shared.outlet.tell(report);
     });
 }
+
+struct NotSent;
 
 async fn look_for(
     shared: &Shared,
@@ -192,16 +200,25 @@ async fn look_for(
     who: Who,
     session: Option<SessionId>,
     #[cfg(feature = "traffic")] look: LookNumber,
-) -> Option<(Said, SessionId)> {
+) -> Result<Option<(Said, SessionId)>, NotSent> {
     let pairing_page =
         session.is_some() && its.service == CALLOSUM && its.operation == COMPUTER_PAGE_READ;
+    let before_send = if session.is_some() {
+        Err(NotSent)
+    } else {
+        Ok(None)
+    };
     // A replacement session may already be installed before the work loop hears SessionUp.
     // Identify the wire we actually use, not the one current when the order was issued or the reply delivered.
-    let session = match session {
+    let current = match session {
         Some(asked_in) => computer.session_with(asked_in),
         None => computer.session(),
-    }?;
+    };
+    let Some(session) = current else {
+        return before_send;
+    };
     let until = Instant::now() + Duration::from_millis(time);
+    let mut handed_to_wire = false;
     let result = async {
         // The wait for a place counts, too: afterwards nobody needs the answer.
         let _place = timeout_at(until, computer.places.take(who)).await.ok()?;
@@ -230,6 +247,7 @@ async fn look_for(
         }
         let left = until.saturating_duration_since(Instant::now());
         let left = deadline(left.as_millis().try_into().unwrap_or(Millis::MAX));
+        handed_to_wire = true;
         Some(
             call(
                 shared,
@@ -244,11 +262,18 @@ async fn look_for(
     };
     let result = tokio::select! {
         biased;
-        () = session.over() => return None,
-        result = result => result?,
+        () = session.over() => None,
+        result = result => result,
+    };
+    let Some(result) = result else {
+        return if handed_to_wire {
+            Ok(None)
+        } else {
+            before_send
+        };
     };
     if let Err(OriginCallError::SessionClosed) = result {
         session.lose();
     }
-    meanings::look(result).map(|answer| (answer, session.id))
+    Ok(meanings::look(result).map(|answer| (answer, session.id)))
 }

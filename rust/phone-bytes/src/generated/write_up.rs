@@ -2642,9 +2642,16 @@ pub(crate) fn on_call<'a>(
 ) -> WIPOffset<flat::OnCall<'a>> {
     let mut args = flat::OnCallArgs::default();
     match from {
-        phone_core::OnCall::Begin(its_fonso) => {
+        phone_core::OnCall::Begin {
+            fonso: its_fonso,
+            language: its_language,
+        } => {
             args.variant = flat::OnCallVariant::Begin;
             args.fonso = Some(to.create_string(its_fonso.as_str()));
+            args.language = match its_language {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
         }
         phone_core::OnCall::Agree(its_text) => {
             args.variant = flat::OnCallVariant::Agree;
@@ -4025,6 +4032,14 @@ pub(crate) fn in_makeup_tap<'a>(
             on: its_on,
         } => {
             args.variant = flat::InMakeupTapVariant::Ability;
+            args.id = Some(to.create_string(its_id));
+            args.on = *its_on;
+        }
+        phone_makeup::Tap::AbilityChanges {
+            id: its_id,
+            on: its_on,
+        } => {
+            args.variant = flat::InMakeupTapVariant::AbilityChanges;
             args.id = Some(to.create_string(its_id));
             args.on = *its_on;
         }

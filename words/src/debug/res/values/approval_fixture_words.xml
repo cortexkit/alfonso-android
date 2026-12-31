@@ -57,6 +57,7 @@
     <string name="only_app_not_proven">This device can’t prove that it runs the official Alfonso app, so it can’t approve running this command. You can still decline.</string>
     <string name="line_not_offered">This choice is no longer offered. Open the card again.</string>
     <string name="line_phone_not_accepted">This phone can’t answer approvals on %1$s.</string>
+    <string name="line_yes_not_accepted">This phone isn’t set up to approve on %1$s yet. You can still decline.</string>
     <string name="line_not_sent">Nothing was sent. %1$s couldn’t be reached.</string>
     <string name="approval_sealed_for">Sealed on this phone. Only %1$s on %2$s can open it.</string>
     <string name="approval_sealed_on">Sealed on this phone. Only %1$s can open it.</string>

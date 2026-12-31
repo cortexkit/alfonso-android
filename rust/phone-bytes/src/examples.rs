@@ -22,6 +22,7 @@ use crate::pieces::To;
 
 pub mod cards;
 pub mod catalog;
+pub mod removal;
 pub mod worded;
 
 /// Random numbers that are the same in every run (SplitMix64), and what can be made of them.

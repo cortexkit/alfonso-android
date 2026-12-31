@@ -10,7 +10,7 @@ text “4071 9385 2110”  32,292 296x34
     32,292 296x34 4071 9385 2110
 text “Removes its access on Thursday at 2:06 PM at the earliest, unless cancelled”  58,364 272x69
     58,364 272x69 in 3 lines Removes its access on Thursday at 2:06 PM at the earliest, unless cancelled
-button “Cancel removal”  16,664 328x52
-    124.3,679.7 111.7x21 Cancel removal
-button “Remove now with your fingerprint”  16,726 328x54
-    64,732 235x42 in 2 lines Remove now with your fingerprint
+button “Cancel removal”  16,666 328x52
+    124.3,681.7 111.7x21 Cancel removal
+button “Remove now, with your fingerprint, Remove now”  16,728 328x52
+    148,743.7 92.3x21 Remove now

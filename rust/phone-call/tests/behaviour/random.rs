@@ -842,6 +842,7 @@ impl World {
                     call: new,
                     computer: self.computers[&new],
                     fonso: FONSO.to_owned(),
+                    language: None,
                 });
             }
             3 => self.does(Event::HangUp(call)),

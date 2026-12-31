@@ -17,7 +17,7 @@ text “The key for the printer’s website, Use it to order prints, home-pc, st
     32,443.7 172x111 in 3 lines The key for the printer’s website
     32,554.7 172x74.7 in 2 lines Use it to order prints
     32,629.3 172x67.3 in 2 lines home-pc, studio
-button “Revoke, The key for the printer’s website, Revoke”  216,548.7 112x42.3
+button “Revoke, The key for the printer’s website, Revoke”  216,546.7 112x46.3
     229,554.7 86x30.3 Revoke
 button “Programs, 1”  16,722.7 328x61
     82,734.7 123.7x37 Programs

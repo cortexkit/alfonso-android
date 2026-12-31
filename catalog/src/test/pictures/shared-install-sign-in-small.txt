@@ -14,8 +14,8 @@ text “https://Mcp.example.com/Team-A/mcp, @cortexkit/plugin-server-listed · 2
     66,315 216x18 @cortexkit/plugin-server-listed · 2.3.4
 text “You can approve before connecting. Each one starts working once it’s connected.”  24,357 272x36
     24,357 272x36 in 2 lines You can approve before connecting. Each one starts working once it’s connected.
-button “Install, then verify it’s you”  16,396 288x52
-    75.7,411.7 183.3x21 Install, then verify it’s you
+button “Install”  16,396 288x52
+    137.7,411.7 44.7x21 Install
 button “Check again”  16,458 288x52
     115.7,473.7 88.7x21 Check again
 button “Cancel”  16,520 288x52

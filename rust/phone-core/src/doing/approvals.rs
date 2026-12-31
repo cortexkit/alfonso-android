@@ -24,7 +24,7 @@ use super::taps::{Owner, PageTap};
 use super::{Do, Doing, SeenApprovals, SeenComputer, SignFor};
 use crate::calls::{APPROVAL_DRAWS, Call};
 use crate::driver::LookNumber;
-use crate::kotlin::{ApprovalCheck, Ask, Note, PhoneSpeech, Refused, SigningNote};
+use crate::kotlin::{Ask, Note, PhoneSpeech, Refused, SigningNote};
 use crate::pages::PageNumber;
 
 /// A reading of a card gets so long.
@@ -1022,12 +1022,11 @@ pub(super) fn name_of(its: &SeenComputer) -> String {
     }
 }
 
-/// How the shared words name the check that Android has said it uses.
+/// How the words on a button speak of Android's check of the person. Once Android has said which check it uses, the app draws its sign on the
+/// button, and the words say only what the button does. Until then there's no sign, so the words have to say that a check comes.
 pub(crate) fn check_by(speech: PhoneSpeech) -> approval_words::CheckBy {
     match speech.check {
-        Some(ApprovalCheck::Fingerprint) => approval_words::CheckBy::Fingerprint,
-        Some(ApprovalCheck::Face) => approval_words::CheckBy::Face,
-        Some(ApprovalCheck::ScreenLock) => approval_words::CheckBy::ScreenLock,
+        Some(_) => approval_words::CheckBy::Icon,
         None => approval_words::CheckBy::ThenVerify,
     }
 }

@@ -37,6 +37,8 @@ pub struct Recorded<'a> {
     pub steady: Millis,
     /// What the client draws and the selections to replay. Never submits an answer.
     pub picks: &'a [u8],
+    /// The phone's language tag, or empty for English.
+    pub language: &'a str,
 }
 
 /// The page of this card once it was read, on a phone that may sign. `None` if it's no JSON or has no id.
@@ -48,8 +50,9 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
         Option<String>,
         bool,
         Option<String>,
+        bool,
     );
-    let (picks, length, folder_choice, folder): Selections =
+    let (picks, length, folder_choice, folder, key_waiting): Selections =
         serde_json::from_slice(recorded.picks).ok()?;
     let card: Value = serde_json::from_slice(recorded.card).ok()?;
     let id = card["elicitationId"].as_str()?.to_owned();
@@ -90,7 +93,7 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
         computer: computer.clone(),
         id,
         card: Some(Came {
-            computer,
+            computer: computer.clone(),
             card: Json::from(raw),
             age,
         }),
@@ -165,12 +168,28 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
         let version = approval.page()?.version;
         approval.handle(Event::ChooseFolder { version, option }, now);
     }
+    if key_waiting {
+        approval.handle(
+            Event::Standing {
+                computer,
+                standing: approval_standing::Standing::Waits,
+            },
+            now,
+        );
+    }
     let page = approval.page()?;
+    let language = phone_causes::app_language(recorded.language);
+    // Keep the original service text in the English pictures. Translated pictures also need the structured words filed beside that text.
+    let reading = if language == phone_causes::Language::English {
+        phone_approval::PageReading::without_served(page.clone())
+    } else {
+        approval.reading()?
+    };
     let words = approval_words::page(
-        &phone_approval::PageReading::without_served(page.clone()),
+        &reading,
         &approval_words::App {
-            language: phone_causes::Language::English,
-            check: approval_words::CheckBy::Fingerprint,
+            language,
+            check: approval_words::CheckBy::Icon,
             device: approval_words::Device::AndroidPhone,
             computer: &|_| None,
             fonso: &|id| (id == "example-agent").then(|| "Mara".to_owned()),

@@ -127,8 +127,6 @@ app words | ConnectionWords.kt | no direct sentence | words(R.string.conn_unknow
 app words | ConnectionWords.kt | no direct sentence | words(R.string.conn_who_service)
 
 # What a button does. How the phone checks the person, or that it asks twice, is an addition that a language may also put behind a comma or in brackets.
-app words | Parts.kt | no direct sentence | Words(action)
-app words | Parts.kt | no direct sentence | words(action)
 
 # A button in Alfonso on the computer, called exactly as it says there.
 app words | JoinWords.kt | no direct sentence | words(R.string.confirm_add)

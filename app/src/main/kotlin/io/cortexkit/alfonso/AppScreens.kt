@@ -376,7 +376,7 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
         }
     }
     if (isHiringSheet && where.sheet == null) HiringPlace(hiring, isTop = true, asSheet = true, core, navigator, open)
-    if (last is Destination.Removal && where.sheet == null) AtRemoval(core, navigator, permissions)
+    if (last is Destination.Removal && where.sheet == null) AtRemoval(core, navigator, permissions, says)
     AboveStep(where, core, navigator, home)
     if (where.sheet == Sheet.Bell) OpenBell(core, navigator, open, where.notices, bell)
     if (where.sheet == Sheet.Filter) OpenFilter(core, navigator, home)

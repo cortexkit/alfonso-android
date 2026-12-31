@@ -193,6 +193,21 @@ pub struct Request {
     pub operation: &'static str,
     /// The parameters: the text of a JSON object.
     pub params: String,
+    pub(crate) without_language: Option<String>,
+}
+
+impl Request {
+    /// Only a token that carries a language needs a session that advertised support for it.
+    pub fn has_language(&self) -> bool {
+        self.without_language.is_some()
+    }
+
+    /// Keeps the old request shape when the target session's catalog does not support a language.
+    pub fn omit_language(&mut self) {
+        if let Some(params) = self.without_language.take() {
+            self.params = params;
+        }
+    }
 }
 
 /// Without the parameters, which can hold network addresses.
@@ -206,6 +221,23 @@ impl fmt::Debug for Request {
             "Request({service} {operation}, {} bytes)",
             self.params.len()
         )
+    }
+}
+
+/// A checked language that can be sent with a token, without the phone's region.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Language(pub(crate) String);
+
+impl Language {
+    /// Reads the single locale that Android selected for the call.
+    pub fn from_locale(tag: &str) -> Option<Self> {
+        crate::wire::language(tag).map(Self)
+    }
+}
+
+impl fmt::Debug for Language {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("Language(..)")
     }
 }
 
@@ -316,6 +348,8 @@ pub enum Event {
         computer: ComputerId,
         /// The Fonso.
         fonso: String,
+        /// The person's language, if known.
+        language: Option<Language>,
     },
     /// The person has agreed for good that their voice goes to this provider, by the name that the notice has shown. To be said for each
     /// one after the start, and when a new yes is on the storage. It counts from the next call on.

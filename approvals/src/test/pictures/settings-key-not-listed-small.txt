@@ -10,11 +10,13 @@ heading “Code Tools, CODE TOOLS”  22,211 90x18
     22,211 90x18 CODE TOOLS
 text “Longest output of a command”  32,249 216x21
     32,249 216x21 Longest output of a command
-text “100 lines, 200 lines”  32,270 141.7x20
-    32,270 56.3x20 100 lines
-    117.3,270 56.3x20 200 lines
-text “Changed by Cedar”  32,294 256x30
-    64,299 114.3x20 Changed by Cedar
+text “Before: 100 lines. After: 200 lines.”  32,280 256x55
+    44,288 39.3x18 Before
+    44,306 65x21 100 lines
+    190,288 29.7x18 After
+    190,306 66.7x21 200 lines
+text “Changed by Cedar”  32,343 256x12
+    64,348 114.3x20 Changed by Cedar
 heading “This phone can’t approve on studio”  30,369 204x18
     30,369 204x18 This phone can’t approve on studio
 text “studio doesn’t accept answers from this phone. Approve or undo this change on studio itself.”  30,392 260x60

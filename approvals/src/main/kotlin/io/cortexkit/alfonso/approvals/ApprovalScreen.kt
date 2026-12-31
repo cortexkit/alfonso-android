@@ -91,12 +91,12 @@ sealed interface ToApproval {
  *
  * @param text what has to be read before a yes, as `ApprovalPage.text` has it. It's on the screen for exactly as long as it's there.
  * @param face the Fonso's that asks, or for whose worker it is.
- * @param means with what this phone checks the person.
+ * @param means with what this phone checks the person. Null as long as nobody knows it.
  * @param faces the face of a Fonso by its id, for lists of Fonsos to tick. Null for one that this phone doesn't know.
  */
 @Composable
 fun ApprovalScreen(
-    page: Page, text: OpenedText?, face: Face, means: Means, faces: (String) -> Face?, does: (OnApproval) -> Unit, goes: (ToApproval) -> Unit,
+    page: Page, text: OpenedText?, face: Face, means: Means?, faces: (String) -> Face?, does: (OnApproval) -> Unit, goes: (ToApproval) -> Unit,
     words: Shown,
     computerRefusesPhone: Boolean = false,
 ) {
@@ -107,7 +107,7 @@ fun ApprovalScreen(
         val now by rememberUpdatedState(does)
         val taps = remember(seen) { Taps(seen) { now(it) } }
         CompositionLocalProvider(LocalApprovalCard provides words.card) {
-            Approval(page, words, text, face, faces, taps, goes, computerRefusesPhone)
+            Approval(page, words, text, face, means, faces, taps, goes, computerRefusesPhone)
         }
     }
 }
@@ -166,7 +166,10 @@ internal val Page.computer: ComputerName
     )
 
 @Composable
-private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, faces: (String) -> Face?, taps: Taps, goes: (ToApproval) -> Unit, computerRefusesPhone: Boolean) {
+private fun Approval(
+    page: Page, words: Shown, text: OpenedText?, face: Face, means: Means?, faces: (String) -> Face?, taps: Taps, goes: (ToApproval) -> Unit,
+    computerRefusesPhone: Boolean,
+) {
     // A newer settings request or a different language needs another look from the top.
     val language = LocalResources.current.getString(R.string.app_language) to words.head.title.language
     val state = rememberPage(page.id to language)
@@ -179,7 +182,7 @@ private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, fa
     val field = page.what?.field
     val editor = remember(page.id, field?.version) { field?.let { SecretEditor() } }
     val end = endOfAsked(page)
-    val foot = Foot(page, taps, goes, !state.waitsFor(end), { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) }, words, computerRefusesPhone)
+    val foot = Foot(page, taps, goes, !state.waitsFor(end), { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) }, words, means, computerRefusesPhone)
     io.cortexkit.alfonso.ui.Page(
         title = null, onBack = { goes(ToApproval.Close) }, back = say(R.string.page_close), asks = asking(page, words, face, faces),
         foot = if (hasCard && foot.hasFoot) ({ foot.Answers() }) else null,

@@ -721,7 +721,7 @@ class EveryRowTest : RowChecks(seed = 1) {
                 ours(SignedWords.workers(choice))
             }
             signed.yes?.let { yes ->
-                Means.entries.forEach { ours(SignedWords.yes(yes, signed, it)) }
+                ours(SignedWords.yes(yes, signed))
                 signed.facts?.let { ours(SignedWords.lastsLong(yes, it)) }
             }
             when (val facts = signed.facts) {
@@ -1296,14 +1296,14 @@ class EveryRowTest : RowChecks(seed = 1) {
                     tools.waiting.forEach(::toolRow)
                     tools.others.forEach(::toolRow)
                     ours(ConnectionWords.approveBlock(tools.approve))
-                    Means.values().forEach { means -> ours(ConnectionWords.approveButton(tools.approve, means)) }
+                    ours(ConnectionWords.approveButton(tools.approve))
                 }
                 tp.change?.let { ours(ConnectionWords.change(it, null)) }
             }
             page.onlyHere?.let { only -> ours { now -> ConnectionWords.onlyHere(only, now, utc) } }
             page.sharing?.let { ours(ConnectionWords.sharing(it)) }
             page.ruleSheet?.let { asked ->
-                Means.values().forEach { means -> ours(ConnectionWords.signButton(asked.takesATap, means)) }
+                ours(ConnectionWords.signButton())
                 ours(ConnectionWords.signing(asked.takesATap))
             }
             page.draft?.let { draft ->
@@ -1317,7 +1317,7 @@ class EveryRowTest : RowChecks(seed = 1) {
                 draft.actionChoices.forEach { ac -> ours(ConnectionWords.actionChoiceLine(ac)) }
                 ours(ConnectionWords.draftPreview(draft, "Gmail"))
                 draft.rule?.let { r -> behind(ConnectionWords.preview(r, "Gmail")) }
-                Means.values().forEach { means -> ours(ConnectionWords.addRuleButton(draft.asksThePerson, means)) }
+                ours(ConnectionWords.addRuleButton())
                 draft.state?.let { cs -> ours(ConnectionWords.changeState(cs, addingRule = true, targetKind = draft.kind)) }
             }
             page.history?.let { hp ->

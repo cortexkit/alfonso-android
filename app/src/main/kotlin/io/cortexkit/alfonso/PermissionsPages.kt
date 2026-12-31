@@ -116,7 +116,7 @@ internal fun rememberPermissions(core: Core, above: List<Destination>): Permissi
 
 /** @param isTop nothing lies over it, so a question of the core is about this one. */
 @Composable
-internal fun AtPermissions(core: Core, navigator: Navigator, pages: PermissionsPages, place: Destination.Permissions, isTop: Boolean, home: HomePage?) {
+internal fun AtPermissions(core: Core, navigator: Navigator, pages: PermissionsPages, place: Destination.Permissions, isTop: Boolean, home: HomePage?, says: AndroidSays) {
     val made by core.pages.permissions.collectAsStateWithLifecycle()
     val newest = remember(made) { made?.let { PermissionsPages.Made(it.number, it.facts) } }
     LaunchedEffect(place, isTop, newest?.number) { if (isTop) pages.looks(place, newest) }
@@ -141,7 +141,7 @@ internal fun AtPermissions(core: Core, navigator: Navigator, pages: PermissionsP
         else HolderScreen((page?.facts?.shown as? PermissionsShown.Holder)?.page, page?.facts?.words, holder.fonso?.let(faces::get), place.row, does, goes, reasons, headings)
         val asking = page?.facts?.asking
         if (isTop && page === newest && asking != null) AskingSheet(
-            asking, page.facts.words.asking, page.facts.cannotSign, reasons, page.facts.alsoEnds, page.facts.warnings, does,
+            asking, page.facts.words.asking, page.facts.cannotSign, says.means, reasons, page.facts.alsoEnds, page.facts.warnings, does,
         )
     }
 }
@@ -159,7 +159,7 @@ private fun rememberReasons(page: PermissionsPages.Made?, navigator: Navigator):
  * nothing to ask any more: then the answer is on its way, and the page below says what became of it.
  */
 @Composable
-internal fun AtRemoval(core: Core, navigator: Navigator, pages: PermissionsPages) {
+internal fun AtRemoval(core: Core, navigator: Navigator, pages: PermissionsPages, says: AndroidSays) {
     val made by core.pages.permissions.collectAsStateWithLifecycle()
     val page = pages.question(remember(made) { made?.let { PermissionsPages.Made(it.number, it.facts) } })
     val isOver = page != null && page.facts.asking == null
@@ -172,7 +172,7 @@ internal fun AtRemoval(core: Core, navigator: Navigator, pages: PermissionsPages
     val last = remember { arrayOf(Asked(Asking.Reading, null, NoReasons, null, emptyList())) }
     val reasons = rememberReasons(page, navigator)
     page?.facts?.run { asking?.let { last[0] = Asked(it, words.asking, reasons, alsoEnds, warnings) } }
-    AskingSheet(last[0].asking, last[0].words, page?.facts?.cannotSign, last[0].reasons, last[0].alsoEnds, last[0].warnings) { what ->
+    AskingSheet(last[0].asking, last[0].words, page?.facts?.cannotSign, says.means, last[0].reasons, last[0].alsoEnds, last[0].warnings) { what ->
         if (what == OnPermissions.Dismiss) closes() else page?.let { core.command(Kind.OnPage(it.number, PageInput.Permissions(what))) }
     }
 }

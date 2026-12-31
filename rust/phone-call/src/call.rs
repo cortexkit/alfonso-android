@@ -79,6 +79,7 @@ pub(crate) struct Call {
     pub number: CallNumber,
     pub computer: ComputerId,
     fonso: String,
+    language: Option<crate::Language>,
     /// The number, as the computer gets it.
     id: String,
     phase: Phase,
@@ -178,6 +179,7 @@ impl Call {
         number: CallNumber,
         computer: ComputerId,
         fonso: String,
+        language: Option<crate::Language>,
         agreed: BTreeSet<String>,
         known: Known,
         turn: &Turn,
@@ -190,6 +192,7 @@ impl Call {
             number,
             computer,
             fonso,
+            language,
             id: number.id(),
             phase,
             permission: Permission::default(),
@@ -914,7 +917,15 @@ impl Call {
     fn token_request(&self) -> Option<Request> {
         let engine = self.engine.as_ref()?;
         let offer = (self.offer.as_ref()).filter(|_| self.kind == Kind::OpenAi);
-        Some(wire::token(&self.id, &self.fonso, engine, self.kind, offer))
+        let language = self.language.as_ref().map(|language| language.0.as_str());
+        Some(wire::token(
+            &self.id,
+            &self.fonso,
+            engine,
+            self.kind,
+            offer,
+            language,
+        ))
     }
 
     /// From here on an end of the app leaves a line behind, and the next start reports the end of a call that nobody has made.
@@ -1097,6 +1108,7 @@ mod tests {
             CallNumber(1),
             ComputerId(1),
             "fonso".to_owned(),
+            None,
             agreed,
             known,
             &turn,
