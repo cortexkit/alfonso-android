@@ -30,9 +30,7 @@ sealed interface OnlyNo {
     /** A yes needs something besides a signature, for example choosing from a list. */
     data object NeedsMore : OnlyNo
 
-    /**
-     * So many things need a signature, more than one can be over: `MAX_THINGS` on a card, `MAX_PICKED` behind ticks.
-     */
+    /** So many things need a signature, more than one can be over, which is `MAX_THINGS`. */
     data class TooManyThings(val number: Long) : OnlyNo
 
     /** The automation runs on another computer than the one that asks. */
