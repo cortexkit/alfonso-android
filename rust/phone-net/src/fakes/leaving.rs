@@ -104,6 +104,9 @@ impl State {
         {
             return Err(BAD);
         }
+        if self.is_removed() {
+            return Err(NOT_THERE);
+        }
         let phone = wants.target_device_id;
         let signing_key = self.signing_key(&phone).ok_or(NOT_THERE)?;
         let registration = self.approvals.key_of(&phone);

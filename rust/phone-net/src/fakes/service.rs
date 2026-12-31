@@ -481,6 +481,11 @@ impl State {
         self.no == Some(No::Deleted)
     }
 
+    /// Somebody else has taken the phone off the account.
+    pub fn is_removed(&self) -> bool {
+        self.no == Some(No::Removed)
+    }
+
     /// The deletion of the account has begun. Whoever is connected is sent away.
     pub fn is_over(&mut self) {
         self.no = Some(No::Deleted);

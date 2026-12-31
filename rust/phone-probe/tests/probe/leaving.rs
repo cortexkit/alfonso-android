@@ -24,8 +24,9 @@ fn somebody_else_takes_the_phone_off_while_the_service_doesnt_answer() {
     script.does("join", world.sign_in());
     world.service.is_away(true);
     let id = script.asks("leave", json!({}));
-    world.service.is_away(false);
+    // Removed first: between the two, a quick phone could already ask for its own removal.
     world.service.removes_the_phone();
+    world.service.is_away(false);
     script.end(id).expect("it's off the list");
     script.ends();
 }
