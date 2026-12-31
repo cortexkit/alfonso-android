@@ -120,7 +120,7 @@ class FilesOfCallsTest : ScreenTest() {
 
     @Test
     fun `why a file can't be read, and what can be done then`() {
-        for ((name, why, canPass) in listOf(Triple("gone", Trouble.Gone, false), Triple("away", Trouble.NotReachable, true), Triple("large", Trouble.TooLarge, false))) {
+        for ((name, why, canPass) in listOf(Triple("gone", Trouble.Gone, false), Triple("away", Trouble.NotReachable, true), Triple("too-large", Trouble.TooLarge, false))) {
             val paper = paper(page("gauge.rs", State.Failed(why, canPass), null), offers = null).let { it.copy(news = it.news.copy(folder = "crates/harbor/src")) }
             looks("file-of-call-$name") { Shown(paper) }
         }
