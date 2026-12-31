@@ -20,10 +20,10 @@ use alfonso_chat::list::shown::{Place as Spot, Unsent};
 use alfonso_chat::list::thing::{Outside, SentHere, Setting, can_retry_refusal};
 use alfonso_chat::list::wire;
 use alfonso_chat::list::words::{is_forbidden, is_gone, trouble};
-use alfonso_chat::rows::ending::run_ending;
+use alfonso_chat::rows::ending::run_ending_saved;
 use alfonso_chat::rows::items::{Item, Party};
 use alfonso_chat::transcript::{
-    FallbackRound, Key as ChatKey, NextModel, NoFacts, computer_label, moving_words,
+    FallbackRound, Key as ChatKey, Naming, NextModel, NoFacts, computer_label, moving_words,
 };
 use chat_outbox::MessageId;
 use phone_causes::outbox::Words as OutboxWords;
@@ -149,6 +149,16 @@ pub struct Chats {
     drawn: Option<Millis>,
     /// When the shown reply's spending-check line changes on the display clock.
     spend_check_at: Option<Millis>,
+    /// What the person calls the sign-in at whose limit the shown chat is paused, as far as somebody has told it.
+    sign_in: Option<NamedSignIn>,
+}
+
+/// A saved key or account on a computer, and what the person calls it.
+#[derive(Debug, PartialEq, Eq)]
+struct NamedSignIn {
+    computer: ComputerId,
+    id: String,
+    name: Arc<str>,
 }
 
 /// A page that the person opens.
@@ -165,6 +175,8 @@ struct Around<'a> {
     setting: Setting,
     known: &'a Known,
     mine: &'a own::Mine,
+    /// Only one of the computer that has this chat.
+    sign_in: Option<&'a NamedSignIn>,
 }
 
 /// What the shared rules have to know of a page to word the things on it.
@@ -232,11 +244,17 @@ impl Beside for Around<'_> {
         let run = now.ending_run()?;
         let language = self.setting.language;
         let computer = computer_label(None, true, language);
-        let line = run_ending(
+        let saved = |id: &str| {
+            let its = self.sign_in.filter(|its| its.id == id);
+            its.map(|its| its.name.to_string())
+        };
+        let line = run_ending_saved(
             run,
             self.setting.now,
             self.setting.zone,
             &computer,
+            Naming::default(),
+            &saved,
             language,
         )?;
         Some(Arc::new(Item::Line(line)))
@@ -334,6 +352,7 @@ impl Chats {
             draw_at: None,
             drawn: None,
             spend_check_at: None,
+            sign_in: None,
         }
     }
 
@@ -1706,6 +1725,7 @@ impl Chats {
                     ),
                     known,
                     mine: &page.mine,
+                    sign_in: None,
                 };
                 line_at_the_end(stands, &beside)
             });
@@ -1763,6 +1783,7 @@ impl Chats {
             zone,
             language,
             computers,
+            sign_in,
             ..
         } = self;
         let mut around = Vec::new();
@@ -1780,6 +1801,7 @@ impl Chats {
                     ),
                     known,
                     mine: &page.mine,
+                    sign_in: (sign_in.as_ref()).filter(|its| sheet.computer == Some(its.computer)),
                 };
                 around.push((Reading::own(&sheet.key), beside));
             }
@@ -2099,6 +2121,26 @@ impl Chats {
             && page.facts.approvals != glances
         {
             page.facts.approvals = glances;
+        }
+    }
+
+    /// The sign-in at whose spending limit the shown chat is paused, with the computer that has it. The line at the chat's end can name it,
+    /// and only the caller knows [what it's called](Self::sign_in_is_called).
+    pub fn paused_at_sign_in(&self) -> Option<(ComputerId, String)> {
+        let computer = self.shown_page()?.sheet.as_ref()?.computer?;
+        let limit = self.shown_run()?.spend_limit_paused()?;
+        let id = limit.id.filter(|_| limit.scope == "sign_in")?;
+        Some((computer, id))
+    }
+
+    /// What the person calls the sign-in that [`paused_at_sign_in`](Self::paused_at_sign_in) names now. `None` as long as nobody knows it:
+    /// then the line speaks of the Fonso's sign-in, and never shows the id.
+    pub fn sign_in_is_called(&mut self, name: Option<Arc<str>>, now: Now) {
+        let named = self.paused_at_sign_in().zip(name);
+        let named = named.map(|((computer, id), name)| NamedSignIn { computer, id, name });
+        if self.sign_in != named {
+            self.sign_in = named;
+            self.draw_at = Some(now.display);
         }
     }
 

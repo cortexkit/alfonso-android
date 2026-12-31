@@ -334,7 +334,7 @@ pub struct PermissionsFound {
 /// underscores. Another one is left out, because nobody could say that it's no private text.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PermissionsNote {
-    /// Its list couldn't be read, for this reason. It quotes nothing.
+    /// Its list couldn't be read, for this reason, or something in a list that counts isn't as it has to be. It quotes nothing.
     Unreadable(String),
     /// It has refused to show its list, with this code. Told once, until it answers or refuses with another one.
     NotShown(String),

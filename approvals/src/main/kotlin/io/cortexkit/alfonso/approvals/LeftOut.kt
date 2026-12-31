@@ -15,9 +15,13 @@ import io.cortexkit.alfonso.ui.PageScope
 import io.cortexkit.alfonso.ui.RowsCard
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.exact
+import io.cortexkit.alfonso.ui.things.say
+import io.cortexkit.alfonso.words.applicationSentence
 
+/** What an answer covers although no text of the card says it. Its heading comes with it, and without one there would only be bare paths. */
 internal fun PageScope.leftOut(left: LeftOut) {
     if (left.command == null && left.paths.isEmpty() && left.pattern == null) return
+    left.heading?.let { section(say(it.applicationSentence())) }
     item("what a yes allows") {
         RowsCard {
             left.command?.let { command ->

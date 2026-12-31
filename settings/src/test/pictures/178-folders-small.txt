@@ -21,7 +21,7 @@ button “/Users/mila/garden, Garden, Approve…”  16,402 288x63
     66,414 52.3x21 Garden
     66,435 113.7x18 /Users/mila/garden
     227,424 61x19 Approve…
-text “/Volumes/Backup/maps, Old maps, Can’t verify this folder.”  16,465 288x81
+text “/Volumes/Backup/maps, Old maps, Can’t verify this folder, so it isn’t known whether it’s approved on studio.”  16,465 288x117
     66,477 68.3x21 Old maps
     66,498 142.3x18 /Volumes/Backup/maps
-    66,516 127.7x18 Can’t verify this folder.
+    66,516 222x54 in 3 lines Can’t verify this folder, so it isn’t known whether it’s approved on studio.

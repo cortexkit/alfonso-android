@@ -1088,6 +1088,26 @@ impl Chatting {
         self.tick(now);
     }
 
+    /// The line of a chat that is paused at the limit of a saved key or account names it. A name that has come or changed goes to the screen
+    /// with what else is new.
+    pub fn names_the_sign_in(&mut self, facts: &phone_feature::Facts, now: Time) {
+        let name = self.sign_in_of_the_pause(facts).and_then(|(computer, id)| {
+            let names = facts.saved.get(&computer)?;
+            names.get(id.as_str()).cloned()
+        });
+        self.chats.sign_in_is_called(name, now_of(now));
+        self.tick(now);
+    }
+
+    /// The saved key or account at whose spending limit the open chat is paused, and the computer that has it.
+    pub fn sign_in_of_the_pause(
+        &self,
+        facts: &phone_feature::Facts,
+    ) -> Option<(ComputerKey, String)> {
+        let (computer, id) = self.chats.paused_at_sign_in()?;
+        Some((facts.computer(computer)?.key.clone(), id))
+    }
+
     // The page
 
     pub fn has_news(&self) -> bool {

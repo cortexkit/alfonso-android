@@ -188,7 +188,7 @@ fn with_words(facts: bool) -> Phone {
 #[test]
 fn the_recorded_notices_keep_the_english_as_filed() {
     let (with, without) = (with_words(true).page(), with_words(false).page());
-    assert_eq!(with.rows.len(), 43);
+    assert_eq!(with.rows.len(), 53);
     assert_eq!(with.rows.len(), without.rows.len());
     assert!(with.rows.iter().any(|row| row.read.is_some()));
     for (with, without) in with.rows.iter().zip(without.rows.iter()) {

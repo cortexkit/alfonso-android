@@ -4,10 +4,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use phone_core::phone_chat::Number as ChatNumber;
+use phone_core::phone_devices::account_removal::{
+    DecisionEnd, DecisionResult, DeviceRecordOffer, DriverRequest, PrepareEnd, PrepareResult,
+};
 use phone_core::phone_feature::Failure;
 use phone_core::{
     Announced, Call, ChangeEnd, ChatOrder, ChatRefusal, ChatReport, Command, LibraryStore, LinkId,
-    Millis, NotRun, Order, Refusal, Report, Said, SessionId, WatchEnd, WatchId,
+    Millis, NotRun, Order, Refusal, RemovingOrder, RemovingReport, Report, Said, SessionId,
+    WatchEnd, WatchId,
 };
 use serde_json::Value;
 
@@ -21,6 +25,42 @@ use crate::test_world::long::{Diary, Long};
 use crate::track::{Event, Track};
 use crate::worker::Worker;
 use crate::world::World;
+
+fn removing_unavailable(order: RemovingOrder) -> Option<RemovingReport> {
+    // The demo has no account service; even an unexpected order must not open a prompt.
+    Some(match order {
+        RemovingOrder::ReadOffer(read) => {
+            RemovingReport::Offered(read, DeviceRecordOffer::Unavailable)
+        }
+        RemovingOrder::Do(DriverRequest::Prepare { correlation, .. }) => {
+            RemovingReport::Prepared(PrepareEnd {
+                correlation,
+                result: PrepareResult::Unreachable,
+            })
+        }
+        RemovingOrder::Do(DriverRequest::Confirm {
+            correlation,
+            registration,
+            ..
+        }) => RemovingReport::Decided(DecisionEnd {
+            correlation,
+            registration,
+            result: DecisionResult::CancelledOrLost,
+            retry: None,
+        }),
+        RemovingOrder::Do(DriverRequest::Retry {
+            correlation,
+            registration,
+            ..
+        }) => RemovingReport::Decided(DecisionEnd {
+            correlation,
+            registration,
+            result: DecisionResult::Unknown,
+            retry: None,
+        }),
+        _ => return None,
+    })
+}
 
 /// How the world is played.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -326,6 +366,11 @@ impl Player {
                 Report::ContentReported(order.command, phone_core::ReportStatus::Failed),
                 now,
             ),
+            Order::Removing(order) => {
+                if let Some(report) = removing_unavailable(order) {
+                    self.reply(None, Report::Removing(report), now);
+                }
+            }
             order @ (Order::Devices(_)
             | Order::Deleting(_)
             | Order::Route(_)

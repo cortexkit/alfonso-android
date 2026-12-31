@@ -161,7 +161,7 @@ class RecordedTest : AllowingTest() {
     fun selectedHourOnPairedPhone() {
         val duration = "For an hour after you allow it"
         val cards = listOf("key-card", "login-card-in-its-last-hour").map { file ->
-            val path = "grant-hour-v1-pretag/$file.json"
+            val path = "grant-hour-v1/$file.json"
             val source = System.getProperty("alfonso.cards")!!.split(File.pathSeparator).map { File(it, path) }.first { it.isFile }
             val raw = JSONObject(source.readText()).getJSONObject("paired-phone").getJSONObject("get").getJSONObject("reply").getJSONObject("result")
             val first = checkNotNull(pageOf(raw))

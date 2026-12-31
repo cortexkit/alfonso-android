@@ -208,6 +208,7 @@ impl Driver for AtOnce {
             | Order::Proof { .. }
             | Order::Joining(_)
             | Order::Devices(_)
+            | Order::Removing(_)
             | Order::Deleting(_)
             | Order::ReportContent(_)
             | Order::Route(_)

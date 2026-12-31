@@ -16,8 +16,8 @@
 //!
 //! [`rounds`] has the occasions: when it's worth trying. On each one every computer is tried once at most.
 //!
-//! **It's off in the app,** see [`phone_core::DEPARTS`]. Without the switch there is no task, and links and pairings go exactly as they do
-//! without this part. [`the_library`] has the client library's call, and [`Leaver`] is what a test puts in its place.
+//! The driver and the work loop share [`phone_core::DEPARTS`] so the work loop doesn't ask for a departure the driver won't send.
+//! [`the_library`] has the client library's call, and [`Leaver`] is what a test puts in its place.
 
 mod gate;
 mod owner;

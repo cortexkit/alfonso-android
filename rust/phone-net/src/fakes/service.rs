@@ -13,6 +13,7 @@ use fed_core::rdv::{
     AccountSigningKeyPin, ClientMessage, canonical_payload_digest, parse_client_message,
 };
 use futures_util::{SinkExt as _, StreamExt as _};
+use phone_devices::Private;
 use serde_json::{Value, json};
 use tokio::io::{AsyncRead, AsyncReadExt as _, AsyncWriteExt as _, duplex};
 use tokio::net::{TcpListener, TcpStream};
@@ -31,6 +32,7 @@ use super::computer::FakeComputer;
 use super::deleting::Deletion;
 use super::devices::{Approvals, STORES_NOTICES};
 use super::leaving::Leaving;
+use super::removing::Removing;
 use super::routes::Routes;
 use super::wire::Log;
 use crate::computer::lock;
@@ -46,6 +48,7 @@ pub(super) const FAR_AHEAD: &str = "9000000000000";
 pub struct Device {
     /// Its key.
     pub key: PublicKey,
+    signing_key: Option<Private<String>>,
     /// What it's called.
     pub name: String,
     /// Its addresses in a home network.
@@ -58,6 +61,10 @@ pub struct Device {
     pub says_relay: bool,
     /// What it is.
     pub platform: &'static str,
+    /// Whether this entry advertises that it serves phones.
+    pub serves: bool,
+    /// The signed enrollment, when the service knows it.
+    pub enrollment: Option<String>,
 }
 
 impl Device {
@@ -65,13 +72,33 @@ impl Device {
     pub fn new(key: PublicKey, name: &str) -> Self {
         Self {
             key,
+            signing_key: None,
             name: name.to_owned(),
             at_home: Vec::new(),
             public: Vec::new(),
             online: true,
             says_relay: false,
             platform: "linux",
+            serves: true,
+            enrollment: None,
         }
+    }
+
+    /// An enrolled device with both of the public keys checked by the approval SDK.
+    pub fn enrolled(keys: &DeviceKeypair, name: &str, enrollment: &str) -> Self {
+        let mut device = Self::new(keys.public(), name);
+        device.signing_key = Some(Private(hex::encode(
+            keys.public_key().expect("an in-memory key can be read"),
+        )));
+        device.enrollment = Some(enrollment.to_owned());
+        device
+    }
+
+    pub(super) fn signing_hex(&self) -> String {
+        self.signing_key
+            .as_ref()
+            .map(|key| key.0.clone())
+            .unwrap_or_else(|| self.key.to_hex())
     }
 
     /// The same, and it says that it can be reached over the relay.
@@ -113,13 +140,23 @@ impl Device {
                 "generation": "1", "observed_at_ms": "1", "expires_at_ms": FAR_AHEAD,
             })
         });
-        json!({
+        let capabilities = if self.serves {
+            vec!["fed-serve"]
+        } else {
+            Vec::new()
+        };
+        let mut row = json!({
             "x25519_pubkey_hex": self.key.to_hex(),
-            "ed25519_pubkey_hex": self.key.to_hex(),
-            "name": self.name, "platform": self.platform, "capabilities": ["fed-serve"],
+            "ed25519_pubkey_hex": self.signing_hex(),
+            "name": self.name, "platform": self.platform, "capabilities": capabilities,
             "candidates": at_home.chain(public).chain(relay).collect::<Vec<_>>(),
             "last_seen_ms": "1", "online": self.online, "reenrolled_after_tombstone": false,
-        })
+        });
+        if let Some(enrollment) = &self.enrollment {
+            row["enrollment_id"] = json!(enrollment);
+            row["supersession_generation"] = json!("0");
+        }
+        row
     }
 }
 
@@ -173,13 +210,14 @@ pub(super) struct Inside {
 
 #[derive(Default)]
 pub(super) struct State {
-    devices: Vec<Device>,
+    pub(super) devices: Vec<Device>,
     /// The phones that have joined. They are in the list, too.
     members: Vec<Member>,
     pub accounts: Accounts,
     pub approvals: Approvals,
     pub routes: Routes,
     pub leaving: Leaving,
+    pub removing: Removing,
     pub deletion: Deletion,
     /// The computers that can be reached over the relay.
     on_relay: HashMap<PublicKey, FakeComputer>,

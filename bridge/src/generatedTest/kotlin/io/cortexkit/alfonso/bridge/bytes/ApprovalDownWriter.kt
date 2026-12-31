@@ -629,6 +629,11 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInApprovalEnding.addVariant(to, FlatInApprovalEndingVariant.AccessAdded)
             FlatInApprovalEnding.endInApprovalEnding(to)
         }
+        EndingOfApproval.PersonStopped -> {
+            FlatInApprovalEnding.startInApprovalEnding(to)
+            FlatInApprovalEnding.addVariant(to, FlatInApprovalEndingVariant.PersonStopped)
+            FlatInApprovalEnding.endInApprovalEnding(to)
+        }
     }
 
     fun inApprovalOutcome(from: OutcomeOfApproval): Int = when (from) {

@@ -61,7 +61,7 @@ object OutsideApprovalWords {
         return say(R.string.perm_sheet_on_and_more, name(computers[0]), name(computers[1]), number((computers.size - 2).toLong()))
     }
 
-    internal fun where(computers: List<Computer>): Filling? = listed(computers.map(::name))
+    private fun where(computers: List<Computer>): Filling? = listed(computers.map(::name))
 
     private fun name(computer: Computer) = calledComputerName(computer.name, computer.shortId.takeIf { computer.needsId })
 

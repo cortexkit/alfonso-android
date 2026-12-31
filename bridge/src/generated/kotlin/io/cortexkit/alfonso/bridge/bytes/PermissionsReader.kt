@@ -158,6 +158,7 @@ internal class PermissionsReader(private val all: DownReader) {
     private val inPermissionsNoteRowsUnreadableComputer = FlatInPermissionsComputerName()
     private val inPermissionsNoteRowsUnreadableModule = FlatInPermissionsModule()
     private val inPermissionsNoteSilentComputer = FlatInPermissionsComputerName()
+    private val inPermissionsNoteStillStartingComputer = FlatInPermissionsComputerName()
     private val inPermissionsOtherRowHolder = FlatInPermissionsHolderKey()
     private val inPermissionsOtherRowMail = FlatInPermissionsMail()
     private val inPermissionsPageHolders = FlatInPermissionsHolderRow()
@@ -252,6 +253,10 @@ internal class PermissionsReader(private val all: DownReader) {
         FlatInPermissionsNoteVariant.NotAllowed -> NoteOfPermissions.NotAllowed(
             computer = inPermissionsComputerName(from.computer(inPermissionsNoteNotAllowedComputer)),
         )
+        FlatInPermissionsNoteVariant.StillStarting -> NoteOfPermissions.StillStarting(
+            computer = inPermissionsComputerName(from.computer(inPermissionsNoteStillStartingComputer)),
+            takesLong = from.takesLong(),
+        )
         FlatInPermissionsNoteVariant.ModuleOff -> NoteOfPermissions.ModuleOff(
             computer = inPermissionsComputerName(from.computer(inPermissionsNoteModuleOffComputer)),
             module = inPermissionsModule(from.module(inPermissionsNoteModuleOffModule)),
@@ -260,6 +265,7 @@ internal class PermissionsReader(private val all: DownReader) {
         FlatInPermissionsNoteVariant.ModuleUnread -> NoteOfPermissions.ModuleUnread(
             computer = inPermissionsComputerName(from.computer(inPermissionsNoteModuleUnreadComputer)),
             module = inPermissionsModule(from.module(inPermissionsNoteModuleUnreadModule)),
+            hasOlderRows = from.hasOlderRows(),
         )
         FlatInPermissionsNoteVariant.NotKept -> NoteOfPermissions.NotKept(
             computer = inPermissionsComputerName(from.computer(inPermissionsNoteNotKeptComputer)),
@@ -337,6 +343,7 @@ internal class PermissionsReader(private val all: DownReader) {
         places = list(from.placesLength()) { inPermissionsPlace(from.places(inPermissionsRowPlaces, it)) },
         elsewhere = list(from.elsewhereLength()) { inPermissionsElsewhere(from.elsewhere(inPermissionsRowElsewhere, it)) },
         revoked = from.revoked(),
+        removedOnlyOn = from.removedOnlyOn()?.let { ComputerKey(it) },
         offer = inPermissionsOffer(from.offer()),
     )
 

@@ -62,7 +62,13 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
         asked: now.steady,
         clock_ahead: None,
     };
-    let mut approval = Approval::with_draws(now, Draws { folder_choice });
+    let mut approval = Approval::with_draws(
+        now,
+        Draws {
+            folder_choice,
+            ..Draws::default()
+        },
+    );
     let names = Names {
         computer: "studio".to_owned(),
         computers: Place {

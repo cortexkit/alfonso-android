@@ -9,7 +9,8 @@ use permission_words::permissions::{
 use phone_approval::NotHere;
 use phone_feature::Facts;
 use phone_permissions::{
-    Asking, Effect, HolderPage, Kept, Mail, Page, Place, PlaceState, Row, Seen, StoppedBy,
+    Asking, Effect, HolderPage, Kept, Mail, Note, Page, Place, PlaceState, RemovalState, Row, Seen,
+    SignedChange, SignedState, StoppedBy,
 };
 use phone_views::Now;
 use sentences::{Of, Piece, Sentence};
@@ -23,8 +24,10 @@ use crate::permissions::{
 };
 
 /// All words of a page, and when the age of the list has other ones, on the steady clock.
+///
+/// The note that the words say in the place of an empty list goes from the page, so that each one that is left has words of its own.
 pub(super) fn of_the_page(
-    shown: &PermissionsShown,
+    shown: &mut PermissionsShown,
     asking: Option<&Asking>,
     cannot_sign: Option<&NotHere>,
     facts: &Facts,
@@ -38,7 +41,7 @@ pub(super) fn of_the_page(
 /// The same without facts, for a test that has made the page itself.
 #[doc(hidden)]
 pub fn permissions_in_words(
-    shown: &PermissionsShown,
+    shown: &mut PermissionsShown,
     asking: Option<&Asking>,
     cannot_sign: Option<&NotHere>,
     around: &Around<'_>,
@@ -48,7 +51,7 @@ pub fn permissions_in_words(
 }
 
 fn words(
-    shown: &PermissionsShown,
+    shown: &mut PermissionsShown,
     asking: Option<&Asking>,
     cannot_sign: Option<&NotHere>,
     around: &Around<'_>,
@@ -56,10 +59,15 @@ fn words(
 ) -> (PermissionsWords, Option<phone_views::Millis>) {
     let app = around.app;
     let language = app.language;
+    let said_by_empty = said_by_empty(shown, around);
     let (mut list, mut holder, mut changes_at) = (None, None, None);
-    let (notes, said, rows) = match shown {
+    let (notes, said, rows) = match &*shown {
         PermissionsShown::Holders(page) => {
-            let (words, at) = list_words(page, around, now);
+            let (mut words, at) = list_words(page, around, now);
+            if !page.nothing && said_by_empty.is_none() {
+                // The page has a sign of its own for a computer that is waited for.
+                words.empty = None;
+            }
             (list, changes_at) = (Some(words), at);
             (&page.notes[..], &page.said[..], Vec::new())
         }
@@ -76,7 +84,9 @@ fn words(
         PermissionsShown::Question => (&[][..], &[][..], Vec::new()),
     };
     // Each computer keeps a row of its own, because its reason stands below it.
-    let notes = notes.iter().map(|note| lines(shared::note(note, app)));
+    let notes = notes.iter().enumerate();
+    let notes = notes.filter(|(at, _)| Some(*at) != said_by_empty);
+    let notes = notes.map(|(_, note)| lines(shared::note(note, app)));
     let said = said.iter().map(|said| shared::said(said, language).0);
     let words = PermissionsWords {
         list,
@@ -87,7 +97,39 @@ fn words(
         reading: reading(around),
         asking: asking.map(|asking| asking_words(asking, cannot_sign, around)),
     };
+    if let Some(at) = said_by_empty {
+        leave_out(shown, at);
+    }
     (words, changes_at)
+}
+
+/// Which of the notes stands in the place of a list without anybody, or of the permissions of a holder who has none: that a computer is
+/// still starting. It gives no reason, so nothing else than its words belongs to it.
+fn said_by_empty(shown: &PermissionsShown, around: &Around<'_>) -> Option<usize> {
+    let app = around.app;
+    let notes = match shown {
+        PermissionsShown::Holders(page) if page.holders.is_empty() => &page.notes,
+        PermissionsShown::Holder(page) if page.rows.is_empty() => &page.notes,
+        _ => return None,
+    };
+    let is_starting = |note: &Note| matches!(note, Note::StillStarting { .. });
+    let place = notes.iter().position(is_starting)?;
+    let empty = match shown {
+        PermissionsShown::Holders(page) => shared::page(page, app).empty,
+        PermissionsShown::Holder(page) => shared::empty_holder(page, app.language),
+        PermissionsShown::Search(_) | PermissionsShown::Question => None,
+    };
+    (empty? == shared::note(&notes[place], app).title).then_some(place)
+}
+
+fn leave_out(shown: &mut PermissionsShown, note: usize) {
+    let notes = match shown {
+        PermissionsShown::Holders(page) => &mut page.notes,
+        PermissionsShown::Holder(page) => &mut page.notes,
+        PermissionsShown::Search(_) | PermissionsShown::Question => return,
+    };
+    let left = notes.iter().enumerate().filter(|(at, _)| *at != note);
+    *notes = left.map(|(_, note)| note.clone()).collect();
 }
 
 fn lines(says: NoteSays) -> PermissionLines {
@@ -309,11 +351,9 @@ fn row_words(row: &Row, around: &Around<'_>) -> PermissionWords {
     let old = old.filter_map(|_| lines.next(Role::Warning)).collect();
 
     // What is going on, and behind it what else has to be known.
-    let still_counts = match lines.all.back() {
-        Some(last) if last.role == Role::Warning && !tells_of_a_place(last, row) => {
-            lines.all.pop_back()
-        }
-        _ => None,
+    let still_counts = match has_still_counts(row) {
+        true => lines.all.pop_back(),
+        false => None,
     };
     let waits_only = |place: &&Place| {
         !place.can_confirm
@@ -375,30 +415,27 @@ fn row_words(row: &Row, around: &Around<'_>) -> PermissionWords {
     }
 }
 
-/// Whether a warning is about what is going on at one of the computers, and not about all that it still counts on.
-fn tells_of_a_place(line: &Line, row: &Row) -> bool {
-    let is_doubtful = |place: &&Place| {
-        matches!(
-            place.state,
-            PlaceState::NotReached | PlaceState::Kept(Kept::Failed { .. } | Kept::Unreadable)
-        )
-    };
-    // As long as something is under way, or nobody knows how it ended, the line about where it still counts comes last.
-    let is_open = |place: &Place| {
-        matches!(
-            place.state,
-            PlaceState::Revoking { .. }
-                | PlaceState::Pending { .. }
-                | PlaceState::NotKnown
-                | PlaceState::Signed { .. }
-                | PlaceState::Kept(Kept::Removing { .. })
-        )
-    };
-    let doubtful = row.places.iter().rfind(is_doubtful);
-    let Some(words) = sentence(line.clone()) else {
-        return false;
-    };
-    doubtful.is_some_and(|place| names(&words, place)) || !row.places.iter().any(is_open)
+/// Whether the shared words have a line about all the computers on which it still counts. It comes only while a change is on its way, and not
+/// where nobody knows whether that has arrived.
+fn has_still_counts(row: &Row) -> bool {
+    row.places.iter().any(|place| {
+        let is_plain = place.waiting.is_none() && place.stopped_by.is_none();
+        match &place.state {
+            PlaceState::Revoking { .. } => is_plain,
+            PlaceState::Pending { .. } => is_plain && row.effect != Effect::Refused,
+            PlaceState::Signed { change, state } => {
+                let is_open = matches!(
+                    state,
+                    SignedState::UnderWay | SignedState::Telling | SignedState::Unsure
+                );
+                is_plain && *change == SignedChange::AllowAgain && is_open
+            }
+            PlaceState::Kept(Kept::Removing { on }) => {
+                on.iter().any(|one| one.state != RemovalState::Removed)
+            }
+            _ => false,
+        }
+    })
 }
 
 /// What is left is what goes on, computer by computer, and what a computer has written about it. That is among the rows.
@@ -416,7 +453,8 @@ fn states(lines: Lines, row: &Row) -> Vec<StateWords> {
             removals_left = removals(place);
             Some(place.computer.key.clone())
         } else {
-            // Without a name it's the same on all of them.
+            // Without a name it's the same on all of them. What is known of other computers follows then without another line between.
+            removals_left = row.places.iter().map(removals).sum();
             row.places.first().map(|first| first.computer.key.clone())
         };
         states.push(StateWords { words, computer });
@@ -506,9 +544,8 @@ mod tests {
     use std::collections::BTreeMap;
 
     use phone_permissions::{
-        ComputerName, Elsewhere, Ends, EndsWith, HolderKey, MailRule, MailTo, Module, NotRevoked,
-        OtherRow, RemovalOn, RemovalState, SignedChange, SignedState, TheirWords, Waiting,
-        WhichComputer,
+        AllowedOn, ComputerName, Elsewhere, Ends, EndsWith, HolderKey, MailRule, MailTo, Module,
+        NotRevoked, OtherRow, RemovalOn, TheirWords, Waiting, WhichComputer,
     };
 
     use super::*;
@@ -569,7 +606,16 @@ mod tests {
                 on: [removal(RemovalState::Removed)].into(),
             }),
             PlaceState::Kept(Kept::Unreadable),
+            PlaceState::Kept(Kept::Failed {
+                on: [AllowedOn {
+                    computer: elsewhere("attic"),
+                    state: phone_permissions::AllowedState::Active,
+                }]
+                .into(),
+            }),
             signed(SignedChange::AllowAgain, SignedState::Telling),
+            signed(SignedChange::AllowAgain, SignedState::NotKnown),
+            signed(SignedChange::Confirm, SignedState::NotReached),
             signed(SignedChange::Confirm, SignedState::Refused),
         ]
     }
@@ -612,6 +658,7 @@ mod tests {
             places,
             elsewhere: Vec::new(),
             revoked: false,
+            removed_only_on: None,
             offer: phone_permissions::Offer::Revoke,
         }
     }
@@ -761,6 +808,119 @@ mod tests {
                     Some(&"no".into())
                 );
             }
+        });
+    }
+
+    /// What has ended everywhere is said once, and each line about a further computer keeps its place without being taken for one of ours.
+    #[test]
+    fn what_is_gone_everywhere_is_said_once_for_all_computers() {
+        let revoked = PlaceState::Revoked {
+            stopping: false,
+            why: None,
+        };
+        let everywhere = PlaceState::Kept(Kept::Everywhere {
+            on: ["attic", "cellar"]
+                .map(|name| RemovalOn {
+                    computer: elsewhere(name),
+                    state: RemovalState::Removed,
+                })
+                .into(),
+        });
+        let places = [revoked, everywhere];
+        let named = ["studio", "home-pc"].into_iter().zip(places);
+        let mut row = row(named.map(|(name, state)| place(name, state)).collect());
+        row.revoked = true;
+        with_words(&Facts::default(), 1_000, |around| {
+            let states = row_words(&row, around).states;
+            let says = |state: &StateWords| sentences::text(&state.words);
+            let says: Vec<_> = states.iter().map(says).collect();
+            assert_eq!(
+                says,
+                [
+                    "Revoked on all computers.",
+                    "attic: Revoked",
+                    "cellar: Revoked"
+                ]
+            );
+            let of: Vec<_> = states
+                .iter()
+                .map(|state| state.computer.is_some())
+                .collect();
+            assert_eq!(of, [true, false, false]);
+        });
+    }
+
+    /// Nobody knows whether it still counts there, so the line about that isn't there, and the last warning belongs to its computer.
+    #[test]
+    fn a_change_that_may_have_arrived_is_said_of_its_computer() {
+        let mut row = row(vec![place("studio", PlaceState::NotKnown)]);
+        row.fonso_is_on = None;
+        with_words(&Facts::default(), 1_000, |around| {
+            let words = row_words(&row, around);
+            assert_eq!(words.also, []);
+            assert_eq!(words.states.len(), 1);
+            assert_eq!(words.states[0].computer, Some("key of studio".into()));
+        });
+    }
+
+    /// Each note has words of its own on this page, and what is left out is what the shared words leave out.
+    #[test]
+    fn an_empty_page_and_its_notes_say_everything_once() {
+        let starting = |name: &str| Note::StillStarting {
+            computer: computer(name),
+            takes_long: false,
+        };
+        let unread = Note::ModuleUnread {
+            computer: computer("studio"),
+            module: Arc::new(Module {
+                id: "claustrum".into(),
+                name: "Credential Vault".into(),
+            }),
+            has_older_rows: false,
+            why: None,
+        };
+        let holder = phone_permissions::HolderRow {
+            key: HolderKey::AnyFonso,
+            name: None,
+            needs_id: false,
+            count: 0,
+        };
+        let page = HolderPage {
+            holder,
+            rows: Vec::new(),
+            checked_at: Some(1_000),
+            notes: [unread.clone(), starting("studio"), starting("home-pc")].into(),
+            said: Vec::new(),
+            changes_at: None,
+            confirm_all: Vec::new(),
+        };
+        let now = Now {
+            steady: 1_000,
+            real: 1_000,
+        };
+        with_words(&Facts::default(), 1_000, |around| {
+            let mut shown = PermissionsShown::Holder(page.clone());
+            let (says, _) = words(&mut shown, None, None, around, now);
+            let empty = says.holder.expect("a page of one").empty;
+            let empty = empty.expect("nothing is there");
+            assert_eq!(
+                sentences::text(&empty),
+                "studio is still starting, so some of its permissions may be missing here."
+            );
+            let shared = shared::holder_notes(&page, around.app);
+            let shared: Vec<_> = shared.into_iter().map(lines).collect();
+            assert_eq!(says.notes, shared);
+            let PermissionsShown::Holder(left) = shown else {
+                panic!("it stays the same page");
+            };
+            assert_eq!(left.notes[..], [unread, starting("home-pc")]);
+
+            let mut full = page.clone();
+            full.rows
+                .push(row(vec![place("studio", PlaceState::Allowed)]));
+            let mut shown = PermissionsShown::Holder(full);
+            let (says, _) = words(&mut shown, None, None, around, now);
+            assert_eq!(says.notes.len(), 3);
         });
     }
 }

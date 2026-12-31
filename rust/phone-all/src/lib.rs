@@ -87,8 +87,8 @@ features! {
 pub use artifacts::{ArtifactOpens, Artifacts, ArtifactsPage, OnArtifacts, OpenArtifacts};
 pub use automations::{
     AutomationRefusal, Automations, AutomationsPage, HeldAutomation, HeldGroup, OnAutomations,
-    ReviewAction, ReviewButton, ReviewCard, ReviewDetail, ReviewLink, ReviewNotice,
-    ReviewNoticeKind, ReviewPage, ReviewReminder, RunExplanation,
+    RemovedExplanation, ReviewAction, ReviewButton, ReviewCard, ReviewDetail, ReviewLink,
+    ReviewNotice, ReviewNoticeKind, ReviewPage, ReviewReminder, RunExplanation,
 };
 pub use budgets::{Budgets, BudgetsPage, OnBudgets};
 pub use catalog::{

@@ -185,6 +185,7 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     private val inApprovalwordsInstallWordsVersion = FlatInSentencesSentence()
     private val inApprovalwordsLabelledWordsLabel = FlatInSentencesSentence()
     private val inApprovalwordsLabelledWordsValue = FlatInSentencesSentence()
+    private val inApprovalwordsLeftOutHeading = FlatInSentencesSentence()
     private val inApprovalwordsMediaWordsAskedBy = FlatInApprovalwordsLabelledWords()
     private val inApprovalwordsMediaWordsCost = FlatInApprovalwordsLabelledWords()
     private val inApprovalwordsMediaWordsCrossed = FlatInApprovalwordsCrossedRow()
@@ -425,6 +426,7 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     )
 
     fun inApprovalwordsLeftOut(from: FlatInApprovalwordsLeftOut): LeftOutOfApprovalwords = LeftOutOfApprovalwords(
+        heading = from.heading(inApprovalwordsLeftOutHeading)?.let { all.sentences.inSentencesSentence(it) },
         command = from.command(),
         paths = list(from.pathsLength()) { from.paths(it) },
         pattern = from.pattern(),

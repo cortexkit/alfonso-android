@@ -17,6 +17,8 @@ const PLACES_IN_A_CALL: usize = 64;
 
 pub(crate) const APPROVAL_DRAWS: Draws = Draws {
     folder_choice: true,
+    // The page shows this card already. No computer files one for this app until a real one has been tried.
+    program_input: false,
 };
 static APPROVAL_FEATURES: LazyLock<String> =
     LazyLock::new(|| json!(client_features(APPROVAL_DRAWS)).to_string());

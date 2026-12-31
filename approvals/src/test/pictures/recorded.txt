@@ -25,6 +25,380 @@ text “TextEdit”
 button “Allow once, Verify it’s you to approve”
 button “Not now”
 
+== phone-approval answer-uptime-v1 expired-answer-reply 0
+heading “Approval needed, On studio”
+button “Close”
+heading “Allow app access”
+text “Allow interaction with this app?”
+text “TextEdit”
+text “Expired without an answer, Jan 1, 12:00 AM”
+
+== phone-approval apple-mail-send-card-served-v1 local-desktop-get 0
+heading “Cedar asks, On studio, agent-alf”
+button “Close”
+heading “Send email with Apple Mail”
+text “Send this email with Apple Mail?”
+text “Expires in 1 s”
+text “If you don’t answer: “Don't send””
+text “Apple Mail”
+heading “Email · Shown only here, EMAIL · SHOWN ONLY HERE”
+text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, t”
+text “From Browser and Computer Use”
+button “Send”
+button “Don't send”
+
+== phone-approval apple-mail-send-card-served-v1 phone-answer 0
+heading “Cedar asks, On studio, agent-alf”
+button “Close”
+heading “Send email with Apple Mail”
+text “Send this email with Apple Mail?”
+text “Apple Mail”
+text “From Browser and Computer Use”
+text “Already answered: “Send”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
+
+== phone-approval automation-cards-v1-0.99.0 cards 0
+heading “Automations asks, On studio”
+button “Close”
+heading “host-flow lost a permission”
+text “host-flow stopped because Service Connections refused one of its permissions at 2026-05-01 02:00 CEST. Check now tries the permission again. Keep disabled stops checking.”
+text “Expires in 23 h 59 min”
+text “If you don't answer, Automations keeps checking in the background and changes nothing.”
+text “host-flow”
+text “Provider, plexus”
+text “Grant, Read GitHub for cortexkit/basal”
+text “Refused at, 2026-05-01 02:00 CEST”
+button “Check now, Verify it’s you to approve”
+button “Keep disabled”
+
+== phone-approval automation-cards-v1-0.99.0 cards 2
+heading “Automations asks, On studio”
+button “Close”
+heading “New automation”
+text “Install agent queue?”
+text “If you don’t answer: “Decline””
+text “agent-queue v1”
+heading “What it does, WHAT IT DOES”
+text “Checks the queue once an hour.”
+heading “What it can do, WHAT IT CAN DO”
+text “Runs, Every hour”
+text “Can read, Nothing”
+text “Can change, Nothing”
+text “Notifies, Sample Agent / The room rm_sample / Other Agent, by a mention in the room rm_sample”
+heading “What a trial has shown, WHAT A TRIAL HAS SHOWN”
+text “In the last 24 hours it would have run 24 times, every hour; the dry run tried the newest 0.”
+button “Details”, folded
+button “Source (JavaScript)”, folded
+button “Approve”
+button “Decline”
+
+== phone-approval automation-cards-v1-0.99.0 cards 4
+heading “Automations asks, On studio”
+button “Close”
+heading “New automation”
+text “Install everyone queue?”
+text “If you don’t answer: “Decline””
+text “everyone-queue v1”
+heading “What it does, WHAT IT DOES”
+text “Checks the queue once an hour.”
+heading “What it can do, WHAT IT CAN DO”
+text “Runs, Every hour”
+text “Can read, Nothing”
+text “Can change, Nothing”
+text “Notifies, A Fonso in its audience”
+heading “What a trial has shown, WHAT A TRIAL HAS SHOWN”
+text “In the last 24 hours it would have run 24 times, every hour; the dry run tried the newest 0.”
+button “Details”, folded
+button “Source (JavaScript)”, folded
+button “Approve”
+button “Decline”
+
+== phone-approval automation-cards-v1-0.99.0 cards 6
+heading “Automations asks, On studio”
+button “Close”
+heading “New automation”
+text “Install moved room queue?”
+text “This automation ran on another computer. Approving it lets it run here too.”
+text “If you don’t answer: “Decline””
+text “moved-room-queue v1”
+heading “What it does, WHAT IT DOES”
+text “Checks the queue once an hour.”
+heading “What it can do, WHAT IT CAN DO”
+text “Runs, Every hour”
+text “Can read, Nothing”
+text “Can change, Nothing”
+text “Notifies, Sample Agent / The room rm_sample / Other Agent, by a mention in the room rm_sample”
+heading “What a trial has shown, WHAT A TRIAL HAS SHOWN”
+text “In the last 24 hours it would have run 24 times, every hour; the dry run tried the newest 0.”
+button “Details”, folded
+button “Source (JavaScript)”, folded
+button “Approve”
+button “Decline”
+
+== phone-approval automation-cards-v1-0.99.0 cards 8
+heading “Automations asks, On studio”
+button “Close”
+heading “New automation”
+text “Install operator queue?”
+text “If you don’t answer: “Decline””
+text “operator-queue v1”
+heading “What it does, WHAT IT DOES”
+text “Checks the queue once an hour.”
+heading “What it can do, WHAT IT CAN DO”
+text “Runs, Every hour”
+text “Can read, Nothing”
+text “Can change, Nothing”
+text “Notifies, Other Agent, waking it”
+heading “What a trial has shown, WHAT A TRIAL HAS SHOWN”
+text “In the last 24 hours it would have run 24 times, every hour; the dry run tried the newest 0.”
+button “Details”, folded
+button “Source (JavaScript)”, folded
+button “Approve”
+button “Decline”
+
+== phone-approval automation-cards-v1-0.99.0 cards 10
+heading “Automations asks, On studio”
+button “Close”
+heading “Automation update”
+text “Update removed queue to version 2?”
+text “You removed this automation. Approving it lets it run again.”
+text “If you don’t answer: “Decline””
+text “removed-queue v2”
+heading “What it does, WHAT IT DOES”
+text “Checks the queue every half hour.”
+heading “What changed, WHAT CHANGED”
+text “Checks twice as often so the queue stays short.”
+text “Runs, Before Every hour · After Every 30 minutes”
+text “Everything else is the same as “version 1, which you approved”.”
+heading “What a trial has shown, WHAT A TRIAL HAS SHOWN”
+text “In the last 24 hours it would have run 48 times, every 30 minutes; the dry run tried the newest 0.”
+button “Details”, folded
+button “Source (JavaScript)”, folded
+button “Approve”
+button “Decline”
+
+== phone-approval automation-cards-v1-0.99.0 cards 12
+heading “Automations asks, On studio”
+button “Close”
+heading “New automation”
+text “Install workspace queue?”
+text “Why you're asked: Automations couldn't read your approval settings.”
+text “If you don’t answer: “Decline””
+text “workspace-queue v1”
+heading “What it does, WHAT IT DOES”
+text “Checks the queue once an hour.”
+heading “What it can do, WHAT IT CAN DO”
+text “Runs, Every hour”
+text “Can read, Nothing”
+text “Can change, Nothing”
+text “Notifies, A Fonso in its audience”
+heading “What a trial has shown, WHAT A TRIAL HAS SHOWN”
+text “In the last 24 hours it would have run 24 times, every hour; the dry run tried the newest 0.”
+button “Details”, folded
+button “Source (JavaScript)”, folded
+button “Approve”
+button “Decline”
+
+== phone-approval automation-cards-v1-0.99.0 cards 14
+heading “Automations asks, On studio”
+button “Close”
+heading “New flow”
+text “Install moved queue?”
+text “If you don’t answer: “Decline””
+text “moved-queue v1”
+heading “What it does, WHAT IT DOES”
+text “Checks the queue once an hour.”
+heading “What it can do, WHAT IT CAN DO”
+text “Runs, Every hour”
+text “Can read, Nothing”
+text “Can change, Nothing”
+text “Notifies, ag_vector_sample”
+heading “What a trial has shown, WHAT A TRIAL HAS SHOWN”
+text “In the last 24 hours it would have run 24 times, every hour; the dry run tried the newest 0.”
+button “Details”, folded
+button “Source (JavaScript)”, folded
+button “Approve”
+button “Decline”
+
+== phone-approval automation-cards-v1-0.99.0 cards 16
+heading “Automations asks, On studio”
+button “Close”
+heading “A run of host-flow may not have finished”
+text “host-flow sent a call to Mock Service (post) at 2026-05-01 02:00 CEST, and then the connection closed before a reply came. Automations can't tell whether it took effect.”
+text “Expires in 23 h 59 min”
+text “If nobody decides within a day, this run ends and the automation goes on. Its next run may do the same step again.”
+text “host-flow”
+text “Run, 2026-05-01 02:00 CEST”
+text “Call in doubt, mock.post, attempt 1”
+text “Why unknown, The connection closed before a reply came.”
+button “Send the call again, Verify it’s you to approve”
+button “Continue as applied, Verify it’s you to approve”
+button “Cancel the run, Verify it’s you to approve”
+button “Leave it unresolved”
+
+== phone-approval automation-cards-v1-0.99.0 cards 18
+heading “Automations asks, On studio”
+button “Close”
+heading “A run of host-flow may not have finished”
+text “host-flow sent a call to Mock Service (post) at 2026-05-01 02:00 CEST, and then the connection closed before a reply came. Automations can't tell whether it took effect.”
+text “Expires in 23 h 59 min”
+text “If nobody decides within a day, this run ends.”
+text “host-flow”
+text “Run, 2026-05-01 02:00 CEST”
+text “Call in doubt, mock.post, attempt 1”
+text “Why unknown, The connection closed before a reply came.”
+button “Send the call again, Verify it’s you to approve”
+button “Continue as applied, Verify it’s you to approve”
+button “Cancel the run, Verify it’s you to approve”
+button “Leave it unresolved”
+
+== phone-approval automation-cards-v1-0.99.0 cards 20
+heading “Automations asks, On studio”
+button “Close”
+heading “host-flow was disabled”
+text “Automations stopped host-flow at 2026-05-01 02:00 CEST because it reached its limit of 1 call per minute.”
+text “Expires in 23 h 59 min”
+text “If you don’t answer: “Keep disabled””
+text “host-flow”
+text “Disabled at, 2026-05-01 02:00 CEST”
+text “Why disabled, It hit its limit of 1 call per 60-second window in 1 window in a row.”
+button “Re-enable the automation, Verify it’s you to approve”
+button “Keep disabled”
+
+== phone-approval automation-cards-v1-0.99.0 cards 22
+heading “Automations asks, On studio”
+button “Close”
+heading “Start a file watch again?”
+text “You removed a watch for this target. Athena wants to start one with the settings below.”
+text “Expires in 23 h 59 min”
+text “If you don’t answer: “Keep it off””
+text “File watch”
+text “Automation, File watch”
+text “/work/basal/build.log, File”
+text “Wake when the file, contains”
+text “Text, BUILD FAILED”
+text “Check every, 15 minutes”
+text “Ends, 2026-05-31 02:00 CEST”
+text “Note for the Fonso, Check the build.”
+button “Resume, Verify it’s you to approve”
+button “Keep it off”
+
+== phone-approval automation-cards-v1-0.99.0 cards 24
+heading “Automations asks, On studio”
+button “Close”
+heading “Start a file watch again?”
+text “You removed a watch for this target. Athena wants to start one with the settings below.”
+text “Expires in 23 h 59 min”
+text “If you don’t answer: “Keep it off””
+text “File watch”
+text “Automation, File watch”
+text “/work/basal/build.log, File”
+text “Wake when the file, lacks”
+text “Text, BUILD RUNNING”
+text “Check every, 15 minutes”
+text “Ends, 2026-05-31 02:00 CEST”
+text “Note for the Fonso, Check the build.”
+button “Resume, Verify it’s you to approve”
+button “Keep it off”
+
+== phone-approval automation-cards-v1-0.99.0 cards 26
+heading “Automations asks, On studio”
+button “Close”
+heading “Start a Git watch again?”
+text “You removed a watch for this target. Athena wants to start one with the settings below.”
+text “Expires in 23 h 59 min”
+text “If you don’t answer: “Keep it off””
+text “Git watch”
+text “Automation, Git watch”
+text “/work/basal, Repository”
+text “Ref, main”
+text “Wake when, new commit”
+text “Commit subject contains, Release”
+text “Check every, 1 hour”
+text “Ends, Until stopped”
+text “Note for the Fonso, Tell Ayşe. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter.!!!!!!!!!!!”
+button “Resume, Verify it’s you to approve”
+button “Keep it off”
+
+== phone-approval automation-cards-v1-0.99.0 cards 28
+heading “Automations asks, On studio”
+button “Close”
+heading “Start a GitHub watch again?”
+text “You removed a watch for this target. Athena wants to start one with the settings below.”
+text “Expires in 23 h 59 min”
+text “If you don’t answer: “Keep it off””
+text “GitHub watch”
+text “Automation, GitHub watch”
+text “cortexkit/basal, Repository”
+text “Kind, PR”
+text “Number, 412”
+text “Wake when, merged”
+text “Ends, Until stopped”
+text “Note for the Fonso, Tag the release.”
+button “Resume, Verify it’s you to approve”
+button “Keep it off”
+
+== phone-approval automation-cards-v1 cards 6
+heading “Automations asks, On studio”
+button “Close”
+heading “New automation”
+text “Install moved room queue?”
+text “If you don’t answer: “Decline””
+text “moved-room-queue v1”
+heading “What it does, WHAT IT DOES”
+text “Checks the queue once an hour.”
+heading “What it can do, WHAT IT CAN DO”
+text “Runs, Every hour”
+text “Can read, Nothing”
+text “Can change, Nothing”
+text “Notifies, Sample Agent / The room rm_sample / Other Agent, by a mention in the room rm_sample”
+heading “What a trial has shown, WHAT A TRIAL HAS SHOWN”
+text “In the last 24 hours it would have run 24 times, every hour; the dry run tried the newest 0.”
+button “Details”, folded
+button “Source (JavaScript)”, folded
+button “Approve”
+button “Decline”
+
+== phone-approval automation-cards-v1 cards 10
+heading “Automations asks, On studio”
+button “Close”
+heading “Automation update”
+text “Update removed queue to version 2?”
+text “If you don’t answer: “Decline””
+text “removed-queue v2”
+heading “What it does, WHAT IT DOES”
+text “Checks the queue every half hour.”
+heading “What changed, WHAT CHANGED”
+text “Checks twice as often so the queue stays short.”
+text “Runs, Before Every hour · After Every 30 minutes”
+text “Everything else is the same as “version 1, which you approved”.”
+heading “What a trial has shown, WHAT A TRIAL HAS SHOWN”
+text “In the last 24 hours it would have run 48 times, every 30 minutes; the dry run tried the newest 0.”
+button “Details”, folded
+button “Source (JavaScript)”, folded
+button “Approve”
+button “Decline”
+
+== phone-approval automation-cards-v1 cards 12
+heading “Automations asks, On studio”
+button “Close”
+heading “New automation”
+text “Install workspace queue?”
+text “If you don’t answer: “Decline””
+text “workspace-queue v1”
+heading “What it does, WHAT IT DOES”
+text “Checks the queue once an hour.”
+heading “What it can do, WHAT IT CAN DO”
+text “Runs, Every hour”
+text “Can read, Nothing”
+text “Can change, Nothing”
+text “Notifies, A Fonso in its audience”
+heading “What a trial has shown, WHAT A TRIAL HAS SHOWN”
+text “In the last 24 hours it would have run 24 times, every hour; the dry run tried the newest 0.”
+button “Details”, folded
+button “Source (JavaScript)”, folded
+button “Approve”
+button “Decline”
+
 == phone-approval basal-flow-install-cards-served-v1.2 agent-new-phone-get 0
 heading “Automations asks, On studio”
 button “Close”
@@ -1779,6 +2153,84 @@ text “Until you revoke it”
 text “Update CortexKit on studio to approve this here.”
 button “Decline”
 
+== phone-approval card-check-setting-v1-0.98.0 phone 0
+heading “ALF asks, On studio, agent-alf”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “printf 'Garden inventory'”
+text “/example/orchard”
+text “/example/bin/sh”
+text “Shell command”
+text “Why, in ALF’s words”
+text “Show the inventory of the example folder.”
+text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
+
+== phone-approval card-check-setting-v1-0.98.0 phone 1
+heading “ALF asks, On studio, agent-alf”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “printf 'Garden inventory'”
+text “/example/orchard”
+text “/example/bin/sh”
+text “Shell command”
+text “Why, in ALF’s words”
+text “Show the inventory of the example folder.”
+button “Run once”
+button “Don't run”
+
+== phone-approval card-check-setting-v1-0.98.0 phone 4
+heading “ALF asks, On studio, agent-alf”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “printf 'Garden inventory'”
+text “/example/orchard”
+text “/example/bin/sh”
+text “Shell command”
+text “Why, in ALF’s words”
+text “Show the inventory of the example folder.”
+button “Run once, Verify it’s you to approve”
+button “Don't run”
+
+== phone-approval card-check-setting-v1-0.98.0 phone 7
+heading “ALF asks, On studio, agent-alf”
+button “Close”
+heading “Use garden.example”
+text “Let ALF browse garden.example?”
+text “garden.example”
+text “From Browser and Computer Use”
+text “Already answered: “Allow”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
+
+== phone-approval card-check-setting-v1-0.98.0 phone 8
+heading “ALF asks, On studio, agent-alf”
+button “Close”
+heading “Use garden.example”
+text “Let ALF browse garden.example?”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't allow””
+text “garden.example”
+text “From Browser and Computer Use”
+button “Allow”
+button “Don't allow”
+
+== phone-approval card-check-setting-v1-0.98.0 phone 11
+heading “ALF asks, On studio, agent-alf”
+button “Close”
+heading “Use garden.example”
+text “Let ALF browse garden.example?”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't allow””
+text “garden.example”
+text “From Browser and Computer Use”
+button “Allow, Verify it’s you to approve”
+button “Don't allow”
+
 == phone-approval card-check-setting-v1 phone 0
 heading “ALF asks, On studio, agent-alf”
 button “Close”
@@ -1824,37 +2276,73 @@ text “Show the inventory of the example folder.”
 button “Run once, Verify it’s you to approve”
 button “Don't run”
 
-== phone-approval card-check-setting-v1 phone 7
+== phone-approval cerebellum-agent-permission-v1 head-app-control-phone-get 0
 heading “ALF asks, On studio, agent-alf”
 button “Close”
-heading “Use garden.example”
-text “Let ALF browse garden.example?”
-text “garden.example”
-text “From Browser and Computer Use”
-text “Already answered: “Allow”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
-
-== phone-approval card-check-setting-v1 phone 8
-heading “ALF asks, On studio, agent-alf”
-button “Close”
-heading “Use garden.example”
-text “Let ALF browse garden.example?”
-text “Expires in 9 min”
+heading “Allow access to Editor?”
+text “Covers reading and acting inside this application.”
+text “Expires in 29 min”
 text “If you don’t answer: “Don't allow””
-text “garden.example”
+text “Editor”
 text “From Browser and Computer Use”
-button “Allow”
+heading “Danger zone, DANGER ZONE”
+text “These allow much more than this request asks for.”
+button “Use the whole computer for 30 minutes, Covers every app, including taking over your mouse and keyboard.”
+button “Always allow the whole computer, Covers every app, including taking over your mouse and keyboard.”
+button “Use Editor for 30 minutes”
+button “Always allow Editor”
 button “Don't allow”
 
-== phone-approval card-check-setting-v1 phone 11
+== phone-approval cerebellum-agent-permission-v1 head-takeover-phone-get 0
 heading “ALF asks, On studio, agent-alf”
 button “Close”
-heading “Use garden.example”
-text “Let ALF browse garden.example?”
-text “Expires in 9 min”
+heading “Allow control of your mouse and keyboard?”
+text “Takeover lets the agent bring apps to the front, type into them, and move your real mouse pointer. It can reach every application on the screen. Touch your mouse or keyboard to stop it.”
+text “Expires in 4 min”
 text “If you don’t answer: “Don't allow””
-text “garden.example”
+text “your mouse and keyboard”
 text “From Browser and Computer Use”
-button “Allow, Verify it’s you to approve”
+heading “Danger zone, DANGER ZONE”
+text “These allow much more than this request asks for.”
+button “Use the whole computer for 30 minutes, Covers every app, including taking over your mouse and keyboard.”
+button “Always allow the whole computer, Covers every app, including taking over your mouse and keyboard.”
+button “Allow this takeover once”
+button “Don't allow”
+
+== phone-approval cerebellum-agent-permission-v1 head-website-public-in-call-phone-get 0
+heading “ALF asks, On studio, agent-alf”
+button “Close”
+heading “Allow access to example.com?”
+text “Let the agent use its own browser on example.com to read pages and click and make changes that can be undone.”
+text “Expires in 29 min”
+text “If you don’t answer: “Don't allow””
+text “example.com”
+text “Standing access, example.com and its subdomains”
+text “Can, It can open and read pages there and click ordinary buttons and links”
+text “Can, It can also make changes on those sites that can be undone afterwards”
+text “Can't, It can't submit sign-in forms, payment forms or forms whose purpose it couldn't check”
+text “From Browser and Computer Use”
+heading “Danger zone, DANGER ZONE”
+text “These allow much more than this request asks for.”
+button “Allow on all sites for 30 minutes, Covers every public site. Sign-in and payment pages still ask.”
+button “Always allow on all sites, Covers every public site. Sign-in and payment pages still ask.”
+button “Allow on example.com for 30 minutes, Up to filling in forms and other changes that can be undone.”
+button “Always allow on example.com and its subdomains, Up to filling in forms and other changes that can be undone.”
+button “Don't allow”
+
+== phone-approval cerebellum-agent-permission-v1 worker-app-control-phone-get 0
+heading “One of ALF’s workers asks, On studio, agent-alf”
+button “Close”
+heading “Allow access to Editor?”
+text “Covers reading and acting inside this application.”
+text “Expires in 29 min”
+text “If you don’t answer: “Don't allow””
+text “Editor”
+text “From Browser and Computer Use”
+heading “Danger zone, DANGER ZONE”
+text “These allow much more than this request asks for.”
+button “Use the whole computer for 30 minutes, Covers every app, including taking over your mouse and keyboard.”
+button “Use Editor for 30 minutes”
 button “Don't allow”
 
 == phone-approval config-plan-authors-v1 a-change-without-authors 0
@@ -2692,6 +3180,23 @@ text “From Service Connections”
 button “Allow”
 button “Not now”
 
+== phone-approval consent-card-explanations-v1 flow-install-app-get 0
+heading “Agent Coordination asks, On studio”
+button “Close”
+heading “Approve Meadow Digest version 2”
+text “Send a daily summary of the agent's board.”
+text “Expires in 1 s”
+text “If you don’t answer: “Not now””
+text “Meadow Digest”
+heading “What the author says this flow does, WHAT THE AUTHOR SAYS THIS FLOW DOES”
+text “Meadow Digest reads the agent's board each morning.”
+text “It sends a short summary to the inbox, including café notes.”
+heading “What the author says changed, WHAT THE AUTHOR SAYS CHANGED”
+text “Version 2 groups open items by project.”
+text “It no longer sends a second evening summary.”
+button “Allow once”
+button “Not now”
+
 == phone-approval consent-card-no-answer-v1 operator-get-reply 0
 heading “Automations asks, On studio”
 button “Close”
@@ -2852,6 +3357,39 @@ text “If you don’t answer: “Not now””
 text “TextEdit”
 button “Allow once”
 button “Not now”
+
+== phone-approval consent-person-stopped-v1-pretag cases 0
+heading “A Fonso asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in the Fonso’s words”
+text “Show the inventory report in the example folder.”
+text “You stopped this, Jan 1, 12:00 AM”
+
+== phone-approval consent-person-stopped-v1-pretag cases 4
+heading “A Fonso asks, On studio, agent-lark”
+button “Close”
+heading “Fonso permission”
+text “A Fonso wants to change inventory.txt”
+text “/Users/alice/Work/orchard, Folder”
+text “Reason, Update the orchard inventory.”
+text “From Agent Foundational Toolkit”
+text “You stopped this, Jan 1, 12:00 AM”
+
+== phone-approval consent-person-stopped-v1-pretag cases 8
+heading “ALF asks, On studio, agent-alf”
+button “Close”
+heading “Allow app access”
+text “Allow interaction with this app?”
+text “TextEdit”
+text “From Browser and Computer Use”
+text “You stopped this, Jan 1, 12:00 AM”
 
 == phone-approval consent-phone-settled-v1 answer-acknowledged-conflict 0
 heading “Agent Coordination asks, On studio”
@@ -3316,6 +3854,64 @@ text “$4.00, Estimated step cost”
 text “$5.00, Extra for this run only”
 text “Already answered: “Don't allow”, Jan 1, 12:00 AM”
 
+== phone-approval consent-requester-astrocyte-withdraw-v1 withdraw-pending-phone-answer-reply 0
+heading “A Fonso asks, On studio, example-agent”
+button “Close”
+heading “Mara wants to make “one 10-second video””
+text “Video”
+text “Model, example-model · a provider this phone doesn’t know”
+text “Estimated cost, $1.12 · $1.68 to reserve”
+text “Project, Harbour”
+text “Why you’re asked, Harbour · Video · Ask every time”
+text “From Spending Tracker”
+text “Withdrawn before you answered, Jan 1, 12:00 AM”
+
+== phone-approval consent-requester-callosum-v1 no 0
+heading “Connected Devices asks, On studio”
+button “Close”
+heading “Use the permissions for all your computers again?”
+text “Let Fonsos on Studio use what you allowed on all your computers?”
+text “Studio”
+text “This computer, Studio, back in your account since 26 December”
+text “Couldn't reach, Laptop, Server”
+text “What can happen, What you took away on another computer meanwhile is allowed on Studio again until that computer is on”
+text “Already answered: “Wait for the others”, Sat 7:02 PM”
+
+== phone-approval consent-requester-callosum-v1 withdrawn 0
+heading “Connected Devices asks, On studio”
+button “Close”
+heading “Use the permissions for all your computers again?”
+text “Let Fonsos on Studio use what you allowed on all your computers?”
+text “Studio”
+text “This computer, Studio, back in your account since 26 December”
+text “Couldn't reach, Laptop, Server”
+text “What can happen, What you took away on another computer meanwhile is allowed on Studio again until that computer is on”
+text “Withdrawn before you answered, Sat 7:03 PM”
+
+== phone-approval consent-requester-callosum-v1 yes 0
+heading “Connected Devices asks, On studio”
+button “Close”
+heading “Use the permissions for all your computers again?”
+text “Let Fonsos on Studio use what you allowed on all your computers?”
+text “Fonsos on Studio go on asking you each time until another of your computers is on.”
+text “Studio”
+text “This computer, Studio, back in your account since 26 December”
+text “Couldn't reach, Laptop, Server”
+text “What can happen, What you took away on another computer meanwhile is allowed on Studio again until that computer is on”
+button “Use them now, Fonsos on Studio stop asking for what you allowed on all your computers, Verify it’s you to approve”
+button “Wait for the others, Fonsos on Studio ask you each time until then”
+
+== phone-approval consent-requester-callosum-v1 yes 3
+heading “Connected Devices asks, On studio”
+button “Close”
+heading “Use the permissions for all your computers again?”
+text “Let Fonsos on Studio use what you allowed on all your computers?”
+text “Studio”
+text “This computer, Studio, back in your account since 26 December”
+text “Couldn't reach, Laptop, Server”
+text “What can happen, What you took away on another computer meanwhile is allowed on Studio again until that computer is on”
+text “Already answered: “Use them now”, Waiting for the Fonso to act on it., Sat 7:06 PM”
+
 == phone-approval consent-requester-engram-v1 decline-phone-answer-reply 0
 heading “Backup and Restore asks, On studio”
 button “Close”
@@ -3352,7 +3948,20 @@ text “This computer, Studio keeps backing up as before”
 button “Let it use my backups, Laptop starts backing up too, and your storage limit then counts for both, Verify it’s you to approve”
 button “Don't allow”
 
-== phone-approval consent-requester-prefrontal-v1 core-alias-phone-get-reply 0
+== phone-approval consent-requester-prefrontal-v1-0.98.0 desktop-approval-desktop-answer-reply 0
+heading “Agent Coordination asks, On studio”
+button “Close”
+heading “Allow "key-guard" in your chats?”
+text “Until you answer, key-guard isn't used in any chat.”
+text “key-guard”
+text “key-guard, Module”
+text “/Users/zoe/modules/key-guard/bin/key-guard, Program”
+text “Your messages, Can read them and change them before the model sees them”
+text “Tool calls, Can stop a tool call before it runs (only bash)”
+text “If it isn't running, Your messages wait”
+text “Answered on another device: “Allow”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
+
+== phone-approval consent-requester-prefrontal-v1-0.98.0 desktop-approval-desktop-get-reply 0
 heading “Agent Coordination asks, On studio”
 button “Close”
 heading “Allow "key-guard" in your chats?”
@@ -3363,6 +3972,21 @@ text “key-guard, Module”
 text “/Users/zoe/modules/key-guard/bin/key-guard, Program”
 text “Your messages, Can read them and change them before the model sees them”
 text “Tool calls, Can stop a tool call before it runs (only bash)”
+text “If it isn't running, Your messages wait”
+button “Allow, Verify it’s you to approve”
+button “Don't allow”
+
+== phone-approval consent-requester-prefrontal-v1-0.98.0 replace-phone-list-reply 0
+heading “Agent Coordination asks, On studio”
+button “Close”
+heading “Allow "key-guard" in your chats?”
+text “Until you answer, key-guard isn't used in any chat.”
+text “key-guard isn't used in any chat.”
+text “key-guard”
+text “key-guard, Module”
+text “/Users/zoe/modules/key-guard/bin/key-guard, Program”
+text “Your messages, Can read them and change them before the model sees them”
+text “Tool calls, Can stop a tool call before it runs (all tools)”
 text “If it isn't running, Your messages wait”
 button “Allow, Verify it’s you to approve”
 button “Don't allow”
@@ -3392,21 +4016,6 @@ text “Your messages, Can read them and change them before the model sees them�
 text “Tool calls, Can stop a tool call before it runs (only bash)”
 text “If it isn't running, Your messages wait”
 text “Already answered: “Allow”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
-
-== phone-approval consent-requester-prefrontal-v1 replace-phone-list-reply 0
-heading “Agent Coordination asks, On studio”
-button “Close”
-heading “Allow "key-guard" in your chats?”
-text “Until you answer, key-guard isn't used in any chat.”
-text “key-guard isn't used in any chat.”
-text “key-guard”
-text “key-guard, Module”
-text “/Users/zoe/modules/key-guard/bin/key-guard, Program”
-text “Your messages, Can read them and change them before the model sees them”
-text “Tool calls, Can stop a tool call before it runs (all tools)”
-text “If it isn't running, Your messages wait”
-button “Allow, Verify it’s you to approve”
-button “Don't allow”
 
 == phone-approval consent-session-ended-v1 phone-get-reply 0
 heading “ALF asks, On studio, agent-alf”
@@ -3644,6 +4253,179 @@ button “Use TextEdit for 30 minutes”
 button “Always allow TextEdit”
 button “Don't allow”
 
+== phone-approval desktop-paired-vault-cards-v1 config-plan-answer-confirmed-reply 0
+heading “Approval needed, On studio”
+button “Close”
+heading “A change to a CortexKit setting”
+heading “Unnamed service, UNNAMED SERVICE”
+text “example-module settings.enabled”
+text “off, on”
+text “Default, Project setting”
+text “Applies right away”
+text “example-project”
+text “Allowed, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
+
+== phone-approval desktop-paired-vault-cards-v1 config-plan-get-reply 0
+heading “Approval needed, On studio”
+button “Close”
+heading “A change to a CortexKit setting”
+text “It doesn’t count until you approve it.”
+text “Expires in 4 min”
+heading “Unnamed service, UNNAMED SERVICE”
+text “example-module settings.enabled”
+text “off, on”
+text “Default, Project setting”
+text “Applies right away”
+text “example-project”
+text “This request needs something besides your approval, and this version of Alfonso can’t ask for it.”
+button “Don’t use the new settings”
+
+== phone-approval desktop-paired-vault-cards-v1 flow-install-secrets-answer-confirmed-reply 0
+heading “Approval needed, On studio”
+button “Close”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
+text “Runs on another computer”
+text “Version 7”
+heading “What you allow, WHAT YOU ALLOW”
+text “key, Secret”
+text “Sent only to x.test/repos/a”
+text “Key goes in the “X-Api-Key” header”
+text “Only GET requests”
+text “As long as this version is installed”
+text “other-key, Secret”
+text “Sent only to x.test/repos/a”
+text “Key goes in the “X-Api-Key” header”
+text “Only GET requests”
+text “As long as this version is installed”
+heading “What it says about itself, WHAT IT SAYS ABOUT ITSELF”
+text “Install daily-fetch”
+text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
+
+== phone-approval desktop-paired-vault-cards-v1 flow-install-secrets-get-reply 0
+heading “Approval needed, On studio”
+button “Close”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
+text “Expires in 9 min”
+text “Runs on another computer”
+text “Version 7”
+heading “What you allow, WHAT YOU ALLOW”
+text “key, Secret”
+text “Sent only to x.test/repos/a”
+text “Key goes in the “X-Api-Key” header”
+text “Only GET requests”
+text “As long as this version is installed”
+text “other-key, Secret”
+text “Sent only to x.test/repos/a”
+text “Key goes in the “X-Api-Key” header”
+text “Only GET requests”
+text “As long as this version is installed”
+heading “What it says about itself, WHAT IT SAYS ABOUT ITSELF”
+text “Install daily-fetch”
+text “This request needs something besides your approval, and this version of Alfonso can’t ask for it.”
+button “Decline”
+
+== phone-approval desktop-paired-vault-cards-v1 secret-use-answer-confirmed-reply 0
+heading “A Fonso asks, On studio, agent-A”
+button “Close”
+heading “A Fonso this phone doesn’t know wants to use a secret”
+text “Not one of your Fonsos.”
+text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
+text “key”
+text “Sent only to x.test/repos/a”
+text “Key goes in the “X-Api-Key” header”
+text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
+
+== phone-approval desktop-paired-vault-cards-v1 secret-use-get-reply 0
+heading “A Fonso asks, On studio, agent-A”
+button “Close”
+heading “A Fonso this phone doesn’t know wants to use a secret”
+text “Not one of your Fonsos.”
+text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
+text “Expires in 9 min”
+text “key”
+text “Sent only to x.test/repos/a”
+text “Key goes in the “X-Api-Key” header”
+text “This request needs something besides your approval, and this version of Alfonso can’t ask for it.”
+button “Decline”
+
+== phone-approval desktop-paired-vault-cards-v1 vault-access-answer-confirmed-reply 0
+heading “Approval needed, On studio”
+button “Close”
+heading “Give “sample-module” more access?”
+text “It will be able to:”
+text “Read “apikey:openai””
+text “Until you revoke it”
+text “Allowed, It can use this access now., Oct 2, 7:06 AM”
+
+== phone-approval desktop-paired-vault-cards-v1 vault-access-get-reply 0
+heading “Approval needed, On studio”
+button “Close”
+heading “Give “sample-module” more access?”
+text “It will be able to:”
+text “Expires in 59 min”
+text “Read “apikey:openai””
+text “Until you revoke it”
+text “This request needs something besides your approval, and this version of Alfonso can’t ask for it.”
+button “Decline”
+
+== phone-approval desktop-vault-cards-v1 desktop-list-pending-reply 0
+heading “A Fonso asks, On studio, agent-A”
+button “Close”
+heading “A Fonso this phone doesn’t know wants to use a secret”
+text “Not one of your Fonsos.”
+text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
+text “Expires in 9 min”
+text “key”
+text “Sent only to x.test/repos/a”
+text “Key goes in the “X-Api-Key” header”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+button “Allow once with your fingerprint”
+button “Decline”
+
+== phone-approval desktop-vault-cards-v1 secret-use-allow-reply 0
+heading “A Fonso asks, On studio, agent-A”
+button “Close”
+heading “A Fonso this phone doesn’t know wants to use a secret”
+text “Not one of your Fonsos.”
+text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
+text “key”
+text “Sent only to x.test/repos/a”
+text “Key goes in the “X-Api-Key” header”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Allowed on another device, Waiting for the Fonso to act on it., Nov 11, 12:01 AM”
+
+== phone-approval desktop-vault-cards-v1 secret-use-decline-reply 0
+heading “A Fonso asks, On studio, agent-A”
+button “Close”
+heading “A Fonso this phone doesn’t know wants to use a secret”
+text “Not one of your Fonsos.”
+text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
+text “key”
+text “Sent only to x.test/repos/a”
+text “Key goes in the “X-Api-Key” header”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Declined on another device, Nov 11, 12:01 AM”
+
 == phone-approval flow-card-structure-v1 install-phone-get 0
 heading “Maple asks, On studio, agent-maple”
 button “Close”
@@ -3759,7 +4541,7 @@ button “Allow once”
 button “Always allow in orchard”
 button “Don’t allow”
 
-== phone-approval folder-choice-v1-pretag answers 0
+== phone-approval folder-choice-v1 answers 0
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -3771,7 +4553,7 @@ button “Allow once”
 button “Always allow changes to everything in ~/Work/orchard”
 button “Don't allow”
 
-== phone-approval folder-choice-v1-pretag answers 1
+== phone-approval folder-choice-v1 answers 1
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -3781,7 +4563,7 @@ text “Covers, ~/Work/orchard/plans/2027/may/week-two-inventory-archive and eve
 text “From Agent Foundational Toolkit”
 text “Already answered: “Always allow changes to everything in ~/Work/…/week-two-inventory-archive”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval folder-choice-v1-pretag answers 3
+== phone-approval folder-choice-v1 answers 3
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -3791,7 +4573,7 @@ text “Covers, ~/Work/orchard/plans/2027/may/week-two-inventory-archive and eve
 text “From Agent Foundational Toolkit”
 text “Already answered: “Always allow changes to everything in ~/Work/…/week-two-inventory-archive”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval folder-choice-v1-pretag answers 4
+== phone-approval folder-choice-v1 answers 4
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -3812,27 +4594,29 @@ button “Allow once”
 button “Always allow in orchard”
 button “Don't allow”
 
-== phone-approval folder-choice-v1-pretag answers 5
+== phone-approval folder-choice-v1 answers 5
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
 text “ALF wants to change inventory.txt”
+heading “This request covers, THIS REQUEST COVERS”
 text “/Users/alice/Work/orchard/**”
 text “~/Work/orchard/plans/2027/may/week-two-inventory-archive, Folder”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Always allow changes to everything in ~/Work/orchard”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval folder-choice-v1-pretag answers 7
+== phone-approval folder-choice-v1 answers 7
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
 text “ALF wants to change inventory.txt”
+heading “This request covers, THIS REQUEST COVERS”
 text “/Users/alice/Work/orchard/**”
 text “~/Work/orchard/plans/2027/may/week-two-inventory-archive, Folder”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Always allow changes to everything in ~/Work/orchard”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval folder-choice-v1-pretag answers 8
+== phone-approval folder-choice-v1 answers 8
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -3841,7 +4625,7 @@ text “~/Work/orchard/plans/2027/may/week-two-inventory-archive, Folder”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Always allow changes to everything in ~/Work”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval folder-choice-v1-pretag answers 10
+== phone-approval folder-choice-v1 answers 10
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -3850,7 +4634,7 @@ text “~/Work/orchard/plans/2027/may/week-two-inventory-archive, Folder”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Always allow changes to everything in ~/Work”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval folder-choice-v1-pretag cards 18
+== phone-approval folder-choice-v1 cards 18
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -3867,7 +4651,7 @@ button “Allow once”
 button “Always allow in notes”
 button “Don't allow”
 
-== phone-approval folder-choice-v1-pretag cards 19
+== phone-approval folder-choice-v1 cards 19
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -3884,7 +4668,7 @@ button “Allow once”
 button “Always allow in notes”
 button “Don't allow”
 
-== phone-approval folder-choice-v1-pretag cards 20
+== phone-approval folder-choice-v1 cards 20
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -4019,6 +4803,151 @@ button “Show”
 button “Send”, Type it first., can't be pressed
 button “Decline”
 
+== phone-approval local-secret-cards-served-v1.4 git-fetch-get-pending 0
+heading “One of ALF’s workers asks, On studio, agent-alf”
+button “Close”
+heading “Allow downloading with Git?”
+text “Let Git download from example.test/org/repo with your saved sign-in?”
+text “Expires in 9 min”
+text “If you don’t answer: “Decline””
+text “example.test/org/repo”
+text “How it works, Git itself never sees your sign-in. The Agent Foundational Toolkit adds it only to requests to example.test.”
+text “Command, git-remote-https origin https://example.test/org/repo.git”
+text “/work/project, Folder”
+text “The Fonso says, fetch the fake repository”
+text “From Agent Foundational Toolkit”
+button “Allow once”
+button “Allow for an hour”
+button “Allow until this chat ends”
+button “Decline”
+
+== phone-approval local-secret-cards-served-v1.4 git-push-get-pending 0
+heading “One of ALF’s workers asks, On studio, agent-alf”
+button “Close”
+heading “Allow uploading changes with Git?”
+text “Let Git upload changes to example.test/org/repo with your saved sign-in?”
+text “Expires in 9 min”
+text “If you don’t answer: “Decline””
+text “example.test/org/repo”
+text “How it works, Git itself never sees your sign-in. The Agent Foundational Toolkit adds it only to requests to example.test.”
+text “Command, git-remote-https origin https://example.test/org/repo.git”
+text “/work/project, Folder”
+text “The Fonso says, push the fake repository”
+text “From Agent Foundational Toolkit”
+button “Allow once”
+button “Allow for an hour”
+button “Allow until this chat ends”
+button “Decline”
+
+== phone-approval local-secret-cards-served-v1.4 ssh-agent-get-pending 0
+heading “One of ALF’s workers asks, On studio, agent-alf”
+button “Close”
+heading “Allow logging in with SSH?”
+text “Log in to alice@example.test with your SSH key?”
+text “Expires in 9 min”
+text “If you don’t answer: “Decline””
+text “alice@example.test”
+text “What a yes allows, After logging in, the Fonso can run any command on example.test as alice.”
+text “Command, ssh alice@example.test”
+text “/work/project, Folder”
+text “From Agent Foundational Toolkit”
+button “Allow once”
+button “Allow for an hour”
+button “Allow until this chat ends”
+button “Decline”
+
+== phone-approval local-secret-cards-served-v1.4 ssh-passphrase-get-pending 0
+heading “One of ALF’s workers asks, On studio, agent-alf”
+button “Close”
+heading “Type the password of the SSH key /home/alice/.ssh/fake_ed25519 to log in to alice@example.test?”
+text “The Agent Foundational Toolkit gets the password and unlocks the SSH key with it. Neither the Fonso nor the SSH program ever sees it. After logging in, the Fonso can run any command on example.test as alice.”
+text “Expires in 9 min”
+text “If you don’t answer: “Decline””
+text “alice@example.test”
+text “Command, ssh alice@example.test”
+text “/work/project, Folder”
+text “From Agent Foundational Toolkit”
+field “Password of the SSH key /home/alice/.ssh/fake_ed25519, Type it here, Sealed on this phone. Only Agent Foundational Toolkit on studio can open it., ”
+button “Show”
+button “Send”, Type it first., can't be pressed
+button “Decline”
+
+== phone-approval local-secret-cards-served-v1.4 ssh-vault-get-pending 0
+heading “Approval needed, On studio”
+button “Close”
+heading “A program on studio wants to log in to “127.0.0.1””
+text “Expires in 9 min”
+text “alice@127.0.0.1:22”
+text “ssh alice@127.0.0.1”
+text “/home/alice”
+text “SHA256:ACp7het+5at0PuMIyNhhqe8OXAJ9oehORSHEyzwQYcg”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+text “Covers only the one that asked.”
+text “Only on studio”
+button “Allow once with your fingerprint”
+button “Decline”
+
+== phone-approval local-secret-cards-served-v1.4 sudo-typed-get-pending 0
+heading “One of ALF’s workers asks, On studio, agent-alf”
+button “Close”
+heading “Type the password to run a command as the administrator on fake-computer?”
+text “Runs as the administrator and outside the sandbox, with full access to the whole computer. The password is used for this command only, and the Fonso never sees it.”
+text “Expires in 9 min”
+text “If you don’t answer: “Decline””
+text “fake-computer”
+text “Command, /usr/bin/sudo -S -k -- id”
+text “/work/project, Folder”
+text “The Fonso says, Inspect the fake deployment”
+text “What the Fonso expects to happen, The fake change succeeds”
+text “Can it be undone, according to the Fonso?, The Fonso doesn't know”
+text “From Agent Foundational Toolkit”
+field “Password for alice on fake-computer, Type it here, Sealed on this phone. Only Agent Foundational Toolkit on studio can open it., ”
+button “Show”
+button “Send”, Type it first., can't be pressed
+button “Decline”
+
+== phone-approval local-secret-cards-served-v1.4 sudo-vault-get-pending 0
+heading “A Fonso asks, On studio, agent-A”
+button “Close”
+heading “A Fonso this phone doesn’t know wants to run a command as the administrator”
+text “Not one of your Fonsos.”
+text “Expires in 9 min”
+text “sudo”
+text “apt upgrade”
+text “/home/alice”
+text “The Fonso says it can’t be undone”
+text “Why, in the Fonso’s words”
+text “update packages”
+text “What the Fonso expects”
+text “password prompt”
+text “Once”
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+button “Allow once with your fingerprint”
+button “Decline”
+
+== phone-approval local-secret-cards-served-v1.4 sudo-vault-worker-get-pending 0
+heading “Approval needed, On studio”
+button “Close”
+heading “A worker wants to run a command as the administrator”
+text “Expires in 9 min”
+text “sudo”
+text “apt upgrade”
+text “/home/alice”
+text “The Fonso says it can’t be undone”
+text “Why, in the Fonso’s words”
+text “update packages”
+text “What the Fonso expects”
+text “password prompt”
+text “Once”
+text “Covers only this worker.”
+text “Only on studio”
+button “Allow once with your fingerprint”
+button “Decline”
+
 == phone-approval option-presence-v1 phone 0
 heading “ALF asks, On studio, agent-alf”
 button “Close”
@@ -4057,7 +4986,7 @@ text “From Service Connections”
 button “Send”
 button “Don't send”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 0
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 0
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the orchard notes in Cedar Browser?”
@@ -4070,7 +4999,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 2
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 2
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the orchard notes in Cedar Browser?”
@@ -4080,7 +5009,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 3
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 3
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Share the orchard list with Cedar?”
@@ -4090,7 +5019,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Already answered: “Don't allow”, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 4
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 4
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Change the orchard watering schedule?”
@@ -4103,7 +5032,7 @@ text “From Browser and Computer Use”
 button “Allow once, Verify it’s you to approve”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 6
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 6
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Change the orchard watering schedule?”
@@ -4113,7 +5042,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 7
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 7
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Change the orchard watering schedule?”
@@ -4123,7 +5052,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Already answered: “Don't allow”, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 8
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 8
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Read the orchard weather log?”
@@ -4133,7 +5062,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 11
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 11
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Download the orchard soil report?”
@@ -4143,7 +5072,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 13
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 13
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Rename the orchard notes file?”
@@ -4153,7 +5082,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 14
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 14
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Export the orchard calendar?”
@@ -4163,7 +5092,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Expired without an answer, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 16
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 16
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the spring orchard notes”
@@ -4173,7 +5102,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 17
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 17
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the updated spring orchard notes”
@@ -4186,7 +5115,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 20
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 20
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Export the autumn orchard list”
@@ -4199,7 +5128,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 21
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 21
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Export the autumn orchard list”
@@ -4212,7 +5141,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 22
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 22
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Keep the orchard dashboard open?”
@@ -4225,7 +5154,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 23
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 23
 heading “Cedar asks, On every computer, Asked on studio, agent-cedar”
 button “Close”
 heading “Sync orchard settings on every computer?”
@@ -4238,7 +5167,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag consent 28
+== phone-approval phone-ordinary-cards-v1-0.98.0 consent 28
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Allow Cedar to ring the orchard bell?”
@@ -4251,7 +5180,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag macos-permission 0
+== phone-approval phone-ordinary-cards-v1-0.98.0 macos-permission 0
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “macOS permission”
@@ -4261,7 +5190,7 @@ text “Reason, Open System Settings, Privacy & Security, Files and Folders, the
 text “From Agent Foundational Toolkit”
 text “Nothing to answer here. The details below say what to do.”
 
-== phone-approval phone-ordinary-cards-v1-pretag macos-permission 3
+== phone-approval phone-ordinary-cards-v1-0.98.0 macos-permission 3
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “macOS permission”
@@ -4271,7 +5200,7 @@ text “Reason, Open System Settings, Privacy & Security, Files and Folders, the
 text “From Agent Foundational Toolkit”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag refusals 0
+== phone-approval phone-ordinary-cards-v1-0.98.0 refusals 0
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the orchard ledger?”
@@ -4284,7 +5213,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag refusals 1
+== phone-approval phone-ordinary-cards-v1-0.98.0 refusals 1
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
@@ -4297,7 +5226,7 @@ button “Allow once”
 button “Always allow reading /example/orchard/ledger.csv”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag refusals 2
+== phone-approval phone-ordinary-cards-v1-0.98.0 refusals 2
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the winter orchard ledger?”
@@ -4310,7 +5239,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag sandbox-escape 0
+== phone-approval phone-ordinary-cards-v1-0.98.0 sandbox-escape 0
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -4326,7 +5255,7 @@ text “List the orchard folder outside the sandbox”
 button “Run once”
 button “Don't run”
 
-== phone-approval phone-ordinary-cards-v1-pretag sandbox-escape 1
+== phone-approval phone-ordinary-cards-v1-0.98.0 sandbox-escape 1
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -4339,7 +5268,7 @@ text “Why, in Cedar’s words”
 text “List the orchard folder outside the sandbox”
 text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag sandbox-escape 2
+== phone-approval phone-ordinary-cards-v1-0.98.0 sandbox-escape 2
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -4352,7 +5281,7 @@ text “Why, in Cedar’s words”
 text “List the orchard folder outside the sandbox”
 text “Already answered: “Don't run”, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag sandbox-escape 3
+== phone-approval phone-ordinary-cards-v1-0.98.0 sandbox-escape 3
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -4373,7 +5302,7 @@ text “The Fonso can make these programs run any code, through their options or
 button “Run once”
 button “Don't run”
 
-== phone-approval phone-ordinary-cards-v1-pretag sandbox-escape 5
+== phone-approval phone-ordinary-cards-v1-0.98.0 sandbox-escape 5
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -4389,7 +5318,7 @@ text “/example/cedar-orchard, Project”
 text “/example/bin/cedar-inventory, /example/bin/cedar-report, Programs”
 text “Already answered: “Always allow these programs for this project”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag sandbox-escape 6
+== phone-approval phone-ordinary-cards-v1-0.98.0 sandbox-escape 6
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -4405,7 +5334,7 @@ text “List the orchard folder outside the sandbox”
 button “Run once, Verify it’s you to approve”
 button “Don't run”
 
-== phone-approval phone-ordinary-cards-v1-pretag sandbox-escape 11
+== phone-approval phone-ordinary-cards-v1-0.98.0 sandbox-escape 11
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -4418,7 +5347,7 @@ text “Why, in Cedar’s words”
 text “List the orchard folder outside the sandbox”
 text “Expired without an answer, Jan 15, 8:01 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag sandbox-escape 12
+== phone-approval phone-ordinary-cards-v1-0.98.0 sandbox-escape 12
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -4431,7 +5360,7 @@ text “Why, in Cedar’s words”
 text “List the orchard folder outside the sandbox”
 text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:01 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag target-id 0
+== phone-approval phone-ordinary-cards-v1-0.98.0 target-id 0
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Send an email”
@@ -4444,7 +5373,7 @@ text “From Service Connections”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag target-id 1
+== phone-approval phone-ordinary-cards-v1-0.98.0 target-id 1
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Send an email”
@@ -4457,7 +5386,7 @@ text “From Service Connections”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag tool-permission 0
+== phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 0
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
@@ -4470,18 +5399,19 @@ button “Allow once”
 button “Always allow reading /example/orchard/plan.md”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag tool-permission 1
+== phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 1
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to read plan.md”
+heading “This request covers, THIS REQUEST COVERS”
 text “/example/orchard/plan.md”
 text “/example/orchard, Folder”
 text “Reason, Read the watering plan”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag tool-permission 2
+== phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 2
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
@@ -4494,18 +5424,19 @@ button “Allow once”
 button “Always allow changes to /example/orchard/notes.md”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag tool-permission 3
+== phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 3
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to change notes.md”
+heading “This request covers, THIS REQUEST COVERS”
 text “/example/orchard/notes.md”
 text “/example/orchard, Folder”
 text “Reason, Update the harvest notes”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Always allow changes to /example/orchard/notes.md”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag tool-permission 4
+== phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 4
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
@@ -4517,7 +5448,7 @@ text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag tool-permission 5
+== phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 5
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
@@ -4527,7 +5458,7 @@ text “Reason, Prune the orchard branches”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Don't allow”, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag tool-permission 6
+== phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 6
 heading “One of Cedar’s workers asks, On studio, agent-cedar”
 button “Close”
 heading “Worker permission”
@@ -4541,11 +5472,12 @@ button “Allow once”
 button “Until this worker ends, allow reading /example/orchard/seeds.csv”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag tool-permission 7
+== phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 7
 heading “One of Cedar’s workers asks, On studio, agent-cedar”
 button “Close”
 heading “Worker permission”
 text “River wants to read seeds.csv”
+heading “This request covers, THIS REQUEST COVERS”
 text “/example/orchard/seeds.csv”
 text “/example/orchard, Folder”
 text “Reason, Read the seed inventory”
@@ -4553,29 +5485,31 @@ text “Fonso's note, River needs the seed inventory for the spring plan”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag tool-permission 8
+== phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 8
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to read repeat.md”
+heading “This request covers, THIS REQUEST COVERS”
 text “/example/orchard/repeat.md”
 text “/example/orchard, Folder”
 text “Reason, Read the pruning notes”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag tool-permission 10
+== phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 10
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to read withdrawn.md”
+heading “This request covers, THIS REQUEST COVERS”
 text “/example/orchard/withdrawn.md”
 text “/example/orchard, Folder”
 text “Reason, Read the compost log”
 text “From Agent Foundational Toolkit”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag tool-permission 11
+== phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 11
 heading “A quick session asks, On studio”
 button “Close”
 heading “Session permission”
@@ -4587,7 +5521,7 @@ text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag tool-permission 13
+== phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 13
 heading “A quick session asks, On studio”
 button “Close”
 heading “Session permission”
@@ -4597,7 +5531,7 @@ text “Reason, Read today's orchard summary”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1-pretag tool-permission 14
+== phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 14
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
@@ -4610,11 +5544,12 @@ button “Allow once, Verify it’s you to approve”
 button “Always allow changes to /example/orchard/irrigation.conf, Verify it’s you to approve”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1-pretag tool-permission 16
+== phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 16
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to change irrigation.conf”
+heading “This request covers, THIS REQUEST COVERS”
 text “/example/orchard/irrigation.conf”
 text “/example/orchard, Folder”
 text “Reason, Change the irrigation configuration”
@@ -5117,7 +6052,7 @@ text “Reason, Change the irrigation configuration”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval sandbox-escape-v1.6 always 0
+== phone-approval sandbox-escape-v1-0.98.0 always 0
 heading “Lark asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -5135,7 +6070,7 @@ text “/example/bin/inventory, /example/bin/report, Programs”
 text “/example/orchard-spring / /example/orchard-autumn, Also in this project’s other worktrees”
 text “Already answered: “Always allow these programs for this project”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval sandbox-escape-v1.6 always 1
+== phone-approval sandbox-escape-v1-0.98.0 always 1
 heading “Lark asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -5152,7 +6087,7 @@ text “/example/orchard, Project”
 text “/example/bin/inventory, /example/bin/report, Programs”
 text “Already answered: “Always allow these programs for this project”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval sandbox-escape-v1.6 always 2
+== phone-approval sandbox-escape-v1-0.98.0 always 2
 heading “Lark asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -5175,7 +6110,7 @@ text “The Fonso can make these programs run any code, through their options or
 button “Run once”
 button “Don't run”
 
-== phone-approval sandbox-escape-v1.6 always 3
+== phone-approval sandbox-escape-v1-0.98.0 always 3
 heading “Lark asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -5192,7 +6127,7 @@ text “Show the inventory report in the example folder.”
 button “Run once”
 button “Don't run”
 
-== phone-approval sandbox-escape-v1.6 cases 0
+== phone-approval sandbox-escape-v1-0.98.0 cases 0
 heading “Lark asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -5206,7 +6141,7 @@ text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
 text “Already answered: “Don't run”, Jan 15, 8:00 AM”
 
-== phone-approval sandbox-escape-v1.6 cases 1
+== phone-approval sandbox-escape-v1-0.98.0 cases 1
 heading “One of Lark’s workers asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -5223,7 +6158,7 @@ text “Show the inventory report in the example folder.”
 button “Run once, Verify it’s you to approve”
 button “Don't run”
 
-== phone-approval sandbox-escape-v1.6 cases 2
+== phone-approval sandbox-escape-v1-0.98.0 cases 2
 heading “One of Lark’s workers asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -5240,7 +6175,7 @@ text “Show the inventory report in the example folder.”
 button “Run once”
 button “Don't run”
 
-== phone-approval sandbox-escape-v1.6 cases 3
+== phone-approval sandbox-escape-v1-0.98.0 cases 3
 heading “One of Lark’s workers asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -5253,6 +6188,42 @@ text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
 text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-approval sandbox-escape-v1-0.98.0 partly-read 0
+heading “Lark asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “AFT couldn't read every part of this command, so it may use files that aren't shown here.”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+button “Run once, Verify it’s you to approve”
+button “Don't run”
+
+== phone-approval sandbox-escape-v1-0.98.0 partly-read 1
+heading “Lark asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “AFT couldn't read every part of this command, so it may use files that aren't shown here.”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+button “Run once”
+button “Don't run”
 
 == phone-approval sandbox-escape-v1.6 development 0
 heading “Lark asks, On studio, agent-lark”
@@ -5284,42 +6255,6 @@ text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
 text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
-
-== phone-approval sandbox-escape-v1.6 partly-read 0
-heading “Lark asks, On studio, agent-lark”
-button “Close”
-heading “Run one command outside the sandbox?”
-text “Runs outside the sandbox, with full access to your logins and files.”
-text “Expires in 9 min”
-text “If you don’t answer: “Don't run””
-text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
-text “AFT couldn't read every part of this command, so it may use files that aren't shown here.”
-text “/example/orchard”
-text “/example/bin/sh”
-text “If allowed, it keeps running in the background.”
-text “Shell command”
-text “Why, in Lark’s words”
-text “Show the inventory report in the example folder.”
-button “Run once, Verify it’s you to approve”
-button “Don't run”
-
-== phone-approval sandbox-escape-v1.6 partly-read 1
-heading “Lark asks, On studio, agent-lark”
-button “Close”
-heading “Run one command outside the sandbox?”
-text “Runs outside the sandbox, with full access to your logins and files.”
-text “Expires in 9 min”
-text “If you don’t answer: “Don't run””
-text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
-text “AFT couldn't read every part of this command, so it may use files that aren't shown here.”
-text “/example/orchard”
-text “/example/bin/sh”
-text “If allowed, it keeps running in the background.”
-text “Shell command”
-text “Why, in Lark’s words”
-text “Show the inventory report in the example folder.”
-button “Run once”
-button “Don't run”
 
 == phone-approval sandbox-escape-v1 always 0
 heading “Lark asks, On studio, agent-lark”
@@ -5494,6 +6429,23 @@ text “Show the inventory report in the example folder.”
 button “Run once”
 button “Don't run”
 
+== phone-approval sandbox-escape-worker-title-v1-0.98.0 operator-get 0
+heading “One of Lark’s workers asks, On studio, The worker’s task: “Restore the index”, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+button “Run once”
+button “Don't run”
+
 == phone-approval sandbox-escape-worker-title-v1 operator-get 0
 heading “One of Lark’s workers asks, On studio, The worker’s task: “Restore the index”, agent-lark”
 button “Close”
@@ -5543,7 +6495,7 @@ button “Show”
 button “Allow once”, Type it first., can't be pressed
 button “Not now”
 
-== phone-approval served-time-v1-pretag phone-consent 0
+== phone-approval served-time-v1-0.98.0 phone-consent 0
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow app access”
@@ -5552,7 +6504,7 @@ text “TextEdit”
 text “From Service Connections”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval served-time-v1-pretag phone-consent 3
+== phone-approval served-time-v1-0.98.0 phone-consent 3
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow app access”
@@ -5564,7 +6516,7 @@ text “From Service Connections”
 button “Allow once”
 button “Not now”
 
-== phone-approval served-time-v1-pretag phone-consent 4
+== phone-approval served-time-v1-0.98.0 phone-consent 4
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow app access”
@@ -5576,7 +6528,7 @@ text “From Service Connections”
 button “Allow once”
 button “Not now”
 
-== phone-approval served-time-v1-pretag phone-consent 5
+== phone-approval served-time-v1-0.98.0 phone-consent 5
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow app access”
@@ -5588,7 +6540,7 @@ text “From Service Connections”
 button “Allow once”
 button “Not now”
 
-== phone-approval served-time-v1-pretag phone-consent 6
+== phone-approval served-time-v1-0.98.0 phone-consent 6
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow app access”
@@ -5600,18 +6552,19 @@ text “From Service Connections”
 button “Allow once”
 button “Not now”
 
-== phone-approval served-time-v1-pretag phone-tool-permission 0
+== phone-approval served-time-v1-0.98.0 phone-tool-permission 0
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
 text “ALF wants to read inventory.txt”
+heading “This request covers, THIS REQUEST COVERS”
 text “/example/orchard/inventory.txt”
 text “/example/orchard, Folder”
 text “Reason, Read the garden inventory.”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval served-time-v1-pretag phone-tool-permission 2
+== phone-approval served-time-v1-0.98.0 phone-tool-permission 2
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -5649,7 +6602,7 @@ button “Allow once”
 button “Allow for this task”
 button “Don't allow”
 
-== phone-approval session-cards-v1-pretag access-answer-lasting-reply 0
+== phone-approval session-cards-v1-0.98.0 access-answer-lasting-reply 0
 heading “A quick session asks, On studio”
 button “Close”
 heading “Session permission”
@@ -5661,7 +6614,7 @@ text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval session-cards-v1-pretag access-answer-once-reply 0
+== phone-approval session-cards-v1-0.98.0 access-answer-once-reply 0
 heading “A quick session asks, On studio”
 button “Close”
 heading “Session permission”
@@ -5671,7 +6624,7 @@ text “Reason, Read the garden inventory.”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval session-cards-v1-pretag desktop-list-reply 1
+== phone-approval session-cards-v1-0.98.0 desktop-list-reply 1
 heading “A quick session asks, On studio”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -5688,7 +6641,7 @@ text “Show the inventory report in the example folder.”
 button “Run once, Verify it’s you to approve”
 button “Don't run”
 
-== phone-approval session-cards-v1-pretag sandbox-answer-lasting-reply 0
+== phone-approval session-cards-v1-0.98.0 sandbox-answer-lasting-reply 0
 heading “A quick session asks, On studio”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -5705,7 +6658,7 @@ text “Show the inventory report in the example folder.”
 button “Run once”
 button “Don't run”
 
-== phone-approval session-cards-v1-pretag sandbox-answer-once-reply 0
+== phone-approval session-cards-v1-0.98.0 sandbox-answer-once-reply 0
 heading “A quick session asks, On studio”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -5774,11 +6727,12 @@ text “Show the inventory report in the example folder.”
 button “Run once”
 button “Don't run”
 
-== phone-approval tool-permission-v1.1-pretag access-escalated-phone-answer-reply 0
+== phone-approval tool-permission-v1.1-0.98.0 access-escalated-phone-answer-reply 0
 heading “A worker asks, On studio, agent”
 button “Close”
 heading “Worker permission”
 text “A Fonso wants to read y”
+heading “This request covers, THIS REQUEST COVERS”
 text “/x/y”
 text “/x, Folder”
 text “Reason, Inspect the requested path”
@@ -5786,11 +6740,12 @@ text “Fonso's note, Please approve this read”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval tool-permission-v1.1-pretag access-escalated-phone-get-after-head-deny-reply 0
+== phone-approval tool-permission-v1.1-0.98.0 access-escalated-phone-get-after-head-deny-reply 0
 heading “A worker asks, On studio, agent”
 button “Close”
 heading “Worker permission”
 text “A Fonso wants to read alternative”
+heading “This request covers, THIS REQUEST COVERS”
 text “/tmp/alternative”
 text “/tmp, Folder”
 text “Reason, Inspect file”
@@ -5798,18 +6753,19 @@ text “Fonso's note, Please decide”
 text “From Agent Foundational Toolkit”
 text “A Fonso declined it, Jan 1, 12:00 AM”
 
-== phone-approval tool-permission-v1.1-pretag access-escalated-phone-get-after-worker-withdraw-reply 0
+== phone-approval tool-permission-v1.1-0.98.0 access-escalated-phone-get-after-worker-withdraw-reply 0
 heading “A worker asks, On studio, agent”
 button “Close”
 heading “Worker permission”
 text “A Fonso wants to read y”
+heading “This request covers, THIS REQUEST COVERS”
 text “/x/y”
 text “/x, Folder”
 text “Reason, Inspect the requested path”
 text “From Agent Foundational Toolkit”
 text “Withdrawn before you answered, Jan 1, 12:00 AM”
 
-== phone-approval tool-permission-v1.1-pretag access-escalated-phone-get-reply 0
+== phone-approval tool-permission-v1.1-0.98.0 access-escalated-phone-get-reply 0
 heading “A worker asks, On studio, agent”
 button “Close”
 heading “Worker permission”
@@ -5823,7 +6779,7 @@ button “Allow once”
 button “Until this worker ends, allow reading /x/y”
 button “Don't allow”
 
-== phone-approval tool-permission-v1.1-pretag access-escalated-phone-list-reply 0
+== phone-approval tool-permission-v1.1-0.98.0 access-escalated-phone-list-reply 0
 heading “A Fonso asks, On studio, agent”
 button “Close”
 heading “macOS permission”
@@ -5833,7 +6789,7 @@ text “Reason, Open System Settings, Privacy & Security, Files and Folders”
 text “From Agent Foundational Toolkit”
 text “Nothing to answer here. The details below say what to do.”
 
-== phone-approval tool-permission-v1.1-pretag named-head-phone-get-reply 0
+== phone-approval tool-permission-v1.1-0.98.0 named-head-phone-get-reply 0
 heading “Navigator asks, On studio, agent-example”
 button “Close”
 heading “Fonso permission”
@@ -5846,7 +6802,7 @@ button “Allow once”
 button “Always allow reading /example/notes”
 button “Don't allow”
 
-== phone-approval tool-permission-v1.1-pretag operator-app-answer-reply 0
+== phone-approval tool-permission-v1.1-0.98.0 operator-app-answer-reply 0
 heading “A Fonso asks, On studio, agent”
 button “Close”
 heading “Fonso permission”
@@ -5856,7 +6812,7 @@ text “Reason, Inspect directory”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval tool-permission-v1.1-pretag phone-get-escalated-reply 0
+== phone-approval tool-permission-v1.1-0.98.0 phone-get-escalated-reply 0
 heading “A worker asks, On studio, agent”
 button “Close”
 heading “Worker permission”
@@ -5870,11 +6826,12 @@ button “Allow once”
 button “Until this worker ends, allow reading /tmp/file”
 button “Don't allow”
 
-== phone-approval tool-permission-v1.1-pretag phone-settled-reply 0
+== phone-approval tool-permission-v1.1-0.98.0 phone-settled-reply 0
 heading “A worker asks, On studio, agent”
 button “Close”
 heading “Worker permission”
 text “A Fonso wants to read file”
+heading “This request covers, THIS REQUEST COVERS”
 text “/tmp/file”
 text “/tmp, Folder”
 text “Reason, Inspect file”
@@ -6091,7 +7048,27 @@ text “From Service Connections”
 button “Send”
 button “Don't send”
 
-== phone-approval transient-preview-v1 approve-refusals 0
+== phone-approval transient-preview-v1-0.98.0 restart 0
+heading “ALF asks, On studio, agent-alf”
+button “Close”
+heading “Create a Mail draft”
+text “Create this draft in Mail once?”
+text “Mail”
+text “Sync, Mail may sync the draft to the mail account”
+text “From Service Connections”
+text “Withdrawn before you answered, Jan 1, 12:00 AM”
+
+== phone-approval transient-preview-v1-0.98.0 two-devices 0
+heading “ALF asks, On studio, agent-alf”
+button “Close”
+heading “Create a Mail draft”
+text “Create this draft in Mail once?”
+text “Mail”
+text “Sync, Mail may sync the draft to the mail account”
+text “From Service Connections”
+text “Already answered: “Create draft once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
+
+== phone-approval transient-preview-v1-0.98.0 two-devices 2
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Create a Mail draft”
@@ -6115,16 +7092,6 @@ text “Mail”
 text “Sync, Mail may sync the draft to the mail account”
 text “From Service Connections”
 text “Expired without an answer, Jan 1, 12:01 AM”
-
-== phone-approval transient-preview-v1 approve-refusals 3
-heading “ALF asks, On studio, agent-alf”
-button “Close”
-heading “Create a Mail draft”
-text “Create this draft in Mail once?”
-text “Mail”
-text “Sync, Mail may sync the draft to the mail account”
-text “From Service Connections”
-text “Already answered: “Create draft once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval transient-preview-v1 approve-refusals 4
 heading “ALF asks, On studio, agent-alf”
@@ -6283,17 +7250,7 @@ text “Sync, Mail may sync the draft to the mail account”
 text “From Service Connections”
 text “Already answered: “Don't allow”, Jan 1, 12:00 AM”
 
-== phone-approval transient-preview-v1 restart 0
-heading “ALF asks, On studio, agent-alf”
-button “Close”
-heading “Create a Mail draft”
-text “Create this draft in Mail once?”
-text “Mail”
-text “Sync, Mail may sync the draft to the mail account”
-text “From Service Connections”
-text “Withdrawn before you answered, Jan 1, 12:00 AM”
-
-== phone-approval windows-paths-v1-pretag covered-folders 0
+== phone-approval windows-paths-v1-0.98.0 covered-folders 0
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -6306,7 +7263,7 @@ button “Allow once”
 button “Always allow changes to everything in C:\Users\zoe\garden”
 button “Don't allow”
 
-== phone-approval windows-paths-v1-pretag covered-folders 1
+== phone-approval windows-paths-v1-0.98.0 covered-folders 1
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -6320,7 +7277,7 @@ button “Allow once”
 button “Always allow changes to everything under “Covers””
 button “Don't allow”
 
-== phone-approval windows-paths-v1-pretag covered-folders 2
+== phone-approval windows-paths-v1-0.98.0 covered-folders 2
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -6333,7 +7290,7 @@ button “Allow once”
 button “Always allow changes to everything in C:\”
 button “Don't allow”
 
-== phone-approval windows-paths-v1-pretag sandbox-escape 0
+== phone-approval windows-paths-v1-0.98.0 sandbox-escape 0
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -6346,7 +7303,7 @@ text “Why, in ALF’s words”
 text “Build the garden report.”
 text “Answered on another device: “Run once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval windows-paths-v1-pretag sandbox-escape 1
+== phone-approval windows-paths-v1-0.98.0 sandbox-escape 1
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -6369,7 +7326,7 @@ text “The Fonso can make these programs run any code, through their options or
 button “Run once, Verify it’s you to approve”
 button “Don't run”
 
-== phone-approval windows-paths-v1-pretag sandbox-escape 2
+== phone-approval windows-paths-v1-0.98.0 sandbox-escape 2
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -6386,7 +7343,7 @@ text “C:\Program Files\Git\usr\bin\make.exe, Programs”
 text “C:\Users\zoe\garden-spring / \\server\share\garden, Also in this project’s other worktrees”
 text “Already answered: “Always allow these programs for this project”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval windows-paths-v1-pretag sandbox-escape 3
+== phone-approval windows-paths-v1-0.98.0 sandbox-escape 3
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Run one command outside the sandbox?”
@@ -6408,7 +7365,7 @@ text “The Fonso can make these programs run any code, through their options or
 button “Run once”
 button “Don't run”
 
-== phone-approval windows-paths-v1-pretag tool-exec 0
+== phone-approval windows-paths-v1-0.98.0 tool-exec 0
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -6419,7 +7376,7 @@ text “Reason, Bring the garden report up to date.”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval windows-paths-v1-pretag tool-exec 1
+== phone-approval windows-paths-v1-0.98.0 tool-exec 1
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -6432,18 +7389,19 @@ text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval windows-paths-v1-pretag tool-read 0
+== phone-approval windows-paths-v1-0.98.0 tool-read 0
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
 text “ALF wants to read report.txt”
+heading “This request covers, THIS REQUEST COVERS”
 text “C:\Users\zoe\report.txt”
 text “Folder, C:\Users\zoe”
 text “Reason, Bring the garden report up to date.”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval windows-paths-v1-pretag tool-read 1
+== phone-approval windows-paths-v1-0.98.0 tool-read 1
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -6456,7 +7414,7 @@ button “Allow once”
 button “Always allow reading C:\Users\zoe\report.txt”
 button “Don't allow”
 
-== phone-approval windows-paths-v1-pretag tool-write 0
+== phone-approval windows-paths-v1-0.98.0 tool-write 0
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -6467,7 +7425,7 @@ text “\\server\share\folder\*.txt, Covers”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
-== phone-approval windows-paths-v1-pretag tool-write 1
+== phone-approval windows-paths-v1-0.98.0 tool-write 1
 heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
@@ -7024,7 +7982,7 @@ text “Install crash watcher”
 button “Allow with your fingerprint”
 button “Decline”
 
-== phone-signed flow-install-grants-v1 fleet-bound-credential 0
+== phone-signed flow-install-grants-v1-0.98.0 fleet-bound-credential 0
 heading “Approval needed, On studio”
 button “Close”
 heading “Install the automation “daily-fetch”?”
@@ -7059,7 +8017,7 @@ text “In the last 24 hours it would have run 24 times, every hour; the dry run
 button “Source (JavaScript)”, folded
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-signed flow-install-grants-v1 fleet-bound-credential 1
+== phone-signed flow-install-grants-v1-0.98.0 fleet-bound-credential 1
 heading “Approval needed, On studio”
 button “Close”
 heading “Install the automation “daily-fetch”?”
@@ -7094,7 +8052,7 @@ text “In the last 24 hours it would have run 24 times, every hour; the dry run
 button “Source (JavaScript)”, folded
 text “Declined on another device, Jan 15, 8:00 AM”
 
-== phone-signed flow-install-grants-v1 fleet-bound-credential 2
+== phone-signed flow-install-grants-v1-0.98.0 fleet-bound-credential 2
 heading “Approval needed, On studio”
 button “Close”
 heading “Install the automation “daily-fetch”?”
@@ -7131,7 +8089,7 @@ button “Source (JavaScript)”, folded
 button “Allow with your fingerprint”
 button “Decline”
 
-== phone-signed flow-install-grants-v1 fleet-bound-credential 5
+== phone-signed flow-install-grants-v1-0.98.0 fleet-bound-credential 5
 heading “Approval needed, On studio”
 button “Close”
 heading “Install the automation “daily-fetch”?”
@@ -7166,7 +8124,7 @@ text “In the last 24 hours it would have run 24 times, every hour; the dry run
 button “Source (JavaScript)”, folded
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-signed flow-install-grants-v1 fleet-bound-credential 6
+== phone-signed flow-install-grants-v1-0.98.0 fleet-bound-credential 6
 heading “Approval needed, On studio”
 button “Close”
 heading “Install the automation “daily-fetch”?”
@@ -7201,7 +8159,7 @@ text “In the last 24 hours it would have run 24 times, every hour; the dry run
 button “Source (JavaScript)”, folded
 text “Declined, Jan 15, 8:00 AM”
 
-== phone-signed flow-install-grants-v1 fleet-connect-only 0
+== phone-signed flow-install-grants-v1-0.98.0 fleet-connect-only 0
 heading “Approval needed, On studio”
 button “Close”
 heading “Install the automation “daily-fetch”?”
@@ -7237,7 +8195,7 @@ text “In the last 24 hours it would have run 24 times, every hour; the dry run
 button “Source (JavaScript)”, folded
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-signed flow-install-grants-v1 fleet-connect-only 1
+== phone-signed flow-install-grants-v1-0.98.0 fleet-connect-only 1
 heading “Approval needed, On studio”
 button “Close”
 heading “Install the automation “daily-fetch”?”
@@ -7273,7 +8231,7 @@ text “In the last 24 hours it would have run 24 times, every hour; the dry run
 button “Source (JavaScript)”, folded
 text “Declined on another device, Jan 15, 8:00 AM”
 
-== phone-signed flow-install-grants-v1 fleet-connect-only 2
+== phone-signed flow-install-grants-v1-0.98.0 fleet-connect-only 2
 heading “Approval needed, On studio”
 button “Close”
 heading “Install the automation “daily-fetch”?”
@@ -7311,7 +8269,7 @@ button “Source (JavaScript)”, folded
 button “Allow with your fingerprint”
 button “Decline”
 
-== phone-signed flow-install-grants-v1 fleet-connect-only 5
+== phone-signed flow-install-grants-v1-0.98.0 fleet-connect-only 5
 heading “Approval needed, On studio”
 button “Close”
 heading “Install the automation “daily-fetch”?”
@@ -7347,7 +8305,7 @@ text “In the last 24 hours it would have run 24 times, every hour; the dry run
 button “Source (JavaScript)”, folded
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-signed flow-install-grants-v1 fleet-connect-only 6
+== phone-signed flow-install-grants-v1-0.98.0 fleet-connect-only 6
 heading “Approval needed, On studio”
 button “Close”
 heading “Install the automation “daily-fetch”?”
@@ -7381,6 +8339,143 @@ text “Notifies, Nothing”
 heading “What a trial has shown, WHAT A TRIAL HAS SHOWN”
 text “In the last 24 hours it would have run 24 times, every hour; the dry run tried the newest 0.”
 button “Source (JavaScript)”, folded
+text “Declined, Jan 15, 8:00 AM”
+
+== phone-signed flow-install-grants-v1-0.98.0 saved-key-and-connection 0
+heading “Approval needed, On studio”
+button “Close”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
+text “Runs on Study computer · 10000000”
+text “Version 7”
+heading “What you allow, WHAT YOU ALLOW”
+text “install-A, The automation “daily-fetch”, version 7”
+text “Saved key, It has no name that this phone can check.”
+text “credential:tokenkey:appstoreconnect”
+text “Send, Use App Store Connect key”
+text “Only GET requests”
+text “Sent only to api.appstoreconnect.apple.com/v1”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 10000000”
+text “Until you revoke it”
+text “install-A, The automation “daily-fetch”, version 7”
+text “Connection, It has no name that this phone can check.”
+text “connection:github”
+text “Read, Read repositories”
+text “On Study computer · 10000000”
+text “Until you revoke it”
+heading “What it says about itself, WHAT IT SAYS ABOUT ITSELF”
+text “Install daily-fetch”
+text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-signed flow-install-grants-v1-0.98.0 saved-key-and-connection 1
+heading “Approval needed, On studio”
+button “Close”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
+text “Runs on Study computer · 10000000”
+text “Version 7”
+heading “What you allow, WHAT YOU ALLOW”
+text “install-A, The automation “daily-fetch”, version 7”
+text “Saved key, It has no name that this phone can check.”
+text “credential:tokenkey:appstoreconnect”
+text “Send, Use App Store Connect key”
+text “Only GET requests”
+text “Sent only to api.appstoreconnect.apple.com/v1”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 10000000”
+text “Until you revoke it”
+text “install-A, The automation “daily-fetch”, version 7”
+text “Connection, It has no name that this phone can check.”
+text “connection:github”
+text “Read, Read repositories”
+text “On Study computer · 10000000”
+text “Until you revoke it”
+heading “What it says about itself, WHAT IT SAYS ABOUT ITSELF”
+text “Install daily-fetch”
+text “Declined on another device, Jan 15, 8:00 AM”
+
+== phone-signed flow-install-grants-v1-0.98.0 saved-key-and-connection 2
+heading “Approval needed, On studio”
+button “Close”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
+text “Expires in 9 min”
+text “Runs on Study computer · 10000000”
+text “Version 7”
+heading “What you allow, WHAT YOU ALLOW”
+text “install-A, The automation “daily-fetch”, version 7”
+text “Saved key, It has no name that this phone can check.”
+text “credential:tokenkey:appstoreconnect”
+text “Send, Use App Store Connect key”
+text “Only GET requests”
+text “Sent only to api.appstoreconnect.apple.com/v1”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 10000000”
+text “Until you revoke it”
+text “install-A, The automation “daily-fetch”, version 7”
+text “Connection, It has no name that this phone can check.”
+text “connection:github”
+text “Read, Read repositories”
+text “On Study computer · 10000000”
+text “Until you revoke it”
+heading “What it says about itself, WHAT IT SAYS ABOUT ITSELF”
+text “Install daily-fetch”
+text “Update CortexKit on studio to approve this here.”
+button “Decline”
+
+== phone-signed flow-install-grants-v1-0.98.0 saved-key-and-connection 5
+heading “Approval needed, On studio”
+button “Close”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
+text “Runs on Study computer · 10000000”
+text “Version 7”
+heading “What you allow, WHAT YOU ALLOW”
+text “install-A, The automation “daily-fetch”, version 7”
+text “Saved key, It has no name that this phone can check.”
+text “credential:tokenkey:appstoreconnect”
+text “Send, Use App Store Connect key”
+text “Only GET requests”
+text “Sent only to api.appstoreconnect.apple.com/v1”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 10000000”
+text “Until you revoke it”
+text “install-A, The automation “daily-fetch”, version 7”
+text “Connection, It has no name that this phone can check.”
+text “connection:github”
+text “Read, Read repositories”
+text “On Study computer · 10000000”
+text “Until you revoke it”
+heading “What it says about itself, WHAT IT SAYS ABOUT ITSELF”
+text “Install daily-fetch”
+text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-signed flow-install-grants-v1-0.98.0 saved-key-and-connection 6
+heading “Approval needed, On studio”
+button “Close”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
+text “Runs on Study computer · 10000000”
+text “Version 7”
+heading “What you allow, WHAT YOU ALLOW”
+text “install-A, The automation “daily-fetch”, version 7”
+text “Saved key, It has no name that this phone can check.”
+text “credential:tokenkey:appstoreconnect”
+text “Send, Use App Store Connect key”
+text “Only GET requests”
+text “Sent only to api.appstoreconnect.apple.com/v1”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 10000000”
+text “Until you revoke it”
+text “install-A, The automation “daily-fetch”, version 7”
+text “Connection, It has no name that this phone can check.”
+text “connection:github”
+text “Read, Read repositories”
+text “On Study computer · 10000000”
+text “Until you revoke it”
+heading “What it says about itself, WHAT IT SAYS ABOUT ITSELF”
+text “Install daily-fetch”
 text “Declined, Jan 15, 8:00 AM”
 
 == phone-signed flow-install-grants-v1 fleet-mixed-flow-and-connection-batch 0
@@ -8564,7 +9659,7 @@ text “Install daily-fetch”
 button “Allow with your fingerprint”
 button “Decline”
 
-== phone-signed grant-card-alternatives-v1 cases 0
+== phone-signed grant-card-alternatives-v1-0.98.0 cases 0
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -8584,7 +9679,7 @@ text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-signed grant-card-alternatives-v1 cases 5
+== phone-signed grant-card-alternatives-v1-0.98.0 cases 5
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -8604,7 +9699,7 @@ text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 text “Declined, Jan 15, 8:00 AM”
 
-== phone-signed grant-card-alternatives-v1 cases 12
+== phone-signed grant-card-alternatives-v1-0.98.0 cases 12
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -8624,7 +9719,7 @@ text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-signed grant-card-alternatives-v1 cases 17
+== phone-signed grant-card-alternatives-v1-0.98.0 cases 17
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -8644,7 +9739,7 @@ text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 text “Declined on another device, Jan 15, 8:00 AM”
 
-== phone-signed grant-card-alternatives-v1 cases 18
+== phone-signed grant-card-alternatives-v1-0.98.0 cases 18
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -8666,7 +9761,7 @@ text “Only on studio”
 button “Allow once with your fingerprint”
 button “Decline”
 
-== phone-signed grant-card-alternatives-v1 cases 19
+== phone-signed grant-card-alternatives-v1-0.98.0 cases 19
 heading “Approval needed, On studio”
 button “Close”
 heading “This request can only be declined.”
@@ -8674,7 +9769,7 @@ text “Expires in 9 min”
 text “This request contradicts itself, so it can’t be allowed. Decline it.”
 button “Decline”
 
-== phone-signed grant-card-alternatives-v1 cases 20
+== phone-signed grant-card-alternatives-v1-0.98.0 cases 20
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -8696,7 +9791,7 @@ text “Only on studio”
 button “Allow once with your fingerprint”
 button “Decline”
 
-== phone-signed grant-card-alternatives-v1 cases 22
+== phone-signed grant-card-alternatives-v1-0.98.0 cases 22
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -8716,7 +9811,7 @@ text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
-== phone-signed grant-card-alternatives-v1 cases 25
+== phone-signed grant-card-alternatives-v1-0.98.0 cases 25
 heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -8737,6 +9832,103 @@ text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 button “Allow once with your fingerprint”
 button “Decline”
+
+== phone-signed grant-card-alternatives-v1-0.98.0 cases 26
+heading “A Fonso asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, A Fonso this phone doesn’t know”
+text “github-token, Secret”
+text “Send, Use this secret”
+text “Sent only to *.github.com/repos”
+text “Key goes in the Authorization header, as a bearer token”
+text “On another computer · 10000000”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-signed grant-card-alternatives-v1-0.98.0 cases 27
+heading “A Fonso asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “Expires in 4 min”
+text “agent-A, A Fonso this phone doesn’t know”
+text “github-token, Secret”
+text “Send, Use this secret”
+text “Sent only to *.github.com/repos”
+text “Key goes in the Authorization header, as a bearer token”
+text “On another computer · 10000000”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+button “Allow once with your fingerprint”
+button “Decline”
+
+== phone-signed grant-card-alternatives-v1-0.98.0 cases 34
+heading “A Fonso asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, A Fonso this phone doesn’t know”
+text “github-token, Secret”
+text “Send, Use this secret”
+text “Sent only to *.github.com/repos”
+text “Key goes in the Authorization header, as a bearer token”
+text “On another computer · 10000000”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Declined, Jan 15, 8:00 AM”
+
+== phone-signed grant-card-alternatives-v1-0.98.0 cases 46
+heading “A Fonso asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, A Fonso this phone doesn’t know”
+text “github-token, Secret”
+text “Send, Use this secret”
+text “Sent only to *.github.com/repos”
+text “Key goes in the Authorization header, as a bearer token”
+text “On another computer · 10000000”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-signed grant-card-alternatives-v1-0.98.0 cases 54
+heading “A Fonso asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, A Fonso this phone doesn’t know”
+text “github-token, Secret”
+text “Send, Use this secret”
+text “Sent only to *.github.com/repos”
+text “Key goes in the Authorization header, as a bearer token”
+text “On another computer · 10000000”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Declined on another device, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-batch-v2 plugins 0
 heading “Approval needed, On studio”
@@ -10003,7 +11195,7 @@ text “Until you revoke it”
 button “Allow until revoked”
 button “Decline”
 
-== phone-signed grant-hour-v1-pretag app-without-the-feature 0
+== phone-signed grant-hour-v1 app-without-the-feature 0
 heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -10023,7 +11215,7 @@ text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 text “Declined on another device, Nov 14, 10:13 PM”
 
-== phone-signed grant-hour-v1-pretag app-without-the-feature 1
+== phone-signed grant-hour-v1 app-without-the-feature 1
 heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -10045,7 +11237,7 @@ text “Only on studio”
 button “Allow once with your fingerprint”
 button “Decline”
 
-== phone-signed grant-hour-v1-pretag app-without-the-feature 2
+== phone-signed grant-hour-v1 app-without-the-feature 2
 heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -10065,7 +11257,7 @@ text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 text “Declined, Nov 14, 10:13 PM”
 
-== phone-signed grant-hour-v1-pretag key-card-other-choices 0
+== phone-signed grant-hour-v1 key-card-other-choices 0
 heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -10085,7 +11277,7 @@ text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 text “Declined on another device, Nov 14, 10:18 PM”
 
-== phone-signed grant-hour-v1-pretag key-card-other-choices 1
+== phone-signed grant-hour-v1 key-card-other-choices 1
 heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -10105,7 +11297,7 @@ text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 text “Allowed on another device, Waiting for the Fonso to act on it., Nov 14, 10:18 PM”
 
-== phone-signed grant-hour-v1-pretag key-card-other-choices 5
+== phone-signed grant-hour-v1 key-card-other-choices 5
 heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -10125,7 +11317,7 @@ text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 text “Declined, Nov 14, 10:18 PM”
 
-== phone-signed grant-hour-v1-pretag key-card-other-choices 6
+== phone-signed grant-hour-v1 key-card-other-choices 6
 heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -10145,7 +11337,7 @@ text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:18 PM”
 
-== phone-signed grant-hour-v1-pretag key-card 2
+== phone-signed grant-hour-v1 key-card 2
 heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -10167,7 +11359,7 @@ text “Only on studio”
 button “Allow once with your fingerprint”
 button “Decline”
 
-== phone-signed grant-hour-v1-pretag login-card-in-its-last-hour 0
+== phone-signed grant-hour-v1 login-card-in-its-last-hour 0
 heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “example-login”?”
@@ -10187,7 +11379,7 @@ text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 text “Allowed on another device, Waiting for the Fonso to act on it., Nov 15, 9:43 PM”
 
-== phone-signed grant-hour-v1-pretag login-card-in-its-last-hour 2
+== phone-signed grant-hour-v1 login-card-in-its-last-hour 2
 heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “example-login”?”
@@ -10209,7 +11401,7 @@ text “Only on studio”
 button “Allow once with your fingerprint”
 button “Decline”
 
-== phone-signed grant-hour-v1-pretag login-card-in-its-last-hour 4
+== phone-signed grant-hour-v1 login-card-in-its-last-hour 4
 heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “example-login”?”
@@ -10229,7 +11421,7 @@ text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 text “Allowed, Waiting for the Fonso to act on it., Nov 15, 9:43 PM”
 
-== phone-signed grant-hour-v1-pretag time-refusals 0
+== phone-signed grant-hour-v1 time-refusals 0
 heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -10251,7 +11443,7 @@ text “Only on studio”
 button “Allow once with your fingerprint”
 button “Decline”
 
-== phone-signed grant-hour-v1-pretag time-refusals 1
+== phone-signed grant-hour-v1 time-refusals 1
 heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
@@ -10270,63 +11462,6 @@ one of several “Until you revoke it · Covers the Fonso and all its workers.�
 text “Covers only this Fonso, not its workers.”
 text “Only on studio”
 text “Allowed, Waiting for the Fonso to act on it., Nov 15, 12:13 AM”
-
-== phone-signed local-secret-cards-served-v1.3 ssh-vault-get-pending 0
-heading “Approval needed, On studio”
-button “Close”
-heading “A program on studio wants to log in to “127.0.0.1””
-text “Expires in 9 min”
-text “alice@127.0.0.1:22”
-text “ssh alice@127.0.0.1”
-text “/home/alice”
-text “SHA256:ACp7het+5at0PuMIyNhhqe8OXAJ9oehORSHEyzwQYcg”
-heading “How long, HOW LONG”
-one of several “Once”, chosen
-one of several “For an hour after you allow it”, not chosen
-one of several “For a day”, not chosen
-text “Covers only the one that asked.”
-text “Only on studio”
-button “Allow once with your fingerprint”
-button “Decline”
-
-== phone-signed local-secret-cards-served-v1.3 sudo-vault-get-pending 0
-heading “A Fonso asks, On studio, agent-A”
-button “Close”
-heading “A Fonso this phone doesn’t know wants to run a command as the administrator”
-text “Not one of your Fonsos.”
-text “Expires in 9 min”
-text “sudo”
-text “apt upgrade”
-text “/home/alice”
-text “The Fonso says it can’t be undone”
-text “Why, in the Fonso’s words”
-text “update packages”
-text “What the Fonso expects”
-text “password prompt”
-text “Once”
-text “Covers only this Fonso, not its workers.”
-text “Only on studio”
-button “Allow once with your fingerprint”
-button “Decline”
-
-== phone-signed local-secret-cards-served-v1.3 sudo-vault-worker-get-pending 0
-heading “Approval needed, On studio”
-button “Close”
-heading “A worker wants to run a command as the administrator”
-text “Expires in 9 min”
-text “sudo”
-text “apt upgrade”
-text “/home/alice”
-text “The Fonso says it can’t be undone”
-text “Why, in the Fonso’s words”
-text “update packages”
-text “What the Fonso expects”
-text “password prompt”
-text “Once”
-text “Covers only this worker.”
-text “Only on studio”
-button “Allow once with your fingerprint”
-button “Decline”
 
 == phone-signed option-grant-v1 local-desktop 0
 heading “A Fonso asks, On studio, agent-alf”
@@ -10701,27 +11836,7 @@ text “From Service Connections”
 button “Install”
 button “Don't install”
 
-== phone-signed secret-hour-v1 main-agent-card 0
-heading “Approval needed, On studio”
-button “Close”
-heading “Answer this on another device.”
-text “Allowed on another device, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
-
-== phone-signed secret-hour-v1 main-agent-card 1
-heading “Approval needed, On studio”
-button “Close”
-heading “Answer this on another device.”
-text “Expires in 9 min”
-text “This request can’t be read here, so it can’t be allowed.”
-button “Decline”
-
-== phone-signed secret-hour-v1 main-agent-card 2
-heading “Approval needed, On studio”
-button “Close”
-heading “Answer this on another device.”
-text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
-
-== phone-signed secret-hour-v1 worker-card 0
+== phone-signed secret-hour-v1-0.98.0 worker-card 0
 heading “A worker asks, On studio, agent-A”
 button “Close”
 heading “One of a Fonso’s workers wants to use a secret”
@@ -10738,7 +11853,7 @@ text “Covers only this worker.”
 text “Only on studio”
 text “Allowed on another device, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
-== phone-signed secret-hour-v1 worker-card 1
+== phone-signed secret-hour-v1-0.98.0 worker-card 1
 heading “A worker asks, On studio, agent-A”
 button “Close”
 heading “One of a Fonso’s workers wants to use a secret”
@@ -10757,7 +11872,7 @@ text “Only on studio”
 button “Allow once with your fingerprint”
 button “Decline”
 
-== phone-signed secret-hour-v1 worker-card 2
+== phone-signed secret-hour-v1-0.98.0 worker-card 2
 heading “A worker asks, On studio, agent-A”
 button “Close”
 heading “One of a Fonso’s workers wants to use a secret”
@@ -10772,6 +11887,26 @@ one of several “For an hour after you allow it”, not chosen
 one of several “For a day”, not chosen
 text “Covers only this worker.”
 text “Only on studio”
+text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
+
+== phone-signed secret-hour-v1 main-agent-card 0
+heading “Approval needed, On studio”
+button “Close”
+heading “Answer this on another device.”
+text “Allowed on another device, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
+
+== phone-signed secret-hour-v1 main-agent-card 1
+heading “Approval needed, On studio”
+button “Close”
+heading “Answer this on another device.”
+text “Expires in 9 min”
+text “This request can’t be read here, so it can’t be allowed.”
+button “Decline”
+
+== phone-signed secret-hour-v1 main-agent-card 2
+heading “Approval needed, On studio”
+button “Close”
+heading “Answer this on another device.”
 text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-program-input-v1 routes 0

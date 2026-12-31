@@ -14,8 +14,8 @@ use phone_feature::{
     Order, Portrait, PortraitSize, Random, Reach, TapEnd, Whose as Of,
 };
 use phone_history::{
-    By, CardText, Choices, DELETE, Deleting, Device, DeviceKind, Effect, Empty, Given, HISTORY,
-    Kind, Missing, More, Named, Page, Row, RowKey, What, Who, Whose,
+    By, CardText, Choices, DELETE, Deleting, Device, DeviceKind, Effect, Empty, EntryWording,
+    Given, HISTORY, Kind, Missing, More, Named, Page, Row, RowKey, What, Who, Whose,
 };
 use serde_json::{Value, json};
 
@@ -58,6 +58,36 @@ const SUMMARIES: [&str; 10] = [
     "Open the weather page?",
     "History deleted",
 ];
+
+type Wording<'a> = (&'static str, Vec<(&'a str, Option<String>)>);
+
+fn shown_words(words: Option<&EntryWording>) -> Option<Wording<'_>> {
+    words.map(|words| {
+        (
+            words.language,
+            words
+                .texts
+                .iter()
+                .map(|(path, paragraphs)| {
+                    (
+                        path.as_str(),
+                        paragraphs.as_ref().map(card_words::filed::plain),
+                    )
+                })
+                .collect(),
+        )
+    })
+}
+
+fn list_words(language: &'static str, summary: &str, answer: &str) -> Wording<'static> {
+    (
+        language,
+        vec![
+            ("summary", Some(summary.to_owned())),
+            ("choice/answer", Some(answer.to_owned())),
+        ],
+    )
+}
 
 /// The recorded entries as texts, with places for what is another thing in each toy entry.
 static SAMPLES: LazyLock<Vec<String>> = LazyLock::new(|| {
@@ -690,6 +720,7 @@ impl Toy for Computers {
             return Err(format!("{:?} are to be chosen from", its.fonsos));
         }
         let mut rows = Vec::new();
+        let mut filed = BTreeSet::new();
         let mut can_delete = Vec::new();
         let mut is_whole = true;
         for computer in facts.computers.iter() {
@@ -708,13 +739,20 @@ impl Toy for Computers {
             }
             let (part, is_all) = self.part_of(key, its, note)?;
             is_whole &= is_all && note.is_none();
-            rows.extend(part.iter().map(|one| (key.clone(), one.expected(key))));
+            rows.extend(part.iter().map(|one| {
+                let row = one.expected(key);
+                if matches!(one.what, VAULT | WORKER | VAULT_FOR_TWO | DELETE_ENTRY) {
+                    filed.insert(row.key.clone());
+                }
+                (key.clone(), row)
+            }));
         }
         let rows = with_names(rows);
         let shown = its.rows.iter().map(|row| {
             let computer = row.computer.as_ref().map(|its| its.key.clone());
             let row = Row {
                 computer: None,
+                wording: None,
                 ..(**row).clone()
             };
             (row, computer)
@@ -722,6 +760,20 @@ impl Toy for Computers {
         let shown: Vec<_> = shown.collect();
         if shown != rows {
             return Err(differences(&shown, &rows));
+        }
+        for ((expected, _), actual) in rows.iter().zip(its.rows.iter()) {
+            let words = filed.contains(&expected.key).then(|| {
+                let summary = &expected.asked.as_ref().expect("a filed summary").text;
+                let answer = &expected.given.answer.as_ref().expect("a filed answer").text;
+                list_words("en", summary, answer)
+            });
+            let shown = shown_words(actual.wording.as_ref());
+            if shown != words {
+                return Err(format!(
+                    "{:?}: {shown:?} instead of {words:?}",
+                    expected.key
+                ));
+            }
         }
         if is_whole && its.more != More::None {
             return Err("there's more, and nobody has any".to_owned());
@@ -883,6 +935,92 @@ fn one_written() -> Vec<u8> {
     json!({"entries": [entry], "names": {}, "servedAtMs": 1_800_028_800_000_i64})
         .to_string()
         .into_bytes()
+}
+
+#[test]
+fn filed_history_words_do_not_replace_the_facts_of_an_answer() {
+    let cases = [
+        (
+            VAULT,
+            "Geheimnis „weather-key“: geht nur an api.weather.example/v1. Für Cedar, auf 2 Computern.",
+            "Nicht erlaubt",
+        ),
+        (
+            WORKER,
+            "Einen Befehl außerhalb der Sandbox ausführen",
+            "Einmal erlaubt",
+        ),
+        (
+            VAULT_FOR_TWO,
+            "2 Berechtigungen für 2 Fonsos, auf 2 Computern",
+            "Nicht erlaubt",
+        ),
+        (DELETE_ENTRY, "Verlauf gelöscht", "Gelöscht"),
+        (QUICK_SESSION, "", ""),
+    ];
+    for (what, summary, outcome) in cases {
+        let one = Written {
+            number: 1,
+            at: 1_800_028_800_000,
+            what,
+            cedar: 0,
+            marble: 1,
+        };
+        let entry: Value = serde_json::from_str(&one.json()).expect("entry JSON");
+        let body = json!({"entries": [entry], "names": {}, "servedAtMs": 1800028800000_i64})
+            .to_string()
+            .into_bytes();
+        let mut configured = facts(&[computer(1, "studio", Some(1))]);
+        configured.language = Language::German;
+        configured.own_device = Some("device-1".into());
+        let (mut phone, orders) = opened(configured);
+        phone.hears(Event::Answered(asks(&orders)[0].0, Ok(body)));
+        let row = &phone.page().its.rows[0];
+        let expected = one.expected(&key(1));
+        assert_eq!(
+            (&row.asked, &row.given, &row.by),
+            (&expected.asked, &expected.given, &expected.by)
+        );
+        let words = (what != QUICK_SESSION).then(|| list_words("de", summary, outcome));
+        assert_eq!(shown_words(row.wording.as_ref()), words);
+
+        let row_key = row.key.clone();
+        phone.hears(Event::Input(PAGE, OnHistory::Open(row_key)));
+        let answer = &phone.page().answer.as_ref().expect("open answer").its;
+        if what == WORKER {
+            let detail = [
+                ("summary", Some(summary)),
+                ("details/0/label", Some("Befehl")),
+                ("details/0/value", None),
+                ("details/1/label", Some("Ordner")),
+                ("details/1/value", None),
+                ("details/2/label", Some("Wofür")),
+                ("details/2/value", None),
+                ("choice/answer", Some(outcome)),
+            ]
+            .into_iter()
+            .map(|(path, text)| (path, text.map(str::to_owned)))
+            .collect();
+            assert_eq!(shown_words(answer.wording.as_ref()), Some(("de", detail)));
+            assert!(answer.details[0].is_command);
+            let command: String = answer.details[0]
+                .text
+                .iter()
+                .flat_map(|p| &p.parts)
+                .map(|part| -> &str {
+                    match part {
+                        phone_approval::Part::Words(text)
+                        | phone_approval::Part::Code(text)
+                        | phone_approval::Part::Lookalike(text) => text,
+                    }
+                })
+                .collect();
+            assert_eq!(command, "water-beds --bed 4");
+        } else if what == QUICK_SESSION {
+            assert!(answer.wording.is_none());
+            assert!(answer.facts[1].is_command);
+        }
+    }
 }
 
 /// Approvals can't use its database. Without a name of a module the reason is its own.

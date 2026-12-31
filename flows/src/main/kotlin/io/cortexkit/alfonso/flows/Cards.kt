@@ -65,6 +65,7 @@ internal fun OneFlow(card: Card, marks: Marks, names: Names, isAlone: Boolean, o
         nameOf(card.name, marks.name, names), onTap, start, words = saysOf(card, marks), marks = listOfNotNull(installed?.let { CardMark(say(it)) }),
         standing = if (offSince != null) HowItStands(Stands.Idle, offSince) else if (isOrdinary) null else HowItStands(standsOf(card.standing), line),
         lines = listOfNotNull(
+            names.removedExplanations[card.key]?.let { CardLine(troubleBrief(it)) },
             card.computer?.let { CardLine(named(it)) }, card.update?.let { CardLine(say(words.update(it)), Tone.Amber) }, hold?.let { CardLine(it, Tone.Amber) },
             card.tapped?.let {
                 val why = names.changeExplanations[card.key]?.let { troubleBrief(it.trouble) }

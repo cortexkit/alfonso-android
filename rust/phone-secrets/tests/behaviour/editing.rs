@@ -7,7 +7,7 @@ use sentences::text as words;
 use crate::{recorded::sample, support::*};
 
 fn recording(name: &str) -> Value {
-    sample(&format!("secret-edit-v1-pretag/{name}.json"))
+    sample(&format!("secret-edit-v1/{name}.json"))
 }
 
 fn vault_that_edits() -> Computer {

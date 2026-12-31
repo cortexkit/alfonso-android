@@ -95,8 +95,10 @@ pub struct Asked {
     pub attachments: BTreeMap<String, Value>,
     /// The questions that propose to hire or to retire a Fonso, each with the members that such a record has beside those of a question.
     pub proposals: BTreeMap<String, Value>,
-    /// The answers to `enumerate` and `display.model_names`. A computer refuses the one that isn't here.
+    /// The answers to `enumerate`, `display.model_names` and `connectors.list`. A computer refuses the one that isn't here.
     pub names: BTreeMap<&'static str, Value>,
+    /// How often a list of saved keys and accounts was read.
+    pub vault_lists_read: u32,
     /// What these Fonsos are in charge of.
     pub purposes: BTreeMap<String, String>,
     /// Refused posts that the person has settled.
@@ -382,13 +384,15 @@ impl Truth {
     /// A single reading.
     pub fn looked_at(&mut self, at: At, call: &Call) -> Answer {
         match call.operation {
-            "enumerate" | "display.model_names" => {
+            "enumerate" | "display.model_names" | "connectors.list" => {
                 let (service, known) = match call.operation {
                     "enumerate" => ("entorhinal", &[][..]),
+                    "connectors.list" => ("claustrum", &[][..]),
                     _ => ("occipital", &["ids"][..]),
                 };
                 assert_eq!(call.service, service);
                 params(call, known);
+                self.asked.vault_lists_read += u32::from(service == "claustrum");
                 let answer = self.asked.names.get(call.operation);
                 answer.map_or_else(|| refused("unknown_method"), |its| answered(its.clone()))
             }

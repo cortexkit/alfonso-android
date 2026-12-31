@@ -79,7 +79,10 @@ public final class InPermissionsRow extends Table {
   public io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector elsewhereVector() { return elsewhereVector(new io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector elsewhereVector(io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector obj) { int o = __offset(44); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean revoked() { int o = __offset(46); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public int offer() { int o = __offset(48); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String removedOnlyOn() { int o = __offset(48); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer removedOnlyOnAsByteBuffer() { return __vector_as_bytebuffer(48, 1); }
+  public ByteBuffer removedOnlyOnInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 1); }
+  public int offer() { int o = __offset(50); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
   public static int createInPermissionsRow(FlatBufferBuilder builder,
       int keyOffset,
@@ -104,8 +107,10 @@ public final class InPermissionsRow extends Table {
       int placesOffset,
       int elsewhereOffset,
       boolean revoked,
+      int removedOnlyOnOffset,
       int offer) {
-    builder.startTable(23);
+    builder.startTable(24);
+    InPermissionsRow.addRemovedOnlyOn(builder, removedOnlyOnOffset);
     InPermissionsRow.addElsewhere(builder, elsewhereOffset);
     InPermissionsRow.addPlaces(builder, placesOffset);
     InPermissionsRow.addFonsoIsOn(builder, fonsoIsOnOffset);
@@ -132,7 +137,7 @@ public final class InPermissionsRow extends Table {
     return InPermissionsRow.endInPermissionsRow(builder);
   }
 
-  public static void startInPermissionsRow(FlatBufferBuilder builder) { builder.startTable(23); }
+  public static void startInPermissionsRow(FlatBufferBuilder builder) { builder.startTable(24); }
   public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(0, keyOffset, 0); }
   public static void addParent(FlatBufferBuilder builder, int parentOffset) { builder.addOffset(1, parentOffset, 0); }
   public static void addHolder(FlatBufferBuilder builder, int holderOffset) { builder.addOffset(2, holderOffset, 0); }
@@ -161,7 +166,8 @@ public final class InPermissionsRow extends Table {
   public static int createElsewhereVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startElsewhereVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addRevoked(FlatBufferBuilder builder, boolean revoked) { builder.addBoolean(21, revoked, false); }
-  public static void addOffer(FlatBufferBuilder builder, int offer) { builder.addByte(22, (byte) offer, (byte) 0); }
+  public static void addRemovedOnlyOn(FlatBufferBuilder builder, int removedOnlyOnOffset) { builder.addOffset(22, removedOnlyOnOffset, 0); }
+  public static void addOffer(FlatBufferBuilder builder, int offer) { builder.addByte(23, (byte) offer, (byte) 0); }
   public static int endInPermissionsRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // key

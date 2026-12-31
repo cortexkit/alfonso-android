@@ -124,9 +124,20 @@ class PermissionsTest : ScreenTest() {
     fun `everything that is not known`() {
         val notes = listOf(
             Note.NotYetRead(home, now - 3 * HOUR), Note.Silent(studio, null), Note.NotAllowed(computer("attic", "3f0a")), Note.ModuleOff(home, vault, now - HOUR),
-            Note.ModuleUnread(home, gmail), Note.NotKept(home, gmail, 2), Note.ModuleIncomplete(home, vault), Note.RowsUnreadable(home, vault, 1),
+            Note.ModuleUnread(home, gmail, hasOlderRows = false), Note.NotKept(home, gmail, 2), Note.ModuleIncomplete(home, vault), Note.RowsUnreadable(home, vault, 1),
         )
         looks("44-holders-notes", content = page(first(holders.take(1), notes)))
+    }
+
+    /** Its parts come one after the other. So nobody can say yet that nothing is allowed, and what's there may not be all. */
+    @Test
+    fun `a computer that is still starting`() {
+        val starting = Note.StillStarting(studio, takesLong = false)
+        val sizes = listOf(Display.Light, Display.Small, Display.Large)
+        looks("44-holders-starting", sizes, content = page(first(emptyList(), listOf(starting, Note.NotAllowed(home)))))
+        looks("45-starting-nothing", content = of(of(emptyList(), listOf(starting), one(juniper, "Juniper", 0))))
+        val notes = listOf(Note.StillStarting(studio, takesLong = true), Note.ModuleUnread(home, vault, hasOlderRows = true))
+        looks("45-starting", sizes, content = of(of(listOf(tides), notes)))
     }
 
     @Test
@@ -219,7 +230,7 @@ class PermissionsTest : ScreenTest() {
                 of(
                     listOf(
                         printerKey.copy(key = RowKey("1"), places = listOf(place(home, PlaceState.Revoked(false)), place(studio, PlaceState.Revoked(true))), offer = away, revoked = true),
-                        printerKey.copy(key = RowKey("2"), places = listOf(place(home, PlaceState.Revoked(false)), place(studio))),
+                        printerKey.copy(key = RowKey("2"), places = listOf(place(home, PlaceState.Revoked(false)), place(studio)), removedOnlyOn = home.key),
                         printerKey.copy(
                             key = RowKey("3"), offer = away,
                             places = listOf(place(home, PlaceState.Kept(Kept.Removing(listOf(RemovalOn(which(null, home), RemovalState.Removed), RemovalOn(which("attic"), RemovalState.Queued)))))),
@@ -237,7 +248,9 @@ class PermissionsTest : ScreenTest() {
             content = of(
                 of(
                     listOf(
-                        printerKey.copy(key = RowKey("1"), places = listOf(place(home, PlaceState.Revoked(false)), place(studio, PlaceState.NotReached))),
+                        printerKey.copy(
+                            key = RowKey("1"), places = listOf(place(home, PlaceState.Revoked(false)), place(studio, PlaceState.NotReached)), removedOnlyOn = home.key,
+                        ),
                         identify(PlaceState.NotRevoked(NotRevoked.Refused("busy"))).copy(offer = Offer.Revoke),
                         identify(PlaceState.NotRevoked(NotRevoked.RowChanged)).copy(key = RowKey("3"), offer = Offer.Revoke),
                         printerKey.copy(
@@ -363,7 +376,7 @@ class PermissionsTest : ScreenTest() {
         )
         val page = of(rows, listOf(silent, Note.NotAllowed(computer("attic"))))
         looks("45-german", listOf(Display.Small, Display.Large)) {
-            HolderScreen(page, wordsOf(PermissionsShown.Holder(page), language = "de"), faces[juniper], null, {}, {})
+            HolderScreen(page, inWords(PermissionsShown.Holder(page), language = "de").words, faces[juniper], null, {}, {})
         }
     }
 
@@ -374,7 +387,7 @@ class PermissionsTest : ScreenTest() {
         fun voices(language: String): Set<String> {
             val intro = checkNotNull(PagesInWords(language).permissions(shown, now, steady).words.list).intro.pieces.joinToString("") { (it as Piece.Words).text }
             var voices = emptySet<String>()
-            screen({ PermissionsScreen(shown, wordsOf(shown, language = language), faces, {}, {}) }) {
+            screen({ PermissionsScreen(shown, inWords(shown, language = language).words, faces, {}, {}) }) {
                 val text = onNodeWithText(intro, substring = true).fetchSemanticsNode().config[SemanticsProperties.Text].single()
                 voices = text.spanStyles.flatMap { span -> span.item.localeList?.map { it.language }.orEmpty() }.toSet()
             }

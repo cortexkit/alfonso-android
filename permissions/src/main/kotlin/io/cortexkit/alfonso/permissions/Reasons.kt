@@ -29,7 +29,7 @@ data class Reasons(val all: List<PermissionTrouble>, val actions: TroubleActions
         is Note.NotAllowed -> about(AboutPermission.List(note.computer.key))
         is Note.ModuleOff -> about(AboutPermission.Module(note.computer.key, note.module.id))
         is Note.ModuleUnread -> about(AboutPermission.Module(note.computer.key, note.module.id))
-        is Note.NotYetRead, is Note.NotKept, is Note.ModuleIncomplete, is Note.RowsUnreadable -> null
+        is Note.NotYetRead, is Note.StillStarting, is Note.NotKept, is Note.ModuleIncomplete, is Note.RowsUnreadable -> null
     }
 
     internal fun of(row: Permission, place: Place): Trouble? = about(AboutPermission.Place(row.key, place.computer.key))

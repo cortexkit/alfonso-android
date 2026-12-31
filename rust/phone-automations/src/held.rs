@@ -25,6 +25,7 @@ pub(crate) struct Held {
     pub state: State,
     pub off: Off,
     pub off_reasons: Option<Reasons>,
+    pub over: Option<Box<Over>>,
     /// The name that was made for this copy.
     pub name: Option<Name>,
     /// `None` also if it only repeats the id.
@@ -60,6 +61,20 @@ pub(crate) struct Held {
     /// What the computer says can be done. `None` for one of an older version, which doesn't say it.
     pub allowed: Option<Offer>,
     pub restore: Option<Row>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Over {
+    pub reasons: Option<Reasons>,
+    pub says: Option<TheirWords>,
+}
+
+impl Over {
+    fn read(row: &Members<'_>) -> Option<Box<Self>> {
+        let reasons = row.reasons();
+        let says = line(row, "over_reason", limits::TEXT);
+        (reasons.is_some() || says.is_some()).then(|| Box::new(Self { reasons, says }))
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -186,6 +201,11 @@ pub(crate) fn read_members(row: &Members<'_>, id: &Arc<str>) -> Option<Held> {
         id: id.clone(),
         off_reasons,
         off,
+        over: if state == State::Removed {
+            Over::read(row)
+        } else {
+            None
+        },
         name: row.object("name").and_then(|name| read_name(&name)),
         title,
         purpose: words("purpose", limits::TEXT),

@@ -233,7 +233,7 @@ structs! {
     allowed::HolderRow { key, name, needs_id, count }
     allowed::Row {
         key, parent, holder, held_by, through_worker, subject, sentence, line, read, module, identity, broad, effect, everywhere, counts,
-        methods, mail, ends, fonso_is_on, places, elsewhere, revoked, offer
+        methods, mail, ends, fonso_is_on, places, elsewhere, revoked, removed_only_on, offer
     }
     allowed::Ends { at, over, with }
     allowed::MailRule { account, from, to, connection, sent_from, reads_like_another }
@@ -289,7 +289,7 @@ enums! {
     allowed::Offer { Revoke, AllowAgain, OnComputer, Nothing }
     allowed::Note {
         NotYetRead { computer, since }, Silent { computer, since; why: None }, NotAllowed { computer; why: None },
-        ModuleOff { computer, module, read_at; why: None }, ModuleUnread { computer, module; why: None }, NotKept { computer, module, count },
+        StillStarting { computer, takes_long }, ModuleOff { computer, module, read_at; why: None }, ModuleUnread { computer, module, has_older_rows; why: None }, NotKept { computer, module, count },
         ModuleIncomplete { computer, module }, RowsUnreadable { computer, module, count },
     }
     PermissionsShown { Holders(page), Holder(page), Search(found), Question }
@@ -459,7 +459,7 @@ pub fn page(told: &[u8]) -> Example {
 }
 
 fn permissions(told: &Value, language: Language, check: CheckBy) -> PermissionsFacts {
-    let shown: PermissionsShown = Told::told(&told["shown"]);
+    let mut shown: PermissionsShown = Told::told(&told["shown"]);
     let asking: Option<allowed::Asking> = Told::told(&told["asking"]);
     let cannot_sign: Option<phone_approval::NotHere> = Told::told(&told["cannotSign"]);
     let fonsos: Vec<(String, String)> = Told::told(&told["fonsos"]);
@@ -489,7 +489,7 @@ fn permissions(told: &Value, language: Language, check: CheckBy) -> PermissionsF
     };
     PermissionsFacts {
         words: phone_core::permissions_in_words(
-            &shown,
+            &mut shown,
             asking.as_ref(),
             cannot_sign.as_ref(),
             &around,

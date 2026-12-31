@@ -46,6 +46,7 @@ mod leaving;
 mod offering;
 mod pairing;
 mod phone;
+mod removing;
 mod routes;
 mod service;
 mod signing_keys;

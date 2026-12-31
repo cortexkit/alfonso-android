@@ -124,7 +124,7 @@ static PERMISSION: LazyLock<Value> = LazyLock::new(|| {
 
 /// The owner's sample of a saved key with an hour among its choices.
 static HOUR: LazyLock<Value> = LazyLock::new(|| {
-    let sample = sample("grant-hour-v1-pretag/key-card.json");
+    let sample = sample("grant-hour-v1/key-card.json");
     sample["paired-phone"]["get"]["reply"]["result"].clone()
 });
 

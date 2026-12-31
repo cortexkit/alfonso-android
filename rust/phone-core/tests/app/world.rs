@@ -174,8 +174,8 @@ impl Tally {
 /// What the driver was ordered about computers that were removed.
 #[derive(Default)]
 pub struct Departures {
-    /// A core that is opened from now on tells them that the phone has left. Otherwise it's as in the app.
-    pub are_on: bool,
+    /// Tests of a running attempt supply the completion report. Other worlds finish a round without attempting to send.
+    pub holds: bool,
     pub begun: Vec<phone_core::DepartureNumber>,
     pub stopped: Vec<phone_core::DepartureNumber>,
 }
@@ -569,10 +569,7 @@ impl World {
             features: self.features.clone(),
         };
         self.awake_since = self.now();
-        let mut core = Stepped::open(config, outside, self.brush.clone());
-        if self.departures.are_on {
-            core.departs(true);
-        }
+        let core = Stepped::open(config, outside, self.brush.clone());
         for command in self.screens.meet_a_new_core() {
             core.command(command);
         }
@@ -2023,7 +2020,12 @@ impl World {
                 Order::Network { addresses, proxy } => self.networks.push((addresses, proxy)),
                 Order::AppVersion(version) => self.versions.push(version),
                 Order::Chat(order) => self.asks_for_a_chat(order),
-                Order::Depart(number) => self.departures.begun.push(number),
+                Order::Depart(number) => {
+                    self.departures.begun.push(number);
+                    if !self.departures.holds {
+                        self.report(Report::Departed(number));
+                    }
+                }
                 Order::StopDeparting(number) => self.departures.stopped.push(number),
                 Order::Post {
                     post,
@@ -2033,6 +2035,7 @@ impl World {
                 Order::Feature(_)
                 | Order::Web { .. }
                 | Order::ForgetWeb(_)
+                | Order::Removing(_)
                 | Order::ReportContent(_) => {
                     unreachable!("this world does not serve this order")
                 }

@@ -26,8 +26,8 @@ text “studio isn’t answering, so its permissions aren’t listed here.”  1
 text “Approvals couldn’t find out which parts of CortexKit are there. / Try again in a moment.”  66,596 262x64
     66,596 262x40 in 2 lines Approvals couldn’t find out which parts of CortexKit are there.
     66,640 141.7x20 Try again in a moment.
-text “This connection isn’t allowed to view permissions on attic · 3f0a.”  16,672 328x66
-    66,684 262x42 in 2 lines This connection isn’t allowed to view permissions on attic · 3f0a.
+text “This phone isn’t allowed to view permissions on attic · 3f0a.”  16,672 328x66
+    66,684 262x42 in 2 lines This phone isn’t allowed to view permissions on attic · 3f0a.
 text “Credential Vault is off on home-pc, These are from 1:06 PM.”  16,738 328x63
     66,750 247x21 Credential Vault is off on home-pc
     66,771 142.7x18 These are from 1:06 PM.

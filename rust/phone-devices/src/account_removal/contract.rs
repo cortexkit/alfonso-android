@@ -331,7 +331,7 @@ pub struct HandleDiscard {
 }
 
 /// The managed challenge plus the target actually checked by the SDK.
-#[derive(Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct CheckedPreview {
     /// The owner, keys and platform checked by the SDK.
     pub target: CheckedTarget,
@@ -342,7 +342,7 @@ pub struct CheckedPreview {
 /// The managed confirmation plus the target actually checked by the SDK.
 /// The SDK is responsible for matching the removal id and approval generation; neither is
 /// exposed for local checking. Enrollment remains a separate signed-roster check.
-#[derive(Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct CheckedConfirmation {
     /// The owner, keys and platform checked by the SDK.
     pub target: CheckedTarget,
@@ -353,7 +353,7 @@ impl CheckedConfirmation {
     /// Takes the confirmation's completion state, scope and ordered entries. Other decisions
     /// cannot stand in for a checked confirmation.
     pub fn new(target: CheckedTarget, value: Decision<u64>) -> Option<Self> {
-        matches!(&value, Decision::Confirmed { .. }).then_some(Self {
+        matches!(value, Decision::Confirmed { .. }).then_some(Self {
             target,
             value: Private(value),
         })
@@ -366,7 +366,7 @@ impl CheckedConfirmation {
 }
 
 /// The outcome of asking the driver for a checked challenge.
-#[derive(Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum PrepareResult {
     /// The SDK supplied a checked challenge.
     Preview(CheckedPreview),
@@ -379,7 +379,7 @@ pub enum PrepareResult {
 }
 
 /// A prepare callback attributed to the same operation as its request.
-#[derive(Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct PrepareEnd {
     /// The original prepare correlation.
     pub correlation: Correlation,
@@ -388,7 +388,7 @@ pub struct PrepareEnd {
 }
 
 /// The driver's reason for ending a confirmation or retry.
-#[derive(Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum DecisionResult {
     /// The person cancelled, the call was dropped, or transport was lost.
     CancelledOrLost,
@@ -403,7 +403,7 @@ pub enum DecisionResult {
 }
 
 /// A confirmation or retry callback, before the adapter applies handoff and receipt checks.
-#[derive(Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct DecisionEnd {
     /// The original confirmation or retry correlation.
     pub correlation: Correlation,
@@ -443,7 +443,7 @@ pub enum GateAnswer {
 }
 
 /// A request to the driver; no request transfers a prepared object or signature bytes.
-#[derive(Debug)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum DriverRequest {
     /// Ask the SDK for a checked challenge for the reviewed target.
     Prepare {

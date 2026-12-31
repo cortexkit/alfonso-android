@@ -71,6 +71,10 @@ pub struct Allowed {
     live: BTreeMap<(At, &'static str, String), Grant>,
     guards: BTreeMap<(At, &'static str), Guard>,
     services: BTreeSet<At>,
+    /// These have just started: they name no module yet, and say that some are missing.
+    pub starting: BTreeSet<At>,
+    /// What a computer says of missing modules in place of that.
+    pub says_oddly: BTreeMap<At, Value>,
     /// These don't show it to this phone.
     pub hides: BTreeSet<At>,
     /// What the next revoke on a computer leads to, instead of what it should.
@@ -402,7 +406,7 @@ impl Allowed {
         let services = self.services.contains(&at).then_some(SERVICES);
         for module in MODULES.into_iter().chain(services) {
             let guard = self.guards.get(&(at, module)).cloned().unwrap_or_default();
-            if guard.is_unnamed {
+            if guard.is_unnamed || self.starting.contains(&at) {
                 continue;
             }
             let (ids, is_whole) = self.readable(at, module);
@@ -453,7 +457,13 @@ impl Allowed {
         let list = self.list(at);
         let is_held = params.get("since_version") == Some(&list["version"]);
         let unchanged = json!({"version": list["version"], "unchanged": true});
-        Ok(bytes(if is_held { &unchanged } else { &list }))
+        let mut answer = if is_held { unchanged } else { list };
+        let odd = self.says_oddly.get(&at).cloned();
+        let is_starting = self.starting.contains(&at).then_some(Value::Bool(true));
+        if let Some(missing) = odd.or(is_starting) {
+            answer["catalog_incomplete"] = missing;
+        }
+        Ok(bytes(&answer))
     }
 
     /// The answer of `permissions.prepare`. Only the modules that have [records](Self::has_a_record) answer to that.

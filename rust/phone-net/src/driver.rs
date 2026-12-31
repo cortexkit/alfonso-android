@@ -421,6 +421,7 @@ async fn drive(
         shared: shared.clone(),
     };
     let died = desk.serve(&mut orders, &mut failure).await;
+    shared.removals.end();
     shared.outlet.stop_content_reports();
     if let Some(why) = died {
         record(Line::Died(why));
@@ -703,6 +704,7 @@ impl Desk {
             Order::Joining(action) => self.join(action),
             Order::MembersChanged => self.shared.reads_the_members(),
             Order::Devices(action) => self.approve(action),
+            Order::Removing(order) => crate::removing::Removals::take(&self.shared, order),
             Order::Deleting(action) => deleting::take(&self.shared, action),
             Order::ReportContent(report) => content_reporting::send(&self.shared, report),
             Order::Route(address) => routes::begin(&self.shared, address),

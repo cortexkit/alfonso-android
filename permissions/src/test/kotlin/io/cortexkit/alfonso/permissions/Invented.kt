@@ -75,10 +75,10 @@ internal fun permission(
     mail: Mail? = null, offer: Offer = if (effect == Effect.Refused) Offer.AllowAgain else Offer.Revoke, elsewhere: List<Elsewhere> = emptyList(), line: String? = null,
     heldBy: String? = null, worker: Boolean = false, methods: List<String> = emptyList(), everywhere: Boolean = false, counts: Boolean = true, movedTo: ComputerName? = null,
     module: Module = vault, revoked: Boolean = false, holder: HolderKey = HolderKey.Fonso(juniper),
-    parent: RowKey? = null, identity: PermissionIdentity? = null,
+    parent: RowKey? = null, identity: PermissionIdentity? = null, removedOnlyOn: ComputerKey? = null,
 ) = Row(
     RowKey(id), parent, holder, heldBy?.let(::TheirWords), worker, TheirWords(subject), sentence?.let(::TheirWords), line?.let(::TheirWords), null, module, identity, broad, effect, everywhere,
-    counts, methods, mail, ends, movedTo, places.asList(), elsewhere, revoked, offer,
+    counts, methods, mail, ends, movedTo, places.asList(), elsewhere, revoked, removedOnlyOn, offer,
 )
 
 internal fun mail(to: MailTo, from: List<String> = emptyList()) = Mail.Rule(MailRule("mila@harbour.example", from, to, "work", null, false))

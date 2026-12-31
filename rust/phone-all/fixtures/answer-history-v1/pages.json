@@ -50,7 +50,83 @@
                 "kind": "grant",
                 "label": "Grant"
               },
-              "title": "Allow this access?"
+              "title": "Allow this access?",
+              "words": {
+                "choice": {
+                  "answer": {
+                    "code": "answer_not_allowed",
+                    "module": "cingulate"
+                  }
+                },
+                "details": [
+                  {
+                    "label": "as_written",
+                    "value": {
+                      "join": "dots",
+                      "of": [
+                        {
+                          "code": "named_secret",
+                          "module": "cingulate",
+                          "values": {
+                            "secret": "weather-key"
+                          }
+                        },
+                        {
+                          "code": "can_send",
+                          "module": "cingulate",
+                          "values": {
+                            "what": "Use this secret"
+                          }
+                        },
+                        {
+                          "code": "sent_to",
+                          "module": "cingulate",
+                          "values": {
+                            "places": "api.weather.example/v1"
+                          }
+                        },
+                        {
+                          "code": "covers_fonso_only",
+                          "module": "cingulate"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "label": {
+                      "code": "computers",
+                      "module": "cingulate"
+                    },
+                    "value": "as_written"
+                  }
+                ],
+                "facts": [
+                  {
+                    "label": {
+                      "code": "can_send_label",
+                      "module": "cingulate"
+                    },
+                    "value": "as_written"
+                  }
+                ],
+                "summary": {
+                  "code": "history_permission",
+                  "module": "cingulate",
+                  "values": {
+                    "computers": 2,
+                    "holder": "fonso",
+                    "is": "secret",
+                    "place": "none",
+                    "places": "api.weather.example/v1",
+                    "subject": {
+                      "id": "weather-key",
+                      "name": "weather-key"
+                    },
+                    "what": "sent_only_to",
+                    "who": "Cedar"
+                  }
+                }
+              }
             },
             {
               "answeredAtMs": 1800007200000,
@@ -67,10 +143,6 @@
                 "label": "Don't allow"
               },
               "facts": [
-                {
-                  "label": "Action",
-                  "value": "Runs a command"
-                },
                 {
                   "label": "Folder",
                   "value": "/Users/zoe/garden"
@@ -105,26 +177,26 @@
                 "answer": "Always allowed",
                 "effect": "grant",
                 "id": "allow_scope",
-                "label": "Always allow changes to plan.md",
+                "label": "Always allow changes to /Users/zoe/garden/plan.md",
                 "standing": true
               },
               "facts": [
                 {
-                  "label": "Action",
-                  "value": "Changes files"
-                },
-                {
-                  "label": "Paths",
-                  "value": "/Users/zoe/garden/plan.md"
+                  "label": "Folder",
+                  "value": "/Users/zoe/garden"
                 },
                 {
                   "label": "Reason",
                   "value": "Prepares the spring plan."
+                },
+                {
+                  "label": "Covers",
+                  "value": "/Users/zoe/garden/plan.md"
                 }
               ],
               "id": "acc_9",
               "kind": "tool_permission",
-              "prompt": "A Fonso wants to change /Users/zoe/garden/plan.md",
+              "prompt": "A Fonso wants to change plan.md",
               "subject": {
                 "agentId": "agent-marble",
                 "headAgentId": "agent-marble",
@@ -246,7 +318,56 @@
                 "kind": "secret_use",
                 "label": "Vault access"
               },
-              "title": "Secret use approval"
+              "title": "Secret use approval",
+              "words": {
+                "choice": {
+                  "answer": {
+                    "code": "answer_in_part",
+                    "module": "cingulate"
+                  }
+                },
+                "details": [
+                  {
+                    "label": "as_written",
+                    "value": {
+                      "code": "sent_to",
+                      "module": "cingulate",
+                      "values": {
+                        "places": "api.weather.example/v1"
+                      }
+                    }
+                  },
+                  {
+                    "label": {
+                      "code": "how_long",
+                      "module": "cingulate"
+                    },
+                    "value": {
+                      "code": "for_a_day",
+                      "module": "cingulate"
+                    }
+                  }
+                ],
+                "refused": [
+                  {
+                    "label": "as_written",
+                    "value": {
+                      "code": "sent_to",
+                      "module": "cingulate",
+                      "values": {
+                        "places": "api.seeds.example/v1"
+                      }
+                    }
+                  }
+                ],
+                "summary": {
+                  "code": "history_use_secrets",
+                  "module": "cingulate",
+                  "values": {
+                    "count": 2
+                  }
+                }
+              }
             },
             {
               "answeredAtMs": 1799917200000,
@@ -347,7 +468,7 @@
               ],
               "id": "el_3",
               "kind": "sandbox_escape",
-              "prompt": "Runs outside the standard sandbox, with full access to your logins and files.",
+              "prompt": "Runs outside the “Standard” sandbox, with full access to your logins and files.",
               "subject": {
                 "agentId": "agent-cedar",
                 "headAgentId": "agent-cedar",
@@ -360,7 +481,42 @@
                 "kind": "sandbox_escape",
                 "label": "Shell command"
               },
-              "title": "Run one command outside the sandbox?"
+              "title": "Run one command outside the sandbox?",
+              "words": {
+                "choice": {
+                  "answer": {
+                    "code": "answer_once",
+                    "module": "cingulate"
+                  }
+                },
+                "details": [
+                  {
+                    "label": {
+                      "code": "command",
+                      "module": "cingulate"
+                    },
+                    "value": "as_written"
+                  },
+                  {
+                    "label": {
+                      "code": "folder",
+                      "module": "cingulate"
+                    },
+                    "value": "as_written"
+                  },
+                  {
+                    "label": {
+                      "code": "what_for",
+                      "module": "cingulate"
+                    },
+                    "value": "as_written"
+                  }
+                ],
+                "summary": {
+                  "code": "history_run_outside_sandbox",
+                  "module": "cingulate"
+                }
+              }
             }
           ],
           "names": {
@@ -459,12 +615,8 @@
               },
               "facts": [
                 {
-                  "label": "Action",
-                  "value": "Changes files"
-                },
-                {
-                  "label": "Paths",
-                  "value": "/Users/zoe/taxes"
+                  "label": "Folder",
+                  "value": "/Users/zoe"
                 },
                 {
                   "label": "Reason",
@@ -473,7 +625,7 @@
               ],
               "id": "acc_6",
               "kind": "tool_permission",
-              "prompt": "A Fonso wants to change /Users/zoe/taxes",
+              "prompt": "One of Cedar's workers wants to change taxes",
               "subject": {
                 "agentId": "agent-cedar",
                 "headAgentId": "agent-cedar",
@@ -498,12 +650,8 @@
               },
               "facts": [
                 {
-                  "label": "Action",
-                  "value": "Reads files"
-                },
-                {
-                  "label": "Paths",
-                  "value": "/Users/zoe/garden/beds.csv"
+                  "label": "Folder",
+                  "value": "/Users/zoe/garden"
                 },
                 {
                   "label": "Reason",
@@ -512,7 +660,7 @@
               ],
               "id": "acc_2",
               "kind": "tool_permission",
-              "prompt": "A Fonso wants to read /Users/zoe/garden/beds.csv",
+              "prompt": "One of Cedar's workers wants to read beds.csv",
               "subject": {
                 "agentId": "agent-cedar",
                 "headAgentId": "agent-cedar",
@@ -554,26 +702,26 @@
                 "answer": "Always allowed",
                 "effect": "grant",
                 "id": "allow_scope",
-                "label": "Always allow changes to plan.md",
+                "label": "Always allow changes to /Users/zoe/garden/plan.md",
                 "standing": true
               },
               "facts": [
                 {
-                  "label": "Action",
-                  "value": "Changes files"
-                },
-                {
-                  "label": "Paths",
-                  "value": "/Users/zoe/garden/plan.md"
+                  "label": "Folder",
+                  "value": "/Users/zoe/garden"
                 },
                 {
                   "label": "Reason",
                   "value": "Prepares the spring plan."
+                },
+                {
+                  "label": "Covers",
+                  "value": "/Users/zoe/garden/plan.md"
                 }
               ],
               "id": "acc_9",
               "kind": "tool_permission",
-              "prompt": "A Fonso wants to change /Users/zoe/garden/plan.md",
+              "prompt": "A Fonso wants to change plan.md",
               "subject": {
                 "agentId": "agent-marble",
                 "headAgentId": "agent-marble",

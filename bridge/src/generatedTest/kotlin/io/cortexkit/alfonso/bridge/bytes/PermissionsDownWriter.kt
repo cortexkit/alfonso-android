@@ -207,6 +207,14 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
             FlatInPermissionsNote.addComputer(to, computer)
             FlatInPermissionsNote.endInPermissionsNote(to)
         }
+        is NoteOfPermissions.StillStarting -> {
+            val computer = inPermissionsComputerName(from.computer)
+            FlatInPermissionsNote.startInPermissionsNote(to)
+            FlatInPermissionsNote.addVariant(to, FlatInPermissionsNoteVariant.StillStarting)
+            FlatInPermissionsNote.addComputer(to, computer)
+            FlatInPermissionsNote.addTakesLong(to, from.takesLong)
+            FlatInPermissionsNote.endInPermissionsNote(to)
+        }
         is NoteOfPermissions.ModuleOff -> {
             val computer = inPermissionsComputerName(from.computer)
             val module = inPermissionsModule(from.module)
@@ -224,6 +232,7 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
             FlatInPermissionsNote.addVariant(to, FlatInPermissionsNoteVariant.ModuleUnread)
             FlatInPermissionsNote.addComputer(to, computer)
             FlatInPermissionsNote.addModule(to, module)
+            FlatInPermissionsNote.addHasOlderRows(to, from.hasOlderRows)
             FlatInPermissionsNote.endInPermissionsNote(to)
         }
         is NoteOfPermissions.NotKept -> {
@@ -335,6 +344,7 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
         val fonsoIsOn = from.fonsoIsOn?.let { inPermissionsComputerName(it) } ?: 0
         val places = places(from.places) { inPermissionsPlace(it) }
         val elsewhere = places(from.elsewhere) { inPermissionsElsewhere(it) }
+        val removedOnlyOn = from.removedOnlyOn?.let { text(it.text) } ?: 0
         FlatInPermissionsRow.startInPermissionsRow(to)
         FlatInPermissionsRow.addKey(to, key)
         FlatInPermissionsRow.addParent(to, parent)
@@ -358,6 +368,7 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
         FlatInPermissionsRow.addPlaces(to, places)
         FlatInPermissionsRow.addElsewhere(to, elsewhere)
         FlatInPermissionsRow.addRevoked(to, from.revoked)
+        FlatInPermissionsRow.addRemovedOnlyOn(to, removedOnlyOn)
         FlatInPermissionsRow.addOffer(to, from.offer.ordinal)
         return FlatInPermissionsRow.endInPermissionsRow(to)
     }

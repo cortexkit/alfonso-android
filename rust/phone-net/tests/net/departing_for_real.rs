@@ -42,8 +42,9 @@ fn job(scene: &mut Scene, its: &Removed, number: u64) -> Vec<Report> {
     }
 }
 
+/// Use the same switch as the app and the real client call, with a computer local to the test.
 fn begins(reply: Option<Reply>) -> (Scene, Removed) {
-    let scene = Scene::departing(None, true);
+    let scene = Scene::still();
     let computer = scene.computer();
     if let Some(reply) = reply {
         takes(&computer, reply);

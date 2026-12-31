@@ -322,6 +322,9 @@ sealed interface Ending {
 
     /** The one who asked has taken it back, because somebody has signed in at the service and it has what it needs. */
     data object AccessAdded : Ending
+
+    /** It was taken back, because the person has stopped the Fonso that asked. */
+    data object PersonStopped : Ending
 }
 
 /** Who has ended a request. */

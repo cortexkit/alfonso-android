@@ -127,12 +127,22 @@ class WhatWaitsTest {
     private fun tells(facts: AppFacts, core: Int = 1) = phone.says(whatWaitsOn(facts, isDemo = false), core)
 
     @Test
-    fun `a departure alone starts the job but names no computer`() {
-        tells(noWork.copy(departureWork = DepartureWork.Ready))
+    fun `a departure alone runs a job across an app restart but names no computer`() {
+        val ready = noWork.copy(departureWork = DepartureWork.Ready)
+        tells(ready)
         assertEquals(Content(emptyMap(), departure = true), phone.jobs.job?.content)
         assertEquals(phone.now, phone.jobs.job?.notBefore)
+
+        phone.appStartsAnew()
         phone.jobBegins()
         assertEquals(1, phone.sent.size)
+        tells(noWork.copy(departureWork = DepartureWork.Reading))
+        tells(ready)
+        tells(noWork)
+        phone.replies()
+        assertEquals(listOf(false), phone.ends)
+        assertNull(phone.jobs.job)
+        assertEquals(1, phone.jobs.made)
     }
 
     @Test
@@ -180,6 +190,14 @@ class WhatWaitsTest {
         tells(noWork)
         assertEquals(0, phone.jobs.made)
         assertNull(phone.jobs.job)
+    }
+
+    @Test
+    fun `demo mode never schedules a departure`() {
+        val ready = noWork.copy(departureWork = DepartureWork.Ready)
+        phone.says(whatWaitsOn(ready, isDemo = true))
+        assertEquals(0, phone.jobs.made)
+        assertTrue(phone.sent.isEmpty())
     }
 
     @Test

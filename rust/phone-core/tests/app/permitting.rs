@@ -32,6 +32,7 @@ use crate::world::{Conduct, World, member_of};
 
 mod endings;
 mod reasons;
+mod starting;
 mod wording;
 
 /// What a list says that has arrived: for each module the ids that may still be allowed, with their holders.
@@ -2029,7 +2030,8 @@ fn opening_the_page_and_looking_at_it_for_ten_minutes_costs_little() {
     let looking = costs(&world);
     println!("ten minutes: {looking:?}");
     assert_eq!(looking.0, 60, "every half minute");
-    assert!(looking.1 + looking.2 < 21_000, "{looking:?}");
+    // More than a quarter of each question are the names of what this app understands.
+    assert!(looking.1 + looking.2 < 21_500, "{looking:?}");
     assert_eq!(world.jobs, jobs, "nothing is written");
 }
 

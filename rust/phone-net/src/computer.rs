@@ -42,6 +42,7 @@ use crate::places::Places;
 use crate::posts::Posts;
 use crate::proofs::Proofs;
 use crate::record::{AccountLine, ComputerNumber, Line, Record};
+use crate::removing::Removals;
 use crate::requests::Requests;
 use crate::roster::{Members, Roster};
 use crate::tasks::{Tasks, words_of};
@@ -85,6 +86,8 @@ pub(crate) struct Shared {
     pub approvals: Approvals,
     /// The question for the signature with which the phone leaves its account.
     pub to_sign: ToSign,
+    /// Reviews and signed retries are held only while this sign-in and registration are current.
+    pub removals: Removals,
     /// The notice of the account that waits for a word.
     pub notices: Notices,
     /// Asks the account's service for ways over its relay.
@@ -161,6 +164,7 @@ impl Shared {
             traffic,
             approvals: Approvals::default(),
             to_sign: ToSign::default(),
+            removals: Removals::default(),
             notices: Notices::new(outlet.clone()),
             outlet,
             tasks,
@@ -199,6 +203,7 @@ impl Shared {
     /// The phone doesn't belong to its account any more. Whoever hears of it first says so, and it's reported once.
     pub fn account_over(&self, end: AccountEnd) {
         if !self.is_account_over.swap(true, Ordering::Relaxed) {
+            self.removals.end();
             self.note(Line::Account(AccountLine::Over(end)));
             self.departures.are_over();
             self.outlet.tell(Report::AccountEnded(end));

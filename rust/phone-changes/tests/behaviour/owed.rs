@@ -729,10 +729,7 @@ fn reads(phone: &Phone) -> (phone_changes::ChangeId, String) {
 
 /// The recorded answers to a read up to a moment, by their requests.
 fn recorded(is_refused: bool) -> phone_changes::Outcome {
-    let text = include_str!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../phone-notices/fixtures/notice-app-v1-read-through/notice-app.json"
-    ));
+    let text = include_str!("../../fixtures/notice-app-v1/notice-app.json");
     let app: serde_json::Value = serde_json::from_str(text).expect("JSON");
     let is_it = |one: &&serde_json::Value| {
         let request = &one["request"];

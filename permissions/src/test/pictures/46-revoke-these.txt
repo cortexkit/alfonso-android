@@ -11,8 +11,8 @@ text “Juniper will have to ask again.”  22,311 185.7x20
     22,311 185.7x20 Juniper will have to ask again.
 text “Still allowed on attic, which can’t be reached.”  22,337 275.7x20
     22,337 275.7x20 Still allowed on attic, which can’t be reached.
-text “That computer isn’t paired with this phone. · work-mac · 5c0e91ab: Also allowed, as far as the other computers know”  22,363 316x60
-    22,363 316x60 in 3 lines That computer isn’t paired with this phone. · work-mac · 5c0e91ab: Also allowed, as far as the other computers know
+text “work-mac · 5c0e91ab: Also allowed, as far as the other computers know · That computer isn’t paired with this phone. Revoke it there.”  22,363 316x60
+    22,363 316x60 in 3 lines work-mac · 5c0e91ab: Also allowed, as far as the other computers know · That computer isn’t paired with this phone. Revoke it there.
 one of several “On these computers, home-pc and studio”, chosen  16,437 328x66
     30,449 134.7x21 On these computers
     30,471 123.7x20 home-pc and studio

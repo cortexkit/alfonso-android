@@ -9,7 +9,6 @@ import io.cortexkit.alfonso.bridge.permissions.Row
 import io.cortexkit.alfonso.bridge.permissions.Sheet
 import io.cortexkit.alfonso.bridge.permissions.SheetPart
 import io.cortexkit.alfonso.bridge.permissions.SheetState
-import io.cortexkit.alfonso.bridge.permissions.SignedChange
 import io.cortexkit.alfonso.bridge.ComputerName as PairedName
 import io.cortexkit.alfonso.bridge.approval.NotHere as CannotSign
 
@@ -22,13 +21,6 @@ object PermissionWords {
 
     /** "studio:", in front of the reason that this computer has given. Null when it's the only computer, because its name stands on the row already. */
     fun says(place: Place, row: Row): Sentence? = if (row.places.size == 1) null else say(R.string.perm_says, inside(place.computer))
-
-    /** Where a “no” goes away that stands only on some computers. Null for everything else: the core says when it goes away on all of them. */
-    fun goesAway(sheet: Sheet): Sentence? {
-        val part = sheet.parts.singleOrNull() ?: return null
-        if (sheet.change != SignedChange.AllowAgain) return null
-        return part.computers?.let(OutsideApprovalWords::where)?.let { say(R.string.perm_sheet_goes_away, it) }
-    }
 
     /** In place of the button, until the end of the question was in sight. */
     fun scroll(question: Question): Sentence = say(if (question.change == Change.Revoke) R.string.perm_scroll_revoke else R.string.text_scroll)

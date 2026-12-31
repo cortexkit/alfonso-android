@@ -112,6 +112,7 @@ mod proofs;
 mod proxy;
 mod readings;
 mod record;
+mod removing;
 mod requests;
 mod roster;
 mod routes;

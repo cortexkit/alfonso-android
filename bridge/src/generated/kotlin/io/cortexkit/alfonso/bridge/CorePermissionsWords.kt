@@ -17,7 +17,10 @@ data class PermissionsWords(
     val list: ListWords?,
     /** Those of a page about one holder. */
     val holder: HolderPageWords?,
-    /** What isn't known, one for each note of the page, in the same order. */
+    /**
+     * What isn't known, one for each note of the page, in the same order. What stands in the place of an empty list
+     * isn't among them, and not among the notes of the page either.
+     */
     val notes: List<PermissionLines>,
     /** The name of the computer of each sentence that a module has said after a revoke, in the same order. */
     val said: List<io.cortexkit.alfonso.bridge.sentences.Sentence>,
@@ -49,7 +52,10 @@ data class ListWords(
     val fonsos: io.cortexkit.alfonso.bridge.sentences.Sentence,
     /** Above everybody else. */
     val others: io.cortexkit.alfonso.bridge.sentences.Sentence,
-    /** What stands in the place of a list without anybody, or of a search that has found nothing. */
+    /**
+     * What stands in the place of a list without anybody, or of a search that has found nothing. `null` also as long as
+     * nothing can be said about such a list, because the first answers are still on their way or none has come.
+     */
     val empty: io.cortexkit.alfonso.bridge.sentences.Sentence?,
     /** One for each list that a computer took from a backup, in the order of the page. */
     val wentBack: List<WentBackWords>,
@@ -97,7 +103,9 @@ data class HolderWords(
 data class HolderPageWords(
     /** Whose page it is. */
     val holder: HolderWords,
-    /** What stands in the place of the permissions when there are none. */
+    /**
+     * What stands in the place of the permissions when there are none. When a computer is still starting, it's that.
+     */
     val empty: io.cortexkit.alfonso.bridge.sentences.Sentence?,
     /** One for each computer on which several of them wait for the person, in the order of the page. */
     val confirmAll: List<ConfirmAllWords>,

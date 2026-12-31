@@ -577,7 +577,6 @@ class EveryRowTest : RowChecks(seed = 1) {
             ours(PermissionWords.title(sheet))
             ours(PermissionWords.some(sheet))
             ours(PermissionWords.notSigned(sheet))
-            ours(PermissionWords.goesAway(sheet))
             PermissionWords.afterwards(sheet).forEach(::ours)
             for (part in sheet.parts) ours { PermissionWords.where(part, it, utc) }
         }
@@ -701,11 +700,17 @@ class EveryRowTest : RowChecks(seed = 1) {
             }
         }
 
+        /** The titles of a transfer and of a program that gets a password come from the shared rules alone. SharedApprovalTest checks them. */
+        private fun onlySharedWordsNameIt(facts: Facts) = when (facts) {
+            is Facts.RecoveryTransfer -> true
+            is Facts.SecretUse -> facts.secretUse.requests.mapNotNull { it.says }.firstOrNull()?.wants is Wants.Program
+            else -> false
+        }
+
         private fun signed(signed: Signed) {
             val studio = ComputerName("studio", null)
             for (computer in listOf(studio, null)) {
-                // Only the shared reader supplies a transfer title. SharedApprovalTest checks its rendered text.
-                signed.facts?.takeUnless { it is Facts.RecoveryTransfer }?.let { ours(SignedWords.title(it, computer)) }
+                signed.facts?.takeUnless(::onlySharedWordsNameIt)?.let { ours(SignedWords.title(it, computer)) }
                 signed.noYes?.let { ours(SignedWords.noYes(it, signed, computer)) }
             }
             signed.onlyNo.forEach { ours(SignedWords.onlyNo(it)) }

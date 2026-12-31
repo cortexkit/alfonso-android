@@ -1115,7 +1115,7 @@ fn a_refusal_without_a_sentence_of_its_own_says_what_the_computer_says() {
 }
 
 const STOPPED_FOR_SPENDING: &str = include_str!(
-    "../../../phone-setup/fixtures/harness-switch-spend-limit-v1/status-aborted-spend-limit.json"
+    "../../../phone-setup/fixtures/harness-switch-app-v2/status-aborted-spend-limit.json"
 );
 const MOVE_CLOCK_AHEAD: i64 = 1_699_999_000_000;
 

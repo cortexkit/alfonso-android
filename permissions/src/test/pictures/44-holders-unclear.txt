@@ -19,8 +19,8 @@ button “agent_7b1e0c44d2aa4f19, Juniper, 1 permission”  16,359 328x81
     82,371 55x21 Juniper
     82,392 152x18 agent_7b1e0c44d2aa4f19
     82,410 74.7x18 1 permission
-button “agent_90ff31ab7e2244c1, a Fonso, 2 permissions”  16,440 328x81
-    82,452 56.7x21 a Fonso
+button “agent_90ff31ab7e2244c1, Unknown Fonso, 2 permissions”  16,440 328x81
+    82,452 115x21 Unknown Fonso
     82,473 149.7x18 agent_90ff31ab7e2244c1
     82,491 81.3x18 2 permissions
 button “/work/harbour-walk, Everyone in “harbour-walk”, 2 permissions”  16,521 328x81

@@ -29,6 +29,7 @@ import io.cortexkit.alfonso.bridge.pageOfRecordedCard
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.words.Means
 import java.io.File
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -38,7 +39,7 @@ import org.junit.Test
 class FolderChoiceTest : AllowingTest() {
     private val cards by lazy {
         val roots = System.getProperty("alfonso.cards")!!.split(File.pathSeparator)
-        val file = roots.map { File(it, "folder-choice-v1-pretag/cards.json") }.first { it.isFile }
+        val file = roots.map { File(it, "folder-choice-v1/cards.json") }.first { it.isFile }
         JSONObject(file.readText())
     }
 
@@ -164,13 +165,43 @@ class FolderChoiceTest : AllowingTest() {
         val command = "printf 'sound\u202Efile'\n  printf done"
         val path = "/home/example/one\u200Btwo/file.txt"
         val pattern = "/home/example/orchard/**\u0007"
-        val words = card.words.copy(leftOut = LeftOut(command, listOf(path), pattern))
+        val words = card.words.copy(leftOut = LeftOut(heading = null, command, listOf(path), pattern))
         screen({ Show(card, words = words) }, Display.Long) {
             draw()
             onNodeWithContentDescription("printf 'sound�file'\n  printf done").assertExists()
             onNodeWithContentDescription("/home/example/one�two/file.txt").assertExists()
             onNodeWithContentDescription("/home/example/orchard/**�").assertExists()
         }
+    }
+
+    /** The question has only the short name of the file, and what stands beside that is missing on this one. */
+    private val namedTooBriefly get() = JSONObject(recorded("phone-without").toString()).put("facts", JSONArray())
+
+    /** No text of the card says anything of the second folder. */
+    private val notNamed get() = JSONObject(recorded("phone-without").toString()).also { it.getJSONArray("paths").put("/Users/alice/Music/week-two-inventory-archive/orchard.txt") }
+
+    /** Without words, a lone path below the question explained nothing. The heading comes right before the paths, and it's one also for a screen reader. */
+    @Test
+    fun whatNoTextOfTheCardNamesHasAHeading() {
+        for ((card, heading, path) in listOf(
+            Triple(namedTooBriefly, "This request covers", "/Users/alice/Work/orchard/plans/2027/may/week-two-inventory-archive/inventory.txt"),
+            Triple(notNamed, "This request also covers", "/Users/alice/Music/week-two-inventory-archive/orchard.txt"),
+        )) {
+            val says = lookAt(listOf(open(card)), { "left out" }) { Show(it) }.single().says.lines().filterNot { it.startsWith("    ") }
+            val at = says.indexOfFirst { it.startsWith("heading “$heading, ") }
+            assertTrue(says.joinToString("\n"), at > 0)
+            assertTrue(says.joinToString("\n"), says[at - 1].startsWith("text “If you don’t answer"))
+            assertTrue(says.joinToString("\n"), says[at + 1].startsWith("text “$path”"))
+        }
+        val says = lookAt(listOf(open(recorded("phone-without"))), { "nothing left out" }) { Show(it) }.single().says
+        assertTrue(says, "This request" !in says)
+    }
+
+    @Test
+    fun picturesOfWhatIsLeftOut() {
+        val sizes = listOf(Display.Light, Display.Small, Display.Large)
+        looks("left-out-covers", sizes, before = { draw() }) { Show(open(namedTooBriefly)) }
+        looks("left-out-also-covers", sizes, before = { draw() }) { Show(open(notNamed)) }
     }
 
     @Test

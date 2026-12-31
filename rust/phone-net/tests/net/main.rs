@@ -24,6 +24,7 @@ mod notices;
 #[path = "../../../phone-core/tests/app/numbers.rs"]
 mod numbers;
 mod offers;
+mod removing;
 // What every driver owes. The toy driver of the core's own tests runs the same suite.
 mod pairing;
 mod person;

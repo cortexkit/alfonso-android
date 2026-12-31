@@ -108,7 +108,7 @@ class ReasonsTest : ScreenTest() {
             AboutPermission.Said(4) to damaged, AboutPermission.Question to damaged,
         )
         val said = Said(3, home, gmail, TheirWords("GitHub: harbour-walk"), TheirWords(FROM_THE_MODULE))
-        val notes = listOf(Note.Silent(home, null), Note.ModuleUnread(home, vault), Note.NotYetRead(studio, null))
+        val notes = listOf(Note.Silent(home, null), Note.ModuleUnread(home, vault, hasOlderRows = false), Note.NotYetRead(studio, null))
         for (content in listOf(holders(notes, others, listOf(said)), cards(listOf(notDone, pending), others))) screen(content, Display.Long) { isNowhere(damaged) }
     }
 
@@ -147,7 +147,7 @@ class ReasonsTest : ScreenTest() {
         val heard = ArrayList<Any?>()
         val actions = TroubleActions({ step, computer -> heard += step to computer }, { heard += it }, { heard += it; true })
         val leads = moduleClosed.copy(step = Leads.SignIns("google"))
-        screen(holders(listOf(Note.ModuleUnread(home, vault), Note.Silent(studio, null)), reasons(AboutPermission.Module(home.key, vault.id) to leads, AboutPermission.List(studio.key) to newer, actions = actions)), Display.Long) {
+        screen(holders(listOf(Note.ModuleUnread(home, vault, hasOlderRows = false), Note.Silent(studio, null)), reasons(AboutPermission.Module(home.key, vault.id) to leads, AboutPermission.List(studio.key) to newer, actions = actions)), Display.Long) {
             for (words in listOf("Open sign-ins", "Copy details")) {
                 onNodeWithText(words).performTouchInput { click() }
                 waitForIdle()

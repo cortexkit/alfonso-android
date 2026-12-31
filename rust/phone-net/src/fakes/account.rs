@@ -152,7 +152,7 @@ impl Member {
 
 /// A request as it came.
 pub(super) struct Asked {
-    method: String,
+    pub method: String,
     /// The path without the version and without the number that is in it, for example `device/enrollments/collect`.
     pub route: String,
     /// The number of a request to join, of a new device or of a removal.
@@ -310,6 +310,7 @@ impl Inside {
                 return Ok(());
             }
             state.leaving.sees(&asked);
+            state.removing.sees(&asked);
             if matches!(
                 asked.route.as_str(),
                 "device/enroll" | "device/enrollments/collect"
@@ -337,11 +338,11 @@ impl Inside {
             Some(Instead::IsSilent) => return std::future::pending().await,
             Some(Instead::Says(status, headers, body)) => (status, headers, body),
             Some(Instead::IsLost) => {
-                self.does(&asked);
+                self.does_with_headers(&asked);
                 return Ok(());
             }
             other => {
-                let headers = match other {
+                let mut headers = match other {
                     Some(Instead::WithHeaders(headers)) => headers,
                     Some(Instead::After(delay)) => {
                         tokio::time::sleep(delay).await;
@@ -350,7 +351,8 @@ impl Inside {
                     None => Vec::new(),
                     _ => unreachable!(),
                 };
-                let (status, body) = self.does(&asked);
+                let ((status, body), more) = self.does_with_headers(&asked);
+                headers.extend(more);
                 let body = if status == 200
                     && asked.account_key_proof
                     && matches!(
@@ -378,6 +380,14 @@ impl Inside {
         answer.push_str(&body);
         stream.write_all(answer.as_bytes()).await?;
         stream.shutdown().await
+    }
+
+    fn does_with_headers(&self, asked: &Asked) -> (Said, Vec<(String, String)>) {
+        if super::removing::handles(asked) {
+            lock(&self.state).removes_other(asked)
+        } else {
+            (self.does(asked), Vec::new())
+        }
     }
 
     fn does(&self, asked: &Asked) -> Said {
@@ -1037,8 +1047,10 @@ async fn read(stream: &mut TcpStream) -> io::Result<Option<Asked>> {
     let path = path.split('?').next().unwrap_or_default();
     let mut parts: Vec<&str> = path.trim_start_matches("/v1/").split('/').collect();
     let numbered = ["enrollments", "approvals", "removals", "merges"];
-    // A phone that takes itself off the account says `self` in the place of a number.
-    let has_number = parts.len() > 2 && numbered.contains(&parts[1]) && parts[2] != "self";
+    // The direct removal routes have a fixed name where a card would have a number.
+    let has_number = parts.len() > 2
+        && numbered.contains(&parts[1])
+        && !(parts[1] == "removals" && matches!(parts[2], "self" | "other"));
     let number = has_number.then(|| parts.remove(2).to_owned());
     let bearer = headers.get("authorization").copied().unwrap_or_default();
     Ok(Some(Asked {

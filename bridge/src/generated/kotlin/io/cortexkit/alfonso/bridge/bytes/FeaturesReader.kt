@@ -129,6 +129,7 @@ import io.cortexkit.alfonso.bridge.features.ReachPage as ReachPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.ReadNow as ReadNowOfFeatures
 import io.cortexkit.alfonso.bridge.features.RecoveryPage as RecoveryPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RefusedMessage as RefusedMessageOfFeatures
+import io.cortexkit.alfonso.bridge.features.RemovedExplanation as RemovedExplanationOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestoreCause as RestoreCauseOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestoreChecklist as RestoreChecklistOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestoreNotice as RestoreNoticeOfFeatures
@@ -337,6 +338,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesReachPage as FlatInFeaturesRea
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPage as FlatInFeaturesRecoveryPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPageVariant as FlatInFeaturesRecoveryPageVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRefusedMessage as FlatInFeaturesRefusedMessage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRemovedExplanation as FlatInFeaturesRemovedExplanation
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreCause as FlatInFeaturesRestoreCause
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreChecklist as FlatInFeaturesRestoreChecklist
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreNotice as FlatInFeaturesRestoreNotice
@@ -493,6 +495,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesAutomationsPageHeld = FlatInFeaturesHeldAutomation()
     private val inFeaturesAutomationsPageHeldGroups = FlatInFeaturesHeldGroup()
     private val inFeaturesAutomationsPageLines = FlatInAutomationsLine()
+    private val inFeaturesAutomationsPageRemovedExplanations = FlatInFeaturesRemovedExplanation()
     private val inFeaturesAutomationsPageReviews = FlatInFeaturesReviewPage()
     private val inFeaturesAutomationsPageRunExplanations = FlatInFeaturesRunExplanation()
     private val inFeaturesAutomationsPageSheet = FlatInAutomationsSheet()
@@ -831,6 +834,8 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesRecoveryPageCardCardPage = FlatInFeaturesCardPage()
     private val inFeaturesRecoveryPageFileFilePage = FlatInFeaturesFilePage()
     private val inFeaturesRefusedMessageProgram = FlatInProgramsProgram()
+    private val inFeaturesRemovedExplanationKey = FlatInAutomationsAutomationKey()
+    private val inFeaturesRemovedExplanationTrouble = FlatInCausesTrouble()
     private val inFeaturesRestoreCauseAdvice = FlatInSentencesSentence()
     private val inFeaturesRestoreCauseStep = FlatInCausesLeads()
     private val inFeaturesRestoreCauseText = FlatInSentencesSentence()
@@ -1448,6 +1453,7 @@ internal class FeaturesReader(private val all: DownReader) {
         reviews = if (from.reviewsSame()) before(last).reviews else list(from.reviewsLength()) { inFeaturesReviewPage(from.reviews(inFeaturesAutomationsPageReviews, it)) },
         held = if (from.heldSame()) before(last).held else list(from.heldLength()) { inFeaturesHeldAutomation(from.held(inFeaturesAutomationsPageHeld, it)) },
         heldGroups = if (from.heldGroupsSame()) before(last).heldGroups else list(from.heldGroupsLength()) { inFeaturesHeldGroup(from.heldGroups(inFeaturesAutomationsPageHeldGroups, it)) },
+        removedExplanations = list(from.removedExplanationsLength()) { inFeaturesRemovedExplanation(from.removedExplanations(inFeaturesAutomationsPageRemovedExplanations, it)) },
     )
 
     fun inFeaturesRunExplanation(from: FlatInFeaturesRunExplanation): RunExplanationOfFeatures = RunExplanationOfFeatures(
@@ -1537,6 +1543,11 @@ internal class FeaturesReader(private val all: DownReader) {
     fun inFeaturesHeldGroup(from: FlatInFeaturesHeldGroup): HeldGroupOfFeatures = HeldGroupOfFeatures(
         key = all.automations.inAutomationsGroupKey(from.key(inFeaturesHeldGroupKey)),
         label = all.sentences.inSentencesSentence(from.label(inFeaturesHeldGroupLabel)),
+    )
+
+    fun inFeaturesRemovedExplanation(from: FlatInFeaturesRemovedExplanation): RemovedExplanationOfFeatures = RemovedExplanationOfFeatures(
+        key = all.automations.inAutomationsAutomationKey(from.key(inFeaturesRemovedExplanationKey)),
+        trouble = all.causes.inCausesTrouble(from.trouble(inFeaturesRemovedExplanationTrouble)),
     )
 
     fun inFeaturesProjectPage(from: FlatInFeaturesProjectPage, last: ProjectPageOfFeatures? = null): ProjectPageOfFeatures = ProjectPageOfFeatures(

@@ -1,13 +1,13 @@
 button “Back”  14,38 44x44
 heading “Juniper”  130.7,44 98.7x32
     170.7,50.3 58.7x19.7 Juniper
-text “The key for the printer’s website, Use it to order prints, home-pc, That computer isn’t paired with this phone. · work-mac: Also allowed, as far as the other computers know, This phone can’t check that computer right now. · studio: Also allowed, as far as the other computers know, This phone doesn’t know whether it’s one of the computers shown here. · Another computer: Also allowed, as far as the other computers know”  32,106 211.3x296
+text “The key for the printer’s website, Use it to order prints, home-pc, work-mac: Also allowed, as far as the other computers know · That computer isn’t paired with this phone. Revoke it there., studio: Also allowed, as far as the other computers know · This phone can’t check that computer right now., Another computer: Also allowed, as far as the other computers know · This phone doesn’t know whether it’s one of the computers shown here.”  32,106 211.3x296
     32,106 211.3x42 in 2 lines The key for the printer’s website
     32,148 126x20 Use it to order prints
     32,168 52.7x18 home-pc
-    32,186 211.3x54 in 3 lines That computer isn’t paired with this phone. · work-mac: Also allowed, as far as the other computers know
-    32,240 211.3x72 in 4 lines This phone can’t check that computer right now. · studio: Also allowed, as far as the other computers know
-    32,312 211.3x90 in 5 lines This phone doesn’t know whether it’s one of the computers shown here. · Another computer: Also allowed, as far as the other computers know
+    32,186 211.3x72 in 4 lines work-mac: Also allowed, as far as the other computers know · That computer isn’t paired with this phone. Revoke it there.
+    32,258 211.3x54 in 3 lines studio: Also allowed, as far as the other computers know · This phone can’t check that computer right now.
+    32,312 211.3x90 in 5 lines Another computer: Also allowed, as far as the other computers know · This phone doesn’t know whether it’s one of the computers shown here.
 button “Revoke, The key for the printer’s website, Revoke”  255.3,237 72.7x34
     268.3,246 46.7x16.3 Revoke
 text “The key for the printer’s website, Use it to order prints, home-pc, studio, studio: Not checked since 12:06 PM”  32,442 211.3x98

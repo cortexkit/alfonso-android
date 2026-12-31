@@ -2,13 +2,13 @@
 
 use std::sync::Arc;
 
-use phone_causes::{Reasons, Trouble, View};
-use phone_merge::Millis;
+use phone_causes::{Piece, Reasons, Sentence, Trouble, View};
+use phone_merge::{ComputerKey, Millis};
 
 use crate::{
     answer::ReadDetails,
     automations::{AskId, Automations, Now},
-    held::{Held, Off, Resume, State},
+    held::{Held, Off, Over, Resume, State},
     lane::Clock,
     limits,
     page::is_silent,
@@ -47,6 +47,7 @@ pub(crate) struct OpenSheet {
     /// The row that counts now.
     pub row: Arc<Held>,
     details: Details,
+    detail_over: Option<Box<Over>>,
     detail_refusal: Option<Reasons>,
     run_reasons: Vec<(Arc<str>, Reasons)>,
     read: Option<AskId>,
@@ -61,6 +62,7 @@ impl OpenSheet {
             key,
             row,
             details: Details::Reading,
+            detail_over: None,
             detail_refusal: None,
             run_reasons: Vec::new(),
             read: None,
@@ -100,6 +102,8 @@ impl OpenSheet {
         }: ReadDetails,
     ) {
         self.read = None;
+        // The list can replace the sheet's row without replacing its details.
+        self.detail_over = row.over.clone();
         self.row = Arc::new(row);
         self.run_reasons = run_reasons;
         self.detail_refusal = None;
@@ -114,6 +118,7 @@ impl OpenSheet {
         // What was read before is still right, only older.
         if details == Details::Gone || !matches!(self.details, Details::Here(_)) {
             self.details = details;
+            self.detail_over = None;
             self.detail_refusal = reasons;
             self.run_reasons.clear();
         }
@@ -139,10 +144,49 @@ impl OpenSheet {
     }
 }
 
+impl Over {
+    fn show(&self, view: &View<'_>) -> Option<Trouble> {
+        let says = self
+            .reasons
+            .as_ref()
+            .and_then(|reasons| reasons.known_sentence(view))
+            .or_else(|| {
+                Some(Sentence {
+                    language: view.language,
+                    pieces: vec![Piece::Words(self.says.as_ref()?.as_str().into())],
+                })
+            })?;
+        // The reason explains what already happened; there is nothing to retry or fix.
+        Some(Trouble {
+            says,
+            short: None,
+            help: None,
+            doubt: None,
+            reason: None,
+            command: None,
+            link: None,
+            quotes: Vec::new(),
+            step: None,
+            can_try_again: false,
+            code: None,
+            details: None,
+            computer: view.computer_id.map(str::to_owned),
+        })
+    }
+}
+
 impl Automations {
-    /// Why an automation is off, or why its last run failed when that is the state on the sheet.
+    /// Why an automation stopped, is off, or failed on its last run, as it stands on the sheet.
     pub fn standing_explanation(&self, sheet: &Sheet, view: &View<'_>) -> Option<Trouble> {
-        let row = &self.sheet.as_ref()?.row;
+        let open = self.sheet.as_ref()?;
+        let row = &open.row;
+        if sheet.card.standing == Standing::Removed {
+            return open
+                .detail_over
+                .iter()
+                .chain(&row.over)
+                .find_map(|over| over.show(view));
+        }
         // The link beside Resume already explains that the automation needs approval.
         if row.off == Off::Resume(Resume::Card)
             && self
@@ -164,6 +208,25 @@ impl Automations {
             }
             _ => None,
         }
+    }
+
+    /// The explanations for removed rows already read from this computer, in list order.
+    pub fn removed_explanations<'a>(
+        &'a self,
+        computer: &'a ComputerKey,
+        view: &'a View<'_>,
+    ) -> impl Iterator<Item = (AutomationKey, Trouble)> + 'a {
+        self.lane(computer)
+            .into_iter()
+            .flat_map(|lane| &lane.removed.rows)
+            .filter_map(move |row| {
+                let trouble = row.over.as_deref()?.show(view)?;
+                let key = AutomationKey {
+                    computer: computer.clone(),
+                    id: row.id.clone(),
+                };
+                Some((key, trouble))
+            })
     }
 
     /// Why the details could not be read, when the computer sent a known reason.

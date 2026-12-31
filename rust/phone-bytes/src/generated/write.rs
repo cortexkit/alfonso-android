@@ -9627,6 +9627,9 @@ pub(crate) fn in_approval_ending<'a>(
         phone_approval::Ending::AccessAdded => {
             args.variant = flat::InApprovalEndingVariant::AccessAdded;
         }
+        phone_approval::Ending::PersonStopped => {
+            args.variant = flat::InApprovalEndingVariant::PersonStopped;
+        }
     }
     flat::InApprovalEnding::create(to, &args)
 }
@@ -13530,11 +13533,16 @@ pub(crate) fn in_approvalwords_left_out<'a>(
     from: &approval_words::LeftOut,
 ) -> WIPOffset<flat::InApprovalwordsLeftOut<'a>> {
     let approval_words::LeftOut {
+        heading: its_heading,
         command: its_command,
         paths: its_paths,
         pattern: its_pattern,
     } = from;
     let args = flat::InApprovalwordsLeftOutArgs {
+        heading: match its_heading {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
         command: match its_command {
             Some(it) => Some(to.create_string(it)),
             None => None,
@@ -22136,6 +22144,14 @@ pub(crate) fn in_permissions_note<'a>(
             args.variant = flat::InPermissionsNoteVariant::NotAllowed;
             args.computer = Some(in_permissions_computer_name(to, (&**its_computer)));
         }
+        phone_permissions::Note::StillStarting {
+            computer: its_computer,
+            takes_long: its_takes_long,
+        } => {
+            args.variant = flat::InPermissionsNoteVariant::StillStarting;
+            args.computer = Some(in_permissions_computer_name(to, (&**its_computer)));
+            args.takes_long = *its_takes_long;
+        }
         phone_permissions::Note::ModuleOff {
             computer: its_computer,
             module: its_module,
@@ -22150,11 +22166,13 @@ pub(crate) fn in_permissions_note<'a>(
         phone_permissions::Note::ModuleUnread {
             computer: its_computer,
             module: its_module,
+            has_older_rows: its_has_older_rows,
             ..
         } => {
             args.variant = flat::InPermissionsNoteVariant::ModuleUnread;
             args.computer = Some(in_permissions_computer_name(to, (&**its_computer)));
             args.module = Some(in_permissions_module(to, (&**its_module)));
+            args.has_older_rows = *its_has_older_rows;
         }
         phone_permissions::Note::NotKept {
             computer: its_computer,
@@ -22340,6 +22358,7 @@ pub(crate) fn in_permissions_row<'a>(
         places: its_places,
         elsewhere: its_elsewhere,
         revoked: its_revoked,
+        removed_only_on: its_removed_only_on,
         offer: its_offer,
     } = from;
     let args = flat::InPermissionsRowArgs {
@@ -22407,6 +22426,10 @@ pub(crate) fn in_permissions_row<'a>(
             }))
         },
         revoked: *its_revoked,
+        removed_only_on: match its_removed_only_on {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
         offer: in_permissions_offer(its_offer),
     };
     flat::InPermissionsRow::create(to, &args)
@@ -38070,6 +38093,7 @@ pub(crate) fn in_features_automations_page<'a>(
         reviews: its_reviews,
         held: its_held,
         held_groups: its_held_groups,
+        removed_explanations: its_removed_explanations,
     } = from;
     let (
         last_lines,
@@ -38209,6 +38233,13 @@ pub(crate) fn in_features_automations_page<'a>(
         },
         held_groups_same: last_held_groups
             .is_some_and(|last| std::sync::Arc::ptr_eq(its_held_groups, last)),
+        removed_explanations: if its_removed_explanations.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_removed_explanations.iter(), |to, it| {
+                in_features_removed_explanation(to, it)
+            }))
+        },
     };
     flat::InFeaturesAutomationsPage::create(to, &args)
 }
@@ -41102,6 +41133,21 @@ pub(crate) fn in_features_held_group<'a>(
         label: Some(in_sentences_sentence(to, its_label)),
     };
     flat::InFeaturesHeldGroup::create(to, &args)
+}
+
+pub(crate) fn in_features_removed_explanation<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::RemovedExplanation,
+) -> WIPOffset<flat::InFeaturesRemovedExplanation<'a>> {
+    let phone_all::RemovedExplanation {
+        key: its_key,
+        trouble: its_trouble,
+    } = from;
+    let args = flat::InFeaturesRemovedExplanationArgs {
+        key: Some(in_automations_automation_key(to, its_key)),
+        trouble: Some(in_causes_trouble(to, its_trouble)),
+    };
+    flat::InFeaturesRemovedExplanation::create(to, &args)
 }
 
 pub(crate) fn in_features_project_page<'a>(
@@ -50884,7 +50930,7 @@ pub(crate) fn in_packagewords_computer_says<'a>(
             None
         } else {
             Some(vector(to, its_check.iter(), |to, it| {
-                pair_of_in_sentences_sentence_and_maybe_named1575(to, (&it.0), (&it.1))
+                pair_of_in_sentences_sentence_and_maybe_named1576(to, (&it.0), (&it.1))
             }))
         },
     };
@@ -50932,7 +50978,7 @@ pub(crate) fn in_packagewords_version_says<'a>(
             None => None,
         },
         needed: match its_needed {
-            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1575_in_order(
+            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1576_in_order(
                 to,
                 (&it.0),
                 (&it.1),
@@ -51598,7 +51644,7 @@ pub(crate) fn in_packagewords_plugin_says<'a>(
             None => None,
         },
         changes: match its_changes {
-            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1891_in_order(
+            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1892_in_order(
                 to,
                 (&it.0),
                 (&it.1),
@@ -51703,7 +51749,7 @@ pub(crate) fn in_packagewords_notes_says<'a>(
             None
         } else {
             Some(vector(to, its_versions.iter(), |to, it| {
-                pair_of_in_packagewords_line_and_list_named1576_in_order(to, (&it.0), (&it.1))
+                pair_of_in_packagewords_line_and_list_named1577_in_order(to, (&it.0), (&it.1))
             }))
         },
         missing: match its_missing {
@@ -57400,12 +57446,12 @@ fn pair_of_in_packagewords_line_and_list_named14_in_order<'a>(
     flat::PairOfInPackagewordsLineAndListNamed14InOrder::create(to, &args)
 }
 
-fn pair_of_in_packagewords_line_and_list_named1576_in_order<'a>(
+fn pair_of_in_packagewords_line_and_list_named1577_in_order<'a>(
     to: &mut To<'a>,
     first: &package_words::Line,
     second: &Vec<phone_install::Prose>,
-) -> WIPOffset<flat::PairOfInPackagewordsLineAndListNamed1576InOrder<'a>> {
-    let args = flat::PairOfInPackagewordsLineAndListNamed1576InOrderArgs {
+) -> WIPOffset<flat::PairOfInPackagewordsLineAndListNamed1577InOrder<'a>> {
+    let args = flat::PairOfInPackagewordsLineAndListNamed1577InOrderArgs {
         first: Some(in_packagewords_line(to, first)),
         second: if second.is_empty() {
             None
@@ -57413,7 +57459,7 @@ fn pair_of_in_packagewords_line_and_list_named1576_in_order<'a>(
             Some(vector(to, second.iter(), |to, it| in_install_prose(to, it)))
         },
     };
-    flat::PairOfInPackagewordsLineAndListNamed1576InOrder::create(to, &args)
+    flat::PairOfInPackagewordsLineAndListNamed1577InOrder::create(to, &args)
 }
 
 fn pair_of_in_sentences_sentence_and_in_sentences_sentence<'a>(
@@ -57446,12 +57492,12 @@ fn pair_of_in_sentences_sentence_and_list_named14_in_order<'a>(
     flat::PairOfInSentencesSentenceAndListNamed14InOrder::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_list_named1575_in_order<'a>(
+fn pair_of_in_sentences_sentence_and_list_named1576_in_order<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Vec<package_words::Line>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1575InOrder<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndListNamed1575InOrderArgs {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1576InOrder<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndListNamed1576InOrderArgs {
         first: Some(in_sentences_sentence(to, first)),
         second: if second.is_empty() {
             None
@@ -57461,15 +57507,15 @@ fn pair_of_in_sentences_sentence_and_list_named1575_in_order<'a>(
             }))
         },
     };
-    flat::PairOfInSentencesSentenceAndListNamed1575InOrder::create(to, &args)
+    flat::PairOfInSentencesSentenceAndListNamed1576InOrder::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_list_named1891_in_order<'a>(
+fn pair_of_in_sentences_sentence_and_list_named1892_in_order<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Vec<package_words::install::ChangeSays>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1891InOrder<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndListNamed1891InOrderArgs {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1892InOrder<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndListNamed1892InOrderArgs {
         first: Some(in_sentences_sentence(to, first)),
         second: if second.is_empty() {
             None
@@ -57479,7 +57525,7 @@ fn pair_of_in_sentences_sentence_and_list_named1891_in_order<'a>(
             }))
         },
     };
-    flat::PairOfInSentencesSentenceAndListNamed1891InOrder::create(to, &args)
+    flat::PairOfInSentencesSentenceAndListNamed1892InOrder::create(to, &args)
 }
 
 fn pair_of_in_sentences_sentence_and_maybe_named14<'a>(
@@ -57497,19 +57543,19 @@ fn pair_of_in_sentences_sentence_and_maybe_named14<'a>(
     flat::PairOfInSentencesSentenceAndMaybeNamed14::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_maybe_named1575<'a>(
+fn pair_of_in_sentences_sentence_and_maybe_named1576<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Option<package_words::Line>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndMaybeNamed1575<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndMaybeNamed1575Args {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndMaybeNamed1576<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndMaybeNamed1576Args {
         first: Some(in_sentences_sentence(to, first)),
         second: match second {
             Some(it) => Some(in_packagewords_line(to, it)),
             None => None,
         },
     };
-    flat::PairOfInSentencesSentenceAndMaybeNamed1575::create(to, &args)
+    flat::PairOfInSentencesSentenceAndMaybeNamed1576::create(to, &args)
 }
 
 fn pair_of_in_setup_model_and_in_setup_model<'a>(

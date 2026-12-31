@@ -488,6 +488,7 @@ impl World {
         library.pretend(&membership).expect("it can be written");
         self.is_called(&library);
         self.reports_the_members(&library);
+        self.tells_of_old_keys(&library);
     }
 
     fn asks_to_join(&mut self, join: phone_core::phone_join::JoinId, errors: u32) {

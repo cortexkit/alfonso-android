@@ -1,0 +1,10 @@
+button “Back”  14,38 44x44
+heading “Removed”  136,47.7 87.7x24.3
+    136,47.7 87.7x24.3 Removed
+heading “home-pc, 1”  20,98 320x37
+    20,98 112.3x37 home-pc
+    330.3,100.7 9.7x32 1
+button “One-time reminder, Removed · Reaches every Fonso, This reminder came due while a restored copy of the data was in use. It may already have been sent, so it was not sent again.”  16,143 328x315.7
+    61,156 269x37 One-time reminder
+    46,199 284x67.3 in 2 lines Removed · Reaches every Fonso
+    30,272.3 300x173.3 in 5 lines This reminder came due while a restored copy of the data was in use. It may already have been sent, so it was not sent again.

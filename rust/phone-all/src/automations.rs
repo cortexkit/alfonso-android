@@ -13,8 +13,8 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use phone_automations::{
-    self as rules, Action, AskId, AutomationKey, CallId, Came, End, InWorkspace, Line, ListChange,
-    QuestionId, Sheet, View, WatchEnd, WatchId,
+    self as rules, Action, AskId, AutomationKey, CallId, Came, End, InWorkspace, Line, LineKey,
+    ListChange, QuestionId, Sheet, View, WatchEnd, WatchId,
 };
 use phone_feature::causes::{KnownNames, Trouble};
 use phone_feature::{
@@ -108,6 +108,17 @@ pub struct AutomationsPage {
     pub held: Arc<[HeldAutomation]>,
     /// The groups that wait as a whole.
     pub held_groups: Arc<[HeldGroup]>,
+    /// Why the removed automations that have an explanation ended.
+    pub removed_explanations: Vec<RemovedExplanation>,
+}
+
+/// Why one automation in the list of removed ones ended.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RemovedExplanation {
+    /// The automation, on the computer that removed it.
+    pub key: AutomationKey,
+    /// The explanation, without an action to take.
+    pub trouble: Trouble,
 }
 
 /// A recent run whose failure has a shared explanation.
@@ -424,6 +435,17 @@ impl Automations {
             }
             (sheet, view)
         });
+        let mut removed_explanations = Vec::new();
+        for line in lines.iter() {
+            if let LineKey::Computer(computer) = &line.key {
+                let names = KnownNames::new(&self.facts, computer);
+                removed_explanations.extend(
+                    self.rules
+                        .removed_explanations(computer, &names.view(BASAL))
+                        .map(|(key, trouble)| RemovedExplanation { key, trouble }),
+                );
+            }
+        }
         let page = AutomationsPage {
             view,
             lines,
@@ -465,6 +487,7 @@ impl Automations {
             reviews: self.review_part.reviews.clone(),
             held: self.review_part.held.clone(),
             held_groups: self.review_part.held_groups.clone(),
+            removed_explanations,
         };
         if self.shown.as_ref() == Some(&page) {
             return None;

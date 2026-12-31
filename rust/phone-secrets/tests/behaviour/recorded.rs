@@ -79,7 +79,7 @@ fn every_recorded_list_shows_its_page() {
             continue;
         }
         if file.starts_with("secret-delete-elsewhere-v1/")
-            || file.starts_with("shown-grants-v1-pretag/")
+            || file.starts_with("shown-grants-v1-before-0.9.0/")
             || file.starts_with("vault-causes-v1/")
         {
             // These exchanges are replayed with the actions that caused them in their own tests.

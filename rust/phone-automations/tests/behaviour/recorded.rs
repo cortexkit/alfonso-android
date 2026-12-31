@@ -4,7 +4,7 @@ use std::{fmt::Write, fs, path::Path};
 
 use crate::support::*;
 
-const CAUSES: &str = "flows-causes-v1-pretag3";
+const CAUSES: &str = "flows-causes-v1-pretag4";
 
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -253,6 +253,118 @@ fn cause_view(language: &str) -> phone_causes::View<'static> {
         changes: false,
         same_again: false,
     }
+}
+
+fn read_removed(recording: &Value) -> (Phone, AutomationKey) {
+    let mut phone = Phone::new(1);
+    let overview = &recording["overview"];
+    let body = json!({"flows": [], "removed_count": overview["removed_count"]});
+    phone.is_told(
+        0,
+        &bytes(&json!({"frame": "snapshot", "digest": "d", "body": body})),
+    );
+    phone.looks(View::Removed);
+    phone.answers(0, "flow.overview", "only_removed", overview);
+    let (lines, _) = phone.page(View::Removed);
+    let card = card_of(&lines[1]);
+    assert_eq!(card.standing, Standing::Removed);
+    assert_eq!(card.offer, Offer::default());
+    (phone, card.key.clone())
+}
+
+fn read_removed_details(phone: &mut Phone, key: &AutomationKey, details: &Value) -> Sheet {
+    assert!(phone.all.open(key));
+    phone.goes_on();
+    phone.answers(0, "flow.details", &key.id, details);
+    let sheet = phone.sheet();
+    assert!(matches!(sheet.details, Details::Here(_)));
+    assert_eq!(sheet.card.standing, Standing::Removed);
+    assert_eq!(sheet.card.offer, Offer::default());
+    sheet
+}
+
+#[test]
+fn removed_explanations_for_undo_use_the_shared_words() {
+    for (file, code) in [
+        ("phone-undo-reminder.json", "reminder_skipped_by_undo"),
+        ("phone-undo-automation.json", "automation_skipped_by_undo"),
+    ] {
+        let recording = read(CAUSES, file);
+        let (mut phone, key) = read_removed(&recording);
+        let sheet = read_removed_details(&mut phone, &key, &recording["details"]);
+        let reasons = phone_causes::Reasons::for_code("basal", code).expect(code);
+        for language in phone_causes::Language::ALL {
+            let view = cause_view(language.tag());
+            let expected = reasons.known_sentence(&view).expect(code);
+            let mut rows = phone.all.removed_explanations(&key.computer, &view);
+            let (on, row) = rows.next().expect("the removed row explains why it ended");
+            assert_eq!(on, key);
+            assert!(rows.next().is_none());
+            let detail = phone.all.standing_explanation(&sheet, &view).unwrap();
+            assert_eq!(row.says, expected);
+            assert_eq!(row, detail);
+            assert!(!row.can_try_again && row.step.is_none() && row.link.is_none());
+            assert!(row.help.is_none() && row.command.is_none() && row.details.is_none());
+        }
+    }
+}
+
+#[test]
+fn removed_explanations_fall_back_to_the_words_in_each_reply() {
+    let recording = read(CAUSES, "phone-undo-reminder.json");
+    for causes in [
+        json!([{"group": "other", "code": "future_reason"}]),
+        json!([{"group": "other"}]),
+        json!([]),
+        Value::Null,
+    ] {
+        let mut recording = recording.clone();
+        let row = &mut recording["overview"]["flows"][0];
+        row["causes"] = causes.clone();
+        row["over_reason"] = json!("These are the words in the overview.");
+        recording["details"]["causes"] = causes;
+        let (mut phone, key) = read_removed(&recording);
+        let sheet = read_removed_details(&mut phone, &key, &recording["details"]);
+        let view = cause_view("de");
+        let (_, row) = phone
+            .all
+            .removed_explanations(&key.computer, &view)
+            .next()
+            .unwrap();
+        let detail = phone.all.standing_explanation(&sheet, &view).unwrap();
+        let words = |text: &str| [phone_causes::Piece::Words(text.into())];
+        assert_eq!(
+            row.says.pieces,
+            words("These are the words in the overview.")
+        );
+        assert_eq!(
+            detail.says.pieces,
+            words(recording["details"]["over_reason"].as_str().unwrap())
+        );
+    }
+}
+
+#[test]
+fn removed_explanations_are_absent_for_an_ordinary_removal() {
+    let mut recording = read(CAUSES, "phone-undo-reminder.json");
+    let without_reason = |reply: &mut Value| {
+        let reply = reply.as_object_mut().unwrap();
+        reply.remove("causes");
+        reply.remove("over_reason");
+    };
+    without_reason(&mut recording["details"]);
+    without_reason(&mut recording["overview"]["flows"][0]);
+    let (mut phone, key) = read_removed(&recording);
+    let sheet = read_removed_details(&mut phone, &key, &recording["details"]);
+    let view = cause_view("en");
+    assert!(
+        phone
+            .all
+            .removed_explanations(&key.computer, &view)
+            .next()
+            .is_none()
+    );
+    assert!(phone.all.standing_explanation(&sheet, &view).is_none());
 }
 
 #[test]

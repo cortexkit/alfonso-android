@@ -15967,7 +15967,7 @@ pub(crate) fn text_in_approval_settled(out: &mut String, from: &phone_approval::
 }
 
 pub(crate) fn make_in_approval_ending(random: &mut Random) -> phone_approval::Ending {
-    match random.variant("phone_approval::Ending", 7) {
+    match random.variant("phone_approval::Ending", 8) {
         0 => phone_approval::Ending::Allowed(
             random.maybe(|random| make_in_approval_card_text(random)),
         ),
@@ -15980,7 +15980,8 @@ pub(crate) fn make_in_approval_ending(random: &mut Random) -> phone_approval::En
         ),
         4 => phone_approval::Ending::Expired,
         5 => phone_approval::Ending::Withdrawn,
-        _ => phone_approval::Ending::AccessAdded,
+        6 => phone_approval::Ending::AccessAdded,
+        _ => phone_approval::Ending::PersonStopped,
     }
 }
 
@@ -16030,6 +16031,9 @@ pub(crate) fn text_in_approval_ending(out: &mut String, from: &phone_approval::E
         }
         phone_approval::Ending::AccessAdded => {
             out.push_str("AccessAdded");
+        }
+        phone_approval::Ending::PersonStopped => {
+            out.push_str("PersonStopped");
         }
     }
 }
@@ -21851,6 +21855,7 @@ pub(crate) fn text_in_approvalwords_settled_words(
 
 pub(crate) fn make_in_approvalwords_left_out(random: &mut Random) -> approval_words::LeftOut {
     approval_words::LeftOut {
+        heading: random.maybe(|random| make_in_sentences_sentence(random)),
         command: random.maybe(|random| random.text()),
         paths: random.some(|random| random.text()),
         pattern: random.maybe(|random| random.text()),
@@ -21859,12 +21864,20 @@ pub(crate) fn make_in_approvalwords_left_out(random: &mut Random) -> approval_wo
 
 pub(crate) fn text_in_approvalwords_left_out(out: &mut String, from: &approval_words::LeftOut) {
     let approval_words::LeftOut {
+        heading: its_heading,
         command: its_command,
         paths: its_paths,
         pattern: its_pattern,
     } = from;
     out.push_str("LeftOut(");
-    out.push_str("command=");
+    out.push_str("heading=");
+    match its_heading {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", command=");
     match its_command {
         Some(it) => {
             out.push_str(it);
@@ -35556,7 +35569,7 @@ pub(crate) fn text_in_permissions_holder_key(
 }
 
 pub(crate) fn make_in_permissions_note(random: &mut Random) -> phone_permissions::Note {
-    match random.variant("phone_permissions::Note", 8) {
+    match random.variant("phone_permissions::Note", 9) {
         0 => phone_permissions::Note::NotYetRead {
             computer: (make_in_permissions_computer_name(random)).into(),
             since: random.maybe(|random| random.number()),
@@ -35570,23 +35583,28 @@ pub(crate) fn make_in_permissions_note(random: &mut Random) -> phone_permissions
             computer: (make_in_permissions_computer_name(random)).into(),
             why: None,
         },
-        3 => phone_permissions::Note::ModuleOff {
+        3 => phone_permissions::Note::StillStarting {
+            computer: (make_in_permissions_computer_name(random)).into(),
+            takes_long: random.yes(),
+        },
+        4 => phone_permissions::Note::ModuleOff {
             computer: (make_in_permissions_computer_name(random)).into(),
             module: (make_in_permissions_module(random)).into(),
             read_at: random.maybe(|random| random.number()),
             why: None,
         },
-        4 => phone_permissions::Note::ModuleUnread {
+        5 => phone_permissions::Note::ModuleUnread {
             computer: (make_in_permissions_computer_name(random)).into(),
             module: (make_in_permissions_module(random)).into(),
+            has_older_rows: random.yes(),
             why: None,
         },
-        5 => phone_permissions::Note::NotKept {
+        6 => phone_permissions::Note::NotKept {
             computer: (make_in_permissions_computer_name(random)).into(),
             module: (make_in_permissions_module(random)).into(),
             count: (random.count() as u32),
         },
-        6 => phone_permissions::Note::ModuleIncomplete {
+        7 => phone_permissions::Note::ModuleIncomplete {
             computer: (make_in_permissions_computer_name(random)).into(),
             module: (make_in_permissions_module(random)).into(),
         },
@@ -35619,6 +35637,12 @@ pub(crate) fn text_in_permissions_note(out: &mut String, from: &phone_permission
         } => {
             out.push_str("NotAllowed(..)");
         }
+        phone_permissions::Note::StillStarting {
+            computer: its_computer,
+            takes_long: its_takes_long,
+        } => {
+            out.push_str("StillStarting(..)");
+        }
         phone_permissions::Note::ModuleOff {
             computer: its_computer,
             module: its_module,
@@ -35630,6 +35654,7 @@ pub(crate) fn text_in_permissions_note(out: &mut String, from: &phone_permission
         phone_permissions::Note::ModuleUnread {
             computer: its_computer,
             module: its_module,
+            has_older_rows: its_has_older_rows,
             ..
         } => {
             out.push_str("ModuleUnread(..)");
@@ -35808,6 +35833,7 @@ pub(crate) fn make_in_permissions_row(random: &mut Random) -> phone_permissions:
         places: random.some(|random| make_in_permissions_place(random)),
         elsewhere: random.some(|random| make_in_permissions_elsewhere(random)),
         revoked: random.yes(),
+        removed_only_on: random.maybe(|random| make_computer_key(random)),
         offer: make_in_permissions_offer(random),
     }
 }
@@ -35836,6 +35862,7 @@ pub(crate) fn text_in_permissions_row(out: &mut String, from: &phone_permissions
         places: its_places,
         elsewhere: its_elsewhere,
         revoked: its_revoked,
+        removed_only_on: its_removed_only_on,
         offer: its_offer,
     } = from;
     out.push_str("Row(..)");
@@ -58454,6 +58481,7 @@ pub(crate) fn make_in_features_automations_page(random: &mut Random) -> phone_al
         reviews: random.some(|random| make_in_features_review_page(random)),
         held: random.some(|random| make_in_features_held_automation(random)),
         held_groups: random.some(|random| make_in_features_held_group(random)),
+        removed_explanations: random.some(|random| make_in_features_removed_explanation(random)),
     }
 }
 
@@ -58475,6 +58503,7 @@ pub(crate) fn text_in_features_automations_page(
         reviews: its_reviews,
         held: its_held,
         held_groups: its_held_groups,
+        removed_explanations: its_removed_explanations,
     } = from;
     out.push_str("AutomationsPage(");
     out.push_str("view=");
@@ -58531,6 +58560,10 @@ pub(crate) fn text_in_features_automations_page(
     out.push_str(", heldGroups=");
     crate::examples::list(out, its_held_groups.iter(), |out, it| {
         text_in_features_held_group(out, it);
+    });
+    out.push_str(", removedExplanations=");
+    crate::examples::list(out, its_removed_explanations.iter(), |out, it| {
+        text_in_features_removed_explanation(out, it);
     });
     out.push(')');
 }
@@ -63201,6 +63234,31 @@ pub(crate) fn text_in_features_held_group(out: &mut String, from: &phone_all::He
     text_in_automations_group_key(out, its_key);
     out.push_str(", label=");
     text_in_sentences_sentence(out, its_label);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_removed_explanation(
+    random: &mut Random,
+) -> phone_all::RemovedExplanation {
+    phone_all::RemovedExplanation {
+        key: make_in_automations_automation_key(random),
+        trouble: make_in_causes_trouble(random),
+    }
+}
+
+pub(crate) fn text_in_features_removed_explanation(
+    out: &mut String,
+    from: &phone_all::RemovedExplanation,
+) {
+    let phone_all::RemovedExplanation {
+        key: its_key,
+        trouble: its_trouble,
+    } = from;
+    out.push_str("RemovedExplanation(");
+    out.push_str("key=");
+    text_in_automations_automation_key(out, its_key);
+    out.push_str(", trouble=");
+    text_in_causes_trouble(out, its_trouble);
     out.push(')');
 }
 

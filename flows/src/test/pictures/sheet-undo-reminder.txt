@@ -1,0 +1,26 @@
+sheet “One-time reminder”  0,64 360x756
+heading “One-time reminder”  22,100 270x25
+    22,100 270x25 One-time reminder
+button “Close”  302,92 44x44
+text “undo-once_df29283b8276d00e”  22,142 190.7x19
+    22,142 190.7x19 undo-once_df29283b8276d00e
+text “Removed”  22,169 71x18
+    38,169 55x18 Removed
+text “This reminder came due while a restored copy of the data was in use. It may already have been sent, so it was not sent again.”  22,195 316x60
+    22,195 316x60 in 3 lines This reminder came due while a restored copy of the data was in use. It may already have been sent, so it was not sent again.
+text “Came from, Made from a template”  32,283 296x22
+    32,285 64.7x18 Came from
+    142,283 147.3x22 Made from a template
+text “Reaches, Every Fonso”  32,312 296x22
+    32,314 49.3x18 Reaches
+    142,312 81.3x22 Every Fonso
+text “Fires, May 1 at 12:30 AM”  32,341 296x22
+    32,343 28.3x18 Fires
+    142,341 123.7x22 May 1 at 12:30 AM
+text “Current version, 1”  32,370 296x22
+    32,372 88.3x18 Current version
+    142,370 8.3x22 1
+heading “Recent runs, RECENT RUNS”  22,434 96.7x18
+    22,434 96.7x18 RECENT RUNS
+text “No runs yet.”  24,460 69.7x18
+    24,460 69.7x18 No runs yet.

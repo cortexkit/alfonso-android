@@ -8,6 +8,11 @@ use std::time::Duration;
 use chat_files::PieceForm;
 use phone_changes::{Answer, Order as Sequence};
 use phone_deletion::{Action as DeletingAction, Event as DeletingEvent};
+use phone_devices::RosterDevice;
+use phone_devices::account_removal::{
+    Account as RemovalAccount, Correlation, DecisionEnd, DeviceRecordOffer, DeviceRecordRead,
+    DriverRequest, GateRequest, PrepareEnd, RegistrationRevision,
+};
 use phone_devices::{Action as DevicesAction, CallId, Event as DevicesEvent, Private, SignerError};
 use phone_documents::Rank;
 use phone_feature::{Failure, Fetched, Offers};
@@ -71,6 +76,8 @@ use crate::work::Message;
 ///   new one in its place.
 /// - **What [`Order::Devices`] asks for ends once:** `Read` with `Read`, `Renew` with `Renewed`, `Register` with
 ///   `Registered`, `Answer` with `Answered`, `CancelDeletion` with `DeletionAnswered`. That one is sent once, whatever happens. A call that was dropped with `Abandon` says nothing any more.
+/// - **What [`Order::Removing`] asks for ends once:** an offer read with `Offered`, preparation with `Prepared`, and confirmation
+///   or retry with `Decided`. An abandoned call, or one whose account or registration has ended, says nothing more.
 /// - **What [`Order::Deleting`] asks for ends once:** `Send` with `Answered` or `NotAnswered`, `Request` with `Requested`, `Look` with
 ///   `Looked`. Each goes out once, whatever happens: when it's worth another try, the rules say so.
 /// - **A signature reaches the account's service only by `GiveSignature`,** for a call that waits for one, and only after it
@@ -101,12 +108,9 @@ pub trait Driver {
     fn take(&mut self, order: Order);
 }
 
-/// Whether the phone tells a computer that was removed on it, "this phone has left". **It's off,** and then nobody orders it and no driver
-/// sends it. The work loop and the driver both read this one word, so neither of them can be on alone.
-///
-/// Before it's switched on: the client library has to have the call for it, and Android needs a way to start a job in which nothing but
-/// this waits.
-pub const DEPARTS: bool = false;
+/// Whether to tell a removed computer that this phone has left. The work loop and driver share the switch so Android only schedules
+/// departure work that the driver can send.
+pub const DEPARTS: bool = true;
 
 /// Makes a driver, on the thread of the work loop, once the keys of the phone are open. It gets the only [`LibraryStore`] of the
 /// open store.
@@ -436,6 +440,8 @@ pub enum Order {
     /// answer, a signature for one of them, cancelling the deletion of the account, and the word about a notice. Its other actions are for the store,
     /// for Android or for the screens, and never come here.
     Devices(DevicesAction),
+    /// Ask the account service about removing another device, without contacting the device itself.
+    Removing(RemovingOrder),
     /// Something for asking for the deletion of the account: a request of the sign-in for it, the wish itself, or a look at how it
     /// stands. Its other actions are for the store, for Android or for the screens, and never come here. **The token and the proof in it
     /// aren't the phone's own,** and stand in no record.
@@ -595,6 +601,43 @@ pub enum Leaving {
     NotConfirmed,
 }
 
+/// The account's part of removing another device. The work loop owns the review and the prompt.
+#[derive(Clone, Debug, PartialEq)]
+pub enum RemovingOrder {
+    /// Bind the removal client to this sign-in and interactive approval registration. A replacement drops all old handles.
+    Start {
+        /// The work loop's revision of the saved interactive approval key.
+        registration: RegistrationRevision,
+        /// The verified account, with the work loop's sign-in lifetime.
+        account: RemovalAccount,
+    },
+    /// Drop the client, the unsigned reviews, and any signed decisions held for retry.
+    End,
+    /// Read the feature header on the device record once, without keeping the record or polling.
+    ReadOffer(DeviceRecordRead),
+    /// Carry out one request. A confirmation must pass both gates in order; a retry never asks for a signature.
+    Do(DriverRequest),
+    /// The answer to `ToSign`. A late or unrelated signature is thrown away.
+    Sign(Correlation, Private<Result<Vec<u8>, SignerError>>),
+}
+
+/// The account service's answers. The driver never promotes an uncertain decision to a confirmed removal.
+#[derive(Clone, Debug, PartialEq)]
+pub enum RemovingReport {
+    /// The answer to the named device-record read.
+    Offered(DeviceRecordRead, DeviceRecordOffer),
+    /// The verified account id and its changed registry, before filtering for pairing.
+    Registry(Private<String>, Private<Vec<RosterDevice>>),
+    /// The SDK's checked challenge, or why there isn't one.
+    Prepared(PrepareEnd),
+    /// The confirmation cannot proceed past this gate without a matching answer.
+    Gate(GateRequest),
+    /// After the first gate, ask Android to sign once with the interactive approval key.
+    ToSign(Correlation, Private<Vec<u8>>),
+    /// The confirmation or retry is over. Any retry handle may be used only once and only on request.
+    Decided(DecisionEnd),
+}
+
 /// Something that has happened, with the number of the order it belongs to.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Report {
@@ -693,6 +736,8 @@ pub enum Report {
     /// What has come of an [`Order::Devices`], and the news about devices that nobody orders: `Notice`, `Connected` and
     /// `Names`.
     Devices(DevicesEvent),
+    /// An answer or a question from the account service about removing another device.
+    Removing(RemovingReport),
     /// What has come of an [`Order::Deleting`].
     Deleting(DeletingEvent),
     /// Ends an [`Order::ReportContent`] without any of the request or answer text.

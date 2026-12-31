@@ -27,34 +27,39 @@ public final class InApprovalwordsLeftOut extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InApprovalwordsLeftOut __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public String command() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer commandAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
-  public ByteBuffer commandInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
-  public String paths(int j) { int o = __offset(6); return o != 0 ? __string(__vector(o) + j * 4) : null; }
-  public int pathsLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence heading() { return heading(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence heading(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String command() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer commandAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
+  public ByteBuffer commandInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public String paths(int j) { int o = __offset(8); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int pathsLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
   public StringVector pathsVector() { return pathsVector(new StringVector()); }
-  public StringVector pathsVector(StringVector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public String pattern() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer patternAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer patternInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public StringVector pathsVector(StringVector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public String pattern() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer patternAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer patternInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
 
   public static int createInApprovalwordsLeftOut(FlatBufferBuilder builder,
+      int headingOffset,
       int commandOffset,
       int pathsOffset,
       int patternOffset) {
-    builder.startTable(3);
+    builder.startTable(4);
     InApprovalwordsLeftOut.addPattern(builder, patternOffset);
     InApprovalwordsLeftOut.addPaths(builder, pathsOffset);
     InApprovalwordsLeftOut.addCommand(builder, commandOffset);
+    InApprovalwordsLeftOut.addHeading(builder, headingOffset);
     return InApprovalwordsLeftOut.endInApprovalwordsLeftOut(builder);
   }
 
-  public static void startInApprovalwordsLeftOut(FlatBufferBuilder builder) { builder.startTable(3); }
-  public static void addCommand(FlatBufferBuilder builder, int commandOffset) { builder.addOffset(0, commandOffset, 0); }
-  public static void addPaths(FlatBufferBuilder builder, int pathsOffset) { builder.addOffset(1, pathsOffset, 0); }
+  public static void startInApprovalwordsLeftOut(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void addHeading(FlatBufferBuilder builder, int headingOffset) { builder.addOffset(0, headingOffset, 0); }
+  public static void addCommand(FlatBufferBuilder builder, int commandOffset) { builder.addOffset(1, commandOffset, 0); }
+  public static void addPaths(FlatBufferBuilder builder, int pathsOffset) { builder.addOffset(2, pathsOffset, 0); }
   public static int createPathsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startPathsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addPattern(FlatBufferBuilder builder, int patternOffset) { builder.addOffset(2, patternOffset, 0); }
+  public static void addPattern(FlatBufferBuilder builder, int patternOffset) { builder.addOffset(3, patternOffset, 0); }
   public static int endInApprovalwordsLeftOut(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

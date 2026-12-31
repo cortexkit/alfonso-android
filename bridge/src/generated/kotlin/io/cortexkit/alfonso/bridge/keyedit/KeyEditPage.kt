@@ -103,7 +103,7 @@ data class Labels(
     val edit: Sentence,
     /** The websites heading. */
     val websites: Sentence,
-    /** The key heading. */
+    /** The heading above the saved value: “Key”, or “Password” for a login. */
     val key: Sentence,
     /** Add a website field. */
     val add: Sentence,
@@ -115,7 +115,7 @@ data class Labels(
     val saveWebsites: Sentence,
     /** Open the replacement field. */
     val replace: Sentence,
-    /** Save the replacement value. */
+    /** Save the replacement value: “Replace key”, or “Replace password” for a login. */
     val replaceKey: Sentence,
     /** The old value is already saved. */
     val saved: Sentence,
@@ -169,7 +169,7 @@ data class Page(
     val replacementKeeps: Sentence?,
     /** What is wrong with the new key, if anything. */
     val keyProblem: Sentence?,
-    /** How to draw and enable Replace key. */
+    /** How to draw and enable `labels.replace_key`. */
     val replaceKey: Button,
     /** The list line for a key waiting for a replacement. */
     val awaits: Sentence?,

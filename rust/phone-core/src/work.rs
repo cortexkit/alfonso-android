@@ -526,9 +526,18 @@ impl Work {
         }
         if let Some(chatting) = &mut self.chats.chatting {
             chatting.use_outbox_words(self.outbox_words.clone(), now);
+            chatting.names_the_sign_in(self.features.facts(), now);
         }
         if let Some(doing) = &mut self.doing
             && doing.asks_for_spending_names(self.features.facts())
+        {
+            self.carry(now);
+        }
+        let facts = self.features.facts();
+        let chatting = self.chats.chatting.as_ref();
+        if let Some((computer, id)) = chatting.and_then(|its| its.sign_in_of_the_pause(facts))
+            && let Some(doing) = &mut self.doing
+            && doing.asks_for_a_sign_in(&computer, &id, facts)
         {
             self.carry(now);
         }
@@ -732,6 +741,8 @@ impl Work {
             Report::Left(review, end) => self.left(review, end, now),
             Report::LeavingToSign(review, message) => self.leaving_is_to_be_signed(review, message),
             Report::LeavePrepared(review, prepared) => self.leave_prepared(review, prepared),
+            // Until the loop owns a removal review, no account removal report has a recipient.
+            Report::Removing(_) => {}
             Report::AccountEnded(end) => self.account_has_ended(end, now),
             Report::AccountTrouble(trouble) => self.page.change().account_trouble = trouble,
             report => {

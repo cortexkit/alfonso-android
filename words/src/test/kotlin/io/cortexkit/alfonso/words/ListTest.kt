@@ -84,7 +84,7 @@ class ListTest {
             perm_ask_must_ask_worker_unknown perm_ask_must_ask_something perm_ask_cant_sign perm_ask_changed perm_ask_no_answer
             perm_all_computers perm_only_on folders_title folders_workspaces folders_projects folders_checking history_over
             history_more history_allowed_now history_title history_all_fonsos history_answer history_show_all history_delete_ask
-            perm_sheet_confirm perm_sheet_confirm_many perm_sheet_on perm_sheet_on_and_more perm_sheet_goes_away
+            perm_sheet_confirm perm_sheet_confirm_many perm_sheet_on perm_sheet_on_and_more
             perm_sheet_whole_confirm perm_sheet_some perm_sheet_again_yes perm_sheet_not_signed perm_says perm_here_not_accepted
             perm_scroll_revoke perm_choose_again perm_sheet_none
         """

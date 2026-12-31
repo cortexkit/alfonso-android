@@ -121,6 +121,7 @@ import io.cortexkit.alfonso.bridge.features.ReachAt as ReachAtOfFeatures
 import io.cortexkit.alfonso.bridge.features.ReachPage as ReachPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RecoveryPage as RecoveryPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RefusedMessage as RefusedMessageOfFeatures
+import io.cortexkit.alfonso.bridge.features.RemovedExplanation as RemovedExplanationOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestoreCause as RestoreCauseOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestoreChecklist as RestoreChecklistOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestoreNotice as RestoreNoticeOfFeatures
@@ -290,6 +291,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesReachPage as FlatInFeaturesRea
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPage as FlatInFeaturesRecoveryPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPageVariant as FlatInFeaturesRecoveryPageVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRefusedMessage as FlatInFeaturesRefusedMessage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRemovedExplanation as FlatInFeaturesRemovedExplanation
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreCause as FlatInFeaturesRestoreCause
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreChecklist as FlatInFeaturesRestoreChecklist
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreNotice as FlatInFeaturesRestoreNotice
@@ -1324,6 +1326,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val reviews = places(from.reviews) { inFeaturesReviewPage(it) }
         val held = places(from.held) { inFeaturesHeldAutomation(it) }
         val heldGroups = places(from.heldGroups) { inFeaturesHeldGroup(it) }
+        val removedExplanations = places(from.removedExplanations) { inFeaturesRemovedExplanation(it) }
         FlatInFeaturesAutomationsPage.startInFeaturesAutomationsPage(to)
         FlatInFeaturesAutomationsPage.addView(to, view)
         FlatInFeaturesAutomationsPage.addLines(to, lines)
@@ -1338,6 +1341,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesAutomationsPage.addReviews(to, reviews)
         FlatInFeaturesAutomationsPage.addHeld(to, held)
         FlatInFeaturesAutomationsPage.addHeldGroups(to, heldGroups)
+        FlatInFeaturesAutomationsPage.addRemovedExplanations(to, removedExplanations)
         return FlatInFeaturesAutomationsPage.endInFeaturesAutomationsPage(to)
     }
 
@@ -1486,6 +1490,15 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesHeldGroup.addKey(to, key)
         FlatInFeaturesHeldGroup.addLabel(to, label)
         return FlatInFeaturesHeldGroup.endInFeaturesHeldGroup(to)
+    }
+
+    fun inFeaturesRemovedExplanation(from: RemovedExplanationOfFeatures): Int {
+        val key = all.automations.inAutomationsAutomationKey(from.key)
+        val trouble = all.causes.inCausesTrouble(from.trouble)
+        FlatInFeaturesRemovedExplanation.startInFeaturesRemovedExplanation(to)
+        FlatInFeaturesRemovedExplanation.addKey(to, key)
+        FlatInFeaturesRemovedExplanation.addTrouble(to, trouble)
+        return FlatInFeaturesRemovedExplanation.endInFeaturesRemovedExplanation(to)
     }
 
     fun inFeaturesProjectPage(from: ProjectPageOfFeatures): Int {

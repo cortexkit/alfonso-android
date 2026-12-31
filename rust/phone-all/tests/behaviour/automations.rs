@@ -815,6 +815,49 @@ fn whole_list() -> View {
     }
 }
 
+#[test]
+fn removed_explanations_reach_the_page_with_the_matching_key() {
+    let recording = json(recorded!("flows-causes-v1-pretag4/phone-undo-automation"));
+    let mut bench = Bench::new(whole_list());
+    let watch = bench.watches.pop().expect("the list is watched");
+    let snapshot = json!({
+        "frame": "snapshot",
+        "digest": "d1",
+        "body": {"flows": [], "removed_count": 1},
+    });
+    bench.hears(Event::Frame(watch, bytes(&snapshot)));
+    assert!(bench.page().removed_explanations.is_empty());
+
+    bench.hears(Event::Input(7, OnAutomations::Look(View::Removed)));
+    let last_ask = |bench: &Bench, operation| {
+        bench
+            .asks
+            .iter()
+            .rev()
+            .find(|ask| ask.1 == operation)
+            .unwrap()
+            .0
+    };
+    let ask = last_ask(&bench, "flow.overview");
+    bench.hears(Event::Answered(ask, Ok(bytes(&recording["overview"]))));
+    let key = cards(&bench.page().lines)[0].key.clone();
+    let [explanation] = bench.page().removed_explanations.as_slice() else {
+        panic!("the removed row needs its explanation");
+    };
+    assert_eq!(explanation.key, key);
+    let reason = explanation.trouble.says.clone();
+
+    bench.hears(Event::Input(7, OnAutomations::OpenSheet(key)));
+    let ask = last_ask(&bench, "flow.details");
+    bench.hears(Event::Answered(ask, Ok(bytes(&recording["details"]))));
+    let page = bench.page();
+    assert!(matches!(
+        page.sheet.as_ref().unwrap().details,
+        Details::Here(_)
+    ));
+    assert_eq!(page.standing_explanation.as_ref().unwrap().says, reason);
+}
+
 /// The phone takes 4 MB. A longer answer never arrives, however often it's asked for.
 #[test]
 fn a_list_that_is_too_long_is_said_not_to_be_read_and_is_asked_for_with_pauses() {

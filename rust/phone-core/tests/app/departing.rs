@@ -23,9 +23,9 @@ fn departure_work(world: &World) -> Option<DepartureWork> {
     world.screens.app.as_ref().unwrap().departure_work
 }
 
-fn can_remove(departs: bool) -> (World, ExactPairing) {
+fn can_remove() -> (World, ExactPairing) {
     let mut world = World::new(1, 1);
-    world.departures.are_on = departs;
+    world.departures.holds = true;
     world.comes_to_rest();
     let library = world.net.library().expect("the store is open");
     let computer = public_key(&key_of(0).into()).unwrap();
@@ -53,7 +53,7 @@ fn remove(world: &mut World, step: OnLeaving) -> End {
 }
 
 fn removed() -> (World, ExactPairing) {
-    let (mut world, pairing) = can_remove(true);
+    let (mut world, pairing) = can_remove();
     assert_eq!(remove(&mut world, OnLeaving::Ask), End::Done);
     assert_eq!(remove(&mut world, OnLeaving::Yes), End::Done);
     assert_eq!(departure_work(&world), None, "no job in front");
@@ -62,6 +62,26 @@ fn removed() -> (World, ExactPairing) {
     assert_eq!(departure_work(&world), Some(DepartureWork::Ready));
     no_messages_wait(&world);
     (world, pairing)
+}
+
+#[test]
+fn removal_waits_for_confirmation_but_not_for_the_computer() {
+    let (mut world, pairing) = can_remove();
+    assert_eq!(remove(&mut world, OnLeaving::Ask), End::Done);
+    let library = world.net.library().unwrap();
+    assert_eq!(library.computers().unwrap().len(), 1);
+    assert!(library.list_departures(None).unwrap().is_empty());
+    assert_eq!(departure_work(&world), None);
+    assert!(world.departures.begun.is_empty());
+
+    world.lose_network();
+    assert_eq!(remove(&mut world, OnLeaving::Yes), End::Done);
+    assert!(world.screens.app.as_ref().unwrap().computers.is_empty());
+    let rows = library.list_departures(None).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].pairing, pairing);
+    assert_eq!(rows[0].state, DepartureState::Ready);
+    assert!(world.departures.begun.is_empty());
 }
 
 #[test]
@@ -99,7 +119,8 @@ fn a_departure_stops_waiting_when_the_wall_clock_reaches_its_deadline() {
 
 #[test]
 fn removing_a_computer_with_the_switch_off_keeps_no_departure_or_work() {
-    let (mut world, _) = can_remove(false);
+    let (mut world, _) = can_remove();
+    world.core().departs(false);
     assert_eq!(remove(&mut world, OnLeaving::Ask), End::Done);
     assert_eq!(remove(&mut world, OnLeaving::Yes), End::Done);
     let library = world.net.library().unwrap();
@@ -117,7 +138,7 @@ fn removing_a_computer_with_the_switch_off_keeps_no_departure_or_work() {
 
 #[test]
 fn a_failed_explicit_removal_keeps_the_pairing_and_writes_no_departure() {
-    let (mut world, _) = can_remove(true);
+    let (mut world, _) = can_remove();
     assert_eq!(remove(&mut world, OnLeaving::Ask), End::Done);
     world.core().storage_fails(Some(Error::Full));
     assert_eq!(
@@ -142,6 +163,7 @@ fn a_job_replies_only_after_the_departure_readiness_has_been_refreshed() {
         let job = world.command(Kind::SendWhatWaits);
         world.run(SECOND);
         assert_eq!(world.departures.begun, [FIRST]);
+        let mut before = world.screens.app.as_ref().unwrap().clone();
         let library = world.net.library().unwrap();
         let attempt = library.reserve_departure(&pairing).unwrap().unwrap();
         assert!(library.settle_departure(&attempt, outcome).unwrap());
@@ -156,6 +178,10 @@ fn a_job_replies_only_after_the_departure_readiness_has_been_refreshed() {
         assert!(is_over(&world, job));
         assert_eq!(departure_work(&world), still_waits, "{outcome:?}");
         no_messages_wait(&world);
+        if outcome == DepartureOutcome::Unknown {
+            before.departure_work = None;
+            assert_eq!(world.screens.app.as_ref(), Some(&before));
+        }
     }
 }
 
@@ -184,7 +210,7 @@ fn the_account_ending_clears_departure_work() {
 
 /// The app is closed and nothing waits in it.
 fn closed(mut world: World) -> World {
-    world.departures.are_on = true;
+    world.departures.holds = true;
     world.go_back();
     world.run(MINUTE);
     world.end_core();
@@ -253,17 +279,28 @@ fn a_job_with_only_a_departure_lasts_as_long_as_that_and_no_longer() {
 }
 
 #[test]
-fn without_the_switch_no_job_tells_anybody() {
-    const { assert!(!phone_core::DEPARTS, "it isn't ready for the app") };
-    let mut world = closed(at_rest(1));
-    world.departures.are_on = false;
+fn the_app_switch_lets_a_job_finish_the_removal_after_a_restart() {
+    let (mut world, pairing) = removed();
+    world.end_core();
     let job = begins(&mut world);
-    assert!(is_over(&world, job));
-    world.run(HOUR);
-    assert_eq!(
-        (world.departures.begun, world.departures.stopped),
-        (vec![], vec![])
+    assert_eq!(world.departures.begun, [FIRST]);
+    assert!(!is_over(&world, job));
+    waits_for_nobody(&world);
+
+    let library = world.net.library().unwrap();
+    let attempt = library.reserve_departure(&pairing).unwrap().unwrap();
+    assert!(
+        library
+            .settle_departure(&attempt, DepartureOutcome::Confirmed)
+            .unwrap()
     );
+    attempt.release();
+    world.report(Report::Departed(FIRST));
+    world.settle();
+    assert!(is_over(&world, job));
+    assert_eq!(departure_work(&world), None);
+    assert!(world.departures.stopped.is_empty());
+    waits_for_nobody(&world);
 }
 
 /// A message is on its way, too, and neither of the two ends the job for the other one.

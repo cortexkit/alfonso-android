@@ -633,6 +633,29 @@ fn a_later_session_can_deliver_a_departure_that_was_not_offered() {
     );
 }
 
+#[test]
+fn an_unsupported_departure_is_tried_on_later_occasions_until_it_expires() {
+    let leaver = FakeLeaver::default();
+    let mut scene = Scene::departing(Some(&leaver), true);
+    let its = Removed::from(&scene, 1);
+    leaver.then(DepartureOutcome::Unsupported);
+    opens(&mut scene);
+    scene.pass(SECOND);
+    assert_eq!(its.state(&scene.phone.store), Some(DepartureState::Dormant));
+    assert_eq!(leaver.attempts().len(), 1);
+
+    scene.phone.passes(THIRTY_DAYS - 1);
+    leaver.then(DepartureOutcome::Unsupported);
+    passes_an_occasion(&mut scene, 1);
+    assert_eq!(its.state(&scene.phone.store), Some(DepartureState::Dormant));
+    assert_eq!(leaver.attempts().len(), 2);
+
+    scene.phone.passes(1);
+    passes_an_occasion(&mut scene, 2);
+    assert_eq!(its.state(&scene.phone.store), None);
+    assert_eq!(leaver.attempts().len(), 2);
+}
+
 /// The phone has lain in a drawer without a network. Nothing can be said about whether the computer has heard anything, and nothing is.
 #[test]
 fn what_is_too_old_goes_without_a_network() {

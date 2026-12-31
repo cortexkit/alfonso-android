@@ -32,7 +32,7 @@ Only the files that the tests of this crate read are here.
 | `ask-form-v1.1` | prefrontal | `ask-form-v1.4` | `914bbce6d6072fc76e9f46957fcb2b6979377097` | `ask.list_pending_for_user`, `ask.get` |
 | `ask-thread-delivered-v1` | prefrontal | `ask-thread-delivered-vectors-v1` | `38dfcdb235d3db276771fb43873567ad1823f9e1` | `ask.watch_pending_for_user` |
 | `phone-watch-v1.3` | prefrontal, `phone-watch-v1` | `phone-watch-v1.11` | `021e2fc34204e3fc318dd6f15985e861ebf0e8cb` | `ask.watch_pending_for_user`, `rooms.watch_for_user` |
-| `phone-watch-vectors-v1` | prefrontal, `phone-watch-v1` | `phone-watch-v1.12` | `fcf3f4f79fd311c2095f4eb1e61055bcf630b9f0` | `ask.watch_pending_for_user` |
+| `phone-watch-vectors-v1` | prefrontal, `phone-watch-v1` | — | `d6735e8abb234815c97058490159ba0a51fb3b1e` | `ask.watch_pending_for_user` |
 | `rooms-operator-hub-v1` | prefrontal | — | `ed4373fd1def74a2b53b48b72f4e5d9e80fcc490` | `rooms.list_for_user`, `rooms.watch_for_user` |
 | `rooms-operator-read-v1` | prefrontal | `rooms-operator-read-v1` | `564e106845b96759be63e003ab0cb3aa046a415d` | one row of `rooms.list_for_user` |
 | `shared-rooms-replies-v1/rooms-operator-v1` | prefrontal | — | `53d8cf361025d63fd1a8a595a3722f27b631189b` | `rooms.list_for_user`, `rooms.watch_for_user` |
@@ -42,12 +42,12 @@ Only the files that the tests of this crate read are here.
 | `basal-flow-install-cards-v1.13` | basal | `basal-flow-install-cards-v1.13` | `85a8c02321b4c69cfe156a81c9b6002022bcd1a1` | what Automations files for one that came with its Fonso from another computer: the author without a scope |
 | `consent-watch-pending-v1` | cingulate | `consent-plain-names-v1` | `4647a01bad585dbe5b04955dd2308223466bc2c5` | `consent.watch_pending` |
 | `flow-decision-phone-v1` | cingulate | `consent-plain-names-v1` | `4647a01bad585dbe5b04955dd2308223466bc2c5` | `consent.list_pending` |
-| `session-cards-v1` | cingulate | — | `265db8dac22c65b6298ee2ded9dc3b8a20fe114a` | `consent.list_pending`, `consent.watch_pending` |
+| `session-cards-v1` | cingulate | — | `a19a6f359b6bf63bcc56ba73c93c93ac775e7fa6` | `consent.list_pending`, `consent.watch_pending` |
 | `cingulate-presence-v1` | cingulate, `presence-v2` | none told, Cingulate 0.15.0 | see its `SHA256SUMS` | `presence.report` |
 | `android-approval-key-v1` | callosum | the folder's name | see its `SHA256SUMS` | `callosum.consent_key_status`, `callosum.consent_key_register` |
 | `android-proof-v1.1` | callosum | `android-proof-vectors-v1.1` | `7c9d10f716717bffd964b4e40bd498e4d44b3dd6` | `callosum.own_proof_read` |
 | `restore-status-v1` | Connected Devices | none | see its `SHA256SUMS` | paired-phone restore reads, ticks and catalog |
-| `restore-run-v1` | CortexKit service (`subconscious`) | none | `aea573254e0b9c89dc9abb26621de127c73a40e6` | undoing status and a watch's snapshots |
+| `restore-run-v1` | CortexKit service (`subconscious`) | none | `1873219f3e96731a524d5b4258d8f1ee584891e0` | undoing status and a watch's snapshots |
 | `restore-run-v1-before-0.25.56` | CortexKit service (`subconscious`) | none | earlier Android copy | undoing status that still carries a cause on the run |
 | `push-auth-v1` | prefrontal | none yet | `33d0b7c77afe5455d72416996e06467e50ae1a9d` | `push.sender_keys`, `push.sender_key_ack` |
 | `push-sender-keys-v2` | prefrontal | none yet, recorded as `push-sender-keys-v2-pretag` | see its `SHA256SUMS` | `push.sender_keys` with `ack_members`, `push.sender_key_ack` with the phone's own key |
@@ -55,8 +55,8 @@ Only the files that the tests of this crate read are here.
 | `push-secret-v1` | claustrum | `push-secret-v1` | see its `SHA256SUMS` | `push.secrets_read`, and what each secret is |
 | `vault-wire-contract-v1` | claustrum | none | see below | `secret.phone_keys_register`, the answers of `secret.approve`, refusals of both |
 | `phone-attachments-v3` | occipital | the folder's name | `520e8488a7c58da13e4c6d9104d732695cc9e0df` | `attachments` in `session.details` |
-| `page-bundle-v1` | prefrontal | none | `02c5d1191cd091399abbb16a9860f1515454121b` | `page.bundle` for a file of a chat, and the manifests |
-| `page-bundle-ask-v1.1` | prefrontal | `page-bundle-vectors-v1.1` | `02c5d1191cd091399abbb16a9860f1515454121b` | `page.bundle` for a document of a question |
+| `page-bundle-v1` | prefrontal | none | `d6735e8abb234815c97058490159ba0a51fb3b1e` | `page.bundle` for a file of a chat, and the manifests |
+| `page-bundle-ask-v1.1` | prefrontal | none | `d6735e8abb234815c97058490159ba0a51fb3b1e` | `page.bundle` for a document of a question |
 
 `push-auth-v1` has the `SHA256SUMS` of its owner, which also names files that no test here reads. The whole folder is in
 `phone-alerts`.

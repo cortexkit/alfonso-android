@@ -147,7 +147,8 @@ object ApprovalWords {
             ?: say(whoDid(settled.by, R.string.approval_you_declined, R.string.approval_other_device_declined, R.string.approval_fonso_declined, R.string.approval_declined))
         is Ending.Unclear -> answered(how.text, settled.by) ?: say(R.string.approval_unclear)
         Ending.Expired -> say(R.string.approval_expired_unanswered)
-        Ending.Withdrawn -> say(R.string.approval_withdrawn)
+        // No invented page has ended with a Stop. The recorded ones bring the shared words.
+        Ending.Withdrawn, Ending.PersonStopped -> say(R.string.approval_withdrawn)
         Ending.AccessAdded -> say(R.string.approval_access_added)
         Ending.ApprovalRecorded -> say(R.string.approval_recorded)
     }
@@ -168,7 +169,7 @@ object ApprovalWords {
         when (settled.how) {
             is Ending.Allowed -> {}
             is Ending.Declined, is Ending.Unclear, Ending.Expired, Ending.Withdrawn, Ending.AccessAdded,
-            Ending.ApprovalRecorded -> return null
+            Ending.PersonStopped, Ending.ApprovalRecorded -> return null
         }
         return when (val outcome = settled.outcome) {
             null -> say(R.string.outcome_waiting)

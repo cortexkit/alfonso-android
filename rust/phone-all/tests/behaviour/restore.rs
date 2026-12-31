@@ -257,8 +257,11 @@ fn restore_recordings_as_pages() {
     assert_eq!(facts, "  todo_1 Some(false); cause=true");
     pages.push(page);
     let events: Value = serde_json::from_str(WATCH_CASES).unwrap();
-    let (facts, page) = hears(&mut phone, &events["events"][1]["status"]);
+    let interrupted = &events["events"][1]["status"];
+    let (facts, page) = hears(&mut phone, interrupted);
     assert!(facts.contains("alive=Some(false)"), "{facts}");
+    let current = Known::new().hears(interrupted).unwrap().run.unwrap();
+    assert_eq!(current.backup_made_at_ms, Some(1_798_289_940_000));
     pages.push(page);
     assert_eq!(pages.join("\n\n"), RECORDED_PAGES);
 
@@ -268,6 +271,10 @@ fn restore_recordings_as_pages() {
         frame(&mut phone, watch, &status);
         let known = rules.hears(&status).unwrap().run.unwrap();
         assert_eq!((known.undoing, known.bytes), (Some(true), None));
+        assert_eq!(
+            known.backup_made_at_ms,
+            (!has_cause).then_some(1_798_289_940_000)
+        );
         let run = phone.page().run.as_ref().unwrap();
         assert_eq!(text(&run.heading), "Undoing the restore");
         assert!(run.phase.is_none() && run.progress.is_none());

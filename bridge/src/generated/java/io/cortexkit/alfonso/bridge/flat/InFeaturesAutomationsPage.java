@@ -80,6 +80,11 @@ public final class InFeaturesAutomationsPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InFeaturesHeldGroup.Vector heldGroupsVector() { return heldGroupsVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesHeldGroup.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesHeldGroup.Vector heldGroupsVector(io.cortexkit.alfonso.bridge.flat.InFeaturesHeldGroup.Vector obj) { int o = __offset(40); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean heldGroupsSame() { int o = __offset(42); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRemovedExplanation removedExplanations(int j) { return removedExplanations(new io.cortexkit.alfonso.bridge.flat.InFeaturesRemovedExplanation(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRemovedExplanation removedExplanations(io.cortexkit.alfonso.bridge.flat.InFeaturesRemovedExplanation obj, int j) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int removedExplanationsLength() { int o = __offset(44); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRemovedExplanation.Vector removedExplanationsVector() { return removedExplanationsVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesRemovedExplanation.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRemovedExplanation.Vector removedExplanationsVector(io.cortexkit.alfonso.bridge.flat.InFeaturesRemovedExplanation.Vector obj) { int o = __offset(44); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInFeaturesAutomationsPage(FlatBufferBuilder builder,
       int viewOffset,
@@ -101,8 +106,10 @@ public final class InFeaturesAutomationsPage extends Table {
       int heldOffset,
       boolean heldSame,
       int heldGroupsOffset,
-      boolean heldGroupsSame) {
-    builder.startTable(20);
+      boolean heldGroupsSame,
+      int removedExplanationsOffset) {
+    builder.startTable(21);
+    InFeaturesAutomationsPage.addRemovedExplanations(builder, removedExplanationsOffset);
     InFeaturesAutomationsPage.addHeldGroups(builder, heldGroupsOffset);
     InFeaturesAutomationsPage.addHeld(builder, heldOffset);
     InFeaturesAutomationsPage.addReviews(builder, reviewsOffset);
@@ -126,7 +133,7 @@ public final class InFeaturesAutomationsPage extends Table {
     return InFeaturesAutomationsPage.endInFeaturesAutomationsPage(builder);
   }
 
-  public static void startInFeaturesAutomationsPage(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startInFeaturesAutomationsPage(FlatBufferBuilder builder) { builder.startTable(21); }
   public static void addView(FlatBufferBuilder builder, int viewOffset) { builder.addOffset(0, viewOffset, 0); }
   public static void addLines(FlatBufferBuilder builder, int linesOffset) { builder.addOffset(1, linesOffset, 0); }
   public static int createLinesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
@@ -161,6 +168,9 @@ public final class InFeaturesAutomationsPage extends Table {
   public static int createHeldGroupsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startHeldGroupsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addHeldGroupsSame(FlatBufferBuilder builder, boolean heldGroupsSame) { builder.addBoolean(19, heldGroupsSame, false); }
+  public static void addRemovedExplanations(FlatBufferBuilder builder, int removedExplanationsOffset) { builder.addOffset(20, removedExplanationsOffset, 0); }
+  public static int createRemovedExplanationsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startRemovedExplanationsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInFeaturesAutomationsPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // view

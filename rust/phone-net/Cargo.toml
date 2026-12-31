@@ -32,6 +32,7 @@ phone-store = { path = "../phone-store" }
 phone-wire = { path = "../phone-wire" }
 # With the features that the client library has chosen for its own requests.
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots-no-provider"] }
+remove-computer.workspace = true
 # What does the encryption for the driver's own requests. The client library names its own for its connections.
 rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "prefer-post-quantum", "std"] }
 serde = { workspace = true }

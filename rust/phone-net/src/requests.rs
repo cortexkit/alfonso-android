@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use phone_core::Report;
+use phone_devices::account_removal::DeviceRecordOffer;
 use phone_join::{Answer, Event, Millis, ProxyTrouble, Request, Secret};
 use reqwest::header::{
     ACCEPT, CONTENT_TYPE, DATE, HeaderMap, HeaderName, HeaderValue, RETRY_AFTER, USER_AGENT,
@@ -52,6 +53,32 @@ pub(crate) struct CallAnswer {
 }
 
 impl Requests {
+    /// Reads only the feature header. Nothing needs the record itself.
+    pub async fn removal_offer(&self, address: Url, token: &str) -> Option<DeviceRecordOffer> {
+        if proxy::unusable_for(&address) {
+            return None;
+        }
+        let response = self
+            .account_request(self.client_for(true)?, Method::GET, address)
+            .bearer_auth(token)
+            .send()
+            .await
+            .ok()?;
+        if response.status() != 200 {
+            return None;
+        }
+        let features = response.headers().get_all("ck-account-features");
+        // A list can be split across header lines. No line is retained or recorded.
+        let advertised = features.iter().any(|value| {
+            DeviceRecordOffer::from_features(value.to_str().ok()) == DeviceRecordOffer::Advertised
+        });
+        Some(if advertised {
+            DeviceRecordOffer::Advertised
+        } else {
+            DeviceRecordOffer::Withdrawn
+        })
+    }
+
     pub fn new(address: &str) -> Self {
         let base = Url::parse(address).ok();
         Self {

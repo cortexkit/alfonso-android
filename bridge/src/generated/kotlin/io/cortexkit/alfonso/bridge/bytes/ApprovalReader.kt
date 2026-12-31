@@ -560,6 +560,7 @@ internal class ApprovalReader(private val all: DownReader) {
         FlatInApprovalEndingVariant.Expired -> EndingOfApproval.Expired
         FlatInApprovalEndingVariant.Withdrawn -> EndingOfApproval.Withdrawn
         FlatInApprovalEndingVariant.AccessAdded -> EndingOfApproval.AccessAdded
+        FlatInApprovalEndingVariant.PersonStopped -> EndingOfApproval.PersonStopped
         else -> throw BadBytes("EndingOfApproval $variant")
     }
 

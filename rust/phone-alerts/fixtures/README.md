@@ -9,7 +9,7 @@ here. Don't edit a file to make a test pass; copy a newer set and change its lin
 |---|---|---|---|
 | `push-plaintext-v1` | prefrontal | none yet | the sealed texts of questions, approvals, reviews and rooms |
 | `user-notice-push-v1` | prefrontal | commit `4932b9ae166cfa287625c9f1906719f7a6fd8648` | notices and their hourly summary |
-| `notice-words-v1` | Agent Coordination (`prefrontal`) | commit `a956bee4902bddad10db2866b6657989f9415f7f` | notices with and without phrases in the sealed text; only `push.json` is read here |
+| `notice-words-v1` | Agent Coordination (`prefrontal`) | commit `d6735e8abb234815c97058490159ba0a51fb3b1e` | notices with and without phrases in the sealed text; `push.json` is unchanged at this commit and is the only file read here |
 | `agent-message-push-v1` | prefrontal | commit `4932b9ae166cfa287625c9f1906719f7a6fd8648` | messages of a Fonso |
 | `push-confirmation-waiting-v1` | prefrontal | none yet | "Verify it's you", and its end |
 | `elicitation-push-scope-v1` | prefrontal | none yet | the id of an approval that is different for each computer |

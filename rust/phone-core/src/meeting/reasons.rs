@@ -59,8 +59,10 @@ fn of_a_note(note: &Note, facts: &Facts) -> Option<PermissionTrouble> {
             computer,
             module,
             why,
+            ..
         } => (computer, Some(&module.id), why),
         Note::NotYetRead { .. }
+        | Note::StillStarting { .. }
         | Note::NotKept { .. }
         | Note::ModuleIncomplete { .. }
         | Note::RowsUnreadable { .. } => return None,

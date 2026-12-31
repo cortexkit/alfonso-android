@@ -21,11 +21,10 @@ text “Run “magick identify”, In the folder harbour-walk, studio, studio: R
     32,489 296x36 in 2 lines studio: Revoke pending. Access may still be allowed.
     32,525 174x18 It ends when the print is done.
     32,543 296x36 in 2 lines It still counts on studio until the change is confirmed there.
-text “Run “magick identify”, In the folder harbour-walk, studio, studio: It isn’t known whether this was revoked., It still counts on studio until the change is confirmed there.”  32,619 211.3x131
+text “Run “magick identify”, In the folder harbour-walk, studio, studio: It isn’t known whether this was revoked. It may still be allowed.”  32,619 211.3x95
     32,619 156.7x21 Run “magick identify”
     32,640 158.3x20 In the folder harbour-walk
     32,660 36.3x18 studio
-    32,678 211.3x36 in 2 lines studio: It isn’t known whether this was revoked.
-    32,714 211.3x36 in 2 lines It still counts on studio until the change is confirmed there.
-button “Revoke, Run “magick identify”, Revoke”  255.3,667.3 72.7x34
-    268.3,676.3 46.7x16.3 Revoke
+    32,678 211.3x36 in 2 lines studio: It isn’t known whether this was revoked. It may still be allowed.
+button “Revoke, Run “magick identify”, Revoke”  255.3,649.3 72.7x34
+    268.3,658.3 46.7x16.3 Revoke

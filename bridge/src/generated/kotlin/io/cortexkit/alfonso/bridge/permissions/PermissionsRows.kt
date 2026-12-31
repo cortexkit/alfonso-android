@@ -241,6 +241,12 @@ data class Row(
      * whatever a single [Place] says.
      */
     val revoked: Boolean,
+    /**
+     * The one computer on which it was removed, if that removal was meant for this computer alone and the others keep
+     * it as far as anybody knows. `null` as well while a removal is on its way to another one, or has perhaps arrived
+     * there: after a revoke for all computers, the first answer speaks only about the computer that gives it.
+     */
+    val removedOnlyOn: ComputerKey?,
     /** What the person can do with it here. */
     val offer: Offer,
 ) {
@@ -841,6 +847,22 @@ sealed interface Note {
         override fun toString() = "NotAllowed(..)"
     }
 
+    /**
+     * It has just started, and its newest list said that some of its modules aren't there yet. It can't name them. What
+     * was known of them before stays on the page, and what wasn't is missing without a trace, so **an empty list
+     * doesn't mean then that nothing is allowed.** `Permissions::wake` reads it again by itself.
+     */
+    data class StillStarting(
+        /** The computer. */
+        val computer: ComputerName,
+        /**
+         * It's been so for more than five minutes. Maybe a module never comes up, so it isn't called a start any more.
+         */
+        val takesLong: Boolean,
+    ) : Note {
+        override fun toString() = "StillStarting(..)"
+    }
+
     /** The module is off, and its rows are those from the last time that Approvals could read them. */
     data class ModuleOff(
         /** The computer. */
@@ -859,6 +881,12 @@ sealed interface Note {
         val computer: ComputerName,
         /** The module. */
         val module: Module,
+        /**
+         * Rows from an earlier reading of this module stand on the same page. They can be out of date. Without them,
+         * everything that the module allows may be missing. On the page of one holder only the rows of that holder
+         * count.
+         */
+        val hasOlderRows: Boolean,
     ) : Note {
         override fun toString() = "ModuleUnread(..)"
     }
@@ -983,7 +1011,10 @@ data class HolderPage(
      * disk. Its presence says whether any of them has a list, even if it gives this holder nothing.
      */
     val checkedAt: Long?,
-    /** As in [Page.notes]. What isn't known may belong to this holder, too. */
+    /**
+     * As in [Page.notes]. What isn't known may belong to this holder, too. Only [Note.ModuleUnread] can differ, because
+     * it says whether this very page has older rows.
+     */
     val notes: List<Note>,
     /** As in [Page.said]. */
     val said: List<Said>,

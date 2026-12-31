@@ -267,10 +267,12 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
     }
 
     fun inApprovalwordsLeftOut(from: LeftOutOfApprovalwords): Int {
+        val heading = from.heading?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val command = from.command?.let { text(it) } ?: 0
         val paths = places(from.paths) { text(it) }
         val pattern = from.pattern?.let { text(it) } ?: 0
         FlatInApprovalwordsLeftOut.startInApprovalwordsLeftOut(to)
+        FlatInApprovalwordsLeftOut.addHeading(to, heading)
         FlatInApprovalwordsLeftOut.addCommand(to, command)
         FlatInApprovalwordsLeftOut.addPaths(to, paths)
         FlatInApprovalwordsLeftOut.addPattern(to, pattern)

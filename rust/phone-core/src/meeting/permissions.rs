@@ -13,6 +13,7 @@
 //! | driver: an answer, a refusal | rules, then keeper | all that the reading was for have come back with it | [`permissions_answered`](Meeting::permissions_answered) |
 //! | driver, keeper: a reading was given up, or its session is over | | what it was for waits again | [`permissions_brought_nothing`](Meeting::permissions_brought_nothing) |
 //! | driver: it has failed or was too slow | rules `NoAnswer` | the same, unless it has waited for half a minute | [`permissions_were_waited_for`](Meeting::permissions_were_waited_for) |
+//! | rules: a computer that has just started is due once more | keeper `MustRead` | only while the page of the permissions itself is in front | [`permissions_tick`](Meeting::permissions_tick) |
 //! | half a minute | rules `NoAnswer` | only while no list of this computer is on its way | [`permissions_tick`](Meeting::permissions_tick) |
 //! | the person has said yes | [`Doing`](crate::doing::Doing), as a [`Fact`] | each call once | [`on_permissions`](Meeting::on_permissions) |
 //! | the end of such a call | rules | | [`revoke_ended`](Meeting::revoke_ended) |
@@ -803,11 +804,22 @@ impl Meeting {
         let event = match taken.unexpected {
             Some(why) => {
                 self.note_permissions(computer, PermissionsNote::Unreadable(why.to_string()));
-                Event::Failed(id)
+                // A list can have something odd in it and count all the same.
+                match self.permissions_have_a_list_of(computer) {
+                    true => Event::Answered(id),
+                    false => Event::Failed(id),
+                }
             }
             None => Event::Answered(id),
         };
         self.tell(event, now);
+    }
+
+    /// Whether the last reading of this computer has brought its list. Otherwise the rules say that it's silent.
+    fn permissions_have_a_list_of(&self, computer: &ComputerKey) -> bool {
+        let notes = self.allowed.rules.page().notes;
+        let is_silent = |note: &phone_permissions::Note| matches!(note, phone_permissions::Note::Silent { computer: its, .. } if its.key == *computer);
+        !notes.iter().any(is_silent)
     }
 
     /// Passes the code on, because one of them has a sentence of its own on the page, and the reason beside it.
@@ -911,8 +923,20 @@ impl Meeting {
         let is_due = |key: &ComputerKey| self.allowed.shows(key) && !self.allowed.reads_from(key);
         let computers = self.computers.iter().filter(|its| is_due(&its.key));
         let waiting = computers.flat_map(|its| its.lists.waiting.iter().map(|one| one.until));
-        let times = [writes_at, self.allowed.changes_at, waiting.min()];
+        let times = [
+            writes_at,
+            self.allowed.changes_at,
+            waiting.min(),
+            self.the_starting_are_read_at(),
+        ];
         times.into_iter().flatten().min()
+    }
+
+    /// When the rules want to look again at computers that are still starting. **A page of a feature doesn't count,** because it says nothing
+    /// about them.
+    fn the_starting_are_read_at(&self) -> Option<Millis> {
+        let is_open = self.allowed.open.is_some() && self.permissions_are_read();
+        is_open.then(|| self.allowed.rules.next_wake()).flatten()
     }
 
     /// Nothing but the time has come, and nothing else waits.
@@ -924,6 +948,16 @@ impl Meeting {
         if self.allowed.changes_at.is_some_and(|at| at <= now.steady) {
             self.allowed.changes_at = None;
             self.allowed.is_old = true;
+        }
+        if self
+            .the_starting_are_read_at()
+            .is_some_and(|at| at <= now.steady)
+        {
+            // After some minutes the page says it otherwise, also when nothing is to be read.
+            self.allowed.may_differ();
+            for ask in self.allowed.rules.wake(now.steady) {
+                self.waits_for_a_list(ask, now);
+            }
         }
         for its in &mut self.computers {
             if !self.allowed.shows(&its.key) {
@@ -1009,7 +1043,7 @@ impl Meeting {
         let open = allowed.open.as_ref()?;
         allowed.is_old = false;
         let rules = &allowed.rules;
-        let (shown, changes_at) = match &open.form {
+        let (mut shown, changes_at) = match &open.form {
             PermissionsForm::Holders => (PermissionsShown::Holders(rules.page()), None),
             PermissionsForm::Holder(holder) => {
                 let page = rules.holder(holder, now.real);
@@ -1040,7 +1074,7 @@ impl Meeting {
         };
         let asking = rules.asking();
         let (words, ages_at) =
-            wording::of_the_page(&shown, asking, cannot_sign.as_ref(), known, now);
+            wording::of_the_page(&mut shown, asking, cannot_sign.as_ref(), known, now);
         let left = changes_at.map(|at| at.saturating_sub(now.real));
         let changes_at = left.map(|left| now.steady.saturating_add(left));
         // How old the list is stands on the page, too, and changes with every minute at first.

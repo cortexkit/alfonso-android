@@ -279,7 +279,7 @@ class HistoryTest : ScreenTest() {
         val heard = ArrayList<OnHistory>()
         screen({ Shown(its, { heard += it }, {}, actions) }) {
             press("Copy details")
-            onNodeWithContentDescription("Done, Not deleted. laptop refused it.").performTouchInput { click() }
+            onNodeWithContentDescription("Done, laptop refused, so the history there wasn’t deleted.").performTouchInput { click() }
         }
         assertEquals(listOf(newer.details), copied)
         assertEquals(listOf<OnHistory>(OnHistory.PutAway(laptop.key)), heard)

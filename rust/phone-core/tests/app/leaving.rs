@@ -1141,8 +1141,17 @@ fn a_removed_computer_can_be_paired_again_and_the_last_one_leaves_the_page_of_an
             world.account,
             "still signed in, and the next pairing needs the list"
         );
-        assert!(world.screens.proof_keys.is_empty(), "{keys:?} are over");
+        assert!(!keys.is_empty());
+        assert_eq!(
+            world.screens.proof_keys, keys,
+            "the departure may still need the old proof"
+        );
         world.pairs(0);
+        world.run(SECOND);
+        assert!(
+            world.screens.proof_keys.is_disjoint(&keys),
+            "the new pairing retires the old proof"
+        );
     }
 }
 

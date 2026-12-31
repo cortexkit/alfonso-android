@@ -4,6 +4,7 @@
 //! has said that it's the person. What stands here can only stop one: when the phone was locked meanwhile, or when its ten
 //! seconds are over.
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use phone_approval::{
@@ -321,6 +322,36 @@ impl Doing {
             self.look_for_spending_names(computer, which, call, READING);
         }
         is_reading
+    }
+
+    /// The same for a chat that is paused at the spending limit of this sign-in, as long as nobody knows what the person calls it. Returns
+    /// whether the list is read now.
+    pub fn asks_for_a_sign_in(
+        &mut self,
+        computer: &ComputerKey,
+        id: &str,
+        facts: &phone_feature::Facts,
+    ) -> bool {
+        let its = facts.computer_with_key(computer);
+        let Some((session, its)) = its.and_then(|its| Some((its.session?, its))) else {
+            return false;
+        };
+        let call = NamesOf::Saved.call();
+        let known = &mut self.approvals.spending_names;
+        let is_named = (known.saved.get(computer)).is_some_and(|names| names.contains_key(id));
+        if is_named || its.offers.of(call.service, call.operation) != phone_feature::Offer::Yes {
+            return false;
+        }
+        let asked = known.asked_for_chats.entry(computer.clone());
+        let (asked_in, ids) = asked.or_default();
+        if *asked_in != session {
+            (*asked_in, *ids) = (session, BTreeSet::new());
+        }
+        if !ids.insert(id.to_owned()) {
+            return false;
+        }
+        self.look_for_spending_names(computer.clone(), NamesOf::Saved, call, READING);
+        true
     }
 
     pub(super) fn spending_names_were_read(

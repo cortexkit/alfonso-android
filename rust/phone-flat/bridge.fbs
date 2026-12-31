@@ -1678,6 +1678,7 @@ enum InApprovalEndingVariant : ubyte {
   Expired,
   Withdrawn,
   AccessAdded,
+  PersonStopped,
 }
 
 enum InApprovalBy : ubyte {
@@ -3258,6 +3259,7 @@ enum InPermissionsNoteVariant : ubyte {
   NotYetRead,
   Silent,
   NotAllowed,
+  StillStarting,
   ModuleOff,
   ModuleUnread,
   NotKept,
@@ -11762,6 +11764,7 @@ table InApprovalwordsSettledWords {
 }
 
 table InApprovalwordsLeftOut {
+  heading: InSentencesSentence;
   command: string;
   paths: [string];
   pattern: string;
@@ -13785,8 +13788,10 @@ table InPermissionsNote {
   variant: InPermissionsNoteVariant;
   computer: InPermissionsComputerName;
   since: long = null;
+  takes_long: bool;
   module: InPermissionsModule;
   read_at: long = null;
+  has_older_rows: bool;
   count: uint;
 }
 
@@ -13849,6 +13854,7 @@ table InPermissionsRow {
   places: [InPermissionsPlace];
   elsewhere: [InPermissionsElsewhere];
   revoked: bool;
+  removed_only_on: string;
   offer: InPermissionsOffer;
 }
 
@@ -17245,6 +17251,7 @@ table InFeaturesAutomationsPage {
   held_same: bool;
   held_groups: [InFeaturesHeldGroup];
   held_groups_same: bool;
+  removed_explanations: [InFeaturesRemovedExplanation];
 }
 
 table InAutomationsView {
@@ -17926,6 +17933,11 @@ table InFeaturesHeldAutomation {
 table InFeaturesHeldGroup {
   key: InAutomationsGroupKey (required);
   label: InSentencesSentence (required);
+}
+
+table InFeaturesRemovedExplanation {
+  key: InAutomationsAutomationKey (required);
+  trouble: InCausesTrouble (required);
 }
 
 table InFeaturesProjectPage {
@@ -20089,7 +20101,7 @@ table InPackagewordsComputerSays {
   review: InSentencesSentence;
   chosen: InSentencesSentence;
   versions: [InPackagewordsVersionSays];
-  check: [PairOfInSentencesSentenceAndMaybeNamed1575];
+  check: [PairOfInSentencesSentenceAndMaybeNamed1576];
 }
 
 table InPackagewordsVersionSays {
@@ -20100,7 +20112,7 @@ table InPackagewordsVersionSays {
   state: InSentencesSentence (required);
   update: [InSentencesSentence];
   came_by_itself: InSentencesSentence;
-  needed: PairOfInSentencesSentenceAndListNamed1575InOrder;
+  needed: PairOfInSentencesSentenceAndListNamed1576InOrder;
   memory: [InPackagewordsLine];
   github: [InPackagewordsFact];
   users: InPackagewordsUsersSays;
@@ -20249,7 +20261,7 @@ table InPackagewordsPluginSays {
   no_service: InSentencesSentence;
   sign_ins: InPackagewordsFact;
   scopes: InPackagewordsScopesSays;
-  changes: PairOfInSentencesSentenceAndListNamed1891InOrder;
+  changes: PairOfInSentencesSentenceAndListNamed1892InOrder;
   keeps_access: InSentencesSentence;
 }
 
@@ -20276,7 +20288,7 @@ table InPackagewordsScopeSays {
 table InPackagewordsNotesSays {
   title: InSentencesSentence (required);
   by: InSentencesSentence (required);
-  versions: [PairOfInPackagewordsLineAndListNamed1576InOrder];
+  versions: [PairOfInPackagewordsLineAndListNamed1577InOrder];
   missing: InSentencesSentence;
 }
 
@@ -22783,7 +22795,7 @@ table PairOfInPackagewordsLineAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInPackagewordsLineAndListNamed1576InOrder {
+table PairOfInPackagewordsLineAndListNamed1577InOrder {
   first: InPackagewordsLine (required);
   second: [InInstallProse];
 }
@@ -22798,12 +22810,12 @@ table PairOfInSentencesSentenceAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInSentencesSentenceAndListNamed1575InOrder {
+table PairOfInSentencesSentenceAndListNamed1576InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsLine];
 }
 
-table PairOfInSentencesSentenceAndListNamed1891InOrder {
+table PairOfInSentencesSentenceAndListNamed1892InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsChangeSays];
 }
@@ -22813,7 +22825,7 @@ table PairOfInSentencesSentenceAndMaybeNamed14 {
   second: InSentencesSentence;
 }
 
-table PairOfInSentencesSentenceAndMaybeNamed1575 {
+table PairOfInSentencesSentenceAndMaybeNamed1576 {
   first: InSentencesSentence (required);
   second: InPackagewordsLine;
 }

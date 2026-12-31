@@ -17,7 +17,8 @@ pub struct PermissionsWords {
     pub list: Option<ListWords>,
     /// Those of a page about one holder.
     pub holder: Option<HolderPageWords>,
-    /// What isn't known, one for each note of the page, in the same order.
+    /// What isn't known, one for each note of the page, in the same order. What stands in the place of an empty list isn't among them, and
+    /// not among the notes of the page either.
     pub notes: Vec<PermissionLines>,
     /// The name of the computer of each sentence that a module has said after a revoke, in the same order.
     pub said: Vec<Sentence>,
@@ -51,7 +52,8 @@ pub struct ListWords {
     pub fonsos: Sentence,
     /// Above everybody else.
     pub others: Sentence,
-    /// What stands in the place of a list without anybody, or of a search that has found nothing.
+    /// What stands in the place of a list without anybody, or of a search that has found nothing. `None` also as long as nothing can be said
+    /// about such a list, because the first answers are still on their way or none has come.
     pub empty: Option<Sentence>,
     /// One for each list that a computer took from a backup, in the order of the page.
     pub went_back: Vec<WentBackWords>,
@@ -105,7 +107,7 @@ impl fmt::Debug for HolderWords {
 pub struct HolderPageWords {
     /// Whose page it is.
     pub holder: HolderWords,
-    /// What stands in the place of the permissions when there are none.
+    /// What stands in the place of the permissions when there are none. When a computer is still starting, it's that.
     pub empty: Option<Sentence>,
     /// One for each computer on which several of them wait for the person, in the order of the page.
     pub confirm_all: Vec<ConfirmAllWords>,

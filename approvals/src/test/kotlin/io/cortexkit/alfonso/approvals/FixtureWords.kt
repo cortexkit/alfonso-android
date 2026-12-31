@@ -69,7 +69,7 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
                 ApprovalWords.replaced(it)?.shared(), string(R.string.approval_open_newer)) },
             line = note?.shared(),
             question = title?.let { Heading(it, what?.kind?.let(ApprovalWords::warning)?.shared(), null) },
-            leftOut = io.cortexkit.alfonso.bridge.approvalwords.LeftOut(null, emptyList(), null),
+            leftOut = io.cortexkit.alfonso.bridge.approvalwords.LeftOut(null, null, emptyList(), null),
             end = ApprovalWords.end(page.end, STEADY)?.words?.shared(),
             continueUntil = ApprovalWords.continueUntil(page, STEADY)?.words?.shared(),
             silence = (ApprovalWords.silence(page.silence) as? io.cortexkit.alfonso.words.Line.Ours)?.sentence?.shared(),

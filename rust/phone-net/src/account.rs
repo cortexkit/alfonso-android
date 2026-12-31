@@ -398,12 +398,14 @@ impl ControlHooks for Host {
         match status {
             ControlStatus::AccountKeyMismatch => {
                 self.shared.stands(|its| its.hears(status));
+                self.shared.removals.end();
                 self.shared
                     .outlet
                     .tell(Report::AccountEnded(AccountEnd::OtherKey));
             }
             ControlStatus::Connected => {
                 self.shared.stands(|its| its.hears(status));
+                self.shared.removals.reconnected();
                 self.shared.name_changed.notify_one();
                 let event = DevicesEvent::Connected;
                 self.shared.outlet.tell(Report::Devices(event));

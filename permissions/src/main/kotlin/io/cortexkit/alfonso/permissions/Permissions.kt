@@ -137,7 +137,7 @@ private fun PageScope.holders(page: Holders, words: ListWords, faces: Map<FonsoI
         section(say(heading.applicationSentence()))
         rowsCard(holders, { "holder ${keyOf(it.first.key)}" }) { (holder, says) -> HolderLine(holder, says, faces[holder.key.fonso], goes) }
     }
-    if (page.holders.isEmpty() && page.nothing) words.empty?.let { item("empty") { Empty(say(it), Sign.Hand) } }
+    if (page.holders.isEmpty()) words.empty?.let { item("empty") { Empty(say(it), Sign.Hand) } }
 }
 
 private fun PageScope.found(

@@ -239,11 +239,7 @@ private fun ColumnScope.About(sheet: ToSign, words: SheetWords) {
         }
     }
     if (sheet.leftOut.isNotEmpty()) NotNow(sheet.leftOut, words.leftOut)
-    val afterwards = words.afterwards.map { say(it) }
-    // The core has no sentence for a “no” that goes away on some computers only. It stands where the one for all of them would.
-    val goesAway = listOfNotNull(OwnWords.goesAway(sheet)?.let { say(it) })
-    val first = if (sheet.belongsTogether) 1 else 0
-    Below(afterwards.take(first) + goesAway + afterwards.drop(first))
+    Below(words.afterwards.map { say(it) })
     val why = words.blocked ?: words.notSigned
     if (why != null) Wash(null) { Paragraph(say(why), tone = Tone.Ink) }
 }

@@ -299,7 +299,7 @@ internal class Foot(
         is State.Settled -> when (state.settled.how) {
             is Ending.Allowed, Ending.AccessAdded, Ending.ApprovalRecorded -> Start.ASign(Sign.Good, Tone.Moss)
             is Ending.Declined -> Start.ASign(Sign.Bad, Tone.Soft)
-            is Ending.Unclear, Ending.Expired, Ending.Withdrawn -> Start.ASign(Sign.Clock, Tone.Soft)
+            is Ending.Unclear, Ending.Expired, Ending.Withdrawn, Ending.PersonStopped -> Start.ASign(Sign.Clock, Tone.Soft)
         }
         is State.Open -> Start.ASign(Sign.Devices, Tone.Soft)
         is State.Gone, State.HasItsOwnPage, State.Unreadable -> Start.ASign(Sign.Devices, Tone.Soft)

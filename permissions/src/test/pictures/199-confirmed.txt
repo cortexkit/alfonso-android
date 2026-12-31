@@ -9,31 +9,31 @@ text “Send mail as Mila, Account: mila@harbour.example, To: anna@harbour-print
     32,185 211.3x36 in 2 lines Confirmed. Waiting for home-pc to apply it.
 button “Revoke, Send mail as Mila, Revoke”  255.3,146.3 72.7x34
     268.3,155.3 46.7x16.3 Revoke
-text “Send mail as Mila, Account: mila@harbour.example, To: anna@harbour-print.example, studio, home-pc: It isn’t known yet whether this has arrived.”  32,261 211.3x115
+text “Send mail as Mila, Account: mila@harbour.example, To: anna@harbour-print.example, studio, home-pc: It isn’t known whether this has arrived. Alfonso won’t send it again by itself.”  32,261 211.3x133
     32,261 128.3x21 Send mail as Mila
     32,282 202x20 Account: mila@harbour.example
     32,302 203x20 To: anna@harbour-print.example
     32,322 36.3x18 studio
-    32,340 211.3x36 in 2 lines home-pc: It isn’t known yet whether this has arrived.
-button “Revoke, Send mail as Mila, Revoke”  255.3,301.3 72.7x34
-    268.3,310.3 46.7x16.3 Revoke
-text “Send mail as Mila, Account: mila@harbour.example, To: anna@harbour-print.example, studio, Couldn’t confirm this. It still doesn’t count on home-pc.”  32,416 211.3x115
-    32,416 128.3x21 Send mail as Mila
-    32,437 202x20 Account: mila@harbour.example
-    32,457 203x20 To: anna@harbour-print.example
-    32,477 36.3x18 studio
-    32,495 211.3x36 in 2 lines Couldn’t confirm this. It still doesn’t count on home-pc.
-button “Revoke, Send mail as Mila, Revoke”  255.3,456.3 72.7x34
-    268.3,465.3 46.7x16.3 Revoke
-text “Needs your confirmation for home-pc”  32,546 215.7x18
-    32,546 215.7x18 Needs your confirmation for home-pc
-button “Confirm…, Send mail as Mila, Confirm…”  266.7,545 61.3x20
-    266.7,545 61.3x20 Confirm…
-text “Send mail as Mila, Account: mila@harbour.example, To: anna@harbour-print.example, studio, Doesn’t count on home-pc yet”  32,619 203x97
-    32,619 128.3x21 Send mail as Mila
-    32,640 202x20 Account: mila@harbour.example
-    32,660 203x20 To: anna@harbour-print.example
-    32,680 36.3x18 studio
-    32,698 172.3x18 Doesn’t count on home-pc yet
-button “Revoke, Send mail as Mila, Revoke”  255.3,650.3 72.7x34
-    268.3,659.3 46.7x16.3 Revoke
+    32,340 211.3x54 in 3 lines home-pc: It isn’t known whether this has arrived. Alfonso won’t send it again by itself.
+button “Revoke, Send mail as Mila, Revoke”  255.3,310.3 72.7x34
+    268.3,319.3 46.7x16.3 Revoke
+text “Send mail as Mila, Account: mila@harbour.example, To: anna@harbour-print.example, studio, Couldn’t confirm this. It still doesn’t count on home-pc.”  32,434 211.3x115
+    32,434 128.3x21 Send mail as Mila
+    32,455 202x20 Account: mila@harbour.example
+    32,475 203x20 To: anna@harbour-print.example
+    32,495 36.3x18 studio
+    32,513 211.3x36 in 2 lines Couldn’t confirm this. It still doesn’t count on home-pc.
+button “Revoke, Send mail as Mila, Revoke”  255.3,474.3 72.7x34
+    268.3,483.3 46.7x16.3 Revoke
+text “Needs your confirmation for home-pc”  32,564 215.7x18
+    32,564 215.7x18 Needs your confirmation for home-pc
+button “Confirm…, Send mail as Mila, Confirm…”  266.7,563 61.3x20
+    266.7,563 61.3x20 Confirm…
+text “Send mail as Mila, Account: mila@harbour.example, To: anna@harbour-print.example, studio, Doesn’t count on home-pc yet”  32,637 203x97
+    32,637 128.3x21 Send mail as Mila
+    32,658 202x20 Account: mila@harbour.example
+    32,678 203x20 To: anna@harbour-print.example
+    32,698 36.3x18 studio
+    32,716 172.3x18 Doesn’t count on home-pc yet
+button “Revoke, Send mail as Mila, Revoke”  255.3,668.3 72.7x34
+    268.3,677.3 46.7x16.3 Revoke

@@ -35,5 +35,5 @@ text “/Users/mila/old, Too old, Approve it on studio.”  16,718 328x81
     66,730 53x21 Too old
     66,751 91x18 /Users/mila/old
     66,769 119.3x18 Approve it on studio.
-text “/Users/mila/not-read, Not read, studio hasn’t confirmed it yet. · Couldn’t read the folders.”  16,799 328x21
+text “/Users/mila/not-read, Not read, It isn’t known whether the folder is approved on studio. · Couldn’t read the folders on studio.”  16,799 328x21
     66,811 62x21 Not read

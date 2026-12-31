@@ -976,6 +976,7 @@ impl Meeting {
             // The requests of the account belong to no computer, see `devices`.
             Report::Devices(_)
             | Report::Deleting(_)
+            | Report::Removing(_)
             | Report::ContentReported(..)
             | Report::SignatureWanted { .. } => {}
             // These are for the part that signs in, pairs and signs out.

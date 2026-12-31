@@ -129,7 +129,7 @@ fn the_samples_are_unchanged() {
 /// the question stays as it was asked. Whatever is shown, the same bytes are signed.
 #[test]
 fn a_phrase_beside_the_question_changes_what_is_shown_and_nothing_that_is_signed() {
-    let file = folder("presence-words-v1-pretag");
+    let file = folder("presence-words-v1");
     let (with, without) = (&file["words_watch"], &file["plain_watch"]);
     let notices = |watch: &Value| watch["notices"].as_array().expect("a list").clone();
     let (with_words, plain) = (notices(with), notices(without));

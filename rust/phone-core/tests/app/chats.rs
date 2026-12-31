@@ -100,6 +100,63 @@ fn a_foreign_refused_photo_cannot_be_retried_as_only_its_caption() {
     }
 }
 
+/// A person can have two keys of one provider, and only the name says whose limit to raise. The vault of the computer knows it.
+#[test]
+fn a_chat_paused_at_the_limit_of_a_sign_in_names_it_once_the_vault_has_said_the_name() {
+    const ID: &str = "apikey:openai:second";
+    let (mut world, ids) = talking(1, 1, 97);
+    let ada = ids[0].as_str();
+    let resets_at = world.real() + HOUR;
+    world.in_the_chat(ada, |chat| {
+        let run = json!({
+            "runId": "r1", "state": "paused", "reason": "spend_limit",
+            "spendLimit": {
+                "scope": "sign_in", "id": ID, "period": "day", "limitNanos": 1_000_000_000,
+                "spentNanos": 1_000_000_000, "resetsAtMs": resets_at,
+            },
+        });
+        chat.says.insert("lastRun".into(), run);
+    });
+    world.opens_the_chat(ada);
+    world.run(2 * SECOND);
+    let line = |world: &World| {
+        let page = world.screens.chat.as_ref().expect("the page");
+        let mut said = page.rows.iter().filter_map(|row| match &row.says {
+            Says::Note(note) => Some(note.text.clone()),
+            _ => None,
+        });
+        let line = said.find(|text| text.starts_with("Paused: "));
+        let line = line.expect("it says so");
+        assert!(!line.contains("apikey"), "{line}");
+        line
+    };
+    let nameless = "Paused: the Fonso’s sign-in reached its $1.00 daily spending limit.";
+    assert!(line(&world).starts_with(nameless), "{}", line(&world));
+
+    let key = json!({
+        "id": ID, "incarnation": "fixture", "kind": "api_key", "name": "OpenAI", "label": "Second key", "status": {"state": "ok"},
+    });
+    (world.truth.asked.names).insert("connectors.list", json!({ "rows": [key] }));
+    let session = world.living_session(0).expect("it answers");
+    let offers = phone_core::Announced {
+        offers: phone_feature::Offers::new([("claustrum", "connectors.list")], true),
+        ..Default::default()
+    };
+    world.report(Report::Offers(session, offers));
+    world.run(2 * SECOND);
+    let named = "Paused: the sign-in “Second key” reached its $1.00 daily spending limit.";
+    assert!(line(&world).starts_with(named), "{}", line(&world));
+    assert_eq!(world.truth.asked.vault_lists_read, 1);
+
+    // It's known now, also for the next time that the chat is opened.
+    world.show(View::Home);
+    world.run(SECOND);
+    world.opens_the_chat(ada);
+    world.run(2 * SECOND);
+    assert!(line(&world).starts_with(named), "{}", line(&world));
+    assert_eq!(world.truth.asked.vault_lists_read, 1);
+}
+
 #[test]
 fn a_foreign_retry_preserves_every_attachment_in_order_with_or_without_a_caption() {
     for (text, code) in [

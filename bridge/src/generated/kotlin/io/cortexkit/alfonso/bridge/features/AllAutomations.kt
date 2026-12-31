@@ -88,6 +88,16 @@ data class AutomationsPage(
     val held: List<HeldAutomation>,
     /** The groups that wait as a whole. */
     val heldGroups: List<HeldGroup>,
+    /** Why the removed automations that have an explanation ended. */
+    val removedExplanations: List<RemovedExplanation>,
+)
+
+/** Why one automation in the list of removed ones ended. */
+data class RemovedExplanation(
+    /** The automation, on the computer that removed it. */
+    val key: AutomationKey,
+    /** The explanation, without an action to take. */
+    val trouble: Trouble,
 )
 
 /** A recent run whose failure has a shared explanation. */

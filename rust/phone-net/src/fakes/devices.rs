@@ -844,7 +844,7 @@ fn line_for_device(
     approval.build(action).ok()
 }
 
-fn line_for_removal(
+pub(super) fn line_for_removal(
     view: &RemovalView,
     action: &str,
     phone: &PhoneRegistration,

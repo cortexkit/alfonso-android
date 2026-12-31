@@ -189,7 +189,7 @@ fn recorded_restart_still_shows_which_reported_permissions_are_revoking() {
 
 #[test]
 fn every_recorded_report_is_shown_and_ended_by_its_exact_selector() {
-    let routes = sample("shown-grants-v1-pretag/routes.json");
+    let routes = sample("shown-grants-v1/routes.json");
     let recorded = &routes["phone"];
     let body = |reply: &Value| reply.to_string().into_bytes();
     assert_eq!(recorded["list"]["request"]["params"], json!({}));
@@ -250,9 +250,24 @@ fn every_recorded_report_is_shown_and_ended_by_its_exact_selector() {
     ends(&mut all, &call, &revoked());
     has_list(&mut all, &body(&recorded["removing"]));
     assert_eq!(states(&all), [(ReportState::Started, false); 3]);
-    // The row is gone, also after a new start of the vault. That's no word about the other computer.
+    // The vault still reports the pending revocations offline and after restarting.
     for page in ["offline_page", "restarted_page"] {
         looks_again(&mut all, &body(&routes["phone_checked_revoke"][page]));
+        assert_eq!(states(&all), [(ReportState::Started, false); 3]);
+        assert_eq!(ended(&all), []);
+    }
+    looks_again(
+        &mut all,
+        &body(&routes["phone_checked_revoke"]["confirmed_page"]),
+    );
+    assert_eq!(reports(&all), []);
+    assert_eq!(ended(&all), []);
+
+    let before = sample("shown-grants-v1-before-0.9.0/routes.json");
+    for page in ["offline_page", "restarted_page"] {
+        looks_again(&mut all, &body(&recorded["removing"]));
+        assert_eq!(states(&all), [(ReportState::Started, false); 3]);
+        looks_again(&mut all, &body(&before["phone_checked_revoke"][page]));
         assert_eq!(reports(&all), []);
         assert_eq!(ended(&all), []);
     }
@@ -264,7 +279,7 @@ fn at_studio() -> At {
 
 #[test]
 fn a_recorded_refusal_says_only_that_this_request_has_begun_nothing() {
-    let recorded = &sample("shown-grants-v1-pretag/routes.json")["phone"];
+    let recorded = &sample("shown-grants-v1/routes.json")["phone"];
     let body = |reply: &Value| reply.to_string().into_bytes();
     for case in ["stale_target", "transient"] {
         let mut all = opened(1, &body(&recorded["list"]["phone"]));
@@ -295,7 +310,7 @@ fn a_recorded_refusal_says_only_that_this_request_has_begun_nothing() {
 
 #[test]
 fn a_permission_that_the_vault_can_check_by_now_takes_the_place_of_its_report() {
-    let recorded = sample("shown-grants-v1-pretag/routes.json");
+    let recorded = sample("shown-grants-v1/routes.json");
     let delivery = &recorded["ordinary_delivery"];
     let body = |reply: &Value| reply.to_string().into_bytes();
     let mut all = opened(1, &body(&delivery["shown_page"]));

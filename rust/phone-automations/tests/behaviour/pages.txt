@@ -1173,6 +1173,9 @@ Running, None
     asks for Tone: Choice([TheirWords("Quick"), TheirWords("Detailed")])
     asks for Limit: Number { min: Some(1), max: Some(5) }
     asks for When: Moment { within: Some(86400) }
+  * Synthetic flow (synthetic-self) | - | A test flow.
+    version Some(1), 0 made, by EveryFonso
+    asks for Check every: Duration { min: DurationBound { count: 5, unit: Minutes }, max: DurationBound { count: 1, unit: Days } }
 
 == flows-phone-v1.13/uninstall-repeat.json
 Removed, None

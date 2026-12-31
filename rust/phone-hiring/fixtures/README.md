@@ -5,9 +5,9 @@ one, and change the commit here.
 
 | Folder | Files here | Repository | Folder there |
 |---|---|---|---|
-| `agent-persona-v1` | 7 | `prefrontal` commit `53d8cf361025d63fd1a8a595a3722f27b631189b`: the lists of personas | `test-vectors/` |
-| `hire-app-v1` | 1 | `prefrontal` after 0.1.2, before its tag: refusals say their `causes`, in the result beside the code | `test-vectors/` |
-| `hire-persona-v1` | 2 | `prefrontal`, taken before the commit with the titles was on its main branch, on 24 December 2026 | `test-vectors/` |
+| `agent-persona-v1` | 7 | `prefrontal` commit `d6735e8abb234815c97058490159ba0a51fb3b1e`: the unchanged lists of personas | `test-vectors/` |
+| `hire-app-v1` | 1 | same commit: refusals say their `causes`, in the result beside the code | `test-vectors/` |
+| `hire-persona-v1` | 2 | same commit: the answers to hiring questions and the private dependency example | `test-vectors/` |
 | `project-computers-v1` | 7 | `entorhinal`; the commit wasn't written down with the copy | `test-vectors/` |
 
 Each folder has the README of its service, which is a part of the contract, and the service's own list of checksums. To check

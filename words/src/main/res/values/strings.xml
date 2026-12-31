@@ -1056,7 +1056,7 @@
     <string name="waiting_title">Waiting for approval</string>
     <!-- “It” is the request to join the account. -->
     <string name="waiting_text">Another device has to approve this phone. If you didn’t ask for this, cancel it.</string>
-    <string name="waiting_code">Compare this code with the one on the other device.</string>
+    <string name="waiting_code">Type this code on the device that approves this phone.</string>
     <!-- Heading above the button that takes back the request to join the account. -->
     <string name="waiting_cancel_warning_title">Before you cancel</string>
     <!-- Cancelling takes back this phone’s request to join; asking again means making another request to join. -->
@@ -6439,8 +6439,6 @@
     <string name="perm_sheet_on">On <xliff:g id="computers" example="Studio and Attic">%1$s</xliff:g></string>
     <!-- Where the permission counts. -->
     <string name="perm_sheet_on_and_more">On <xliff:g id="computer" example="Studio">%1$s</xliff:g>, <xliff:g id="other_computer" example="Attic">%2$s</xliff:g> and <xliff:g id="count" example="3">%3$d</xliff:g> more</string>
-    <!-- “No”: the rule that doesn’t allow it. -->
-    <string name="perm_sheet_goes_away">This “no” goes away on <xliff:g id="computers" example="Studio and Attic">%1$s</xliff:g>.</string>
     <!-- “Confirmed as a whole”: all of it or nothing. -->
     <string name="perm_sheet_whole_confirm">This belongs together and can only be confirmed as a whole.</string>
     <!-- How many of the permissions this page confirms. -->
@@ -8199,7 +8197,7 @@
     <string name="del_what">This deletes your account and everything CortexKit keeps for it online: sign-ins, devices, notifications, GitHub connections, the computers CortexKit lends you for builds, and cloud backups.</string>
     <!-- “They”: the computers and the phone. -->
     <string name="del_not">Nothing is deleted on the account’s computers or on this phone. They are signed out and keep their data.</string>
-    <string name="del_stays">What stays: usage and billing records, for 13 months. Packages you published in the catalog stay, and nothing new can be published under your name.</string>
+    <string name="del_stays">What stays: usage and billing records, for 13 months, without your name. Packages you published in the catalog stay, and nothing new can be published under your name.</string>
     <!-- “It” is the deletion. -->
     <string name="del_when">It starts no earlier than 48 hours after you confirm. Every device gets a notice, and you can cancel from any device or from the email. Once it starts, it can’t be undone. Most of it is gone within minutes, and all of it within 30 days. An email tells you when your account is gone.</string>
     <!-- Heading above a field for a code. -->

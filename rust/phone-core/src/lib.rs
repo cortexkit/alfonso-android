@@ -133,7 +133,8 @@ pub use driver::{
     AccountComputer, AccountEnd, AccountTrouble, Announced, Carries, ChangeEnd, ChangeNumber,
     DEPARTS, DepartureNumber, Driver, FilePiece, LeavePreparationFailure, Leaving, LookNumber,
     MakeDriver, NotRun, NotTaken, Order, PairingIdentity, PostNumber, ProofAnswer, ProofNumber,
-    ProxyTrouble, Report, Reports, RouteEnd, SessionId, UnknownCause, WebNumber,
+    ProxyTrouble, RemovingOrder, RemovingReport, Report, Reports, RouteEnd, SessionId,
+    UnknownCause, WebNumber,
 };
 #[doc(hidden)]
 pub use driver::{Heard, Told};

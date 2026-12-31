@@ -1446,6 +1446,9 @@ fn whatever_happens_to_files_the_promises_hold() {
         world.library.has(0, &page, text(case as usize, 900));
         let mut its_site = any_site(&mut world.random);
         (its_site.refusal, its_site.is_broken) = (None, false);
+        its_site
+            .beside
+            .push(("files/known.js".into(), b"/* A page resource. */".to_vec()));
         world.library.sites.insert((0, page.clone()), its_site);
         world.screens.document = None;
         world.open_document(file_at(0, &page, None));
@@ -1457,11 +1460,14 @@ fn whatever_happens_to_files_the_promises_hold() {
             let web = world.web().expect("it's there");
             web.files.all().iter().map(|file| file.number).collect()
         };
+        assert!(!files.is_empty());
         for file in &files {
             world.asks_for(number, *file);
         }
+        world.asks_for(number, u64::MAX);
         world.settle();
-        assert_eq!(world.library.ended, (had.0 + files.len() as u32, had.1));
+        assert_eq!(world.library.ended, (had.0 + files.len() as u32, had.1 + 1));
+        happened.insert("a page got a file");
         // With everything closed, nothing is on its way, and nothing half is left.
         for at in 0..world.computers.len() {
             world.chat_is_closed(&chat_at(at));
@@ -1490,9 +1496,6 @@ fn whatever_happens_to_files_the_promises_hold() {
         world.end_core();
         the_folder_is_as_its_notes_say(&world);
         happened.append(&mut world.library.seen_states);
-        if had.0 > 0 && had.1 > 0 {
-            happened.insert("a page got a file");
-        }
         all.lock()
             .expect("no other thread panicked")
             .extend(happened);

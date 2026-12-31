@@ -23,25 +23,25 @@ text “Needs your confirmation for home-pc”  32,378 215.7x18
     32,378 215.7x18 Needs your confirmation for home-pc
 button “Confirm…, Order a poster, Confirm…”  266.7,377 61.3x20
     266.7,377 61.3x20 Confirm…
-text “Cancel an order, home-pc: Couldn’t revoke this.”  32,423 173.3x40
-    32,423 104.3x22 Cancel an order
-    32,445 173.3x18 home-pc: Couldn’t revoke this.
-button “Revoke, Cancel an order, Revoke”  255.3,426 72.7x34
-    268.3,435 46.7x16.3 Revoke
-text “home-pc:”  32,473 53.3x18
-    32,473 53.3x18 home-pc:
-text “Nothing can be approved on home-pc at the moment. Your permissions stay as they are. / The database of Approvals is damaged.”  32,491 296x64
-    32,491 296x40 in 2 lines Nothing can be approved on home-pc at the moment. Your permissions stay as they are.
-    32,535 247x20 The database of Approvals is damaged.
-text “See the prices, Broad access”  32,575 200.3x24
-    32,576 94.3x22 See the prices
-    143.3,578 80x18 Broad access
-button “Revoke, See the prices, Revoke”  255.3,570 72.7x34
-    268.3,579 46.7x16.3 Revoke
-text “home-pc: The price list is out of date.”  32,623 296x32
-    59,635 269x20 home-pc: The price list is out of date.
-text “The printer’s folder, Read and write files”  32,666 125x42
-    32,666 125x22 The printer’s folder
-    32,688 121.3x20 Read and write files
-button “Revoke, The printer’s folder Read and write files, Revoke”  255.3,670 72.7x34
-    268.3,679 46.7x16.3 Revoke
+text “Cancel an order, home-pc: Couldn’t revoke this. It’s still allowed.”  32,419 211.3x58
+    32,419 104.3x22 Cancel an order
+    32,441 211.3x36 in 2 lines home-pc: Couldn’t revoke this. It’s still allowed.
+button “Revoke, Cancel an order, Revoke”  255.3,431 72.7x34
+    268.3,440 46.7x16.3 Revoke
+text “home-pc:”  32,483 53.3x18
+    32,483 53.3x18 home-pc:
+text “Nothing can be approved on home-pc at the moment. Your permissions stay as they are. / The database of Approvals is damaged.”  32,501 296x64
+    32,501 296x40 in 2 lines Nothing can be approved on home-pc at the moment. Your permissions stay as they are.
+    32,545 247x20 The database of Approvals is damaged.
+text “See the prices, Broad access”  32,585 200.3x24
+    32,586 94.3x22 See the prices
+    143.3,588 80x18 Broad access
+button “Revoke, See the prices, Revoke”  255.3,580 72.7x34
+    268.3,589 46.7x16.3 Revoke
+text “home-pc: The price list is out of date.”  32,633 296x32
+    59,645 269x20 home-pc: The price list is out of date.
+text “The printer’s folder, Read and write files”  32,676 125x42
+    32,676 125x22 The printer’s folder
+    32,698 121.3x20 Read and write files
+button “Revoke, The printer’s folder Read and write files, Revoke”  255.3,680 72.7x34
+    268.3,689 46.7x16.3 Revoke

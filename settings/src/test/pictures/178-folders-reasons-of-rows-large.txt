@@ -5,20 +5,18 @@ text “On studio”  22,92 316x37.3
     22,92 316x37.3 On studio
 text “Approve only folders you trust. Fonsos can read and change the files in an approved folder.”  24,137.3 312x138.7
     24,137.3 312x138.7 in 4 lines Approve only folders you trust. Fonsos can read and change the files in an approved folder.
-text “/Users/mila/maps, Maps, studio refused it.”  16,290 328x130.3
+text “/Users/mila/maps, Maps, studio refused, so the folder wasn’t approved there.”  16,290 328x199.7
     66,302 69.7x37 Maps
     66,339 205.3x34.7 /Users/mila/maps
-    66,373.7 187.3x34.7 studio refused it.
-text “/Users/mila/boats, Boats, The disk is full”  16,420.3 328x130.3
-    66,432.3 72.7x37 Boats
-    66,469.3 206x34.7 /Users/mila/boats
-    66,504 160x34.7 The disk is full
-heading “Projects, PROJECTS”  22,578.7 143.7x35.3
-    22,578.7 143.7x35.3 PROJECTS
-button “/Users/mila/garden, Garden, The disk is full, Approve…”  16,622 328x165.7
-    66,634 90.7x37 Garden
-    66,671 219.7x34.7 /Users/mila/garden
-    66,705.7 160x34.7 The disk is full
-    66,740.3 113x35.3 Approve…
-text “/Users/mila/shore, Shore, Fonsos and Projects is missing a permission. It may have gone through. Look before you try again. Couldn’t read the folders.”  16,787.7 328x32.3
-    66,799.7 74.3x37 Shore
+    66,373.7 262x104 in 3 lines studio refused, so the folder wasn’t approved there.
+text “/Users/mila/boats, Boats, The disk is full”  16,489.7 328x130.3
+    66,501.7 72.7x37 Boats
+    66,538.7 206x34.7 /Users/mila/boats
+    66,573.3 160x34.7 The disk is full
+heading “Projects, PROJECTS”  22,648 143.7x35.3
+    22,648 143.7x35.3 PROJECTS
+button “/Users/mila/garden, Garden, The disk is full, Approve…”  16,691.3 328x128.7
+    66,703.3 90.7x37 Garden
+    66,740.3 219.7x34.7 /Users/mila/garden
+    66,775 160x34.7 The disk is full
+    66,809.7 113x35.3 Approve…

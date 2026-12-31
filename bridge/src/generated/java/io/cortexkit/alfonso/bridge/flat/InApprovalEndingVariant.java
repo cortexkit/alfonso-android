@@ -12,8 +12,9 @@ public final class InApprovalEndingVariant {
   public static final int Expired = 4;
   public static final int Withdrawn = 5;
   public static final int AccessAdded = 6;
+  public static final int PersonStopped = 7;
 
-  public static final String[] names = { "Allowed", "ApprovalRecorded", "Declined", "Unclear", "Expired", "Withdrawn", "AccessAdded", };
+  public static final String[] names = { "Allowed", "ApprovalRecorded", "Declined", "Unclear", "Expired", "Withdrawn", "AccessAdded", "PersonStopped", };
 
   public static String name(int e) { return names[e]; }
 }

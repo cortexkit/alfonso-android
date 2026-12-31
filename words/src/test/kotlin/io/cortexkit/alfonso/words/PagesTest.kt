@@ -39,14 +39,9 @@ import io.cortexkit.alfonso.bridge.permissions.Offer
 import io.cortexkit.alfonso.bridge.permissions.Place
 import io.cortexkit.alfonso.bridge.permissions.PlaceState
 import io.cortexkit.alfonso.bridge.permissions.Seen
-import io.cortexkit.alfonso.bridge.permissions.Sheet
-import io.cortexkit.alfonso.bridge.permissions.SheetPart
-import io.cortexkit.alfonso.bridge.permissions.SheetState
-import io.cortexkit.alfonso.bridge.permissions.SignedChange
 import io.cortexkit.alfonso.bridge.permissions.Waiting
 import io.cortexkit.alfonso.bridge.permissions.Row as PermissionRow
 import io.cortexkit.alfonso.bridge.permissions.HolderKey
-import io.cortexkit.alfonso.bridge.permissions.QuestionId
 import io.cortexkit.alfonso.bridge.permissions.RowKey
 import io.cortexkit.alfonso.bridge.permissions.TheirWords
 import io.cortexkit.alfonso.bridge.rooms.Author
@@ -55,7 +50,6 @@ import io.cortexkit.alfonso.bridge.rooms.Names
 import io.cortexkit.alfonso.bridge.rooms.Shown
 import io.cortexkit.alfonso.bridge.rooms.Who as Member
 import io.cortexkit.alfonso.bridge.shells.End as CommandEnd
-import io.cortexkit.alfonso.bridge.signed.Computer
 import io.cortexkit.alfonso.bridge.signed.Destination
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -209,28 +203,12 @@ class PagesTest {
         for ((age, words) in checked) assertEquals("Checked $words", Finished.text(PermissionWords.checked(now - age, now)))
     }
 
-    /** The core says it when a “no” goes away on all computers. For some of them there's only this sentence. */
-    @Test
-    fun `where a refusal goes away that stands only on some computers`() {
-        fun signed(name: String) = Computer(name.repeat(4), name, name, "this phone", false)
-        fun sheet(change: SignedChange, vararg parts: List<Computer>?) = Sheet(
-            QuestionId(1), change, PermissionComputer(ComputerKey("k"), "home-pc", null), HolderKey.AnyFonso, null, false, parts.map { SheetPart(emptyList(), it, null) },
-            false, null, emptyList(), false, emptyList(), emptyList(), SheetState.Ready,
-        )
-        fun says(sheet: Sheet) = PermissionWords.goesAway(sheet)?.let(Finished::text)
-        val some = listOf(signed("home-pc"), signed("studio"))
-        assertEquals("This “no” goes away on home-pc and studio.", says(sheet(SignedChange.AllowAgain, some)))
-        assertNull(says(sheet(SignedChange.AllowAgain, null)))
-        assertNull("each part has its own computers below it", says(sheet(SignedChange.AllowAgain, some, some)))
-        assertNull(says(sheet(SignedChange.Confirm, some)))
-    }
-
     private fun place(name: String, state: PlaceState = PlaceState.Allowed, waiting: Waiting? = null) =
         Place(PermissionComputer(ComputerKey(name), name, null), Seen.WithTheList, state, null, waiting, waiting != null, null, readProblem = null)
 
     private fun permission(vararg places: Place, effect: Effect = Effect.Allowed) = PermissionRow(
         RowKey("r"), null, HolderKey.AnyFonso, null, false, TheirWords("The key"), null, null, null, Module("vault", "Vault"), null, false, effect, false, true, emptyList(), null,
-        Ends(null, false, null), null, places.asList(), emptyList(), false, Offer.Revoke,
+        Ends(null, false, null), null, places.asList(), emptyList(), false, removedOnlyOn = null, Offer.Revoke,
     )
 
     @Test
