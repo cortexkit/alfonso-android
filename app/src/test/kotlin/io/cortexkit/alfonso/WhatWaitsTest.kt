@@ -120,7 +120,7 @@ class WhatWaitsTest {
     private val noWork = AppFacts(
         stage = Stage.NoComputer, computers = emptyList(), lacks = emptyList(), storageFull = false, lost = null, joining = null,
         ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null,
-        offersDemo = false, leaving = null, accountTrouble = null, signedOut = null, alertsCantReach = false, untold = emptyList(),
+        offersDemo = false, leaving = null, removal = noRemoval, accountTrouble = null, signedOut = null, alertsCantReach = false, untold = emptyList(),
         waits = null, departureWork = null, settled = emptyList(), done = emptyList(), told = AllTold(null, emptyList(), emptyList()),
     )
 

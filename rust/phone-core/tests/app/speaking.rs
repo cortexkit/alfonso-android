@@ -4,12 +4,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
+use phone_core::phone_feature::Offers;
 use phone_core::phone_notes::{Document, Draft, DraftId, Field as NoteField, Writes};
 use phone_core::phone_question::{Answering, Field as Words};
 use phone_core::phone_voice::{Stopped, Strip, Why};
 use phone_core::{
-    Away, Field, Kind, NotRun, OnLeaving, OnNotes, OnQuestion, OnVoice, Report, Selected, Sequence,
-    View, WhySignedOut, WritingField,
+    Announced, Away, Field, Kind, NotRun, OnLeaving, OnNotes, OnQuestion, OnVoice, Order, Report,
+    Said, Selected, Sequence, View, WhySignedOut, WritingField,
 };
 use serde_json::json;
 
@@ -20,7 +21,7 @@ use crate::photographing::on_a_question;
 use crate::speaker::Ends;
 use crate::support::{HOUR, MINUTE, SECOND, cases};
 use crate::talks::{ROOM, with_a_room};
-use crate::truth::Written;
+use crate::truth::{Written, key_of};
 use crate::world::World;
 
 /// The person has the chat of the first Fonso open.
@@ -47,6 +48,132 @@ fn says(world: &mut World) -> phone_core::phone_voice::RecordingId {
     goes_on(world, 2);
     world.command(Kind::Voice(OnVoice::LetGo(id.clone())));
     id
+}
+
+fn warm_ups(world: &World) -> u32 {
+    *world.tally.looks.get("media.prepare").unwrap_or(&0)
+}
+
+#[test]
+fn media_prepare_answers_do_not_affect_recording_or_transcription() {
+    for (case, refusal) in [
+        None,
+        Some("busy"),
+        Some("unknown_method"),
+        Some("late"),
+        Some("silent"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let (mut world, ada) = speaking(40 + case as u64);
+        let session = world
+            .living_session(0)
+            .expect("the Fonso's computer is here");
+        world.orders = Some(Vec::new());
+        world.looks_get_lost = refusal.is_some();
+        let id = world.holds_the_button().expect("there's a button");
+        world.settle();
+        world.screens_follow();
+        world.looks_get_lost = false;
+        assert!(matches!(world.strip(&ada), Some(Strip::Recording { .. })));
+        assert_eq!(warm_ups(&world), 1);
+        assert_eq!(world.jobs(), 0);
+        let look = world
+            .orders
+            .as_ref()
+            .unwrap()
+            .iter()
+            .find_map(|order| match order {
+                Order::LookInSession {
+                    look,
+                    computer,
+                    session: used,
+                    call,
+                    time,
+                } if call.operation == "media.prepare" => {
+                    assert_eq!(computer.as_str(), key_of(0));
+                    assert_eq!((*used, *time), (session, 5 * SECOND));
+                    assert_eq!(call.service, "colliculus");
+                    assert_eq!(call.params, r#"{"kind":"transcribe"}"#);
+                    Some(*look)
+                }
+                _ => None,
+            })
+            .expect("the warm-up is a query pinned to the current session");
+
+        match refusal {
+            Some("late" | "silent") => assert!(world.looks.remove(&look)),
+            Some(code) => world.has_looked(
+                look,
+                Some(Said::Refused {
+                    code: code.into(),
+                    detail: None,
+                    message: None,
+                }),
+                Some(session),
+            ),
+            None => {}
+        }
+        goes_on(&mut world, 2);
+        assert!(matches!(world.strip(&ada), Some(Strip::Recording { .. })));
+        world.command(Kind::Voice(OnVoice::LetGo(id)));
+        goes_on(&mut world, 10);
+        assert_eq!(world.in_the_field(&ada), "spoken1");
+        if refusal == Some("late") {
+            world.report(Report::Looked(
+                look,
+                Some(Said::Body(b"{}".to_vec())),
+                Some(session),
+            ));
+            goes_on(&mut world, 1);
+        }
+        assert_eq!(world.strip(&ada), None);
+        assert_eq!(world.in_the_field(&ada), "spoken1");
+        assert_eq!(world.jobs(), 1);
+        assert_eq!(world.speaker.studios[&0].choices, 1);
+        assert_eq!(warm_ups(&world), 1);
+    }
+}
+
+#[test]
+fn media_prepare_is_not_sent_offline_or_when_known_absent() {
+    for offline in [false, true] {
+        let (mut world, ada) = speaking(48);
+        let old = world.living_session(0).unwrap();
+        if offline {
+            world.vanish(0, 0);
+        } else {
+            world.report(Report::Offers(
+                old,
+                Announced {
+                    offers: Offers::new(phone_core::phone_voice::NEEDED, true),
+                    ..Announced::default()
+                },
+            ));
+        }
+        goes_on(&mut world, 1);
+        assert_eq!(world.living_session(0), (!offline).then_some(old));
+        world.orders = Some(Vec::new());
+        let id = world
+            .holds_the_button()
+            .expect("the microphone is still offered");
+        goes_on(&mut world, 2);
+        assert!(matches!(world.strip(&ada), Some(Strip::Recording { .. })));
+        if offline {
+            world.come_back(0);
+        }
+        goes_on(&mut world, 5);
+        assert!(world.living_session(0).is_some());
+        world.command(Kind::Voice(OnVoice::LetGo(id)));
+        goes_on(&mut world, 10);
+        assert_eq!(world.in_the_field(&ada), "spoken1");
+        assert_eq!(world.jobs(), 1);
+        assert_eq!(warm_ups(&world), 0);
+        assert!(!world.orders.as_ref().unwrap().iter().any(|order| {
+            matches!(order, Order::LookInSession { call, .. } if call.operation == "media.prepare")
+        }), "no query was ordered, even one the driver would drop");
+    }
 }
 
 #[test]
@@ -88,6 +215,7 @@ fn spelling_hints_follow_the_question_but_not_its_draft_or_follow_up() {
     goes_on(&mut world, 10);
     let jobs = &world.speaker.studios[&0].jobs;
     assert_eq!(jobs.len(), 1);
+    assert_eq!(warm_ups(&world), 1, "a question's recording warms up");
     assert_eq!(
         jobs.values().next().unwrap().bias["terms"],
         json!([
@@ -141,6 +269,7 @@ fn spelling_hints_do_not_use_a_changed_room_reply_or_its_draft() {
     goes_on(&mut world, 10);
     let jobs = &world.speaker.studios[&0].jobs;
     assert_eq!(jobs.len(), 1);
+    assert_eq!(warm_ups(&world), 1, "a room's recording warms up");
     assert_eq!(
         jobs.values().next().unwrap().bias["terms"],
         json!([{"text": "Mila", "weight": 1}])
@@ -600,6 +729,7 @@ fn what_is_said_into_a_note_stands_in_it() {
     assert_eq!(facts.strip, None);
     let one = format!("{typed} spoken1");
     assert_eq!(note(&world), (key.clone(), one.clone(), facts.edition));
+    assert_eq!(warm_ups(&world), 1, "a note's recording warms up");
 
     world.speaker.studios.get_mut(&0).expect("it's there").takes = 5 * SECOND;
     world.says_into(field, None);
@@ -745,11 +875,54 @@ fn something(world: &mut World, ids: &[String]) {
     }
 }
 
+/// Keep the computer offline so the spoken words stay in the outbox and can be taken back before delivery.
+fn takes_dictation_back_before_delivery() -> BTreeMap<&'static str, u32> {
+    let (mut world, ada) = speaking(5_080);
+    says(&mut world);
+    goes_on(&mut world, 10);
+    assert_eq!(world.in_the_field(&ada), "spoken1");
+    world.lose_network();
+    goes_on(&mut world, 1);
+    world.sends_the_words();
+    let can_take_back = |world: &mut World| {
+        let waiting = world.core().messages_of(&ada.as_str().into());
+        matches!(waiting.as_slice(), [its] if its.message.offers.edit && its.message.went_to.is_none())
+    };
+    for _ in 0..60 {
+        goes_on(&mut world, 1);
+        if can_take_back(&mut world) {
+            break;
+        }
+    }
+    assert_eq!(world.in_the_field(&ada), "");
+    assert!(
+        can_take_back(&mut world),
+        "{:?}",
+        world.core().messages_of(&ada.as_str().into()),
+    );
+    world.takes_a_message_back();
+    goes_on(&mut world, 3);
+    assert_eq!(
+        world.in_the_field(&ada),
+        "spoken1",
+        "{:?}",
+        world.speaker.story
+    );
+    world.nothing_is_lost();
+    world.speaker.seen
+}
+
 /// A person who records, cancels, leaves, types and sends, and an app that ends after any write. Whatever they have typed or said and not
 /// deleted is in a field, in a message, or offered by a strip, and nothing is there twice.
 #[test]
 fn whatever_happens_no_word_is_lost_and_no_recording_is_paid_for_twice() {
-    let seen = Mutex::new(BTreeMap::<&str, u32>::new());
+    let only_one = std::env::var_os("PHONE_CORE_CASE").is_some();
+    let fixed = if only_one {
+        BTreeMap::new()
+    } else {
+        takes_dictation_back_before_delivery()
+    };
+    let seen = Mutex::new(fixed);
     cases("whatever_happens_no_word_is_lost", 80, |case| {
         let (mut world, ids) = talking(1, 2, 5_000 + case);
         world.speaks_with(1);
@@ -778,9 +951,10 @@ fn whatever_happens_no_word_is_lost_and_no_recording_is_paid_for_twice() {
     });
     let seen = seen.into_inner().expect("nobody panics with it");
     println!("{seen:#?}");
-    if std::env::var_os("PHONE_CORE_CASE").is_some() {
+    if only_one {
         return;
     }
+
     // A world in which none of this happens would prove nothing.
     for what in [
         "sent",

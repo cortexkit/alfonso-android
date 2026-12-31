@@ -30,12 +30,15 @@ import io.cortexkit.alfonso.bridge.AppPage
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Core
+import io.cortexkit.alfonso.bridge.End
+import io.cortexkit.alfonso.bridge.KeysToChange
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.Leaves
 import io.cortexkit.alfonso.bridge.LeavingStep
 import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.OnLeaving
+import io.cortexkit.alfonso.bridge.OnRemoval
 import io.cortexkit.alfonso.bridge.Older
 import io.cortexkit.alfonso.bridge.Reach
 import io.cortexkit.alfonso.bridge.Stage
@@ -44,10 +47,12 @@ import io.cortexkit.alfonso.bridge.devices.Key
 import io.cortexkit.alfonso.bridge.join.Proof
 import io.cortexkit.alfonso.bridge.join.Secret
 import io.cortexkit.alfonso.exchange.GivingOut
+import io.cortexkit.alfonso.keys.KeysToChangeScreen
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
 import io.cortexkit.alfonso.navigation.SettingsPage
 import io.cortexkit.alfonso.navigation.Sheet
+import io.cortexkit.alfonso.navigation.Where
 import io.cortexkit.alfonso.pairing.AddComputer
 import io.cortexkit.alfonso.pairing.ApprovalsScreen
 import io.cortexkit.alfonso.pairing.CodeCamera
@@ -57,9 +62,11 @@ import io.cortexkit.alfonso.pairing.LeavingSheet
 import io.cortexkit.alfonso.pairing.NetworkRight
 import io.cortexkit.alfonso.pairing.NoComputerActions
 import io.cortexkit.alfonso.pairing.OfferOver
+import io.cortexkit.alfonso.pairing.RemovingSheet
 import io.cortexkit.alfonso.pairing.StageScreen
 import io.cortexkit.alfonso.pairing.ThisPhone
 import io.cortexkit.alfonso.pairing.ToJoining
+import io.cortexkit.alfonso.pairing.UnpairedRemoval
 import io.cortexkit.alfonso.pairing.WithRestart
 import io.cortexkit.alfonso.pairing.WithTooOld
 import io.cortexkit.alfonso.ui.LocalWindowLayout
@@ -96,7 +103,7 @@ internal fun AppScreens(core: Core, navigator: Navigator, open: OpenPages, says:
     val activity = LocalActivity.current
     val deletion = accountPage?.facts?.deletion?.stands
     val isDeleting = deletion != null && deletion !is DeletionStands.Cancelled
-    val isSetupCovered = life != Lifecycle.State.RESUMED || (activity as? MainActivity)?.hasSetupAndroidPage == true || restart || facts.isTooOld() || verify?.page != null ||
+    val isSetupCovered = life != Lifecycle.State.RESUMED || (activity as? MainActivity)?.hasSetupAndroidPage == true || restart || facts.isTooOld() || verify?.page != null || facts?.removal?.page != null ||
         application.linksInTexts.asked.value != null || application.screens.callPlace.isShown
     val request = accountPage?.facts?.setupRequest
     val visit = accountPage?.facts?.setupVisit
@@ -109,8 +116,8 @@ internal fun AppScreens(core: Core, navigator: Navigator, open: OpenPages, says:
     WithTooOld(facts.isTooOld(), goesOn, { activity?.let { application.exchange.follow(it, STORE) } }) { key(account) {
         val stage = facts?.stage ?: Stage.Starting
         // It takes nothing away from the page below, and leaving goes before it.
-        val offer = facts?.offer?.takeIf { facts.stage == Stage.Ready && facts.joining == null && facts.leaving == null }
-        UnderSheets(isCovered = offer != null || facts?.leaving != null || verify?.page != null) {
+        val offer = facts?.offer?.takeIf { facts.stage == Stage.Ready && facts.joining == null && facts.leaving == null && facts.removal.page == null }
+        UnderSheets(isCovered = offer != null || facts?.leaving != null || facts?.removal?.page != null || verify?.page != null) {
             if (stage == Stage.Starting || stage is Stage.CantOpen) {
                 BeforeCore(stage, restart, lastTime) { StageScreen(stage, restart, { core.command(Kind.KeysAgain) }, core::restart) }
             } else WithRestart(restart, core::restart) {
@@ -119,6 +126,9 @@ internal fun AppScreens(core: Core, navigator: Navigator, open: OpenPages, says:
             }
         }
         if (offer != null) OfferOver(offer) { core.command(Kind.Joining(it)) }
+        // Here and not on the page that has opened it: that one closes when its computer is gone, and the last computer takes every page with it. Signing out
+        // comes after it and lies over it, because it can begin while this one can't be closed yet.
+        if (shown?.facts?.removal?.page != null) key(shown.core) { Removes(core, shown.facts, navigator) }
         if (shown?.facts?.leaving != null) key(shown.core) { Leaves(core, shown) }
         VerifyPlace(core, says)
         ReportOver(application.reports)
@@ -134,13 +144,13 @@ internal const val STORE = "https://play.google.com/store/apps/details?id=io.cor
 
 @Composable
 private fun Joins(
-    core: Core, facts: AppFacts, says: AndroidSays, putOff: PutOff, noComputer: NoComputerActions? = null,
+    core: Core, facts: AppFacts, says: AndroidSays, putOff: PutOff, noComputer: NoComputerActions? = null, removal: UnpairedRemoval? = null,
     send: (Kind) -> Unit = { core.command(it) },
 ) {
     val goes = rememberErrands(putOff, overSetup = noComputer != null, send = send)
     JoiningScreen(
         facts.joining ?: return, phone(says, putOff), facts.accountComputers, facts.unfinished, facts.signedOut, facts.lost,
-        { if (noComputer?.canAct?.invoke() != false) send(Kind.Joining(it)) }, { if (noComputer?.canAct?.invoke() != false) goes(it) }, facts.accountTrouble, noComputer,
+        { if (noComputer?.canAct?.invoke() != false) send(Kind.Joining(it)) }, { if (noComputer?.canAct?.invoke() != false) goes(it) }, facts.accountTrouble, noComputer, removal,
     ) { CodeCamera(it) }
 }
 
@@ -212,15 +222,35 @@ private fun Leaves(core: Core, shown: AppPage) {
     }
 }
 
+@Composable
+private fun Removes(core: Core, facts: AppFacts, navigator: Navigator) {
+    val removal = facts.removal
+    val home by core.pages.home.collectAsStateWithLifecycle()
+    // Without a computer there's no page of the sign-ins and keys, because no vault is left that it could show.
+    val opensKeys = if (facts.computers.isEmpty()) null else ({ closes: OnRemoval ->
+        core.command(Kind.Removing(closes)) { end -> if (end == End.Done) navigator.open(Destination.SignIns()) }
+        Unit
+    })
+    RemovingSheet(removal.page ?: return, removal.lost, { fonso -> home?.rows?.find { it.fonso == fonso }?.name }, { core.removing(it) }, opensKeys)
+}
+
+/** What was refused isn't sent again: something else is on the page by then, and the person decides anew. */
+internal fun Core.removing(what: OnRemoval) {
+    command(Kind.Removing(what))
+}
+
+private fun removalOf(core: Core, facts: AppFacts?, isInFront: Boolean): UnpairedRemoval? =
+    facts?.removal?.let { UnpairedRemoval(it.offers, isInFront, { core.removing(OnRemoval.SeesTheLine) }, { number -> core.removing(OnRemoval.Open(number)) }) }
+
 /**
  * The way to another computer, from inside of the app.
  *
  * @param knowsHow the person has just been told how a computer shows its code, so it begins with the camera.
  */
 @Composable
-internal fun AddsComputer(core: Core, navigator: Navigator, facts: AppFacts?, says: AndroidSays, putOff: PutOff, knowsHow: Boolean = false) = AddComputer(
+internal fun AddsComputer(core: Core, navigator: Navigator, facts: AppFacts?, says: AndroidSays, putOff: PutOff, isTop: Boolean, knowsHow: Boolean = false) = AddComputer(
     phone(says, putOff), facts?.accountComputers, facts?.unfinished.orEmpty(), { core.command(Kind.Joining(it)); navigator.back() }, rememberErrands(putOff) { core.command(it) }, { navigator.back() }, isAgain = knowsHow,
-    trouble = facts?.accountTrouble,
+    trouble = facts?.accountTrouble, removal = removalOf(core, facts, isTop),
 ) { CodeCamera(it) }
 
 /** A page of the stack: the home page, or one that lies on top of it. */
@@ -234,6 +264,26 @@ private sealed interface OnStack {
     data class Above(val page: Destination) : OnStack {
         override val name get() = page.name
     }
+
+    /** The keys that a removed computer had. The core has it open, and not the [Navigator]: nothing leads there but what the core has offered. */
+    data object KeysToChange : OnStack {
+        override val name = "keys to change"
+    }
+}
+
+/**
+ * The open list of keys, as long as the person is still where they were when it opened. An alert or the desk's list can lead somewhere else meanwhile,
+ * and then it closes, because it would lie over the page that they want to see. Null as well once the person has gone back and only the last tick is
+ * still being written.
+ */
+@Composable
+private fun keysToChange(core: Core, facts: AppFacts?, where: Where): KeysToChange? {
+    val list = facts?.removal?.list ?: return null
+    val close = list.close ?: return null
+    val at = remember { where }
+    if (where == at) return list
+    LaunchedEffect(close) { core.removing(OnRemoval.List(close)) }
+    return null
 }
 
 @Composable
@@ -263,7 +313,18 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     val permissions = rememberPermissions(core, where.above)
     val bell = rememberBellPlace()
     val hiring = hiringSheet(core, open, where)
-    val stack = remember(where.above, hiring) { listOf<OnStack>(OnStack.Home) + where.above.filter { it.isStackPage(hiring) && it !is Destination.Removal && it !is Destination.Step }.map(OnStack::Above) }
+    val keys = keysToChange(core, facts, where)
+    val stack = remember(where.above, hiring, keys != null) {
+        listOf<OnStack>(OnStack.Home) + where.above.filter { it.isStackPage(hiring) && it !is Destination.Removal && it !is Destination.Step }.map(OnStack::Above) +
+            if (keys == null) emptyList() else listOf(OnStack.KeysToChange)
+    }
+    // It's still seen while it moves away, and the core has forgotten it by then.
+    val lastKeys = remember { arrayOfNulls<KeysToChange>(1) }
+    if (keys != null) lastKeys[0] = keys
+    val back: () -> Unit = {
+        val close = keys?.close
+        if (close != null) core.removing(OnRemoval.List(close)) else navigator.back()
+    }
     val last = where.above.lastOrNull()
     val isHiringSheet = hiring != null && hiring == last
     val unconfirmed = facts?.computers?.singleOrNull()?.proof is Proof.NotAccepted && home?.rows?.isNotEmpty() != true
@@ -294,21 +355,22 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     UnderSheets(isCovered = where.isCovered || isHiringSheet || last is Destination.Removal || last is Destination.Step || makeupExit != null) {
         BackHandler(enabled = desk != null && where.above.isEmpty() && !where.isAll) { navigator.back() }
         DeskFrame(desk, rail = { AtDeskRail(core, navigator, open, home, where) }) {
-            PageStack(stack, OnStack::name, { navigator.back() }) { page ->
+            PageStack(stack, OnStack::name, back) { page ->
                 when (page) {
                     OnStack.Home -> if (facts != null && withoutComputer) {
                         val settings: (() -> Unit)? = if (facts.leaving == null) ({ navigator.opensSettingsBeforePairing() }) else null
-                        val covered = last != null || facts.leaving != null
+                        val covered = last != null || facts.leaving != null || facts.removal.page != null || keys != null
                         UnderSheets(isCovered = covered) {
                             val actions = NoComputerActions(settings, account?.facts?.deletion, covered || pendingSetupInputs != 0, navigator::setupWaits, setupCanAct) {
                                 if (setupCanAct()) core.command(Kind.Account(it))
                             }
-                            Joins(core, facts, says, putOff, actions, sendSetup)
+                            Joins(core, facts, says, putOff, actions, removalOf(core, facts, isInFront = last == null && keys == null), sendSetup)
                         }
                     } else AtHome(core, navigator, open, facts, home, where.pane)
                     is OnStack.Above -> DeskPage(desk != null && !page.page.coversDesk) {
-                        Above(page.page, page.page == last && where.sheet == null, core, navigator, open, facts, home, says, putOff, permissions)
+                        Above(page.page, page.page == last && where.sheet == null && keys == null, core, navigator, open, facts, home, says, putOff, permissions)
                     }
+                    OnStack.KeysToChange -> DeskPage(desk != null) { lastKeys[0]?.let { list -> KeysToChangeScreen(list) { core.removing(OnRemoval.List(it)) } } }
                 }
             }
         }

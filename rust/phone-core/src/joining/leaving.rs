@@ -41,6 +41,15 @@ use crate::work::{Step, Work};
 /// begins again with what is true then.
 const DRIVER_ENDS: Millis = 5_000;
 
+/// Whether the phone is paired with a computer now.
+#[derive(Clone, PartialEq)]
+pub(crate) enum Pairing {
+    None,
+    /// The list of the pairings doesn't say it clearly. That isn't the same as none.
+    Unclear,
+    Is(ExactPairing),
+}
+
 /// The page that asks, and what the loop is just finding out for it.
 pub(crate) struct LeavingNow {
     facts: LeavingFacts,
@@ -182,6 +191,10 @@ impl Work {
         if pairing.is_none() {
             return self.reply(id, End::Refused(Refused::NotPaired));
         }
+        if step == OnLeaving::Ask && self.removing.has_a_sheet() {
+            // Both are about removing a computer, and the person would have two questions at once.
+            return self.reply(id, End::Refused(Refused::NotNow));
+        }
         if !self.is_leaving() {
             match step {
                 OnLeaving::Ask => self.opens_leaving(goes, pairing, now),
@@ -231,9 +244,20 @@ impl Work {
         })
     }
 
+    pub(crate) fn pairing_with(&self, key: &ComputerKey) -> Pairing {
+        match self.local_pairing(key) {
+            Some(pairing) => Pairing::Is(pairing),
+            None if self.membership.computers.iter().all(|row| row.key != *key) => Pairing::None,
+            None => Pairing::Unclear,
+        }
+    }
+
     fn opens_leaving(&mut self, what: Leaves, pairing: Option<ExactPairing>, now: Time) {
         let phone = what == Leaves::Phone;
         self.closes_leaving();
+        if phone {
+            self.removal_gives_way(now);
+        }
         self.leaving = Some(LeavingNow {
             pairing,
             facts: LeavingFacts {
@@ -263,7 +287,7 @@ impl Work {
         }
     }
 
-    fn flushes_leaving_notes(&mut self, now: Time) {
+    pub(crate) fn flushes_leaving_notes(&mut self, now: Time) {
         // What was typed a moment ago has to reach storage before the losses are read.
         self.doing(|doing| doing.notes_are_written_now(now.now()));
         self.carry(now);
@@ -278,6 +302,18 @@ impl Work {
     fn closes_leaving(&mut self) {
         self.retires_phone_review();
         self.leaving = None;
+    }
+
+    /// This computer isn't paired any more, so nobody has to decide about removing it from the phone.
+    pub(crate) fn closes_leaving_of(&mut self, computer: &ComputerKey) {
+        let goes = Leaves::Computer(computer.clone());
+        if self
+            .leaving
+            .as_ref()
+            .is_some_and(|sheet| sheet.facts.what == goes && !sheet.is_under_way())
+        {
+            self.closes_leaving();
+        }
     }
 
     /// The phone or a computer is just being taken off, so nothing new goes out.
@@ -561,6 +597,8 @@ impl Work {
             // Nobody signs out. An answer is owed all the same, or the driver would wait for it.
             return self.signs_the_leaving(review, Err(SignerError::Failed));
         };
+        // Two prompts would lie over each other.
+        self.removal_gives_way(self.ran);
         let what = PromptFor::Leave;
         let what = Prompt::Account(what);
         let ask = Ask::SignApproval {
@@ -594,14 +632,19 @@ impl Work {
         }
     }
 
-    fn whereabouts_without(&self, what: &Leaves) -> Whereabouts {
+    pub(crate) fn whereabouts_without(&self, what: &Leaves) -> Whereabouts {
         match (what, &self.meeting) {
             (Leaves::Computer(computer), Some(meeting)) => meeting.whereabouts_without(computer),
             _ => Whereabouts::default(),
         }
     }
 
-    fn would_be_lost(&self, what: &Leaves, rest: Rest, whereabouts: &Whereabouts) -> WouldBeLost {
+    pub(crate) fn would_be_lost(
+        &self,
+        what: &Leaves,
+        rest: Rest,
+        whereabouts: &Whereabouts,
+    ) -> WouldBeLost {
         let goes = |computer: &ComputerKey| match what {
             Leaves::Phone => true,
             Leaves::Computer(its) => its == computer,
@@ -773,6 +816,7 @@ impl Work {
         if self.ending.is_some() {
             return;
         }
+        self.removal_is_over(now);
         self.shared.revoke_content_reports();
         self.note(Note::SignsOut(why));
         let open = self.still_open();

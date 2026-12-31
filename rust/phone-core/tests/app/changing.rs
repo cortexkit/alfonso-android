@@ -375,6 +375,7 @@ impl World {
     // Looks
 
     pub fn look_begins(&mut self, look: LookNumber, at: At, call: Call, time: Millis) {
+        self.asks_nobody_lost(at, &call);
         *self
             .tally
             .looks
@@ -401,6 +402,12 @@ impl World {
             let is_about_notes =
                 call.operation.starts_with("review.") || call.operation == "artifact.read_range";
             let is_of_a_history = matches!(call.operation, "agent.details" | "work.row");
+            if let Some(said) = self.serves_copies(at, call) {
+                if let Some(said) = said {
+                    self.put(back, Happening::Looked(look, Some(said), Some(session)));
+                }
+                return;
+            }
             let details = match call.operation {
                 "session.details" => self.serves_commands(at, call),
                 _ => None,
@@ -412,6 +419,13 @@ impl World {
                 self.computers[at].history(call, &self.truth)
             } else if call.operation == "realtime.token" {
                 self.serves_a_call(at, call)
+            } else if call.operation == "media.prepare" {
+                let now = self.now();
+                self.speaker
+                    .studios
+                    .entry(at)
+                    .or_default()
+                    .serves(call, &[], now)
             } else if is_about_notes {
                 self.truth.serves_notes(at, call)
             } else if is_of_a_chat(call) {

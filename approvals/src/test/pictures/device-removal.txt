@@ -2,9 +2,9 @@ heading “Your account, mila@example.com”  16,40.7 282x39
     16,40.7 95.3x21 Your account
     16,61.7 113.7x18 mila@example.com
 button “Close”  300,38 44x44
-heading “Type the code below again.”  30,151 300x25
-    30,151 300x25 Type the code below again.
-field “Type the code below again., ____ ____ ____”  16,200 328x62
+heading “Type the code shown below.”  30,151 300x25
+    30,151 300x25 Type the code shown below.
+field “Type the code shown below., ____ ____ ____”  16,200 328x62
     16,200 231.3x34 ____ ____ ____
 text “4071 9385 2110”  32,292 296x34
     32,292 296x34 4071 9385 2110

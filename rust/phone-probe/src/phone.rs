@@ -289,6 +289,7 @@ impl Phone {
             recorder,
             alerts: Arc::new(Alerts::new(&kept.alerts(), env!("CARGO_PKG_VERSION"))),
             features: Arc::new(wanted),
+            removes_computers: true,
         };
         self.pages = Pages::default();
         self.features.clear();

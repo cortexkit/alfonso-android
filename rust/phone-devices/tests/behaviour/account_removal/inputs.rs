@@ -1199,3 +1199,40 @@ fn the_floor_and_device_record_ids_are_scoped_to_the_current_account_lifetime() 
     );
     assert_eq!(adapter.page(), Some(loading));
 }
+
+#[test]
+fn offers_name_the_desktops_only_while_a_question_could_open() {
+    let computer = row("linux", true);
+    let mut phone = row("android", false);
+    phone.identity =
+        RosterIdentity::new(&"b1".repeat(32), &"b2".repeat(32), "another enrollment").unwrap();
+    let mut app = row("macos", false);
+    app.identity =
+        RosterIdentity::new(&"c1".repeat(32), &"c2".repeat(32), "a third enrollment").unwrap();
+    let rows = vec![computer.clone(), phone, app.clone()];
+    let mut adapter = AccountRemoval::new();
+    for event in eligible_inputs(&computer) {
+        assert!(adapter.offers().is_empty(), "something is still missing");
+        send(&mut adapter, event);
+    }
+    send(&mut adapter, registry_at(2, rows.clone()));
+    assert!(adapter.offers() == [&computer, &app]);
+    // An open question doesn't take them away.
+    let local = facts(&computer, LocalPairing::None);
+    expect_prepare(&mut adapter, SHEET, &computer, local);
+    assert!(adapter.offers() == [&computer, &app]);
+    for event in [
+        Event::Foreground(false),
+        Event::Demo(true),
+        Event::Reconnect(SHEET.account),
+        Event::ApprovalKey(ApprovalKey {
+            status: KeyStatus::TemporarilyUnavailable,
+            ..KEY
+        }),
+    ] {
+        let mut adapter = eligible(&computer);
+        assert!(!adapter.offers().is_empty());
+        send(&mut adapter, event);
+        assert!(adapter.offers().is_empty());
+    }
+}

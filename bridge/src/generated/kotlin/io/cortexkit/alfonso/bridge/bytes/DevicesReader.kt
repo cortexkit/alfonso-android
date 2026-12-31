@@ -11,7 +11,10 @@ import io.cortexkit.alfonso.bridge.devices.Check as CheckOfDevices
 import io.cortexkit.alfonso.bridge.devices.Deletion as DeletionOfDevices
 import io.cortexkit.alfonso.bridge.devices.DeletionStands as DeletionStandsOfDevices
 import io.cortexkit.alfonso.bridge.devices.Digits as DigitsOfDevices
+import io.cortexkit.alfonso.bridge.devices.Dismissal as DismissalOfDevices
+import io.cortexkit.alfonso.bridge.devices.DisplayedActions as DisplayedActionsOfDevices
 import io.cortexkit.alfonso.bridge.devices.Doubt as DoubtOfDevices
+import io.cortexkit.alfonso.bridge.devices.EffectiveAction as EffectiveActionOfDevices
 import io.cortexkit.alfonso.bridge.devices.Ended as EndedOfDevices
 import io.cortexkit.alfonso.bridge.devices.Entry as EntryOfDevices
 import io.cortexkit.alfonso.bridge.devices.Hold as HoldOfDevices
@@ -19,13 +22,18 @@ import io.cortexkit.alfonso.bridge.devices.How as HowOfDevices
 import io.cortexkit.alfonso.bridge.devices.Key as KeyOfDevices
 import io.cortexkit.alfonso.bridge.devices.Kind as KindOfDevices
 import io.cortexkit.alfonso.bridge.devices.Line as LineOfDevices
+import io.cortexkit.alfonso.bridge.devices.LossFactsStatus as LossFactsStatusOfDevices
+import io.cortexkit.alfonso.bridge.devices.OtherConnection as OtherConnectionOfDevices
 import io.cortexkit.alfonso.bridge.devices.Page as PageOfDevices
 import io.cortexkit.alfonso.bridge.devices.Place as PlaceOfDevices
 import io.cortexkit.alfonso.bridge.devices.PromptFor as PromptForOfDevices
+import io.cortexkit.alfonso.bridge.devices.RemovalPage as RemovalPageOfDevices
+import io.cortexkit.alfonso.bridge.devices.RemovalSheet as RemovalSheetOfDevices
 import io.cortexkit.alfonso.bridge.devices.Replaced as ReplacedOfDevices
 import io.cortexkit.alfonso.bridge.devices.Row as RowOfDevices
 import io.cortexkit.alfonso.bridge.devices.Section as SectionOfDevices
 import io.cortexkit.alfonso.bridge.devices.SetUpLine as SetUpLineOfDevices
+import io.cortexkit.alfonso.bridge.devices.Sheet as SheetOfDevices
 import io.cortexkit.alfonso.bridge.devices.SignIn as SignInOfDevices
 import io.cortexkit.alfonso.bridge.devices.Silence as SilenceOfDevices
 import io.cortexkit.alfonso.bridge.devices.Start as StartOfDevices
@@ -42,23 +50,29 @@ import io.cortexkit.alfonso.bridge.flat.InDevicesCardRow as FlatInDevicesCardRow
 import io.cortexkit.alfonso.bridge.flat.InDevicesDeletion as FlatInDevicesDeletion
 import io.cortexkit.alfonso.bridge.flat.InDevicesDeletionStands as FlatInDevicesDeletionStands
 import io.cortexkit.alfonso.bridge.flat.InDevicesDeletionStandsVariant as FlatInDevicesDeletionStandsVariant
+import io.cortexkit.alfonso.bridge.flat.InDevicesDisplayedActions as FlatInDevicesDisplayedActions
 import io.cortexkit.alfonso.bridge.flat.InDevicesEnded as FlatInDevicesEnded
 import io.cortexkit.alfonso.bridge.flat.InDevicesEndedVariant as FlatInDevicesEndedVariant
 import io.cortexkit.alfonso.bridge.flat.InDevicesEntry as FlatInDevicesEntry
 import io.cortexkit.alfonso.bridge.flat.InDevicesEntryVariant as FlatInDevicesEntryVariant
+import io.cortexkit.alfonso.bridge.flat.InDevicesOtherConnection as FlatInDevicesOtherConnection
 import io.cortexkit.alfonso.bridge.flat.InDevicesPage as FlatInDevicesPage
 import io.cortexkit.alfonso.bridge.flat.InDevicesPlace as FlatInDevicesPlace
 import io.cortexkit.alfonso.bridge.flat.InDevicesPlaceVariant as FlatInDevicesPlaceVariant
+import io.cortexkit.alfonso.bridge.flat.InDevicesRemovalPage as FlatInDevicesRemovalPage
+import io.cortexkit.alfonso.bridge.flat.InDevicesRemovalSheet as FlatInDevicesRemovalSheet
 import io.cortexkit.alfonso.bridge.flat.InDevicesReplaced as FlatInDevicesReplaced
 import io.cortexkit.alfonso.bridge.flat.InDevicesRow as FlatInDevicesRow
 import io.cortexkit.alfonso.bridge.flat.InDevicesRowVariant as FlatInDevicesRowVariant
 import io.cortexkit.alfonso.bridge.flat.InDevicesSection as FlatInDevicesSection
 import io.cortexkit.alfonso.bridge.flat.InDevicesSetUpLine as FlatInDevicesSetUpLine
 import io.cortexkit.alfonso.bridge.flat.InDevicesSetUpLineVariant as FlatInDevicesSetUpLineVariant
+import io.cortexkit.alfonso.bridge.flat.InDevicesSheet as FlatInDevicesSheet
 import io.cortexkit.alfonso.bridge.flat.InDevicesSilence as FlatInDevicesSilence
 import io.cortexkit.alfonso.bridge.flat.InDevicesStart as FlatInDevicesStart
 import io.cortexkit.alfonso.bridge.flat.InDevicesState as FlatInDevicesState
 import io.cortexkit.alfonso.bridge.flat.InDevicesStateVariant as FlatInDevicesStateVariant
+import io.cortexkit.alfonso.bridge.flat.InRemovecomputerPage as FlatInRemovecomputerPage
 
 /**
  * It keeps the accessors of the generated code, one for each place that needs one, instead of making a new one for each row. So
@@ -71,6 +85,7 @@ internal class DevicesReader(private val all: DownReader) {
     private val inDevicesDeletionId = FlatInDevicesCardId()
     private val inDevicesDeletionStands = FlatInDevicesDeletionStands()
     private val inDevicesDeletionStarts = FlatInDevicesStart()
+    private val inDevicesDisplayedActionsSheet = FlatInDevicesSheet()
     private val inDevicesPageApprovals = FlatInDevicesApprovals()
     private val inDevicesPageId = FlatInDevicesCardId()
     private val inDevicesPageReplaces = FlatInDevicesReplaced()
@@ -78,12 +93,56 @@ internal class DevicesReader(private val all: DownReader) {
     private val inDevicesPageState = FlatInDevicesState()
     private val inDevicesPlacePageCard = FlatInDevicesCardId()
     private val inDevicesPlaceSetupRequestCard = FlatInDevicesCardId()
+    private val inDevicesRemovalPageOthers = FlatInDevicesOtherConnection()
+    private val inDevicesRemovalPagePage = FlatInRemovecomputerPage()
+    private val inDevicesRemovalSheetActions = FlatInDevicesDisplayedActions()
+    private val inDevicesRemovalSheetRendered = FlatInDevicesRemovalPage()
     private val inDevicesRowCardRow = FlatInDevicesCardRow()
     private val inDevicesSectionRows = FlatInDevicesRow()
     private val inDevicesStateEndedEnded = FlatInDevicesEnded()
     private val inDevicesStateTypingEntry = FlatInDevicesEntry()
 
     fun inDevicesPromptFor(number: Int): PromptForOfDevices = PromptForOfDevices.entries[number]
+
+    fun inDevicesRemovalSheet(from: FlatInDevicesRemovalSheet): RemovalSheetOfDevices = RemovalSheetOfDevices(
+        actions = inDevicesDisplayedActions(from.actions(inDevicesRemovalSheetActions)),
+        rendered = inDevicesRemovalPage(from.rendered(inDevicesRemovalSheetRendered)),
+        primary = inDevicesEffectiveAction(from.primary()),
+        dismissal = inDevicesDismissal(from.dismissal()),
+        lossFacts = inDevicesLossFactsStatus(from.lossFacts()),
+        openChecklist = from.openChecklist(),
+    )
+
+    fun inDevicesDisplayedActions(from: FlatInDevicesDisplayedActions): DisplayedActionsOfDevices = DisplayedActionsOfDevices(
+        sheet = inDevicesSheet(from.sheet(inDevicesDisplayedActionsSheet)),
+        revision = from.revision(),
+    )
+
+    fun inDevicesSheet(from: FlatInDevicesSheet): SheetOfDevices = SheetOfDevices(
+        account = from.account(),
+        id = from.id(),
+    )
+
+    fun inDevicesRemovalPage(from: FlatInDevicesRemovalPage): RemovalPageOfDevices = RemovalPageOfDevices(
+        page = all.removecomputer.inRemovecomputerPage(from.page(inDevicesRemovalPagePage)),
+        others = list(from.othersLength()) { inDevicesOtherConnection(from.others(inDevicesRemovalPageOthers, it)) },
+    )
+
+    fun inDevicesOtherConnection(from: FlatInDevicesOtherConnection): OtherConnectionOfDevices = OtherConnectionOfDevices(
+        name = from.name(),
+        platform = inDevicesSystem(from.platform()),
+        lastSeenMs = from.lastSeenMs(),
+        keyMark = from.keyMark(),
+        handle = from.handle(),
+    )
+
+    fun inDevicesSystem(number: Int): SystemOfDevices = SystemOfDevices.entries[number]
+
+    fun inDevicesEffectiveAction(number: Int): EffectiveActionOfDevices = EffectiveActionOfDevices.entries[number]
+
+    fun inDevicesDismissal(number: Int): DismissalOfDevices = DismissalOfDevices.entries[number]
+
+    fun inDevicesLossFactsStatus(number: Int): LossFactsStatusOfDevices = LossFactsStatusOfDevices.entries[number]
 
     fun inDevicesSection(from: FlatInDevicesSection): SectionOfDevices = SectionOfDevices(
         rows = list(from.rowsLength()) { inDevicesRow(from.rows(inDevicesSectionRows, it)) },
@@ -151,8 +210,6 @@ internal class DevicesReader(private val all: DownReader) {
     )
 
     fun inDevicesSignIn(number: Int): SignInOfDevices = SignInOfDevices.entries[number]
-
-    fun inDevicesSystem(number: Int): SystemOfDevices = SystemOfDevices.entries[number]
 
     fun inDevicesReplaced(from: FlatInDevicesReplaced): ReplacedOfDevices = ReplacedOfDevices(
         name = from.name(),

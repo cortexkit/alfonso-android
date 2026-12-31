@@ -14,7 +14,8 @@ use phone_alerts::{
     SenderSecret, Unsent, Waiting,
 };
 use phone_changes::{Card, Kind};
-use phone_devices::{KeptDeletion, Mark, Member, PhoneRegistration};
+use phone_devices::checklist::{ReadReply, ReadRequest, ReadValue, SaveRequest, SaveTicket};
+use phone_devices::{KeptDeletion, Mark, Member, PhoneRegistration, Private};
 use phone_feature::DepositSecret;
 use phone_join::{Address, Record as SignIn};
 use phone_notes::{Document, ReviewId, WriteId as NotesWriteId};
@@ -24,7 +25,7 @@ use phone_store::{
     AnswerPhotos, Cache, CachePart, CacheSizes, CacheStart, Draft, Error, ExactPairing, Field,
     FileChange, FileOwner, ForSent, KeptCallEnd, KeptCards, KeptChat, KeptFile, KeptHire,
     KeptMessage, KeptNotes, KeptOfFeature, KeptReview, KeptRun, KeptShare, KeyState, Known,
-    LibraryStore, Membership, NewCommand, NewRun, OpenKey, Opened, Opening, OutboxChange,
+    LibraryStore, LossMark, Membership, NewCommand, NewRun, OpenKey, Opened, Opening, OutboxChange,
     OwedThing, PairingBinding, PutAside, SealedOfFeature, Seals, Sent, SentFile, SharedFile,
     SignedRecords, Standing, Start as Started, TapKey, Unfinished, VaultAnswer, VaultCard, Words,
     Written, WrittenWords, Zeroizing, open, sort,
@@ -273,6 +274,12 @@ pub(crate) enum Job {
     LookAtTheRest(u64, Vec<(QuestionId, CommandId)>),
     /// End the pairing with this computer. The words for what is on another paired one stay.
     Unpair(ExactPairing, Whereabouts, bool),
+    /// The same for one computer, with a mark of what the phone keeps for it. The answer has the same number.
+    LookAtLosses(u64, ExactPairing, Vec<(QuestionId, CommandId)>),
+    /// Removes this pairing, if it's still the same and holds what the mark stands for. The computer hears nothing of it.
+    UnpairReviewed(ExactPairing, Whereabouts, LossMark),
+    ReadChecklists(ReadRequest),
+    SaveChecklists(SaveRequest),
     /// Read what a background job could still tell removed computers.
     DepartureReadiness,
     /// Put a new, empty store in the place of this one. Everybody else who uses it has to be gone. With the reason and what was
@@ -596,6 +603,10 @@ pub(crate) enum Stored {
     AskingKept(Result<(), Error>),
     KeysToDelete(Vec<String>),
     RestRead(u64, Result<Rest, Error>),
+    LossesRead(u64, Result<(Rest, LossMark), Error>),
+    UnpairedAfterRemoval(ExactPairing, Result<Unpaired, Error>),
+    ChecklistsRead(ReadReply),
+    ChecklistsSaved(SaveTicket, Result<(), Error>),
     RegistrationKept(Result<(), Error>),
     Unpaired(Result<Unpaired, Error>),
     DepartureReadiness(Option<Millis>),
@@ -639,6 +650,36 @@ pub(crate) struct AfterOutbox {
     pub spoken: Option<Vec<String>>,
 }
 
+impl Stored {
+    /// Whether the storage has just written something that would be lost with a computer.
+    pub fn is_about_what_the_person_wrote(&self) -> bool {
+        matches!(
+            self,
+            Self::ForCommand(..)
+                | Self::Started(..)
+                | Self::Outbox(..)
+                | Self::Files(..)
+                | Self::AnswerKept(..)
+                | Self::NotesKept(..)
+                | Self::DraftKept(..)
+                | Self::YesKept(..)
+                | Self::YesForgotten(..)
+                | Self::RecordsKept(..)
+                | Self::HireKept(..)
+                | Self::Voice(..)
+        )
+    }
+}
+
+/// How a pairing ends.
+enum Unpairs<'a> {
+    /// The computer may hear that this phone has left.
+    AndTellsIt,
+    Quietly,
+    /// Quietly, and only when the phone keeps nothing else for the computer than this mark stands for.
+    IfReviewed(&'a LossMark),
+}
+
 /// A computer was removed.
 pub(crate) struct Unpaired {
     /// Who is still paired.
@@ -649,6 +690,7 @@ pub(crate) struct Unpaired {
 }
 
 /// What isn't finished, as far as the storage knows it. The posts are in the outbox.
+#[derive(Default)]
 pub(crate) struct Rest {
     /// Commands without a reply.
     pub changes: Vec<Unfinished>,
@@ -1392,7 +1434,40 @@ impl Storing {
             }
             Job::LookAtTheRest(read, answers) => Stored::RestRead(read, self.rest(&answers)),
             Job::Unpair(computer, whereabouts, departs) => {
-                Stored::Unpaired(self.unpair(&computer, &whereabouts, departs))
+                let how = match departs {
+                    true => Unpairs::AndTellsIt,
+                    false => Unpairs::Quietly,
+                };
+                Stored::Unpaired(self.unpair(&computer, &whereabouts, how))
+            }
+            Job::LookAtLosses(read, pairing, answers) => {
+                let mark = self.library().and_then(|its| its.loss_mark(&pairing));
+                let rest = mark.and_then(|mark| Ok((self.rest(&answers)?, mark)));
+                Stored::LossesRead(read, rest)
+            }
+            Job::UnpairReviewed(pairing, whereabouts, mark) => {
+                let unpaired = self.unpair(&pairing, &whereabouts, Unpairs::IfReviewed(&mark));
+                Stored::UnpairedAfterRemoval(pairing, unpaired)
+            }
+            Job::ReadChecklists(request) => {
+                let account = request.account.id;
+                let read = (self.library()).and_then(|its| its.read_checklists(&account.0));
+                Stored::ChecklistsRead(ReadReply {
+                    ticket: request.ticket,
+                    // Nothing is read for another account than the one that is signed in.
+                    owner: account,
+                    value: match read {
+                        Ok(Some(bytes)) => ReadValue::Stored(Private(bytes)),
+                        Ok(None) => ReadValue::Empty,
+                        Err(_) => ReadValue::Failed,
+                    },
+                })
+            }
+            Job::SaveChecklists(request) => {
+                let bytes = request.bytes.0.as_deref();
+                let saved = (self.library())
+                    .and_then(|its| its.write_checklists(&request.account.id.0, bytes));
+                Stored::ChecklistsSaved(request.ticket, saved)
             }
             Job::DepartureReadiness => Stored::DepartureReadiness(self.departure_readiness()),
             Job::StartOver(why, open) => Stored::StartedOver(self.start_over(why, open)),
@@ -1559,20 +1634,23 @@ impl Storing {
         &mut self,
         pairing: &ExactPairing,
         whereabouts: &Whereabouts,
-        departs: bool,
+        how: Unpairs<'_>,
     ) -> Result<Unpaired, Error> {
+        let departs = matches!(how, Unpairs::AndTellsIt);
         let computer = phone_store::computer_key(pairing.computer);
         let mut words = ForSent::default();
         let forget = [StoreAction::Forget(computer.clone())];
         keep_words(self.sent()?, &forget, whereabouts, &mut words)?;
         let library = self.library()?;
-        if departs {
-            use phone_store::ExplicitRemoval;
-            if library.remove_explicitly(pairing, &words)? == ExplicitRemoval::NoLongerCurrent {
-                return Err(Error::OldEdition);
+        match how {
+            Unpairs::AndTellsIt => {
+                use phone_store::ExplicitRemoval;
+                if library.remove_explicitly(pairing, &words)? == ExplicitRemoval::NoLongerCurrent {
+                    return Err(Error::OldEdition);
+                }
             }
-        } else {
-            library.unpair_local(pairing, &words)?;
+            Unpairs::Quietly => library.unpair_local(pairing, &words)?,
+            Unpairs::IfReviewed(mark) => library.unpair_reviewed(pairing, &words, mark)?,
         }
         let membership = library.members()?.0;
         let departure_until = departs.then(|| self.departure_readiness()).flatten();

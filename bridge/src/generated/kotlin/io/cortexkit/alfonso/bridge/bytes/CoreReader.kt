@@ -47,6 +47,8 @@ import io.cortexkit.alfonso.bridge.HomeRow
 import io.cortexkit.alfonso.bridge.InField
 import io.cortexkit.alfonso.bridge.InShare
 import io.cortexkit.alfonso.bridge.InsteadWords
+import io.cortexkit.alfonso.bridge.KeysReminder
+import io.cortexkit.alfonso.bridge.KeysToChange
 import io.cortexkit.alfonso.bridge.Lacks
 import io.cortexkit.alfonso.bridge.Leaves
 import io.cortexkit.alfonso.bridge.LeavingFacts
@@ -91,6 +93,8 @@ import io.cortexkit.alfonso.bridge.RecordFacts
 import io.cortexkit.alfonso.bridge.RecordText
 import io.cortexkit.alfonso.bridge.RecorderOrder
 import io.cortexkit.alfonso.bridge.Refused
+import io.cortexkit.alfonso.bridge.RemovalFacts
+import io.cortexkit.alfonso.bridge.RemovalOffer
 import io.cortexkit.alfonso.bridge.Reply
 import io.cortexkit.alfonso.bridge.ReportStatus
 import io.cortexkit.alfonso.bridge.RoomId
@@ -222,6 +226,7 @@ import io.cortexkit.alfonso.bridge.flat.InDevicesCardId as FlatInDevicesCardId
 import io.cortexkit.alfonso.bridge.flat.InDevicesDeletion as FlatInDevicesDeletion
 import io.cortexkit.alfonso.bridge.flat.InDevicesPage as FlatInDevicesPage
 import io.cortexkit.alfonso.bridge.flat.InDevicesPlace as FlatInDevicesPlace
+import io.cortexkit.alfonso.bridge.flat.InDevicesRemovalSheet as FlatInDevicesRemovalSheet
 import io.cortexkit.alfonso.bridge.flat.InDevicesSection as FlatInDevicesSection
 import io.cortexkit.alfonso.bridge.flat.InDocumentsChat as FlatInDocumentsChat
 import io.cortexkit.alfonso.bridge.flat.InDocumentsMarked as FlatInDocumentsMarked
@@ -261,6 +266,8 @@ import io.cortexkit.alfonso.bridge.flat.InPermissionsSaid as FlatInPermissionsSa
 import io.cortexkit.alfonso.bridge.flat.InQuestionField as FlatInQuestionField
 import io.cortexkit.alfonso.bridge.flat.InQuestionNoPhoto as FlatInQuestionNoPhoto
 import io.cortexkit.alfonso.bridge.flat.InQuestionPage as FlatInQuestionPage
+import io.cortexkit.alfonso.bridge.flat.InRemovecomputerKeyPage as FlatInRemovecomputerKeyPage
+import io.cortexkit.alfonso.bridge.flat.InRemovecomputerKeysLeft as FlatInRemovecomputerKeysLeft
 import io.cortexkit.alfonso.bridge.flat.InRoomsRowKey as FlatInRoomsRowKey
 import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 import io.cortexkit.alfonso.bridge.flat.InShare as FlatInShare
@@ -275,6 +282,8 @@ import io.cortexkit.alfonso.bridge.flat.InWordsStyledText as FlatInWordsStyledTe
 import io.cortexkit.alfonso.bridge.flat.InWordsTableRow as FlatInWordsTableRow
 import io.cortexkit.alfonso.bridge.flat.InWordsTarget as FlatInWordsTarget
 import io.cortexkit.alfonso.bridge.flat.InsteadWords as FlatInsteadWords
+import io.cortexkit.alfonso.bridge.flat.KeysReminder as FlatKeysReminder
+import io.cortexkit.alfonso.bridge.flat.KeysToChange as FlatKeysToChange
 import io.cortexkit.alfonso.bridge.flat.Lacks as FlatLacks
 import io.cortexkit.alfonso.bridge.flat.Leaves as FlatLeaves
 import io.cortexkit.alfonso.bridge.flat.LeavesVariant as FlatLeavesVariant
@@ -339,6 +348,8 @@ import io.cortexkit.alfonso.bridge.flat.RecorderOrder as FlatRecorderOrder
 import io.cortexkit.alfonso.bridge.flat.RecorderOrderVariant as FlatRecorderOrderVariant
 import io.cortexkit.alfonso.bridge.flat.Refused as FlatRefused
 import io.cortexkit.alfonso.bridge.flat.RefusedVariant as FlatRefusedVariant
+import io.cortexkit.alfonso.bridge.flat.RemovalFacts as FlatRemovalFacts
+import io.cortexkit.alfonso.bridge.flat.RemovalOffer as FlatRemovalOffer
 import io.cortexkit.alfonso.bridge.flat.Reply as FlatReply
 import io.cortexkit.alfonso.bridge.flat.RoomLine as FlatRoomLine
 import io.cortexkit.alfonso.bridge.flat.RoomLineRows as FlatRoomLineRows
@@ -424,6 +435,7 @@ internal class CoreReader(private val all: DownReader) {
     private val appFactsLacks = FlatLacks()
     private val appFactsLeaving = FlatLeavingFacts()
     private val appFactsOffer = FlatInJoinOfferSheet()
+    private val appFactsRemoval = FlatRemovalFacts()
     private val appFactsSettled = FlatNeedsKey()
     private val appFactsSignedOut = FlatSignedOut()
     private val appFactsStage = FlatStage()
@@ -557,6 +569,8 @@ internal class CoreReader(private val all: DownReader) {
     private val inShareFiles = FlatInFilesFile()
     private val insteadWordsLeftOut = FlatInSentencesSentence()
     private val insteadWordsTitle = FlatInSentencesSentence()
+    private val keysReminderWords = FlatInRemovecomputerKeysLeft()
+    private val keysToChangeWords = FlatInRemovecomputerKeyPage()
     private val leavingFactsLost = FlatWouldBeLost()
     private val leavingFactsStep = FlatLeavingStep()
     private val leavingFactsWhat = FlatLeaves()
@@ -667,6 +681,13 @@ internal class CoreReader(private val all: DownReader) {
     private val refusedMessageTooLongSize = FlatInOutboxRequestTooLong()
     private val refusedPhotoPhotoWhy = FlatInQuestionNoPhoto()
     private val refusedVoiceVoiceWhy = FlatInVoiceNotBegun()
+    private val removalFactsList = FlatKeysToChange()
+    private val removalFactsLost = FlatWouldBeLost()
+    private val removalFactsOffers = FlatRemovalOffer()
+    private val removalFactsPage = FlatInDevicesRemovalSheet()
+    private val removalFactsReminders = FlatKeysReminder()
+    private val removalOfferLabel = FlatInSentencesSentence()
+    private val removalOfferText = FlatInSentencesSentence()
     private val replyEnd = FlatEnd()
     private val roomLineRowsRow = FlatRoomLine()
     private val roomLineRowsStep = FlatRoomLineStep()
@@ -1014,6 +1035,7 @@ internal class CoreReader(private val all: DownReader) {
         offer = from.offer(appFactsOffer)?.let { all.join.inJoinOfferSheet(it) },
         offersDemo = from.offersDemo(),
         leaving = from.leaving(appFactsLeaving)?.let { leavingFacts(it) },
+        removal = removalFacts(from.removal(appFactsRemoval)),
         accountTrouble = from.accountTrouble(appFactsAccountTrouble)?.let { accountTrouble(it) },
         signedOut = from.signedOut(appFactsSignedOut)?.let { signedOut(it) },
         alertsCantReach = from.alertsCantReach(),
@@ -1140,6 +1162,33 @@ internal class CoreReader(private val all: DownReader) {
         FlatLeavingStepVariant.NotConfirmed -> LeavingStep.NotConfirmed
         else -> throw BadBytes("LeavingStep $variant")
     }
+
+    fun removalFacts(from: FlatRemovalFacts): RemovalFacts = RemovalFacts(
+        page = from.page(removalFactsPage)?.let { all.devices.inDevicesRemovalSheet(it) },
+        lost = wouldBeLost(from.lost(removalFactsLost)),
+        offers = list(from.offersLength()) { removalOffer(from.offers(removalFactsOffers, it)) },
+        reminders = list(from.remindersLength()) { keysReminder(from.reminders(removalFactsReminders, it)) },
+        list = from.list(removalFactsList)?.let { keysToChange(it) },
+    )
+
+    fun removalOffer(from: FlatRemovalOffer): RemovalOffer = RemovalOffer(
+        computer = ComputerKey(from.computer()),
+        text = all.sentences.inSentencesSentence(from.text(removalOfferText)),
+        label = all.sentences.inSentencesSentence(from.label(removalOfferLabel)),
+        open = from.open(),
+    )
+
+    fun keysReminder(from: FlatKeysReminder): KeysReminder = KeysReminder(
+        words = all.removecomputer.inRemovecomputerKeysLeft(from.words(keysReminderWords)),
+        open = from.open(),
+    )
+
+    fun keysToChange(from: FlatKeysToChange): KeysToChange = KeysToChange(
+        words = all.removecomputer.inRemovecomputerKeyPage(from.words(keysToChangeWords)),
+        rows = list(from.rowsLength()) { from.rows(it) },
+        delete = if (from.hasDelete()) from.delete() else null,
+        close = if (from.hasClose()) from.close() else null,
+    )
 
     fun accountTrouble(from: FlatAccountTrouble): AccountTrouble = when (val variant = from.variant()) {
         FlatAccountTroubleVariant.SignInAgain -> AccountTrouble.SignInAgain

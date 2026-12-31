@@ -23,7 +23,7 @@ use std::{collections::HashSet, fmt};
 use remove_computer::Managed;
 use sentences::Language;
 
-use crate::{AccountRoster, RemovalVisit, checklist::ChecklistCollection};
+use crate::{AccountRoster, RemovalVisit, RosterDevice, checklist::ChecklistCollection};
 use checklist::ChecklistExchange;
 use cleanup::LocalCleanup;
 use handles::{HandleRecord, HeldHandle};
@@ -134,6 +134,16 @@ impl AccountRemoval {
     /// Applies a caller input and returns the instructions or notices to deliver once.
     pub fn apply(&mut self, input: Input) -> Vec<Effect> {
         self.apply_input(input)
+    }
+
+    /// The rows for which a removal question could be opened now, in registry order: none while anything is missing for it, such as a
+    /// current reading, the service's offer or the phone's key. An open sheet changes nothing here, although no second one opens.
+    pub fn offers(&self) -> Vec<&RosterDevice> {
+        let roster = self.roster.as_ref().filter(|_| self.eligible());
+        roster
+            .into_iter()
+            .flat_map(AccountRoster::desktops)
+            .collect()
     }
 
     /// Draws the active sheet and returns the action revision to use for its taps.

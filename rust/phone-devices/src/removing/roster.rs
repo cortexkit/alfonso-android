@@ -159,6 +159,13 @@ impl AccountRoster {
         })
     }
 
+    /// The rows that can be removed from a phone at all.
+    pub(crate) fn desktops(&self) -> impl Iterator<Item = &RosterDevice> {
+        self.devices
+            .iter()
+            .filter(|row| row.platform.desktop().is_some())
+    }
+
     pub(super) fn find(&self, identity: &RosterIdentity) -> Option<&RosterDevice> {
         self.devices.iter().find(|row| row.identity == *identity)
     }

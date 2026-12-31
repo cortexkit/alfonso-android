@@ -163,6 +163,44 @@ fn a_recorded_call_cannot_answer_a_session_bound_lookup() {
     );
 }
 
+#[test]
+fn media_prepare_answers_only_in_the_named_session() {
+    let folder = Folder::read("check");
+    let mut phone = Phone::new(&folder, 0);
+    let look = phone_core::LookNumber(1);
+    let delay = phone.player.world().delay;
+    for (number, session) in [phone.session, SessionId(0)].into_iter().enumerate() {
+        let now = (number as i64 + 1) * (1 + delay);
+        phone.player.take(
+            Order::LookInSession {
+                look,
+                computer: phone.computer(),
+                session,
+                call: Call {
+                    service: "colliculus",
+                    operation: "media.prepare",
+                    params: r#"{"kind":"transcribe"}"#.to_owned(),
+                },
+                time: 5_000,
+            },
+            now,
+        );
+        let reports = phone.player.run(now + delay);
+        match reports.as_slice() {
+            [Report::Looked(id, Some(phone_core::Said::Body(body)), Some(from))]
+                if session == phone.session =>
+            {
+                assert_eq!(
+                    (*id, body.as_slice(), *from),
+                    (look, b"{}".as_slice(), session)
+                )
+            }
+            [Report::Looked(id, None, None)] if session != phone.session => assert_eq!(*id, look),
+            other => panic!("unexpected answer for {session:?}: {other:?}"),
+        }
+    }
+}
+
 /// `delay` belongs to replies. A notice that comes of the same change is there first.
 #[test]
 fn a_reply_takes_its_time_and_a_notice_none() {

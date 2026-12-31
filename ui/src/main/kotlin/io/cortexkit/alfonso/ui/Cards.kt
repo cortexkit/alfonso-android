@@ -87,8 +87,7 @@ fun HeadedCard(title: Words, isVoice: Boolean = false, action: SectionAction? = 
         words = {
             Box(Modifier.heightIn(min = 48.dp).semantics { heading() }, Alignment.CenterStart) {
                 if (isVoice) Text(title, TextLook.questionInList, colors.ink)
-                // TalkBack reads words in capitals letter by letter, so it gets the words as they are.
-                else Text(Words(title.shown.uppercase(), title.said, isOwn = title.isOwn), TextLook.section, colors.soft)
+                else Text(title.inCapitals(), TextLook.section, colors.soft)
             }
         },
         end = {
@@ -226,14 +225,26 @@ fun Points(heading: Words, points: List<Point>) {
     val look = colors
     Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp), Arrangement.spacedBy(6.dp)) {
         Text(heading, TextLook.sheetWords, look.soft, Modifier.semantics { heading() })
-        for (point in points) Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(9.dp)) {
-            // The dot grows with the words, and so it stays in the middle of their first line.
-            Text(own("•"), TextLook.sheetWords, look.faint, Modifier.clearAndSetSemantics {})
-            Column(Modifier.weight(1f)) {
-                for (line in point.lines) Text(line, TextLook.sheetWords, look.ink)
-                if (point.more != null) Text(point.more, TextLook.toolDetail, look.soft)
-            }
-        }
+        for (point in points) OnePoint(point, TextLook.sheetWords)
+    }
+}
+
+/** The same on a [Card], below its title. For several short lists that belong to different headings. */
+@Composable
+fun PointsCard(title: Words, points: List<Words>) = Card {
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(title, TextLook.cardTitle, colors.ink, Modifier.semantics { heading() })
+        for (point in points) OnePoint(Point(listOf(point), null), TextLook.second)
+    }
+}
+
+@Composable
+private fun OnePoint(point: Point, letters: TextLook) = Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(9.dp)) {
+    // The dot grows with the words, and so it stays in the middle of their first line.
+    Text(own("•"), letters, colors.faint, Modifier.clearAndSetSemantics {})
+    Column(Modifier.weight(1f)) {
+        for (line in point.lines) Text(line, letters, colors.ink)
+        if (point.more != null) Text(point.more, TextLook.toolDetail, colors.soft)
     }
 }
 
@@ -315,6 +326,38 @@ fun Wash(title: Words?, sign: Sign? = null, content: @Composable ColumnScope.() 
             if (title != null) Text(title, TextLook.label, look.amber, Modifier.semantics { heading() })
             content()
         }
+    }
+}
+
+/**
+ * Things of a list in a [Wash], such as the first names of a longer one. A line stands above each, in the color of the wash's own edge.
+ *
+ * @param thing what stands at this place. TalkBack says it as one thing.
+ */
+@Composable
+fun LinedInWash(count: Int, thing: @Composable ColumnScope.(Int) -> Unit) {
+    val line = colors.washLine
+    Column(Modifier.padding(top = 4.dp)) {
+        for (at in 0 until count) {
+            Column(Modifier.lineAbove(line, inside = 0.dp).fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 8.dp)) { thing(at) }
+        }
+    }
+}
+
+/** A [Wash] that leads to what is still to be done. The whole of it is one touch and one sentence. */
+@Composable
+fun WashRow(title: Words, text: Words, onTap: () -> Unit) {
+    val look = colors
+    Row(
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth().box(look.wash, 16.dp, look.washLine).pressed(Press.Yes, 16.dp, onPress = onTap)
+            .heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp),
+        Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
+            Text(title, TextLook.label, look.amber)
+            Text(text, TextLook.second, look.ink)
+        }
+        Drawn(Sign.Arrow, 17.dp, look.faint)
     }
 }
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,7 +26,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -73,6 +74,7 @@ import io.cortexkit.alfonso.design.TextLook
 import io.cortexkit.alfonso.words.Line
 import io.cortexkit.alfonso.words.Sentence
 import io.cortexkit.alfonso.words.Texts
+import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -466,6 +468,18 @@ fun FullWords(words: Words, marks: List<Mark> = emptyList(), compact: Boolean = 
     Text(words, marks, TextLook.body, colors.ink, Modifier.padding(start = 22.dp, end = 22.dp, bottom = if (compact) 8.dp else 16.dp))
 
 /**
+ * The words in capitals, for a heading. TalkBack reads capitals letter by letter, so it gets the words as they are.
+ *
+ * The app's own words follow its language: in Turkish the capital of "i" is "İ", and "BILGISAYAR" would be a mistake. A name can be of any
+ * language, so it gets the capitals that most have.
+ */
+@Composable
+internal fun Words.inCapitals(): Words {
+    val locale = if (isOwn) Locale.ROOT else LocalConfiguration.current.locales[0]
+    return Words(shown.uppercase(locale), said, isOwn = isOwn)
+}
+
+/**
  * The heading of a part of a page. On a [Page] it's [PageScope.section].
  *
  * @param figure a number with words in it, in the place of [count]: "2 of 3".
@@ -475,8 +489,7 @@ fun FullWords(words: Words, marks: List<Mark> = emptyList(), compact: Boolean = 
 fun Section(words: Words, count: Long? = null, action: SectionAction? = null, tone: Tone = Tone.Soft, figure: Words? = null, end: (@Composable () -> Unit)? = null) {
     val name = @Composable {
         HeadingAndFigure(Modifier.padding(top = 16.dp, bottom = 8.dp).semantics(mergeDescendants = true) { heading() }) {
-            // TalkBack reads words in capitals letter by letter, so it gets the words as they are.
-            Text(Words(words.shown.uppercase(), words.said, isOwn = words.isOwn), TextLook.section, tone.color(colors))
+            Text(words.inCapitals(), TextLook.section, tone.color(colors))
             (figure ?: count?.let { own(it.toString()) })?.let { Text(it, TextLook.meta, if (tone == Tone.Soft) colors.faint else tone.color(colors)) }
         }
     }

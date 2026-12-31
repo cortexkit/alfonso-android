@@ -264,12 +264,14 @@ pub struct World {
     /// What the driver was told about it.
     pub networks: Vec<(Vec<PhoneAddress>, Option<PhoneProxy>)>,
     pub departures: Departures,
+    /// Removing a lost computer from the account.
+    pub removals: crate::removals::Removals,
     /// The version of the app, as each driver was told it.
     pub versions: Vec<String>,
     /// Android has stopped the app: no thread runs.
     stopped: bool,
 
-    agenda: BTreeMap<(Millis, u64), Happening>,
+    pub agenda: BTreeMap<(Millis, u64), Happening>,
     last_number: u64,
     /// The driver has the connection to the account's service open.
     pub account: bool,
@@ -442,6 +444,7 @@ impl World {
             phone_network: network_at_home(1),
             networks: Vec::new(),
             departures: Departures::default(),
+            removals: Default::default(),
             versions: Vec::new(),
             stopped: false,
             agenda: BTreeMap::new(),
@@ -567,6 +570,7 @@ impl World {
             recorder: phone_core::recorder(self.cache.path(), self.clock.clone()),
             alerts: self.alerting.alerts.clone(),
             features: self.features.clone(),
+            removes_computers: self.removals.is_on,
         };
         self.awake_since = self.now();
         let core = Stepped::open(config, outside, self.brush.clone());
@@ -608,6 +612,7 @@ impl World {
         self.the_core_is_gone();
         self.caller.board.the_core_is_gone();
         self.entrance_closes();
+        self.removals.driver_is_gone();
         // What it hadn't written yet is lost, and the next one knows only of older moments.
         self.known.clear();
         self.arriving.clear();
@@ -1335,6 +1340,7 @@ impl World {
             let is_checked = !self.screens.checks.is_empty()
                 || !self.screens.prompts.is_empty()
                 || !self.screens.run_checks.is_empty()
+                || self.waits_for_a_removal()
                 || self.is_slow;
             let wake_at = self.core().wake_at();
             let is_pairing = self.is_pairing();
@@ -1721,6 +1727,7 @@ impl World {
         self.offers_calls(number);
         let at = self.links[&id].at;
         self.says_what_the_vault_offers(at, number);
+        self.says_what_the_vault_knows(at, number);
         self.says_that_it_listens(at, number);
         self.library_begins_a_session(at);
         if let Some(bytes) = self.carries {
@@ -1800,6 +1807,9 @@ impl World {
                         // The account's list comes by itself.
                         let list = Report::Joining(phone_core::phone_join::Event::ListThere);
                         self.put(self.now() + 2 * self.delay, Happening::AtPhoneAnyway(list));
+                    }
+                    if open {
+                        self.removals_connect();
                     }
                     self.tally.accounts += u32::from(open);
                 }
@@ -2015,6 +2025,7 @@ impl World {
                 | Order::SignLeaving(..)
                 | Order::MembersChanged) => self.entrance_takes(order),
                 Order::Devices(action) => self.asks_the_account(action),
+                Order::Removing(order) => self.removal_takes(order),
                 Order::Deleting(action) => self.asks_to_delete(action),
                 Order::Route(address) => self.routes(address),
                 Order::Network { addresses, proxy } => self.networks.push((addresses, proxy)),
@@ -2035,7 +2046,6 @@ impl World {
                 Order::Feature(_)
                 | Order::Web { .. }
                 | Order::ForgetWeb(_)
-                | Order::Removing(_)
                 | Order::ReportContent(_) => {
                     unreachable!("this world does not serve this order")
                 }

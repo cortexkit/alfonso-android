@@ -73,6 +73,11 @@ data class AppFacts(
     /** The phone signs out, or a computer is removed. It goes before every other page, also before `joining`. */
     val leaving: LeavingFacts?,
     /**
+     * Removing a computer that the person has lost, sold or given away from their account, with the lists of the keys
+     * that it had.
+     */
+    val removal: RemovalFacts,
+    /**
      * Why the phone can't get a connection to its account although it still belongs to it. Nothing is thrown away for
      * it, and a computer at home still answers. "Sign in again" is [Kind.Leave].
      */

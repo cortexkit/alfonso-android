@@ -148,6 +148,8 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     // It makes one file for each request. The same bytes bring the same file again, and nothing is made a second time.
     (CLAUSTRUM, "recovery.passkey_seal_phone", Change),
     (CLAUSTRUM, "secret.approve", Change),
+    (CLAUSTRUM, "secret.copies", Question),
+    (CLAUSTRUM, "secret.copies_check", Question),
     // Also its first step, which only asks for the statement: the vault files a request for it.
     (CLAUSTRUM, "secret.delete", Change),
     (CLAUSTRUM, "secret.deposit", Change),
@@ -158,6 +160,7 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     (CLAUSTRUM, "secret.revoke_grant", Change),
     (COLLICULUS, "context.for_agent", Question),
     (COLLICULUS, "media.cancel", Change),
+    (COLLICULUS, "media.prepare", Question),
     (COLLICULUS, "media.result", Question),
     (COLLICULUS, "media.status", Question),
     (COLLICULUS, "media.submit", Change),

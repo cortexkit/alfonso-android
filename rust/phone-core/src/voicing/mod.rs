@@ -11,6 +11,7 @@
 //! | `phone_voice`: `Measure` | a thread of its own | when the recorder has closed the file, see [`OnVoice::IsOff`] |
 //! | `phone_voice`: `Write`, `Delete` | the storage | through the same queue as the drafts, in the order given |
 //! | `phone_voice`: `Call` | the driver, as a change | all of them for one computer in [`Order::VOICE`](phone_changes::Order::VOICE), beside the files of messages |
+//! | `phone_voice`: `Query` | the driver, as a look | only in the session that was already there, with no answer needed |
 //! | `phone_voice`: `Insert` | an open page of a question or of notes | the page has the words, and it saves them |
 //! | the same | the storage | for a draft of a message, and for every field whose page is closed |
 //! | the storage: which recordings still have words in a field | `phone_voice`, as `Holds` | after each write of that field |
@@ -140,6 +141,7 @@ enum ToDo {
     Job(VoiceJob),
     /// The bytes that go along are named by their place in a file.
     Call(CallId, ComputerKey, calls::Call, Option<FilePiece>),
+    Query(SessionId, ComputerKey, calls::Call),
     Measure(measuring::Measure),
     Say(Box<Say>),
     Recorder(RecorderOrder),
@@ -457,6 +459,22 @@ impl Voicing {
                     self.list.push_back(ToDo::Job(VoiceJob::Write(write)));
                 }
                 Action::Call(call) => self.calls(call),
+                Action::Query {
+                    computer,
+                    service,
+                    operation,
+                    params,
+                } => {
+                    if let Some((Some(session), false)) = self.computers.get(&computer) {
+                        let computer = ComputerKey::from(computer.as_str());
+                        let call = calls::Call {
+                            service,
+                            operation,
+                            params,
+                        };
+                        self.list.push_back(ToDo::Query(*session, computer, call));
+                    }
+                }
                 Action::Insert { id, field, text } => self.puts(id, &field, text),
                 // Each field is looked at after everything that has happened.
                 Action::Strip(_) => {}

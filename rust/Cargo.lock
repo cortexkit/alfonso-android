@@ -773,9 +773,9 @@ dependencies = [
 
 [[package]]
 name = "cortexkit-fed-client"
-version = "0.25.0"
+version = "0.25.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2c1469f15db90439259930bf100d9274486f926b2026f00ab7ce41d01fa96a59"
+checksum = "551d632e61ae10e50b2ca4f747934c419f19d4206318e1a42151a9b3eee9cbf1"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -800,9 +800,9 @@ dependencies = [
 
 [[package]]
 name = "cortexkit-fed-core"
-version = "0.19.0"
+version = "0.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "114257717e6e0b370977e6505af768e12408947f48d721cad094bc84ca299015"
+checksum = "27fb2ec2cb527414de4fe213b795d93ee2ae7edc59a9c356e83eac48c6a6fd71"
 dependencies = [
  "aws-lc-rs",
  "base64 0.22.1",
@@ -2570,6 +2570,7 @@ dependencies = [
  "phone-wire",
  "phone-words",
  "phone-worker",
+ "remove-computer",
  "sentences",
  "serde_json",
  "tick-list",
@@ -2759,6 +2760,7 @@ dependencies = [
  "phone-voice",
  "phone-wire",
  "phone-words",
+ "remove-computer",
  "rusqlite",
  "rustix",
  "sentences",

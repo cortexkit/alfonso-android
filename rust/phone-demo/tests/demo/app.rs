@@ -17,8 +17,8 @@ use phone_core::{
     AccountFacts, Alarm, Answer, AppFacts, ApprovalKeyIs, Ask, BellFacts, Change, Clock, Command,
     ComputerKey, Computers, Config, Content, DemoKeys, Driver, End, FonsoFacts, Given, HomeRow,
     Keyed, Kind, LaneRow, LibraryStore, ListChange, Millis, Moment, NeedsRow, Note, OnFeature,
-    Order, Outside, PageInput, PageNumber, Painter, PhoneNetwork, ProofAnswer, Reports, RoomLine,
-    RoomPageFacts, RoomPageRow, RoomsFacts, Sizes, Stepped, Time, View,
+    Order, Outside, PageInput, PageNumber, Painter, PhoneNetwork, Prompt, ProofAnswer, Reports,
+    RoomLine, RoomPageFacts, RoomPageRow, RoomsFacts, Sizes, Stepped, Time, View,
 };
 use phone_demo::Player;
 use phone_pictures::{Color, Drawing};
@@ -118,6 +118,8 @@ pub struct App {
     pub ends: BTreeMap<u64, End>,
     /// What Android would answer when the person is to be checked.
     pub checks: Vec<(u64, Ask)>,
+    /// For what Android has asked the person for their finger. They always give it.
+    pub prompts: Vec<Prompt>,
     last_command: u64,
     pub taken: Vec<String>,
     pub notes: Arc<Mutex<Vec<Note>>>,
@@ -197,6 +199,8 @@ impl App {
             recorder: phone_core::recorder(&config.cache_folder, clock.clone()),
             alerts: Arc::new(Alerts::new(&folder.0.join("alerts"), "1")),
             features,
+            // As in every app that has the test world.
+            removes_computers: true,
         };
         let core = Stepped::open(config, outside, Arc::new(NoPictures));
         let mut app = Self {
@@ -229,6 +233,7 @@ impl App {
             approval_key: None,
             ends: BTreeMap::new(),
             checks: Vec::new(),
+            prompts: Vec::new(),
             // The world's own posts have the first ones.
             last_command: 100,
             taken: Vec::new(),
@@ -340,7 +345,11 @@ impl App {
                         key: a_public_key(),
                         chain: vec![b"a certificate".to_vec()],
                     }),
-                    Ask::SignApproval { .. } | Ask::SignByTap { .. } => Answer::Signed(vec![1]),
+                    Ask::SignApproval { what, .. } => {
+                        self.prompts.push(what);
+                        Answer::Signed(vec![1])
+                    }
+                    Ask::SignByTap { .. } => Answer::Signed(vec![1]),
                     Ask::MakeSmaller(_) => Answer::Smaller(None),
                     // The test looks at it and answers.
                     ask @ (Ask::Check { .. }

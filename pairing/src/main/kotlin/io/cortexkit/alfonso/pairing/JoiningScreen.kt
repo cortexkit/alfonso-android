@@ -83,12 +83,13 @@ sealed interface ToJoining {
  * @param unfinished computers whose answer never came.
  * @param lost why nothing of the last time is there any more, and [signedOut] why the phone left its account by itself.
  * @param trouble why the phone has no connection to its account. With some of them it can't get to a computer either.
+ * @param removal see [AddComputer].
  * @param camera the picture of the camera with everything about its permission, see [CodeCamera].
  */
 @Composable
 fun JoiningScreen(
     page: Page, phone: ThisPhone, account: AccountComputers?, unfinished: List<Unfinished>, signedOut: SignedOut?, lost: Reason?, does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit,
-    trouble: AccountTrouble? = null, noComputer: NoComputerActions? = null, camera: @Composable (Scanning) -> Unit,
+    trouble: AccountTrouble? = null, noComputer: NoComputerActions? = null, removal: UnpairedRemoval? = null, camera: @Composable (Scanning) -> Unit,
 ) {
     // It stays open while the code from the mail is typed. So whoever comes back from there finds their address in its field.
     var isAtAddress by rememberSaveable { mutableStateOf(false) }
@@ -97,7 +98,7 @@ fun JoiningScreen(
         is Page.EmailCode -> EmailCodePage(page, does = does)
         is Page.Joining -> JoiningPage(page, does)
         is Page.WaitingForApproval -> WaitingPage(page, does, goes)
-        is Page.NoComputer -> NoComputerPage(page, phone, account, unfinished, does, goes, trouble, noComputer, camera)
+        is Page.NoComputer -> NoComputerPage(page, phone, account, unfinished, does, goes, trouble, noComputer, removal, camera)
         is Page.Pairing -> PairingPage(page, does)
         is Page.Paired -> PairedPage(page, does, goes)
         is Page.PairingEnded -> EndedPage(page, phone, account, unfinished, does, goes, trouble, camera)

@@ -45,6 +45,8 @@ internal val Kind.keep: Keep
         is Kind.Account -> if (what is OnAccount.Delete || what == OnAccount.SetupAlertTapped) Keep.WithItsCore else Keep.Always
         // A later core can assign the same number to a different phone removal.
         is Kind.RemovePhone -> Keep.WithItsCore
+        // Each tap names what this core has shown, and the next one asks the person anew.
+        is Kind.Removing -> Keep.WithItsCore
         // It names the page of the record by the number that it has in this core. Its end has what was asked for.
         is Kind.OnRecord, Kind.CheckComputer -> Keep.WithItsCore
         is Kind.ReportContent -> Keep.WithItsCore
@@ -83,7 +85,7 @@ internal val Kind.isSecret: Boolean
         is Kind.OnMessage, is Kind.AddFile, is Kind.RemoveFile, is Kind.ReadDraft, is Kind.Dock, is Kind.BellOrder,
         is Kind.OnDetails, is Kind.OnRoom, is Kind.Stage, is Kind.Unstage, is Kind.ReadStaged, is Kind.Share,
         Kind.ForgetLost, is Kind.Leave, is Kind.Unpair, Kind.KeysAgain, is Kind.Feature, is Kind.Voice, is Kind.Call, Kind.SendWhatWaits, is Kind.AlertsOf, is Kind.Clear,
-        is Kind.OnRecord, Kind.CheckComputer, is Kind.RemovePhone, Kind.Malformed, is Kind.Layout, is Kind.PhoneSpeech,
+        is Kind.OnRecord, Kind.CheckComputer, is Kind.RemovePhone, is Kind.Removing, Kind.Malformed, is Kind.Layout, is Kind.PhoneSpeech,
         -> false
     }
 

@@ -239,6 +239,7 @@ fn only_known_service_words_reach_the_core() {
             usage_steps_summary: true,
             deletes_elsewhere: true,
             edits_keys: true,
+            names_copies: true,
         }
     );
 }

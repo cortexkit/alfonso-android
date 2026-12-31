@@ -53,12 +53,12 @@ import io.cortexkit.alfonso.bridge.flat.InPackagewordsYesSays as FlatInPackagewo
 import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 import io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndInPackagewordsLine as FlatPairOfInPackagewordsLineAndInPackagewordsLine
 import io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed14InOrder as FlatPairOfInPackagewordsLineAndListNamed14InOrder
-import io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1577InOrder as FlatPairOfInPackagewordsLineAndListNamed1577InOrder
+import io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1597InOrder as FlatPairOfInPackagewordsLineAndListNamed1597InOrder
 import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndInSentencesSentence as FlatPairOfInSentencesSentenceAndInSentencesSentence
-import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1576InOrder as FlatPairOfInSentencesSentenceAndListNamed1576InOrder
-import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1892InOrder as FlatPairOfInSentencesSentenceAndListNamed1892InOrder
+import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1596InOrder as FlatPairOfInSentencesSentenceAndListNamed1596InOrder
+import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1912InOrder as FlatPairOfInSentencesSentenceAndListNamed1912InOrder
 import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed14 as FlatPairOfInSentencesSentenceAndMaybeNamed14
-import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1576 as FlatPairOfInSentencesSentenceAndMaybeNamed1576
+import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1596 as FlatPairOfInSentencesSentenceAndMaybeNamed1596
 import io.cortexkit.alfonso.bridge.flat.PairOfTextAndInPackagewordsLine as FlatPairOfTextAndInPackagewordsLine
 import io.cortexkit.alfonso.bridge.packagewords.AccessSays as AccessSaysOfPackagewords
 import io.cortexkit.alfonso.bridge.packagewords.ButtonSays as ButtonSaysOfPackagewords
@@ -164,7 +164,7 @@ internal class PackagewordsReader(private val all: DownReader) {
     private val inPackagewordsChoicesSaysOptions = FlatInPackagewordsOptionSays()
     private val inPackagewordsChoicesSaysPackages = FlatInSentencesSentence()
     private val inPackagewordsChoicesSaysTitle = FlatInPackagewordsLine()
-    private val inPackagewordsComputerSaysCheck = FlatPairOfInSentencesSentenceAndMaybeNamed1576()
+    private val inPackagewordsComputerSaysCheck = FlatPairOfInSentencesSentenceAndMaybeNamed1596()
     private val inPackagewordsComputerSaysChosen = FlatInSentencesSentence()
     private val inPackagewordsComputerSaysName = FlatInSentencesSentence()
     private val inPackagewordsComputerSaysReview = FlatInSentencesSentence()
@@ -221,7 +221,7 @@ internal class PackagewordsReader(private val all: DownReader) {
     private val inPackagewordsNotesSaysBy = FlatInSentencesSentence()
     private val inPackagewordsNotesSaysMissing = FlatInSentencesSentence()
     private val inPackagewordsNotesSaysTitle = FlatInSentencesSentence()
-    private val inPackagewordsNotesSaysVersions = FlatPairOfInPackagewordsLineAndListNamed1577InOrder()
+    private val inPackagewordsNotesSaysVersions = FlatPairOfInPackagewordsLineAndListNamed1597InOrder()
     private val inPackagewordsOnlyHereSaysWords = FlatInSentencesSentence()
     private val inPackagewordsOptionSaysMark = FlatInPackagewordsLine()
     private val inPackagewordsOptionSaysTitle = FlatInPackagewordsLine()
@@ -246,7 +246,7 @@ internal class PackagewordsReader(private val all: DownReader) {
     private val inPackagewordsPackageSaysSummary = FlatInPackagewordsLine()
     private val inPackagewordsPackageSaysTitle = FlatInPackagewordsLine()
     private val inPackagewordsPackageSaysVersion = FlatInSentencesSentence()
-    private val inPackagewordsPluginSaysChanges = FlatPairOfInSentencesSentenceAndListNamed1892InOrder()
+    private val inPackagewordsPluginSaysChanges = FlatPairOfInSentencesSentenceAndListNamed1912InOrder()
     private val inPackagewordsPluginSaysKeepsAccess = FlatInSentencesSentence()
     private val inPackagewordsPluginSaysNoService = FlatInSentencesSentence()
     private val inPackagewordsPluginSaysScopes = FlatInPackagewordsScopesSays()
@@ -342,7 +342,7 @@ internal class PackagewordsReader(private val all: DownReader) {
     private val inPackagewordsVersionSaysCameByItself = FlatInSentencesSentence()
     private val inPackagewordsVersionSaysGithub = FlatInPackagewordsFact()
     private val inPackagewordsVersionSaysMemory = FlatInPackagewordsLine()
-    private val inPackagewordsVersionSaysNeeded = FlatPairOfInSentencesSentenceAndListNamed1576InOrder()
+    private val inPackagewordsVersionSaysNeeded = FlatPairOfInSentencesSentenceAndListNamed1596InOrder()
     private val inPackagewordsVersionSaysSelection = FlatInSentencesSentence()
     private val inPackagewordsVersionSaysState = FlatInSentencesSentence()
     private val inPackagewordsVersionSaysTitle = FlatInPackagewordsLine()
@@ -357,18 +357,18 @@ internal class PackagewordsReader(private val all: DownReader) {
     private val pairOfInPackagewordsLineAndInPackagewordsLineSecond = FlatInPackagewordsLine()
     private val pairOfInPackagewordsLineAndListNamed14InOrderFirst = FlatInPackagewordsLine()
     private val pairOfInPackagewordsLineAndListNamed14InOrderSecond = FlatInSentencesSentence()
-    private val pairOfInPackagewordsLineAndListNamed1577InOrderFirst = FlatInPackagewordsLine()
-    private val pairOfInPackagewordsLineAndListNamed1577InOrderSecond = FlatInInstallProse()
+    private val pairOfInPackagewordsLineAndListNamed1597InOrderFirst = FlatInPackagewordsLine()
+    private val pairOfInPackagewordsLineAndListNamed1597InOrderSecond = FlatInInstallProse()
     private val pairOfInSentencesSentenceAndInSentencesSentenceFirst = FlatInSentencesSentence()
     private val pairOfInSentencesSentenceAndInSentencesSentenceSecond = FlatInSentencesSentence()
-    private val pairOfInSentencesSentenceAndListNamed1576InOrderFirst = FlatInSentencesSentence()
-    private val pairOfInSentencesSentenceAndListNamed1576InOrderSecond = FlatInPackagewordsLine()
-    private val pairOfInSentencesSentenceAndListNamed1892InOrderFirst = FlatInSentencesSentence()
-    private val pairOfInSentencesSentenceAndListNamed1892InOrderSecond = FlatInPackagewordsChangeSays()
+    private val pairOfInSentencesSentenceAndListNamed1596InOrderFirst = FlatInSentencesSentence()
+    private val pairOfInSentencesSentenceAndListNamed1596InOrderSecond = FlatInPackagewordsLine()
+    private val pairOfInSentencesSentenceAndListNamed1912InOrderFirst = FlatInSentencesSentence()
+    private val pairOfInSentencesSentenceAndListNamed1912InOrderSecond = FlatInPackagewordsChangeSays()
     private val pairOfInSentencesSentenceAndMaybeNamed14First = FlatInSentencesSentence()
     private val pairOfInSentencesSentenceAndMaybeNamed14Second = FlatInSentencesSentence()
-    private val pairOfInSentencesSentenceAndMaybeNamed1576First = FlatInSentencesSentence()
-    private val pairOfInSentencesSentenceAndMaybeNamed1576Second = FlatInPackagewordsLine()
+    private val pairOfInSentencesSentenceAndMaybeNamed1596First = FlatInSentencesSentence()
+    private val pairOfInSentencesSentenceAndMaybeNamed1596Second = FlatInPackagewordsLine()
     private val pairOfTextAndInPackagewordsLineSecond = FlatInPackagewordsLine()
 
     fun inPackagewordsProjectSays(from: FlatInPackagewordsProjectSays): ProjectSaysOfPackagewords = ProjectSaysOfPackagewords(
@@ -526,7 +526,7 @@ internal class PackagewordsReader(private val all: DownReader) {
         review = from.review(inPackagewordsComputerSaysReview)?.let { all.sentences.inSentencesSentence(it) },
         chosen = from.chosen(inPackagewordsComputerSaysChosen)?.let { all.sentences.inSentencesSentence(it) },
         versions = list(from.versionsLength()) { inPackagewordsVersionSays(from.versions(inPackagewordsComputerSaysVersions, it)) },
-        check = list(from.checkLength()) { pairOfInSentencesSentenceAndMaybeNamed1576(from.check(inPackagewordsComputerSaysCheck, it)) },
+        check = list(from.checkLength()) { pairOfInSentencesSentenceAndMaybeNamed1596(from.check(inPackagewordsComputerSaysCheck, it)) },
     )
 
     fun inPackagewordsVersionSays(from: FlatInPackagewordsVersionSays): VersionSaysOfPackagewords = VersionSaysOfPackagewords(
@@ -537,7 +537,7 @@ internal class PackagewordsReader(private val all: DownReader) {
         state = all.sentences.inSentencesSentence(from.state(inPackagewordsVersionSaysState)),
         update = list(from.updateLength()) { all.sentences.inSentencesSentence(from.update(inPackagewordsVersionSaysUpdate, it)) },
         cameByItself = from.cameByItself(inPackagewordsVersionSaysCameByItself)?.let { all.sentences.inSentencesSentence(it) },
-        needed = from.needed(inPackagewordsVersionSaysNeeded)?.let { pairOfInSentencesSentenceAndListNamed1576InOrder(it) },
+        needed = from.needed(inPackagewordsVersionSaysNeeded)?.let { pairOfInSentencesSentenceAndListNamed1596InOrder(it) },
         memory = list(from.memoryLength()) { inPackagewordsLine(from.memory(inPackagewordsVersionSaysMemory, it)) },
         github = list(from.githubLength()) { inPackagewordsFact(from.github(inPackagewordsVersionSaysGithub, it)) },
         users = from.users(inPackagewordsVersionSaysUsers)?.let { inPackagewordsUsersSays(it) },
@@ -686,7 +686,7 @@ internal class PackagewordsReader(private val all: DownReader) {
         noService = from.noService(inPackagewordsPluginSaysNoService)?.let { all.sentences.inSentencesSentence(it) },
         signIns = from.signIns(inPackagewordsPluginSaysSignIns)?.let { inPackagewordsFact(it) },
         scopes = from.scopes(inPackagewordsPluginSaysScopes)?.let { inPackagewordsScopesSays(it) },
-        changes = from.changes(inPackagewordsPluginSaysChanges)?.let { pairOfInSentencesSentenceAndListNamed1892InOrder(it) },
+        changes = from.changes(inPackagewordsPluginSaysChanges)?.let { pairOfInSentencesSentenceAndListNamed1912InOrder(it) },
         keepsAccess = from.keepsAccess(inPackagewordsPluginSaysKeepsAccess)?.let { all.sentences.inSentencesSentence(it) },
     )
 
@@ -713,7 +713,7 @@ internal class PackagewordsReader(private val all: DownReader) {
     fun inPackagewordsNotesSays(from: FlatInPackagewordsNotesSays): NotesSaysOfPackagewords = NotesSaysOfPackagewords(
         title = all.sentences.inSentencesSentence(from.title(inPackagewordsNotesSaysTitle)),
         by = all.sentences.inSentencesSentence(from.by(inPackagewordsNotesSaysBy)),
-        versions = list(from.versionsLength()) { pairOfInPackagewordsLineAndListNamed1577InOrder(from.versions(inPackagewordsNotesSaysVersions, it)) },
+        versions = list(from.versionsLength()) { pairOfInPackagewordsLineAndListNamed1597InOrder(from.versions(inPackagewordsNotesSaysVersions, it)) },
         missing = from.missing(inPackagewordsNotesSaysMissing)?.let { all.sentences.inSentencesSentence(it) },
     )
 
@@ -777,17 +777,17 @@ internal class PackagewordsReader(private val all: DownReader) {
 
     private fun pairOfInPackagewordsLineAndListNamed14InOrder(from: FlatPairOfInPackagewordsLineAndListNamed14InOrder) = Pair(inPackagewordsLine(from.first(pairOfInPackagewordsLineAndListNamed14InOrderFirst)), list(from.secondLength()) { all.sentences.inSentencesSentence(from.second(pairOfInPackagewordsLineAndListNamed14InOrderSecond, it)) })
 
-    private fun pairOfInPackagewordsLineAndListNamed1577InOrder(from: FlatPairOfInPackagewordsLineAndListNamed1577InOrder) = Pair(inPackagewordsLine(from.first(pairOfInPackagewordsLineAndListNamed1577InOrderFirst)), list(from.secondLength()) { all.install.inInstallProse(from.second(pairOfInPackagewordsLineAndListNamed1577InOrderSecond, it)) })
+    private fun pairOfInPackagewordsLineAndListNamed1597InOrder(from: FlatPairOfInPackagewordsLineAndListNamed1597InOrder) = Pair(inPackagewordsLine(from.first(pairOfInPackagewordsLineAndListNamed1597InOrderFirst)), list(from.secondLength()) { all.install.inInstallProse(from.second(pairOfInPackagewordsLineAndListNamed1597InOrderSecond, it)) })
 
     private fun pairOfInSentencesSentenceAndInSentencesSentence(from: FlatPairOfInSentencesSentenceAndInSentencesSentence) = Pair(all.sentences.inSentencesSentence(from.first(pairOfInSentencesSentenceAndInSentencesSentenceFirst)), all.sentences.inSentencesSentence(from.second(pairOfInSentencesSentenceAndInSentencesSentenceSecond)))
 
-    private fun pairOfInSentencesSentenceAndListNamed1576InOrder(from: FlatPairOfInSentencesSentenceAndListNamed1576InOrder) = Pair(all.sentences.inSentencesSentence(from.first(pairOfInSentencesSentenceAndListNamed1576InOrderFirst)), list(from.secondLength()) { inPackagewordsLine(from.second(pairOfInSentencesSentenceAndListNamed1576InOrderSecond, it)) })
+    private fun pairOfInSentencesSentenceAndListNamed1596InOrder(from: FlatPairOfInSentencesSentenceAndListNamed1596InOrder) = Pair(all.sentences.inSentencesSentence(from.first(pairOfInSentencesSentenceAndListNamed1596InOrderFirst)), list(from.secondLength()) { inPackagewordsLine(from.second(pairOfInSentencesSentenceAndListNamed1596InOrderSecond, it)) })
 
-    private fun pairOfInSentencesSentenceAndListNamed1892InOrder(from: FlatPairOfInSentencesSentenceAndListNamed1892InOrder) = Pair(all.sentences.inSentencesSentence(from.first(pairOfInSentencesSentenceAndListNamed1892InOrderFirst)), list(from.secondLength()) { inPackagewordsChangeSays(from.second(pairOfInSentencesSentenceAndListNamed1892InOrderSecond, it)) })
+    private fun pairOfInSentencesSentenceAndListNamed1912InOrder(from: FlatPairOfInSentencesSentenceAndListNamed1912InOrder) = Pair(all.sentences.inSentencesSentence(from.first(pairOfInSentencesSentenceAndListNamed1912InOrderFirst)), list(from.secondLength()) { inPackagewordsChangeSays(from.second(pairOfInSentencesSentenceAndListNamed1912InOrderSecond, it)) })
 
     private fun pairOfInSentencesSentenceAndMaybeNamed14(from: FlatPairOfInSentencesSentenceAndMaybeNamed14) = Pair(all.sentences.inSentencesSentence(from.first(pairOfInSentencesSentenceAndMaybeNamed14First)), from.second(pairOfInSentencesSentenceAndMaybeNamed14Second)?.let { all.sentences.inSentencesSentence(it) })
 
-    private fun pairOfInSentencesSentenceAndMaybeNamed1576(from: FlatPairOfInSentencesSentenceAndMaybeNamed1576) = Pair(all.sentences.inSentencesSentence(from.first(pairOfInSentencesSentenceAndMaybeNamed1576First)), from.second(pairOfInSentencesSentenceAndMaybeNamed1576Second)?.let { inPackagewordsLine(it) })
+    private fun pairOfInSentencesSentenceAndMaybeNamed1596(from: FlatPairOfInSentencesSentenceAndMaybeNamed1596) = Pair(all.sentences.inSentencesSentence(from.first(pairOfInSentencesSentenceAndMaybeNamed1596First)), from.second(pairOfInSentencesSentenceAndMaybeNamed1596Second)?.let { inPackagewordsLine(it) })
 
     private fun pairOfTextAndInPackagewordsLine(from: FlatPairOfTextAndInPackagewordsLine) = Pair(from.first(), inPackagewordsLine(from.second(pairOfTextAndInPackagewordsLineSecond)))
 }

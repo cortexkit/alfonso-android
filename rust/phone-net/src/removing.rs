@@ -96,14 +96,19 @@ impl Removals {
                     inner: Mutex::default(),
                 }));
                 if life.verified {
-                    let shared = shared.clone();
-                    shared
-                        .tasks
-                        .clone()
-                        .spawn(async move { shared.refresh_removal_registry().await });
+                    refreshes_the_registry(shared);
                 }
             }
             RemovingOrder::End => this.end(),
+            RemovingOrder::TellRegistry => {
+                let mut life = lock(&this.0);
+                if life.active.is_some() {
+                    life.told = None;
+                    if life.verified {
+                        refreshes_the_registry(shared);
+                    }
+                }
+            }
             RemovingOrder::ReadOffer(read) => {
                 if let Some(session) = this.session(read.account) {
                     reads_offer(shared, session, read);
@@ -445,6 +450,14 @@ impl Session {
             let _ = give.send(answer);
         }
     }
+}
+
+fn refreshes_the_registry(shared: &Arc<Shared>) {
+    let shared = shared.clone();
+    shared
+        .tasks
+        .clone()
+        .spawn(async move { shared.refresh_removal_registry().await });
 }
 
 fn reads_offer(shared: &Arc<Shared>, session: Arc<Session>, read: DeviceRecordRead) {

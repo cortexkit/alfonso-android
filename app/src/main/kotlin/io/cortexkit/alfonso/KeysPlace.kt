@@ -3,7 +3,9 @@ package io.cortexkit.alfonso
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.Core
+import io.cortexkit.alfonso.bridge.OnRemoval
 import io.cortexkit.alfonso.bridge.features.ConnectionsAt
 import io.cortexkit.alfonso.bridge.features.Input
 import io.cortexkit.alfonso.bridge.features.OnPrograms
@@ -17,7 +19,7 @@ import io.cortexkit.alfonso.navigation.ProgramPlace
 
 /** The sign-ins, the keys and the secrets. */
 @Composable
-internal fun KeysPlace(page: Destination.SignIns, core: Core, navigator: Navigator, open: OpenPages, says: AndroidSays, isTop: Boolean) {
+internal fun KeysPlace(page: Destination.SignIns, core: Core, navigator: Navigator, open: OpenPages, says: AndroidSays, facts: AppFacts?, isTop: Boolean) {
     val activity = LocalActivity.current
     AtFeature(core, open, signInsOf(page), core.pages.signIns) { its, does ->
         AtFeature(core, open, secrets, core.pages.secrets) { theirs, doesSecrets ->
@@ -28,7 +30,10 @@ internal fun KeysPlace(page: Destination.SignIns, core: Core, navigator: Navigat
                         navigator.openProgram(ProgramPlace(computer, program))
                     })
                 } }
-                KeysPages(its?.page, its?.number, theirs?.page, page.isSecrets, says.means, { does(Input.SignIns(it)) }, { doesSecrets(Input.Secrets(it)) }, page.seeks, programs) { to ->
+                KeysPages(
+                    its?.page, its?.number, theirs?.page, page.isSecrets, says.means, { does(Input.SignIns(it)) }, { doesSecrets(Input.Secrets(it)) }, page.seeks, programs,
+                    facts?.removal?.reminders.orEmpty(), { core.removing(OnRemoval.List(it)) },
+                ) { to ->
                     when (to) {
                         ToKeys.Back -> navigator.back()
                         is ToKeys.List -> navigator.turnsInto(page.copy(isSecrets = to.isSecrets, hasLooked = page.hasLooked || to.isSecrets))

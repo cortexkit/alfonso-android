@@ -613,6 +613,9 @@ pub enum RemovingOrder {
     },
     /// Drop the client, the unsigned reviews, and any signed decisions held for retry.
     End,
+    /// Tell the verified registry once more, although nothing in it is different. Nothing is asked of the service for it, and no
+    /// client, review or decision is dropped. Before the first list of a connection nothing is told, because that list is told anyway.
+    TellRegistry,
     /// Read the feature header on the device record once, without keeping the record or polling.
     ReadOffer(DeviceRecordRead),
     /// Carry out one request. A confirmation must pass both gates in order; a retry never asks for a signature.

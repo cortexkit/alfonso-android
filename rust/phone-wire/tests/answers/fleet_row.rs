@@ -513,3 +513,28 @@ fn every_recorded_status_is_read_whole() {
     }
     assert!(count >= 15, "{count}");
 }
+
+/// A chat that was brought in from another program can't use its model here, and then it's started once more with another one.
+#[test]
+fn an_import_that_stopped_or_starts_again_says_so() {
+    let of_import = value!({"importId": "import-04", "rowId": "row-02"});
+    let stopped = value!({"state": "failed", "code": "invalid_params", "retrying": false,
+        "text": "The chat's program can't use the chat's model here.",
+        "causes": [{"code": "import_model_not_usable", "group": "limit", "values": {"model": {"id": "claude"}}}],
+        "import": of_import});
+    let again = value!({"state": "waiting", "text": "Its imported chat is being started again.", "import": of_import});
+    for (status, state, code) in [
+        (stopped, HeldState::Failed, "invalid_params"),
+        (again, HeldState::Waiting, ""),
+    ] {
+        let text = status["text"].as_str().unwrap().to_owned();
+        let expected = Held {
+            admission_reason: None,
+            state,
+            code: code.to_owned(),
+            text,
+            card_id: None,
+        };
+        assert_eq!(row(value!({ "status": status })).held, Some(expected));
+    }
+}

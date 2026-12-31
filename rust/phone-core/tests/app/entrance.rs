@@ -29,8 +29,8 @@ use crate::world::{Happening, World, paired};
 pub const MAILED: &str = "04711234";
 /// What the browser and the passkey bring back.
 const CODE: &str = "code-Cc2code-Cc2code-Cc2code-Cc2code-Cc2cod";
-/// A token for "an account", as far as anybody here looks at it.
-const TOKEN: &str = "eyJhbGciOiJFZERTQSJ9.eyJhY2NvdW50X2lkIjoiYW4gYWNjb3VudCJ9.signature";
+/// A token for "an-account", as far as anybody here looks at it.
+const TOKEN: &str = "eyJhbGciOiJFZERTQSJ9.eyJhY2NvdW50X2lkIjoiYW4tYWNjb3VudCJ9.signature";
 /// The library waits so long for a new key at a pairing.
 const KEY: Millis = 15 * SECOND;
 /// And so long for a signature in a new session.
@@ -378,7 +378,7 @@ impl World {
             Action::Join {
                 join, account_id, ..
             } => {
-                assert_eq!(account_id, "an account");
+                assert_eq!(account_id, "an-account");
                 if self.entrance.is_away {
                     let failure = JoinFailure::NoConnection;
                     return self.tell_soon(Event::NotJoined(join, failure));

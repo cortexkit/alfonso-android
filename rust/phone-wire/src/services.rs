@@ -96,6 +96,8 @@ words! {
     DeleteElsewhere: CLAUSTRUM, DELETE_ELSEWHERE = "secret-delete-elsewhere/v1";
     /// A vault can change the websites of a saved key, and replace the key without ending its permissions.
     EditsKeys: CLAUSTRUM, EDITS_KEYS = "secret-edit/v1";
+    /// A vault can say which keys and passwords a computer had, if it was asked before that computer left the account.
+    SecretCopies: CLAUSTRUM, SECRET_COPIES = "secret-copies/v1";
 }
 
 fn has(words: &ServiceWords, word: Word) -> bool {
@@ -116,6 +118,8 @@ pub struct Extras {
     pub deletes_elsewhere: bool,
     /// The vault can change a saved key.
     pub edits_keys: bool,
+    /// The vault can name what a computer had.
+    pub names_copies: bool,
 }
 
 impl Extras {
@@ -127,6 +131,7 @@ impl Extras {
             usage_steps_summary: has(words, Word::UsageStepsSummary),
             deletes_elsewhere: has(words, Word::DeleteElsewhere),
             edits_keys: has(words, Word::EditsKeys),
+            names_copies: has(words, Word::SecretCopies),
         }
     }
 }

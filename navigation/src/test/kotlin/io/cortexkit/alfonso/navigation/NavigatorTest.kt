@@ -37,6 +37,12 @@ import io.cortexkit.alfonso.bridge.documents.Opens
 import io.cortexkit.alfonso.bridge.documents.Source
 import io.cortexkit.alfonso.bridge.documents.Within
 import io.cortexkit.alfonso.bridge.features.ConnectionsAt
+import io.cortexkit.alfonso.bridge.devices.Dismissal
+import io.cortexkit.alfonso.bridge.devices.DisplayedActions
+import io.cortexkit.alfonso.bridge.devices.EffectiveAction
+import io.cortexkit.alfonso.bridge.devices.LossFactsStatus
+import io.cortexkit.alfonso.bridge.devices.RemovalPage
+import io.cortexkit.alfonso.bridge.devices.RemovalSheet
 import io.cortexkit.alfonso.bridge.features.OpenConnection
 import io.cortexkit.alfonso.bridge.features.OpenHiring
 import io.cortexkit.alfonso.bridge.features.OpenRecovery
@@ -48,6 +54,9 @@ import io.cortexkit.alfonso.bridge.makeup.Tab
 import io.cortexkit.alfonso.bridge.notes.ReviewId
 import io.cortexkit.alfonso.bridge.notices.NoticeKey
 import io.cortexkit.alfonso.bridge.permissions.HolderKey
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.setup.Place
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
@@ -57,6 +66,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import io.cortexkit.alfonso.bridge.devices.Kind as CardKind
+import io.cortexkit.alfonso.bridge.devices.Sheet as RemovalSheetId
+import io.cortexkit.alfonso.bridge.removecomputer.Page as RemovalWords
 import io.cortexkit.alfonso.bridge.notes.Document as Notable
 
 class NavigatorTest {
@@ -68,13 +79,23 @@ class NavigatorTest {
     private val approval = Destination.Approval(ComputerKey("k"), ApprovalId("el_1"))
 
     private fun app(stage: Stage = Stage.Ready, joining: JoinPage? = null, leaving: LeavingFacts? = null) = AppFacts(
-        stage, computers = emptyList(), storageFull = false, lost = null, joining = joining, offersDemo = false, leaving = leaving,
+        stage, computers = emptyList(), storageFull = false, lost = null, joining = joining, offersDemo = false, leaving = leaving, removal = noRemoval,
         accountTrouble = null,
         signedOut = null, alertsCantReach = false, untold = emptyList(), waits = null, departureWork = null, settled = emptyList(), done = emptyList(),
         told = AllTold(technical = null, asks = emptyList(), personas = emptyList()), ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = emptyList(),
     )
 
     private fun isReady() = navigator.stands(app(), isAsked = false)
+
+    /** The sheet with which a computer is removed from the account. Only the core can say which one it is, so this goes around the locked door. */
+    private fun aRemoval(): RemovalSheet {
+        fun made(of: Class<*>, vararg by: Any) = of.declaredConstructors.first { it.parameterCount == by.size }.newInstance(*by)
+        val words = Sentence(Language.English, listOf(Piece.Words("Close")))
+        return RemovalSheet(
+            made(DisplayedActions::class.java, made(RemovalSheetId::class.java, 1L, 3L), 1L) as DisplayedActions,
+            RemovalPage(RemovalWords(words, null, emptyList(), emptyList(), null, words), emptyList()), EffectiveAction.None, Dismissal.Allowed, LossFactsStatus.Readable, openChecklist = false,
+        )
+    }
 
     @Test
     fun `settings back stack survives pairing and process restart`() {
@@ -192,6 +213,7 @@ class NavigatorTest {
         val notYet = listOf(
             null, app(Stage.Starting), app(Stage.CantOpen(Closed.Keys, leaves = null)), app(Stage.SignedOut), app(Stage.NoComputer),
             app(joining = JoinPage.NoComputer(afterAll = false)), app(leaving = LeavingFacts(Leaves.Phone, lost, LeavingStep.Asks, anyway = null)),
+            app().copy(removal = noRemoval.copy(page = aRemoval())),
         )
         navigator.fromOutside("1", Target.Page(question))
         for (facts in notYet) {

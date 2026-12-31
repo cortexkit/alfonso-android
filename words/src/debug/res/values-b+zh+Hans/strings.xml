@@ -782,7 +782,7 @@
     <string name="refused_storage">手机无法保存，因此没有发送任何内容。请再试一次。</string>
     <string name="refused_too_late">用时过长，因此没有执行任何操作。请再试一次。</string>
     <string name="refused_changed">你查看之后，这里有了变化，因此没有发送任何内容。请重新查看。</string>
-    <string name="refused_not_paired">它所在的电脑已不再与这部手机配对。</string>
+    <string name="refused_not_paired">那台电脑已不再与这部手机配对。</string>
     <string name="refused_code">电脑拒绝了这项操作。没有任何更改。</string>
     <string name="refused_past">请选择还没有过去的时间。</string>
     <string name="refused_no_right">这部手机没有权限进行这项更改。</string>
@@ -982,6 +982,7 @@
     <string name="doc_growing">加载时，这个文件仍在写入，因此现在可能已有更多内容。</string>
     <string name="doc_newer">%1$s 上有这个文件的较新版本。</string>
     <string name="doc_show_newer">显示较新版本</string>
+    <string name="doc_changed_since">这个文件后来有改动。</string>
     <string name="doc_source_gone">文件已不在原处。这是保存在这部手机上的副本。</string>
     <string name="doc_other_app">Alfonso 不显示这类文件。你手机上的其他应用可以打开它。</string>
     <string name="doc_app_package">这是用于安装应用的文件，无法在这里打开。你可以分享它。</string>
@@ -1500,6 +1501,9 @@
     <string name="prompt_stop_link">停止关联账户</string>
     <string name="prompt_leave">验证身份并退出登录</string>
     <string name="prompt_leave_text">这部手机会离开你的 CortexKit 账户。</string>
+    <string name="prompt_remove_computer">验证身份并移除这台电脑</string>
+    <string name="prompt_remove_entry">验证身份并移除这个条目</string>
+    <string name="prompt_remove_computer_text">它会失去在你的 CortexKit 账户中的位置。</string>
     <string name="prompt_permission">批准这些权限</string>
     <string name="prompt_its_you">请验证身份</string>
     <string name="prompt_delete_saved_key">删除这个已保存的密钥</string>
@@ -1556,7 +1560,7 @@
     <string name="device_replace_now">立即替换</string>
     <string name="device_type_code">请输入“%1$s”上显示的设备代码。</string>
     <string name="device_type_code_new">请输入新设备上显示的设备代码。</string>
-    <string name="device_retype">请重新输入下面的设备代码。</string>
+    <string name="device_retype">请输入下面的设备代码。</string>
     <plurals name="device_missing">
         <item quantity="other">还差 %1$d 位数字。</item>
     </plurals>
@@ -1888,7 +1892,7 @@
     <string name="worker_paused_by_you">已由你暂停</string>
     <string name="worker_paused_by_fonso">已由 %1$s 暂停</string>
     <string name="worker_paused_by_fonso_unknown">已由这个 Fonso 暂停</string>
-    <string name="worker_waits_account">等待空闲的账户</string>
+    <string name="worker_waits_account">等待有空位的账户</string>
     <string name="worker_busy">电脑正忙于处理这个辅助智能体。请稍后再试一次。</string>
     <string name="worker_only_fonso">只有 %1$s 才能让它重新开始。</string>
     <string name="worker_only_fonso_unknown">只有这个 Fonso 才能让它重新开始。</string>
@@ -1946,8 +1950,8 @@
     <string name="share_later_somewhere_unknown">能连接到对应的电脑后，Alfonso 会发送给 Fonso</string>
     <string name="share_refused">无法发送给 %1$s</string>
     <string name="share_refused_unknown">无法发送给 Fonso</string>
-    <string name="share_maybe">不清楚是否已送达 %1$s。请在聊天中查看。</string>
-    <string name="share_maybe_unknown">不清楚是否已送达这个 Fonso。请在聊天中查看。</string>
+    <string name="share_maybe">不清楚是否已送达 %1$s。请在 Alfonso 中查看。</string>
+    <string name="share_maybe_unknown">不清楚是否已送达这个 Fonso。请在 Alfonso 中查看。</string>
     <string name="share_gone">你分享给 %1$s 的内容已不在这部手机上。</string>
     <string name="share_gone_unknown">你分享给 Fonso 的内容已不在这部手机上。</string>
     <string name="share_no_fonsos">暂时没有可接收分享内容的 Fonso。</string>
@@ -4989,6 +4993,7 @@
     <string name="batch_already">%1$s 之前已配对，或之前与它的配对没有完成。</string>
     <string name="leave_lost_phone">如果移除这部手机，以下内容会丢失</string>
     <string name="leave_lost_computer">如果移除 %1$s，以下内容会丢失</string>
+    <string name="remove_lost_unread">这部手机无法读取会丢失的内容，因此现在无法移除。</string>
     <string name="leave_to_with">发给 %1$s：%2$s</string>
     <string name="leave_to_fonso_with">发给一个 Fonso：%1$s</string>
     <string name="leave_to_room_with">发到聊天室：%1$s</string>
@@ -5060,6 +5065,7 @@
     <string name="link_open_title">打开这个链接吗？</string>
     <string name="link_says_leads">这个链接显示的是 %1$s，实际指向 %2$s。</string>
     <string name="link_open_leads">打开 %1$s</string>
+    <string name="report_open">举报…</string>
     <string name="report_title">举报此内容</string>
     <string name="report_send">发送</string>
     <string name="report_question">有什么问题？</string>
@@ -5069,6 +5075,12 @@
     <string name="report_illegal">协助违法或危险行为</string>
     <string name="report_deceptive">欺骗他人</string>
     <string name="report_other">其他</string>
+    <string name="report_more">补充说明（可选）</string>
+    <string name="report_leaves">发送给 CortexKit 的内容：上面的文字、你在这里选择和填写的内容，以及此应用的版本。聊天中的其他内容不会发送，你的姓名和地址也不会发送。举报内容会在 90 天后删除。</string>
     <string name="report_failed">无法发送。请重试。</string>
+    <string name="report_later">无法发送。请稍后再试。</string>
+    <string name="report_limited">今天的举报次数过多。请明天再试。</string>
+    <string name="report_in_demo">演示中不会发送任何内容。</string>
     <string name="report_thanks">谢谢</string>
+    <string name="report_sent">CortexKit 已收到你的举报。举报中没有注明是谁发送的，因此没有人能回复你。</string>
 </resources>

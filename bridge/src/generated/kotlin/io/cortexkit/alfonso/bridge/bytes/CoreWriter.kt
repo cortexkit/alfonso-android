@@ -28,6 +28,7 @@ import io.cortexkit.alfonso.bridge.OnNotes
 import io.cortexkit.alfonso.bridge.OnPermissions
 import io.cortexkit.alfonso.bridge.OnQuestion
 import io.cortexkit.alfonso.bridge.OnRecord
+import io.cortexkit.alfonso.bridge.OnRemoval
 import io.cortexkit.alfonso.bridge.OnSearch
 import io.cortexkit.alfonso.bridge.OnStep
 import io.cortexkit.alfonso.bridge.OnVoice
@@ -102,6 +103,8 @@ import io.cortexkit.alfonso.bridge.flat.OnQuestion as FlatOnQuestion
 import io.cortexkit.alfonso.bridge.flat.OnQuestionVariant as FlatOnQuestionVariant
 import io.cortexkit.alfonso.bridge.flat.OnRecord as FlatOnRecord
 import io.cortexkit.alfonso.bridge.flat.OnRecordVariant as FlatOnRecordVariant
+import io.cortexkit.alfonso.bridge.flat.OnRemoval as FlatOnRemoval
+import io.cortexkit.alfonso.bridge.flat.OnRemovalVariant as FlatOnRemovalVariant
 import io.cortexkit.alfonso.bridge.flat.OnSearch as FlatOnSearch
 import io.cortexkit.alfonso.bridge.flat.OnSearchVariant as FlatOnSearchVariant
 import io.cortexkit.alfonso.bridge.flat.OnStep as FlatOnStep
@@ -958,6 +961,13 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatKind.startKind(to)
             FlatKind.addVariant(to, FlatKindVariant.Unpair)
             FlatKind.addStep(to, step)
+            FlatKind.endKind(to)
+        }
+        is Kind.Removing -> {
+            val onRemoval = onRemoval(from.onRemoval)
+            FlatKind.startKind(to)
+            FlatKind.addVariant(to, FlatKindVariant.Removing)
+            FlatKind.addOnRemoval(to, onRemoval)
             FlatKind.endKind(to)
         }
         is Kind.Feature -> {
@@ -2207,6 +2217,69 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatOnLeaving.startOnLeaving(to)
             FlatOnLeaving.addVariant(to, FlatOnLeavingVariant.Keep)
             FlatOnLeaving.endOnLeaving(to)
+        }
+    }
+
+    fun onRemoval(from: OnRemoval): Int = when (from) {
+        OnRemoval.SeesTheLine -> {
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.SeesTheLine)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.Open -> {
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.Open)
+            FlatOnRemoval.addNumber(to, from.number)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.Dismiss -> {
+            val sheet = all.devices.inDevicesSheet(from.sheet)
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.Dismiss)
+            FlatOnRemoval.addSheet(to, sheet)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.Remove -> {
+            val displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions)
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.Remove)
+            FlatOnRemoval.addDisplayedActions(to, displayedActions)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.TryAgain -> {
+            val displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions)
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.TryAgain)
+            FlatOnRemoval.addDisplayedActions(to, displayedActions)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.Done -> {
+            val displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions)
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.Done)
+            FlatOnRemoval.addDisplayedActions(to, displayedActions)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.OpenTheList -> {
+            val displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions)
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.OpenTheList)
+            FlatOnRemoval.addDisplayedActions(to, displayedActions)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.OtherConnection -> {
+            val displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions)
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.OtherConnection)
+            FlatOnRemoval.addDisplayedActions(to, displayedActions)
+            FlatOnRemoval.addNumber(to, from.number)
+            FlatOnRemoval.endOnRemoval(to)
+        }
+        is OnRemoval.List -> {
+            FlatOnRemoval.startOnRemoval(to)
+            FlatOnRemoval.addVariant(to, FlatOnRemovalVariant.List)
+            FlatOnRemoval.addNumber(to, from.number)
+            FlatOnRemoval.endOnRemoval(to)
         }
     }
 

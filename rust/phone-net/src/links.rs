@@ -762,6 +762,7 @@ mod tests {
         let refused = names
             .into_iter()
             .filter(|name| !fed_core::profile::PHONE_VAULT_OPERATIONS.contains(name));
-        assert_eq!(refused.collect::<Vec<_>>(), [""; 0]);
+        let refused: Vec<_> = refused.collect();
+        assert!(refused.is_empty(), "{refused:?}");
     }
 }

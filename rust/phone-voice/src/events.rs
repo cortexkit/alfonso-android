@@ -186,6 +186,17 @@ pub enum Action {
     Write(Write),
     /// Send this to the computer, once, with a deadline of 30 seconds, and answer with [`Event::Ended`].
     Call(Call),
+    /// Ask once in the current session if the computer may offer it. Nothing waits for the answer, so don't report it back.
+    Query {
+        /// The computer.
+        computer: ComputerId,
+        /// The service to ask.
+        service: &'static str,
+        /// The operation to call.
+        operation: &'static str,
+        /// The JSON parameters.
+        params: String,
+    },
     /// Put these words into the draft of this field, with [`Spoken::insert`](crate::Spoken::insert): where the cursor is when
     /// the field is on the screen, and otherwise at the end. Store the draft together with its [`Spoken`](crate::Spoken), and
     /// answer with [`Event::Placed`]. **If its [`Spoken`](crate::Spoken) names the recording already, the words are there,**

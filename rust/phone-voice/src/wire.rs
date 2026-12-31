@@ -23,6 +23,8 @@ pub(crate) const APPEND: &str = upload_pieces::MEDIA_APPEND;
 pub(crate) const UPLOAD_STATUS: &str = "media.upload_status";
 /// All of it is there.
 pub(crate) const COMMIT: &str = "media.upload_commit";
+/// Warms up transcription without starting a job.
+pub(crate) const PREPARE: &str = "media.prepare";
 /// Has it turned into text. This is what costs money.
 pub(crate) const SUBMIT: &str = "media.submit";
 /// Asks how a job is.
@@ -122,6 +124,10 @@ pub(crate) fn words(fonso: &str, version: Option<&str>) -> String {
         params["if_version"] = version.into();
     }
     params.to_string()
+}
+
+pub(crate) fn prepare() -> String {
+    json!({ "kind": KIND }).to_string()
 }
 
 /// The language isn't said: the phone's own language isn't the one that somebody has spoken, and nobody has chosen one.

@@ -155,6 +155,8 @@ enum InDevicesPromptFor : ubyte {
   CancelRemoval,
   StopLink,
   Leave,
+  RemoveComputer,
+  RemoveEntry,
 }
 
 enum CardPrompt : ubyte {
@@ -645,6 +647,43 @@ enum LeavingStepVariant : ubyte {
   UnderWay,
   Refused,
   NotConfirmed,
+}
+
+enum InRemovecomputerCardVariant : ubyte {
+  List,
+  Lost,
+  Others,
+  Keys,
+}
+
+enum InRemovecomputerPress : ubyte {
+  Remove,
+  TryAgain,
+}
+
+enum InDevicesSystem : ubyte {
+  MacOs,
+  Linux,
+  Windows,
+  Android,
+}
+
+enum InDevicesEffectiveAction : ubyte {
+  None,
+  Disabled,
+  Remove,
+  TryAgain,
+}
+
+enum InDevicesDismissal : ubyte {
+  Allowed,
+  Busy,
+}
+
+enum InDevicesLossFactsStatus : ubyte {
+  NotYetRead,
+  Readable,
+  Unreadable,
 }
 
 enum AccountTroubleVariant : ubyte {
@@ -2487,13 +2526,6 @@ enum InDevicesSignIn : ubyte {
   Apple,
   Google,
   NotRecorded,
-}
-
-enum InDevicesSystem : ubyte {
-  MacOs,
-  Linux,
-  Windows,
-  Android,
 }
 
 enum InDevicesStateVariant : ubyte {
@@ -7717,6 +7749,7 @@ enum KindVariant : ubyte {
   Leave,
   RemovePhone,
   Unpair,
+  Removing,
   Feature,
   KeysAgain,
   SendWhatWaits,
@@ -8087,6 +8120,18 @@ enum OnLeavingVariant : ubyte {
   Yes,
   Anyway,
   Keep,
+}
+
+enum OnRemovalVariant : ubyte {
+  SeesTheLine,
+  Open,
+  Dismiss,
+  Remove,
+  TryAgain,
+  Done,
+  OpenTheList,
+  OtherConnection,
+  List,
 }
 
 enum OnFeatureVariant : ubyte {
@@ -9039,6 +9084,7 @@ table AppFacts {
   offer: InJoinOfferSheet;
   offers_demo: bool;
   leaving: LeavingFacts;
+  removal: RemovalFacts (required);
   account_trouble: AccountTrouble;
   signed_out: SignedOut;
   alerts_cant_reach: bool;
@@ -9325,6 +9371,118 @@ table LeavingStep {
   review: ulong;
   warned: bool;
   word: string;
+}
+
+table RemovalFacts {
+  page: InDevicesRemovalSheet;
+  lost: WouldBeLost (required);
+  offers: [RemovalOffer];
+  reminders: [KeysReminder];
+  list: KeysToChange;
+}
+
+table InDevicesRemovalSheet {
+  actions: InDevicesDisplayedActions (required);
+  rendered: InDevicesRemovalPage (required);
+  primary: InDevicesEffectiveAction;
+  dismissal: InDevicesDismissal;
+  loss_facts: InDevicesLossFactsStatus;
+  open_checklist: bool;
+}
+
+table InDevicesDisplayedActions {
+  sheet: InDevicesSheet (required);
+  revision: ulong;
+}
+
+table InDevicesSheet {
+  account: ulong;
+  id: ulong;
+}
+
+table InDevicesRemovalPage {
+  page: InRemovecomputerPage (required);
+  others: [InDevicesOtherConnection];
+}
+
+table InRemovecomputerPage {
+  title: InSentencesSentence (required);
+  text: InSentencesSentence;
+  cards: [InRemovecomputerCard];
+  lines: [InSentencesSentence];
+  button: InRemovecomputerButton;
+  close: InSentencesSentence (required);
+}
+
+table InRemovecomputerCard {
+  variant: InRemovecomputerCardVariant;
+  title: InSentencesSentence;
+  points: [InSentencesSentence];
+  sentence: InSentencesSentence;
+  text: InSentencesSentence;
+  remove: InSentencesSentence;
+  names: InRemovecomputerKeyNames;
+  open: InSentencesSentence;
+}
+
+table InRemovecomputerKeyNames {
+  rows: [InRemovecomputerKeyRow];
+  more: InSentencesSentence;
+  incomplete: InSentencesSentence (required);
+  open: InSentencesSentence (required);
+}
+
+table InRemovecomputerKeyRow {
+  name: string (required);
+  kind: InSentencesSentence;
+  changed: bool;
+  state: InSentencesSentence (required);
+}
+
+table InRemovecomputerButton {
+  press: InRemovecomputerPress;
+  label: InSentencesSentence (required);
+  works: bool;
+}
+
+table InDevicesOtherConnection {
+  name: string;
+  platform: InDevicesSystem;
+  last_seen_ms: long;
+  key_mark: string;
+  handle: ulong;
+}
+
+table RemovalOffer {
+  computer: string (required);
+  text: InSentencesSentence (required);
+  label: InSentencesSentence (required);
+  open: ulong;
+}
+
+table KeysReminder {
+  words: InRemovecomputerKeysLeft (required);
+  open: ulong;
+}
+
+table InRemovecomputerKeysLeft {
+  title: InSentencesSentence (required);
+  text: InSentencesSentence (required);
+}
+
+table KeysToChange {
+  words: InRemovecomputerKeyPage (required);
+  rows: [ulong];
+  delete: ulong = null;
+  close: ulong = null;
+}
+
+table InRemovecomputerKeyPage {
+  title: InSentencesSentence (required);
+  text: InSentencesSentence (required);
+  rows: [InRemovecomputerKeyRow];
+  incomplete: InSentencesSentence (required);
+  delete: InSentencesSentence (required);
 }
 
 table AccountTrouble {
@@ -12015,7 +12173,7 @@ table InApprovalwordsEntryWords {
 table InApprovalwordsStartWords {
   title: InSentencesSentence (required);
   note: InSentencesSentence;
-  programs: [PairOfListNamed545InOrderAndListNamed545InOrder];
+  programs: [PairOfListNamed566InOrderAndListNamed566InOrder];
 }
 
 table InApprovalwordsRollbackWords {
@@ -16246,7 +16404,7 @@ table InHistoryDevice {
 
 table InHistoryEntryWording {
   language: string (required);
-  texts: [PairOfTextAndMaybeListNamed178InOrder];
+  texts: [PairOfTextAndMaybeListNamed199InOrder];
 }
 
 table InHistoryChoices {
@@ -20101,7 +20259,7 @@ table InPackagewordsComputerSays {
   review: InSentencesSentence;
   chosen: InSentencesSentence;
   versions: [InPackagewordsVersionSays];
-  check: [PairOfInSentencesSentenceAndMaybeNamed1576];
+  check: [PairOfInSentencesSentenceAndMaybeNamed1596];
 }
 
 table InPackagewordsVersionSays {
@@ -20112,7 +20270,7 @@ table InPackagewordsVersionSays {
   state: InSentencesSentence (required);
   update: [InSentencesSentence];
   came_by_itself: InSentencesSentence;
-  needed: PairOfInSentencesSentenceAndListNamed1576InOrder;
+  needed: PairOfInSentencesSentenceAndListNamed1596InOrder;
   memory: [InPackagewordsLine];
   github: [InPackagewordsFact];
   users: InPackagewordsUsersSays;
@@ -20261,7 +20419,7 @@ table InPackagewordsPluginSays {
   no_service: InSentencesSentence;
   sign_ins: InPackagewordsFact;
   scopes: InPackagewordsScopesSays;
-  changes: PairOfInSentencesSentenceAndListNamed1892InOrder;
+  changes: PairOfInSentencesSentenceAndListNamed1912InOrder;
   keeps_access: InSentencesSentence;
 }
 
@@ -20288,7 +20446,7 @@ table InPackagewordsScopeSays {
 table InPackagewordsNotesSays {
   title: InSentencesSentence (required);
   by: InSentencesSentence (required);
-  versions: [PairOfInPackagewordsLineAndListNamed1577InOrder];
+  versions: [PairOfInPackagewordsLineAndListNamed1597InOrder];
   missing: InSentencesSentence;
 }
 
@@ -21747,6 +21905,7 @@ table Kind {
   joining_what: OnJoining;
   step: OnLeaving;
   review: ulong;
+  on_removal: OnRemoval;
   feature_what: OnFeature;
   question: ulong;
   answer: Answer;
@@ -22206,6 +22365,13 @@ table OnJoining {
 table OnLeaving {
   variant: OnLeavingVariant;
   review: ulong;
+}
+
+table OnRemoval {
+  variant: OnRemovalVariant;
+  number: ulong;
+  sheet: InDevicesSheet;
+  displayed_actions: InDevicesDisplayedActions;
 }
 
 table OnFeature {
@@ -22795,7 +22961,7 @@ table PairOfInPackagewordsLineAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInPackagewordsLineAndListNamed1577InOrder {
+table PairOfInPackagewordsLineAndListNamed1597InOrder {
   first: InPackagewordsLine (required);
   second: [InInstallProse];
 }
@@ -22810,12 +22976,12 @@ table PairOfInSentencesSentenceAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInSentencesSentenceAndListNamed1576InOrder {
+table PairOfInSentencesSentenceAndListNamed1596InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsLine];
 }
 
-table PairOfInSentencesSentenceAndListNamed1892InOrder {
+table PairOfInSentencesSentenceAndListNamed1912InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsChangeSays];
 }
@@ -22825,7 +22991,7 @@ table PairOfInSentencesSentenceAndMaybeNamed14 {
   second: InSentencesSentence;
 }
 
-table PairOfInSentencesSentenceAndMaybeNamed1576 {
+table PairOfInSentencesSentenceAndMaybeNamed1596 {
   first: InSentencesSentence (required);
   second: InPackagewordsLine;
 }
@@ -22840,7 +23006,7 @@ table PairOfInWordsTargetAndInDocumentsOpens {
   second: InDocumentsOpens (required);
 }
 
-table PairOfListNamed545InOrderAndListNamed545InOrder {
+table PairOfListNamed566InOrderAndListNamed566InOrder {
   first: [InApprovalwordsSettingValue];
   second: [InApprovalwordsSettingValue];
 }
@@ -22880,7 +23046,7 @@ table PairOfTextAndInSignedValue {
   second: InSignedValue (required);
 }
 
-table PairOfTextAndMaybeListNamed178InOrder {
+table PairOfTextAndMaybeListNamed199InOrder {
   first: string (required);
   second: [InCausesParagraph];
 }

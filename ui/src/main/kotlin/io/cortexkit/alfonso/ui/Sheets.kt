@@ -220,7 +220,7 @@ private fun SheetTitle(title: Words, over: Words?, close: (() -> Unit)?, isHeld:
     Row(Modifier.fillMaxWidth().padding(start = if (close == null) 22.dp else 16.dp, end = 22.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
         if (close != null) RoundButton(Sign.Close, say(R.string.page_close), close, if (isHeld) Press.UnderWay else Press.Yes)
         Column(Modifier.weight(1f)) {
-            if (over != null) Text(Words(over.shown.uppercase(), over.said, isOwn = over.isOwn), TextLook.section, colors.soft)
+            if (over != null) Text(over.inCapitals(), TextLook.section, colors.soft)
             Text(title, TextLook.sheetTitle, colors.ink, Modifier.semantics { heading() })
         }
     }

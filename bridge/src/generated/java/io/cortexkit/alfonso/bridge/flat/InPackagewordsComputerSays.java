@@ -44,11 +44,11 @@ public final class InPackagewordsComputerSays extends Table {
   public int versionsLength() { int o = __offset(16); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InPackagewordsVersionSays.Vector versionsVector() { return versionsVector(new io.cortexkit.alfonso.bridge.flat.InPackagewordsVersionSays.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InPackagewordsVersionSays.Vector versionsVector(io.cortexkit.alfonso.bridge.flat.InPackagewordsVersionSays.Vector obj) { int o = __offset(16); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1576 check(int j) { return check(new io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1576(), j); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1576 check(io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1576 obj, int j) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1596 check(int j) { return check(new io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1596(), j); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1596 check(io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1596 obj, int j) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int checkLength() { int o = __offset(18); return o != 0 ? __vector_len(o) : 0; }
-  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1576.Vector checkVector() { return checkVector(new io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1576.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1576.Vector checkVector(io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1576.Vector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1596.Vector checkVector() { return checkVector(new io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1596.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1596.Vector checkVector(io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1596.Vector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInPackagewordsComputerSays(FlatBufferBuilder builder,
       int nameOffset,

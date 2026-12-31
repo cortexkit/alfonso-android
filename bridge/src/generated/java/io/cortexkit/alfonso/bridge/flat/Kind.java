@@ -107,17 +107,19 @@ public final class Kind extends Table {
   public io.cortexkit.alfonso.bridge.flat.OnLeaving step() { return step(new io.cortexkit.alfonso.bridge.flat.OnLeaving()); }
   public io.cortexkit.alfonso.bridge.flat.OnLeaving step(io.cortexkit.alfonso.bridge.flat.OnLeaving obj) { int o = __offset(82); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public long review() { int o = __offset(84); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.OnRemoval onRemoval() { return onRemoval(new io.cortexkit.alfonso.bridge.flat.OnRemoval()); }
+  public io.cortexkit.alfonso.bridge.flat.OnRemoval onRemoval(io.cortexkit.alfonso.bridge.flat.OnRemoval obj) { int o = __offset(86); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.OnFeature featureWhat() { return featureWhat(new io.cortexkit.alfonso.bridge.flat.OnFeature()); }
-  public io.cortexkit.alfonso.bridge.flat.OnFeature featureWhat(io.cortexkit.alfonso.bridge.flat.OnFeature obj) { int o = __offset(86); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public long question() { int o = __offset(88); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.OnFeature featureWhat(io.cortexkit.alfonso.bridge.flat.OnFeature obj) { int o = __offset(88); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public long question() { int o = __offset(90); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.Answer answer() { return answer(new io.cortexkit.alfonso.bridge.flat.Answer()); }
-  public io.cortexkit.alfonso.bridge.flat.Answer answer(io.cortexkit.alfonso.bridge.flat.Answer obj) { int o = __offset(90); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.Answer answer(io.cortexkit.alfonso.bridge.flat.Answer obj) { int o = __offset(92); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.Layout layout() { return layout(new io.cortexkit.alfonso.bridge.flat.Layout()); }
-  public io.cortexkit.alfonso.bridge.flat.Layout layout(io.cortexkit.alfonso.bridge.flat.Layout obj) { int o = __offset(92); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.Layout layout(io.cortexkit.alfonso.bridge.flat.Layout obj) { int o = __offset(94); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.PhoneSpeech phoneSpeech() { return phoneSpeech(new io.cortexkit.alfonso.bridge.flat.PhoneSpeech()); }
-  public io.cortexkit.alfonso.bridge.flat.PhoneSpeech phoneSpeech(io.cortexkit.alfonso.bridge.flat.PhoneSpeech obj) { int o = __offset(94); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PhoneSpeech phoneSpeech(io.cortexkit.alfonso.bridge.flat.PhoneSpeech obj) { int o = __offset(96); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.ContentReport contentReport() { return contentReport(new io.cortexkit.alfonso.bridge.flat.ContentReport()); }
-  public io.cortexkit.alfonso.bridge.flat.ContentReport contentReport(io.cortexkit.alfonso.bridge.flat.ContentReport obj) { int o = __offset(96); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.ContentReport contentReport(io.cortexkit.alfonso.bridge.flat.ContentReport obj) { int o = __offset(98); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createKind(FlatBufferBuilder builder,
       int variant,
@@ -161,13 +163,14 @@ public final class Kind extends Table {
       int joiningWhatOffset,
       int stepOffset,
       long review,
+      int onRemovalOffset,
       int featureWhatOffset,
       long question,
       int answerOffset,
       int layoutOffset,
       int phoneSpeechOffset,
       int contentReportOffset) {
-    builder.startTable(47);
+    builder.startTable(48);
     Kind.addQuestion(builder, question);
     Kind.addReview(builder, review);
     Kind.addStaged(builder, staged);
@@ -180,6 +183,7 @@ public final class Kind extends Table {
     Kind.addLayout(builder, layoutOffset);
     Kind.addAnswer(builder, answerOffset);
     Kind.addFeatureWhat(builder, featureWhatOffset);
+    Kind.addOnRemoval(builder, onRemovalOffset);
     Kind.addStep(builder, stepOffset);
     Kind.addJoiningWhat(builder, joiningWhatOffset);
     Kind.addCallWhat(builder, callWhatOffset);
@@ -218,7 +222,7 @@ public final class Kind extends Table {
     return Kind.endKind(builder);
   }
 
-  public static void startKind(FlatBufferBuilder builder) { builder.startTable(47); }
+  public static void startKind(FlatBufferBuilder builder) { builder.startTable(48); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addView(FlatBufferBuilder builder, int viewOffset) { builder.addOffset(1, viewOffset, 0); }
   public static void addPage(FlatBufferBuilder builder, int pageOffset) { builder.addOffset(2, pageOffset, 0); }
@@ -263,12 +267,13 @@ public final class Kind extends Table {
   public static void addJoiningWhat(FlatBufferBuilder builder, int joiningWhatOffset) { builder.addOffset(38, joiningWhatOffset, 0); }
   public static void addStep(FlatBufferBuilder builder, int stepOffset) { builder.addOffset(39, stepOffset, 0); }
   public static void addReview(FlatBufferBuilder builder, long review) { builder.addLong(40, review, 0L); }
-  public static void addFeatureWhat(FlatBufferBuilder builder, int featureWhatOffset) { builder.addOffset(41, featureWhatOffset, 0); }
-  public static void addQuestion(FlatBufferBuilder builder, long question) { builder.addLong(42, question, 0L); }
-  public static void addAnswer(FlatBufferBuilder builder, int answerOffset) { builder.addOffset(43, answerOffset, 0); }
-  public static void addLayout(FlatBufferBuilder builder, int layoutOffset) { builder.addOffset(44, layoutOffset, 0); }
-  public static void addPhoneSpeech(FlatBufferBuilder builder, int phoneSpeechOffset) { builder.addOffset(45, phoneSpeechOffset, 0); }
-  public static void addContentReport(FlatBufferBuilder builder, int contentReportOffset) { builder.addOffset(46, contentReportOffset, 0); }
+  public static void addOnRemoval(FlatBufferBuilder builder, int onRemovalOffset) { builder.addOffset(41, onRemovalOffset, 0); }
+  public static void addFeatureWhat(FlatBufferBuilder builder, int featureWhatOffset) { builder.addOffset(42, featureWhatOffset, 0); }
+  public static void addQuestion(FlatBufferBuilder builder, long question) { builder.addLong(43, question, 0L); }
+  public static void addAnswer(FlatBufferBuilder builder, int answerOffset) { builder.addOffset(44, answerOffset, 0); }
+  public static void addLayout(FlatBufferBuilder builder, int layoutOffset) { builder.addOffset(45, layoutOffset, 0); }
+  public static void addPhoneSpeech(FlatBufferBuilder builder, int phoneSpeechOffset) { builder.addOffset(46, phoneSpeechOffset, 0); }
+  public static void addContentReport(FlatBufferBuilder builder, int contentReportOffset) { builder.addOffset(47, contentReportOffset, 0); }
   public static int endKind(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

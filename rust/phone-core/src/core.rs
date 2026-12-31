@@ -60,6 +60,10 @@ pub struct Outside {
     pub demo_keys: DemoKeys,
     /// Makes the pages that the core doesn't know. A core with none of them works, too.
     pub features: MakeFeatures,
+    /// Whether a computer can be removed from the account here. **The app always has it,** and the account's service still decides whether
+    /// it offers this. Tests about something else leave it out, so that nothing of it is asked there. A core with
+    /// [invented](crate::Computers::Demo) computers never offers it.
+    pub removes_computers: bool,
 }
 
 /// The number of an open core.

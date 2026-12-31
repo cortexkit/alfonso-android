@@ -406,12 +406,15 @@ fun RoundButton(
  * Words that lead somewhere, inside of a card or behind a paragraph. A web address is underlined as well.
  *
  * @param about as at a [SmallButton]: what it's done to, for somebody who can't see where it stands.
+ * @param isCentered for one below centered words. It only matters when it needs several lines.
  */
 @Composable
-fun TextLink(words: Words, onPress: () -> Unit, press: Press = Press.Yes, isAddress: Boolean = false, about: Words? = null, tone: Tone = Tone.Link) {
+fun TextLink(
+    words: Words, onPress: () -> Unit, press: Press = Press.Yes, isAddress: Boolean = false, about: Words? = null, tone: Tone = Tone.Link, isCentered: Boolean = false,
+) {
     val name = if (about == null) Modifier else Modifier.semantics { contentDescription = "${words.said}, ${about.said}" }
     Box(name.roomForFinger().pressed(press, 8.dp, onPress = onPress).alpha(if (press.isPale) 0.35f else 1f), Alignment.Center) {
-        Linked(words, isAddress, tone = tone)
+        Linked(words, isAddress, tone = tone, isCentered = isCentered)
     }
 }
 

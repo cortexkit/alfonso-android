@@ -11,6 +11,7 @@ approval-standing.workspace = true
 approval-words.workspace = true
 card-words.workspace = true
 permission-words.workspace = true
+remove-computer.workspace = true
 sentences.workspace = true
 phone-budgets = { path = "../phone-budgets" }
 phone-signins = { path = "../phone-signins" }

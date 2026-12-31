@@ -405,7 +405,7 @@ class CoreTest {
     fun `what means something only to its core ends with it, and somebody hears that`() {
         start()
         library.change { last.hangs = true }
-        val given = listOf(tap(Kind.OnRecord(3, OnRecord.Piece(0))), tap(Kind.Account(OnAccount.Delete(OnDeleting.Held(HoldId(1))))), tap(Kind.RemovePhone(7)))
+        val given = listOf(tap(Kind.OnRecord(3, OnRecord.Piece(0))), tap(Kind.Account(OnAccount.Delete(OnDeleting.Held(HoldId(1))))), tap(Kind.RemovePhone(7)), tap(Kind.Removing(OnRemoval.Open(8))))
         library.change { last.isStopped = true }
         isOpen(2)
         everyCommandHasItsEnd()

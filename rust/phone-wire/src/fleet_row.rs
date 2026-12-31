@@ -210,7 +210,8 @@ open_words! {
 pub struct Held {
     /// Whether it waits or couldn't begin.
     pub state: HeldState,
-    /// The computer's word for the reason, such as `waiting_for_permission`.
+    /// The computer's word for the reason, such as `waiting_for_permission`. Empty where it has none: the sentence says enough.
+    #[serde(default)]
     pub code: String,
     /// A finished sentence for the person.
     pub text: String,

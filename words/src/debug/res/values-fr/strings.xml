@@ -856,7 +856,7 @@
     <string name="refused_storage">Le téléphone n’a pas pu enregistrer votre demande. Rien n’a donc été envoyé. Réessayez.</string>
     <string name="refused_too_late">Cela a pris trop de temps, et rien ne s’est passé. Réessayez.</string>
     <string name="refused_changed">Il y a eu un changement depuis que vous avez vu cela. Rien n’a donc été envoyé. Regardez à nouveau.</string>
-    <string name="refused_not_paired">L’ordinateur de ce Fonso n’est plus associé à ce téléphone.</string>
+    <string name="refused_not_paired">L’ordinateur n’est plus associé à ce téléphone.</string>
     <string name="refused_code">L’ordinateur a refusé la demande. Rien n’a changé.</string>
     <string name="refused_past">Choisissez une heure qui n’est pas encore passée.</string>
     <string name="refused_no_right">Ce téléphone n’a pas l’autorisation de modifier cela.</string>
@@ -1068,6 +1068,7 @@
     <string name="doc_growing">Ce fichier était encore en cours de création lors du chargement. Il est peut-être plus complet maintenant.</string>
     <string name="doc_newer">%1$s a une version plus récente de ce fichier.</string>
     <string name="doc_show_newer">Afficher la version plus récente</string>
+    <string name="doc_changed_since">Ce fichier a changé depuis.</string>
     <string name="doc_source_gone">Le fichier n’est plus là. Voici la copie enregistrée sur ce téléphone.</string>
     <string name="doc_other_app">Alfonso n’affiche pas ce type de fichier. Une autre application de votre téléphone peut le faire.</string>
     <string name="doc_app_package">Ce fichier installerait une application. Il ne peut donc pas être ouvert ici. Vous pouvez le partager.</string>
@@ -1620,6 +1621,9 @@
     <string name="prompt_stop_link">Arrêter la liaison des comptes</string>
     <string name="prompt_leave">Confirmez que c’est vous pour vous déconnecter</string>
     <string name="prompt_leave_text">Ce téléphone quittera votre compte CortexKit.</string>
+    <string name="prompt_remove_computer">Confirmez que c’est vous pour retirer cet ordinateur</string>
+    <string name="prompt_remove_entry">Confirmez que c’est vous pour retirer cette entrée</string>
+    <string name="prompt_remove_computer_text">Il n’aura plus sa place dans votre compte CortexKit.</string>
     <string name="prompt_permission">Approuver ces autorisations</string>
     <string name="prompt_its_you">Confirmez que c’est vous</string>
     <string name="prompt_delete_saved_key">Supprimer cette clé enregistrée</string>
@@ -1676,7 +1680,7 @@
     <string name="device_replace_now">Remplacer maintenant</string>
     <string name="device_type_code">Saisissez le code affiché sur « %1$s ».</string>
     <string name="device_type_code_new">Saisissez le code affiché sur le nouvel appareil.</string>
-    <string name="device_retype">Saisissez à nouveau le code ci-dessous.</string>
+    <string name="device_retype">Saisissez le code ci-dessous.</string>
     <plurals name="device_missing">
         <item quantity="one">Il manque %1$d chiffre.</item>
         <item quantity="many">Il manque %1$d de chiffres.</item>
@@ -2090,8 +2094,8 @@
     <string name="share_later_somewhere_unknown">Alfonso l’enverra au Fonso dès que l’ordinateur de celui-ci sera joignable</string>
     <string name="share_refused">Envoi à %1$s impossible</string>
     <string name="share_refused_unknown">Envoi au Fonso impossible</string>
-    <string name="share_maybe">On ne sait pas si cela est parvenu à %1$s. Regardez dans la discussion.</string>
-    <string name="share_maybe_unknown">On ne sait pas si cela est parvenu au Fonso. Regardez dans la discussion.</string>
+    <string name="share_maybe">On ne sait pas si cela est parvenu à %1$s. Vérifiez dans Alfonso.</string>
+    <string name="share_maybe_unknown">On ne sait pas si cela est parvenu au Fonso. Vérifiez dans Alfonso.</string>
     <string name="share_gone">Ce que vous avez partagé avec %1$s n’est plus sur ce téléphone.</string>
     <string name="share_gone_unknown">Ce que vous avez partagé avec le Fonso n’est plus sur ce téléphone.</string>
     <string name="share_no_fonsos">Aucun Fonso avec qui partager pour le moment.</string>
@@ -5277,6 +5281,7 @@
     <string name="batch_already">%1$s était déjà associé, ou une association précédente n’est pas terminée.</string>
     <string name="leave_lost_phone">Ce que vous perdrez si vous retirez ce téléphone</string>
     <string name="leave_lost_computer">Ce que vous perdrez si vous retirez %1$s</string>
+    <string name="remove_lost_unread">Ce téléphone n’a pas pu lire ce qui serait perdu. Rien ne peut donc être retiré pour l’instant.</string>
     <string name="leave_to_with">Pour %1$s : %2$s</string>
     <string name="leave_to_fonso_with">Pour un Fonso : %1$s</string>
     <string name="leave_to_room_with">Pour un salon : %1$s</string>
@@ -5352,6 +5357,7 @@
     <string name="link_open_title">Ouvrir ce lien ?</string>
     <string name="link_says_leads">Ce lien indique %1$s, mais il mène à %2$s.</string>
     <string name="link_open_leads">Ouvrir %1$s</string>
+    <string name="report_open">Signaler…</string>
     <string name="report_title">Signaler ceci</string>
     <string name="report_send">Envoyer</string>
     <string name="report_question">Quel est le problème ?</string>
@@ -5361,6 +5367,12 @@
     <string name="report_illegal">Aide pour quelque chose d’illégal ou de dangereux</string>
     <string name="report_deceptive">Trompe les gens</string>
     <string name="report_other">Autre chose</string>
+    <string name="report_more">En dire plus (facultatif)</string>
+    <string name="report_leaves">Sont envoyés à CortexKit : le texte ci-dessus, ce que vous choisissez et écrivez ici, et la version de cette application. Rien d’autre de la discussion n’est envoyé, ni votre nom ni votre adresse. Le signalement est supprimé après 90 jours.</string>
     <string name="report_failed">Envoi impossible. Réessayez.</string>
+    <string name="report_later">Envoi impossible. Réessayez plus tard.</string>
+    <string name="report_limited">Cela fait beaucoup de signalements pour une journée. Réessayez demain.</string>
+    <string name="report_in_demo">Rien n’est envoyé dans la démo.</string>
     <string name="report_thanks">Merci</string>
+    <string name="report_sent">CortexKit a reçu votre signalement. Il n’indique pas qui l’a envoyé. Personne ne peut donc vous répondre.</string>
 </resources>

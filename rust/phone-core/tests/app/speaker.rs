@@ -80,6 +80,10 @@ impl Studio {
     /// The answer of `colliculus` or `striatum` to a call.
     pub fn serves(&mut self, call: &Call, bytes: &[u8], now: Millis) -> Answer {
         let params: Value = serde_json::from_str(&call.params).expect("it's JSON");
+        if call.operation == "media.prepare" {
+            assert_eq!(params, json!({ "kind": "transcribe" }));
+            return body(&json!({}));
+        }
         let text = |name: &str| params[name].as_str().unwrap_or_default().to_owned();
         self.last += 1;
         let number = self.last;

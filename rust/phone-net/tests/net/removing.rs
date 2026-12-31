@@ -292,8 +292,8 @@ fn the_offer_uses_the_header_only_and_distinguishes_no_answer() {
         .service
         .instead(RECORD, Instead::refuses(401, "auth_failed"));
     offer(&mut test, 4, DeviceRecordOffer::Unavailable);
-    // The feature-less server also has no challenge route. The SDK cannot expose the refusal yet.
-    assert_eq!(test.prepare().result, PrepareResult::Unreachable);
+    // A service without the feature has no challenge route either, and says so.
+    assert_eq!(test.prepare().result, PrepareResult::ServiceWithdrawn);
     test.counts(1, 0, 0);
 }
 
@@ -401,7 +401,7 @@ fn challenge_refusals_do_not_ask_for_a_signature() {
             "target_not_found",
             PrepareResult::Refused(Refusal::Gone),
         ),
-        (404, "removal_not_found", PrepareResult::Unreachable),
+        (404, "removal_not_found", PrepareResult::ServiceWithdrawn),
         (405, "method_not_allowed", PrepareResult::Unreachable),
         (409, "removal_self", PrepareResult::Refused(Refusal::Other)),
         (
@@ -444,18 +444,24 @@ fn the_verified_row_must_still_have_both_keys_and_the_reviewed_enrollment() {
 #[test]
 fn signed_refusals_are_definite_only_when_the_sdk_can_read_them() {
     let mut test = Removal::new(Scene::real(), 0, false);
-    for (status, code, refusal) in [
-        (401, "signature_invalid", Some(Refusal::Other)),
-        (409, "removal_changed", Some(Refusal::Changed)),
-        (409, "challenge_expired", Some(Refusal::TooLate)),
-        (409, "challenge_spent", Some(Refusal::Other)),
+    let refused = |why| Some(DecisionResult::Refused(why));
+    for (status, code, definite) in [
+        (401, "signature_invalid", refused(Refusal::Other)),
+        (409, "removal_changed", refused(Refusal::Changed)),
+        (409, "challenge_expired", refused(Refusal::TooLate)),
+        (409, "challenge_spent", refused(Refusal::Other)),
         (409, "attestation_spent", None),
         (409, "attestation_expired", None),
-        (404, "removal_not_found", None),
+        (
+            404,
+            "removal_not_found",
+            Some(DecisionResult::ServiceWithdrawn),
+        ),
     ] {
         let (_, handle, _) = test.prepared();
         test.scene.service.instead(SENDS, refuses(status, code));
-        if refusal.is_none() {
+        let is_definite = definite.is_some();
+        if !is_definite {
             // An unrecognized reply is unusable, and the SDK may make its one automatic repeat.
             test.scene.service.instead(SENDS, refuses(status, code));
         }
@@ -463,12 +469,12 @@ fn signed_refusals_are_definite_only_when_the_sdk_can_read_them() {
         let end = test.sign_and_send(correlation);
         assert_eq!(
             end.result,
-            refusal.map_or(DecisionResult::Unknown, DecisionResult::Refused),
+            definite.unwrap_or(DecisionResult::Unknown),
             "{code}"
         );
-        assert_eq!(end.retry.is_some(), refusal.is_none(), "{code}");
+        assert_eq!(end.retry.is_some(), !is_definite, "{code}");
     }
-    test.counts(7, 10, 0);
+    test.counts(7, 9, 0);
 }
 
 fn counted_without_answer(test: &mut Removal) -> (Correlation, DriverHandle) {
@@ -672,6 +678,41 @@ fn registry_includes_non_serving_apps_and_changes_only_with_the_list_or_connecti
         .unwrap();
     assert!(connected < reading);
     assert_eq!(registry(&reconnected), updated);
+}
+
+#[test]
+fn the_registry_is_told_again_on_request_and_the_review_stays() {
+    let mut test = Removal::new(Scene::still(), 0, true);
+    let (_, prepared, _) = test.prepared();
+    for _ in 0..2 {
+        order(&mut test.scene, RemovingOrder::TellRegistry);
+        let Report::Removing(RemovingReport::Registry(Private(account), Private(rows))) =
+            test.scene.next()
+        else {
+            panic!("expected the registry once more");
+        };
+        assert_eq!(account, ACCOUNT);
+        assert!(
+            rows.iter()
+                .any(|row| test.target == ReviewedTarget::from(row))
+        );
+        test.scene.nothing();
+    }
+    // The client and its review are the same as before.
+    let correlation = test.confirm(prepared);
+    assert!(matches!(
+        test.sign_and_send(correlation).result,
+        DecisionResult::Confirmed(_)
+    ));
+    test.counts(1, 1, 1);
+
+    let mut unlisted = Scene::still();
+    start(&mut unlisted, REGISTRATION);
+    order(&mut unlisted, RemovingOrder::TellRegistry);
+    unlisted.nothing();
+    order(&mut unlisted, RemovingOrder::End);
+    order(&mut unlisted, RemovingOrder::TellRegistry);
+    unlisted.nothing();
 }
 
 #[test]

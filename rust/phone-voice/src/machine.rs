@@ -459,8 +459,17 @@ impl Voice {
         let mut its = Recording::new(kept, self.clock.now.steady);
         its.hints = hints;
         its.is_changed = true;
-        self.recordings.insert(id.clone(), its);
-        self.actions.push(Action::Record(id));
+        let home = &its.kept.home;
+        self.actions.push(Action::Record(id.clone()));
+        if self.standing(home) == Standing::Here {
+            self.actions.push(Action::Query {
+                computer: home.clone(),
+                service: COLLICULUS,
+                operation: wire::PREPARE,
+                params: wire::prepare(),
+            });
+        }
+        self.recordings.insert(id, its);
     }
 
     /// The microphone goes off, and this comes next.

@@ -361,6 +361,7 @@ impl Scene {
                 .chain(registered())
                 .collect()
             }),
+            removes_computers: false,
         };
         self.core = Some(Stepped::open(config, outside, self.brush.clone()));
         self.settle();

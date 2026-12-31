@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextDecoration
@@ -37,18 +38,25 @@ import io.cortexkit.alfonso.design.TextLook
  * @param second what helps with it.
  * @param isOnItsWay the tick hasn't been confirmed. A wheel says so, and the box can still be pressed, so that nobody has to wait to take a wrong tick back.
  * @param link where it's done.
+ * @param state what TalkBack says of the tick in place of Android's own words for a box.
+ * @param isHeld nothing can be ticked for a moment, because the last tick is being written. It looks as before: a list that turns pale with each tick
+ *   and comes back would flicker.
  */
 @Composable
-fun ToDoRow(words: Words, isDone: Boolean, onChange: ((Boolean) -> Unit)?, second: Words? = null, isOnItsWay: Boolean = false, link: Pair<Words, () -> Unit>? = null) {
+fun ToDoRow(
+    words: Words, isDone: Boolean, onChange: ((Boolean) -> Unit)?, second: Words? = null, isOnItsWay: Boolean = false, link: Pair<Words, () -> Unit>? = null,
+    state: Words? = null, isHeld: Boolean = false,
+) {
     val look = colors
     val said = listOfNotNull(words, second).joinToString("\n") { it.said }
     val changes by rememberUpdatedState<() -> Unit> { if (onChange != null) onChange(!isDone) }
     val box = Modifier.semantics {
         contentDescription = said
         toggleableState = ToggleableState(isDone)
+        if (state != null) stateDescription = state.said
         if (isOnItsWay) progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
     }
-    val touch = if (onChange == null) box.semantics { disabled() } else box.pressed(Press.Yes, 13.dp, Role.Checkbox) { changes() }
+    val touch = if (onChange == null) box.semantics { disabled() } else box.pressed(if (isHeld) Press.Not() else Press.Yes, 13.dp, Role.Checkbox) { changes() }
     Row(Modifier.heightIn(min = 50.dp).padding(end = 16.dp)) {
         // The first line of the words stands beside the middle of the box, however many follow.
         Box(touch.size(width = 50.dp, height = 48.dp).padding(start = 13.dp).alpha(if (onChange == null) 0.45f else 1f), Alignment.CenterStart) {
@@ -61,7 +69,7 @@ fun ToDoRow(words: Words, isDone: Boolean, onChange: ((Boolean) -> Unit)?, secon
         Column(Modifier.weight(1f)) {
             Column(
                 // The box says these words with its state, and once is enough.
-                Modifier.clearAndSetSemantics {}.then(if (onChange == null) Modifier else Modifier.pointerInput(Unit) { detectTapGestures { changes() } })
+                Modifier.clearAndSetSemantics {}.then(if (onChange == null || isHeld) Modifier else Modifier.pointerInput(Unit) { detectTapGestures { changes() } })
                     .padding(top = 13.dp, bottom = if (link == null) 13.dp else 0.dp),
             ) {
                 BasicText(

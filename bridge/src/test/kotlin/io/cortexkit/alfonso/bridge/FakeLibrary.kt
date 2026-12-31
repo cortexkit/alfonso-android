@@ -183,7 +183,7 @@ internal class FakeLibrary(private val phone: FakePhone) : Library {
 
     fun app(revision: Long, offersDemo: Boolean = false): Given {
         val facts = AppFacts(
-            Stage.Ready, storageFull = false, lost = null, joining = null, offersDemo = offersDemo, leaving = null, accountTrouble = null, signedOut = null,
+            Stage.Ready, storageFull = false, lost = null, joining = null, offersDemo = offersDemo, leaving = null, removal = noRemoval, accountTrouble = null, signedOut = null,
             untold = emptyList(), computers = emptyList(), waits = null, departureWork = null, settled = emptyList(), done = emptyList(), alertsCantReach = false,
             told = AllTold(technical = null, asks = emptyList(), personas = emptyList()),
             ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = emptyList(),

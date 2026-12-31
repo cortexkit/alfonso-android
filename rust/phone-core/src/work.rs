@@ -45,6 +45,7 @@ use crate::pictures::easel::{self, Easel};
 use crate::presence::Presence;
 use crate::reader::{self, Desk};
 use crate::record_page::{self, RecordPage};
+use crate::removing::Removing;
 use crate::shared::Shared;
 use crate::sharing::Sharing;
 use crate::storage_page::{Part, StoragePage};
@@ -214,6 +215,8 @@ pub(crate) struct Work {
     pub(crate) entrance: Entrance,
     /// New devices and removals of the account.
     pub(crate) devices: NewDevices,
+    /// Removing a lost computer from the account.
+    pub(crate) removing: Removing,
     /// The driver reads the registration from storage, so a service answer alone does not finish setup for removal.
     pub(crate) registrations_to_keep: usize,
     /// What the alerts need while no core runs.
@@ -331,6 +334,12 @@ impl Work {
             papers,
             entrance: Entrance::default(),
             devices: NewDevices::new(config.seed, now),
+            removing: Removing::new(
+                // Nothing invented is in anybody's account.
+                outside.removes_computers && config.computers == Computers::Real,
+                config.seed,
+                now,
+            ),
             registrations_to_keep: 0,
             alerting: Alerting::new(config.on_screen, now),
             leaving: None,
@@ -502,6 +511,7 @@ impl Work {
         if has_news || self.devices.has_a_key_name() != had_a_key_name {
             self.carry(now);
         }
+        self.look_at_removal(now);
         self.look_at_chats(now);
         self.look_at_commands(now);
         self.pictures_follow(now);
@@ -650,6 +660,9 @@ impl Work {
             Report::Looked(look, answer, _) if self.approval_keys.is_reading(look) => {
                 self.approval_keys.answered(look, answer);
             }
+            Report::Looked(look, answer, _) if self.vault_has_asked(look) => {
+                self.vault_has_answered(look, answer, now);
+            }
             Report::Looked(look, answer, _) if self.papers.documenting.has_asked(look) => {
                 self.papers.documenting.looked(look, answer, now.now());
             }
@@ -691,7 +704,12 @@ impl Work {
                 key,
                 challenge,
             } => self.key_is_wanted(proof, key, challenge),
-            Report::Devices(event) => self.tell_devices(event, now),
+            Report::Devices(event) => {
+                if matches!(event, phone_devices::Event::Connected) {
+                    self.removal_hears_of_a_connection(now);
+                }
+                self.tell_devices(event, now);
+            }
             Report::Deleting(event) => self.tell_asking(event, now),
             Report::ContentReported(id, status) => self.reply(id, End::ContentReported(status)),
             Report::Chat(report)
@@ -741,8 +759,7 @@ impl Work {
             Report::Left(review, end) => self.left(review, end, now),
             Report::LeavingToSign(review, message) => self.leaving_is_to_be_signed(review, message),
             Report::LeavePrepared(review, prepared) => self.leave_prepared(review, prepared),
-            // Until the loop owns a removal review, no account removal report has a recipient.
-            Report::Removing(_) => {}
+            Report::Removing(report) => self.hears_of_removal(report, now),
             Report::AccountEnded(end) => self.account_has_ended(end, now),
             Report::AccountTrouble(trouble) => self.page.change().account_trouble = trouble,
             report => {
@@ -969,6 +986,7 @@ impl Work {
             self.back_jobs.wake_at(),
             self.departure_wake_at(self.ran),
             self.presence.wake_at(),
+            self.removal_wake_at(),
         ];
         times.into_iter().flatten().min()
     }
@@ -1019,6 +1037,7 @@ impl Work {
         self.call_tick(now);
         self.look_at_old_alerts(now);
         self.features.tick(now.steady);
+        self.removal_tick(now);
         self.brings_in_line(true, now);
     }
 
@@ -1415,6 +1434,13 @@ impl Work {
     pub(crate) fn ask_for(&mut self, what: AskedFor, ask: Ask) {
         self.last_question += 1;
         let number = self.last_question;
+        let is_removal = |asked: &AskedFor| matches!(asked, AskedFor::RemovalSignature(_));
+        if what.is_the_persons_word() && self.has_asked_for(is_removal) {
+            // Two prompts would lie over each other, and nobody could say what they agree to. It's as if this one had been closed.
+            self.asked.insert(number, what);
+            self.tells_itself(Message::Answered(number, Answer::Cancelled));
+            return;
+        }
         self.asked.insert(number, what);
         if self.is_a_demo() {
             let answer = self.outside.demo_keys.answers(ask, self.ran);
@@ -1518,6 +1544,9 @@ impl Work {
     }
 
     fn stored(&mut self, stored: Stored, now: Time) {
+        if stored.is_about_what_the_person_wrote() {
+            self.removal_hears_of_a_write();
+        }
         match stored {
             Stored::Opened(Ok(start)) => self.opened(*start, now),
             Stored::Opened(Err(error)) => {
@@ -1738,8 +1767,16 @@ impl Work {
             Stored::StoppedTold(told) => self.stopped_were_told(told),
             Stored::KeysToDelete(names) => self.keys_are_over(names),
             Stored::RestRead(read, rest) => self.rest_was_read(read, rest, now),
+            Stored::LossesRead(read, losses) => self.losses_were_read(read, losses, now),
+            Stored::ChecklistsRead(reply) => self.checklists_were_read(reply, now),
+            Stored::ChecklistsSaved(ticket, saved) => {
+                self.checklists_were_saved(ticket, saved, now);
+            }
             Stored::RegistrationKept(result) => self.registration_was_kept(result),
             Stored::Unpaired(unpaired) => self.was_unpaired(unpaired, now),
+            Stored::UnpairedAfterRemoval(pairing, unpaired) => {
+                self.was_unpaired_after_removal(&pairing, unpaired, now);
+            }
             Stored::DepartureReadiness(until) => self.departure_readiness_was_read(until),
             Stored::StartedOver(over) => self.has_started_over(over, now),
         }

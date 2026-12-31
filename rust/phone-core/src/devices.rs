@@ -39,9 +39,10 @@ use std::collections::BTreeSet;
 use phone_approval::phone_signed::PublicKey;
 use phone_approval::{NoCheck, SignEnd, SignId};
 use phone_deletion::Page as Asking;
+use phone_devices::account_removal::Correlation;
 use phone_devices::{
-    Action, Approvals, Arrival, CallId, CardId, Deletion, DeletionStands, Devices, Event, KeyLook,
-    Kind, NoKey, P256PublicKey, Page, Place, Private, PromptFor, Section, SignerError,
+    Action, Approvals, Arrival, CallId, CardId, Deletion, DeletionStands, Devices, Event, Key,
+    KeyLook, Kind, NoKey, P256PublicKey, Page, Place, Private, PromptFor, Section, SignerError,
     TerminalReason,
 };
 use phone_views::{Input, Millis, OfTheAccount};
@@ -170,6 +171,15 @@ fn own_key(encoded: &[u8], chain: &[Vec<u8>]) -> Option<OwnKey> {
     })
 }
 
+/// Whose prompt of Android's is open. **There's one place for all that the account asks for,** so two never stand at the same time.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Standing {
+    /// A call of the rules here.
+    Call(CallId),
+    /// The removal of another computer. It keeps its place until the driver has asked whether the signature may be handed over.
+    Removal(Correlation),
+}
+
 /// `phone_devices` with everything around it.
 pub(crate) struct NewDevices {
     rules: Devices,
@@ -195,8 +205,8 @@ pub(crate) struct NewDevices {
     asked_at: Millis,
     /// What the driver wants signed, while the rules hear of it.
     message: Option<(CallId, Private<Vec<u8>>)>,
-    /// Android's prompt is open for this call.
-    prompt: Option<CallId>,
+    /// Android's prompt is open for this.
+    prompt: Option<Standing>,
     ids: Ids,
     /// The page that the person looks at shows the deletion.
     shows_deletion: bool,
@@ -265,6 +275,27 @@ impl NewDevices {
     /// Android's prompt is open, and it may have taken the app out of the front.
     pub fn is_asking(&self) -> bool {
         self.prompt.is_some()
+    }
+
+    /// The prompt is open for this from now on.
+    pub fn stands(&mut self, what: Standing) {
+        self.prompt = Some(what);
+    }
+
+    /// It isn't open for this any more. One for something else stays.
+    pub fn is_free_of(&mut self, what: Standing) {
+        self.prompt.take_if(|its| *its == what);
+    }
+
+    pub fn standing_removal(&self) -> Option<Correlation> {
+        match self.prompt? {
+            Standing::Removal(of) => Some(of),
+            Standing::Call(_) => None,
+        }
+    }
+
+    pub fn key_stands(&self) -> Key {
+        self.facts.approvals.key
     }
 
     pub fn wake_at(&self) -> Option<Millis> {
@@ -440,6 +471,7 @@ impl Work {
 
     pub(crate) fn registration_was_kept(&mut self, result: Result<(), phone_store::Error>) {
         self.registrations_to_keep -= 1;
+        self.removing.registration_was_kept(result.is_ok());
         if let Err(error) = result {
             self.look_at(&error);
         }
@@ -606,16 +638,21 @@ impl Work {
             }
             Action::OpenPrompt(call, what) => self.opens_the_prompt(call, what, now),
             Action::ClosePrompt(call) => {
-                self.devices.prompt.take_if(|its| *its == call);
+                self.devices.is_free_of(Standing::Call(call));
                 self.take_back_all(|asked| *asked == AskedFor::Approval(call));
             }
             Action::KeepRegistration(registration) => {
                 self.registrations_to_keep += 1;
+                self.removing.keeps_registration(&registration);
                 self.job(Job::KeepRegistration(registration));
             }
-            Action::ForgetRegistration => self.job(Job::ForgetRegistration),
+            Action::ForgetRegistration => {
+                self.removing.registration_is_gone();
+                self.job(Job::ForgetRegistration);
+            }
             Action::KeepDeletion(kept) => self.job(Job::KeepDeletion(kept)),
             Action::ForgetKey => {
+                self.removing.registration_is_gone();
                 self.job(Job::ForgetRegistration);
                 if let Some(key) = self.devices.key.clone() {
                     self.ask_for(AskedFor::KeyToDelete(key.clone()), Ask::DeleteKey(key));
@@ -649,7 +686,11 @@ impl Work {
             // It can't be: the rules open one only when they hear that the library asks. Nobody may wait for it for ever.
             return self.prompt_has_ended(call, Err(SignerError::Failed), now);
         };
-        self.devices.prompt = Some(call);
+        if self.devices.standing_removal().is_some() {
+            // The person has just been asked for something else, and this one can be pressed again.
+            return self.prompt_has_ended(call, Err(SignerError::Cancelled), now);
+        }
+        self.devices.stands(Standing::Call(call));
         let what = Prompt::Account(what);
         let ask = Ask::SignApproval {
             key,
@@ -661,7 +702,7 @@ impl Work {
     }
 
     fn prompt_has_ended(&mut self, call: CallId, end: Result<Vec<u8>, SignerError>, now: Time) {
-        self.devices.prompt.take_if(|its| *its == call);
+        self.devices.is_free_of(Standing::Call(call));
         self.tell_devices(Event::Signed(call, Private(end)), now);
     }
 
@@ -832,6 +873,8 @@ impl Work {
             if let Some(own) = self.devices.own.take() {
                 let member = own.member;
                 self.devices.account.clone_from(&own.account);
+                self.removing
+                    .found_registration(member.registration.as_ref());
                 if let Some(account) = own.account {
                     self.asking_begins(account, own.asking, now);
                 }

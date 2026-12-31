@@ -147,6 +147,7 @@ fn one_turn(features: fn() -> Vec<phone_feature::Boxed>) -> Duration {
         recorder: phone_core::recorder(&config.cache_folder, clock.clone()),
         record: Arc::new(|_| {}),
         features: Arc::new(features),
+        removes_computers: false,
     };
     let mut core = Stepped::open(config, outside, Arc::new(phone_core::Library));
     let mut screens = Screens::default();

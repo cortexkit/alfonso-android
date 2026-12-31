@@ -826,6 +826,10 @@ pub(crate) fn kind<'a>(to: &mut To<'a>, from: &phone_core::Kind) -> WIPOffset<fl
             args.variant = flat::KindVariant::Unpair;
             args.step = Some(on_leaving(to, its_step));
         }
+        phone_core::Kind::Removing(its_on_removal) => {
+            args.variant = flat::KindVariant::Removing;
+            args.on_removal = Some(on_removal(to, its_on_removal));
+        }
         phone_core::Kind::Feature(its_what) => {
             args.variant = flat::KindVariant::Feature;
             args.feature_what = {
@@ -2787,6 +2791,52 @@ pub(crate) fn on_leaving<'a>(
         }
     }
     flat::OnLeaving::create(to, &args)
+}
+
+pub(crate) fn on_removal<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::OnRemoval,
+) -> WIPOffset<flat::OnRemoval<'a>> {
+    let mut args = flat::OnRemovalArgs::default();
+    match from {
+        phone_core::OnRemoval::SeesTheLine => {
+            args.variant = flat::OnRemovalVariant::SeesTheLine;
+        }
+        phone_core::OnRemoval::Open(its_number) => {
+            args.variant = flat::OnRemovalVariant::Open;
+            args.number = *its_number;
+        }
+        phone_core::OnRemoval::Dismiss(its_sheet) => {
+            args.variant = flat::OnRemovalVariant::Dismiss;
+            args.sheet = Some(in_devices_sheet(to, its_sheet));
+        }
+        phone_core::OnRemoval::Remove(its_displayed_actions) => {
+            args.variant = flat::OnRemovalVariant::Remove;
+            args.displayed_actions = Some(in_devices_displayed_actions(to, its_displayed_actions));
+        }
+        phone_core::OnRemoval::TryAgain(its_displayed_actions) => {
+            args.variant = flat::OnRemovalVariant::TryAgain;
+            args.displayed_actions = Some(in_devices_displayed_actions(to, its_displayed_actions));
+        }
+        phone_core::OnRemoval::Done(its_displayed_actions) => {
+            args.variant = flat::OnRemovalVariant::Done;
+            args.displayed_actions = Some(in_devices_displayed_actions(to, its_displayed_actions));
+        }
+        phone_core::OnRemoval::OpenTheList(its_displayed_actions) => {
+            args.variant = flat::OnRemovalVariant::OpenTheList;
+            args.displayed_actions = Some(in_devices_displayed_actions(to, its_displayed_actions));
+        }
+        phone_core::OnRemoval::OtherConnection(its_displayed_actions, its_number) => {
+            args.variant = flat::OnRemovalVariant::OtherConnection;
+            args.displayed_actions = Some(in_devices_displayed_actions(to, its_displayed_actions));
+            args.number = *its_number;
+        }
+        phone_core::OnRemoval::List(its_number) => {
+            args.variant = flat::OnRemovalVariant::List;
+            args.number = *its_number;
+        }
+    }
+    flat::OnRemoval::create(to, &args)
 }
 
 pub(crate) fn on_feature<'a>(

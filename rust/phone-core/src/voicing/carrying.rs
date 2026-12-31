@@ -12,11 +12,16 @@ use phone_voice::{HintContext, RecordingId, Strip};
 
 use super::storing::{Became, FoundVoice, VoiceJob, VoiceStored};
 use super::{Fields, OnVoice, Place, ToDo, VoiceNews, Voicing, measuring, nobody_there};
+use crate::calls::Call;
 use crate::clock::Time;
+use crate::driver::{Order, SessionId};
 use crate::fields::{FieldFacts, FieldsFacts, OpenField, StandsThere};
 use crate::kotlin::{CommandId, End, Refused, View};
 use crate::storing::Job;
 use crate::work::Work;
+
+/// A warm-up is only useful near the start of the recording.
+const QUERY: chat_outbox::Millis = 5_000;
 
 pub(super) fn now_of(time: Time) -> Now {
     Now {
@@ -285,6 +290,9 @@ impl Work {
                 Some(doing) => doing.calls_for_voicing(number, computer, call, piece),
                 None => self.voice_hears(VoiceNews::Ended(number, nobody_there()), now),
             },
+            ToDo::Query(session, computer, call) => {
+                self.queries_for_voicing(session, computer, call)
+            }
             ToDo::Say(say) => {
                 let is_taken =
                     (self.doing.as_mut()).is_some_and(|doing| doing.says(&say, now.now()));
@@ -292,6 +300,31 @@ impl Work {
                     self.job(Job::Voice(VoiceJob::Say(say)));
                 }
             }
+        }
+    }
+
+    fn queries_for_voicing(&mut self, session: SessionId, computer: ComputerKey, call: Call) {
+        let announced = self.features.offered_in(Some(session.0));
+        let offer = announced.offers.of(call.service, call.operation);
+        if offer == Offer::No
+            || (offer == Offer::NotKnownYet
+                && self
+                    .settled_offers
+                    .get(&computer)
+                    .is_some_and(|offers| offers.of(call.service, call.operation) == Offer::No))
+        {
+            return;
+        }
+        if let Some(doing) = &mut self.doing {
+            // Reserve a number without registering a reader, so even a late answer is ignored.
+            let look = doing.next_look();
+            self.order(Order::LookInSession {
+                look,
+                computer,
+                session,
+                call,
+                time: QUERY,
+            });
         }
     }
 

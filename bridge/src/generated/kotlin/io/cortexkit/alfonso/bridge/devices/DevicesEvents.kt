@@ -54,6 +54,20 @@ enum class PromptFor {
      * Title: "Verify it's you to sign out". Text: "This phone leaves your CortexKit account."
      */
     Leave,
+
+    /**
+     * The person removes another computer from the account. As with `Leave`, these rules never ask for it.
+     *
+     * Title: "Verify it's you to remove this computer". Text: "It loses its place in your CortexKit account."
+     */
+    RemoveComputer,
+
+    /**
+     * The same for a single entry of the account, of which nobody can say that it's a whole computer.
+     *
+     * Title: "Verify it's you to remove this entry", with the same text.
+     */
+    RemoveEntry,
 }
 
 /** Where to go. */

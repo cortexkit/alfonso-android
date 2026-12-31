@@ -256,7 +256,7 @@ class Navigator(private val wasOpened: (Ticket) -> Unit = {}, private val choose
             }
         }
         if (withoutComputer) whereNow.value = where.value.beforePairing()
-        isReady = app != null && app.stage == Stage.Ready && app.joining == null && app.leaving == null && !isAsked
+        isReady = app != null && app.stage == Stage.Ready && app.joining == null && app.leaving == null && app.removal.page == null && !isAsked
         opensNext()
     }
 

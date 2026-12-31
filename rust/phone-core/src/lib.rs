@@ -55,7 +55,7 @@
 //! own, in `meeting/boards`, and so have the Fonsos' pictures, in `meeting/faces`, the permissions, in
 //! `meeting/permissions`, and the notes on documents, in `doing/notes`; `reader` is the thread that lays out their texts. `calls`
 //! has the table of the calls to the computers. `joining` signs in, pairs, removes a computer and signs out. `devices` has the
-//! account's own approvals, and `alerts` what has to be so before an alert can come. `work` has the start and the signals,
+//! account's own approvals, `removing` the removal of a lost computer from the account, and `alerts` what has to be so before an alert can come. `work` has the start and the signals,
 //! `commands` the commands, `work_loop` the loop itself, `storing` the jobs for
 //! the storage. `sharing` has what another app shares and the two pages about it. `outgoing` decides what the app gets next,
 //! `back_job` is a job of Android's for what still waits, and `coloring` is the thread for the colors of code, in chats and in documents. `shared` has the waiting call, `core` the threads and the five functions. `demo` has what is different in a core with invented computers. `presence` tells the computers where the person is. `kotlin`, `pages`, `notes` and `permissions` are
@@ -96,6 +96,7 @@ mod pictures;
 mod presence;
 mod reader;
 mod record_page;
+mod removing;
 mod replies;
 mod shared;
 mod sharing;
@@ -171,6 +172,7 @@ pub use permissions::{
     StateWords, StoppedWords, WentBackWords,
 };
 pub use record_page::{OnRecord, RecordFacts, RecordText, record_clock, record_folder, recorder};
+pub use removing::{KeysReminder, KeysToChange, OnRemoval, RemovalFacts, RemovalOffer};
 #[doc(hidden)]
 pub use shared::Look;
 pub use sharing::{
@@ -188,7 +190,7 @@ pub use {
     chat_files, chat_outbox, phone_alerts, phone_approval, phone_call, phone_changes, phone_chat,
     phone_commands, phone_deletion, phone_details, phone_devices, phone_documents, phone_feature,
     phone_join, phone_notes, phone_permissions, phone_question, phone_record, phone_rooms,
-    phone_voice, phone_words,
+    phone_voice, phone_words, remove_computer,
 };
 
 pub use chat_files::PieceForm;

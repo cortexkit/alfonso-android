@@ -807,6 +807,14 @@ sealed class Kind {
         override fun toString() = "Unpair(..)"
     }
 
+    /**
+     * The person does something about removing a computer from their account, or about a list of the keys that one had,
+     * see [AppFacts.removal]. **Never give it to the next core:** it names what the last one had shown.
+     */
+    data class Removing(val onRemoval: OnRemoval) : Kind() {
+        override fun toString() = "Removing(..)"
+    }
+
     /** Something about the page of a feature. */
     data class Feature(val what: OnFeature) : Kind() {
         override fun toString() = "Feature(..)"

@@ -19,6 +19,7 @@ use sha2::{Digest as _, Sha256};
 
 use super::account::AccountService;
 use super::leaving::{LeaveScript, Reviews};
+use super::removing::{Losses, RemovalScript};
 use crate::account::{Account, members, nobody_answers, standing};
 
 /// How long the made-up computer needs for a step of a pairing.
@@ -39,6 +40,7 @@ pub(crate) struct Entrance {
     pairing: Option<Pairing>,
     last_proof: u64,
     reviews: Reviews,
+    losses: Losses,
 }
 
 struct Pairing {
@@ -93,7 +95,14 @@ impl Account for Entrance {
             Order::Route(_) => Some(Report::Routed(RouteEnd::Done)),
             Order::Joining(action) => return self.does(action, all, now),
             Order::Proof { proof, answer } => self.has_proof(proof, answer, now),
-            Order::MembersChanged => Some(Report::Membership(self.members())),
+            Order::MembersChanged => {
+                let mut reports = vec![Report::Membership(self.members())];
+                reports.extend(self.losses.hears_of_members(all, self.library.as_deref()));
+                return reports;
+            }
+            Order::Removing(order) => {
+                return self.losses.take(order, all, self.library.as_deref(), now);
+            }
             Order::PrepareLeave(review) => self.reviews.prepare(review, now),
             Order::ForgetLeave(review) => {
                 self.reviews.forget(review);
@@ -112,6 +121,7 @@ impl Account for Entrance {
     fn run(&mut self, all: &Membership, now: Millis) -> Vec<Report> {
         let mut reports = self.goes_on(all, now);
         reports.extend(self.reviews.run(now));
+        reports.extend(self.losses.run(now));
         reports
     }
 
@@ -121,6 +131,7 @@ impl Account for Entrance {
             .and_then(|pairing| pairing.next.at())
             .into_iter()
             .chain(self.reviews.wake_at())
+            .chain(self.losses.wake_at())
             .min()
     }
 
@@ -128,12 +139,22 @@ impl Account for Entrance {
         self.library = None;
         self.pairing = None;
         self.reviews.reset();
+        self.losses.is_left();
+    }
+
+    fn has_vaults(&self) -> bool {
+        self.losses.is_on()
     }
 }
 
 impl Entrance {
-    /// `is_empty` for a phone that belongs to no account.
-    pub fn new(is_empty: bool, leave: Vec<LeaveScript>) -> Self {
+    /// `is_empty` for a phone that belongs to no account. The world began at this time of day.
+    pub fn new(
+        is_empty: bool,
+        leave: Vec<LeaveScript>,
+        removals: Vec<RemovalScript>,
+        began: Millis,
+    ) -> Self {
         Self {
             library: None,
             is_empty,
@@ -142,6 +163,7 @@ impl Entrance {
             pairing: None,
             last_proof: 0,
             reviews: Reviews::new(leave),
+            losses: Losses::new(removals, began),
         }
     }
 
@@ -232,6 +254,7 @@ impl Entrance {
                     let has_chain = pairing.proof.is_some();
                     let mut membership = self.members();
                     let new = all.computers[pairing.computer].clone();
+                    self.losses.is_back(&new.key);
                     if membership.computers.iter().all(|its| its.key != new.key) {
                         membership.computers.push(new);
                     }
@@ -270,8 +293,8 @@ impl Entrance {
         let handle = format!("{:0>43}", self.handles);
         let complete = json!({
             "status": "complete",
-            // What it says about the account is {"account_id":"an account"}. Nobody here checks the signature.
-            "account_jwt": "eyJhbGciOiJFZERTQSJ9.eyJhY2NvdW50X2lkIjoiYW4gYWNjb3VudCJ9.signature",
+            // What it says about the account is {"account_id":"an-account"}. Nobody here checks the signature.
+            "account_jwt": "eyJhbGciOiJFZERTQSJ9.eyJhY2NvdW50X2lkIjoiYW4tYWNjb3VudCJ9.signature",
             "signin_context": "demo",
         });
         let code = "demo-code-demo-code-demo-code-demo-code-dem";

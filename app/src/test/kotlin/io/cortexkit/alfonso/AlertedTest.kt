@@ -131,7 +131,7 @@ class AlertedTest {
     }
 
     private val readyApp = AppFacts(
-        Stage.Ready, computers = emptyList(), storageFull = false, lost = null, joining = null, offersDemo = false, leaving = null, accountTrouble = null, signedOut = null,
+        Stage.Ready, computers = emptyList(), storageFull = false, lost = null, joining = null, offersDemo = false, leaving = null, removal = noRemoval, accountTrouble = null, signedOut = null,
         alertsCantReach = false, untold = emptyList(), waits = null, departureWork = null, settled = emptyList(), done = emptyList(), told = AllTold(technical = null, asks = emptyList(), personas = emptyList()),
         ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = emptyList(),
     )

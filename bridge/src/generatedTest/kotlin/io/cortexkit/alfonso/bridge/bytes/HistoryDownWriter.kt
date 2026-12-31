@@ -26,7 +26,7 @@ import io.cortexkit.alfonso.bridge.flat.InHistoryWhat as FlatInHistoryWhat
 import io.cortexkit.alfonso.bridge.flat.InHistoryWhatVariant as FlatInHistoryWhatVariant
 import io.cortexkit.alfonso.bridge.flat.InHistoryWho as FlatInHistoryWho
 import io.cortexkit.alfonso.bridge.flat.InHistoryWhoVariant as FlatInHistoryWhoVariant
-import io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed178InOrder as FlatPairOfTextAndMaybeListNamed178InOrder
+import io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed199InOrder as FlatPairOfTextAndMaybeListNamed199InOrder
 import io.cortexkit.alfonso.bridge.history.Answer as AnswerOfHistory
 import io.cortexkit.alfonso.bridge.history.By as ByOfHistory
 import io.cortexkit.alfonso.bridge.history.Choices as ChoicesOfHistory
@@ -231,7 +231,7 @@ internal class HistoryDownWriter(private val all: DownWriter, to: FlatBufferBuil
 
     fun inHistoryEntryWording(from: EntryWordingOfHistory): Int {
         val language = text(from.language)
-        val texts = places(from.texts) { pairOfTextAndMaybeListNamed178InOrder(it) }
+        val texts = places(from.texts) { pairOfTextAndMaybeListNamed199InOrder(it) }
         FlatInHistoryEntryWording.startInHistoryEntryWording(to)
         FlatInHistoryEntryWording.addLanguage(to, language)
         FlatInHistoryEntryWording.addTexts(to, texts)
@@ -419,12 +419,12 @@ internal class HistoryDownWriter(private val all: DownWriter, to: FlatBufferBuil
         return FlatInHistoryQuestion.endInHistoryQuestion(to)
     }
 
-    private fun pairOfTextAndMaybeListNamed178InOrder(from: Pair<String, List<ParagraphOfCauses>?>): Int {
+    private fun pairOfTextAndMaybeListNamed199InOrder(from: Pair<String, List<ParagraphOfCauses>?>): Int {
         val first = text(from.first)
         val second = from.second?.let { places(it, evenIfEmpty = true) { all.causes.inCausesParagraph(it) } } ?: 0
-        FlatPairOfTextAndMaybeListNamed178InOrder.startPairOfTextAndMaybeListNamed178InOrder(to)
-        FlatPairOfTextAndMaybeListNamed178InOrder.addFirst(to, first)
-        FlatPairOfTextAndMaybeListNamed178InOrder.addSecond(to, second)
-        return FlatPairOfTextAndMaybeListNamed178InOrder.endPairOfTextAndMaybeListNamed178InOrder(to)
+        FlatPairOfTextAndMaybeListNamed199InOrder.startPairOfTextAndMaybeListNamed199InOrder(to)
+        FlatPairOfTextAndMaybeListNamed199InOrder.addFirst(to, first)
+        FlatPairOfTextAndMaybeListNamed199InOrder.addSecond(to, second)
+        return FlatPairOfTextAndMaybeListNamed199InOrder.endPairOfTextAndMaybeListNamed199InOrder(to)
     }
 }

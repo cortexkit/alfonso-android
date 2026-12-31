@@ -38,6 +38,7 @@ use std::collections::VecDeque;
 use chat_outbox::FileId;
 use phone_commands::PressId;
 use phone_devices::CallId;
+use phone_devices::account_removal::Correlation;
 use phone_join::{
     Account, Action, AskId, ConfirmResult, Event, Found, Joining, Looked, Page, PairingId,
     PairingResult, Record,
@@ -54,7 +55,7 @@ use crate::kotlin::{Answer, Ask};
 use crate::storing::Job;
 use crate::work::Work;
 
-pub(crate) use leaving::{Ending, LeavingNow, StillOpen, signed_out};
+pub(crate) use leaving::{Ending, LeavingNow, Pairing, StillOpen, signed_out};
 pub use said::{
     Beginning, Leaves, LeavingFacts, LeavingStep, LostAnswer, LostChange, LostDraft, LostMessage,
     LostNotes, LostPost, OnJoining, OnLeaving, SignedOut, WhySignedOut, WouldBeLost,
@@ -564,6 +565,8 @@ pub(crate) enum AskedFor {
     Approval(CallId),
     /// The same, so that the account lets the phone go.
     LeavingSignature(u64),
+    /// The same, so that the account lets another computer go.
+    RemovalSignature(Correlation),
 }
 
 impl AskedFor {
@@ -578,6 +581,7 @@ impl AskedFor {
                 | Self::FeatureCheck(_)
                 | Self::Approval(_)
                 | Self::LeavingSignature(_)
+                | Self::RemovalSignature(_)
         )
     }
 }

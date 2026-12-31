@@ -21,6 +21,8 @@ pub struct Bench {
     pub now: Millis,
     /// The calls without an answer, the oldest first.
     pub calls: Vec<Call>,
+    /// Queries that did not need an answer.
+    pub queries: Vec<Action>,
     pub recordings: BTreeMap<RecordingId, Record>,
     pub lists: BTreeMap<(ComputerId, FonsoId), Record>,
     pub files: BTreeMap<RecordingId, u64>,
@@ -85,6 +87,7 @@ impl Bench {
             voice: Voice::start(Found::default(), now),
             now: 0,
             calls: Vec::new(),
+            queries: Vec::new(),
             recordings: BTreeMap::new(),
             lists: BTreeMap::new(),
             files: BTreeMap::new(),
@@ -182,6 +185,7 @@ impl Bench {
                 self.said.push(call.operation);
                 self.calls.push(call);
             }
+            Action::Query { .. } => self.queries.push(action),
             Action::Insert { id, field, text } => {
                 self.words.push((field, id.clone(), text));
                 return (!self.loses_the_place).then_some(Event::Placed(id));

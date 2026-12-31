@@ -1403,7 +1403,7 @@
     <string name="refused_too_late">That took too long, so nothing happened. Try again.</string>
     <string name="refused_changed">This has changed since you saw it, so nothing was sent. Look at it again.</string>
     <!-- “Its” is the Fonso’s. -->
-    <string name="refused_not_paired">Its computer isn’t paired with this phone anymore.</string>
+    <string name="refused_not_paired">The computer isn’t paired with this phone anymore.</string>
     <string name="refused_code">The computer refused this. Nothing changed.</string>
     <!-- For a time that the person has set. -->
     <string name="refused_past">Choose a time that hasn’t passed yet.</string>
@@ -2625,6 +2625,12 @@
     <string name="prompt_stop_link">Stop linking the accounts</string>
     <string name="prompt_leave">Verify it’s you to sign out</string>
     <string name="prompt_leave_text">This phone leaves your CortexKit account.</string>
+    <!-- The person removes another computer, for example a lost one, from their account. -->
+    <string name="prompt_remove_computer">Verify it’s you to remove this computer</string>
+    <!-- The same for one entry of the account that isn’t a whole computer: an app on one. -->
+    <string name="prompt_remove_entry">Verify it’s you to remove this entry</string>
+    <!-- “It”: the computer or the entry in the title above. -->
+    <string name="prompt_remove_computer_text">It loses its place in your CortexKit account.</string>
     <!-- What the person confirms. -->
     <string name="prompt_permission">Approve these permissions</string>
     <!-- Title of the window: the person shows who they are. -->
@@ -2729,7 +2735,7 @@
     <string name="device_replace_now">Replace now</string>
     <string name="device_type_code">Type the code shown on “<xliff:g id="name" example="Mila’s phone">%1$s</xliff:g>”.</string>
     <string name="device_type_code_new">Type the code shown on the new device.</string>
-    <string name="device_retype">Type the code below again.</string>
+    <string name="device_retype">Type the code shown below.</string>
     <!-- Below the field for a code. -->
     <plurals name="device_missing">
         <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> digit is missing.</item>
@@ -3290,7 +3296,7 @@
     <string name="worker_paused_by_fonso">Paused by <xliff:g id="fonso" example="Mila">%1$s</xliff:g></string>
     <string name="worker_paused_by_fonso_unknown">Paused by the Fonso</string>
     <!-- A free account with a company that offers AI models. -->
-    <string name="worker_waits_account">Waits for a free account</string>
+    <string name="worker_waits_account">Waits until an account has room</string>
     <string name="worker_busy">The computer is busy with this worker. Try again in a moment.</string>
     <!-- “It” is the worker. -->
     <string name="worker_only_fonso">Only <xliff:g id="fonso" example="Mila">%1$s</xliff:g> can start it again.</string>
@@ -3385,23 +3391,23 @@
     <!-- The last line before the page closes. -->
     <string name="share_sent">Sent to <xliff:g id="recipient" example="Mila">%1$s</xliff:g></string>
     <!-- The last line before the page closes. The Fonso’s name isn’t known. -->
-    <string name="share_sent_unknown">Sent to Fonso</string>
+    <string name="share_sent_unknown">Sent to the Fonso</string>
     <!-- “It” is what was shared. -->
     <string name="share_later">Alfonso sends it to <xliff:g id="recipient" example="Mila">%1$s</xliff:g> as soon as <xliff:g id="computer" example="Studio">%2$s</xliff:g> can be reached</string>
     <!-- “It” is what was shared. -->
-    <string name="share_later_unknown">Alfonso sends it to Fonso as soon as <xliff:g id="computer" example="Studio">%1$s</xliff:g> can be reached</string>
+    <string name="share_later_unknown">Alfonso sends it to the Fonso as soon as <xliff:g id="computer" example="Studio">%1$s</xliff:g> can be reached</string>
     <!-- “Its” is that of the Fonso or the room. -->
     <string name="share_later_somewhere">Alfonso sends it to <xliff:g id="recipient" example="Mila">%1$s</xliff:g> as soon as its computer can be reached</string>
     <!-- “Its” is the Fonso’s. -->
-    <string name="share_later_somewhere_unknown">Alfonso sends it to Fonso as soon as its computer can be reached</string>
+    <string name="share_later_somewhere_unknown">Alfonso sends it to the Fonso as soon as its computer can be reached</string>
     <!-- The last line before the page closes. -->
     <string name="share_refused">Couldn’t send to <xliff:g id="recipient" example="Mila">%1$s</xliff:g></string>
     <!-- The Fonso’s name isn’t known. -->
-    <string name="share_refused_unknown">Couldn’t send to Fonso</string>
+    <string name="share_refused_unknown">Couldn’t send to the Fonso</string>
     <!-- “It” is what was shared. -->
-    <string name="share_maybe">It isn’t known whether it reached <xliff:g id="recipient" example="Mila">%1$s</xliff:g>. Look in the chat.</string>
+    <string name="share_maybe">It isn’t known whether it reached <xliff:g id="recipient" example="Mila">%1$s</xliff:g>. Check in Alfonso.</string>
     <!-- “It” is what was shared. The app doesn’t know the Fonso’s name. -->
-    <string name="share_maybe_unknown">It isn’t known whether it reached the Fonso. Look in the chat.</string>
+    <string name="share_maybe_unknown">It isn’t known whether it reached the Fonso. Check in Alfonso.</string>
     <string name="share_gone">What you shared with <xliff:g id="recipient" example="Mila">%1$s</xliff:g> isn’t on this phone anymore.</string>
     <string name="share_gone_unknown">What you shared with Fonso isn’t on this phone anymore.</string>
     <string name="share_no_fonsos">No Fonsos to share with yet.</string>
@@ -8601,6 +8607,8 @@
     <string name="leave_lost_phone">Lost if you remove this phone</string>
     <!-- Heading above the list. -->
     <string name="leave_lost_computer">Lost if you remove <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
+    <!-- The page before a computer is removed from the account, in the card “Lost if you remove it”: the phone looked through its messages and answers for that computer and couldn’t read them. The button that removes doesn’t work then. -->
+    <string name="remove_lost_unread">This phone couldn’t read what would be lost, so nothing can be removed now.</string>
     <!-- A message that was not sent: to whom, and how it begins. -->
     <string name="leave_to_with">To <xliff:g id="name" example="Mila">%1$s</xliff:g>: <xliff:g id="text" example="The bridge is closed until">%2$s</xliff:g></string>
     <!-- A message that was not sent: to whom, and how it begins. -->

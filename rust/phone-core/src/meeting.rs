@@ -634,6 +634,14 @@ impl Meeting {
         self.views.whereabouts_without(computer)
     }
 
+    /// What the Fonsos on this computer are called, in the order of the home page. One without a name isn't among them.
+    pub(crate) fn fonso_names_on(&self, computer: &ComputerKey) -> Vec<String> {
+        let on_it = (self.views.known_fonsos()).filter(|its| its.on.as_ref() == Some(computer));
+        on_it
+            .filter_map(|its| Some(its.name?.to_string()))
+            .collect()
+    }
+
     /// The paired computers with their numbers.
     pub fn paired(&self) -> Vec<(u32, ComputerKey)> {
         let computers = self.computers.iter();

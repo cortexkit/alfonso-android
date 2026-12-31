@@ -26,6 +26,7 @@ import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.OnLeaving
+import io.cortexkit.alfonso.bridge.OnRemoval
 import io.cortexkit.alfonso.bridge.Stage
 import io.cortexkit.alfonso.bridge.features.ComputerDevicesPage
 import io.cortexkit.alfonso.bridge.features.Input
@@ -126,6 +127,7 @@ internal fun OneComputer(page: Destination.Computer, isTop: Boolean, core: Core,
                 val beside = BesideComputer(
                     home?.rows.orEmpty().filter { it.on == key }.map { it.name }, facts?.ownDevice, its?.page?.sheet?.takeIf { it.computer == key }, facts?.accountTrouble,
                     restore?.page?.takeIf { it.computer == key }, DevicesOnPage(key, devices?.page?.takeIf { it.computer == key }, devices?.number ?: 0, editor),
+                    facts?.removal?.offers?.find { it.computer == key }, isInFront = isTop,
                 )
                 ComputerScreen(
                     computer, beside,
@@ -136,6 +138,8 @@ internal fun OneComputer(page: Destination.Computer, isTop: Boolean, core: Core,
                             is OnComputer.Tick -> ticks(Input.Restore(OnRestore.SetDone(what.run, what.id, what.done)))
                             is OnComputer.Devices -> devicesInput(what, key, devices?.page)?.let(tells)
                             OnComputer.Remove -> core.command(Kind.Unpair(OnLeaving.Ask), computer = key)
+                            OnComputer.SeesRemoval -> core.removing(OnRemoval.SeesTheLine)
+                            is OnComputer.RemoveFromAccount -> core.removing(OnRemoval.Open(what.number))
                             OnComputer.Check -> core.command(Kind.CheckComputer, computer = key)
                             is OnComputer.Alerts -> core.command(Kind.AlertsOf(what.on), computer = key) { end -> failure = TapWords.end(end, computer?.name, null) }
                         }

@@ -201,6 +201,8 @@ pub const RENAMED: &[(&str, &str)] = &[
     ("phone_core::VersionPage", "VersionContent"),
     // The page of a card there is called `Page`, too.
     ("phone_recovery::opening::Page", "OpeningPage"),
+    // The same with the page of a device that wants to join.
+    ("phone_devices::account_removal::Page", "RemovalSheet"),
     ("package_words::catalog::PageSays", "CatalogSays"),
     ("package_words::catalog::PackageSays", "CatalogPackageSays"),
     ("package_words::install::PageSays", "InstallSays"),
@@ -413,6 +415,31 @@ pub const CROSS_AS: &[CrossAs] = &[
         back: Some("phone_bytes::name_of_feature({}).ok_or(Malformed)?"),
         example: "phone_all::NAMES[random.below(phone_all::NAMES.len())]",
     },
+    // Numbers of their own types, which a macro makes. A screen only gives them back.
+    CrossAs {
+        member: "phone_devices::account_removal::Sheet::account",
+        ty: "u64",
+        seen_from: &["phone_core"],
+        how: "({}).0",
+        back: Some("phone_devices::account_removal::AccountLifetime({})"),
+        example: "phone_devices::account_removal::AccountLifetime(random.number() as u64)",
+    },
+    CrossAs {
+        member: "phone_devices::account_removal::Sheet::id",
+        ty: "u64",
+        seen_from: &["phone_core"],
+        how: "({}).0",
+        back: Some("phone_devices::account_removal::SheetId({})"),
+        example: "phone_devices::account_removal::SheetId(random.number() as u64)",
+    },
+    CrossAs {
+        member: "phone_devices::account_removal::DisplayedActions::revision",
+        ty: "u64",
+        seen_from: &["phone_core"],
+        how: "({}).0",
+        back: Some("phone_devices::account_removal::ActionRevision({})"),
+        example: "phone_devices::account_removal::ActionRevision(random.number() as u64)",
+    },
 ];
 
 /// See [`CROSS_AS`].
@@ -464,6 +491,8 @@ pub const INTERNAL: &[&str] = &[
 pub const GIVEN_BACK: &[&str] = &[
     "phone_automations::QuestionId",
     "phone_commands::PreviewId",
+    "phone_devices::account_removal::DisplayedActions",
+    "phone_devices::account_removal::Sheet",
     "phone_folders::RowKey",
     "phone_folders::SheetId",
     "phone_history::QuestionId",

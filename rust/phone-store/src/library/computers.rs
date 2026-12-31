@@ -7,9 +7,10 @@ use phone_views::PairedComputer;
 use rusqlite::{Connection, OptionalExtension as _, Transaction, params};
 
 use super::{ExactPairing, LibraryStore, bindings, departures, pairing, proof_keys, registry};
+use crate::LossMark;
 use crate::error::Error;
 use crate::sort::ForSent;
-use crate::{calls, features, hires, owed, quiet, records, runs, vault, words};
+use crate::{calls, features, hires, owed, quiet, records, reviewed, runs, vault, words};
 
 /// So many addresses of a computer are kept, the newest ones. A computer at home gets another one now and then, and each
 /// old one costs time when it's tried.
@@ -138,21 +139,59 @@ impl LibraryStore {
     /// Local cleanup only. A replacement pairing must keep its words, even if the driver
     /// has not yet told the phone about it. A stale check rolls back pending writes too.
     pub fn unpair_local(&self, pairing: &ExactPairing, words: &ForSent) -> Result<(), Error> {
-        if self.sent.identity().name != pairing.file_name {
-            return Err(Error::OldEdition);
-        }
+        self.is_of_this_file(pairing)?;
         self.sent.write_and_free(|transaction| {
-            let current: bool = transaction.query_row(
-                "SELECT EXISTS(SELECT 1 FROM computers WHERE key = ?1 AND number = ?2)",
-                params![pairing.computer.to_hex(), pairing.number],
-                |row| row.get(0),
-            )?;
-            if !current {
+            is_current(transaction, pairing)?;
+            unpair(transaction, pairing.computer, words)
+        })
+    }
+
+    /// What a removal of exactly this pairing would throw away now, as a mark to compare with later.
+    /// [`Error::OldEdition`] when the pairing isn't the current one.
+    pub fn loss_mark(&self, pairing: &ExactPairing) -> Result<LossMark, Error> {
+        self.is_of_this_file(pairing)?;
+        // An end that waits for the next write is in the file as soon as anything is written, so it counts already.
+        let ended = self.sent.ended_commands();
+        self.sent.file.read(|connection| {
+            is_current(connection, pairing)?;
+            reviewed::mark(connection, pairing.computer, &ended)
+        })
+    }
+
+    /// [`unpair_local`](Self::unpair_local) after the account has confirmed the removal of this computer. **Nobody is asked again,**
+    /// so it removes nothing when the pairing is another one by now or when it holds anything else than the person has read about.
+    /// Both are [`Error::OldEdition`], looked at in the same transaction that removes.
+    pub fn unpair_reviewed(
+        &self,
+        pairing: &ExactPairing,
+        words: &ForSent,
+        reviewed: &LossMark,
+    ) -> Result<(), Error> {
+        self.is_of_this_file(pairing)?;
+        self.sent.write_and_free(|transaction| {
+            is_current(transaction, pairing)?;
+            // What waited for a write is in the file by now.
+            if reviewed::mark(transaction, pairing.computer, &[])? != *reviewed {
                 return Err(Error::OldEdition);
             }
             unpair(transaction, pairing.computer, words)
         })
     }
+
+    fn is_of_this_file(&self, pairing: &ExactPairing) -> Result<(), Error> {
+        if self.sent.identity().name == pairing.file_name {
+            Ok(())
+        } else {
+            Err(Error::OldEdition)
+        }
+    }
+}
+
+fn is_current(connection: &Connection, pairing: &ExactPairing) -> Result<(), Error> {
+    let query = "SELECT EXISTS(SELECT 1 FROM computers WHERE key = ?1 AND number = ?2)";
+    let key = pairing.computer.to_hex();
+    let is: bool = connection.query_row(query, params![key, pairing.number], |row| row.get(0))?;
+    if is { Ok(()) } else { Err(Error::OldEdition) }
 }
 
 pub(super) fn unpair(

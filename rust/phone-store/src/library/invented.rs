@@ -27,7 +27,8 @@ impl LibraryStore {
         self.device_keys_or_new()?;
         let account = Account {
             token: "a token".into(),
-            account: "an account".into(),
+            // The id of a real one has no space either, and whoever checks it would refuse this one.
+            account: "an-account".into(),
             key_id: "a key".into(),
             public_key: "22".repeat(32),
         };

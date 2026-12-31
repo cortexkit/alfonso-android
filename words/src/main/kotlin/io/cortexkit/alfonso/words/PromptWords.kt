@@ -72,5 +72,7 @@ object PromptWords {
         PromptFor.CancelRemoval -> Heading(say(R.string.prompt_cancel_removal))
         PromptFor.StopLink -> Heading(say(R.string.prompt_stop_link))
         PromptFor.Leave -> Heading(say(R.string.prompt_leave), say(R.string.prompt_leave_text))
+        PromptFor.RemoveComputer -> Heading(say(R.string.prompt_remove_computer), say(R.string.prompt_remove_computer_text))
+        PromptFor.RemoveEntry -> Heading(say(R.string.prompt_remove_entry), say(R.string.prompt_remove_computer_text))
     }
 }

@@ -13,6 +13,7 @@ use crate::driver::AccountTrouble;
 use crate::joining::{LeavingFacts, SignedOut, WhySignedOut};
 use crate::kotlin::{Batch, Computers, Content, Membership, View};
 use crate::pages::{MayHaveRun, Waits};
+use crate::removing::RemovalFacts;
 
 /// The facts of [`View::App`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -56,6 +57,8 @@ pub struct AppFacts {
     pub offers_demo: bool,
     /// The phone signs out, or a computer is removed. It goes before every other page, also before `joining`.
     pub leaving: Option<LeavingFacts>,
+    /// Removing a computer that the person has lost, sold or given away from their account, with the lists of the keys that it had.
+    pub removal: RemovalFacts,
     /// Why the phone can't get a connection to its account although it still belongs to it. Nothing is thrown away for it, and
     /// a computer at home still answers. "Sign in again" is [`Kind::Leave`](crate::Kind::Leave).
     pub account_trouble: Option<AccountTrouble>,
@@ -230,6 +233,7 @@ impl AppPage {
                 offer: None,
                 offers_demo: false,
                 leaving: None,
+                removal: RemovalFacts::default(),
                 account_trouble: None,
                 signed_out: None,
                 alerts_cant_reach: false,

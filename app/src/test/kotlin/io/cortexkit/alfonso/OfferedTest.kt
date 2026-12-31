@@ -25,7 +25,7 @@ class OfferedTest {
 
     private fun facts(paired: List<ComputerKey>, lacks: List<Lacks> = emptyList()) = AppFacts(
         Stage.Ready, computers = paired.map { PairedRow(it, ComputerName(it.text, null), Reach.Answering, 1, Proof.NotKnownYet, alerts = true) }, storageFull = false, lost = null, joining = null,
-        offersDemo = false, leaving = null, accountTrouble = null, signedOut = null, alertsCantReach = false, untold = emptyList(), waits = null, departureWork = null, settled = emptyList(), done = emptyList(),
+        offersDemo = false, leaving = null, removal = noRemoval, accountTrouble = null, signedOut = null, alertsCantReach = false, untold = emptyList(), waits = null, departureWork = null, settled = emptyList(), done = emptyList(),
         told = AllTold(technical = null, asks = emptyList(), personas = emptyList()), ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = lacks,
     )
 

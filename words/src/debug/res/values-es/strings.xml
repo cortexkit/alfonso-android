@@ -856,7 +856,7 @@
     <string name="refused_storage">El teléfono no pudo guardarlo, así que no se envió nada. Inténtalo de nuevo.</string>
     <string name="refused_too_late">Tardó demasiado, así que no se hizo nada. Inténtalo de nuevo.</string>
     <string name="refused_changed">Esto cambió desde que lo viste, así que no se envió nada. Vuelve a revisarlo.</string>
-    <string name="refused_not_paired">Su equipo ya no está vinculado con este teléfono.</string>
+    <string name="refused_not_paired">El equipo ya no está vinculado con este teléfono.</string>
     <string name="refused_code">El equipo rechazó la solicitud. No cambió nada.</string>
     <string name="refused_past">Elige una hora que todavía no haya pasado.</string>
     <string name="refused_no_right">Este teléfono no tiene permiso para modificar esto.</string>
@@ -1068,6 +1068,7 @@
     <string name="doc_growing">Este archivo todavía se estaba creando cuando se cargó, así que puede que ahora tenga más contenido.</string>
     <string name="doc_newer">%1$s tiene una versión más reciente de este archivo.</string>
     <string name="doc_show_newer">Mostrar la versión más reciente</string>
+    <string name="doc_changed_since">Este archivo ha cambiado desde entonces.</string>
     <string name="doc_source_gone">El archivo ya no está allí. Esta es la copia de este teléfono.</string>
     <string name="doc_other_app">Alfonso no muestra este tipo de archivo. Otra aplicación de tu teléfono sí puede.</string>
     <string name="doc_app_package">Este archivo instalaría una aplicación, así que no se puede abrir aquí. Puedes compartirlo.</string>
@@ -1620,6 +1621,9 @@
     <string name="prompt_stop_link">Detener la vinculación de las cuentas</string>
     <string name="prompt_leave">Verifica que eres tú para cerrar sesión</string>
     <string name="prompt_leave_text">Este teléfono sale de tu cuenta de CortexKit.</string>
+    <string name="prompt_remove_computer">Verifica que eres tú para quitar este equipo</string>
+    <string name="prompt_remove_entry">Verifica que eres tú para quitar esta entrada</string>
+    <string name="prompt_remove_computer_text">Pierde su lugar en tu cuenta de CortexKit.</string>
     <string name="prompt_permission">Aprobar estos permisos</string>
     <string name="prompt_its_you">Verifica que eres tú</string>
     <string name="prompt_delete_saved_key">Eliminar esta clave de API guardada</string>
@@ -1676,7 +1680,7 @@
     <string name="device_replace_now">Sustituir ahora</string>
     <string name="device_type_code">Escribe el código que se muestra en «%1$s».</string>
     <string name="device_type_code_new">Escribe el código que muestra el dispositivo nuevo.</string>
-    <string name="device_retype">Vuelve a escribir abajo el código.</string>
+    <string name="device_retype">Escribe el código que aparece abajo.</string>
     <plurals name="device_missing">
         <item quantity="one">Falta %1$d dígito.</item>
         <item quantity="many">Faltan %1$d de dígitos.</item>
@@ -2024,7 +2028,7 @@
     <string name="worker_paused_by_you">Lo pusiste en pausa</string>
     <string name="worker_paused_by_fonso">%1$s lo puso en pausa</string>
     <string name="worker_paused_by_fonso_unknown">El Fonso lo puso en pausa</string>
-    <string name="worker_waits_account">En espera de una cuenta libre</string>
+    <string name="worker_waits_account">Espera a que haya una cuenta disponible</string>
     <string name="worker_busy">El equipo está ocupado con este agente auxiliar. Inténtalo de nuevo en un momento.</string>
     <string name="worker_only_fonso">Solo %1$s puede volver a iniciarlo.</string>
     <string name="worker_only_fonso_unknown">Solo el Fonso puede volver a iniciarlo.</string>
@@ -2090,8 +2094,8 @@
     <string name="share_later_somewhere_unknown">Alfonso lo enviará al Fonso en cuanto se pueda conectar con su equipo</string>
     <string name="share_refused">No se pudo enviar a %1$s</string>
     <string name="share_refused_unknown">No se pudo enviar al Fonso</string>
-    <string name="share_maybe">No se sabe si llegó a %1$s. Mira en el chat.</string>
-    <string name="share_maybe_unknown">No se sabe si llegó al Fonso. Mira en el chat.</string>
+    <string name="share_maybe">No se sabe si llegó a %1$s. Compruébalo en Alfonso.</string>
+    <string name="share_maybe_unknown">No se sabe si llegó al Fonso. Compruébalo en Alfonso.</string>
     <string name="share_gone">Lo que compartiste con %1$s ya no está en este teléfono.</string>
     <string name="share_gone_unknown">Lo que compartiste con el Fonso ya no está en este teléfono.</string>
     <string name="share_no_fonsos">Todavía no hay Fonsos con los que compartir.</string>
@@ -5277,6 +5281,7 @@
     <string name="batch_already">El equipo %1$s ya estaba vinculado, o una vinculación anterior con ese equipo no ha terminado.</string>
     <string name="leave_lost_phone">Se perderá si quitas este teléfono</string>
     <string name="leave_lost_computer">Se perderá si quitas %1$s</string>
+    <string name="remove_lost_unread">Este teléfono no pudo leer lo que se perdería, así que ahora no se puede quitar nada.</string>
     <string name="leave_to_with">Para %1$s: %2$s</string>
     <string name="leave_to_fonso_with">Para un Fonso: %1$s</string>
     <string name="leave_to_room_with">Para una sala: %1$s</string>
@@ -5352,6 +5357,7 @@
     <string name="link_open_title">¿Abrir este enlace?</string>
     <string name="link_says_leads">El texto del enlace muestra %1$s, pero el enlace lleva a %2$s.</string>
     <string name="link_open_leads">Abrir %1$s</string>
+    <string name="report_open">Denunciar…</string>
     <string name="report_title">Denunciar esto</string>
     <string name="report_send">Enviar</string>
     <string name="report_question">¿Qué tiene de malo?</string>
@@ -5361,6 +5367,12 @@
     <string name="report_illegal">Ayuda con algo ilegal o peligroso</string>
     <string name="report_deceptive">Engaña a la gente</string>
     <string name="report_other">Otra cosa</string>
+    <string name="report_more">Cuéntanos más (opcional)</string>
+    <string name="report_leaves">A CortexKit se envían las palabras de arriba, lo que elijas y escribas aquí y la versión de esta aplicación. No se envía nada más del chat, ni tu nombre ni tu dirección. La denuncia se elimina después de 90 días.</string>
     <string name="report_failed">No se pudo enviar. Inténtalo de nuevo.</string>
+    <string name="report_later">No se pudo enviar. Inténtalo más tarde.</string>
+    <string name="report_limited">Son muchas denuncias para un solo día. Inténtalo mañana.</string>
+    <string name="report_in_demo">En la demo no se envía nada.</string>
     <string name="report_thanks">Gracias</string>
+    <string name="report_sent">CortexKit ha recibido tu denuncia. No dice quién la envió, así que nadie puede responderte.</string>
 </resources>

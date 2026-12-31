@@ -16,6 +16,7 @@ import io.cortexkit.alfonso.bridge.AppPart
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.PairedRow
 import io.cortexkit.alfonso.bridge.Reach
+import io.cortexkit.alfonso.bridge.RemovalOffer
 import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.features.OnComputerDevices
 import io.cortexkit.alfonso.bridge.features.RestorePage
@@ -43,10 +44,13 @@ import io.cortexkit.alfonso.ui.Stands
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.below
+import io.cortexkit.alfonso.ui.rememberOneTap
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.OnEachVisit
 import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.ui.things.named
 import io.cortexkit.alfonso.ui.things.rememberOffers
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.AppWords
 import io.cortexkit.alfonso.words.HomeWords
@@ -115,10 +119,12 @@ private fun Reach.stands() = when (this) {
  * @property trouble why the phone has no connection to its account. With some of them it can't get to a computer elsewhere either.
  * @property restore a lost computer that comes back onto this one, and what is left to do after that. Null while the computer has said nothing.
  * @property devices those that are paired with it. Null where nobody has opened them.
+ * @property removal it can also be removed from the account. Null when it can't, and then nothing on the page says so.
+ * @property isInFront no other page lies over this one.
  */
 data class BesideComputer(
     val fonsos: List<String?>, val fingerprint: String?, val program: Sheet?, val trouble: AccountTrouble? = null, val restore: RestorePage? = null,
-    val devices: DevicesOnPage? = null,
+    val devices: DevicesOnPage? = null, val removal: RemovalOffer? = null, val isInFront: Boolean = false,
 )
 
 /** What the person does with a computer. */
@@ -128,6 +134,12 @@ sealed interface OnComputer {
 
     /** They want to remove it. What would be lost is said before anything happens, on a sheet that lies over every page. */
     data object Remove : OnComputer
+
+    /** The page is in front of them, so somebody could see whether it can be removed from the account. */
+    data object SeesRemoval : OnComputer
+
+    /** The same for the account and not only for this phone. @property number that of the offer. */
+    data class RemoveFromAccount(val number: Long) : OnComputer
 
     /** Try reaching this computer now instead of waiting for the next attempt. */
     data object Check : OnComputer
@@ -166,6 +178,7 @@ sealed interface ToComputer {
 @Composable
 fun ComputerScreen(computer: PairedRow?, beside: BesideComputer, does: (OnComputer) -> Unit, goes: (ToComputer) -> Unit, actions: TroubleActions? = null) {
     val name = computer?.name
+    OnEachVisit(beside.isInFront, computer?.key) { does(OnComputer.SeesRemoval) }
     val hasFolders = rememberOffers().has(AppPart.Folders, computer?.key)
     // Another computer's restore never stands here, also not while the pages change.
     val restore = beside.restore?.takeIf { it.computer == computer?.key }
@@ -214,7 +227,16 @@ fun ComputerScreen(computer: PairedRow?, beside: BesideComputer, does: (OnComput
         }
         listed?.section?.let { devices(it, devices, listed, onDevices) }
         item("remove") {
-            RowsCard { Row(say(R.string.leave_computer_yes), start = Start.ASign(Sign.Bin, Tone.Brick), onTap = { does(OnComputer.Remove) }, tone = Tone.Brick) }
+            RowsCard {
+                Row(say(R.string.leave_computer_yes), start = Start.ASign(Sign.Bin, Tone.Brick), onTap = { does(OnComputer.Remove) }, tone = Tone.Brick)
+                beside.removal?.let { offer ->
+                    val tap = rememberOneTap(offer)
+                    Row(
+                        say(offer.label), start = Start.ASign(Sign.Bin, Tone.Brick), over = say(offer.text), tone = Tone.Brick,
+                        onTap = { tap.takes { does(OnComputer.RemoveFromAccount(offer.open)) } },
+                    )
+                }
+            }
         }
     }
     if (computer != null && parts != null) RestoreParts(parts, computer.key, actions) { partsOf = null }

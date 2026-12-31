@@ -15,6 +15,7 @@ import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.design.TextLook
@@ -156,9 +157,12 @@ internal fun NameAndValue(name: @Composable () -> Unit, isOneWord: Boolean, valu
 }
 
 @Composable
-internal fun Linked(words: Words, isAddress: Boolean, look: TextLook = TextLook.second, tone: Tone = Tone.Link) = BasicText(
+internal fun Linked(words: Words, isAddress: Boolean, look: TextLook = TextLook.second, tone: Tone = Tone.Link, isCentered: Boolean = false) = BasicText(
     words.shown, Modifier.says(words),
     style = LocalLook.current.style(look).merge(
-        TextStyle(color = tone.color(colors), fontWeight = strong, textDirection = words.direction, textDecoration = if (isAddress) TextDecoration.Underline else null),
+        TextStyle(
+            color = tone.color(colors), fontWeight = strong, textDirection = words.direction, textDecoration = if (isAddress) TextDecoration.Underline else null,
+            textAlign = if (isCentered) TextAlign.Center else TextAlign.Unspecified,
+        ),
     ),
 )

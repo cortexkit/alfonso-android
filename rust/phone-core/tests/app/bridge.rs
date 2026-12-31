@@ -345,6 +345,7 @@ impl Test {
             recorder: phone_core::recorder(&config.cache_folder, self.clock.clone()),
             alerts: self.alerts.clone(),
             features: Arc::new(Vec::new),
+            removes_computers: false,
         };
         let handle = (self.cores).open_with(config, outside, self.painter.clone());
         for command in self.screens.meet_a_new_core() {
@@ -872,6 +873,7 @@ fn a_folder_that_cant_be_used_is_told_and_nothing_panics() {
         recorder: phone_core::recorder(&file, test.clock.clone()),
         alerts: test.alerts.clone(),
         features: Arc::new(Vec::new),
+        removes_computers: false,
     };
     let handle = test.cores.open(test.config(&file), outside);
     while !test.cant_open() {

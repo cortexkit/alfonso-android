@@ -16,6 +16,7 @@ mod departures;
 mod log;
 mod proof_keys;
 mod reservations;
+mod reviewed;
 mod rules;
 mod runs;
 mod scoped_view;

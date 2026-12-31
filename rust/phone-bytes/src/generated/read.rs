@@ -192,6 +192,24 @@ pub(crate) fn in_notes_document(
     })
 }
 
+pub(crate) fn in_devices_displayed_actions(
+    from: flat::InDevicesDisplayedActions<'_>,
+) -> Result<phone_devices::account_removal::DisplayedActions, Malformed> {
+    Ok(phone_devices::account_removal::DisplayedActions {
+        sheet: in_devices_sheet(from.sheet())?,
+        revision: phone_devices::account_removal::ActionRevision(from.revision()),
+    })
+}
+
+pub(crate) fn in_devices_sheet(
+    from: flat::InDevicesSheet<'_>,
+) -> Result<phone_devices::account_removal::Sheet, Malformed> {
+    Ok(phone_devices::account_removal::Sheet {
+        account: phone_devices::account_removal::AccountLifetime(from.account()),
+        id: phone_devices::account_removal::SheetId(from.id()),
+    })
+}
+
 pub(crate) fn approval_key(
     from: flat::ApprovalKey<'_>,
 ) -> Result<phone_merge::ApprovalKey, Malformed> {
@@ -2958,6 +2976,9 @@ pub(crate) fn kind(from: flat::Kind<'_>) -> Result<phone_core::Kind, Malformed> 
         flat::KindVariant::Unpair => {
             phone_core::Kind::Unpair(on_leaving(from.step().ok_or(Malformed)?)?)
         }
+        flat::KindVariant::Removing => {
+            phone_core::Kind::Removing(on_removal(from.on_removal().ok_or(Malformed)?)?)
+        }
         flat::KindVariant::Feature => phone_core::Kind::Feature(
             (on_feature(from.feature_what().ok_or(Malformed)?)?).into_core(),
         ),
@@ -4201,6 +4222,34 @@ pub(crate) fn on_leaving(from: flat::OnLeaving<'_>) -> Result<phone_core::OnLeav
         flat::OnLeavingVariant::Yes => phone_core::OnLeaving::Yes,
         flat::OnLeavingVariant::Anyway => phone_core::OnLeaving::Anyway(from.review()),
         flat::OnLeavingVariant::Keep => phone_core::OnLeaving::Keep,
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn on_removal(from: flat::OnRemoval<'_>) -> Result<phone_core::OnRemoval, Malformed> {
+    Ok(match from.variant() {
+        flat::OnRemovalVariant::SeesTheLine => phone_core::OnRemoval::SeesTheLine,
+        flat::OnRemovalVariant::Open => phone_core::OnRemoval::Open(from.number()),
+        flat::OnRemovalVariant::Dismiss => {
+            phone_core::OnRemoval::Dismiss(in_devices_sheet(from.sheet().ok_or(Malformed)?)?)
+        }
+        flat::OnRemovalVariant::Remove => phone_core::OnRemoval::Remove(
+            in_devices_displayed_actions(from.displayed_actions().ok_or(Malformed)?)?,
+        ),
+        flat::OnRemovalVariant::TryAgain => phone_core::OnRemoval::TryAgain(
+            in_devices_displayed_actions(from.displayed_actions().ok_or(Malformed)?)?,
+        ),
+        flat::OnRemovalVariant::Done => phone_core::OnRemoval::Done(in_devices_displayed_actions(
+            from.displayed_actions().ok_or(Malformed)?,
+        )?),
+        flat::OnRemovalVariant::OpenTheList => phone_core::OnRemoval::OpenTheList(
+            in_devices_displayed_actions(from.displayed_actions().ok_or(Malformed)?)?,
+        ),
+        flat::OnRemovalVariant::OtherConnection => phone_core::OnRemoval::OtherConnection(
+            in_devices_displayed_actions(from.displayed_actions().ok_or(Malformed)?)?,
+            from.number(),
+        ),
+        flat::OnRemovalVariant::List => phone_core::OnRemoval::List(from.number()),
         _ => return Err(Malformed),
     })
 }

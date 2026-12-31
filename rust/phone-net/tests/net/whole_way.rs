@@ -11,17 +11,20 @@ use std::time::{Duration, Instant};
 use chat_files::File;
 use chat_files_fakes::{Chat as FakeChat, ChatViews, Takes, digest};
 use chat_outbox::{Address as Chat, ComputerId, FileId};
+use fed_core::identity::DeviceKeypair;
 use phone_core::phone_alerts::Alerts;
+use phone_core::phone_devices::account_removal::{EffectiveAction, Page as Removal};
 use phone_core::phone_devices::{
     Button, Ended, Entry, How, Key, Place, PromptFor, Row, State, Tap, Typed,
 };
 use phone_core::phone_question::DecimalMark;
+use phone_core::remove_computer::Card;
 use phone_core::{
     AccountFacts, Alarm, AlertsAre, Answer, AppFacts, ApprovalKeyIs, Ask, Clock, Command,
     ComputerKey, Computers, Config, Content, Cores, DemoKeys, End, Field, Given, Handle, Kind,
-    LeavingStep, ListChange, Moment, OnAccount, OnCard, OnJoining, OnLeaving, OpenPage, Outside,
-    PageInput, PhoneNetwork, Prompt, ProofAnswer, PushAddress, Refused, Signal, Sizes, Stage, Time,
-    ToFonso, View, WhySignedOut, Zeroizing,
+    LeavingStep, ListChange, Moment, OnAccount, OnCard, OnJoining, OnLeaving, OnRemoval, OpenPage,
+    Outside, PageInput, PhoneNetwork, Prompt, ProofAnswer, PushAddress, Refused, Signal, Sizes,
+    Stage, Time, ToFonso, View, WhySignedOut, Zeroizing,
 };
 use phone_join::{
     Address, AndroidAnswer, Ask as Shows, Page, Phase, Proof, RandomBytes, Secret, SignInWith,
@@ -211,12 +214,18 @@ struct App {
     last_command: u64,
     ends: Vec<(u64, End)>,
     pairs: bool,
+    removes_computers: bool,
     // The runtime goes last.
     _runtime: Runtime,
 }
 
 impl App {
     fn new(with: fn() -> SignInWith) -> Self {
+        Self::which_removes(with, false)
+    }
+
+    /// With whether a lost computer can be removed from the account.
+    fn which_removes(with: fn() -> SignInWith, removes_computers: bool) -> Self {
         let mut runtime = Builder::new_multi_thread();
         let runtime = runtime.worker_threads(1).enable_all().build().unwrap();
         let service = FakeService::start(runtime.handle());
@@ -250,6 +259,7 @@ impl App {
             last_command: 0,
             ends: Vec::new(),
             pairs: true,
+            removes_computers,
             _runtime: runtime,
         };
         app.opens();
@@ -293,6 +303,7 @@ impl App {
             recorder: phone_core::recorder(&config.cache_folder, self.clock.clone()),
             alerts: self.alerts.clone(),
             features: Arc::new(Vec::new),
+            removes_computers: self.removes_computers,
         };
         (self.facts, self.done_for) = (None, None);
         self.fonsos.clear();
@@ -1081,5 +1092,152 @@ fn a_phone_with_an_approval_key_signs_out_with_the_real_driver() {
     assert_eq!(app.prompts, all.map(Prompt::Account));
     let (old_key, _) = app.service.enrollments()[0];
     assert!(app.service.has_left(old_key));
+    app.cores.close(app.handle);
+}
+
+/// Removing a lost computer from the account, with everything but Android's page.
+impl App {
+    /// Somebody who has set up the key and has two computers, of which one is paired.
+    fn with_two_computers() -> (Self, String) {
+        let mut app = App::which_removes(
+            || SignInWith::Email(Address::new("somebody@example.test")),
+            true,
+        );
+        let old = DeviceKeypair::generate().expect("the system has random numbers");
+        app.service.lists(&[
+            app.computer.enrolled("studio", "studio-1"),
+            Device::enrolled(&old, "old laptop", "laptop-1").offline(),
+        ]);
+        app.sees_ada();
+        let key = |app: &App| app.account.as_ref().map(|facts| facts.approvals.key);
+        app.until("a look at the key", |app| key(app) == Some(Key::ToSetUp));
+        app.command(Kind::Account(OnAccount::SetUp));
+        app.until("the registration", |app| key(app) == Some(Key::Ready));
+        app.until("a line for each of the two", |app| {
+            let facts = app.facts.as_ref();
+            facts.is_some_and(|facts| facts.removal.offers.len() == 2)
+        });
+        (app, old.public().to_hex())
+    }
+
+    fn removal(&self) -> Option<&Removal> {
+        self.facts.as_ref()?.removal.page.as_ref()
+    }
+
+    fn can(&self, action: EffectiveAction) -> bool {
+        self.removal().is_some_and(|page| page.primary == action)
+    }
+
+    fn on_removal(&mut self, what: OnRemoval) {
+        let id = self.command_at(None, Kind::Removing(what));
+        self.until("the end of the tap", |app| {
+            app.ends.iter().any(|(its, _)| *its == id)
+        });
+        assert!(self.ends.contains(&(id, End::Done)), "{what:?}");
+    }
+
+    /// The person opens the sheet of this computer and says yes. Android signs at once.
+    fn removes(&mut self, computer: &str) {
+        let offers = &self.facts.as_ref().expect("the first page").removal.offers;
+        let offer = offers.iter().find(|its| its.computer.as_str() == computer);
+        let open = offer.expect("it has a line").open;
+        self.on_removal(OnRemoval::Open(open));
+        self.until("the question", |app| app.can(EffectiveAction::Remove));
+        let shown = self.removal().expect("it's open").actions;
+        self.on_removal(OnRemoval::Remove(shown));
+    }
+
+    fn is_removed(&self) -> bool {
+        self.removal().is_some_and(|page| {
+            let cards = &page.rendered.page.cards;
+            cards.iter().any(|card| matches!(card, Card::Keys { .. }))
+        })
+    }
+
+    fn paired(&self) -> usize {
+        self.facts.as_ref().map_or(0, |facts| facts.computers.len())
+    }
+}
+
+#[test]
+fn a_lost_computer_is_removed_and_the_other_one_names_its_keys_with_the_real_driver() {
+    let (mut app, lost) = App::with_two_computers();
+    let calls = [
+        ("secret.home", json!({"home": true, "home_member_id": null})),
+        ("secret.copies_check", recorded_copies(0)),
+        ("secret.copies", recorded_copies(1)),
+    ];
+    app.computer.offers_also(
+        &calls
+            .each_ref()
+            .map(|call| Offer::Reads("claustrum", call.0)),
+    );
+    app.computer.provides("claustrum", &["secret-copies/v1"]);
+    for (operation, result) in calls {
+        let body = json!({ "result": result }).to_string().into_bytes();
+        app.computer
+            .answers(operation, move |_| Reply::Body(body.clone()));
+    }
+    // What a computer offers later is told to no screen. Its next session has it from the beginning.
+    app.computer.breaks();
+    app.until("the next session", |app| {
+        let begun = |seen: &Seen| matches!(seen, Seen::Call(asked) if asked.session > 0);
+        app.computer.log().iter().any(begun)
+    });
+    app.removes(&lost);
+    app.until("the account's word and the list", |app| {
+        app.is_removed() && app.removal().is_some_and(|page| page.open_checklist)
+    });
+    let all = [PromptFor::SetUp, PromptFor::RemoveComputer];
+    assert_eq!(app.prompts, all.map(Prompt::Account));
+    assert_eq!(app.service.other_removal_counts(), (1, 1, 1));
+    assert_eq!(app.paired(), 1);
+    let facts = &app.facts.as_ref().expect("a page").removal;
+    assert_eq!(facts.reminders.len(), 1);
+    let shown = app.removal().expect("it's open").actions;
+    app.on_removal(OnRemoval::OpenTheList(shown));
+    app.until("the list", |app| {
+        let facts = app.facts.as_ref();
+        facts.is_some_and(|facts| facts.removal.list.is_some() && facts.removal.page.is_none())
+    });
+    app.cores.close(app.handle);
+}
+
+/// One of the recorded answers of a vault: that it remembers what the computer had, or the names.
+fn recorded_copies(which: usize) -> Value {
+    const CHECKS: &str =
+        include_str!("../../../phone-devices/tests/behaviour/account_removal/check_replies.jsonl");
+    const NAMES: &str =
+        include_str!("../../../phone-devices/tests/behaviour/account_removal/names_replies.jsonl");
+    let (text, name) = [(CHECKS, "taken"), (NAMES, "names")][which];
+    let mut lines = text
+        .lines()
+        .map(|line| serde_json::from_str::<Value>(line).expect("it's JSON"));
+    let its = lines.find(|line| line["case"] == name);
+    its.expect("it was recorded")["reply"].take()
+}
+
+#[test]
+fn a_lost_answer_about_the_paired_computer_is_repeated_with_the_real_driver() {
+    const SENDS: &str = "device/removals/other";
+    let (mut app, _) = App::with_two_computers();
+    let lost = app.computer.key().to_hex();
+    // The library sends it once more by itself, and that answer doesn't say what became of the first one.
+    app.service.instead(SENDS, Instead::IsLost);
+    app.service
+        .instead(SENDS, Instead::refuses(409, "approver_changed"));
+    app.removes(&lost);
+    app.until("no answer", |app| app.can(EffectiveAction::TryAgain));
+    assert!(!app.is_removed());
+    assert_eq!(app.paired(), 1, "nobody knows it yet");
+    assert_eq!(app.service.other_removal_counts(), (1, 2, 1));
+    let shown = app.removal().expect("it's open").actions;
+    app.on_removal(OnRemoval::TryAgain(shown));
+    app.until("the account's word", App::is_removed);
+    app.until("a phone without it", |app| app.paired() == 0);
+    // It counted once, and the person was asked once.
+    assert_eq!(app.service.other_removal_counts(), (1, 3, 1));
+    let all = [PromptFor::SetUp, PromptFor::RemoveComputer];
+    assert_eq!(app.prompts, all.map(Prompt::Account));
     app.cores.close(app.handle);
 }

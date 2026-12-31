@@ -43,6 +43,7 @@ use crate::pages::{
 };
 use crate::permissions::{PermissionsFacts, PermissionsNote};
 use crate::record_page::{OnRecord, RecordFacts};
+use crate::removing::OnRemoval;
 use crate::sharing::{InShare, ShareFacts, ShareNumber, Shortcut, ToShare};
 use crate::storage_page::{StorageFacts, StorageRow};
 use crate::voicing::{OnVoice, RecorderOrder};
@@ -612,6 +613,9 @@ pub enum Kind {
     /// The same for removing one [`computer`](Command::computer) from the phone. The reply to [`Yes`](OnLeaving::Yes) comes when
     /// it's on the storage; it's [`Refused::Changed`] when the page names something more now.
     Unpair(OnLeaving),
+    /// The person does something about removing a computer from their account, or about a list of the keys that one had, see
+    /// [`AppFacts::removal`]. **Never give it to the next core:** it names what the last one had shown.
+    Removing(OnRemoval),
     /// Something about the page of a feature.
     Feature(OnFeature),
     /// "Try again", after the storage or the keys couldn't be opened.
@@ -785,6 +789,7 @@ impl fmt::Debug for Kind {
             Self::Leave(step) => write!(f, "Leave({step:?})"),
             Self::RemovePhone(review) => write!(f, "RemovePhone({review})"),
             Self::Unpair(step) => write!(f, "Unpair({step:?})"),
+            Self::Removing(input) => write!(f, "Removing({input:?})"),
             Self::Feature(on) => write!(f, "Feature({on:?})"),
             Self::KeysAgain => f.write_str("KeysAgain"),
             Self::SendWhatWaits => f.write_str("SendWhatWaits"),

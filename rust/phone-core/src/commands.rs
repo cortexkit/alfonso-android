@@ -63,6 +63,13 @@ impl Work {
         if self.is_a_demo() && is_about_the_account(&command.kind) {
             return self.reply(id, End::Refused(Refused::Code(NOT_IN_THE_DEMO.into())));
         }
+        if let Kind::Removing(input) = command.kind {
+            // It was a tap on what an earlier core has shown, or on nothing that is there yet. It doesn't wait for either.
+            if command.again || !self.entrance.is_there() {
+                return self.reply(id, End::NotSent);
+            }
+            return self.on_removal(id, input, now);
+        }
         let is_new = matches!(
             command.kind,
             Kind::Tap(_)
@@ -511,6 +518,9 @@ impl Work {
             Kind::PhoneSpeech(_) => {
                 unreachable!("phone speech is handled before commands that can be refused")
             }
+            Kind::Removing(_) => {
+                unreachable!("a removal is handled before commands that can wait")
+            }
             Kind::ReportContent(_) => {
                 unreachable!("content reports arrive with their foreground visit")
             }
@@ -582,6 +592,7 @@ impl Work {
             }
             AskedFor::Approval(call) => self.prompt_was_answered(call, answer, now),
             AskedFor::LeavingSignature(review) => self.leaving_was_signed(review, answer),
+            AskedFor::RemovalSignature(of) => self.removal_was_signed(of, answer, now),
         }
         true
     }

@@ -86,6 +86,7 @@ pub(crate) fn is_about_the_account(kind: &Kind) -> bool {
             | Kind::Leave(_)
             | Kind::RemovePhone(_)
             | Kind::Unpair(_)
+            | Kind::Removing(_)
             | Kind::Account(_)
     )
 }
