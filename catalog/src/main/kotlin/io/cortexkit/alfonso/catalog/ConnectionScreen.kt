@@ -25,6 +25,7 @@ import io.cortexkit.alfonso.bridge.connections.Refused
 import io.cortexkit.alfonso.bridge.connections.Removal
 import io.cortexkit.alfonso.bridge.connections.RuleEffect
 import io.cortexkit.alfonso.bridge.connections.RuleRow
+import io.cortexkit.alfonso.bridge.connections.RuleSharing
 import io.cortexkit.alfonso.bridge.connections.SettingNow
 import io.cortexkit.alfonso.bridge.connections.SettingRow
 import io.cortexkit.alfonso.bridge.features.ConnectionsAt
@@ -83,8 +84,10 @@ fun ConnectionScreen(page: ConnectionsPage?, isOnTop: Boolean, means: Means, doe
         whose(page, one)
         ConnectionWords.standing(one.standing, one.computer)?.let { item("standing") { Trouble(it) { does(OnConnections.Pull) } } }
         one.facts?.let { facts(it, one, does, goes, (page.at as? ConnectionsAt.One)?.openConnection ?: OpenConnection(one.key, null), page.problemExplanation, actions) }
-        change(one, page.changeExplanation, actions)
-        policies(one, page.faces, does, { setting = it }) { rule = it }
+        // What became of a rule for all computers is said once, at the rules or on its draft, and never beside a "Not added".
+        if (page.sharing == null || one.change?.kind !is ChangeKind.AddRule) change(one, page.changeExplanation, actions)
+        val outcome = page.sharing.takeIf { page.sharingOfDraft == null }
+        policies(one, page.faces, does, { setting = it }, { if (outcome != null) sharing(outcome) }) { rule = it }
         one.sandbox?.let { sandbox(it, one) }
         uses(page, one, does, goes)
     }
@@ -94,6 +97,7 @@ fun ConnectionScreen(page: ConnectionsPage?, isOnTop: Boolean, means: Means, doe
     // A page above this one has its own sheets.
     if (page == null || !isOnTop) return
     page.draft?.let { DraftSheet(it, page, means, does, actions) }
+    page.ruleSheet?.let { RuleSigningSheet(it, page.cannotSign, means, does) }
     page.oneUse?.let { UseSheet(it, page.faces) { does(OnConnections.CloseUse) } }
 }
 
@@ -169,14 +173,27 @@ internal fun PageScope.change(one: ConnectionPage, explanation: Cause?, actions:
     }
 }
 
-private fun PageScope.policies(one: ConnectionPage, faces: List<FaceOf>, does: (OnConnections) -> Unit, onSetting: (String) -> Unit, onRule: (String) -> Unit) {
+/** How far the last rule for all computers is on its way. */
+private fun PageScope.sharing(sharing: RuleSharing) = item("sharing") {
+    val words = say(ConnectionWords.sharing(sharing))
+    if (sharing == RuleSharing.Adding || sharing == RuleSharing.Publishing) RowsCard { Row(words, start = Start.AWheel) }
+    else Wash(null) { Paragraph(words, tone = Tone.Ink) }
+}
+
+/** @param afterRules what stands below the rules. It's there as well while they can't be read. */
+private fun PageScope.policies(
+    one: ConnectionPage, faces: List<FaceOf>, does: (OnConnections) -> Unit, onSetting: (String) -> Unit, afterRules: PageScope.() -> Unit, onRule: (String) -> Unit,
+) {
     val policies = when (val part = one.policies) {
         PartOfPolicies.Reading -> {
             // A computer that doesn't answer will not say it either, and the page says that already.
             if (one.standing == io.cortexkit.alfonso.bridge.connections.Standing.Here) item("policies") { RowsCard { Row(say(R.string.conn_policies_reading), start = Start.AWheel) } }
-            return
+            return afterRules()
         }
-        PartOfPolicies.CantRead -> return item("policies") { Trouble(ConnectionWords.policiesPart(part)!!) { does(OnConnections.Pull) } }
+        PartOfPolicies.CantRead -> {
+            item("policies") { Trouble(ConnectionWords.policiesPart(part)!!) { does(OnConnections.Pull) } }
+            return afterRules()
+        }
         is PartOfPolicies.Is -> part.value
     }
     section(say(ConnectionWords.whatFonsosHeading()))
@@ -185,6 +202,7 @@ private fun PageScope.policies(one: ConnectionPage, faces: List<FaceOf>, does: (
     section(say(ConnectionWords.rulesHeading()))
     rowsCard(policies.rules, { "rule ${it.id}" }) { ARule(it, faces) { onRule(it.id) } }
     for (words in notes(policies)) note(say(words))
+    afterRules()
     if (policies.canAddRule) item("add") {
         MainButton(say(ConnectionWords.addRuleLabel()), { does(OnConnections.StartRule) }, if (one.canChange) Press.Yes else Press.UnderWay, ButtonLook.Plain)
     }

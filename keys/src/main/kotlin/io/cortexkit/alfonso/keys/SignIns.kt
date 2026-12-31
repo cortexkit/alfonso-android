@@ -95,7 +95,7 @@ fun SignInsScreen(page: SignInsPage?, does: (OnSignIns) -> Unit, goes: (ToKeys) 
         if (hasSecrets) item("lists") { TwoLists(isSecrets = false, goes) }
         if (page == null || list == null) return@Page
         item("search") { SearchField(say(R.string.sign_ins_search), page.search, { does(OnSignIns.Search(it)) }) }
-        list.checkedAt?.let { at -> item("checked") { timed { now -> PermissionWords.checked(at, now) }?.let { Note(it) } } }
+        list.checkedAt?.let { at -> item("checked") { timed(isSteady = true) { now -> PermissionWords.checked(at, now) }?.let { Note(it) } } }
         if (!isFirst) unknown(list.notes)
         for (group in list.groups) {
             section(say(words.group(group.kind)))

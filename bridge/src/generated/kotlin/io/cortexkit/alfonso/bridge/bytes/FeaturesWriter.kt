@@ -10,6 +10,7 @@ import io.cortexkit.alfonso.bridge.features.OnArtifacts as OnArtifactsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnAutomations as OnAutomationsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnBudgets as OnBudgetsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnCatalog as OnCatalogOfFeatures
+import io.cortexkit.alfonso.bridge.features.OnComputerDevices as OnComputerDevicesOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnConnections as OnConnectionsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnFolders as OnFoldersOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnHiring as OnHiringOfFeatures
@@ -34,6 +35,7 @@ import io.cortexkit.alfonso.bridge.features.OnWorker as OnWorkerOfFeatures
 import io.cortexkit.alfonso.bridge.features.Open as OpenOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenArtifacts as OpenArtifactsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenCatalog as OpenCatalogOfFeatures
+import io.cortexkit.alfonso.bridge.features.OpenComputerDevices as OpenComputerDevicesOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenConnection as OpenConnectionOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenContext as OpenContextOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenHiring as OpenHiringOfFeatures
@@ -74,6 +76,8 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOnBudgets as FlatInFeaturesOnB
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnBudgetsVariant as FlatInFeaturesOnBudgetsVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnCatalog as FlatInFeaturesOnCatalog
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnCatalogVariant as FlatInFeaturesOnCatalogVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOnComputerDevices as FlatInFeaturesOnComputerDevices
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOnComputerDevicesVariant as FlatInFeaturesOnComputerDevicesVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnConnections as FlatInFeaturesOnConnections
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnConnectionsVariant as FlatInFeaturesOnConnectionsVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnFolders as FlatInFeaturesOnFolders
@@ -119,6 +123,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOnWorkerVariant as FlatInFeatu
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpen as FlatInFeaturesOpen
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenArtifacts as FlatInFeaturesOpenArtifacts
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenCatalog as FlatInFeaturesOpenCatalog
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenComputerDevices as FlatInFeaturesOpenComputerDevices
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenConnection as FlatInFeaturesOpenConnection
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenContext as FlatInFeaturesOpenContext
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenHiring as FlatInFeaturesOpenHiring
@@ -522,6 +527,13 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesOpen.addOpenRestore(to, openRestore)
             FlatInFeaturesOpen.endInFeaturesOpen(to)
         }
+        is OpenOfFeatures.ComputerDevices -> {
+            val openComputerDevices = inFeaturesOpenComputerDevices(from.openComputerDevices)
+            FlatInFeaturesOpen.startInFeaturesOpen(to)
+            FlatInFeaturesOpen.addVariant(to, FlatInFeaturesOpenVariant.ComputerDevices)
+            FlatInFeaturesOpen.addOpenComputerDevices(to, openComputerDevices)
+            FlatInFeaturesOpen.endInFeaturesOpen(to)
+        }
     }
 
     fun inFeaturesOpenPrograms(from: OpenProgramsOfFeatures): Int {
@@ -788,6 +800,13 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
         return FlatInFeaturesOpenRestore.endInFeaturesOpenRestore(to)
     }
 
+    fun inFeaturesOpenComputerDevices(from: OpenComputerDevicesOfFeatures): Int {
+        val computer = text(from.computer.text)
+        FlatInFeaturesOpenComputerDevices.startInFeaturesOpenComputerDevices(to)
+        FlatInFeaturesOpenComputerDevices.addComputer(to, computer)
+        return FlatInFeaturesOpenComputerDevices.endInFeaturesOpenComputerDevices(to)
+    }
+
     fun inFeaturesInput(from: InputOfFeatures): Int = when (from) {
         is InputOfFeatures.Programs -> {
             val onPrograms = inFeaturesOnPrograms(from.onPrograms)
@@ -996,6 +1015,13 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesInput.startInFeaturesInput(to)
             FlatInFeaturesInput.addVariant(to, FlatInFeaturesInputVariant.Restore)
             FlatInFeaturesInput.addOnRestore(to, onRestore)
+            FlatInFeaturesInput.endInFeaturesInput(to)
+        }
+        is InputOfFeatures.ComputerDevices -> {
+            val onComputerDevices = inFeaturesOnComputerDevices(from.onComputerDevices)
+            FlatInFeaturesInput.startInFeaturesInput(to)
+            FlatInFeaturesInput.addVariant(to, FlatInFeaturesInputVariant.ComputerDevices)
+            FlatInFeaturesInput.addOnComputerDevices(to, onComputerDevices)
             FlatInFeaturesInput.endInFeaturesInput(to)
         }
     }
@@ -1222,6 +1248,13 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesOnSecrets.addRow(to, row)
             FlatInFeaturesOnSecrets.endInFeaturesOnSecrets(to)
         }
+        is OnSecretsOfFeatures.RevokeReported -> {
+            val report = all.secrets.inSecretsReportKey(from.report)
+            FlatInFeaturesOnSecrets.startInFeaturesOnSecrets(to)
+            FlatInFeaturesOnSecrets.addVariant(to, FlatInFeaturesOnSecretsVariant.RevokeReported)
+            FlatInFeaturesOnSecrets.addReport(to, report)
+            FlatInFeaturesOnSecrets.endInFeaturesOnSecrets(to)
+        }
         is OnSecretsOfFeatures.Delete -> {
             val card = all.secrets.inSecretsCardKey(from.card)
             FlatInFeaturesOnSecrets.startInFeaturesOnSecrets(to)
@@ -1273,6 +1306,22 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesOnSecrets.startInFeaturesOnSecrets(to)
             FlatInFeaturesOnSecrets.addVariant(to, FlatInFeaturesOnSecretsVariant.Share)
             FlatInFeaturesOnSecrets.addCard(to, card)
+            FlatInFeaturesOnSecrets.endInFeaturesOnSecrets(to)
+        }
+        is OnSecretsOfFeatures.Edit -> {
+            val card = all.secrets.inSecretsCardKey(from.card)
+            FlatInFeaturesOnSecrets.startInFeaturesOnSecrets(to)
+            FlatInFeaturesOnSecrets.addVariant(to, FlatInFeaturesOnSecretsVariant.Edit)
+            FlatInFeaturesOnSecrets.addCard(to, card)
+            FlatInFeaturesOnSecrets.endInFeaturesOnSecrets(to)
+        }
+        is OnSecretsOfFeatures.OnEdit -> {
+            val seenEdit = all.secrets.inSecretsSeenEdit(from.seenEdit)
+            val onEdit = all.secrets.inSecretsOnEdit(from.onEdit)
+            FlatInFeaturesOnSecrets.startInFeaturesOnSecrets(to)
+            FlatInFeaturesOnSecrets.addVariant(to, FlatInFeaturesOnSecretsVariant.OnEdit)
+            FlatInFeaturesOnSecrets.addSeenEdit(to, seenEdit)
+            FlatInFeaturesOnSecrets.addOnEdit(to, onEdit)
             FlatInFeaturesOnSecrets.endInFeaturesOnSecrets(to)
         }
         OnSecretsOfFeatures.Add -> {
@@ -1778,6 +1827,15 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
     }
 
     fun inFeaturesOnAutomations(from: OnAutomationsOfFeatures): Int = when (from) {
+        is OnAutomationsOfFeatures.Review -> {
+            val computer = text(from.computer.text)
+            FlatInFeaturesOnAutomations.startInFeaturesOnAutomations(to)
+            FlatInFeaturesOnAutomations.addVariant(to, FlatInFeaturesOnAutomationsVariant.Review)
+            FlatInFeaturesOnAutomations.addComputer(to, computer)
+            FlatInFeaturesOnAutomations.addSeen(to, from.seen)
+            FlatInFeaturesOnAutomations.addAction(to, from.action.ordinal)
+            FlatInFeaturesOnAutomations.endInFeaturesOnAutomations(to)
+        }
         is OnAutomationsOfFeatures.Look -> {
             val view = all.automations.inAutomationsView(from.view)
             FlatInFeaturesOnAutomations.startInFeaturesOnAutomations(to)
@@ -1814,7 +1872,7 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesOnAutomations.startInFeaturesOnAutomations(to)
             FlatInFeaturesOnAutomations.addVariant(to, FlatInFeaturesOnAutomationsVariant.Press)
             FlatInFeaturesOnAutomations.addAutomation(to, automation)
-            FlatInFeaturesOnAutomations.addAction(to, from.action.ordinal)
+            FlatInFeaturesOnAutomations.addPressAction(to, from.action.ordinal)
             FlatInFeaturesOnAutomations.endInFeaturesOnAutomations(to)
         }
         is OnAutomationsOfFeatures.Confirm -> {
@@ -2179,6 +2237,18 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesOnConnections.addVariant(to, FlatInFeaturesOnConnectionsVariant.EndRule)
             FlatInFeaturesOnConnections.endInFeaturesOnConnections(to)
         }
+        is OnConnectionsOfFeatures.Signs -> {
+            FlatInFeaturesOnConnections.startInFeaturesOnConnections(to)
+            FlatInFeaturesOnConnections.addVariant(to, FlatInFeaturesOnConnectionsVariant.Signs)
+            FlatInFeaturesOnConnections.addQuestion(to, from.question.number)
+            FlatInFeaturesOnConnections.endInFeaturesOnConnections(to)
+        }
+        is OnConnectionsOfFeatures.ClosesSheet -> {
+            FlatInFeaturesOnConnections.startInFeaturesOnConnections(to)
+            FlatInFeaturesOnConnections.addVariant(to, FlatInFeaturesOnConnectionsVariant.ClosesSheet)
+            FlatInFeaturesOnConnections.addQuestion(to, from.question.number)
+            FlatInFeaturesOnConnections.endInFeaturesOnConnections(to)
+        }
         is OnConnectionsOfFeatures.Choose -> {
             val tool = all.connections.inConnectionsToolKey(from.tool)
             FlatInFeaturesOnConnections.startInFeaturesOnConnections(to)
@@ -2289,12 +2359,65 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
 
     fun inFeaturesOnRestore(from: OnRestoreOfFeatures): Int = when (from) {
         is OnRestoreOfFeatures.SetDone -> {
+            val run = text(from.run)
             val id = text(from.id)
             FlatInFeaturesOnRestore.startInFeaturesOnRestore(to)
             FlatInFeaturesOnRestore.addVariant(to, FlatInFeaturesOnRestoreVariant.SetDone)
+            FlatInFeaturesOnRestore.addRun(to, run)
             FlatInFeaturesOnRestore.addId(to, id)
             FlatInFeaturesOnRestore.addDone(to, from.done)
             FlatInFeaturesOnRestore.endInFeaturesOnRestore(to)
+        }
+    }
+
+    fun inFeaturesOnComputerDevices(from: OnComputerDevicesOfFeatures): Int = when (from) {
+        is OnComputerDevicesOfFeatures.Save -> {
+            val name = text(from.name)
+            FlatInFeaturesOnComputerDevices.startInFeaturesOnComputerDevices(to)
+            FlatInFeaturesOnComputerDevices.addVariant(to, FlatInFeaturesOnComputerDevicesVariant.Save)
+            FlatInFeaturesOnComputerDevices.addHandle(to, from.handle)
+            FlatInFeaturesOnComputerDevices.addName(to, name)
+            FlatInFeaturesOnComputerDevices.endInFeaturesOnComputerDevices(to)
+        }
+        is OnComputerDevicesOfFeatures.Unpair -> {
+            FlatInFeaturesOnComputerDevices.startInFeaturesOnComputerDevices(to)
+            FlatInFeaturesOnComputerDevices.addVariant(to, FlatInFeaturesOnComputerDevicesVariant.Unpair)
+            FlatInFeaturesOnComputerDevices.addHandle(to, from.handle)
+            FlatInFeaturesOnComputerDevices.endInFeaturesOnComputerDevices(to)
+        }
+        is OnComputerDevicesOfFeatures.Confirm -> {
+            FlatInFeaturesOnComputerDevices.startInFeaturesOnComputerDevices(to)
+            FlatInFeaturesOnComputerDevices.addVariant(to, FlatInFeaturesOnComputerDevicesVariant.Confirm)
+            FlatInFeaturesOnComputerDevices.addHandle(to, from.handle)
+            FlatInFeaturesOnComputerDevices.endInFeaturesOnComputerDevices(to)
+        }
+        is OnComputerDevicesOfFeatures.Cancel -> {
+            FlatInFeaturesOnComputerDevices.startInFeaturesOnComputerDevices(to)
+            FlatInFeaturesOnComputerDevices.addVariant(to, FlatInFeaturesOnComputerDevicesVariant.Cancel)
+            FlatInFeaturesOnComputerDevices.addHandle(to, from.handle)
+            FlatInFeaturesOnComputerDevices.endInFeaturesOnComputerDevices(to)
+        }
+        is OnComputerDevicesOfFeatures.PairThem -> {
+            FlatInFeaturesOnComputerDevices.startInFeaturesOnComputerDevices(to)
+            FlatInFeaturesOnComputerDevices.addVariant(to, FlatInFeaturesOnComputerDevicesVariant.PairThem)
+            FlatInFeaturesOnComputerDevices.addHandle(to, from.handle)
+            FlatInFeaturesOnComputerDevices.endInFeaturesOnComputerDevices(to)
+        }
+        OnComputerDevicesOfFeatures.Refresh -> {
+            FlatInFeaturesOnComputerDevices.startInFeaturesOnComputerDevices(to)
+            FlatInFeaturesOnComputerDevices.addVariant(to, FlatInFeaturesOnComputerDevicesVariant.Refresh)
+            FlatInFeaturesOnComputerDevices.endInFeaturesOnComputerDevices(to)
+        }
+        is OnComputerDevicesOfFeatures.Visible -> {
+            FlatInFeaturesOnComputerDevices.startInFeaturesOnComputerDevices(to)
+            FlatInFeaturesOnComputerDevices.addVariant(to, FlatInFeaturesOnComputerDevicesVariant.Visible)
+            FlatInFeaturesOnComputerDevices.addVisible(to, from.visible)
+            FlatInFeaturesOnComputerDevices.endInFeaturesOnComputerDevices(to)
+        }
+        OnComputerDevicesOfFeatures.AskAgain -> {
+            FlatInFeaturesOnComputerDevices.startInFeaturesOnComputerDevices(to)
+            FlatInFeaturesOnComputerDevices.addVariant(to, FlatInFeaturesOnComputerDevicesVariant.AskAgain)
+            FlatInFeaturesOnComputerDevices.endInFeaturesOnComputerDevices(to)
         }
     }
 

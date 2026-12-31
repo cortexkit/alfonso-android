@@ -10,6 +10,8 @@ import io.cortexkit.alfonso.bridge.automations.AutomationKey
 import io.cortexkit.alfonso.bridge.automations.CameFrom
 import io.cortexkit.alfonso.bridge.automations.ComputerName as FlowComputer
 import io.cortexkit.alfonso.bridge.automations.Details as FlowDetails
+import io.cortexkit.alfonso.bridge.automations.DurationBound
+import io.cortexkit.alfonso.bridge.automations.DurationUnit
 import io.cortexkit.alfonso.bridge.automations.Fires
 import io.cortexkit.alfonso.bridge.automations.FiresOn
 import io.cortexkit.alfonso.bridge.automations.KeyNeeded as FlowKey
@@ -44,6 +46,7 @@ import io.cortexkit.alfonso.bridge.budgets.WhichComputer
 import io.cortexkit.alfonso.bridge.budgets.Who
 import io.cortexkit.alfonso.bridge.features.AutomationsPage
 import io.cortexkit.alfonso.bridge.features.BudgetsPage
+import io.cortexkit.alfonso.bridge.features.ComputerDevicesPage
 import io.cortexkit.alfonso.bridge.features.HistoryPage
 import io.cortexkit.alfonso.bridge.features.JourneyPage
 import io.cortexkit.alfonso.bridge.features.MakeupPreviewPage
@@ -52,19 +55,8 @@ import io.cortexkit.alfonso.bridge.features.SecretsPage
 import io.cortexkit.alfonso.bridge.features.SignInsPage
 import io.cortexkit.alfonso.bridge.features.VerifyPage
 import io.cortexkit.alfonso.bridge.features.WorkerPage
-import io.cortexkit.alfonso.bridge.history.By
-import io.cortexkit.alfonso.bridge.history.Device
-import io.cortexkit.alfonso.bridge.history.DeviceKind
-import io.cortexkit.alfonso.bridge.history.Effect
-import io.cortexkit.alfonso.bridge.history.Given
 import io.cortexkit.alfonso.bridge.history.Named
 import io.cortexkit.alfonso.bridge.history.Row as HistoryRow
-import io.cortexkit.alfonso.bridge.history.What as HistoryWhat
-import io.cortexkit.alfonso.bridge.history.Who as HistoryWho
-import io.cortexkit.alfonso.bridge.permissions.ComputerName as PermissionComputer
-import io.cortexkit.alfonso.bridge.permissions.Place
-import io.cortexkit.alfonso.bridge.permissions.PlaceState
-import io.cortexkit.alfonso.bridge.permissions.Seen
 import io.cortexkit.alfonso.bridge.permissions.Waiting
 import io.cortexkit.alfonso.bridge.quotas.Age as QuotaAge
 import io.cortexkit.alfonso.bridge.quotas.Limit
@@ -103,6 +95,7 @@ class FeatureWordsTest {
         override fun history(page: HistoryPage) { page.its.rows.firstOrNull()?.let { historyRow = it } }
         override fun verify(page: VerifyPage) { page.sheet?.let { sheet = it } }
         override fun budgets(page: BudgetsPage) {}
+        override fun computerDevices(page: ComputerDevicesPage) {}
         override fun journey(page: JourneyPage) {}
         override fun makeupPreview(page: MakeupPreviewPage) {}
         override fun quotas(page: QuotasPage) {}
@@ -273,6 +266,17 @@ class FeatureWordsTest {
     }
 
     @Test
+    fun `template duration ranges keep their exact amounts and units`() {
+        fun label(kind: ParamKind) = Finished.text(flows.asksFor(AsksFor(TheirWords("Check every"), kind, true)).label)
+        assertEquals("5 minutes to 1 day", label(ParamKind.Duration(DurationBound(5, DurationUnit.Minutes), DurationBound(1, DurationUnit.Days))))
+        assertEquals("61 seconds to 999999999 days", label(ParamKind.Duration(DurationBound(61, DurationUnit.Seconds), DurationBound(999_999_999, DurationUnit.Days))))
+        assertEquals("1 hour to 2 hours", label(ParamKind.Duration(DurationBound(1, DurationUnit.Hours), DurationBound(2, DurationUnit.Hours))))
+        assertEquals("Something this app can’t describe", label(ParamKind.Other("duration")))
+        assertEquals("Something this app can’t describe", label(ParamKind.Other("future")))
+        assertEquals("A whole number from 1 to 5", label(ParamKind.Number(1, 5)))
+    }
+
+    @Test
     fun `who may make a copy of a template`() {
         fun makers(vararg titles: String?) =
             Finished.text(flows.makers(Makers.Personas(titles.mapIndexed { place, title -> PersonaName("$place", title?.let(::TheirWords)) })))
@@ -432,28 +436,10 @@ class FeatureWordsTest {
     // ---- The history of answers, and whether it's you ----
 
     @Test
-    fun `who has answered, and from where`() {
-        val words = HistoryWords(utc)
-        fun by(by: By) = Finished.text(words.by(examples.historyRow!!.copy(by = by)))
-        assertEquals("this phone", by(By.You(Device.ThisPhone)))
-        assertEquals("Alfonso on studio", by(By.You(Device.AlfonsoOn("studio"))))
-        assertEquals("on a computer one answers in the app", "Alfonso on Laptop", by(By.You(Device.Other("Laptop", DeviceKind.Computer))))
-        assertEquals("Mila’s tablet", by(By.You(Device.Other("Mila’s tablet", DeviceKind.NotKnown))))
-        assertEquals("a device that’s no longer paired", by(By.You(Device.NoLongerPaired(null, DeviceKind.Phone))))
-        assertEquals("by Cedar", by(By.Fonso(Named(FonsoId("c"), "Cedar"))))
-        assertEquals("It isn’t known what was answered", Finished.text(words.answer(Given(Effect.NotKnown, null))))
-        assertEquals("24 December 2026, 13:47:09", utc.toTheSecond(at("2026-12-24T13:47:09Z")))
-    }
-
-    @Test
-    fun `nobody has asked for what was given on the page of the permissions`() {
-        val words = HistoryWords(utc)
-        fun got(vararg names: String) =
-            Finished.text(words.asker(examples.historyRow!!.copy(who = HistoryWho.NotNamed, what = HistoryWhat.PermissionGiven, forWhom = names.map { Named(FonsoId(it), it) }))!!)
-        assertEquals("On the Permissions page", got())
-        assertEquals("Cedar", got("Cedar"))
-        assertEquals("Cedar and Marble", got("Cedar", "Marble"))
-        assertEquals("Cedar and 3 others", got("Cedar", "Marble", "Juniper", "Wren"))
+    fun `when something was answered`() {
+        val at = at("2026-12-24T13:47:09Z")
+        assertEquals("13:47", Finished.text(HistoryWords.time(at, utc)))
+        assertEquals("24 December 2026, 13:47:09", Finished.text(HistoryWords.exactly(at, utc)))
     }
 
     @Test
@@ -468,17 +454,6 @@ class FeatureWordsTest {
         assertEquals("Verify it’s you | Run “Forget old notes”?", Finished.text(VerifyWords.checkToRun("Forget old notes")))
     }
 
-    // ---- Permissions ----
-
-    @Test
-    fun `a permission that doesn't count on a computer yet`() {
-        fun waits(waiting: Waiting?) =
-            PermissionWords.waiting(Place(PermissionComputer(ComputerKey("k"), "home-pc", null), Seen.WithTheList, PlaceState.Allowed, null, waiting, true, null, readProblem = null))
-        assertEquals("Needs your confirmation on home-pc", Finished.text(waits(Waiting.NeedsCheck)!!))
-        assertEquals("Doesn’t count on home-pc yet", Finished.text(waits(Waiting.Other)!!))
-        assertNull(waits(null))
-    }
-
     // ---- What one line has room for ----
 
     /** The buttons and marks for which the pictures have a single line, on a phone 360 wide. Longer words would be cut or wrap. */
@@ -487,7 +462,7 @@ class FeatureWordsTest {
         val most = mapOf(
             "flow_pause" to 12, "flow_resume" to 12, "flow_uninstall" to 12, "flow_uninstalling" to 14, "flows_title" to 12, "flows_templates" to 10,
             "flows_filter_failed" to 12, "budget_mark_refuses" to 14, "budget_mark_asks" to 14, "open_card" to 14, "budget_today" to 12,
-            "budget_this_month" to 12, "budget_month" to 9, "perm_confirm" to 14, "perm_again" to 14, "secret_kind_key" to 12, "secret_kind_login" to 12,
+            "budget_this_month" to 12, "budget_month" to 9, "secret_kind_key" to 12, "secret_kind_login" to 12,
             "secret_kind_sudo" to 18, "secret_save" to 10, "sign_in_save" to 10, "quota_hold" to 24, "quota_hold_again" to 24, "verify_approve" to 10,
             "verify_scroll" to 30, "verify_close_without" to 30, "history_allowed_now" to 14, "history_title" to 14, "history_all_fonsos" to 14,
         )

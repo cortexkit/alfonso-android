@@ -4,6 +4,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.cortexkit.alfonso.bridge.CallConsent
 import io.cortexkit.alfonso.bridge.CallNumber
 import io.cortexkit.alfonso.bridge.CallPage
 import io.cortexkit.alfonso.bridge.End
@@ -34,12 +35,13 @@ internal class CallPlace(
     var page by mutableStateOf<CallPage?>(null)
         private set
     private var isOpen by mutableStateOf(false)
+    private var starting: CallNumber? = null
 
     /** The phone leaves its account or a computer. That goes before everything, and it ends the call. */
     private var isLeaving by mutableStateOf(false)
 
     /** The page of the call lies over all others. */
-    val isShown get() = isOpen && page != null && !isLeaving
+    val isShown get() = isOpen && page?.call?.let { it != consent?.call } == true && !isLeaving
 
     /** The person has pressed "End call" for this one. */
     private var hungUp by mutableStateOf<CallNumber?>(null)
@@ -51,14 +53,50 @@ internal class CallPlace(
     /** The tap on the phone beside a name, and "Try again". Each has a number that nobody can guess and that never comes again. */
     fun begins(fonso: FonsoId) {
         refused = null
+        val number = CallNumber(random.nextLong(), random.nextLong())
+        starting = number
         opens()
-        command(CallNumber(random.nextLong(), random.nextLong()), OnCall.Begin(fonso)) { end ->
-            if (end != End.Done) {
-                refused = fonso to end
-                // "Try again" was tapped on the page of the last one, and that is still there.
-                if (page == null) closes()
-            }
-        }
+        command(number, OnCall.Begin(fonso)) { ends(number, fonso, it) }
+    }
+
+    // ---- The question before the first call with a provider ----
+
+    /** The core's question whether the person agrees to where their voice goes. */
+    private var asks by mutableStateOf<CallConsent?>(null)
+
+    /**
+     * The person has agreed to this one, so it goes at once and no second tap gets through. The core takes only one anyway. When the computer's
+     * voice was changed meanwhile, the same call brings another one, about another provider.
+     */
+    private var answered by mutableStateOf<CallConsent?>(null)
+    private var discarded by mutableStateOf<CallNumber?>(null)
+
+    /** The route is known, but no media or chat preparation has begun. */
+    val consent get() = asks?.takeIf { it != answered && it.call != discarded && it.call != hungUp && !isLeaving }
+
+    /** "Agree and call". */
+    fun agrees(its: CallConsent) {
+        if (its != consent || isLocked) return
+        answered = its
+        command(its.call, OnCall.Agree(its.provider)) { ends(its.call, its.fonso, it) }
+    }
+
+    /** "Not now", and whatever else puts the question away. There's no call then. */
+    fun declines(its: CallConsent) {
+        if (its != consent) return
+        discarded = its.call
+        if (starting == its.call) starting = null
+        command(its.call, OnCall.Decline(its.provider)) {}
+        // After "Try again" the old failure may still be on screen if the new page has not arrived.
+        if (page == null || page?.call == its.call) hides()
+    }
+
+    private fun ends(call: CallNumber, fonso: FonsoId, end: End) {
+        if (end == End.Done) return
+        if (starting == call) starting = null
+        refused = fonso to end
+        // "Try again" was tapped on the page of the last one, and that is still there.
+        if (page == null) hides()
     }
 
     fun hasRead() {
@@ -83,18 +121,33 @@ internal class CallPlace(
 
     /** An alert can open a page under the call; setting up the desk's home shouldn't take its place. */
     fun navigationChanged(where: Where) {
-        if (!where.isAll || where.above.isNotEmpty() || where.sheet != null) closes()
+        if (where.isAll && where.above.isEmpty() && where.sheet == null) return
+        closes()
     }
 
     fun closes() {
+        val selecting = consent?.call ?: page?.takeIf { it.state == State.Connecting }?.call ?: starting
+        starting = null
+        // The core discards route checks by number, even before it could show a page. For a call that already started this does nothing.
+        if (selecting != null && selecting != discarded && selecting != hungUp) {
+            discarded = selecting
+            command(selecting, OnCall.NotNow) {}
+        }
+        hides()
+    }
+
+    private fun hides() {
         isOpen = false
         tellsAndroid()
     }
 
     /** What the core says now. */
-    fun stands(now: CallPage?, isLeaving: Boolean) {
-        if (now == null && page != null) isOpen = false
+    fun stands(now: CallPage?, isLeaving: Boolean, asks: CallConsent? = null) {
+        // Also when the core has taken its question back without an answer: no call comes any more that the page could open with.
+        if (now == null && (page != null || this.asks != null && asks == null)) isOpen = false
+        if (isLeaving || (now?.call == starting && now?.state != State.Connecting)) starting = null
         page = now
+        this.asks = asks
         this.isLeaving = isLeaving
         tellsAndroid()
     }

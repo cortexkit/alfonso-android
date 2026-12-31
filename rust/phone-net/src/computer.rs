@@ -30,6 +30,7 @@ use crate::approving::Approvals;
 use crate::changes::Ahead;
 use crate::chats::{CallOf, Stops};
 use crate::confirming::Place;
+use crate::departing::{Departs, Departures};
 use crate::driver::Numbered;
 use crate::driver::{MoreAddresses, Parts};
 use crate::leaving::ToSign;
@@ -93,6 +94,8 @@ pub(crate) struct Shared {
     /// The library's one place for comparing codes and for offers.
     pub place: Place,
     pub offers: Offers,
+    /// Tells computers that were removed that the phone has left.
+    pub departures: Departures,
     /// The computers of the account that aren't paired, as they were told last.
     pub told_account: Mutex<Option<Vec<AccountComputer>>>,
     /// What the account's device list called the phone when it last named it.
@@ -128,6 +131,7 @@ impl Shared {
         outlet: Arc<Outlet>,
         tasks: Tasks,
         relay: RelayControlHandle,
+        departs: Departs,
         #[cfg(feature = "traffic")] traffic: Option<crate::TrafficObserver>,
     ) -> Self {
         let Parts {
@@ -171,6 +175,7 @@ impl Shared {
             pairs_with: Mutex::default(),
             place: Place::default(),
             offers: Offers::default(),
+            departures: Departures::new(departs),
             told_account: Mutex::default(),
             told_own_name: Mutex::default(),
             told_unfinished: Mutex::default(),
@@ -195,6 +200,7 @@ impl Shared {
     pub fn account_over(&self, end: AccountEnd) {
         if !self.is_account_over.swap(true, Ordering::Relaxed) {
             self.note(Line::Account(AccountLine::Over(end)));
+            self.departures.are_over();
             self.outlet.tell(Report::AccountEnded(end));
         }
     }
@@ -322,6 +328,8 @@ impl Computer {
 pub(crate) struct Session {
     pub id: SessionId,
     pub wire: OriginSession,
+    /// The local pairing that opened the link, which may no longer be current.
+    pub pairing: Option<i64>,
     pub since: Instant,
     /// The end was reported, or the link was closed.
     over: CancellationToken,
@@ -336,10 +344,11 @@ pub(crate) struct Session {
 }
 
 impl Session {
-    pub fn new(id: SessionId, wire: OriginSession) -> Self {
+    pub fn new(id: SessionId, wire: OriginSession, pairing: Option<i64>) -> Self {
         Self {
             id,
             wire,
+            pairing,
             since: Instant::now(),
             over: CancellationToken::new(),
             is_lost: CancellationToken::new(),

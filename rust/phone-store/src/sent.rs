@@ -3,6 +3,7 @@
 use std::collections::BTreeSet;
 use std::fmt;
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 
 use cortexkit_store::Migration;
@@ -15,7 +16,7 @@ use crate::commands::WaitingEnd;
 use crate::error::{Error, NotOpened, Unusable};
 use crate::file::{Commit, File, Folder, Shape, read_all};
 use crate::identity::{Counter, Identity, Line, Numbers, WrappedKey};
-use crate::library::{KeyListRow, Membership, read_members};
+use crate::library::{KeyListRow, LiveDepartures, Membership, read_members};
 use crate::owed::{self, OwedThing};
 use crate::seal::{OpenKey, Place};
 use crate::sort::ForSent;
@@ -36,6 +37,14 @@ pub(crate) const SENT: Shape = Shape {
             version: 2,
             statements: include_str!("sent-2.sql"),
         },
+        Migration {
+            version: 3,
+            statements: include_str!("sent-3.sql"),
+        },
+        Migration {
+            version: 4,
+            statements: include_str!("sent-4.sql"),
+        },
     ],
     commit: Commit::OnStorage,
     every_row: Some(|connection| read_everything(connection).map(|_| ())),
@@ -48,7 +57,7 @@ const NEXT: Shape = Shape {
 };
 
 /// What each table holds, for reading all of it once. A column that isn't there any more shows itself, too.
-const EVERYTHING: [&str; 47] = [
+const EVERYTHING: [&str; 51] = [
     "SELECT reason, file FROM put_aside",
     "SELECT note FROM signed_out",
     "SELECT name, value FROM settings",
@@ -97,6 +106,10 @@ const EVERYTHING: [&str; 47] = [
     "SELECT feature, key, computer, value FROM sealed_for_features",
     "SELECT content FROM digest_key",
     "SELECT call, computer, content, since FROM call_ends",
+    "SELECT pairing, remote_id, conflicted FROM pairing_bindings",
+    "SELECT computer, pairing, remote_id, machine_id, account, proof_key, expires_at, state, attempt FROM departures",
+    "SELECT computer, position, address FROM departure_addresses",
+    "SELECT id, account, content FROM checklists",
 ];
 
 /// Where the proof of the right key stands.
@@ -122,6 +135,10 @@ pub struct Sent {
     /// The line as it is on the disk, and the numbers it allows. Held during a change of the line.
     line: Mutex<(Line, Numbers)>,
     key: RwLock<Option<OpenKey>>,
+    /// Shared by every library over this open file, but not carried over to a reopen.
+    pub(crate) live_departures: Arc<LiveDepartures>,
+    /// Whether somebody may send departures from this open file now, see `LibraryStore::own_departures`.
+    pub(crate) departures_owned: Arc<AtomicBool>,
     /// What goes along with the next write, in the order in which it came.
     pub(crate) waiting: Mutex<Vec<Waiting>>,
     /// The names of files that have no line any more and that nobody has asked for yet.
@@ -293,6 +310,9 @@ impl Sent {
                 Some(line) => line,
                 None => file.write(Line::create)?,
             };
+            if file.read(features::has_old_savings)? {
+                file.write(features::drop_old_savings)?;
+            }
             Ok::<_, NotOpened>((file, start, line))
         })?;
         let sent = Self {
@@ -301,6 +321,8 @@ impl Sent {
             cache: cache.clone(),
             line: Mutex::new((line, Numbers::default())),
             key: RwLock::default(),
+            live_departures: Arc::default(),
+            departures_owned: Arc::default(),
             waiting: Mutex::default(),
             freed: Mutex::default(),
         };
@@ -354,6 +376,14 @@ impl Sent {
                 || drop(lock(&self.waiting).drain(..written.get())),
             )
         })
+    }
+
+    /// Writes only the supplied change, even when making room requires a retry.
+    pub(crate) fn write_isolated<T>(
+        &self,
+        change: impl Fn(&Transaction) -> Result<T, Error>,
+    ) -> Result<T, Error> {
+        with_room(&self.cache, || self.file.write(&change))
     }
 
     /// What computers know this file's records by. It stays the same as long as the file lives.
@@ -684,8 +714,13 @@ impl Sent {
         &self,
         work: impl FnOnce(&OpenKey) -> Result<T, Error>,
     ) -> Result<T, Error> {
+        self.with_optional_key(|key| work(key.ok_or(Error::Locked)?))
+    }
+
+    /// Also used when a locked key must not prevent a change that doesn't need secrets.
+    pub(crate) fn with_optional_key<T>(&self, work: impl FnOnce(Option<&OpenKey>) -> T) -> T {
         let key = self.key.read().unwrap_or_else(PoisonError::into_inner);
-        work(key.as_ref().ok_or(Error::Locked)?)
+        work(key.as_ref())
     }
 
     fn has_open_key(&self) -> bool {

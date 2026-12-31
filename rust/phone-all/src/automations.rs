@@ -1,5 +1,13 @@
 //! Joins [`phone_automations`], what runs in the person's name on all their computers.
 
+mod reviews;
+mod shown;
+pub use reviews::ReviewAction;
+pub use shown::{
+    HeldAutomation, HeldGroup, ReviewButton, ReviewCard, ReviewDetail, ReviewLink, ReviewNotice,
+    ReviewNoticeKind, ReviewPage, ReviewReminder,
+};
+
 use std::cell::Cell;
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -38,11 +46,21 @@ enum Ordered {
     Ask { id: AskId, of: Asked, since: Millis },
     Watch(WatchId),
     Change(CallId),
+    Review(ComputerKey, u64),
 }
 
 /// What the person does on the page.
 #[derive(Clone, Debug, PartialEq)]
 pub enum OnAutomations {
+    /// The card on which the person pressed, not just the computer that supplied it.
+    Review {
+        /// The computer whose review was shown.
+        computer: ComputerKey,
+        /// Identifies this presentation of the choices.
+        seen: u64,
+        /// The control the person pressed.
+        action: ReviewAction,
+    },
     /// They look at something else: a group, a template, what was removed, or the same list with another letter in the search.
     Look(View),
     /// They want the next ones that were removed on this computer, or another try to read them.
@@ -84,6 +102,12 @@ pub struct AutomationsPage {
     pub longest_search: u32,
     /// All Fonsos, with their names and faces. The lines and the sheet have only ids, and the filter has a choice of them.
     pub fonsos: Arc<[Fonso]>,
+    /// The restore reviews, in the order of pairing. No search and no filter hides them.
+    pub reviews: Arc<[ReviewPage]>,
+    /// Every automation that waits for a review, whatever is looked at.
+    pub held: Arc<[HeldAutomation]>,
+    /// The groups that wait as a whole.
+    pub held_groups: Arc<[HeldGroup]>,
 }
 
 /// A recent run whose failure has a shared explanation.
@@ -102,12 +126,16 @@ pub struct AutomationRefusal {
     pub key: AutomationKey,
     /// What went wrong.
     pub trouble: Trouble,
+    /// Only a confirmed filing on the automation's own computer has a request to open.
+    pub approval: Option<phone_automations::ApprovalId>,
 }
 
 /// The rules, and what they needn't know: numbers, sessions and the page.
 #[derive(Debug, Default)]
 pub struct Automations {
     rules: rules::Automations,
+    reviews: reviews::Reviews,
+    review_part: shown::Shown,
     numbers: Numbers<Ordered>,
     /// The facts that the rules were told of last.
     facts: Arc<Facts>,
@@ -191,8 +219,23 @@ impl Automations {
         &mut self,
         input: OnAutomations,
         facts: &Facts,
+        orders: &mut Orders,
     ) -> Option<Order<View, AutomationsPage>> {
         match input {
+            OnAutomations::Review {
+                computer,
+                seen,
+                action,
+            } => {
+                self.reviews.by_computer.get_mut(&computer)?.press(
+                    &computer,
+                    seen,
+                    action,
+                    &mut self.numbers,
+                    orders,
+                );
+                return None;
+            }
             OnAutomations::Look(view) => self.looks(view),
             OnAutomations::MoreRemoved(computer) => self.rules.more_removed(&computer),
             // One that is gone by now has no sheet, and the page says so by having none.
@@ -368,6 +411,8 @@ impl Automations {
                 (shown.lines.clone(), shown.facts.clone())
             }
         };
+        self.review_part
+            .update(&self.facts, &self.rules, &mut self.reviews);
         let sheet = self.rules.sheet();
         let names = sheet
             .as_ref()
@@ -403,19 +448,23 @@ impl Automations {
             change_explanations: self
                 .rules
                 .refused_changes()
-                .filter_map(|(key, reasons)| {
+                .filter_map(|(key, reasons, approval)| {
                     let names = KnownNames::new(&self.facts, &key.computer);
                     let mut view = names.view(BASAL);
                     view.changes = true;
                     Some(AutomationRefusal {
                         key: key.clone(),
                         trouble: reasons.show_explanation(&view, None)?,
+                        approval: approval.cloned(),
                     })
                 })
                 .collect(),
             sheet: sheet.map(Arc::new),
             longest_search: rules::LONGEST_SEARCH,
             fonsos: self.facts.fonsos.clone(),
+            reviews: self.review_part.reviews.clone(),
+            held: self.review_part.held.clone(),
+            held_groups: self.review_part.held_groups.clone(),
         };
         if self.shown.as_ref() == Some(&page) {
             return None;
@@ -431,6 +480,7 @@ impl Feature for Automations {
         (BASAL, "flow.disable"),
         (BASAL, "flow.enable"),
         (BASAL, "flow.uninstall"),
+        (BASAL, automation_review::RESUME),
     ];
     const KEEPS: usize = 0;
     type Open = View;
@@ -449,14 +499,37 @@ impl Feature for Automations {
         };
         self.knows(facts, at);
         let mut orders = Vec::new();
+        let open = match &event {
+            Event::Opened(page, _) => Some(*page),
+            Event::Closed(_) => None,
+            _ => self.page.as_ref().map(|(number, _)| *number),
+        };
+        self.reviews
+            .sync(facts, open.is_some(), &mut self.numbers, &mut orders);
         let mut unexpected = None;
         match event {
             Event::Opened(page, view) => {
                 self.page = Some((page, view.clone()));
                 self.rules.look(view);
             }
-            Event::Closed(_) => orders = self.closes(at),
-            Event::Input(_, input) => orders.extend(self.does(input, facts)),
+            Event::Closed(_) => orders.extend(self.closes(at)),
+            Event::Input(page, input) => {
+                if open == Some(page)
+                    && let Some(order) = self.does(input, facts, &mut orders)
+                {
+                    orders.push(order);
+                }
+            }
+            Event::Answered(number, result)
+                if matches!(self.numbers.get(number), Some(Ordered::Review(..))) =>
+            {
+                self.review_answer(number, reviews::Answer::Query(result), &mut orders);
+            }
+            Event::Tapped(number, end)
+                if matches!(self.numbers.get(number), Some(Ordered::Review(..))) =>
+            {
+                self.review_answer(number, reviews::Answer::Change(end), &mut orders);
+            }
             Event::Answered(number, result) => unexpected = self.is_answered(number, result, at),
             Event::Frame(number, frame) => {
                 if let Some(Ordered::Watch(id)) = self.numbers.get(number) {
@@ -494,6 +567,14 @@ impl Feature for Automations {
         }
         orders.extend(self.shows());
         orders
+    }
+
+    fn may_dispatch(&self, number: Number) -> bool {
+        match self.numbers.get(number) {
+            Some(Ordered::Review(key, local)) => self.reviews.may_dispatch(key, number, *local),
+            Some(Ordered::Change(call)) => self.rules.may_dispatch(*call),
+            _ => false,
+        }
     }
 
     fn wake_at(&self) -> Option<Millis> {

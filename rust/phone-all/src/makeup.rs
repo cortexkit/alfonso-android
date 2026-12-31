@@ -14,7 +14,7 @@ use std::sync::Arc;
 use phone_automations::{
     Automations, Card, Filter, ListChange, NamePart, Note, Shows, Standing, View, Which,
 };
-use phone_changes::Revoke;
+use phone_changes::{PublishPermission, Revoke};
 use phone_feature::causes::{self, Trouble, Wanted};
 use phone_feature::{
     Call, Change, ChatOf, Computer, ComputerKey, ComputerName, Event, Face, Facts, Failure,
@@ -494,15 +494,21 @@ impl Made {
         let Some(computer) = turn.facts.computer_with_key(&self.computer) else {
             return false;
         };
-        let change = if (what.service, what.operation) == (CINGULATE, "permissions.revoke") {
-            // The same tap as on the page of the permissions, so it waits in one lane with those.
-            let Ok(params) = RawValue::from_string(what.params) else {
-                return false;
-            };
-            let params = params.into();
-            Change::Known(Box::new(phone_changes::Tap::Revoke(Revoke { params })))
-        } else {
-            Change::Call {
+        let change = match (what.service, what.operation) {
+            (CINGULATE, operation @ ("permissions.revoke" | "fleet.record_publish")) => {
+                // Changes to shared permissions take the same lane regardless of which page started them.
+                let Ok(params) = RawValue::from_string(what.params) else {
+                    return false;
+                };
+                let params = params.into();
+                let tap = if operation == "permissions.revoke" {
+                    phone_changes::Tap::Revoke(Revoke { params })
+                } else {
+                    phone_changes::Tap::PublishPermission(PublishPermission { params })
+                };
+                Change::Known(Box::new(tap))
+            }
+            _ => Change::Call {
                 call: Call {
                     service: what.service,
                     operation: what.operation,
@@ -510,7 +516,7 @@ impl Made {
                 },
                 lane: Lane::InTurn(what.lane),
                 check: what.asks_the_person.then_some(LONGEST_CHECK),
-            }
+            },
         };
         turn.orders.push(Order::Tap(Tap {
             number: turn.numbers.give(Ordered::Step(self.nth, id)),
@@ -1446,7 +1452,6 @@ impl Feature for Makeup {
     // Turning a plugin off isn't here: that is a tap that the core knows by itself.
     const CHANGES: &'static [(&'static str, &'static str)] = &[
         (PREFRONTAL, "agent.configure"),
-        (CINGULATE, "fleet.record_publish"),
         (PLEXUS, "plugin_access.grant"),
         (CEREBELLUM, "ability_access.grant"),
         (CEREBELLUM, "ability_access.revoke"),

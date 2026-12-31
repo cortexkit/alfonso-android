@@ -173,6 +173,8 @@ fn own_key(encoded: &[u8], chain: &[Vec<u8>]) -> Option<OwnKey> {
 /// `phone_devices` with everything around it.
 pub(crate) struct NewDevices {
     rules: Devices,
+    /// The account that supplied the approval key's name.
+    account: Option<String>,
     /// The name of this membership's approval key. `None` while the rules know of no account.
     key: Option<String>,
     /// What stands in its certificate.
@@ -236,6 +238,7 @@ impl NewDevices {
                 setup_visit: None,
             },
             rules,
+            account: None,
             key: None,
             challenge: [0; 32],
             tap: None,
@@ -426,22 +429,33 @@ impl Work {
         self.devices.message = None;
     }
 
-    /// The person signs out. While the approval key is being registered, the account can't say which of the phone's keys has to sign for
-    /// that. So a registration is dropped here, with every prompt. Says whether one is already signed and on its way: the account may
-    /// still take it, and nobody can call it back.
-    pub(crate) fn drops_what_isnt_signed(&mut self, now: Time) -> bool {
+    /// Close unsigned card answers only once the checked removal is being handed off.
+    pub(crate) fn drops_what_isnt_signed(&mut self, now: Time) {
         self.tell_devices(Event::Close, now);
-        self.tell_devices(Event::LeaveSetUp, now);
-        self.is_setting_up()
     }
 
     pub(crate) fn is_setting_up(&self) -> bool {
-        self.devices.facts.approvals.is_setting_up
+        self.devices.facts.approvals.is_setting_up || self.registrations_to_keep != 0
+    }
+
+    pub(crate) fn registration_was_kept(&mut self, result: Result<(), phone_store::Error>) {
+        self.registrations_to_keep -= 1;
+        if let Err(error) = result {
+            self.look_at(&error);
+        }
     }
 
     /// The name of this phone's approval key, whether or not there is one.
     pub(crate) fn approval_key(&self) -> Option<String> {
         self.devices.key.clone()
+    }
+
+    pub(crate) fn approval_account(&self) -> Option<&str> {
+        self.devices.account.as_deref()
+    }
+
+    pub(crate) fn tap_key_name(&self) -> Option<&str> {
+        self.devices.tap.as_ref().map(|(key, _)| key.as_str())
     }
 
     /// What the person does with it outside of the page of a card.
@@ -470,7 +484,7 @@ impl Work {
             }
             OnAccount::LookAgain => Event::LookAgain,
             // It would be registered just when the account lets the phone go.
-            OnAccount::SetUp if self.is_leaving() => return,
+            OnAccount::SetUp if self.is_leaving() || self.phone_sheet_is_open() => return,
             OnAccount::SetUp => Event::SetUp,
             OnAccount::LeaveSetUp => Event::LeaveSetUp,
             OnAccount::CancelDeletion(id) => Event::CancelDeletion(id),
@@ -596,6 +610,7 @@ impl Work {
                 self.take_back_all(|asked| *asked == AskedFor::Approval(call));
             }
             Action::KeepRegistration(registration) => {
+                self.registrations_to_keep += 1;
                 self.job(Job::KeepRegistration(registration));
             }
             Action::ForgetRegistration => self.job(Job::ForgetRegistration),
@@ -816,6 +831,7 @@ impl Work {
         if has_joined && self.devices.key.is_none() {
             if let Some(own) = self.devices.own.take() {
                 let member = own.member;
+                self.devices.account.clone_from(&own.account);
                 if let Some(account) = own.account {
                     self.asking_begins(account, own.asking, now);
                 }
@@ -836,6 +852,7 @@ impl Work {
             self.devices.setup_visit = None;
             self.devices.setup_alert = None;
             self.tell_devices(Event::SignedOut, now);
+            self.devices.account = None;
             self.devices.key = None;
             self.devices.tap = None;
             self.devices.is_asked = false;

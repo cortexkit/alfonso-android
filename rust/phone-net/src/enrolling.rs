@@ -36,7 +36,9 @@ pub(crate) enum EnrollOrder {
     },
     AskAgain(JoinId, u32),
     Withdraw(JoinId),
-    Leave,
+    PrepareLeave(u64),
+    ForgetLeave(u64),
+    ConfirmLeave(u64),
 }
 
 pub(crate) struct Enrolling {
@@ -101,10 +103,17 @@ impl Enrolling {
 
     /// Works off the orders. When there will be no more, it finishes the call that is under way and begins no other.
     pub async fn run(mut self, mut orders: UnboundedReceiver<EnrollOrder>) {
+        let mut reviews = leaving::Reviews::default();
         while let Some(order) = orders.recv().await {
             if orders.is_closed() {
                 break;
             }
+            // A phone that has left an account tells the computers of that one nothing any more. Whoever only looks at the page for
+            // signing out hasn't left.
+            let _alone = match order {
+                EnrollOrder::PrepareLeave(_) | EnrollOrder::ForgetLeave(_) => None,
+                _ => Some(self.shared.departures.stand_aside().await),
+            };
             let (what, done) = match order {
                 EnrollOrder::Join {
                     join,
@@ -114,11 +123,20 @@ impl Enrolling {
                 } => ("join", self.join(join, account_id, token, context).await),
                 EnrollOrder::AskAgain(join, errors) => ("ask", self.ask(join, errors).await),
                 EnrollOrder::Withdraw(join) => ("withdraw", self.withdraw(join).await),
-                EnrollOrder::Leave => {
-                    leaving::leave(&self.shared).await;
+                EnrollOrder::PrepareLeave(review) => {
+                    reviews.prepare(&self.shared, review).await;
+                    continue;
+                }
+                EnrollOrder::ForgetLeave(review) => {
+                    reviews.forget(review);
+                    continue;
+                }
+                EnrollOrder::ConfirmLeave(review) => {
+                    reviews.confirm(&self.shared, review).await;
                     continue;
                 }
             };
+            reviews.check_target(&self.shared).await;
             // At the beginning, the page of the sign-in says itself that the app is too old.
             match &done {
                 Err((_, EnrollmentError::AppTooOld)) if what != "join" => {
@@ -149,6 +167,7 @@ impl Enrolling {
             }
             self.shared.outlet.tell(Report::Joining(event));
         }
+        drop(reviews);
         if let Some(client) = &self.client {
             client.shutdown().await;
         }

@@ -122,6 +122,10 @@ private fun Buttons(sheet: Sheet, computer: ComputerName?, means: Means, state: 
         if (code != null) Paragraph(say(code), Letters.Small)
         if (time != null) Paragraph(time, Letters.Small)
     }
+    sheet.keyNote?.let { note ->
+        ApprovalKeyNote(note)
+        return MainButton(say(R.string.verify_close), { touches(Touch.Close) }, look = ButtonLook.Plain)
+    }
     sheet.failure?.let { Failed(it, computer) }
     VerifyWords.cannotApprove(sheet, computer)?.let { Because(say(it)) }
     if ((sheet.approve as? Approve.NotHere)?.why == NotHere.NoScreenLock) MainButton(say(R.string.open_settings), lockSettings, look = ButtonLook.Plain)

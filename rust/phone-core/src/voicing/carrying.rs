@@ -8,7 +8,7 @@ use phone_feature::causes::KnownNames;
 use phone_notes::Record as NotesRecord;
 use phone_store::{Draft, Error, Field, KeptNotes};
 use phone_views::ComputerKey;
-use phone_voice::{RecordingId, Strip};
+use phone_voice::{HintContext, RecordingId, Strip};
 
 use super::storing::{Became, FoundVoice, VoiceJob, VoiceStored};
 use super::{Fields, OnVoice, Place, ToDo, VoiceNews, Voicing, measuring, nobody_there};
@@ -84,9 +84,10 @@ impl Work {
                 else {
                     return self.reply(id, End::Refused(Refused::NotNow));
                 };
+                let hints = self.spelling_hints(place);
                 // It's answered as soon as it's known whether something is recorded.
                 return self.voicing(now, |voicing| {
-                    voicing.begins(id, (recording, place, cursor), fonso, computer);
+                    voicing.begins(id, (recording, place, cursor), fonso, computer, hints);
                 });
             }
             OnVoice::LetGo(recording) => self.voicing(now, |voicing| {
@@ -295,6 +296,18 @@ impl Work {
     }
 
     // The fields on the screen
+
+    fn spelling_hints(&self, place: &Place) -> Option<HintContext> {
+        // A message recording does not identify a quoted post. Its draft cannot stand in for one.
+        let Place::Question(question, into) = place else {
+            return None;
+        };
+        let visible = self
+            .doing
+            .as_ref()?
+            .question_spelling_fragments(question, into)?;
+        Some(HintContext::new(self.app_language, visible))
+    }
 
     /// The fields on the screen into which the person can write, also under a page that only covers them.
     fn open_fields(&self) -> Vec<OpenField> {

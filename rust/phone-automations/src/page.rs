@@ -13,7 +13,7 @@ use crate::{
     answer::Template,
     automations::{Automations, InWorkspace},
     cards::Made,
-    held::Held,
+    held::Held as HeldRow,
     lane::{Lane, Trouble},
     limits,
     rows::{
@@ -87,7 +87,7 @@ fn is_same_page(one: &View, other: &View) -> bool {
 struct Item {
     /// The computer's place in the order of pairing.
     lane: usize,
-    row: Arc<Held>,
+    row: Arc<HeldRow>,
     made: Made,
 }
 
@@ -113,7 +113,7 @@ struct Group {
     template: Option<Arc<Template>>,
 }
 
-fn group_of(key: &AutomationKey, row: &Held) -> GroupKey {
+fn group_of(key: &AutomationKey, row: &HeldRow) -> GroupKey {
     if let Some(persona) = row.comes_with() {
         return GroupKey::Persona {
             id: persona.name.id.clone(),
@@ -186,6 +186,15 @@ fn split(search: &str) -> Vec<&str> {
         .split_whitespace()
         .take(limits::SEARCH_WORDS)
         .collect()
+}
+
+/// What waits for a restore review, regardless of the open page, the search and the filter.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Held {
+    /// Each automation with what its computer said about the review.
+    pub rows: Vec<(AutomationKey, automation_review::Row)>,
+    /// The groups of copies that wait as a whole, each with one of its rows. See [`Automations::held_for_review`].
+    pub groups: Vec<(GroupKey, AutomationKey, automation_review::Row)>,
 }
 
 /// Whether something reaches a Fonso.
@@ -274,9 +283,65 @@ impl Automations {
         (lines, facts)
     }
 
+    /// What waits for a restore review. No card is made for it.
+    ///
+    /// A group waits only when every copy of it is on the same computer and belongs to the same run and revision of its review.
+    /// A row that can't be read could be one more copy, so none of the groups on that computer counts then.
+    pub fn held_for_review(&self) -> Held {
+        let all = || {
+            self.lanes.iter().flat_map(|lane| {
+                let rows = lane.list.iter().flat_map(|list| list.rows.values());
+                rows.map(move |row| {
+                    let key = AutomationKey {
+                        computer: lane.computer.key.clone(),
+                        id: row.id.clone(),
+                    };
+                    (lane, key, row)
+                })
+            })
+        };
+        let rows: Vec<_> = (all())
+            .filter_map(|(_, key, row)| Some((key, row.restore.clone()?)))
+            .collect();
+        if rows.is_empty() {
+            return Held::default();
+        }
+        // The first copy of each group, and nothing once another copy differs from it.
+        let mut groups: HashMap<GroupKey, Option<(AutomationKey, automation_review::Row)>> =
+            HashMap::new();
+        for (lane, key, row) in all() {
+            let group = group_of(&key, row);
+            if matches!(group, GroupKey::Single(_)) {
+                continue;
+            }
+            let is_whole = lane
+                .list
+                .as_ref()
+                .is_some_and(|list| list.unreadable() == 0);
+            let its = (row.restore.as_ref()).filter(|its| is_whole && its.run.is_some());
+            groups
+                .entry(group)
+                .and_modify(|first| {
+                    let is_same = first.as_ref().zip(its).is_some_and(|((first, one), its)| {
+                        first.computer == key.computer
+                            && (&one.run, &one.review_id) == (&its.run, &its.review_id)
+                    });
+                    if !is_same {
+                        *first = None;
+                    }
+                })
+                .or_insert_with(|| Some((key.clone(), its?.clone())));
+        }
+        let mut groups: Vec<_> = (groups.into_iter())
+            .filter_map(|(group, first)| first.map(|(key, row)| (group, key, row)))
+            .collect();
+        groups.sort_by(|(one, ..), (other, ..)| one.cmp(other));
+        Held { rows, groups }
+    }
+
     /// All automations in their groups. Only the cards that have changed are made.
     fn groups(&mut self) -> Vec<Group> {
-        let mut rows: Vec<(usize, AutomationKey, Arc<Held>)> = Vec::new();
+        let mut rows: Vec<(usize, AutomationKey, Arc<HeldRow>)> = Vec::new();
         for (lane, held) in self.lanes.iter().enumerate() {
             for row in held.list.iter().flat_map(|list| list.rows.values()) {
                 let key = AutomationKey {
@@ -619,12 +684,13 @@ impl Automations {
         lines
     }
 
-    /// The oldest moment of those that answer and that no watch keeps right. The others have a note with their own.
+    /// The oldest moment on the steady clock of those that answer and that no watch keeps right.
     fn checked_at(&self) -> Option<phone_merge::Millis> {
         let is_old =
             |lane: &&Lane| lane.trouble.is_none() && !lane.is_watched() && !is_silent(lane);
         let old = self.lanes.iter().filter(is_old);
-        old.filter_map(|lane| lane.checked_at).min()
+        old.filter_map(|lane| lane.checked_at.map(|at| at.steady))
+            .min()
     }
 
     fn notes(&self, view: &View, may_reach: u32) -> Vec<Note> {
@@ -643,7 +709,10 @@ impl Automations {
                     computer: computer(),
                 }),
                 trouble if trouble.is_some() || is_silent(lane) => {
-                    let since = lane.checked_at.filter(|_| lane.list.is_some());
+                    let since = lane
+                        .checked_at
+                        .filter(|_| lane.list.is_some())
+                        .map(|at| at.real);
                     notes.push(Note::Silent {
                         computer: computer(),
                         since,

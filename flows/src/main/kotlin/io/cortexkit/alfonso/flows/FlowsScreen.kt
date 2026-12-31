@@ -44,6 +44,7 @@ import io.cortexkit.alfonso.ui.MenuItem
 import io.cortexkit.alfonso.ui.NamedFact
 import io.cortexkit.alfonso.ui.Page
 import io.cortexkit.alfonso.ui.PageScope
+import io.cortexkit.alfonso.ui.PageState
 import io.cortexkit.alfonso.ui.Paragraph
 import io.cortexkit.alfonso.ui.Picker
 import io.cortexkit.alfonso.ui.Press
@@ -62,6 +63,7 @@ import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.plus
 import io.cortexkit.alfonso.ui.rememberMenuPlace
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.ui.together
@@ -75,13 +77,14 @@ import io.cortexkit.alfonso.ui.Empty as NothingThere
  *
  * @param view what the person looks at. [page] can be some letters of the search behind it.
  * @param looks they look at something else in this same list.
+ * @param opens a page behind the card of a computer that was brought back.
  */
 @Composable
-internal fun FlowsScreen(view: View, page: AutomationsPage?, names: Names, looks: (View) -> Unit, does: (OnAutomations) -> Unit, goes: (ToFlows) -> Unit) {
+internal fun FlowsScreen(view: View, page: AutomationsPage?, names: Names, state: PageState, actions: TroubleActions?, looks: (View) -> Unit, opens: (OpenReview) -> Unit, does: (OnAutomations) -> Unit, goes: (ToFlows) -> Unit) {
     var isChoosing by remember { mutableStateOf(false) }
     val place = rememberMenuPlace()
     val longest = page?.longestSearch?.toInt() ?: Int.MAX_VALUE
-    Page(say(R.string.flows_title), { goes(ToFlows.Back) }, say(R.string.page_back)) {
+    Page(say(R.string.flows_title), { goes(ToFlows.Back) }, say(R.string.page_back), state = state) {
         item("tabs") {
             Tabs(listOf(say(R.string.flows_title), say(R.string.flows_templates)), if (view is View.Groups) 0 else 1, { looks(if (it == 0) allFlows else View.Templates("")) })
         }
@@ -95,6 +98,7 @@ internal fun FlowsScreen(view: View, page: AutomationsPage?, names: Names, looks
             is View.Group, is View.Template, View.Removed -> Unit
         }
         if (page == null) return@Page
+        if (view is View.Groups) reviews(page, actions, does, opens)
         above(page, names)
         lines(page, names, does, goes)
         val removed = (page.facts.head as? Head.Groups)?.let { names.words.removedRow(it.removed) }
@@ -187,7 +191,7 @@ internal fun RemovedScreen(page: AutomationsPage?, names: Names, does: (OnAutoma
 /** What has to be known about all of the lines. It stands above them, because below three hundred cards nobody would find it. */
 private fun PageScope.above(page: AutomationsPage, names: Names) {
     page.facts.checkedAt?.let { at ->
-        item("checked") { timed { now -> names.words.checked(at, now) }?.let { SignedNote(Sign.Clock, it) } }
+        item("checked") { timed(isSteady = true) { now -> names.words.checked(at, now) }?.let { SignedNote(Sign.Clock, it) } }
     }
     page.facts.notes.forEachIndexed { at, note ->
         val filter = (page.view as? View.Groups)?.filter?.fonso

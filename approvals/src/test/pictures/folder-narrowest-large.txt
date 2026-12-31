@@ -1,0 +1,31 @@
+heading “ALF asks, On studio, agent-alf”  16,36 282x75.7
+    64,36 82x26.7 ALF asks
+    83,62.7 72.3x24 On studio
+    64,86.7 87x25 agent-alf
+button “Close”  300,52 44x44
+text “From Agent Foundational Toolkit”  24,115.7 312x12
+    24,58.3 312x69.3 in 2 lines From Agent Foundational Toolkit
+heading “Always allow changes in”  32,155.7 296x80.7
+    32,155.7 296x80.7 in 2 lines Always allow changes in
+text “/Users/alice”  32,242.3 296x197.3
+    40,248.3 14.7x37.3 ~
+one of several “/Users/alice/Work”, not chosen  68.7,242.3 74.7x49.3
+    76.7,248.3 58.7x37.3 Work
+one of several “/Users/alice/Work/orchard”, not chosen  149.3,242.3 118.7x49.3
+    157.3,248.3 102.7x37.3 orchard
+one of several “/Users/alice/Work/orchard/plans”, not chosen  32,297.7 89.3x49.3
+    40,303.7 73.3x37.3 plans
+one of several “/Users/alice/Work/orchard/plans/2027”, not chosen  127.3,297.7 74.7x49.3
+    135.3,303.7 58.7x37.3 2027
+one of several “/Users/alice/Work/orchard/plans/2027/may”, not chosen  208,297.7 60x49.3
+    216,303.7 44x37.3 may
+one of several “/Users/alice/Work/orchard/plans/2027/may/week-two-inventory-archive, Covers only the folder of this file.”, chosen  32,353 296x86.7
+    40,359 280x74.7 in 2 lines week-two-inventory-archive
+text “Covers only the folder of this file.”, is said when it changes  32,447.7 296x74.7
+    32,447.7 296x74.7 in 2 lines Covers only the folder of this file.
+button “Allow once”  16,533 328x52
+    110.7,540.7 138.7x37 Allow once
+button “Always allow in week-two-inventory-archive”  16,595 328x123
+    36,601 263x111 in 3 lines Always allow in week-two-inventory-archive
+button “Don't allow”  16,728 328x52
+    112,735.7 136.3x37 Don't allow

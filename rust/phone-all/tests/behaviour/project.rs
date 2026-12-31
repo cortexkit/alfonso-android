@@ -22,7 +22,7 @@ use crate::by_hand::{fonso, row, studio};
 
 macro_rules! recorded {
     ($file:literal) => {
-        include_str!(concat!("../../../phone-project/fixtures/", $file, ".json"))
+        include_str!(concat!("../../fixtures/", $file, ".json"))
     };
 }
 

@@ -108,6 +108,12 @@ data class AppFacts(
      * one that waits or runs already.
      */
     val waits: Waits?,
+    /**
+     * What the background scheduler knows about telling removed computers that this phone has left. It doesn't name a
+     * computer and isn't something to show. Like [AppFacts.waits], it only calls for a job while the app is in the
+     * back.
+     */
+    val departureWork: DepartureWork?,
     /** What was settled from here a moment ago. An alert about it goes away now, without waiting for the computer. */
     val settled: List<NeedsKey>,
     /**
@@ -121,6 +127,15 @@ data class AppFacts(
      */
     val told: AllTold,
 )
+
+/** A separate reason for the same Android job that sends waiting messages. */
+enum class DepartureWork {
+    /** The account's store hasn't been read. Keep any existing job and its retry delay until the answer is known. */
+    Reading,
+
+    /** There is a departure that can be tried now. */
+    Ready,
+}
 
 /** Entries this computer cannot provide. */
 data class Lacks(

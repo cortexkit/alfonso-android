@@ -21,7 +21,7 @@ import io.cortexkit.alfonso.bridge.outbox.TakingBack
 
 /**
  * The words for a chat and the search in it. Most rows of a chat hold finished words already, which all apps of Alfonso share. These
- * are for the codes beside them. A message that is still on the phone has its words in [PostWords].
+ * are for the codes beside them. The core supplies the words for a pending message.
  */
 object ChatWords {
     /**
@@ -113,7 +113,7 @@ object ChatWords {
 
     /** The same for a message of this phone. Nobody knows yet whether it works, so it's only said that it's under way. */
     fun takingBack(takingBack: TakingBack): Sentence = when (takingBack) {
-        TakingBack.Edit, TakingBack.Delete, TakingBack.SendAgain -> say(R.string.chat_taking_back)
+        TakingBack.Edit, TakingBack.Delete -> say(R.string.chat_taking_back)
     }
 
     /** The last line of a chat while the Fonso works: "Editing handout.md…", or only that it works. */

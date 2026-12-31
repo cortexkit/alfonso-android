@@ -8,7 +8,7 @@ use crate::{
     held::{Held, Unreadable, icon, line, moment, outcome, read_decline, read_members, read_row},
     json::{Members, Unexpected},
     limits,
-    moments::read_interval,
+    moments::{read_duration_bounds, read_interval},
     rows::{
         Action, Approval, AsksFor, Began, Decline, Full, Install, InstallState, Maker, Makers,
         ParamKind, PersonaName, Run, TheirWords,
@@ -197,6 +197,9 @@ fn asks_for(raw: &RawValue) -> Option<AsksFor> {
     let title = line(&from, "title", limits::NAME).or_else(|| line(&from, "name", limits::NAME))?;
     let kind = from.text("type").unwrap_or_default();
     let labels = from.object("labels");
+    let other = |word: &str| ParamKind::Other {
+        word: is_code(word).then(|| word.into()),
+    };
     let kind = match kind.as_str() {
         "enum" => {
             let values = from.list("values").unwrap_or_default().into_iter();
@@ -217,9 +220,15 @@ fn asks_for(raw: &RawValue) -> Option<AsksFor> {
         "timestamp" => ParamKind::Moment {
             within: (from.text("max_ahead")).and_then(|ahead| read_interval(&ahead)),
         },
-        word => ParamKind::Other {
-            word: is_code(word).then(|| word.into()),
+        "duration" => match from
+            .text("min")
+            .zip(from.text("max"))
+            .and_then(|(min, max)| read_duration_bounds(&min, &max))
+        {
+            Some((min, max)) => ParamKind::Duration { min, max },
+            None => other("duration"),
         },
+        word => other(word),
     };
     Some(AsksFor {
         title,

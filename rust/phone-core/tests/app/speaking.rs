@@ -4,13 +4,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 
-use phone_core::phone_notes::{Document, Draft, Field as NoteField, Writes};
+use phone_core::phone_notes::{Document, Draft, DraftId, Field as NoteField, Writes};
 use phone_core::phone_question::{Answering, Field as Words};
 use phone_core::phone_voice::{Stopped, Strip, Why};
 use phone_core::{
-    Away, Kind, NotRun, OnLeaving, OnNotes, OnQuestion, OnVoice, Report, Selected, Sequence, View,
-    WhySignedOut, WritingField,
+    Away, Field, Kind, NotRun, OnLeaving, OnNotes, OnQuestion, OnVoice, Report, Selected, Sequence,
+    View, WhySignedOut, WritingField,
 };
+use serde_json::json;
 
 use crate::asked::How;
 use crate::changing::Manner;
@@ -18,6 +19,8 @@ use crate::chats::talking;
 use crate::photographing::on_a_question;
 use crate::speaker::Ends;
 use crate::support::{HOUR, MINUTE, SECOND, cases};
+use crate::talks::{ROOM, with_a_room};
+use crate::truth::Written;
 use crate::world::World;
 
 /// The person has the chat of the first Fonso open.
@@ -44,6 +47,104 @@ fn says(world: &mut World) -> phone_core::phone_voice::RecordingId {
     goes_on(world, 2);
     world.command(Kind::Voice(OnVoice::LetGo(id.clone())));
     id
+}
+
+#[test]
+fn spelling_hints_follow_the_question_but_not_its_draft_or_follow_up() {
+    let mut world = World::new(1, 21);
+    let mut id = String::new();
+    world.change_truth(|truth| {
+        let fonso = truth.hire(0);
+        id = truth.ask(&fonso);
+        let mut record = truth.asked.record(&id, 1, &fonso);
+        record["question"] = json!("What should fonso run? PrivateQuestionSentinel");
+        record["context"] = json!("Use Basalt for the sample.");
+        record["options"][0]["description"] = json!("Includes CortexKit");
+        record["thread"] = json!([{"who": "user", "text": "Claude", "atMs": 5}]);
+        truth.asked.for_others.insert(id.clone(), (0, record));
+    });
+    world.speaks_with(1);
+    world.speaker.studios.get_mut(&0).unwrap().terms = Some(json!([
+        {"text": "Atlas", "weight": 1},
+        {"text": "Basalt", "weight": 0.1}
+    ]));
+    world.open();
+    goes_on(&mut world, 5);
+    world.open_question(&id);
+    goes_on(&mut world, 5);
+    let Some(Answering::Plain { words, .. }) = &world.question().answering else {
+        panic!("the question should have an answer field");
+    };
+    world.on_question(OnQuestion::Typed {
+        field: Words::Words,
+        number: words.number,
+        text: "Alfonso and Atlas".into(),
+    });
+    goes_on(&mut world, 1);
+    world.says_into(
+        WritingField::Question(id.as_str().into(), Words::Words),
+        None,
+    );
+    goes_on(&mut world, 10);
+    let jobs = &world.speaker.studios[&0].jobs;
+    assert_eq!(jobs.len(), 1);
+    assert_eq!(
+        jobs.values().next().unwrap().bias["terms"],
+        json!([
+            {"text": "Basalt", "weight": 0.1},
+            {"text": "Fonso", "weight": 1.0},
+            {"text": "CortexKit", "weight": 1.0},
+            {"text": "Atlas", "weight": 1}
+        ])
+    );
+}
+
+#[test]
+fn spelling_hints_do_not_use_a_changed_room_reply_or_its_draft() {
+    let mut world = with_a_room(&[8]);
+    world.change_truth(|truth| {
+        for (seq, words) in [(7, "Fonso"), (8, "CortexKit")] {
+            truth.written.insert(
+                (ROOM.into(), seq),
+                Written {
+                    by: None,
+                    on: None,
+                    words: words.into(),
+                },
+            );
+        }
+    });
+    world.speaks_with(1);
+    world.show_room(ROOM);
+    goes_on(&mut world, 5);
+    let field = Field::Room(ROOM.into());
+    for (answers, text) in [(7, ""), (8, "Alfonso")] {
+        let draft = world.command_at(
+            0,
+            Kind::Draft {
+                field: field.clone(),
+                text: text.into(),
+                edition: 0,
+                cursor: None,
+                answers: Some(answers),
+                urgent: false,
+            },
+        );
+        goes_on(&mut world, 1);
+        assert_eq!(world.screens.ends.get(&draft), Some(&phone_core::End::Done));
+        assert_eq!(
+            world.room().facts().answers.as_ref().map(|reply| reply.seq),
+            Some(answers)
+        );
+    }
+    world.says_into(WritingField::Message(field), None);
+    goes_on(&mut world, 10);
+    let jobs = &world.speaker.studios[&0].jobs;
+    assert_eq!(jobs.len(), 1);
+    assert_eq!(
+        jobs.values().next().unwrap().bias["terms"],
+        json!([{"text": "Mila", "weight": 1}])
+    );
 }
 
 #[test]
@@ -118,7 +219,7 @@ fn what_isnt_text_yet_when_the_phone_leaves_is_counted_as_lost() {
     assert_eq!(world.strip(&ada), Some(Strip::Working(id)));
     world.command(Kind::Leave(OnLeaving::Ask));
     world.settle();
-    world.command(Kind::Leave(OnLeaving::Yes));
+    world.remove_phone();
     world.run(SECOND);
     let app = world.screens.app.as_ref().expect("the first page");
     let told = app.signed_out.expect("the person has to know");
@@ -431,6 +532,35 @@ fn what_is_said_into_an_answer_goes_with_it() {
     assert!(world.recordings_on_the_disk().is_empty());
 }
 
+#[test]
+fn a_send_while_an_answer_is_being_transcribed_never_sends_only_the_typed_part() {
+    let (mut world, _, id) = on_a_question();
+    world.speaks_with(1);
+    world.speaker.studios.get_mut(&0).unwrap().takes = 10 * SECOND;
+    let typed = world.type_answer();
+    goes_on(&mut world, 1);
+    let field = WritingField::Question(id.as_str().into(), Words::Words);
+    world.says_into(field.clone(), None);
+    goes_on(&mut world, 1);
+    assert!(world.facts_of(&field).unwrap().strip.is_some());
+    world.send_the_answer();
+    goes_on(&mut world, 4);
+    assert!(
+        !world.truth.asked.ended.contains_key(&id),
+        "sent before transcription"
+    );
+    goes_on(&mut world, 15);
+    assert!(
+        !world.truth.asked.ended.contains_key(&id),
+        "sent automatically"
+    );
+    let all = format!("{typed} spoken1");
+    world.person.words.insert(all.clone());
+    world.send_the_answer();
+    goes_on(&mut world, 10);
+    assert_eq!(world.truth.asked.ended[&id].how, How::Answered(all));
+}
+
 /// The same for a note on a document.
 #[test]
 fn what_is_said_into_a_note_stands_in_it() {
@@ -486,6 +616,60 @@ fn what_is_said_into_a_note_stands_in_it() {
     world.on_notes(OnNotes::Discard(Draft::Note(key)));
     goes_on(&mut world, 5);
     assert!(world.recordings_on_the_disk().is_empty());
+}
+
+/// A screen begins the answer to a note before its first word, because only the field of a draft has a button. Without words it goes nowhere,
+/// and the spoken ones stand in it.
+#[test]
+fn an_answer_to_a_note_can_begin_with_spoken_words() {
+    let mut world = World::new(1, 9);
+    let mut fonso = String::new();
+    world.change_truth(|truth| {
+        truth.notes = true;
+        fonso = truth.hire(0);
+    });
+    world.speaks_with(1);
+    world.open();
+    world.run(10 * SECOND);
+    world.open_notes(&fonso);
+    goes_on(&mut world, 2);
+    world.shows_the_document(true);
+    goes_on(&mut world, 1);
+    let note = world.writes_a_note(Writes::Comment, Selected::Whole);
+    let note = note.expect("the note is there");
+    goes_on(&mut world, 1);
+    world.sends_the_notes();
+    goes_on(&mut world, 5);
+    let id = DraftId::from("the answer");
+    let document = Document::File {
+        fonso: fonso.as_str().into(),
+        path: crate::noting::path_of(&fonso),
+    };
+    let field = WritingField::Note(document, NoteField::Answer(id.clone()));
+    let text = |world: &World| {
+        let page = world.screens.notes.as_ref().expect("the page");
+        let mut answers = page.rows.values().flat_map(|row| &row.row.answers);
+        let its = answers.find(|answer| answer.draft.as_ref() == Some(&id));
+        its.map(|answer| answer.text.to_string())
+    };
+    assert_eq!(world.facts_of(&field), None);
+    world.on_notes(OnNotes::Answer {
+        id: id.clone(),
+        note,
+    });
+    goes_on(&mut world, 1);
+    assert!(world.facts_of(&field).is_some_and(|facts| facts.has_button));
+    world.on_notes(OnNotes::Send);
+    goes_on(&mut world, 5);
+    assert_eq!(text(&world).as_deref(), Some(""), "it's still a draft");
+    world.says_into(field.clone(), Some(0));
+    // The sheet closes, and the draft stays for its words.
+    world.on_notes(OnNotes::SheetClosed);
+    goes_on(&mut world, 10);
+    let said = text(&world).expect("the draft is there");
+    assert!(said.starts_with("spoken"), "{said}");
+    let facts = world.facts_of(&field).expect("it's on the screen");
+    assert_eq!((facts.strip, facts.edition), (None, 1));
 }
 
 /// The phone is full from any moment on, also from the one in which the words go into the field. They come once there's room.

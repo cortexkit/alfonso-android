@@ -73,8 +73,8 @@ internal fun what(kind: Kind = Kind.Consent, title: String? = null, prompt: Stri
 )
 
 internal fun page(who: Who?, computer: String, what: What?, options: List<Offer> = emptyList(), state: State = State.Open(null), signed: Signed? = null) = Page(
-    "el_1", Version(1), ChoicesVersion(1), state, Place.On(computer), who, null, filedBy = null, what, End.At(STEADY + 9 * MINUTE), null, Silence.NotSaid, emptyList(), null, null, null,
-    false, options, null, signed, null,
+    "el_1", Version(1), ChoicesVersion(1), state, Place.On(computer), who, filedBy = null, what, End.At(STEADY + 9 * MINUTE), null, Silence.NotSaid, emptyList(), null, null, null,
+    false, options, folderChoice = null, onlyDecline = null, signed = signed, keyNote = null, line = null,
 )
 
 private fun sampleParagraph(text: String) = Paragraph(listOf(Part.Words(text)))
@@ -279,6 +279,19 @@ internal fun sudo(state: State = State.Open(null), command: String = "apt-get in
     return page(
         fonso("Tally"), "home-pc", what(Kind.SecretUse), if (isOpen) signedNo else emptyList(), state,
         signed(Facts.SecretUse(SecretUse(listOf(request))), listOf(Switch("r1", true, false, null, null)), listOf(lengths[0]), "once", if (isOpen) Yes(lengths[0], listOf("r1"), false) else null),
+    )
+}
+
+internal fun programRequest(arguments: List<String>): Page {
+    val run = Wants.Program(
+        "Garden backup", "1", "restic", "/opt/homebrew/bin/restic", "/opt/homebrew/Cellar/restic/0.20.0/bin/restic",
+        arguments, "/Users/mila", "Back up the garden notebook.", "A new snapshot.", Undoable.Unknown,
+    )
+    val request = Request("r1", Use(run, false, asks("Juniper"), false, Vault(VAULT, "studio"), null, listOf(Lasts.Once), STEADY), null)
+    val once = lengths.first()
+    return page(
+        fonso("Juniper"), "studio", what(Kind.SecretUse), signedNo,
+        signed = signed(Facts.SecretUse(SecretUse(listOf(request))), listOf(Switch("r1", true, false, null, null)), listOf(once), "once", Yes(once, listOf("r1"), false)),
     )
 }
 

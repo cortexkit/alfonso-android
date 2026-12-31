@@ -6,9 +6,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use chat_files_fakes::{Photos, digest};
 use phone_core::chat_outbox::Outcome;
 use phone_core::phone_changes::Answer;
-use phone_core::phone_files::fakes::{Photos, digest};
 use phone_core::{Call, Millis};
 use serde_json::{Value, json};
 
@@ -87,6 +87,8 @@ pub struct Asked {
     pub chosen: BTreeMap<String, (Option<u64>, bool)>,
     /// The questions that want a verdict on a document, each with its review.
     pub reviews: BTreeMap<String, String>,
+    /// What the service names about other reviews on each question.
+    pub review_facts: BTreeMap<String, Value>,
     /// The questions that went to another Fonso, by their ids: the computer, and the record as it's read. No list has them.
     pub for_others: BTreeMap<String, (At, Value)>,
     /// What hangs on a question.
@@ -137,6 +139,9 @@ impl Asked {
         }
         if let Some(review) = self.reviews.get(id) {
             record["review"] = review.as_str().into();
+        }
+        if let Some(reviews) = self.review_facts.get(id) {
+            record["reviews"] = reviews.clone();
         }
         if let Some(Value::Object(members)) = self.proposals.get(id) {
             let record = record.as_object_mut().expect("an object");
@@ -435,6 +440,10 @@ impl Truth {
             "callosum.consent_key_status" => {
                 params(call, &[]);
                 self.guards.says_which_key(at, &self.asked.own_device)
+            }
+            "callosum.approval_key_standing" => {
+                params(call, &[]);
+                Answer::Body(bytes(&self.guards.approval_key_standing(at)))
             }
             "callosum.tap_key_status" => {
                 params(call, &[]);

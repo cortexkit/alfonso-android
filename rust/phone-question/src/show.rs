@@ -36,6 +36,7 @@ impl Page {
             previous: None,
             silence: None,
             document: None,
+            review_news: None,
             waiting: WaitingNotes::default(),
             proposal: None,
             answering: None,
@@ -111,6 +112,7 @@ impl Question {
                 .and_then(|record| record.previous.clone()),
             silence,
             document,
+            review_news: None,
             waiting: record.map_or_else(WaitingNotes::default, |its| self.waiting_notes(its)),
             proposal: self.proposes(record),
             answering,
@@ -523,6 +525,7 @@ impl Question {
 /// A photo of a question back that isn't there yet. The computer's own word for it comes with the thread.
 fn on_its_way_too(photo: &Photo) -> Attachment {
     Attachment {
+        review_news: None,
         title: Some(photo.name.as_str().into()),
         kind: AttachmentKind::File,
         mime: Some(photo.mime.as_str().into()),

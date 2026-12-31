@@ -69,6 +69,9 @@ enum class Kind {
     /** Changes something for a feature of the app, which this crate doesn't know. */
     OfAFeature,
 
+    /** Publishes signed permission records without starting another approval. */
+    PublishPermission,
+
     /** Opens a closed question again. */
     OpenAgain,
 

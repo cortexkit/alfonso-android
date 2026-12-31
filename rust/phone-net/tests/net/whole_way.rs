@@ -8,6 +8,8 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use chat_files::File;
+use chat_files_fakes::{Chat as FakeChat, ChatViews, Takes, digest};
 use chat_outbox::{Address as Chat, ComputerId, FileId};
 use phone_core::phone_alerts::Alerts;
 use phone_core::phone_devices::{
@@ -21,15 +23,13 @@ use phone_core::{
     PageInput, PhoneNetwork, Prompt, ProofAnswer, PushAddress, Refused, Signal, Sizes, Stage, Time,
     ToFonso, View, WhySignedOut, Zeroizing,
 };
-use phone_files::File;
-use phone_files::fakes::{Chat as FakeChat, ChatViews, Takes, digest};
 use phone_join::{
     Address, AndroidAnswer, Ask as Shows, Page, Phase, Proof, RandomBytes, Secret, SignInWith,
 };
 use phone_net::fakes::{
     CHATS, Device, FakeComputer, FakePhone, FakeService, Folder, MAILED, Offer,
 };
-use phone_net::fakes::{Reply, Seen};
+use phone_net::fakes::{Instead, Reply, Seen};
 use serde_json::{Value, json};
 use tokio::runtime::{Builder, Runtime};
 
@@ -471,6 +471,13 @@ impl App {
         Some(&leaving.step)
     }
 
+    fn removal_review(&self) -> Option<u64> {
+        match self.step()? {
+            LeavingStep::Reviewed { review, .. } => Some(*review),
+            _ => None,
+        }
+    }
+
     fn sees_ada(&mut self) {
         self.until("the first Fonso", |app| {
             app.fonsos == [Some("Ada".to_owned())] && app.stage() == Some(&Stage::Ready)
@@ -857,14 +864,89 @@ fn a_new_device_is_let_in_from_a_tapped_alert_with_the_real_driver() {
     app.cores.close(app.handle);
 }
 
+#[test]
+fn the_phone_keeps_an_unsigned_card_answer_until_the_removal_is_handed_off() {
+    let mut app = App::new(|| SignInWith::Email(Address::new("somebody@example.test")));
+    app.sees_ada();
+    let key = |app: &App| app.account.as_ref().map(|facts| facts.approvals.key);
+    app.until("a look at the key", |app| key(app) == Some(Key::ToSetUp));
+    app.command(Kind::Account(OnAccount::SetUp));
+    app.until("the registration", |app| key(app) == Some(Key::Ready));
+
+    app.service.somebody_joins("Mila’s phone");
+    app.command(Kind::Show(View::Account));
+    app.command(Kind::Account(OnAccount::AlertTapped));
+    app.until("an open card", |app| app.card().is_some());
+    let version = app.card().unwrap().version;
+    std::thread::sleep(Duration::from_millis(800));
+    app.on_card(OnCard::Tap(Tap {
+        version,
+        button: Button::Yes,
+    }));
+    let typing = State::Typing(Entry::Incomplete { missing: 12 });
+    app.until("an unsigned answer", |app| app.state() == Some(typing));
+
+    app.command(Kind::Leave(OnLeaving::Ask));
+    app.until("a reviewed removal", |app| app.removal_review().is_some());
+    assert_eq!(app.state(), Some(typing));
+    app.command(Kind::Leave(OnLeaving::Keep));
+    app.until("the closed removal sheet", |app| {
+        app.facts
+            .as_ref()
+            .is_some_and(|facts| facts.leaving.is_none())
+    });
+    assert_eq!(app.state(), Some(typing));
+
+    app.command(Kind::Leave(OnLeaving::Ask));
+    app.until("a new reviewed removal", |app| {
+        app.removal_review().is_some()
+    });
+    let review = app.removal_review().unwrap();
+    let draft = app.command_at(
+        Some(app.computer.key().to_hex().as_str().into()),
+        Kind::Draft {
+            field: Field::Fonso(ADA.into()),
+            text: "New unsent words".into(),
+            edition: 0,
+            cursor: None,
+            answers: None,
+            urgent: false,
+        },
+    );
+    app.until("the saved draft", |app| {
+        app.ends.contains(&(draft, End::Done))
+    });
+    app.command(Kind::RemovePhone(review));
+    app.until("the review of the new losses", |app| {
+        app.removal_review().is_some_and(|next| next > review)
+    });
+    assert_eq!(app.state(), Some(typing));
+    assert!(app.service.own_removal_requests().1.is_empty());
+
+    app.service.instead(
+        "device/removals/self",
+        Instead::refuses(409, "approver_changed"),
+    );
+    app.command(Kind::RemovePhone(app.removal_review().unwrap()));
+    app.until("a refusal after handoff", |app| {
+        matches!(app.step(), Some(LeavingStep::Refused(_))) && app.card().is_none()
+    });
+    assert_eq!(
+        app.prompts,
+        [PromptFor::SetUp, PromptFor::Leave].map(Prompt::Account)
+    );
+    assert_eq!(app.service.own_removal_requests().1.len(), 1);
+    app.cores.close(app.handle);
+}
+
 /// The account knows it, and the core can replace the store, because the driver has let go of it.
 #[test]
 fn a_phone_signs_out_with_the_real_driver_and_the_next_account_can_begin() {
     let mut app = App::new(|| SignInWith::Email(Address::new("somebody@example.test")));
     app.sees_ada();
     app.command(Kind::Leave(OnLeaving::Ask));
-    app.until("the question", |app| app.step() == Some(&LeavingStep::Asks));
-    app.command(Kind::Leave(OnLeaving::Yes));
+    app.until("the reviewed removal", |app| app.removal_review().is_some());
+    app.command(Kind::RemovePhone(app.removal_review().unwrap()));
     app.until("the end", |_| false);
     let enrollments = app.service.enrollments();
     let [(old_key, _)] = enrollments[..] else {
@@ -992,8 +1074,8 @@ fn a_phone_with_an_approval_key_signs_out_with_the_real_driver() {
     app.command(Kind::Account(OnAccount::SetUp));
     app.until("the registration", |app| key(app) == Some(Key::Ready));
     app.command(Kind::Leave(OnLeaving::Ask));
-    app.until("the question", |app| app.step() == Some(&LeavingStep::Asks));
-    app.command(Kind::Leave(OnLeaving::Yes));
+    app.until("the reviewed removal", |app| app.removal_review().is_some());
+    app.command(Kind::RemovePhone(app.removal_review().unwrap()));
     app.until("the end", |_| false);
     let all = [PromptFor::SetUp, PromptFor::Leave];
     assert_eq!(app.prompts, all.map(Prompt::Account));

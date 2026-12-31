@@ -29,11 +29,11 @@ object NoticeWords {
     }
 
     /** "✓ Resolved · The review is complete". */
-    fun resolved(resolved: Resolved): Sentence {
+    fun resolved(resolved: Resolved, now: Long, clock: Clock): Timed {
         // A service says it in one sentence. More than that would be a text of its own, and there's no place for one.
         val ours = resolved.read?.flatMap { it.lines }?.singleOrNull()
-        if (ours != null) return say(R.string.notices_resolved).then(ours.applicationSentence())
-        return nameOf(resolved.words)?.let { say(R.string.notices_resolved_with, it) } ?: say(R.string.notices_resolved)
+        if (ours != null) return ours.timedSentence(clock, now).let { Timed(say(R.string.notices_resolved).then(it.words), it.changesAt) }
+        return (nameOf(resolved.words)?.let { say(R.string.notices_resolved_with, it) } ?: say(R.string.notices_resolved)).always()
     }
 
     /** What it brings along, by its title. */

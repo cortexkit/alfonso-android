@@ -34,7 +34,8 @@ use chat_outbox::{ComputerId, FonsoId, Millis, Standing};
 use phone_question::QuestionId;
 use phone_views::ComputerKey;
 use phone_voice::{
-    Action, Call, CallId, Event, Field as Name, Found, Record, RecordingId, Strip, Voice,
+    Action, Call, CallId, Event, Field as Name, Found, HintContext, Record, RecordingId, Strip,
+    Voice,
 };
 
 use crate::calls;
@@ -257,6 +258,7 @@ impl Voicing {
         (id, place, cursor): (RecordingId, &Place, Option<u32>),
         fonso: FonsoId,
         computer: ComputerId,
+        hints: Option<HintContext>,
     ) {
         self.begins.insert(id.clone(), command);
         if let (Some(cursor), Place::Question(..) | Place::Note(..)) = (cursor, place) {
@@ -267,6 +269,7 @@ impl Voicing {
             field: place.name(),
             fonso,
             computer,
+            hints,
         });
     }
 

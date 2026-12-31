@@ -5,7 +5,7 @@ use std::time::Duration;
 use cortexkit_fed_client::CredentialStore as _;
 use cortexkit_fed_client::enrollment::{EnrollmentStore as _, PushSealProvider as _};
 use cortexkit_trust::KeyListState;
-use phone_core::{Leaving, Order, Report, Told};
+use phone_core::{LeavePreparationFailure, Leaving, Order, Report, Told};
 use phone_join::{
     Account, AccountWays, Action, AndroidAnswer, Answer, Ask, Event, JoinFailure, Page,
     RandomBytes, Refusal, Secret, SignInWith, Stopping, Trouble, Way,
@@ -665,6 +665,121 @@ fn waiting() -> (Scene, Person) {
 }
 
 #[test]
+fn numbered_removal_reads_enrollment_after_the_already_queued_join() {
+    let mut scene = Scene::still_and_empty();
+    let mut person = Person::new(&mut scene);
+    scene.order(Order::PrepareLeave(7));
+    assert_eq!(scene.next(), Report::LeavePrepared(7, Ok(false)));
+    assert_eq!(scene.service.own_removal_requests(), (0, vec![]));
+
+    person.signs_in(&mut scene);
+    assert!(matches!(person.orders.last(), Some(Action::Join { .. })));
+    scene.order(Order::PrepareLeave(8));
+    person.until_it(&mut scene, |person| {
+        person.heard.contains(&Report::LeavePrepared(8, Ok(false)))
+    });
+    assert!(scene.phone.store.account_pin().unwrap().is_some());
+    assert_eq!(scene.service.own_removal_requests(), (1, vec![]));
+
+    scene.order(Order::ConfirmLeave(7));
+    person.until_it(&mut scene, |person| {
+        person.heard.contains(&Report::Left(7, Leaving::Stale))
+    });
+    assert!(!scene.service.has_left(scene.phone.key()));
+    assert_eq!(scene.service.own_removal_requests(), (1, vec![]));
+
+    scene.order(Order::ConfirmLeave(8));
+    person.until_it(&mut scene, |person| {
+        person.heard.contains(&Report::Left(8, Leaving::Gone))
+    });
+    assert!(scene.service.has_left(scene.phone.key()));
+    let (challenges, removals) = scene.service.own_removal_requests();
+    assert_eq!((challenges, removals.len()), (1, 1));
+    assert_eq!(
+        person.heard_times(|report| matches!(report, Report::LeavingToSign(..))),
+        0
+    );
+}
+
+#[test]
+fn numbered_removal_retires_when_an_enrollment_installs_the_same_account() {
+    let (mut scene, mut person) = waiting();
+    scene.service.approves();
+    assert!(scene.phone.store.account_pin().unwrap().is_none());
+    scene.order(Order::PrepareLeave(8));
+    assert_eq!(scene.next(), Report::LeavePrepared(8, Ok(false)));
+    person.waits(&mut scene, 15);
+    person.until(&mut scene, |page| matches!(page, Page::NoComputer { .. }));
+    assert_eq!(
+        scene.phone.store.account_pin().unwrap().unwrap().0,
+        phone_net::fakes::ACCOUNT
+    );
+    assert!(scene.phone.store.read_pending().unwrap().is_none());
+
+    scene.order(Order::ConfirmLeave(8));
+    person.until_it(&mut scene, |person| {
+        person.heard.contains(&Report::Left(8, Leaving::Stale))
+    });
+    assert!(!scene.service.has_left(scene.phone.key()));
+    assert_eq!(scene.service.own_removal_requests(), (1, vec![]));
+    assert_eq!(
+        person.heard_times(|report| matches!(report, Report::LeavingToSign(..))),
+        0
+    );
+}
+
+#[test]
+fn numbered_removal_survives_a_poll_that_does_not_change_the_enrollment() {
+    let (mut scene, person) = waiting();
+    scene.service.approves();
+    scene.order(Order::PrepareLeave(8));
+    assert_eq!(scene.next(), Report::LeavePrepared(8, Ok(false)));
+    // The device is already listed, but the poll fails before learning that its enrollment can be installed.
+    scene
+        .service
+        .instead("device/enrollments", Instead::refuses(503, "busy"));
+    let join = person
+        .orders
+        .iter()
+        .find_map(|order| match order {
+            Action::Join { join, .. } => Some(*join),
+            _ => None,
+        })
+        .unwrap();
+    scene.order(Order::Joining(Action::AskAgain { join, errors: 0 }));
+    let polled = scene.next();
+    assert!(
+        matches!(&polled, Report::Joining(Event::Pending(number, _))
+        if *number == join),
+        "{polled:?}"
+    );
+    assert_eq!(asked(&scene, "device/enrollments"), 1);
+    assert!(scene.phone.store.account_pin().unwrap().is_none());
+    assert!(scene.phone.store.read_pending().unwrap().is_some());
+
+    scene.order(Order::ConfirmLeave(8));
+    assert_eq!(scene.next(), Report::Left(8, Leaving::Gone));
+    assert!(scene.service.has_left(scene.phone.key()));
+    let (challenges, removals) = scene.service.own_removal_requests();
+    assert_eq!((challenges, removals.len()), (1, 1));
+    scene.nothing();
+}
+
+#[test]
+fn cancelling_a_pending_enrollment_neither_prepares_nor_confirms_a_removal() {
+    let (mut scene, mut person) = waiting();
+    person.does(&mut scene, Event::StopWaiting);
+    person.until(&mut scene, |page| matches!(page, Page::SignIn { .. }));
+    assert_eq!(states(&scene), ["cancelled"]);
+    assert!(scene.phone.store.read_pending().unwrap().is_none());
+    assert_eq!(scene.service.own_removal_requests(), (0, vec![]));
+    assert_eq!(
+        person.heard_times(|report| matches!(report, Report::LeavingToSign(..) | Report::Left(..))),
+        0
+    );
+}
+
+#[test]
 fn what_each_refusal_means_while_the_phone_waits() {
     use JoinFailure::{Broken, NoConnection, Refused};
     let refuses = |status, code| Instead::refuses(status, code);
@@ -836,15 +951,21 @@ fn an_approved_phone_that_cant_join_leaves_using_the_waiting_request() {
     assert_eq!(asked(&scene, CHALLENGE), 0);
     let phone = scene.phone.key();
     scene.service.is_away(true);
-    scene.order(Order::Leave);
-    assert_eq!(scene.next(), Report::Left(Leaving::NotConfirmed));
+    scene.order(Order::PrepareLeave(1));
+    assert_eq!(
+        scene.next(),
+        Report::LeavePrepared(1, Err(LeavePreparationFailure::NotConfirmed))
+    );
     assert_eq!(asked(&scene, CHALLENGE), 0);
     assert!(!scene.service.has_left(phone));
 
     // The service only issues a challenge for the right account and key, even though no pin has been saved.
     scene.service.is_away(false);
-    scene.order(Order::Leave);
-    assert_eq!(scene.next(), Report::Left(Leaving::Gone));
+    scene.order(Order::PrepareLeave(2));
+    assert_eq!(scene.next(), Report::LeavePrepared(2, Ok(false)));
+    assert!(!scene.service.has_left(phone));
+    scene.order(Order::ConfirmLeave(2));
+    assert_eq!(scene.next(), Report::Left(2, Leaving::Gone));
     assert_eq!(asked(&scene, CHALLENGE), 1);
     assert!(scene.service.has_left(phone));
     scene.nothing();
@@ -856,8 +977,10 @@ fn leaving_without_a_pin_or_request_asks_no_account() {
     Person::new(&mut scene);
     assert!(scene.phone.store.account_pin().unwrap().is_none());
     assert!(scene.phone.store.read_pending().unwrap().is_none());
-    scene.order(Order::Leave);
-    assert_eq!(scene.next(), Report::Left(Leaving::Gone));
+    scene.order(Order::PrepareLeave(1));
+    assert_eq!(scene.next(), Report::LeavePrepared(1, Ok(false)));
+    scene.order(Order::ConfirmLeave(1));
+    assert_eq!(scene.next(), Report::Left(1, Leaving::Gone));
     assert_eq!(asked(&scene, "device/removals/self/challenge"), 0);
     scene.nothing();
 }

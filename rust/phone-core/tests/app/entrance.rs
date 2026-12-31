@@ -13,7 +13,10 @@ use phone_core::phone_join::{
     Account, Action, Answer as Page, CodeDigest, CodeRead, Event, JoinFailure, PairedAlready,
     PairingId, PairingResult, Pending, Progress, Refusal, Request, Route, Secret,
 };
-use phone_core::{Leaving, LinkId, Membership, Millis, Order, ProofAnswer, ProofNumber, Report};
+use phone_core::{
+    LeavePreparationFailure, Leaving, LinkId, Membership, Millis, Order, ProofAnswer, ProofNumber,
+    Report,
+};
 use phone_store::{KeyState, LibraryStore, OpenKey, Opening, Standing, computer_key, public_key};
 use serde_json::{Value, json};
 
@@ -52,6 +55,9 @@ pub struct Entrance {
     removed_while_joining: bool,
     /// What the service says when the phone wants to leave.
     pub leaves: Leaving,
+    /// `None` lets the test deliver the preparation reply itself.
+    pub leave_preparation: Option<Result<bool, LeavePreparationFailure>>,
+    leave_review: Option<u64>,
     /// The phone's request to join, by its time of day. The library keeps it across an end of the app.
     waits_since: Option<Millis>,
     handles: u32,
@@ -100,6 +106,8 @@ impl Default for Entrance {
             approval_unusable: false,
             removed_while_joining: false,
             leaves: Leaving::Gone,
+            leave_preparation: Some(Ok(false)),
+            leave_review: None,
             waits_since: None,
             handles: 0,
             codes: 0,
@@ -263,6 +271,7 @@ impl World {
     pub fn entrance_closes(&mut self) {
         self.entrance.pairing = None;
         self.entrance.signing.clear();
+        self.entrance.leave_review = None;
     }
 
     pub fn entrance_starts_over(&mut self) {
@@ -286,20 +295,42 @@ impl World {
         match order {
             Order::Joining(action) => self.does_action(action),
             Order::Proof { proof, answer } => self.has_proof(proof, answer),
-            Order::Leave => {
-                let end = self.entrance.leaves.clone();
+            Order::PrepareLeave(review) => {
+                let result = self.entrance.leave_preparation.clone();
+                self.entrance.leave_review =
+                    result.as_ref().is_none_or(Result::is_ok).then_some(review);
+                if let Some(result) = result {
+                    self.tell(Report::LeavePrepared(review, result));
+                }
+            }
+            Order::ForgetLeave(review) => {
+                self.entrance
+                    .leave_review
+                    .take_if(|number| *number == review);
+            }
+            Order::ConfirmLeave(review) => {
+                let ready = self
+                    .entrance
+                    .leave_review
+                    .take_if(|number| *number == review)
+                    .is_some();
+                let end = if ready {
+                    self.entrance.leaves.clone()
+                } else {
+                    Leaving::Stale
+                };
                 if end == Leaving::Gone && self.entrance.waits_since.is_some() {
                     // This is the service's state. The saved request stays until the phone hears the answer or asks again.
                     self.entrance.removed_while_joining = true;
                 }
                 self.put(
                     self.now() + 2 * self.delay,
-                    Happening::AtPhoneAnyway(Report::Left(end)),
+                    Happening::AtPhoneAnyway(Report::Left(review, end)),
                 );
             }
             Order::MembersChanged => self.reads_the_members(),
             // Whoever asks for the signature looks at the orders, and so does whoever changes the name.
-            Order::SignLeaving(_) | Order::Named(_) => {}
+            Order::SignLeaving(..) | Order::Named(_) => {}
             other => unreachable!("{other:?}"),
         }
     }

@@ -6,6 +6,13 @@ calls. The Fonsos, texts and ids in them are invented there. The files are byte 
 README of each folder there says what each file is about. `work-row-v1`, `agent-details-v2` and `agent-persona-v1` are from the
 commit `e4355ad1bd` (version 0.1.1, not under a tag yet).
 
+`work-row-program-cause-0110` comes from Agent Coordination 0.1.10, tag `work-row-v1.2` (`8a47f680`).
+It records a failed task with a second reason from the program that ran it.
+
+`agent-details-v1/waiting-launch.json` records a task waiting for a model. The answer names it both in the unpaged waiting list
+and in the work history, but gives the reason and next attempt only in the waiting list. It is of the tag `agent-details-vectors-v2.1`
+(`374564b306`), which has `waits_for` beside `reason`.
+
 `SHA256SUMS` has their checksums: `shasum -a 256 -c SHA256SUMS` in this folder.
 
 Don't edit a file to make a test pass; copy a newer one, and change the commit here and `SHA256SUMS`.

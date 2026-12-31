@@ -8,7 +8,7 @@ use phone_merge::Millis;
 use crate::{
     answer::ReadDetails,
     automations::{AskId, Automations, Now},
-    held::{Held, State},
+    held::{Held, Off, Resume, State},
     lane::Clock,
     limits,
     page::is_silent,
@@ -24,6 +24,7 @@ struct Mark {
     state: State,
     version: Option<i64>,
     last_run: Option<LastRun>,
+    resume: Option<Resume>,
 }
 
 impl Mark {
@@ -32,6 +33,10 @@ impl Mark {
             state: row.state.clone(),
             version: row.version,
             last_run: row.last_run.clone(),
+            resume: match row.off {
+                Off::Resume(status) => Some(status),
+                _ => None,
+            },
         }
     }
 }
@@ -138,6 +143,14 @@ impl Automations {
     /// Why an automation is off, or why its last run failed when that is the state on the sheet.
     pub fn standing_explanation(&self, sheet: &Sheet, view: &View<'_>) -> Option<Trouble> {
         let row = &self.sheet.as_ref()?.row;
+        // The link beside Resume already explains that the automation needs approval.
+        if row.off == Off::Resume(Resume::Card)
+            && self
+                .refused_changes()
+                .any(|(key, _, id)| key == &sheet.card.key && id.is_some())
+        {
+            return None;
+        }
         match &sheet.card.standing {
             Standing::AfterMove { says } => row
                 .off_reasons

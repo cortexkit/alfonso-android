@@ -21,6 +21,8 @@ use crate::phone::Down;
 use crate::pieces::To;
 
 pub mod cards;
+pub mod catalog;
+pub mod worded;
 
 /// Random numbers that are the same in every run (SplitMix64), and what can be made of them.
 pub struct Random {
@@ -642,7 +644,7 @@ impl FeaturePages {
         let record = format!("{page:?}");
         let page = OfFeature::Page {
             follows: None,
-            page,
+            page: Box::new(page),
         };
         let bytes = self.sent.writes(Down {
             next,
@@ -1281,7 +1283,7 @@ fn large_run(random: &mut Random) -> [Large; 3] {
         };
         let feature = Some(OfFeature::Page {
             follows: (revision > 1).then(|| revision - 1),
-            page: phone_all::Page::Run(page.clone()),
+            page: Box::new(phone_all::Page::Run(page.clone())),
         });
         Down {
             next,

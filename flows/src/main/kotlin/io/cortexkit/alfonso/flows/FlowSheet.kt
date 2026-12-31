@@ -27,6 +27,7 @@ import io.cortexkit.alfonso.bridge.automations.Sheet as OneFlowInFull
 import io.cortexkit.alfonso.bridge.automations.Tapped
 import io.cortexkit.alfonso.bridge.causes.Quoted
 import io.cortexkit.alfonso.bridge.causes.Trouble
+import io.cortexkit.alfonso.bridge.features.HeldAutomation
 import io.cortexkit.alfonso.bridge.features.OnAutomations
 import io.cortexkit.alfonso.ui.Action
 import io.cortexkit.alfonso.ui.ActionRow
@@ -47,8 +48,10 @@ import io.cortexkit.alfonso.ui.RowsCard
 import io.cortexkit.alfonso.ui.Sheet
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
+import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.Standing
 import io.cortexkit.alfonso.ui.StandingLine
+import io.cortexkit.alfonso.ui.Stands
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Wash
@@ -72,9 +75,11 @@ import io.cortexkit.alfonso.words.TroubleWords
 /**
  * One flow in full, over whatever list it was opened from. When it's about to be uninstalled, the question takes the place of all this, and "Cancel"
  * brings it back as it was.
+ *
+ * @param leads to the review that this one waits for.
  */
 @Composable
-internal fun FlowSheet(sheet: OneFlowInFull, page: io.cortexkit.alfonso.bridge.features.AutomationsPage, names: Names, actions: TroubleActions?, does: (OnAutomations) -> Unit, goes: (ToFlows) -> Unit) {
+internal fun FlowSheet(sheet: OneFlowInFull, page: io.cortexkit.alfonso.bridge.features.AutomationsPage, names: Names, actions: TroubleActions?, does: (OnAutomations) -> Unit, goes: (ToFlows) -> Unit, leads: (HeldAutomation) -> Unit) {
     val words = names.words
     val card = sheet.card
     val state = rememberPage(card.key)
@@ -129,7 +134,7 @@ internal fun FlowSheet(sheet: OneFlowInFull, page: io.cortexkit.alfonso.bridge.f
             else if (sheet.details == Details.Reading) item("details") { RowsCard { Row(say(stands), start = Start.AWheel) } }
             else note(say(stands))
         }
-        item("buttons") { Column { Buttons(sheet, names, actions, does) } }
+        item("buttons") { Column { Buttons(sheet, names, actions, does, goes, leads) } }
         page.standingExplanation?.takeIf { it.details != null }?.let { cause ->
             item("copy details") {
                 Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 10.dp)) { TroubleCopyDetails(cause, actions) }
@@ -146,9 +151,10 @@ private fun rememberText(text: String?) = remember(text) { text?.let(::revealed)
 private fun Head(sheet: OneFlowInFull, names: Names, cause: Trouble?, actions: TroubleActions?) = Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp), Arrangement.spacedBy(8.dp)) {
     val card = sheet.card
     Paragraph(exact(card.key.id), Letters.Code, Tone.Soft)
-    val runFailed = card.standing == io.cortexkit.alfonso.bridge.automations.Standing.LastRunFailed
-    val standing = if (runFailed && cause != null) sayCause(cause.says) else say(names.words.standing(card))
-    StandingLine(Standing(standsOf(card.standing), standing))
+    val isHeld = card.key in names.held
+    val runFailed = !isHeld && card.standing == io.cortexkit.alfonso.bridge.automations.Standing.LastRunFailed
+    val standing = if (runFailed && cause != null) sayCause(cause.says) else say(if (isHeld) off else names.words.standing(card))
+    StandingLine(Standing(if (isHeld) Stands.Idle else standsOf(card.standing), standing))
     if (cause != null) TroubleLines(cause.copy(details = null), actions, inCard = true, showSays = !runFailed)
     else names.words.moved(sheet)?.let { Paragraph(say(it)) }
     card.does.shown()?.let { Paragraph(own(it), Letters.Second) }
@@ -225,18 +231,24 @@ private fun toneOf(install: Install): Tone = when (install.state) {
 
 /** What can be done, and what became of the last tap. While something is under way only that stands there, because nothing else can be done with this flow. */
 @Composable
-private fun ColumnScope.Buttons(sheet: OneFlowInFull, names: Names, actions: TroubleActions?, does: (OnAutomations) -> Unit) {
+private fun ColumnScope.Buttons(sheet: OneFlowInFull, names: Names, actions: TroubleActions?, does: (OnAutomations) -> Unit, goes: (ToFlows) -> Unit, leads: (HeldAutomation) -> Unit) {
     val card = sheet.card
     val tapped = card.tapped
     val presses = { what: Does -> does(OnAutomations.Press(card.key, what)) }
     if (tapped is Tapped.UnderWay) return OneButton(say(names.words.tapped(tapped, card.key.computer)), tapped.action, null, Press.UnderWay) {}
     if (tapped != null) Wash(null, Sign.Warning) {
-        val cause = names.changeExplanations[card.key]
-        if (cause != null) TroubleLines(cause, actions, inCard = true)
-        else Paragraph(say(names.words.tapped(tapped, card.key.computer)), tone = Tone.Ink)
+        val refusal = names.changeExplanations[card.key]
+        if (refusal == null) Paragraph(say(names.words.tapped(tapped, card.key.computer)), tone = Tone.Ink)
+        else {
+            TroubleLines(refusal.trouble, actions, inCard = true)
+            refusal.approval?.let { id ->
+                TextLink(say(R.string.voice_open_card), { goes(ToFlows.Approval(card.key.computer, id)) })
+            }
+        }
     }
-    val offered = listOfNotNull(Does.Pause.takeIf { card.offer.pause }, Does.Resume.takeIf { card.offer.resume }, Does.Uninstall.takeIf { card.offer.uninstall })
-    for (one in offered) OneButton(say(names.words.action(one)), one, names.words.note(one)?.let { say(it) }, Press.Yes) { presses(one) }
+    val held = names.held[card.key]
+    val offered = listOfNotNull(Does.Pause.takeIf { card.offer.pause }, Does.Resume.takeIf { card.offer.resume || held != null }, Does.Uninstall.takeIf { card.offer.uninstall })
+    for (one in offered) if (one == Does.Resume && held != null) HeldHere(held, actions) { leads(held) } else OneButton(say(names.words.action(one)), one, names.words.note(one)?.let { say(it) }, Press.Yes) { presses(one) }
 }
 
 @Composable

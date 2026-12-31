@@ -4,8 +4,8 @@ use phone_call::{Action, Doing, Event, Gate, Outcome, Side, State, WatchId, Why}
 use serde_json::{Value, json};
 
 use crate::support::{
-    CALL, FONSO, MAC, MINUTE, Phone, SECOND, SECRET, granted, offer, refused, selected, started,
-    token, watch_says, words,
+    CALL, FONSO, MAC, MINUTE, Phone, SECOND, SECRET, granted, offer, refused, started, token,
+    watch_says, words,
 };
 
 #[test]
@@ -58,7 +58,6 @@ fn mute_counts_from_the_first_sound_on() {
         assert!(phone.page().is_muted);
         if phone.asked("realtime.token").is_none() && phone.watch.is_none() {
             phone.answers("head_reader.grant", granted(CALL, FONSO));
-            phone.answers("route.select", selected());
             phone.does(Event::Offer(CALL, Some(offer())));
             phone.does(Event::LineStored(CALL));
         }

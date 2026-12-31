@@ -784,14 +784,19 @@ sealed class Kind {
     }
 
     /**
-     * The person signs out, one step after the other. It's done at once, and what comes of it stands in
-     * [AppFacts.leaving]. "Sign in again" is the same.
+     * Open, refresh or close the phone's sign-out sheet, or take its numbered local sign-out offer. "Sign in again"
+     * opens the same sheet.
      *
      * Given to the next core, a [OnLeaving.Yes] and an [OnLeaving.Anyway] are only an [OnLeaving.Ask] again: the person
      * decides about what is true then.
      */
     data class Leave(val step: OnLeaving) : Kind() {
         override fun toString() = "Leave(..)"
+    }
+
+    /** Confirm only the phone removal shown by this review. A press repeated to a new core only opens the sheet. */
+    data class RemovePhone(val review: Long) : Kind() {
+        override fun toString() = "RemovePhone(..)"
     }
 
     /**
@@ -848,6 +853,68 @@ sealed class Kind {
     data class PhoneSpeech(val phoneSpeech: io.cortexkit.alfonso.bridge.PhoneSpeech) : Kind() {
         override fun toString() = "PhoneSpeech(..)"
     }
+
+    /**
+     * Send only the words and note the person chose to report. This is not a tap on a live row: send it without a
+     * computer or page revision. Never give it to the next core.
+     */
+    data class ReportContent(val contentReport: ContentReport) : Kind() {
+        override fun toString() = "ReportContent(..)"
+    }
+}
+
+/**
+ * A report the person has explicitly submitted. It must not be written to the record or to restart storage.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+data class ContentReport(
+    /** A fresh 16-byte random identifier encoded as 32 lowercase hexadecimal characters. */
+    val id: String,
+    /** The reason the person selected. */
+    val reason: ReportReason,
+    /** The selected text exactly as it is to be sent, at most 2,000 Unicode code points and not blank. */
+    val words: String,
+    /** The optional explanation exactly as entered, at most 1,000 Unicode code points. Empty if none was entered. */
+    val note: String,
+) {
+    override fun toString() = "ContentReport(..)"
+}
+
+/** Why the person chose to report the selected text. */
+enum class ReportReason {
+    /** Sexual content. */
+    Sexual,
+
+    /** Hateful content. */
+    Hate,
+
+    /** Violent content. */
+    Violence,
+
+    /** Illegal content. */
+    Illegal,
+
+    /** Deceptive content. */
+    Deceptive,
+
+    /** None of the other reasons fit. */
+    Other,
+}
+
+/** The service's answer, without any text from it. */
+enum class ReportStatus {
+    /** The service acknowledged the report. */
+    Sent,
+
+    /** The service refused a report with a retry delay of at least one hour. */
+    Limited,
+
+    /** The service is temporarily unavailable or refused a report with no long retry delay. */
+    Later,
+
+    /** The report was not allowed locally, was refused by the service, or was not acknowledged. */
+    Failed,
 }
 
 /** Device information used only when writing app sentences. */
@@ -1289,6 +1356,9 @@ sealed interface End {
         /** A code or a word with which the computer has answered, and which doesn't settle it. */
         val word: String?,
     ) : End
+
+    /** The end of an explicit content report, whether or not a request went out. */
+    data class ContentReported(val reportStatus: ReportStatus) : End
 }
 
 /** Why a command was refused. The screens have the sentences. */
@@ -1374,6 +1444,9 @@ sealed interface Refused {
      * it's offered.
      */
     data object NotTakenBack : Refused
+
+    /** The computer could not recover the complete message. This retry did not send anything. */
+    data object RetryIncomplete : Refused
 }
 
 /** What is new on a page. */

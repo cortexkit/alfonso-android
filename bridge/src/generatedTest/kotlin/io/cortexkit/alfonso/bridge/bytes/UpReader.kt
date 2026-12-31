@@ -52,6 +52,9 @@ internal class UpReader() {
     private var cachedDevices: DevicesUpReader? = null
     internal val devices: DevicesUpReader
         get() = cachedDevices ?: DevicesUpReader(this).also { cachedDevices = it }
+    private var cachedDisplay: DisplayUpReader? = null
+    internal val display: DisplayUpReader
+        get() = cachedDisplay ?: DisplayUpReader(this).also { cachedDisplay = it }
     private var cachedDocuments: DocumentsUpReader? = null
     internal val documents: DocumentsUpReader
         get() = cachedDocuments ?: DocumentsUpReader(this).also { cachedDocuments = it }
@@ -124,6 +127,9 @@ internal class UpReader() {
     private var cachedSecrets: SecretsUpReader? = null
     internal val secrets: SecretsUpReader
         get() = cachedSecrets ?: SecretsUpReader(this).also { cachedSecrets = it }
+    private var cachedSentences: SentencesUpReader? = null
+    internal val sentences: SentencesUpReader
+        get() = cachedSentences ?: SentencesUpReader(this).also { cachedSentences = it }
     private var cachedSetup: SetupUpReader? = null
     internal val setup: SetupUpReader
         get() = cachedSetup ?: SetupUpReader(this).also { cachedSetup = it }

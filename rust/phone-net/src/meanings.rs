@@ -12,9 +12,10 @@ use cortexkit_fed_client::{
 use fed_core::frame::CallFrameKind;
 use fed_core::remote_pair_batch::TargetCode;
 use phone_causes::Reasons;
+use phone_core::phone_permissions::Why;
 use phone_core::{
-    ChangeEnd, ChatRefusal, ComputerKey, Leaving, NotRun, Refusal, RefusalDetail, Said,
-    UnknownCause, WatchEnd,
+    ChangeEnd, ChatRefusal, ComputerKey, LeavePreparationFailure, Leaving, NotRun, Refusal,
+    RefusalDetail, Said, UnknownCause, WatchEnd,
 };
 use phone_join::{
     ConfirmResult, JoinFailure, Millis, OfferState, PairingResult, Refusal as JoinRefusal,
@@ -33,8 +34,8 @@ const ANSWER_TOO_LARGE: &str = "fed_body_too_large";
 /// How one call of a reading ended when it brought no answer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum NoAnswer {
-    /// What the refusal means, and its code.
-    Refused(Refusal, String),
+    /// What the refusal means, its code, and the reason beside it, unread.
+    Refused(Refusal, String, Option<Why>),
     TooSlow,
     Failed,
     /// The session takes nothing any more. Its end is what has to be reported, and not that of the call.
@@ -81,6 +82,10 @@ impl Refused<'_> {
             },
         )
     }
+
+    fn why(&self) -> Option<Why> {
+        Why::of_detail(self.detail?.get().as_bytes())
+    }
 }
 
 /// The answer to one call that changes nothing.
@@ -90,8 +95,11 @@ pub(crate) fn answer(result: Result<Terminal, OriginCallError>) -> Result<Vec<u8
         Ok(terminal) => Err(match serde_json::from_slice::<Refused>(&terminal.body) {
             // The computer has a clock for the same call, and it can be the first one to run out.
             Ok(refused) if refused.code == "fed_deadline" => NoAnswer::TooSlow,
-            Ok(refused) => NoAnswer::Refused(refused.meaning(), refused.code),
-            Err(_) => NoAnswer::Refused(Refusal::NotNow, String::new()),
+            Ok(refused) => {
+                let (meaning, why) = (refused.meaning(), refused.why());
+                NoAnswer::Refused(meaning, refused.code, why)
+            }
+            Err(_) => NoAnswer::Refused(Refusal::NotNow, String::new(), None),
         }),
         Err(error) => Err(no_answer(&error)),
     }
@@ -140,7 +148,11 @@ pub(crate) fn chat_answer(
             Some(ChatRefusal::Service { code, detail, .. }) if is_no_way(&code) => {
                 NoChatAnswer::WayLost(
                     match reasons_for(&terminal, detail.as_ref(), computer, service) {
-                        Some(reasons) => ChatRefusal::NotThere { code, reasons },
+                        Some(reasons) => ChatRefusal::NotThere {
+                            code,
+                            detail: detail.map(Box::new),
+                            reasons,
+                        },
                         None => ChatRefusal::WayLost(code),
                     },
                 )
@@ -207,7 +219,7 @@ fn no_answer(error: &OriginCallError) -> NoAnswer {
         OriginCallError::SessionClosed => NoAnswer::SessionOver,
         // Not in the list of operations, or there as one that changes something.
         OriginCallError::MutationRequired | OriginCallError::SurfaceUnsupported => {
-            NoAnswer::Refused(Refusal::NotAllowed, NOT_OFFERED.to_owned())
+            NoAnswer::Refused(Refusal::NotAllowed, NOT_OFFERED.to_owned(), None)
         }
         OriginCallError::OutcomeUnknown { cause, .. } => match cause {
             Cause::DeadlinePassed => NoAnswer::TooSlow,
@@ -540,33 +552,61 @@ fn own(error: &StoreError) -> Option<&phone_store::Error> {
 
 /// How it has ended that this phone takes itself off its account. After an error, nothing has changed.
 pub(crate) fn left(end: Result<OwnRemoval, ApprovalError>) -> Leaving {
-    let word = match end {
-        Ok(OwnRemoval::Removed) => return Leaving::Gone,
+    match end {
+        Ok(OwnRemoval::Removed) => Leaving::Gone,
         // Without a connection nothing has changed. But for the person it's the same as an answer that got lost: they can only try
         // again, or sign out without the account's word.
-        Ok(OwnRemoval::Unconfirmed { .. }) | Err(ApprovalError::Transport) => {
-            return Leaving::NotConfirmed;
-        }
+        Ok(OwnRemoval::Unconfirmed { .. }) => Leaving::NotConfirmed,
         // The service says this of a phone that is gone, and also of one that has named the wrong one of its two keys.
-        Err(ApprovalError::Refused(refusal)) if refusal.code == "removal_not_found" => {
-            return Leaving::NotConfirmed;
+        Err(error) if no_removal_answer(&error) => Leaving::NotConfirmed,
+        Err(ApprovalError::Signer(SignerError::Cancelled)) => Leaving::Cancelled,
+        Err(error) => Leaving::Refused(leave_refusal(&error).to_owned()),
+    }
+}
+
+pub(crate) fn leave_preparation_failed(error: &ApprovalError) -> LeavePreparationFailure {
+    if no_removal_answer(error) {
+        LeavePreparationFailure::NotConfirmed
+    } else {
+        LeavePreparationFailure::Refused(leave_refusal(error).to_owned())
+    }
+}
+
+pub(crate) fn confirmed_leave(end: Result<OwnRemoval, ApprovalError>) -> Leaving {
+    // The same refusal in Ok(Unconfirmed) cannot tell whether an earlier signed request counted.
+    match end {
+        Err(ApprovalError::TooLate | ApprovalError::PreparedRemovalMismatch) => Leaving::Stale,
+        Err(ApprovalError::Refused(refusal))
+            if matches!(
+                refusal.code,
+                "challenge_expired" | "challenge_spent" | "removal_changed"
+            ) =>
+        {
+            Leaving::Stale
         }
-        Err(ApprovalError::Refused(refusal)) => refusal.code,
-        Err(ApprovalError::Terminal(_)) => "account_deleted",
-        Err(ApprovalError::Signer(SignerError::Cancelled)) => return Leaving::Cancelled,
-        Err(ApprovalError::Signer(SignerError::KeyLost)) => "key_lost",
-        Err(
-            ApprovalError::Signer(SignerError::Failed)
-            | ApprovalError::WrongSignature
-            | ApprovalError::DeviceKey,
-        ) => "not_signed",
-        Err(ApprovalError::TooLate) => "too_late",
-        Err(ApprovalError::InvalidReply) => "invalid_reply",
-        Err(ApprovalError::AppTooOld) => "client_too_old",
+        end => left(end),
+    }
+}
+
+fn no_removal_answer(error: &ApprovalError) -> bool {
+    matches!(error, ApprovalError::Transport)
+        || matches!(error, ApprovalError::Refused(refusal) if refusal.code == "removal_not_found")
+}
+
+fn leave_refusal(error: &ApprovalError) -> &'static str {
+    match error {
+        ApprovalError::Refused(refusal) => refusal.code,
+        ApprovalError::Terminal(_) => "account_deleted",
+        ApprovalError::Signer(SignerError::KeyLost) => "key_lost",
+        ApprovalError::Signer(SignerError::Failed)
+        | ApprovalError::WrongSignature
+        | ApprovalError::DeviceKey => "not_signed",
+        ApprovalError::TooLate => "too_late",
+        ApprovalError::InvalidReply => "invalid_reply",
+        ApprovalError::AppTooOld => "client_too_old",
         // Also for errors that a later version of the library brings.
-        Err(_) => "failed",
-    };
-    Leaving::Refused(word.to_owned())
+        _ => "failed",
+    }
 }
 
 /// How a pairing has ended, and whether the phone was connected to its account's service then.
@@ -666,6 +706,21 @@ pub(crate) fn offered(
 mod tests {
     use super::*;
     use phone_store::Error;
+
+    #[test]
+    fn a_prepared_removal_mismatch_spends_only_a_known_failed_attempt() {
+        // The driver normally rejects a changed target before the SDK gets as far as the binding check.
+        assert_eq!(
+            confirmed_leave(Err(ApprovalError::PreparedRemovalMismatch)),
+            Leaving::Stale
+        );
+        assert_eq!(
+            confirmed_leave(Ok(OwnRemoval::Unconfirmed {
+                cause: ApprovalError::PreparedRemovalMismatch,
+            })),
+            Leaving::NotConfirmed
+        );
+    }
 
     #[test]
     fn a_wait_that_the_service_names_becomes_a_moment() {

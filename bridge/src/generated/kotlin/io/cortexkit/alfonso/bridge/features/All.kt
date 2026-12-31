@@ -99,6 +99,9 @@ sealed interface Input {
 
     /** Of `pages.restore`. */
     data class Restore(val onRestore: OnRestore) : Input
+
+    /** Of `pages.computerDevices`. */
+    data class ComputerDevices(val onComputerDevices: OnComputerDevices) : Input
 }
 
 /** Opens the page of a feature: a page that the core carries without knowing it. */
@@ -192,6 +195,9 @@ sealed interface Open {
 
     /** Of `pages.restore`. */
     data class Restore(val openRestore: OpenRestore) : Open
+
+    /** Of `pages.computerDevices`. */
+    data class ComputerDevices(val openComputerDevices: OpenComputerDevices) : Open
 }
 
 /** The page of a feature, always whole. */
@@ -285,4 +291,7 @@ internal sealed interface Page {
 
     /** Of `pages.restore`. */
     data class Restore(val restorePage: RestorePage) : Page
+
+    /** Of `pages.computerDevices`. */
+    data class ComputerDevices(val computerDevicesPage: ComputerDevicesPage) : Page
 }

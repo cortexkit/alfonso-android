@@ -13,10 +13,10 @@ field “Name, Harbour-letters”  16,464.7 328x100.7
     22,464.7 66.3x34.7 Name
 heading “Persona”  22,577.3 93x34.7
     22,577.3 93x34.7 Persona
-button “SWE head, Built in.”  16,617 328x67
+button “SWE head, Built in.”  16,617 328x57
     32,629 126x37 SWE head
     32,666 82.3x34.7 Built in.
-button “Cancel”  16,686 328x48
-    138.7,692 82.7x36 Cancel
+button “Cancel”  16,676 328x48
+    138.7,682 82.7x36 Cancel
 button “Hire Harbour-letters”  16,734 328x48
     57.7,740 245x36 Hire Harbour-letters

@@ -92,11 +92,11 @@ pub enum OfFeature {
         /// The revision of the page that this one is compared with. A piece that is the same as there is left out. `None` when nothing is
         /// left out.
         follows: Option<u64>,
-        /// The page.
-        page: Page,
+        /// The page. Both are large and of different size, so each stands by itself.
+        page: Box<Page>,
     },
     /// For [`Given::Opens`].
-    Opens(Open),
+    Opens(Box<Open>),
 }
 
 impl Down {
@@ -111,10 +111,12 @@ impl Down {
                 let page = page.clone().and_then(|page| Page::of(name, page));
                 page.map(|page| OfFeature::Page {
                     follows: None,
-                    page,
+                    page: Box::new(page),
                 })
             }
-            Given::Opens { feature, what } => Open::of(feature, what.clone()).map(OfFeature::Opens),
+            Given::Opens { feature, what } => {
+                Open::of(feature, what.clone()).map(|open| OfFeature::Opens(Box::new(open)))
+            }
             _ => None,
         };
         Self {

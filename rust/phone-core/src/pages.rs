@@ -2,12 +2,12 @@
 
 use std::fmt;
 
+use chat_files::{File, Limits, Progress};
 use chat_outbox::{FileId, FileTrouble, Message, MessageId};
 use phone_approval::{Allow, RowsId, Tap as ApprovalTap, TextId, Version};
 use phone_chat::{Aim, Goal, Key, Level, Window};
 use phone_deletion::HoldId;
 use phone_devices::{CardId, Tap as CardTap, Typed, Version as CardVersion};
-use phone_files::{File, Limits, Progress};
 use phone_join::{Secret, SignInWith};
 use phone_question::Field as QuestionField;
 use phone_views::{ApprovalKey, ComputerKey, FonsoId, Millis, QuestionId, RoomId};
@@ -396,6 +396,13 @@ pub enum OnApproval {
     RowsWereRead(RowsId),
     /// They want the card to be read again, its text to be opened again, or what the ticks allow to be asked for again.
     LookAgain,
+    /// They choose a folder without answering the card.
+    ChooseFolder {
+        /// The version of the page on which the folder was shown.
+        version: Version,
+        /// The option id for the folder.
+        option: String,
+    },
 }
 
 /// Without what was typed or chosen.
@@ -540,7 +547,7 @@ pub enum OnMessage {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RoomsFacts {
     /// The posts in their order.
-    pub posts: Vec<Message>,
+    pub posts: Vec<phone_views::RoomPost>,
     /// Posts of another version of the app, whose words this one can't read. They can only be deleted.
     pub unreadable: Vec<MessageId>,
 }

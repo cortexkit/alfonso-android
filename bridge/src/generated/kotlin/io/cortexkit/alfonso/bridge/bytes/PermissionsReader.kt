@@ -35,6 +35,8 @@ import io.cortexkit.alfonso.bridge.flat.InPermissionsNote as FlatInPermissionsNo
 import io.cortexkit.alfonso.bridge.flat.InPermissionsNoteVariant as FlatInPermissionsNoteVariant
 import io.cortexkit.alfonso.bridge.flat.InPermissionsOtherRow as FlatInPermissionsOtherRow
 import io.cortexkit.alfonso.bridge.flat.InPermissionsPage as FlatInPermissionsPage
+import io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionIdentity as FlatInPermissionsPermissionIdentity
+import io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionIdentityVariant as FlatInPermissionsPermissionIdentityVariant
 import io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionText as FlatInPermissionsPermissionText
 import io.cortexkit.alfonso.bridge.flat.InPermissionsPlace as FlatInPermissionsPlace
 import io.cortexkit.alfonso.bridge.flat.InPermissionsPlaceState as FlatInPermissionsPlaceState
@@ -85,6 +87,7 @@ import io.cortexkit.alfonso.bridge.permissions.Note as NoteOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.Offer as OfferOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.OtherRow as OtherRowOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.Page as PageOfPermissions
+import io.cortexkit.alfonso.bridge.permissions.PermissionIdentity as PermissionIdentityOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.PermissionText as PermissionTextOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.Place as PlaceOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.PlaceState as PlaceStateOfPermissions
@@ -117,6 +120,7 @@ internal class PermissionsReader(private val all: DownReader) {
     private val inPermissionsAskingAskQuestion = FlatInPermissionsQuestion()
     private val inPermissionsAskingCantReadComputer = FlatInPermissionsComputerName()
     private val inPermissionsAskingCantReadModule = FlatInPermissionsModule()
+    private val inPermissionsAskingCantSignComputer = FlatInPermissionsComputerName()
     private val inPermissionsAskingNoAnswerComputer = FlatInPermissionsComputerName()
     private val inPermissionsAskingNotAllowedComputer = FlatInPermissionsComputerName()
     private val inPermissionsAskingNothingLeftList = FlatInPermissionsLeftOut()
@@ -174,6 +178,7 @@ internal class PermissionsReader(private val all: DownReader) {
     private val inPermissionsQuestionChoices = FlatInPermissionsChoice()
     private val inPermissionsQuestionCountsAgain = FlatInPermissionsOtherRow()
     private val inPermissionsQuestionElsewhere = FlatInPermissionsElsewhere()
+    private val inPermissionsQuestionFleetTargets = FlatInPermissionsWhichComputer()
     private val inPermissionsQuestionHolder = FlatInPermissionsHolderKey()
     private val inPermissionsQuestionMail = FlatInPermissionsMail()
     private val inPermissionsQuestionSilent = FlatInPermissionsComputerName()
@@ -182,15 +187,18 @@ internal class PermissionsReader(private val all: DownReader) {
     private val inPermissionsRowEnds = FlatInPermissionsEnds()
     private val inPermissionsRowFonsoIsOn = FlatInPermissionsComputerName()
     private val inPermissionsRowHolder = FlatInPermissionsHolderKey()
+    private val inPermissionsRowIdentity = FlatInPermissionsPermissionIdentity()
     private val inPermissionsRowMail = FlatInPermissionsMail()
     private val inPermissionsRowModule = FlatInPermissionsModule()
     private val inPermissionsRowPlaces = FlatInPermissionsPlace()
     private val inPermissionsRowRead = FlatInPermissionsPermissionText()
     private val inPermissionsSaidComputer = FlatInPermissionsComputerName()
+    private val inPermissionsSaidModule = FlatInPermissionsModule()
     private val inPermissionsSheetComputer = FlatInPermissionsComputerName()
     private val inPermissionsSheetCountsAgain = FlatInPermissionsOtherRow()
     private val inPermissionsSheetHolder = FlatInPermissionsHolderKey()
     private val inPermissionsSheetLeftOut = FlatInPermissionsLeftOut()
+    private val inPermissionsSheetNotKnown = FlatInPermissionsNote()
     private val inPermissionsSheetPartComputers = FlatInSignedComputer()
     private val inPermissionsSheetPartLines = FlatInSignedPermissionLine()
     private val inPermissionsSheetParts = FlatInPermissionsSheetPart()
@@ -284,6 +292,7 @@ internal class PermissionsReader(private val all: DownReader) {
     fun inPermissionsSaid(from: FlatInPermissionsSaid): SaidOfPermissions = SaidOfPermissions(
         id = from.id(),
         computer = inPermissionsComputerName(from.computer(inPermissionsSaidComputer)),
+        module = inPermissionsModule(from.module(inPermissionsSaidModule)),
         subject = TheirWordsOfPermissions(from.subject()),
         message = TheirWordsOfPermissions(from.message()),
     )
@@ -307,6 +316,7 @@ internal class PermissionsReader(private val all: DownReader) {
 
     fun inPermissionsRow(from: FlatInPermissionsRow): RowOfPermissions = RowOfPermissions(
         key = RowKeyOfPermissions(from.key()),
+        parent = from.parent()?.let { RowKeyOfPermissions(it) },
         holder = inPermissionsHolderKey(from.holder(inPermissionsRowHolder)),
         heldBy = from.heldBy()?.let { TheirWordsOfPermissions(it) },
         throughWorker = from.throughWorker(),
@@ -315,6 +325,7 @@ internal class PermissionsReader(private val all: DownReader) {
         line = from.line()?.let { TheirWordsOfPermissions(it) },
         read = from.read(inPermissionsRowRead)?.let { inPermissionsPermissionText(it) },
         module = inPermissionsModule(from.module(inPermissionsRowModule)),
+        identity = from.identity(inPermissionsRowIdentity)?.let { inPermissionsPermissionIdentity(it) },
         broad = from.broad(),
         effect = inPermissionsEffect(from.effect()),
         everywhere = from.everywhere(),
@@ -335,6 +346,12 @@ internal class PermissionsReader(private val all: DownReader) {
         line = if (from.lineVector() == null) null else list(from.lineLength()) { all.causes.inCausesParagraph(from.line(inPermissionsPermissionTextLine, it)) },
         removalNote = if (from.removalNoteVector() == null) null else list(from.removalNoteLength()) { all.causes.inCausesParagraph(from.removalNote(inPermissionsPermissionTextRemovalNote, it)) },
     )
+
+    fun inPermissionsPermissionIdentity(from: FlatInPermissionsPermissionIdentity): PermissionIdentityOfPermissions = when (val variant = from.variant()) {
+        FlatInPermissionsPermissionIdentityVariant.GitHub -> PermissionIdentityOfPermissions.GitHub
+        FlatInPermissionsPermissionIdentityVariant.Plugin -> PermissionIdentityOfPermissions.Plugin(id = from.id())
+        else -> throw BadBytes("PermissionIdentityOfPermissions $variant")
+    }
 
     fun inPermissionsEffect(number: Int): EffectOfPermissions = EffectOfPermissions.entries[number]
 
@@ -500,7 +517,9 @@ internal class PermissionsReader(private val all: DownReader) {
         FlatInPermissionsAskingVariant.NothingLeft -> AskingOfPermissions.NothingLeft(
             list = list(from.listLength()) { inPermissionsLeftOut(from.list(inPermissionsAskingNothingLeftList, it)) },
         )
-        FlatInPermissionsAskingVariant.CantSign -> AskingOfPermissions.CantSign
+        FlatInPermissionsAskingVariant.CantSign -> AskingOfPermissions.CantSign(
+            computer = inPermissionsComputerName(from.computer(inPermissionsAskingCantSignComputer)),
+        )
         FlatInPermissionsAskingVariant.Over -> AskingOfPermissions.Over
         FlatInPermissionsAskingVariant.NotHere -> AskingOfPermissions.NotHere
         FlatInPermissionsAskingVariant.NoAnswer -> AskingOfPermissions.NoAnswer(
@@ -531,6 +550,7 @@ internal class PermissionsReader(private val all: DownReader) {
         asksAgain = from.asksAgain(),
         countsAgain = list(from.countsAgainLength()) { inPermissionsOtherRow(from.countsAgain(inPermissionsQuestionCountsAgain, it)) },
         choices = list(from.choicesLength()) { inPermissionsChoice(from.choices(inPermissionsQuestionChoices, it)) },
+        fleetTargets = list(from.fleetTargetsLength()) { inPermissionsWhichComputer(from.fleetTargets(inPermissionsQuestionFleetTargets, it)) },
         silent = list(from.silentLength()) { inPermissionsComputerName(from.silent(inPermissionsQuestionSilent, it)) },
         elsewhere = list(from.elsewhereLength()) { inPermissionsElsewhere(from.elsewhere(inPermissionsQuestionElsewhere, it)) },
     )
@@ -559,9 +579,9 @@ internal class PermissionsReader(private val all: DownReader) {
         belongsTogether = from.belongsTogether(),
         waiting = if (from.hasWaiting()) from.waiting() else null,
         leftOut = list(from.leftOutLength()) { inPermissionsLeftOut(from.leftOut(inPermissionsSheetLeftOut, it)) },
-        removalNote = from.removalNote()?.let { TheirWordsOfPermissions(it) },
         asksAgain = from.asksAgain(),
         countsAgain = list(from.countsAgainLength()) { inPermissionsOtherRow(from.countsAgain(inPermissionsSheetCountsAgain, it)) },
+        notKnown = list(from.notKnownLength()) { inPermissionsNote(from.notKnown(inPermissionsSheetNotKnown, it)) },
         state = inPermissionsSheetState(from.state(inPermissionsSheetState)),
     )
 

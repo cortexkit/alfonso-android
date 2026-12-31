@@ -141,6 +141,9 @@ enum class Letters(internal val look: TextLook) {
     /** The title of a row with a button of its own, which leaves less room for it. */
     BesideButton(TextLook.besideButton),
 
+    /** The name of something that stands below another one in the same card, quieter than that one's title. */
+    BelowTitle(TextLook.sheetWords),
+
     /** The large title of something that a page is about. */
     Large(TextLook.sheetTitle),
 
@@ -182,6 +185,72 @@ fun Paragraph(
 ) = Text(
     words, marks, letters.look, color?.let { colors.forWords(Color(it)) } ?: tone.color(colors), if (isCentered) Modifier.fillMaxWidth() else Modifier.across(words), if (isCentered) TextAlign.Center else TextAlign.Unspecified,
 )
+
+/** The content of a [Card] beside the mark of the service that it's about. Without a mark it takes the whole card. */
+@Composable
+fun BesideMark(logo: Logo?, content: @Composable ColumnScope.() -> Unit) {
+    if (logo == null) return Column(content = content)
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.padding(top = 1.dp)) { Drawn(logo, 20.dp, colors.ink) }
+        Column(Modifier.weight(1f), content = content)
+    }
+}
+
+/**
+ * Things in a [Card] that belong to what stands above them in it, each with a button of its own: below one heading, and with a line between them.
+ *
+ * @param thing what stands at this place.
+ */
+@Composable
+fun BelowInCard(heading: Words?, count: Int, thing: @Composable ColumnScope.(Int) -> Unit) {
+    val line = colors.hairline
+    if (heading != null) Text(heading, TextLook.label, colors.soft, Modifier.padding(top = 10.dp).semantics { heading() })
+    for (at in 0 until count) {
+        val above = if (at == 0) Modifier else Modifier.lineAbove(line, inside = 0.dp)
+        Column(above.fillMaxWidth().padding(vertical = 4.dp)) { thing(at) }
+    }
+}
+
+/**
+ * One of the [Points] of a list.
+ *
+ * @property lines what it says. Each stands on a line of its own.
+ * @property more a softer line below them, such as where it is so.
+ */
+@Immutable
+data class Point(val lines: List<Words>, val more: Words?)
+
+/** A list in a sheet, with a dot before each of them and a few words above all. TalkBack says each point as one thing. */
+@Composable
+fun Points(heading: Words, points: List<Point>) {
+    val look = colors
+    Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp), Arrangement.spacedBy(6.dp)) {
+        Text(heading, TextLook.sheetWords, look.soft, Modifier.semantics { heading() })
+        for (point in points) Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(9.dp)) {
+            // The dot grows with the words, and so it stays in the middle of their first line.
+            Text(own("•"), TextLook.sheetWords, look.faint, Modifier.clearAndSetSemantics {})
+            Column(Modifier.weight(1f)) {
+                for (line in point.lines) Text(line, TextLook.sheetWords, look.ink)
+                if (point.more != null) Text(point.more, TextLook.toolDetail, look.soft)
+            }
+        }
+    }
+}
+
+/**
+ * One of several things in a sheet, each belonging to a choice below them. It takes the room of the highest one, so that no choice moves under the finger
+ * when another one is made. TalkBack says it when it becomes another one.
+ *
+ * @param content the thing with this number. It's composed for each of them, and only the [shown] one is seen and said.
+ */
+@Composable
+fun OneInRoomOfAll(count: Int, shown: Int, content: @Composable (Int) -> Unit) = Layout(
+    { for (at in 0 until count) Box(if (at == shown) Modifier else Modifier.clearAndSetSemantics {}) { content(at) } },
+    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+) { measurables, constraints ->
+    val all = measurables.map { it.measure(constraints.copy(minHeight = 0)) }
+    layout(constraints.maxWidth, all.maxOfOrNull { it.height } ?: 0) { all.getOrNull(shown)?.placeRelative(0, 0) }
+}
 
 /** One line of a list, cut at its end. TalkBack says all of it. */
 @Composable

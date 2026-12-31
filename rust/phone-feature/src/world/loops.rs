@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 
+use phone_approval::phone_signed;
 use phone_approval::{Checked, NoCheck, NotHere, SigningHere};
 use phone_changes::{Answer, Call, ChangeId, CommandId, Outcome, StorageTrouble, WhyNot};
 use phone_link::ComputerId;
@@ -716,46 +717,54 @@ impl<T: Toy> World<T> {
 
     fn facts_now(&self) -> Facts {
         let paired = || self.computers.iter().filter(|its| its.is_paired);
-        let computers = paired().map(|its| Computer {
-            id: its.id,
-            key: its.key.clone(),
-            vault: made::vault(&its.key),
-            machine: made::machine(&its.key),
-            name: Arc::new(ComputerName {
-                name: "studio".into(),
-                mark: Some(its.key.as_str()[60..].into()),
-            }),
-            session: its.session,
-            reach: match its.session {
-                Some(_) => Reach::Answering,
-                None => Reach::silent(None),
-            },
-            offers: its.offers.clone(),
-            extras: phone_wire::services::Extras {
-                worker_control: its
-                    .offers
-                    .of(phone_wire::services::PREFRONTAL, "worker.control_state")
-                    == crate::Offer::Yes,
-                // Some computers have a newer Tracker than others, and that comes with each session anew.
-                budget_screen: its.session.is_some_and(|session| session % 2 == 0),
-                ..phone_wire::services::Extras::default()
-            },
-            // It comes with the first word about what the computer offers, and so after the session itself.
-            reviews_presence: its.offers != Offers::default()
-                && its.session.is_some_and(|session| session % 3 != 0),
-            // `Toy::frame` has no way to say that everything open was sent, which a watch with marks waits for. The rules for that are tested
-            // in `phone-verify`, in a random world of its own.
-            marks_presence: false,
-            words_presence: false,
-            signing: match its.session {
+        let computers = paired().map(|its| {
+            let signing = match its.session {
                 Some(_) => self.toy.may_sign(&its.key),
                 None => SigningHere::Not(NotHere::Preparing),
-            },
-            signs_at_vault: match its.session {
-                Some(_) => self.toy.may_sign_at_vault(&its.key),
-                None => SigningHere::Not(NotHere::Preparing),
-            },
-            clock_ahead: its.session.map(|_| self.lasting_offset),
+            };
+            Computer {
+                id: its.id,
+                key: its.key.clone(),
+                vault: made::vault(&its.key),
+                machine: made::machine(&its.key),
+                name: Arc::new(ComputerName {
+                    name: "studio".into(),
+                    mark: Some(its.key.as_str()[60..].into()),
+                }),
+                session: its.session,
+                reach: match its.session {
+                    Some(_) => Reach::Answering,
+                    None => Reach::silent(None),
+                },
+                offers: its.offers.clone(),
+                extras: phone_wire::services::Extras {
+                    worker_control: its
+                        .offers
+                        .of(phone_wire::services::PREFRONTAL, "worker.control_state")
+                        == crate::Offer::Yes,
+                    // Some computers have a newer Tracker than others, and that comes with each session anew.
+                    budget_screen: its.session.is_some_and(|session| session % 2 == 0),
+                    ..phone_wire::services::Extras::default()
+                },
+                // It comes with the first word about what the computer offers, and so after the session itself.
+                reviews_presence: its.offers != Offers::default()
+                    && its.session.is_some_and(|session| session % 3 != 0),
+                // `Toy::frame` has no way to say that everything open was sent, which a watch with marks waits for. The rules for that are tested
+                // in `phone-verify`, in a random world of its own.
+                marks_presence: false,
+                words_presence: false,
+                session_proven: its.session.is_some_and(|session| session % 3 != 0),
+                tap_key: its
+                    .session
+                    .filter(|_| matches!(signing, SigningHere::Ready(_)))
+                    .and_then(|session| self.toy.tap_key(&its.key, session)),
+                signing,
+                signs_at_vault: match its.session {
+                    Some(_) => self.toy.may_sign_at_vault(&its.key),
+                    None => SigningHere::Not(NotHere::Preparing),
+                },
+                clock_ahead: its.session.map(|_| self.lasting_offset),
+            }
         });
         let fonsos = self
             .fonsos
@@ -788,15 +797,18 @@ impl<T: Toy> World<T> {
                         .row(&id)
                         .filter(|_| on.is_paired && on.session.is_some()),
                     next_model: self.toy.next_model(&id),
+                    pause: None,
                     model_change: None,
                 }
             });
         let on_top = self.page.as_ref().filter(|page| page.is_on_top);
         Facts {
             language: Default::default(),
+            check_by: approval_words::CheckBy::ThenVerify,
             app_version: "0.1.0".into(),
             lasting_offset: Some(self.lasting_offset),
             computers: computers.collect(),
+            approval_keys: Arc::default(),
             account_members: Default::default(),
             fonsos: fonsos.collect(),
             projects: Arc::default(),
@@ -813,6 +825,8 @@ impl<T: Toy> World<T> {
             waiting: self.toy.waiting().into(),
             questions: self.toy.questions().into(),
             open_review: self.toy.open_review().filter(|_| self.in_front),
+            question_review: None,
+            open_question_document: None,
             owed: self.owing.owed(),
             not_owed: self.owing.not_owed(),
             told: self.told.clone(),
@@ -1259,7 +1273,7 @@ impl<T: Toy> World<T> {
                     self.under_way.remove(&number);
                 }
             }
-            Order::Tap(tap) => self.taps(tap)?,
+            Order::Tap(tap) | Order::TapOnce(tap) => self.taps(tap)?,
             Order::Fetch {
                 number,
                 path,
@@ -1290,6 +1304,21 @@ impl<T: Toy> World<T> {
                 };
                 let (span, end) = match self.is_prompted() {
                     Some(span) => (span, end),
+                    None => (0, SignEnd::Cancelled),
+                };
+                self.arrives_in(span, Arrives::Signed(number, end));
+            }
+            Order::SignByTap {
+                number,
+                computer,
+                session,
+                grant,
+            } => {
+                self.notes(format!("wants a tap signature {number:?}"));
+                self.is_new(number)?;
+                self.under_way.insert(number);
+                let (span, end) = match self.is_prompted() {
+                    Some(span) => (span, self.signs_by_tap(computer, session, grant.grant())),
                     None => (0, SignEnd::Cancelled),
                 };
                 self.arrives_in(span, Arrives::Signed(number, end));
@@ -1491,12 +1520,58 @@ impl<T: Toy> World<T> {
                 self.toy.reads_the_room(&room, mark);
             }
             Order::ReadsWork(fonso, work) => self.toy.reads_the_work(&fonso, &work),
+            Order::ReviewSeen(_) => {}
             Order::GoTo(_)
             | Order::ResetIsRead(_)
             | Order::PermissionsMayDiffer(_)
+            | Order::ApprovalKeyFront(..)
+            | Order::AskApprovalKeyAgain(..)
             | Order::Note(_) => {}
         }
         Ok(())
+    }
+
+    fn signs_by_tap(
+        &mut self,
+        computer: ComputerId,
+        session: Session,
+        grant: &phone_signed::ChoiceGrant,
+    ) -> SignEnd {
+        let no = SignEnd::NotPossible(NoCheck::Other);
+        let Some(its) = self
+            .facts
+            .computer(computer)
+            .filter(|its| its.session == Some(session))
+        else {
+            return no;
+        };
+        let Some(key) = &its.tap_key else {
+            return no;
+        };
+        let names_it = its.machine.as_deref().is_some_and(|machine| {
+            grant
+                .permission()
+                .computers
+                .iter()
+                .any(|its| its.machine_id == machine)
+        });
+        if !names_it {
+            return no;
+        }
+        let now = match its.clock_ahead {
+            Some(ahead) => phone_signed::Now {
+                ms: self.now.steady.saturating_add(ahead),
+                by: phone_signed::Clock::Computer,
+            },
+            None => phone_signed::Now {
+                ms: self.now.real,
+                by: phone_signed::Clock::Phone,
+            },
+        };
+        match phone_signed::sign_by_tap(grant, key, now) {
+            Ok(signing) => self.toy.signs_by_tap(signing.bytes()),
+            Err(_) => no,
+        }
     }
 
     /// How long the person takes for Android's prompt. `None` when they get none, because they don't see the page or have one already.

@@ -32,9 +32,23 @@ pub(crate) struct Requests {
     base: Option<Url>,
     /// Made with the first request. Most runs of the app have none.
     client: OnceLock<Option<Client>>,
+    report_client: OnceLock<Option<Client>>,
     /// Until then a request ends as it does without a network, and nothing goes out.
     is_proxy_known: IsKnown,
     agent: Mutex<HeaderValue>,
+}
+
+pub(crate) enum CallMode<'a> {
+    WithProof(Option<&'a Secret>),
+    /// There is nothing to read in the body. The permission can expire while the request is being prepared.
+    ContentReport(&'a (dyn Fn() -> bool + Sync)),
+}
+
+#[derive(Debug)]
+pub(crate) struct CallAnswer {
+    pub status: u16,
+    pub retry_after: Option<Secret>,
+    pub body: Secret,
 }
 
 impl Requests {
@@ -43,9 +57,18 @@ impl Requests {
         Self {
             base: base.filter(is_safe),
             client: OnceLock::new(),
+            report_client: OnceLock::new(),
             is_proxy_known: proxy::is_known,
             agent: Mutex::new(user_agent(None)),
         }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn for_loopback(address: &str) -> Self {
+        let mut requests = Self::new(address);
+        assert!(requests.base.as_ref().is_some_and(is_this_computer));
+        requests.is_proxy_known = || true;
+        requests
     }
 
     pub(crate) fn app_version(&self, version: Option<&str>) {
@@ -67,21 +90,35 @@ impl Requests {
 
     /// `None` when nothing may be sent now.
     fn client(&self) -> Option<&Client> {
+        self.client_for(false)
+    }
+
+    fn client_for(&self, report: bool) -> Option<&Client> {
         if !(self.is_proxy_known)() {
             return None;
         }
         let make = || {
-            proxy::over_it(Client::builder())
+            let builder = proxy::over_it(Client::builder())
                 .timeout(PATIENCE)
                 // Another address could be anybody's.
                 .redirect(redirect::Policy::none())
                 // Each request makes a connection of its own. Between a mail and its code, minutes pass, and one that is open
                 // since then may be dead without anybody having noticed: then the code is sent into nothing.
-                .pool_max_idle_per_host(0)
-                .build()
-                .ok()
+                .pool_max_idle_per_host(0);
+            // Reqwest can retry certain protocol errors by default. A content report must have only one attempt.
+            let builder = if report {
+                builder.retry(reqwest::retry::never())
+            } else {
+                builder
+            };
+            builder.build().ok()
         };
-        self.client.get_or_init(make).as_ref()
+        let client = if report {
+            &self.report_client
+        } else {
+            &self.client
+        };
+        client.get_or_init(make).as_ref()
     }
 
     /// Sends something with the phone's own token to another address, once. Returns the HTTP code and the text of the answer, or `None`
@@ -93,7 +130,9 @@ impl Requests {
         token: &str,
         body: Vec<u8>,
     ) -> Option<(u16, Secret)> {
-        let answer = self.call_with(method, address, token, None, body).await?;
+        let answer = self
+            .call_with(method, address, token, CallMode::WithProof(None), body)
+            .await?;
         Some((answer.status, answer.body))
     }
 
@@ -103,27 +142,48 @@ impl Requests {
         method: &Method,
         address: Url,
         token: &str,
-        proof: Option<&Secret>,
+        mode: CallMode<'_>,
         body: Vec<u8>,
-    ) -> Option<Answer> {
+    ) -> Option<CallAnswer> {
+        let report = matches!(mode, CallMode::ContentReport(_));
+        if report && proxy::unusable_for(&address) {
+            return None;
+        }
         let mut request = self
-            .account_request(self.client()?, method.clone(), address)
+            .account_request(self.client_for(report)?, method.clone(), address)
             .bearer_auth(token)
             .header(CONTENT_TYPE, "application/json")
-            .header(ACCEPT, "application/json")
-            .body(body);
-        if let Some(proof) = proof {
+            .header(ACCEPT, "application/json");
+        request = if report {
+            request.body(Bytes::from_owner(WipedBytes(Zeroizing::new(body))))
+        } else {
+            request.body(body)
+        };
+        if let CallMode::WithProof(Some(proof)) = mode {
             let mut value = HeaderValue::from_str(proof.expose()).ok()?;
             // Nobody who writes the headers down gets to see it.
             value.set_sensitive(true);
             request = request.header(PROOF, value);
         }
+        if let CallMode::ContentReport(may_send) = mode
+            && !may_send()
+        {
+            return None;
+        }
         let response = request.send().await.ok()?;
-        Some(Answer {
+        let retry_after = if report && response.headers().get_all(RETRY_AFTER).iter().count() > 1 {
+            None
+        } else {
+            text(response.headers(), RETRY_AFTER).map(Secret::new)
+        };
+        Some(CallAnswer {
             status: response.status().as_u16(),
-            retry_after: text(response.headers(), RETRY_AFTER).map(str::to_owned),
-            clock_ahead: None,
-            body: read(response).await?,
+            retry_after,
+            body: if report {
+                Secret::new("")
+            } else {
+                read(response).await?
+            },
         })
     }
 
@@ -202,6 +262,14 @@ fn is_this_computer(address: &Url) -> bool {
 
 /// Lends the text to the client and wipes it afterwards.
 struct Wiped(Secret);
+
+struct WipedBytes(Zeroizing<Vec<u8>>);
+
+impl AsRef<[u8]> for WipedBytes {
+    fn as_ref(&self) -> &[u8] {
+        &self.0
+    }
+}
 
 impl AsRef<[u8]> for Wiped {
     fn as_ref(&self) -> &[u8] {

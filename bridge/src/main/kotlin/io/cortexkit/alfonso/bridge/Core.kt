@@ -314,6 +314,7 @@ class Core internal constructor(
 
     /**
      * Gives the core a command. It returns at once, also when no core is open: then the next one gets it.
+     * A content report needs a core already open in front and never starts one.
      *
      * @param computer the computer of the row that the person has touched, for a command about something of one computer.
      * @param seen the page that the person saw. Only where the answer depends on what they saw.
@@ -323,6 +324,20 @@ class Core internal constructor(
      */
     fun command(kind: Kind, computer: ComputerKey? = null, seen: Page? = null, then: (End) -> Unit = {}): Long {
         val id = newId()
+        if (kind is Kind.ReportContent) {
+            val sent = Sent(Command(id, again = false, computer, seen?.revision, kind), then)
+            val given = synchronized(lock) {
+                if (handle == 0L || ends == handle || isClosed || startsOver || !inFront) false
+                else {
+                    kept.add(sent)
+                    taps++
+                    give(sent)
+                    true
+                }
+            }
+            if (!given) end(sent, End.ContentReported(ReportStatus.Failed))
+            return id
+        }
         val replaced = synchronized(lock) {
             val forCore = if (kind is Kind.Feature) Kind.Feature(features.forCore(id, kind.what, pages::leave)) else kind
             val sent = Sent(Command(id, again = false, computer, seen?.revision, forCore), then)

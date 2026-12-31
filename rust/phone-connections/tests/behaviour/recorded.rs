@@ -20,8 +20,12 @@ fn every_recorded_answer_shows_its_page() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let list =
         fs::read_to_string(root.join("fixtures/SHA256SUMS")).expect("the list of the samples");
-    let files: Vec<&str> = list.lines().map(|line| &line[66..]).collect();
-    assert_eq!(files.len(), 49);
+    let files = list.lines().map(|line| &line[66..]);
+    // Those are about a rule for all computers, which needs the core for its signature. The tests of phone-all go through each of them.
+    let files: Vec<&str> = files
+        .filter(|file| !file.starts_with("rules-prepare-v1/"))
+        .collect();
+    assert_eq!(files.len(), 50);
     let mut seen: Vec<String> = Vec::new();
     for file in files {
         let mut parts = Vec::new();
@@ -30,7 +34,7 @@ fn every_recorded_answer_shows_its_page() {
         for (path, shown) in parts {
             let same = seen.contains(&shown);
             let shown = if same { "as above".into() } else { shown };
-            writeln!(pages, "-- {path}\n{shown}").unwrap();
+            writeln!(pages, "{}\n{shown}", format!("-- {path}").trim_end()).unwrap();
             seen.push(shown);
         }
         pages.push('\n');
@@ -67,7 +71,8 @@ fn an_answer_with_causes_keeps_the_same_page_facts() {
     let list =
         fs::read_to_string(root.join("fixtures/SHA256SUMS")).expect("the list of the samples");
     let mut seen = 0;
-    for file in list.lines().map(|line| &line[66..]) {
+    let files = list.lines().map(|line| &line[66..]);
+    for file in files.filter(|file| !file.starts_with("rules-prepare-v1/")) {
         let with = sample(file);
         let before = without_causes(&with);
         if with == before {
@@ -113,7 +118,7 @@ fn connection_causes_replace_only_the_problem_text_and_keep_the_buttons() {
             bench.hears("connections.overview", answer);
             let row = bench
                 .all
-                .list()
+                .list(phone_causes::Language::English)
                 .rows
                 .iter()
                 .find(|row| row.key.id.as_ref() == id)
@@ -186,7 +191,7 @@ fn list(answer: &Value) -> String {
     let mut bench = Bench::new(1);
     bench.does(Event::Front(Some(Front::List)));
     bench.hears("connections.overview", answer);
-    let page = bench.all.list();
+    let page = bench.all.list(phone_causes::Language::English);
     let mut to = String::new();
     for note in &page.notes {
         writeln!(to, "  NOTE {note:?}").unwrap();

@@ -54,7 +54,7 @@ internal val onPc = ComputerName(pc, "home-pc", null)
 internal val onStudio = ComputerName(studio, "studio", null)
 
 private fun fonso(name: String, color: Int) =
-    Fonso(FonsoId(name), name, name, Face("$name.png", Rgb(color)), null, WhereNow(null, null), ChatOf.At(pc, "claude-code", "session-of-$name"), null, null, false, null, null)
+    Fonso(FonsoId(name), name, name, Face("$name.png", Rgb(color)), null, WhereNow(null, null), ChatOf.At(pc, "claude-code", "session-of-$name"), null, null, false, null, pause = null, nextModel = null)
 
 internal val fonsos = listOf(fonso("Harbour", 0x2bb5a0), fonso("Juniper", 0x4f9c8a), fonso("Moss", 0x7f8fb5), fonso("Tally", 0x8f7fd0))
 internal fun computers(key: ComputerKey) = io.cortexkit.alfonso.bridge.ComputerName(key.text, null)
@@ -117,7 +117,7 @@ internal val templates = listOf(
 internal fun page(
     view: View, lines: List<Line>, head: Head = Head.Groups(0), notes: List<Note> = emptyList(), empty: Empty? = null, checkedAt: Long? = null,
     sheet: io.cortexkit.alfonso.bridge.automations.Sheet? = null,
-) = AutomationsPage(view, lines, Facts(head, checkedAt, notes, empty), sheet, null, null, emptyList(), emptyList(), 200, fonsos)
+) = AutomationsPage(view, lines, Facts(head, checkedAt, notes, empty), sheet, null, null, emptyList(), emptyList(), 200, fonsos, emptyList(), emptyList(), emptyList())
 
 internal val groups = page(allFlows, listOf(line(board), line(reminders), line(github), line(files), line(tides)))
 internal val oneGroup = page(View.Group(reminders.key), copies.map { line(it) }, Head.Group(reminders))

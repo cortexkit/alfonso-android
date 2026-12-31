@@ -1,0 +1,38 @@
+sheet “harbour-walk #14”  0,64 360x756
+heading “harbour-walk #14”  22,100 270x25
+    22,100 270x25 harbour-walk #14
+button “Close”  302,92 44x44
+text “Came from, Made from GitHub watches by Juniper”  32,149 296x44
+    32,151 64.7x18 Came from
+    142,149 186x44 in 2 lines Made from GitHub watches by Juniper
+text “Reaches, Juniper”  32,200 296x22
+    32,202 49.3x18 Reaches
+    142,200 50x22 Juniper
+text “Runs on, A pull request gets feedback”  32,229 296x44
+    32,231 47.3x18 Runs on
+    142,229 186x44 in 2 lines A pull request gets feedback
+text “Computer, home-pc”  32,280 296x22
+    32,282 57.3x18 Computer
+    142,280 58.3x22 home-pc
+text “Current version, 3”  32,309 296x22
+    32,311 88.3x18 Current version
+    142,309 8.3x22 3
+heading “Recent runs, RECENT RUNS”  22,373 96.7x18
+    22,373 96.7x18 RECENT RUNS
+text “pull_request, Succeeded, 4m ago”  16,399 328x64
+    32,411 79.7x21 Succeeded
+    32,432 88x19 pull_request
+    280.7,421.3 47.3x19 4m ago
+text “check_run, Failed, 2h ago”  16,463 328x64
+    32,475 43.7x21 Failed
+    32,496 66x19 check_run
+    285.3,485.3 42.7x19 2h ago
+button “Manifest”  16,539 328x50
+    32,553.7 64x21 Manifest
+text “This automation needs your approval. / Review the approval request.”  58,613 233.7x44
+    58,613 233.7x20 This automation needs your approval.
+    58,637 178x20 Review the approval request.
+button “Open approval”  58,676 91.3x20
+    58,676 91.3x20 Open approval
+button “Resume”  16,734 328x52
+    150.7,749.7 59x21 Resume

@@ -96,7 +96,7 @@ class ToolsTest : ScreenTest() {
             Shows.Caption("Output", listOf("2,480 lines"), Copies.Below),
             Shows.Source(Source((1..40).joinToString("\n") { "low water $it" }, written = null, SourceKind.Code(null), true, 480)),
             Shows.Caption("Posts", emptyList(), null),
-            Shows.Rows(listOf(StateRow("Tally · post #801", "The west gauge is dry.\nI’ll look at it once more at noon.\n\nThe others are fine.", null, null), StateRow("quay", "", State(StateKind.Runs, "Read", false), null)), 12),
+            Shows.Rows(listOf(StateRow("Tally · post #801", "The west gauge is dry.\nI’ll look at it once more at noon.\n\nThe others are fine.", null, null, false), StateRow("quay", "", State(StateKind.Runs, "Read", false), null, false)), 12),
             Shows.Caption("Answer", emptyList(), Copies.Below),
             Shows.Source(Source("The gauge stands in the water, so nothing that it says about the rain can be right. ".repeat(12).trim(), written = null, SourceKind.Code(null), true, 0)),
         ).map(PagesOfTools::part),
@@ -249,7 +249,7 @@ class ToolsTest : ScreenTest() {
                 Shows.Caption("Part $nth", listOf("10 lines"), Copies.Below), Shows.Source(Source((1..10).joinToString("\n") { "part $nth line $it" }, written = null, SourceKind.Code(null), false, 0)),
                 Shows.Source(Source("Words of part $nth", written = null, SourceKind.Markdown, false, 0)),
             )
-        }.map(PagesOfTools::part) + PagesOfTools.part(Shows.Rows((1..340).map { StateRow("row $it", "", null, null) }, 0)),
+        }.map(PagesOfTools::part) + PagesOfTools.part(Shows.Rows((1..340).map { StateRow("row $it", "", null, null, false) }, 0)),
     )
 
     /** How many parts with lines are ready, which is what a page has to hold and to measure for them. */

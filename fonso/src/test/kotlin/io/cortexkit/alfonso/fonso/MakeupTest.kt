@@ -441,8 +441,8 @@ class MakeupTest : ScreenTest() {
     private fun lines(name: String, id: String) = SheetPart(listOf(PermissionLine("Juniper may read, and change things after asking you, with $name.", listOf(id))), listOf(computer("studio"), computer("home-pc")), null)
     private val signs = SignSheet(
         Sheet(
-            SheetId(5), SignedChange.Confirm, SheetComputer(ComputerKey("studio"), "studio", null), HolderKey.Fonso(FonsoId("juniper")), "Juniper", false, listOf(lines("Notion", "@cortexkit/plugin-notion")), false, null, emptyList(), null, false,
-            emptyList(), SheetState.Ready,
+            SheetId(5), SignedChange.Confirm, SheetComputer(ComputerKey("studio"), "studio", null), HolderKey.Fonso(FonsoId("juniper")), "Juniper", false, listOf(lines("Notion", "@cortexkit/plugin-notion")), false, null, emptyList(), false,
+            emptyList(), emptyList(), SheetState.Ready,
         ),
         false,
     )

@@ -38,9 +38,9 @@ internal fun BesideOrBelow(modifier: Modifier, first: @Composable () -> Unit, se
             val width = widths?.get(at) ?: constraints.maxWidth
             one.measure(constraints.copy(minWidth = width, maxWidth = width, minHeight = 0))
         }
-        layout(constraints.maxWidth, if (widths != null) both.maxOf { it.height } else both.sumOf { it.height }) {
+        layout(constraints.maxWidth, if (widths != null) both.maxOf { it.height } else both.sumOf { it.height } + gap) {
             both[0].placeRelative(0, 0)
-            if (widths != null) both[1].placeRelative(widths[0] + gap, 0) else both[1].placeRelative(0, both[0].height)
+            if (widths != null) both[1].placeRelative(widths[0] + gap, 0) else both[1].placeRelative(0, both[0].height + gap)
         }
     }
 }
@@ -123,10 +123,12 @@ internal fun WordsAndEnd(words: @Composable () -> Unit, end: @Composable () -> U
 /**
  * Words in a [Card] with something to press at their end, such as a permission with "Revoke". For TalkBack that's two things: what stands
  * there, and what can be done with it. The button goes below the words when both don't fit beside each other.
+ *
+ * @param isAtTop the button stands beside the first line, for the first of several things on one card.
  */
 @Composable
-fun Beside(end: @Composable () -> Unit, words: @Composable ColumnScope.() -> Unit) =
-    WordsAndEnd(words = { Column(Modifier.semantics(mergeDescendants = true) {}, content = words) }, end = end)
+fun Beside(end: @Composable () -> Unit, isAtTop: Boolean = false, words: @Composable ColumnScope.() -> Unit) =
+    WordsAndEnd(words = { Column(Modifier.semantics(mergeDescendants = true) {}, content = words) }, end = end, isAtTop = isAtTop)
 
 /**
  * A quiet name at the left and its value at the right edge. Unlike in [WordsAndEnd] the value may break into lines beside the name, as long as at

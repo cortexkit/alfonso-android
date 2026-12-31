@@ -125,6 +125,8 @@ class MainActivity : ComponentActivity() {
         app.screens.isUp = false
         Pages.appShows = false
         app.screens.callPlace.isLeft()
+        // Nobody sees the question before a call any more. A turn of the phone only makes this page anew.
+        if (!isChangingConfigurations) app.screens.callPlace.run { consent?.let(::declines) }
         super.onStop()
         // While Android shows a page for the core, such as one for choosing a file, the person is about to come back with an answer. And a display
         // that has gone dark is still this app's. During a call the app goes on in the back, and a change of its icon could end both.

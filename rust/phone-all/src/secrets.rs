@@ -5,9 +5,9 @@
 //! hands it over until it's sealed, the form is closed, or the phone is locked. The rules hear only how long it is and what is wrong with
 //! it. Out of here goes nothing but the sealed form.
 
-use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use key_edit::Kind;
 use phone_feature::{
     Call, Change, ComputerId, ComputerKey, ComputerName, DepositSecret, Event, Face, Facts,
     Failure, Feature, FonsoId, GoTo, Key, Lane, Millis, NotHere, Now, Number, Numbers, Offer,
@@ -16,8 +16,9 @@ use phone_feature::{
 };
 use phone_secrets::seal::{self, CantSeal, DepositKey, Sealed, ToSeal, Values};
 use phone_secrets::{
-    CallId, CardKey, Computer, Edit, End, Field, FormPage, Holder, NotSigned, Page, RowKey, Saving,
-    SavingId, SealedField, SecretKind, Secrets as Rules, Sheet, SheetId, Shown,
+    CallId, CardKey, Computer, Edit, End, Field, FormPage, Holder, NotSigned, OnEdit, Page,
+    ReportKey, RowKey, Saving, SavingId, SealedField, SecretKind, Secrets as Rules, SeenEdit,
+    Sheet, SheetId, Shown,
 };
 use phone_signed::{Clock, DeleteStatement, DeleteToSign, PublicKey, SignsAs};
 use phone_wire::services::CLAUSTRUM;
@@ -29,12 +30,13 @@ const PATIENCE: Millis = 30_000;
 /// The vault looks at a signed delete together with the other computers, and that can take as long as a question to its owner.
 const DELETES: Millis = 300_000;
 
-/// The vault asks who is there before it keeps a secret on one computer or shares it again, and gives them nearly five minutes.
+/// The vault asks who is there before it keeps a secret on one computer, shares it again or changes it, and gives them nearly five minutes.
 const ASKS: Millis = 300_000;
 
 const LIST: &str = "secret.list";
 const DELETE: &str = "secret.delete";
 const KEEPS: &str = "manage.secret_set_this_computer_only";
+const EDITS: &str = "manage.secret_edit";
 const SAVES_A_SECRET: &str = "secret.deposit";
 const SAVES_FOR_A_SERVICE: &str = "key.deposit";
 
@@ -42,8 +44,7 @@ const SAVES_FOR_A_SERVICE: &str = "key.deposit";
 const PROGRAM_WINDOW: Millis = 5_000;
 const BETWEEN_PROGRAM_READS: Millis = 1_000;
 
-/// Room for what lasts, names included. One sealed secret takes up to 16 KB, in the form in which it's written down twice as much, and
-/// it's only there until its computer has answered.
+/// Room for the choice of vault and the removals that the vault hasn't confirmed.
 const ROOM: usize = 128 * 1_024;
 
 type Orders = Vec<Order<OpenSecrets, SecretsPage>>;
@@ -75,6 +76,8 @@ pub enum OnSecrets {
     PutAway(u64),
     /// They tap "Revoke" on this row. Then the sheet has the question.
     Revoke(RowKey),
+    /// They tap "Revoke" on a permission that another computer reports. Then the sheet has the question.
+    RevokeReported(ReportKey),
     /// They tap "Delete" on this card. The sheet has the question as soon as the computer has said what it would delete.
     Delete(CardKey),
     /// They tap "Delete" on a password that only another computer can use.
@@ -89,6 +92,10 @@ pub enum OnSecrets {
     KeepPicked(SheetId, ComputerKey),
     /// They want to share a secret again that is kept on one computer.
     Share(CardKey),
+    /// They tap "Edit…" on this card. Then its page takes the place of the list.
+    Edit(CardKey),
+    /// They do this on that page, as they had it in front of them.
+    OnEdit(SeenEdit, OnEdit),
     /// They want to save a new one.
     Add,
     /// They say yes to the question on this sheet.
@@ -186,13 +193,6 @@ struct SavedPrograms {
     status: Option<phone_programs::CatalogOfPrograms>,
 }
 
-/// What was read from the storage at the start.
-#[derive(Default)]
-struct Found {
-    memory: Option<Option<Vec<u8>>>,
-    lines: Option<Option<Vec<u8>>>,
-}
-
 /// The page: the rules of [`phone_secrets`], and what they don't know themselves, such as the typed values. It has no `Debug`, so that no
 /// typed value can get into a record.
 pub struct Secrets {
@@ -208,13 +208,9 @@ pub struct Secrets {
     /// The computers as the rules know them, each with its number.
     computers: Vec<(ComputerId, Computer)>,
     has_asked: bool,
-    found: Found,
+    found: Option<Option<Vec<u8>>>,
     /// The rules have what was written down before the start. **Before that they hear of no computer:** they would write over it.
     is_restored: bool,
-    /// The lines of what is being saved, sealed, by their ids. All of them are one value on the storage.
-    lines: BTreeMap<String, String>,
-    /// How much room the rest takes that lasts.
-    memory: usize,
     typed: TypedFields,
     readings: Vec<Reading>,
     saved_programs: Option<SavedPrograms>,
@@ -223,7 +219,6 @@ pub struct Secrets {
     signed: Option<String>,
     /// How far the time of day is ahead of the steady clock.
     ahead: Millis,
-    lasting_ahead: Millis,
     /// On the time of day: when a permission runs out, or a computer hasn't confirmed a "Revoke" for too long. Then a row says something
     /// else, although nothing has come from outside.
     changes_at: Option<Millis>,
@@ -247,6 +242,20 @@ impl TypedFields {
         seal::Typed::new(its.map(|(_, value)| value.to_vec()).unwrap_or_default())
     }
 
+    /// What takes the place of a saved value.
+    fn new_value(&self, kind: Kind) -> Values {
+        let typed = self.get(&field_of(kind));
+        let empty = || seal::Typed::new(Vec::new());
+        match kind {
+            Kind::ApiKey => Values::Key(typed),
+            Kind::Login => Values::Login {
+                user: empty(),
+                password: typed,
+                link: empty(),
+            },
+        }
+    }
+
     /// The values of this sheet, in the form in which they are sealed.
     fn of(&self, sheet: &Sheet) -> Option<Values> {
         Some(match sheet {
@@ -267,19 +276,29 @@ impl TypedFields {
                 });
                 Values::Fields(its.collect())
             }
-            Sheet::Revoke(_) | Sheet::Delete(_) | Sheet::Keep(_) => return None,
+            // Its value is sealed by the rules of its own page.
+            Sheet::Edit(_)
+            | Sheet::Revoke(_)
+            | Sheet::RevokeReported(_)
+            | Sheet::Delete(_)
+            | Sheet::Keep(_) => {
+                return None;
+            }
         })
+    }
+}
+
+/// The field for the new value of such a key.
+fn field_of(kind: Kind) -> Field {
+    match kind {
+        Kind::ApiKey => Field::Key,
+        Kind::Login => Field::Password,
     }
 }
 
 /// Which vault the page has lived from, and which "Revoke" no computer has confirmed yet.
 fn memory() -> Key {
     Key::lasting("memory")
-}
-
-/// Everything that is being saved, sealed.
-fn lines() -> Key {
-    Key::lasting("savings")
 }
 
 /// The sealed fields of a form or of the sheet for a service, and which saving it's in.
@@ -296,7 +315,11 @@ fn sealed_fields(sheet: &Sheet) -> Option<(SheetId, &[SealedField], &Saving, Opt
             Some((*id, sealed, saving, saving_id.as_ref()))
         }
         Sheet::Service(its) => Some((its.id, &its.sealed, &its.saving, its.saving_id.as_ref())),
-        Sheet::Revoke(_) | Sheet::Delete(_) | Sheet::Keep(_) => None,
+        Sheet::Edit(_)
+        | Sheet::Revoke(_)
+        | Sheet::RevokeReported(_)
+        | Sheet::Delete(_)
+        | Sheet::Keep(_) => None,
     }
 }
 
@@ -313,10 +336,14 @@ fn fonsos_on(list: Option<&Shown>, sheet: Option<&Sheet>) -> Vec<FonsoId> {
     });
     let asked = match sheet {
         Some(Sheet::Revoke(question)) => Some(&question.holder),
+        Some(Sheet::RevokeReported(question)) => Some(&question.holder),
         _ => None,
     };
+    let reported = list.iter().flat_map(|list| &list.reported);
+    let reported = reported.flat_map(|one| &one.secrets);
+    let reported = reported.flat_map(|one| &one.rows).map(|row| &row.holder);
     let mut all: Vec<FonsoId> = Vec::new();
-    for holder in rows.map(|row| &row.holder).chain(asked) {
+    for holder in rows.map(|row| &row.holder).chain(reported).chain(asked) {
         if let Holder::Fonso { id: Some(id), .. } | Holder::Worker { of: Some(id) } = holder
             && !all.contains(id)
         {
@@ -375,26 +402,18 @@ impl Secrets {
                 orders.push(Order::DepositKey(number));
             }
             Wants::Wipe => self.typed = TypedFields::default(),
-            Wants::Keep(id, line) => {
-                let line = String::from_utf8(line).unwrap_or_default();
-                self.lines.insert(id.0.to_string(), line);
-                // The line is ordered to be written together with the change that sends it, right in front of that. If it can't be
-                // written, the core doesn't let the change leave.
-                let has_room = self.memory + lines().name.len() + self.written().len() <= ROOM;
-                self.rules.kept(&id, has_room, now.lasting);
-            }
-            Wants::Forget(id) => {
-                if self.lines.remove(&*id.0).is_some() {
-                    orders.push(self.keeps_the_lines());
-                }
-                self.rules.forgotten(&id, true);
+            Wants::Withdraw(call) => {
+                orders.extend(
+                    self.numbers
+                        .number_of(&Ordered::Change(call))
+                        .map(Order::TakeBack),
+                );
             }
             Wants::Remember(bytes) => {
                 let size = memory().name.len() + bytes.len();
-                if size + lines().name.len() + self.written().len() > ROOM {
+                if size > ROOM {
                     return orders.push(Order::Note("too much to remember".to_owned()));
                 }
-                self.memory = size;
                 orders.push(Order::Keep {
                     key: memory(),
                     about: None,
@@ -402,20 +421,6 @@ impl Secrets {
                 });
             }
             Wants::Sign(sheet, statement) => self.signs(sheet, &statement, facts, now, orders),
-        }
-    }
-
-    /// All lines as they are written down.
-    fn written(&self) -> Vec<u8> {
-        serde_json::to_vec(&self.lines).unwrap_or_default()
-    }
-
-    // The value is about no single computer, and the rules have each line deleted whose computer is unpaired.
-    fn keeps_the_lines(&self) -> Order<OpenSecrets, SecretsPage> {
-        Order::Keep {
-            key: lines(),
-            about: None,
-            value: (!self.lines.is_empty()).then(|| self.written()),
         }
     }
 
@@ -435,12 +440,8 @@ impl Secrets {
         let Some(computer) = computer else {
             return self.has_ended(call.id, End::NotSent, now, orders);
         };
-        if matches!(call.operation, SAVES_A_SECRET | SAVES_FOR_A_SERVICE) {
-            // Also when it goes once more: if the line couldn't be written the first time, nobody would know of it after a new start.
-            orders.push(self.keeps_the_lines());
-        }
         let signing = self.signing.take_if(|_| signed.is_some());
-        orders.push(Order::Tap(Tap {
+        let tap = Tap {
             number: self.numbers.give(Ordered::Change(call.id)),
             computer: computer.id,
             change: Change::Call {
@@ -452,13 +453,20 @@ impl Secrets {
                 // No two of them can be mixed up: the rules let one delete out at a time, one "Revoke" for each permission and one change
                 // of where a secret is kept, and a saving has an id of its own.
                 lane: Lane::Free,
-                check: match call.operation {
-                    KEEPS => Some(ASKS),
-                    _ => signed.map(|_| DELETES),
+                check: match call.asks_person {
+                    true => Some(ASKS),
+                    false => signed.map(|_| DELETES),
                 },
             },
             until: signing.map(|its| its.until),
-        }));
+        };
+        orders.push(
+            if matches!(call.operation, SAVES_A_SECRET | SAVES_FOR_A_SERVICE | EDITS) {
+                Order::TapOnce(tap)
+            } else {
+                Order::Tap(tap)
+            },
+        );
     }
 
     /// Asks everything that has waited for a session and has one now.
@@ -515,8 +523,14 @@ impl Secrets {
         if (self.facts.as_ref()).is_some_and(|known| Arc::ptr_eq(known, facts)) {
             return false;
         }
+        self.rules.set_language(facts.language);
         self.rules
             .set_account_members(facts.account_members.clone());
+        if (self.facts.as_ref()).is_none_or(|known| known.fonsos != facts.fonsos) {
+            let names = facts.fonsos.iter();
+            let names = names.filter_map(|its| Some((its.id.clone(), its.name.clone()?)));
+            self.rules.set_fonso_names(names.collect());
+        }
         if !self.is_restored {
             return true;
         }
@@ -595,7 +609,8 @@ impl Secrets {
         is_back
             || is_asked
             || before.is_none_or(|before| {
-                before.computers != facts.computers
+                before.language != facts.language
+                    || before.computers != facts.computers
                     || before.account_members != facts.account_members
                     || before.fonsos != facts.fonsos
                     || before.portraits != facts.portraits
@@ -623,6 +638,13 @@ impl Secrets {
                     Offer::NotKnownYet => known.and_then(|known| known.keeps_alone),
                 },
                 deletes_elsewhere: its.extras.deletes_elsewhere,
+                // Revocation requires an offer from the session in which the person confirms the report.
+                // Until the computer has said what it offers, these words are missing, too.
+                edits_keys: match its.offers.of(CLAUSTRUM, EDITS) {
+                    Offer::NotKnownYet => known.and_then(|known| known.edits_keys),
+                    Offer::Yes | Offer::No => Some(its.extras.edits_keys),
+                },
+                offers_revoke: its.offers.of(CLAUSTRUM, "secret.revoke_grant") == Offer::Yes,
             };
             Some((its.id, computer))
         };
@@ -644,28 +666,20 @@ impl Secrets {
 
     // The start
 
-    /// The rules take over what was written down before the start, as soon as it's read and the first computer is known. Without the
-    /// computers they would take every line for one whose computer is unpaired.
+    /// The rules take over the remembered vault and removals once the first computer is known.
     fn restores(&mut self, facts: &Arc<Facts>, now: Time, orders: &mut Orders) {
         if self.is_restored || facts.computers.is_empty() {
             return;
         }
-        let (Some(memory), Some(lines)) = (&mut self.found.memory, &mut self.found.lines) else {
+        let Some(memory) = self.found.take() else {
             return;
         };
-        let (memory, lines) = (memory.take(), lines.take());
         self.is_restored = true;
-        self.memory = (memory.as_ref()).map_or(0, |its| self::memory().name.len() + its.len());
-        let read = |lines: Vec<u8>| serde_json::from_slice(&lines).ok();
-        self.lines = lines.and_then(read).unwrap_or_default();
         let computers = self.computers_of(facts);
         self.computers.clone_from(&computers);
         let computers = computers.into_iter().map(|(_, its)| its).collect();
         self.rules.set_computers(computers, now.lasting);
-        let lines = self.lines.iter();
-        let lines = lines.map(|(id, line)| (SavingId(id.as_str().into()), line.clone().into()));
-        self.rules
-            .restore(memory.as_deref(), lines.collect(), now.lasting);
+        self.rules.restore(memory.as_deref());
         self.does(facts, now, orders);
         if let Some((_, what)) = self.page.clone() {
             self.opens(&what, facts, now, orders);
@@ -719,6 +733,9 @@ impl Secrets {
             OnSecrets::Revoke(row) => {
                 rules.press_revoke(&row, now.real);
             }
+            OnSecrets::RevokeReported(row) => {
+                rules.press_revoke_reported(&row);
+            }
             OnSecrets::Delete(card) => {
                 rules.press_delete(&card);
             }
@@ -732,6 +749,12 @@ impl Secrets {
             OnSecrets::Pick(sheet, computer) => rules.pick(sheet, &computer),
             OnSecrets::KeepPicked(sheet, computer) => rules.keep_picked(sheet, &computer),
             OnSecrets::Share(card) => rules.share(&card),
+            OnSecrets::Edit(card) => {
+                rules.press_edit(&card);
+            }
+            OnSecrets::OnEdit(seen, what) => {
+                rules.on_edit(seen, what, self.random.bytes(), now.lasting);
+            }
             OnSecrets::Add => {
                 rules.open_form();
             }
@@ -741,7 +764,7 @@ impl Secrets {
             OnSecrets::Edits(sheet, edit) => rules.edit(sheet, edit),
             OnSecrets::Types(sheet, field, typed) => self.types(sheet, field, &typed),
             OnSecrets::Save(sheet) => rules.save(sheet, self.random.bytes(), now.lasting),
-            OnSecrets::TryAgain(saving) => rules.try_again(&saving, now.lasting),
+            OnSecrets::TryAgain(saving) => rules.try_again(&saving),
             OnSecrets::StartOver(saving) => rules.start_over(&saving),
             OnSecrets::AskAgain(sheet) => rules.ask_about(sheet),
             OnSecrets::GetKey(sheet) => {
@@ -758,6 +781,14 @@ impl Secrets {
     /// Something else stands in a sealed field. Only what is found out about it goes on to the rules.
     fn types(&mut self, sheet: SheetId, field: Field, typed: &Typed) {
         let typed = typed.take();
+        if let Some(kind) = self.rules.takes_new_value(sheet) {
+            if field == field_of(kind) {
+                self.typed.set(field.clone(), typed);
+                let looked = seal::look_at_new(&self.typed.get(&field), kind);
+                self.rules.new_value_looks(sheet, looked);
+            }
+            return;
+        }
         let open = self.rules.sheet();
         let its = open.as_ref().and_then(sealed_fields);
         // What belongs to no field that can be changed now is overwritten at the end of this function.
@@ -788,7 +819,10 @@ impl Secrets {
             let its = sealed_fields(sheet);
             its.is_some_and(|(.., its)| its == Some(saving))
         });
-        let values = sheet.and_then(|sheet| self.typed.of(&sheet));
+        let values = match self.rules.seals_new_value(saving) {
+            Some(kind) => Some(self.typed.new_value(kind)),
+            None => sheet.and_then(|sheet| self.typed.of(&sheet)),
+        };
         let values = values.ok_or(CantSeal::OtherForm)?;
         let mut random: [u8; 32] = self.random.bytes();
         let sealed = seal::seal(to_seal, values, &key, random);
@@ -1086,7 +1120,7 @@ impl Secrets {
             }
             (Ordered::Seal(saving, to_seal), Ended::DepositKey(key)) => {
                 let sealed = self.seals(&saving, &to_seal, key);
-                self.rules.sealed(&saving, sealed, now.lasting);
+                self.rules.sealed(&saving, sealed);
             }
             _ => {}
         }
@@ -1107,13 +1141,14 @@ impl Feature for Secrets {
     const CHANGES: &'static [(&'static str, &'static str)] = &[
         (CLAUSTRUM, SAVES_FOR_A_SERVICE),
         (CLAUSTRUM, KEEPS),
+        (CLAUSTRUM, EDITS),
         (CLAUSTRUM, DELETE),
         (CLAUSTRUM, SAVES_A_SECRET),
         (CLAUSTRUM, "secret.revoke_grant"),
     ];
     // The names of the keys and where they are used say a lot about a person, so no list goes to the disk.
     const KEEPS: usize = 0;
-    // What is being saved, sealed, and which "Revoke" another computer hasn't confirmed yet.
+    // The chosen vault and which "Revoke" another computer hasn't confirmed yet.
     const LASTS: usize = ROOM;
     const SEALS: bool = true;
     type Open = OpenSecrets;
@@ -1132,17 +1167,14 @@ impl Feature for Secrets {
             facts: None,
             computers: Vec::new(),
             has_asked: false,
-            found: Found::default(),
+            found: None,
             is_restored: false,
-            lines: BTreeMap::new(),
-            memory: 0,
             typed: TypedFields::default(),
             readings: Vec::new(),
             saved_programs: None,
             signing: None,
             signed: None,
             ahead: 0,
-            lasting_ahead: 0,
             changes_at: None,
         }
     }
@@ -1160,9 +1192,8 @@ impl Feature for Secrets {
             lasting: facts.lasting(now),
         };
         self.ahead = now.real.saturating_sub(now.steady);
-        self.lasting_ahead = now.lasting.saturating_sub(now.steady);
         if !std::mem::replace(&mut self.has_asked, true) {
-            orders.extend([Order::Find(memory()), Order::Find(lines())]);
+            orders.push(Order::Find(memory()));
         }
         self.restores(facts, now, &mut orders);
         // The facts can be newer than the last word about them. So the rules always hear of them first.
@@ -1197,9 +1228,7 @@ impl Feature for Secrets {
             }
             Event::Found(key, value) => {
                 if key == memory() {
-                    self.found.memory = Some(value.value());
-                } else if key == lines() {
-                    self.found.lines = Some(value.value());
+                    self.found = Some(value.value());
                 }
                 self.restores(facts, now, &mut orders);
                 self.looks_at(facts, now, &mut orders);
@@ -1209,7 +1238,6 @@ impl Feature for Secrets {
                 self.rules.wiped();
             }
             Event::Wakes => {
-                self.rules.tick(now.lasting);
                 self.does(facts, now, &mut orders);
                 let is_over = |its: &mut Reading| its.session.is_none() && its.until <= now.steady;
                 let over: Vec<Reading> = self.readings.extract_if(.., is_over).collect();
@@ -1232,16 +1260,19 @@ impl Feature for Secrets {
         orders
     }
 
+    fn may_dispatch(&self, number: Number) -> bool {
+        match self.numbers.get(number) {
+            Some(Ordered::Change(call)) => self.rules.may_dispatch(*call),
+            _ => true,
+        }
+    }
+
     fn wake_at(&self) -> Option<Millis> {
         let waiting = self.readings.iter().filter(|its| its.session.is_none());
         // While the app is in the back, nobody sees that a row is another one.
         let is_in_front = self.facts.as_ref().is_some_and(|facts| facts.in_front);
         let changes = self.changes_at.filter(|_| is_in_front);
-        let saves = self
-            .rules
-            .wake_at()
-            .map(|at| at.saturating_sub(self.lasting_ahead));
-        let times = saves.into_iter().chain(changes.map(|at| self.steady(at)));
+        let times = changes.map(|at| self.steady(at));
         let saved = self
             .saved_programs
             .as_ref()
@@ -1266,9 +1297,6 @@ struct Time {
 
 impl Time {
     fn of_rules(self) -> phone_secrets::Now {
-        phone_secrets::Now {
-            real: self.real,
-            lasting: self.lasting,
-        }
+        phone_secrets::Now { real: self.real }
     }
 }

@@ -4,6 +4,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.AccountTrouble
@@ -12,6 +17,8 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.PairedRow
 import io.cortexkit.alfonso.bridge.Reach
 import io.cortexkit.alfonso.bridge.SilentReason
+import io.cortexkit.alfonso.bridge.features.OnComputerDevices
+import io.cortexkit.alfonso.bridge.features.RestorePage
 import io.cortexkit.alfonso.bridge.join.Proof
 import io.cortexkit.alfonso.bridge.join.ProofReason
 import io.cortexkit.alfonso.bridge.programs.Button
@@ -47,6 +54,7 @@ import io.cortexkit.alfonso.words.JoinWords
 import io.cortexkit.alfonso.words.PhoneWords
 import io.cortexkit.alfonso.words.ProgramWords
 import io.cortexkit.alfonso.words.R
+import io.cortexkit.alfonso.words.applicationSentence
 
 /** Where the list of the computers leads. */
 sealed interface ToComputers {
@@ -105,8 +113,13 @@ private fun Reach.stands() = when (this) {
  * @property fingerprint by which the computer finds this phone when it looks at it once more. Null when it isn't known.
  * @property program the sheet about one of its programs, while it's open.
  * @property trouble why the phone has no connection to its account. With some of them it can't get to a computer elsewhere either.
+ * @property restore a lost computer that comes back onto this one, and what is left to do after that. Null while the computer has said nothing.
+ * @property devices those that are paired with it. Null where nobody has opened them.
  */
-data class BesideComputer(val fonsos: List<String?>, val fingerprint: String?, val program: Sheet?, val trouble: AccountTrouble? = null)
+data class BesideComputer(
+    val fonsos: List<String?>, val fingerprint: String?, val program: Sheet?, val trouble: AccountTrouble? = null, val restore: RestorePage? = null,
+    val devices: DevicesOnPage? = null,
+)
 
 /** What the person does with a computer. */
 sealed interface OnComputer {
@@ -122,6 +135,12 @@ sealed interface OnComputer {
     /** They want to see how a program stands there. That installs nothing. */
     data class Program(val program: io.cortexkit.alfonso.bridge.programs.Program) : OnComputer
     data class Press(val page: PageId, val button: Button) : OnComputer
+
+    /** They have ticked something that was left to do after a restore, or have taken that back. @property run the checklist on which they saw it. */
+    data class Tick(val run: String, val id: String, val done: Boolean) : OnComputer
+
+    /** Something in the list of its devices. @property computer whose list they saw. */
+    data class Devices(val computer: ComputerKey, val what: OnComputerDevices) : OnComputer
 }
 
 /** Where the page of a computer leads. */
@@ -148,12 +167,30 @@ sealed interface ToComputer {
 fun ComputerScreen(computer: PairedRow?, beside: BesideComputer, does: (OnComputer) -> Unit, goes: (ToComputer) -> Unit, actions: TroubleActions? = null) {
     val name = computer?.name
     val hasFolders = rememberOffers().has(AppPart.Folders, computer?.key)
+    // Another computer's restore never stands here, also not while the pages change.
+    val restore = beside.restore?.takeIf { it.computer == computer?.key }
+    val devices = beside.devices?.takeIf { it.computer == computer?.key }
+    val listed = devices?.page?.takeIf { it.computer == computer?.key }
+    val onDevices = { what: OnComputerDevices -> if (devices != null) does(OnComputer.Devices(devices.computer, what)) }
+    // The run whose parts are looked at. Another run closes the sheet and doesn't take its place.
+    var partsOf by rememberSaveable(computer?.key?.text) { mutableStateOf<String?>(null) }
+    val parts = restore?.run?.takeIf { it.hasSheet && it.id == partsOf }
+    if (restore != null && parts == null && partsOf != null) LaunchedEffect(restore) { partsOf = null }
     Page(computer?.let { say(it.named().name) }, { goes(ToComputer.Back) }, say(R.string.page_back), hasCome = computer != null) {
         if (computer == null) return@Page
         item("state") { State(computer, beside, does, goes) }
+        listed?.approvalKey?.let { card ->
+            item("approval key") { ComputerApprovalKey(card) { onDevices(OnComputerDevices.AskAgain) } }
+        }
         if (computer.reach !is Reach.NotPaired) {
             (computer.proof as? Proof.NotAccepted)?.let { item("proof") { NotConfirmed(it, computer, beside.fingerprint, goes) } }
         }
+        restore?.run?.let { run -> item("restore") { RestoreCard(run, computer.key, actions) { partsOf = run.id } } }
+        restore?.checklist?.takeIf { it.shown.isNotEmpty() }?.let { checklist ->
+            section(say(checklist.heading.applicationSentence()), checklist.shown.count { it.done != true }.toLong())
+            item("to do") { RestoreToDo(checklist, computer.key, actions, does) }
+        }
+        if (restore != null) item("restore says") { RestoreSays(restore.notice) }
         section(say(R.string.computer_programs))
         item("programs") {
             RowsCard {
@@ -175,10 +212,14 @@ fun ComputerScreen(computer: PairedRow?, beside: BesideComputer, does: (OnComput
                 Row(say(R.string.reach_title), start = Start.ASign(Sign.Phone), end = End.Arrow, onTap = { goes(ToComputer.Reach) })
             }
         }
+        listed?.section?.let { devices(it, devices, listed, onDevices) }
         item("remove") {
             RowsCard { Row(say(R.string.leave_computer_yes), start = Start.ASign(Sign.Bin, Tone.Brick), onTap = { does(OnComputer.Remove) }, tone = Tone.Brick) }
         }
     }
+    if (computer != null && parts != null) RestoreParts(parts, computer.key, actions) { partsOf = null }
+    if (devices != null) RenameSheet(devices, onDevices)
+    listed?.confirmation?.let { UnpairSheet(it, listed, devices.number, onDevices) }
     if (beside.program != null) ProgramSheet(beside.program, ProgramWords(name), { does(OnComputer.Press(beside.program.id, it)) }, { goes(ToComputer.Web(it)) }, actions)
 }
 

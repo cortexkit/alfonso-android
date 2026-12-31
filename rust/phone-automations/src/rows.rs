@@ -478,11 +478,40 @@ pub enum ParamKind {
         /// How far ahead at most, in seconds.
         within: Option<u64>,
     },
+    /// A duration between these bounds, including both endpoints.
+    Duration {
+        /// The least.
+        min: DurationBound,
+        /// The greatest.
+        max: DurationBound,
+    },
     /// Anything else.
     Other {
         /// The computer's word. `None` if it's no word.
         word: Option<Arc<str>>,
     },
+}
+
+/// One endpoint of a duration range, in the unit supplied by its computer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DurationBound {
+    /// How many of the unit.
+    pub count: u32,
+    /// The unit used for this endpoint.
+    pub unit: DurationUnit,
+}
+
+/// The units that a computer can use for a duration bound.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DurationUnit {
+    /// Seconds.
+    Seconds,
+    /// Minutes of 60 seconds.
+    Minutes,
+    /// Hours of 60 minutes.
+    Hours,
+    /// Days of 24 hours.
+    Days,
 }
 
 /// What is known about the removed ones of one computer.
@@ -650,8 +679,8 @@ pub enum Empty {
 pub struct Facts {
     /// What stands over the lines.
     pub head: Head,
-    /// When the lists were right last, if no watch keeps them so: the oldest moment of the computers that answer. The others
-    /// have a [`Note`].
+    /// When the lists were right last, if no watch keeps them so: the oldest moment on the steady clock of the computers
+    /// that answer. The others have a [`Note`].
     pub checked_at: Option<Millis>,
     /// What isn't known.
     pub notes: Arc<[Note]>,

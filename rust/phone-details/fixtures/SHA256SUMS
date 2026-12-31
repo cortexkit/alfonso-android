@@ -26,6 +26,7 @@ efd681035316ff8bf3a27667e1252bff4e5e71bfdc7089e73837ab4bd7e6717b  agent-details-
 b2a6604e922d726e8e884ea75cd6fcda0a77bfe3f08e87d3db35a35866adad7b  agent-details-v1/spend-limit-with-card.json
 ae9b19e341d69715e676b4d7f415f1df0c88086dc8d639b86baca44412a4c8eb  agent-details-v1/timeline-first.json
 68f29330482be416f76ef2864b11e8bea0534006260518e70366530a47959000  agent-details-v1/timeline-next.json
+f84b32f79facc4def12c7d163a905823a7702e5cdf749e7505934a833d8236e7  agent-details-v1/waiting-launch.json
 967ab84ceb44f404d28590f7ea425a84b8134c8b600ae6bc7b31500fd6affdf5  agent-details-v1/workspace-head.json
 03fa71eeb75227464980605fcb32ed63a0f5febc40ad9fef08d3f2cc85050167  agent-details-v1/workspace-report.json
 5a2c12413502f2cb01c544100088324dc0f78c7ebea0e58b64845213cc4b64f7  agent-details-v2/broca-work.json
@@ -38,6 +39,7 @@ bcfbce0e6d99d583a0250a0c58699efd7e49759d8eaaaa0a03c49234f6f01b99  agent-persona-
 a441b3c08aa18c3f7f9d0eee0746bdd62aaf94e9ab74a3f0e7406daa19051a98  agent-persona-v1/details-pending-version.json
 bcd66be92e626c09eeeee9d7831638965cad840058ab0de0e856737f52f14338  agent-persona-v1/details-persona-applied.json
 1c6316b064dba9e677440921fcb52d2a40b79bac44ee83f9672d26295dea3746  agent-persona-v1/details-private.json
+9d818789f2acdcd16b4dcf5903b381c608057db914fae67c01a6dd9fc0859c1c  work-row-program-cause-0110/worker-failed-effort-unavailable.json
 a2224f33cad28ed105393c94a01d536f4f83dfbc0689f1dbf527c5cd080a00a5  work-row-v1/athena-consult.json
 540790c2674e3deda3859d57234f2c08b514c36f03600379eeda5cf877daf032  work-row-v1/campaign-slice-by-item.json
 108a41bb8448abf2d8c3ef43da991a55df23d7bd14750f48e79b0886db3dccbc  work-row-v1/module-sidekick-no-agent.json

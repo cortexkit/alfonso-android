@@ -32,6 +32,7 @@ pub(crate) struct Computer {
     has_words: bool,
     /// What was said about the key in this session.
     pub key: Option<SigningHere>,
+    pub standing: approval_standing::Standing,
     /// How far its clock is ahead of the steady one.
     pub ahead: Option<Millis>,
     up_since: Millis,
@@ -70,6 +71,7 @@ impl Computer {
     pub fn session_down(&mut self) {
         self.has_session = false;
         self.key = None;
+        self.standing = approval_standing::Standing::NotKnown;
         self.watch_ended();
     }
 

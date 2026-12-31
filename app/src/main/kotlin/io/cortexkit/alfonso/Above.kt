@@ -32,10 +32,10 @@ internal fun Above(
     is Destination.SignIns -> KeysPlace(page, core, navigator, open, says, isTop)
     is Destination.Recovery -> RecoveryPlace(page, isTop, core, navigator, open, says)
     is Destination.Question -> OpenQuestion(core, navigator, page, facts)
-    Destination.Rooms, Destination.NewRoom -> OpenRooms(core, navigator, open, facts, home, makes = page == Destination.NewRoom && isTop)
+    Destination.Rooms, Destination.NewRoom -> OpenRooms(core, navigator, open, makes = page == Destination.NewRoom && isTop)
     is Destination.Room -> OpenRoom(core, navigator, open, page, isTop, facts, home)
     is Destination.Thread -> OpenThreadPage(core, navigator, open, page, facts, home)
-    is Destination.History -> OpenHistoryPage(core, navigator, open, says, page, isTop)
+    is Destination.History -> OpenHistoryPage(core, navigator, open, page, isTop)
     Destination.ScanCode -> AddsComputer(core, navigator, facts, says, putOff, knowsHow = true)
     Destination.Computers -> AllComputers(core, navigator, facts)
     is Destination.Computer -> OneComputer(page, isTop, core, navigator, open, facts, home)
@@ -46,7 +46,7 @@ internal fun Above(
     is Destination.Run -> AtRun(core, navigator, open, page)
     // They aren't pages of their own but lie over the one below, see AppScreens.
     is Destination.Removal, is Destination.Step -> Unit
-    is Destination.Permissions -> AtPermissions(core, navigator, permissions, page, isTop, home, says.checks)
+    is Destination.Permissions -> AtPermissions(core, navigator, permissions, page, isTop, home)
     is Destination.Approval -> ApprovalPlace(core, navigator, page, home, says)
     is Destination.Device -> DevicePlace(core, navigator, page, facts?.accountAddress, says, isGone = open.isGone(page))
     Destination.Arrived, Destination.SetupArrival -> ArrivedPlace(core, navigator, facts?.accountAddress, page)

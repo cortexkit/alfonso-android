@@ -16,13 +16,16 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextLayoutResult
@@ -77,6 +80,8 @@ import io.cortexkit.alfonso.bridge.details.Outcome
 import io.cortexkit.alfonso.bridge.details.Score
 import io.cortexkit.alfonso.bridge.details.Tab
 import io.cortexkit.alfonso.bridge.details.Transcript
+import io.cortexkit.alfonso.bridge.details.WaitRetry
+import io.cortexkit.alfonso.bridge.details.WaitingForLaunch
 import io.cortexkit.alfonso.bridge.details.WholeRequest
 import io.cortexkit.alfonso.bridge.details.WorkKey
 import io.cortexkit.alfonso.bridge.details.WorkKind
@@ -92,6 +97,7 @@ import io.cortexkit.alfonso.bridge.features.WorkerPage
 import io.cortexkit.alfonso.bridge.sentences.Language
 import io.cortexkit.alfonso.bridge.sentences.Piece
 import io.cortexkit.alfonso.bridge.sentences.Sentence
+import io.cortexkit.alfonso.bridge.sentences.TimeForm
 import io.cortexkit.alfonso.bridge.shells.Choice
 import io.cortexkit.alfonso.bridge.shells.Commands
 import io.cortexkit.alfonso.bridge.shells.How as Ran
@@ -150,7 +156,7 @@ class DetailsTest : ScreenTest() {
         id: String, title: String?, doing: Doing, time: WorkTime, kind: WorkKind = WorkKind.Mason, part: WorkPart = WorkPart.Other, model: String? = null, score: Long? = null, below: Long = 0,
         of: String? = null, day: Long? = now,
     ) = WorkLine(
-        part, WorkRow(WorkKey(kind, id), title?.let(::OwnWords), doing, null, null, time, model?.let { ModelName("Anthropic", it) }, score?.let(::Score), below, of?.let(::OwnWords), null, true, if (part == WorkPart.Other) day else null),
+        part, WorkRow(WorkKey(kind, id), title?.let(::OwnWords), doing, null, null, time, model?.let { ModelName("Anthropic", it) }, score?.let(::Score), below, of?.let(::OwnWords), null, true, if (part == WorkPart.Other) day else null, null),
     )
 
     private val works = listOf(
@@ -164,7 +170,7 @@ class DetailsTest : ScreenTest() {
     private val live = works[0].let { line -> line.copy(row = line.row.copy(transcript = Transcript("broca", "opencode2", "ses_2"))) }
     private val ask = NeedsRow(
         NeedsKey.Question(QuestionId("q1")), ComputerKey("studio"), 1, Asker(juniper, "Juniper", row.face), false, Words.Text("Is a wider sign all right for the east entrance?"),
-        approvalWords = null, false, false, null, false, now - 3 * hour, null, null, false, studio, Reach.Answering, true, false,
+        approvalWords = null, reviewNews = null, false, false, null, false, now - 3 * hour, null, null, false, studio, Reach.Answering, true, false,
     )
     private fun closed(id: String, question: String, outcome: Outcome, answer: String?, at: Long) = ClosedLine(ClosedAsk(QuestionId(id), OwnWords(question), outcome, answer, at))
     private val closed = listOf(
@@ -186,7 +192,7 @@ class DetailsTest : ScreenTest() {
     )
     private val list = ListFacts(First.Read, Older.Nothing, 0)
     private val kinds = listOf(KindChoice(WorkKind.Mason, 1), KindChoice(WorkKind.Sidekick, 1), KindChoice(WorkKind.Consult, 0))
-    private val facts = DetailsFacts(row, WorkFacts(list, kinds, null, 2, 2, 0), list, list, shellsOffered = true, null, null, null, null)
+    private val facts = DetailsFacts(row, WorkFacts(list, kinds, null, 2, 2, 0, null), list, list, shellsOffered = true, null, null, null, null)
     private val details = Details(juniper, works, listOf(ask), closed, timeline, facts)
 
     /** In the frame of the home page, with its two buttons, its head, and an empty place for the dock. */
@@ -210,12 +216,69 @@ class DetailsTest : ScreenTest() {
         looks("32-work-live-transcript", content = shows(details.copy(work = listOf(live) + works.drop(1))))
         looks("32-work-no-shells") { CompositionLocalProvider(LocalOffers provides offers(AppPart.Shells)) { shows(details)() } }
         looks("32-work-older", content = shows(details.copy(work = works.take(4), facts = facts.copy(work = facts.work.copy(list = ListFacts(First.Read, Older.Reading, 2))))))
-        looks("32-work-nothing", content = shows(details.copy(work = emptyList(), facts = facts.copy(work = WorkFacts(list, emptyList(), null, 0, 0, 0)))))
+        looks("32-work-nothing", content = shows(details.copy(work = emptyList(), facts = facts.copy(work = WorkFacts(list, emptyList(), null, 0, 0, 0, null)))))
         looks("32-work-of-a-kind", content = shows(details.copy(work = emptyList(), facts = facts.copy(work = facts.work.copy(list = list.copy(first = First.Reading), chosen = WorkKind.Mason)))))
         looks("32-old", content = shows(details.copy(facts = facts.copy(silent = studio, asOf = now - 2 * hour))))
         looks("32-refresh-failed", content = shows(details.copy(facts = facts.copy(trouble = BoardTrouble.Fails))))
         looks("32-away", content = shows(Details(juniper, emptyList(), emptyList(), emptyList(), emptyList(), facts.copy(silent = studio))))
         looks("32-not-yet", content = shows(null))
+    }
+
+    private val waitingTitle = "Check the route"
+    private val waitingReason = "Waits because its model already runs as many tasks as its account allows."
+    private val nextTry = (now + 26 * minute).let { at ->
+        WaitRetry(at, Sentence(Language.English, listOf(Piece.Words("Next try: "), Piece.Time(at, TimeForm.Moment), Piece.Words("."))))
+    }
+    private val waiting = work("w7", waitingTitle, Doing.Waiting, WorkTime.InState(now - 6 * minute), part = WorkPart.Waiting).let { line ->
+        line.copy(row = line.row.copy(launchWait = WaitingForLaunch(listOf(causeLine(waitingReason)), nextTry)))
+    }
+    private val withWaiting = details.copy(work = works.take(2) + waiting + works.drop(2), facts = facts.copy(work = facts.work.copy(
+        active = 3, kinds = listOf(KindChoice(WorkKind.Mason, 2)) + kinds.drop(1), waitingCount = 1,
+    )))
+
+    @Test
+    fun waitingPictures() {
+        looks("32-work-waiting", Display.all, content = shows(withWaiting))
+    }
+
+    @Test
+    fun largeWaitingPicture() {
+        looksAfterScroll("32-work-waiting-row", Display.Large, scroll = {
+            onNode(hasScrollToNodeAction()).performScrollToNode(hasText(waitingTitle))
+                .performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> scroll(0f, 600f) }
+            onNodeWithText(waitingTitle).assertIsDisplayed()
+        }, content = shows(withWaiting))
+    }
+
+    @Test
+    fun `waiting work speaks as one item and opens the same card`() {
+        val heard = mutableListOf<Any>()
+        screen(shows(withWaiting, heard = heard)) {
+            val speaks = hasClickAction() and hasText(waitingTitle) and hasText("Waiting", substring = true) and
+                hasText("6m", substring = true) and hasText(waitingReason) and hasText("Next try:", substring = true)
+            onNode(speaks).assertIsDisplayed().performClick()
+            assertEquals(listOf<Any>(OnDetails.Card(waiting.row.key)), heard)
+        }
+    }
+
+    @Test
+    fun `a task starting above the viewport does not move older work`() {
+        val older = (1..28).map { work("old-$it", "Earlier work $it", Doing.Ended(How.Done), WorkTime.Unknown, day = now - 26 * hour) }
+        var current by mutableStateOf(withWaiting.copy(work = withWaiting.work + older))
+        screen({ shows(current)() }) {
+            val title = "Earlier work 14"
+            onNode(hasScrollToNodeAction()).performScrollToNode(hasText(title))
+            val y = onNodeWithText(title).assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top
+            val started = waiting.copy(part = WorkPart.Running, row = waiting.row.copy(
+                doing = Doing.Running, time = WorkTime.Since(now - minute, 0), launchWait = null,
+            ))
+            runOnIdle {
+                current = current.copy(work = listOf(started) + current.work.filterNot { it.key == started.key }, facts = current.facts.copy(
+                    work = current.facts.work.copy(runningCount = 3, waitingCount = 0),
+                ))
+            }
+            assertEquals(y, onNodeWithText(title).assertIsDisplayed().fetchSemanticsNode().boundsInRoot.top, 0.5f)
+        }
     }
 
     @Test

@@ -48,6 +48,7 @@ import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.plus
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.JourneyWords
 import io.cortexkit.alfonso.words.MakeupWords
@@ -137,7 +138,14 @@ internal fun QuietSheet(row: QuietRow, page: SetupPage, does: (OnSetup) -> Unit,
 @Composable
 private fun Moving(card: MoveCard, page: SetupPage, does: (OnSetup) -> Unit) = Card {
     Paragraph(say(SetupWords.moveTitle(card, page.name)), Letters.Title, if (card.state is MoveState.Stuck) Tone.Amber else Tone.Ink)
-    SetupWords.moveStoppedNote(card, page.name)?.let { Paragraph(say(it)) }
+    val state = card.state
+    val explanation = page.stoppedExplanation?.takeIf { state is MoveState.Stopped && !state.byPerson }
+    if (explanation == null) {
+        SetupWords.moveStoppedNote(card, page.name)?.let { Paragraph(say(it)) }
+    } else {
+        Paragraph(say(explanation.says))
+        explanation.help?.let { Paragraph(say(it), Letters.Second) }
+    }
     if (card.steps.isNotEmpty()) Box(Modifier.padding(top = 10.dp)) { Steps(card.steps.map { stepOf(it, card, page) }) }
     val stop = card.stop
     if (card.canStop || stop != null || card.canTryAgain) Box(Modifier.padding(top = 6.dp)) {

@@ -68,6 +68,7 @@ import kotlinx.coroutines.launch
 /** Where an approval leads, and what it wants from Android. Everything else goes to the core, as [OnApproval]. */
 sealed interface ToApproval {
     data object Close : ToApproval
+    data object Computer : ToApproval
 
     /** The card that has taken the place of this one, on the same computer. */
     data class Newer(val id: String) : ToApproval
@@ -118,6 +119,8 @@ fun ApprovalScreen(
 @Stable
 internal class Taps(private val seen: () -> Page, private val does: (OnApproval) -> Unit) {
     fun option(id: String) = seen().let { does(OnApproval.Tap(Tap(it.version, it.choices, id))) }
+
+    fun chooseFolder(id: String) = does(OnApproval.ChooseFolder(seen().version, id))
 
     fun fieldChanged(version: Version, bytes: Int) = does(OnApproval.FieldChanged(version, bytes.toLong()))
 

@@ -217,7 +217,7 @@ final class Examples {
         } else if (page instanceof Page.Connections connections) {
             taker.connections(connections.getConnectionsPage());
         } else if (!(page instanceof Page.Budgets || page instanceof Page.SignIns || page instanceof Page.Secrets
-                || page instanceof Page.Verify || page instanceof Page.History || page instanceof Page.Automations
+                || page instanceof Page.Verify || page instanceof Page.History || page instanceof Page.Automations || page instanceof Page.ComputerDevices
                 || page instanceof Page.Quotas || page instanceof Page.Journey || page instanceof Page.MakeupPreview || page instanceof Page.Worker || hasNoWordsYet(page))) {
             // Those that are named above have their examples in FeatureExamples.
             throw new AssertionError("a page that nobody has asked for words for: " + page.getClass());

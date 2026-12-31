@@ -39,6 +39,7 @@ pub(super) fn outcome_of(end: ChangeEnd) -> Outcome {
     match end {
         ChangeEnd::Ran(answer) => Outcome::Ran(answer),
         ChangeEnd::DidNotRun(why) => Outcome::DidNotRun(match why {
+            NotRun::NotDispatched => WhyNot::NotDispatched,
             NotRun::Updating => WhyNot::Updating,
             NotRun::Restoring => WhyNot::Restoring,
             NotRun::NoConnection
@@ -65,8 +66,10 @@ pub(crate) fn outcome_for_the_outbox(end: ChangeEnd) -> chat_outbox::Outcome {
         },
         ChangeEnd::DidNotRun(why) => Ends::DidNotRun(match why {
             NotRun::NoConnection => Their::NoConnection,
-            // Only a piece of a file can't be read, and `phone_files` hears that in its own words.
-            NotRun::Updating | NotRun::NotReady | NotRun::NotReadable => Their::NotReady,
+            // Only a piece of a file can't be read, and `chat_files` hears that in its own words.
+            NotRun::Updating | NotRun::NotReady | NotRun::NotReadable | NotRun::NotDispatched => {
+                Their::NotReady
+            }
             NotRun::Restoring => Their::Restoring,
             NotRun::TooLarge => Their::TooLarge,
             NotRun::NotOffered => Their::NotOffered,
@@ -176,7 +179,7 @@ pub(super) fn tap_of(command: Command, round: u64) -> (Tap, Option<Millis>, Sett
     }
 }
 
-/// `phone_changes` names a photo only by its id on the storage. What else is known of it, `phone_files` needs.
+/// `phone_changes` names a photo only by its id on the storage. What else is known of it, `chat_files` needs.
 fn photos_of(photos: Vec<phone_question::Photo>) -> Vec<phone_changes::Photo> {
     let photo = |photo: phone_question::Photo| phone_changes::Photo {
         file: photo.id,

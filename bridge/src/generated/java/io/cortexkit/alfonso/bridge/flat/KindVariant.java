@@ -36,16 +36,18 @@ public final class KindVariant {
   public static final int ForgetLost = 28;
   public static final int Joining = 29;
   public static final int Leave = 30;
-  public static final int Unpair = 31;
-  public static final int Feature = 32;
-  public static final int KeysAgain = 33;
-  public static final int SendWhatWaits = 34;
-  public static final int Answer = 35;
-  public static final int Malformed = 36;
-  public static final int Layout = 37;
-  public static final int PhoneSpeech = 38;
+  public static final int RemovePhone = 31;
+  public static final int Unpair = 32;
+  public static final int Feature = 33;
+  public static final int KeysAgain = 34;
+  public static final int SendWhatWaits = 35;
+  public static final int Answer = 36;
+  public static final int Malformed = 37;
+  public static final int Layout = 38;
+  public static final int PhoneSpeech = 39;
+  public static final int ReportContent = 40;
 
-  public static final String[] names = { "Show", "CheckComputer", "Open", "OnPage", "OnDetails", "OnRoom", "Tap", "Owe", "Account", "Told", "Post", "Send", "OnMessage", "Dock", "BellOrder", "Clear", "OnRecord", "AlertsOf", "Draft", "AddFile", "RemoveFile", "Stage", "Unstage", "ReadStaged", "Share", "ReadDraft", "Voice", "Call", "ForgetLost", "Joining", "Leave", "Unpair", "Feature", "KeysAgain", "SendWhatWaits", "Answer", "Malformed", "Layout", "PhoneSpeech", };
+  public static final String[] names = { "Show", "CheckComputer", "Open", "OnPage", "OnDetails", "OnRoom", "Tap", "Owe", "Account", "Told", "Post", "Send", "OnMessage", "Dock", "BellOrder", "Clear", "OnRecord", "AlertsOf", "Draft", "AddFile", "RemoveFile", "Stage", "Unstage", "ReadStaged", "Share", "ReadDraft", "Voice", "Call", "ForgetLost", "Joining", "Leave", "RemovePhone", "Unpair", "Feature", "KeysAgain", "SendWhatWaits", "Answer", "Malformed", "Layout", "PhoneSpeech", "ReportContent", };
 
   public static String name(int e) { return names[e]; }
 }

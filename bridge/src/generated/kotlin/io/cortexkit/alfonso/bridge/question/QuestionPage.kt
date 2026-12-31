@@ -9,6 +9,7 @@ import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.hiring.ProposalPage
 import io.cortexkit.alfonso.bridge.notes.Count
 import io.cortexkit.alfonso.bridge.notes.ReviewId
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.words.Written
 
 /** The whole page. */
@@ -43,6 +44,8 @@ data class Page(
     val silence: Silence?,
     /** The document that it's about, if it asks for a verdict on one. Only while it's open. */
     val document: ReviewedDocument?,
+    /** An unread reply to a review that doesn't match any of this question's attachments. */
+    val reviewNews: QuestionReviewNews?,
     /**
      * The person's notes that no computer has taken yet, on every document of the question, also when the question has
      * ended.
@@ -248,6 +251,24 @@ data class Attachment(
     val pixels: Pair<Long, Long>?,
     /** How to open it. `null` if the record doesn't say it, or if it's no address on the web. */
     val opens: Opens?,
+    /** What is new on this document. Only attachments of the question itself have this line. */
+    val reviewNews: AttachmentNews?,
+)
+
+/** A review update on an attachment. */
+data class AttachmentNews(
+    /** The line below the attachment. */
+    val sentence: Sentence,
+    /** The exact artifact that a tap on the line opens, which may be an earlier version. */
+    val opens: String,
+)
+
+/** A review update that belongs to the whole question, not an attachment row. */
+data class QuestionReviewNews(
+    /** The line on the question. */
+    val sentence: Sentence,
+    /** The review that a tap opens, if the question says enough to offer navigation. */
+    val review: ReviewId?,
 )
 
 /** What an attachment is. */

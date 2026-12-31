@@ -96,7 +96,7 @@ class SignInsTest : ScreenTest() {
     fun `the list without an answer of all`() {
         list(
             "101-sign-ins-away",
-            all.list.copy(checkedAt = now - 6 * MINUTE, notes = listOf(Note.Silent(studio, now - 2 * HOUR), Note.PhoneAccessOff(ComputerName(io.cortexkit.alfonso.bridge.ComputerKey("laptop"), "mila-laptop", null)))),
+            all.list.copy(checkedAt = steady - 6 * MINUTE, notes = listOf(Note.Silent(studio, now - 2 * HOUR), Note.PhoneAccessOff(ComputerName(io.cortexkit.alfonso.bridge.ComputerKey("laptop"), "mila-laptop", null)))),
         )
         list("101-sign-ins-reading", nothing.copy(nothing = false, isReading = true, notes = listOf(Note.NotYetRead(home), Note.NotYetRead(studio))))
         list("101-sign-ins-no-answer", nothing.copy(nothing = false, notes = listOf(Note.CantRead(home, null), Note.NotOffered(studio), Note.RowsUnreadable(home, 2))))

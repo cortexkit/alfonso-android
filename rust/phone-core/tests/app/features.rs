@@ -28,8 +28,10 @@ use crate::support::{Folder, Random, SECOND, TestClock, cases};
 use crate::truth::{Truth, key_of};
 use crate::world::member_of;
 
+mod content_reporting;
 mod linked_services;
 mod makeup;
+mod tap_signing;
 mod the_panel;
 
 /// What the person does on a page here: they have the feature order this.
@@ -45,6 +47,8 @@ struct Diary {
     waits: Arc<[Waits<&'static str>]>,
     /// What it orders with the first event of all.
     at_first: Orders,
+    invalidated_tap: Option<Number>,
+    dispatch_checks: Vec<Number>,
 }
 
 type Diaries = Arc<[Mutex<Diary>; 2]>;
@@ -78,12 +82,22 @@ impl<const AT: usize> Feature for Puppet<AT> {
         diary.facts = facts.clone();
         let orders = match &event {
             Event::Input(_, orders) => orders.clone(),
+            Event::Frame(_, body) if body.as_slice() == b"first tap is stale" => {
+                diary.invalidated_tap = Some(FIRST_QUEUED_TAP);
+                Vec::new()
+            }
             _ => std::mem::take(&mut diary.at_first),
         };
         if !matches!(event, Event::Facts | Event::Input(..)) {
             diary.heard.push(event);
         }
         orders
+    }
+
+    fn may_dispatch(&self, number: Number) -> bool {
+        let mut diary = self.0[AT].lock().expect("nobody panics with it");
+        diary.dispatch_checks.push(number);
+        diary.invalidated_tap != Some(number)
     }
 
     fn wake_at(&self) -> Option<Millis> {
@@ -143,6 +157,9 @@ impl AtDriver {
 
     /// What the computers say at once to what isn't of a feature.
     fn answers(&mut self, order: &Order) -> Vec<Report> {
+        if let Order::PrepareLeave(review) = order {
+            return vec![Report::LeavePrepared(*review, Ok(false))];
+        }
         let Some((truth, computers)) = &mut self.computers else {
             return Vec::new();
         };
@@ -160,6 +177,7 @@ impl AtDriver {
                     *reading,
                     Refusal::NotAllowed,
                     String::new(),
+                    None,
                 )]
             }
             Order::OpenWatch {
@@ -188,7 +206,7 @@ impl AtDriver {
                 ..
             } => {
                 let at = named(computer).expect("it's paired");
-                vec![Report::Looked(*look, Some(truth.looked_at(at, call)))]
+                vec![Report::Looked(*look, Some(truth.looked_at(at, call)), None)]
             }
             Order::Check(link) => vec![Report::LinkAlive(*link)],
             _ => Vec::new(),
@@ -285,6 +303,10 @@ impl Scene {
     }
 
     fn begins(&mut self, computers: Option<(Truth, Vec<Computer>)>) {
+        self.begins_with_version(computers, "1.0");
+    }
+
+    fn begins_with_version(&mut self, computers: Option<(Truth, Vec<Computer>)>, version: &str) {
         self.core = None;
         self.screens = Screens::default();
         self.diaries = Arc::default();
@@ -303,7 +325,7 @@ impl Scene {
             voice_folder: path.join("voice"),
             has_microphone: true,
             sizes: crate::paintings::SIZES,
-            app_version: "1.0".into(),
+            app_version: version.into(),
             fresh_cache: false,
             front: true,
             view: View::Home,
@@ -408,6 +430,23 @@ impl Scene {
         self.core().command(command);
         self.settle();
         id
+    }
+
+    fn remove_phone(&mut self) -> u64 {
+        self.command(Kind::Leave(OnLeaving::Ask), None);
+        let Some(phone_core::LeavingStep::Reviewed { review, .. }) = self
+            .screens
+            .app
+            .as_ref()
+            .and_then(|app| app.leaving.as_ref())
+            .map(|facts| &facts.step)
+        else {
+            panic!("expected a reviewed removal");
+        };
+        let review = *review;
+        let command = self.command(Kind::RemovePhone(review), None);
+        assert_eq!(self.screens.ends.get(&command), Some(&End::Done));
+        review
     }
 
     fn open(&mut self, feature: usize) -> PageNumber {
@@ -1063,6 +1102,43 @@ fn a_tap_leaves_once_and_its_end_is_told_also_when_the_page_is_closed() {
     assert_eq!(scene.changed(), []);
 }
 
+#[test]
+fn a_pending_permission_publish_is_in_the_sign_out_loss_summary() {
+    use phone_core::phone_changes::{Kind as TapKind, PublishPermission, Tap as KnownTap};
+
+    let mut scene = Scene::new();
+    let page = scene.open(0);
+    let key: ComputerKey = key_of(0).into();
+    let computer = scene.facts().computer_with_key(&key).expect("paired").id;
+    let params = serde_json::value::RawValue::from_string(
+        r#"{"containers_b64url":["YQ"],"subject_names":{"tool":"Note"}}"#.into(),
+    )
+    .expect("publish parameters");
+    scene.orders(
+        page,
+        vec![Does::Tap(Tap {
+            number: Number(1),
+            computer,
+            change: Change::Known(Box::new(KnownTap::PublishPermission(PublishPermission {
+                params: params.into(),
+            }))),
+            until: None,
+        })],
+    );
+    assert_eq!(scene.changed().len(), 1, "the publish is still in flight");
+
+    scene.command(Kind::Leave(OnLeaving::Ask), None);
+    let app = scene.screens.app.as_ref().expect("app facts");
+    let leaving = app.leaving.as_ref().expect("the sign-out summary");
+    assert_eq!(
+        leaving.lost.changes,
+        [phone_core::LostChange {
+            computer: Some(key),
+            kind: TapKind::PublishPermission,
+        }]
+    );
+}
+
 /// Two computers can have the same number for a notice. What is owed to one is nothing to the other.
 #[test]
 fn a_notice_that_was_put_away_stays_away_until_its_computer_refuses() {
@@ -1198,13 +1274,18 @@ fn an_alert_goes_when_the_page_has_read_that_its_notice_does_not_wait() {
 fn a_refusal_that_a_look_has_found_keeps_its_code() {
     let mut scene = Scene::new();
     let page = scene.open(0);
+    let watch = dispatch_watch(&mut scene, page);
+    scene.says(Report::Feature(ChatReport::Notice(
+        watch,
+        b"first tap is stale".to_vec(),
+    )));
     scene.heard(0);
     let stop = phone_changes::StopMove {
         fonso: "ada".into(),
         switch: "sw-1".into(),
     };
     let stop = Does::Tap(Tap {
-        number: Number(1),
+        number: FIRST_QUEUED_TAP,
         computer: scene.facts().computers[0].id,
         change: Change::Known(Box::new(phone_changes::Tap::StopMove(stop))),
         until: None,
@@ -1212,6 +1293,8 @@ fn a_refusal_that_a_look_has_found_keeps_its_code() {
     scene.changed();
     scene.orders(page, vec![stop]);
     let out = scene.changed();
+    assert_eq!(out.len(), 1, "a built-in tap keeps its own rules");
+    assert!(scene.diary(0).dispatch_checks.is_empty());
     let cause = phone_core::UnknownCause::DeadlinePassed;
     scene.says(Report::ChangeEnded(out[0].0, ChangeEnd::Unknown(cause)));
     let look = scene.driver().orders.iter().find_map(|order| match order {
@@ -1222,8 +1305,9 @@ fn a_refusal_that_a_look_has_found_keeps_its_code() {
         br#"{"switch":{"switchId":"sw-1","agentId":"ada","state":"done","cancellable":false,
         "to":{"harness":"broca","model":{"provider":"p","model":"m"}}}}"#;
     let answer = phone_changes::Answer::Body(status.to_vec());
-    scene.says(Report::Looked(look.expect("it looks"), Some(answer)));
-    let [Event::Tapped(Number(1), TapEnd::Refused { code, .. })] = &scene.heard(0)[..] else {
+    scene.says(Report::Looked(look.expect("it looks"), Some(answer), None));
+    let [Event::Tapped(FIRST_QUEUED_TAP, TapEnd::Refused { code, .. })] = &scene.heard(0)[..]
+    else {
         panic!("it was refused");
     };
     assert_eq!(code, "switch_not_cancellable");
@@ -1254,6 +1338,210 @@ fn a_tap_never_leaves_before_what_was_kept_for_it() {
     let orders = vec![keep(3), tap(3, &scene, 0, None)];
     scene.orders(page, orders);
     assert_eq!(scene.changed().len(), 1);
+}
+
+const FIRST_QUEUED_TAP: Number = Number(10_001);
+const NEXT_QUEUED_TAP: Number = Number(10_002);
+
+#[test]
+fn a_one_attempt_feature_tap_does_not_repeat_when_the_driver_could_not_send() {
+    let mut scene = Scene::new();
+    let page = scene.open(0);
+    scene.heard(0);
+    scene.changed();
+    let Does::Tap(tap) = tap(1, &scene, 0, None) else {
+        unreachable!()
+    };
+    scene.orders(page, vec![Does::TapOnce(tap)]);
+    let [(change, _, _)] = scene.changed().try_into().unwrap();
+    scene.says(Report::ChangeEnded(
+        change,
+        ChangeEnd::DidNotRun(phone_core::NotRun::NotReady),
+    ));
+    assert_eq!(scene.heard(0), [Event::Tapped(Number(1), TapEnd::NotSent)]);
+    scene.clock.advance(30 * SECOND);
+    scene.settle();
+    assert_eq!(scene.changed(), []);
+}
+
+#[test]
+fn a_one_attempt_feature_tap_can_be_withdrawn_without_losing_its_answer() {
+    let mut scene = Scene::new();
+    let page = scene.open(0);
+    scene.heard(0);
+    scene.changed();
+    let Does::Tap(tap) = tap(1, &scene, 0, None) else {
+        unreachable!()
+    };
+    let number = tap.number;
+    scene.orders(page, vec![Does::TapOnce(tap)]);
+    let [(change, _, _)] = scene.changed().try_into().unwrap();
+    scene.orders(page, vec![Does::TakeBack(number)]);
+    assert!(
+        scene
+            .driver()
+            .orders
+            .contains(&Order::WithdrawChange(change))
+    );
+    assert!(scene.heard(0).is_empty());
+
+    let body = b"{}".to_vec();
+    scene.says(Report::ChangeEnded(
+        change,
+        ChangeEnd::Ran(Said::Body(body.clone())),
+    ));
+    assert_eq!(scene.heard(0), [Event::Tapped(number, TapEnd::Done(body))]);
+}
+
+fn dispatch_watch(scene: &mut Scene, page: PageNumber) -> phone_core::phone_chat::Number {
+    scene.asked();
+    scene.orders(page, vec![watch(9, scene.session(0))]);
+    let [ChatOrder::Watch { number, .. }] = scene.asked()[..] else {
+        panic!("the feature opens one watch");
+    };
+    number
+}
+
+#[test]
+fn a_queued_feature_call_checks_frames_before_dispatch() {
+    for (invalidated, crowded) in [(true, false), (false, false), (true, true)] {
+        let mut scene = Scene::new();
+        let page = scene.open(0);
+        let watch = dispatch_watch(&mut scene, page);
+        let computer = scene.facts().computers[0].id;
+        let queued = |number: Number, params: &str| {
+            let mut call = call("rooms.adjourn");
+            call.params = params.into();
+            Does::Tap(Tap {
+                number,
+                computer,
+                change: Change::Call {
+                    call,
+                    lane: Lane::InTurn("one room".into()),
+                    check: None,
+                },
+                until: None,
+            })
+        };
+        let first = r#"{"seq":1}"#;
+        let next = r#"{"seq":2}"#;
+        let orders: Orders = vec![
+            queued(FIRST_QUEUED_TAP, first),
+            queued(NEXT_QUEUED_TAP, next),
+        ];
+        let input = OnFeature::Input(page, Parcel::new(orders));
+        let command = scene.screens.new_command(Kind::Feature(input));
+        scene.core().command(command);
+        assert!(scene.core().turn());
+        assert!(
+            scene.changed().is_empty(),
+            "the first write is still waiting"
+        );
+        assert!(scene.diary(0).dispatch_checks.is_empty());
+
+        // The first write completes before the frame in the inbox, at the same clock reading.
+        assert!(scene.core().store());
+        let frame = |body: &[u8]| Report::Feature(ChatReport::Notice(watch, body.to_vec()));
+        if crowded {
+            for _ in 0..80 {
+                scene.driver().says(frame(b"unchanged"));
+            }
+        }
+        let body: &[u8] = if invalidated {
+            b"first tap is stale"
+        } else {
+            b"still current"
+        };
+        scene.driver().says(frame(body));
+        assert!(scene.core().store());
+        if crowded {
+            assert!(scene.core().turn());
+            assert!(
+                scene.changed().is_empty(),
+                "the frame is beyond the first batch"
+            );
+            assert!(scene.diary(0).dispatch_checks.is_empty());
+            // These arrive after the cutoff. The queued feature call must not wait for the queue to empty.
+            for _ in 0..80 {
+                scene.driver().says(frame(b"unchanged"));
+            }
+        }
+        assert!(scene.core().turn());
+
+        let ends = |scene: &Scene| {
+            scene
+                .heard(0)
+                .into_iter()
+                .filter(|e| matches!(e, Event::Tapped(..)))
+                .collect::<Vec<_>>()
+        };
+        let answer =
+            |number| Report::ChangeEnded(number, ChangeEnd::Ran(Said::Body(b"{}".to_vec())));
+        let out = scene.changed();
+        if invalidated {
+            let [(change, params, _)] = &out[..] else {
+                panic!("the successor leaves: {out:?}");
+            };
+            assert_eq!(
+                params, next,
+                "only the successor leaves when the first tap is stale"
+            );
+            assert_eq!(
+                ends(&scene),
+                [Event::Tapped(FIRST_QUEUED_TAP, TapEnd::NotSent)]
+            );
+            scene.says(answer(*change));
+            scene.says(answer(*change));
+            assert_eq!(
+                ends(&scene),
+                [Event::Tapped(NEXT_QUEUED_TAP, TapEnd::Done(b"{}".to_vec()))]
+            );
+            scene.clock.advance(30 * SECOND);
+            scene.settle();
+            assert!(ends(&scene).is_empty());
+            assert!(scene.changed().is_empty());
+            assert_eq!(
+                scene.diary(0).dispatch_checks,
+                [FIRST_QUEUED_TAP, NEXT_QUEUED_TAP]
+            );
+            continue;
+        }
+
+        let [(change, params, _)] = &out[..] else {
+            panic!("one change leaves: {out:?}");
+        };
+        assert_eq!(
+            params, first,
+            "the successor must wait for the first answer"
+        );
+        assert_eq!(scene.diary(0).dispatch_checks, [FIRST_QUEUED_TAP]);
+        assert!(ends(&scene).is_empty());
+        scene.says(answer(*change));
+        scene.says(answer(*change));
+        assert_eq!(
+            ends(&scene),
+            [Event::Tapped(
+                FIRST_QUEUED_TAP,
+                TapEnd::Done(b"{}".to_vec())
+            )]
+        );
+        let out = scene.changed();
+        let [(next_change, params, _)] = &out[..] else {
+            panic!("the successor leaves: {out:?}");
+        };
+        assert_eq!(params, next);
+        scene.says(answer(*next_change));
+        scene.says(answer(*next_change));
+        assert_eq!(
+            ends(&scene),
+            [Event::Tapped(NEXT_QUEUED_TAP, TapEnd::Done(b"{}".to_vec()))]
+        );
+        assert_eq!(
+            scene.diary(0).dispatch_checks,
+            [FIRST_QUEUED_TAP, NEXT_QUEUED_TAP]
+        );
+        assert!(scene.changed().is_empty());
+    }
 }
 
 #[test]
@@ -1334,9 +1622,8 @@ fn nothing_goes_out_while_the_person_signs_out() {
     let session = scene.session(0);
     scene.on_top(Some(page));
     scene.heard(0);
-    scene.command(Kind::Leave(OnLeaving::Ask), None);
-    scene.command(Kind::Leave(OnLeaving::Yes), None);
-    assert!(scene.driver().orders.contains(&Order::Leave));
+    let review = scene.remove_phone();
+    assert!(scene.driver().orders.contains(&Order::ConfirmLeave(review)));
     let orders = vec![ask(1, session), tap(2, &scene, 0, None), sign(3)];
     scene.driver().orders.clear();
     scene.orders(page, orders);
@@ -1349,6 +1636,31 @@ fn nothing_goes_out_while_the_person_signs_out() {
         Event::Signed(Number(3), SignEnd::Cancelled),
     ];
     assert_eq!(scene.heard(0), ends);
+}
+
+#[test]
+fn signing_out_withdraws_a_deposit_that_is_still_queued_at_the_driver() {
+    let mut scene = Scene::new();
+    let page = scene.open(0);
+    scene.heard(0);
+    scene.changed();
+    let Does::Tap(tap) = tap(1, &scene, 0, None) else {
+        unreachable!()
+    };
+    scene.orders(page, vec![Does::TapOnce(tap)]);
+    let [(change, _, _)] = scene.changed().try_into().unwrap();
+    let review = scene.remove_phone();
+    let out = std::mem::take(&mut scene.driver().orders);
+    let withdrawal = out
+        .iter()
+        .position(|order| *order == Order::WithdrawChange(change));
+    let leaving = out
+        .iter()
+        .position(|order| *order == Order::ConfirmLeave(review));
+    assert!(
+        matches!((withdrawal, leaving), (Some(withdrawal), Some(leaving)) if withdrawal < leaving),
+        "{out:?}"
+    );
 }
 
 #[test]

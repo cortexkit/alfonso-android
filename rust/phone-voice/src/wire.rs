@@ -8,7 +8,8 @@ use std::collections::BTreeSet;
 use phone_wire::Unexpected;
 use phone_wire::services::{COLLICULUS, STRIATUM};
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Number, Value, json};
+use serde_json::{Map, Value, json};
+use speech_hints::Term;
 
 /// Asks for a Fonso's word list and for its settings about speech.
 pub(crate) const WORDS: &str = "context.for_agent";
@@ -17,7 +18,7 @@ pub(crate) const SELECT: &str = "route.select";
 /// Says what comes. Each one makes a new upload.
 pub(crate) const BEGIN: &str = "media.upload_begin";
 /// Brings a piece.
-pub(crate) const APPEND: &str = phone_wire::MEDIA_APPEND;
+pub(crate) const APPEND: &str = upload_pieces::MEDIA_APPEND;
 /// Asks how much is there.
 pub(crate) const UPLOAD_STATUS: &str = "media.upload_status";
 /// All of it is there.
@@ -76,14 +77,6 @@ pub(crate) enum Order {
     LocalFirst,
     #[default]
     OnlineFirst,
-}
-
-/// A word that the engine should know how to write.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub(crate) struct Term {
-    pub text: String,
-    /// Exactly as the computer has said it.
-    pub weight: Number,
 }
 
 /// A Fonso's word list.

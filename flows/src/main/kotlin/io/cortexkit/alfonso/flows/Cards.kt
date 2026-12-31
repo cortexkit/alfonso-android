@@ -27,6 +27,7 @@ import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.ui.things.troubleBrief
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.ui.together
@@ -40,7 +41,7 @@ internal fun GroupOfFlows(card: GroupCard, names: Names, onTap: () -> Unit) {
     ThingCard(
         Found(own(card.title.text)), onTap, Start.AnIcon(card.icon), leads = true, words = card.does?.let { Found(own(it.text)) },
         marks = listOfNotNull(words.kind(card)?.let { CardMark(say(it)) }, words.failed(card)?.let { CardMark(say(it), Tone.Brick) }), beside = say(words.count(card)),
-        lines = listOfNotNull(card.computer?.let { CardLine(named(it)) }),
+        standing = names.heldGroups[card.key]?.let { HowItStands(Stands.Idle, say(it.label)) }, lines = listOfNotNull(card.computer?.let { CardLine(named(it)) }),
     )
 }
 
@@ -48,9 +49,10 @@ internal fun GroupOfFlows(card: GroupCard, names: Names, onTap: () -> Unit) {
  * One flow.
  *
  * @param isAlone it stands among the groups, with its own sign as they have theirs. Among others of its sort the face says whom it reaches.
+ * @param offSince how one that waits for a restore review stands, in place of how it stood before.
  */
 @Composable
-internal fun OneFlow(card: Card, marks: Marks, names: Names, isAlone: Boolean, onTap: () -> Unit) {
+internal fun OneFlow(card: Card, marks: Marks, names: Names, isAlone: Boolean, offSince: Words? = names.held[card.key]?.let { say(it.label) }, onTap: () -> Unit) {
     val words = names.words
     val reaches = card.reaches as? Reaches.Fonso
     val start = if (isAlone || reaches == null) Start.AnIcon(card.icon) else Start.AFace(names.face(reaches.fonso), FaceSize.Small)
@@ -61,11 +63,11 @@ internal fun OneFlow(card: Card, marks: Marks, names: Names, isAlone: Boolean, o
     val isOrdinary = installed != null && card.standing == Standing.Running && card.hold == null
     ThingCard(
         nameOf(card.name, marks.name, names), onTap, start, words = saysOf(card, marks), marks = listOfNotNull(installed?.let { CardMark(say(it)) }),
-        standing = if (isOrdinary) null else HowItStands(standsOf(card.standing), line),
+        standing = if (offSince != null) HowItStands(Stands.Idle, offSince) else if (isOrdinary) null else HowItStands(standsOf(card.standing), line),
         lines = listOfNotNull(
             card.computer?.let { CardLine(named(it)) }, card.update?.let { CardLine(say(words.update(it)), Tone.Amber) }, hold?.let { CardLine(it, Tone.Amber) },
             card.tapped?.let {
-                val why = names.changeExplanations[card.key]?.let { cause -> troubleBrief(cause) }
+                val why = names.changeExplanations[card.key]?.let { troubleBrief(it.trouble) }
                 CardLine(why ?: say(words.tapped(it, card.key.computer)), if (it is Tapped.UnderWay) Tone.Soft else Tone.Amber)
             },
         ),

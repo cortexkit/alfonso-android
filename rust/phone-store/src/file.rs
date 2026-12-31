@@ -697,12 +697,17 @@ mod tests {
             ),
             (
                 "version",
-                "UPDATE cortexkit_schema_version SET version = 9 WHERE version = 2",
+                "UPDATE cortexkit_schema_version SET version = version + 1
+                 WHERE namespace = 'sent' AND version = (
+                     SELECT max(version) FROM cortexkit_schema_version WHERE namespace = 'sent'
+                 )",
                 damaged,
             ),
             (
                 "newer",
-                "INSERT INTO cortexkit_schema_version VALUES ('sent', 3, 0); DROP TABLE drafts",
+                "INSERT INTO cortexkit_schema_version
+                 SELECT 'sent', max(version) + 1, 0 FROM cortexkit_schema_version WHERE namespace = 'sent';
+                 DROP TABLE drafts",
                 stays(),
             ),
             (

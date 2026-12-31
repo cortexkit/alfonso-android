@@ -216,7 +216,7 @@ class ComputersTest : ScreenTest() {
             for (words in listOf("Claude Code", "OpenCode 2", "Antigravity", "Pi")) inSight(words).performTouchInput { click() }
             inSight("Alert me when it isn’t answering")
             onNode(isToggleable()).performTouchInput { click() }
-            inSight("Projects and workspaces").performTouchInput { click() }
+            inSight("Folder approvals").performTouchInput { click() }
             inSight("What this phone may use").performTouchInput { click() }
             inSight("Remove from this phone").performTouchInput { click() }
             onNodeWithContentDescription("Back").performTouchInput { click() }

@@ -5,21 +5,23 @@ use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::Duration;
 
+use chat_files::PieceForm;
 use phone_changes::{Answer, Order as Sequence};
 use phone_deletion::{Action as DeletingAction, Event as DeletingEvent};
 use phone_devices::{Action as DevicesAction, CallId, Event as DevicesEvent, Private, SignerError};
 use phone_documents::Rank;
 use phone_feature::{Failure, Fetched, Offers};
-use phone_files::PieceForm;
 use phone_join::{Account, Action as JoinAction, Event as JoinEvent, PairingId};
 use phone_link::{Away, LinkId, Millis, ReadingId, Refusal, WatchEnd, WatchId};
+use phone_permissions::Why;
 use phone_store::{LibraryStore, Zeroizing};
 use phone_views::{ComputerKey, Older};
 use phone_wire::operations::{self, Kind};
 
 use crate::calls::Call;
 use crate::chatting::{ChatOrder, ChatReport};
-use crate::kotlin::{Membership, PhoneAddress, PhoneProxy, PushAddress};
+use crate::content_reporting::ContentReportOrder;
+use crate::kotlin::{CommandId, Membership, PhoneAddress, PhoneProxy, PushAddress, ReportStatus};
 use crate::work::Message;
 
 /// Knows how to talk to computers, and nothing else. It decides nothing and remembers nothing across a start.
@@ -44,7 +46,7 @@ use crate::work::Message;
 ///   them away.
 /// - **Each [`Order::Change`] gets exactly one [`Report::ChangeEnded`],** whatever happens to the session, the link or the
 ///   computer meanwhile. Whoever made the change waits for it, and holds back the next one until then.
-/// - Each [`Order::Look`] and each [`Order::Fetch`] gets one [`Report::Looked`], unless it was forgotten.
+/// - Each [`Order::Look`], [`Order::LookInSession`] and [`Order::Fetch`] gets one [`Report::Looked`], unless it was forgotten.
 /// - A [`Report::ProofWanted`] waits for an [`Order::Proof`] only for a short while, because a new session waits for it, too.
 ///   One that comes too late is thrown away. For a [`Report::NewProofKeyWanted`] the while is longer.
 /// - **The first report is [`Report::Standing`].** Whatever an end of the app has interrupted is finished before it.
@@ -54,8 +56,9 @@ use crate::work::Message;
 ///   same, and the reports say so.
 /// - A new [`Report::Membership`] comes before the event that follows from it. So whoever hears that a computer is paired
 ///   finds it there.
-/// - [`Order::Leave`] gets one [`Report::Left`]. Before it there can be one [`Report::LeavingToSign`], whose answer is
-///   [`Order::SignLeaving`]. When `Left` comes, no signature is needed any more, so a prompt that is still open can close.
+/// - A fresh [`Order::PrepareLeave`] gets one [`Report::LeavePrepared`]. Each [`Order::ConfirmLeave`] gets one [`Report::Left`].
+///   A confirmation can ask for one [`Report::LeavingToSign`], answered with [`Order::SignLeaving`]. `Left` closes only the prompt
+///   for that number.
 /// - Each [`Order::Route`] gets one [`Report::Routed`]. There's never a second `Route` before the first has its end.
 /// - **Before the first [`Order::Network`] nothing goes to the internet,** whatever else was ordered. Nobody knows until then whether the
 ///   network has a proxy, and past one nothing may go. A connection waits and is made by itself afterwards. A single request ends at once as
@@ -90,11 +93,20 @@ use crate::work::Message;
 ///   told of it afterwards. One that was dropped without an answer comes again with a new number, if the computer still has it.
 /// - [`Report::AccountComputers`] comes only when something in it is different. Before the first list of the account it doesn't come at
 ///   all.
+/// - **Each [`Order::Depart`] gets exactly one [`Report::Departed`],** also when nothing waited or it was stopped. By then no attempt
+///   runs any more, and what came of each is on the storage.
 /// - When it's dropped, everything it has open ends, and no report follows.
 pub trait Driver {
     /// Takes an order. It must not wait for anything.
     fn take(&mut self, order: Order);
 }
+
+/// Whether the phone tells a computer that was removed on it, "this phone has left". **It's off,** and then nobody orders it and no driver
+/// sends it. The work loop and the driver both read this one word, so neither of them can be on alone.
+///
+/// Before it's switched on: the client library has to have the call for it, and Android needs a way to start a job in which nothing but
+/// this waits.
+pub const DEPARTS: bool = false;
 
 /// Makes a driver, on the thread of the work loop, once the keys of the phone are open. It gets the only [`LibraryStore`] of the
 /// open store.
@@ -125,6 +137,10 @@ pub struct WebNumber(pub u64);
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct PostNumber(pub u64);
 
+/// The number of an occasion to tell removed computers that this phone has left. The work loop gives it out and never uses one twice.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct DepartureNumber(pub u64);
+
 /// What a computer lets this phone do in a session.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Announced {
@@ -140,6 +156,19 @@ pub struct Announced {
     /// The two have agreed on the keys of this session in a way that a quantum computer can't undo later. It's about this one session,
     /// and it stays the same as long as that lasts.
     pub is_quantum_safe: bool,
+}
+
+/// Identity facts for a single authenticated session and the local pairing used to open it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PairingIdentity {
+    /// The configured, full transport key, separate from the fingerprints on the page.
+    pub peer: ComputerKey,
+    /// The local pairing number used to open the link.
+    pub pairing: i64,
+    /// The computer's fingerprint from the authenticated handshake.
+    pub computer: String,
+    /// The fingerprint of the phone's identity used to authenticate the link.
+    pub phone: String,
 }
 
 /// The number of a question for the proof that this is a genuine app. The driver gives it out and never uses one twice.
@@ -226,6 +255,8 @@ pub enum UnknownCause {
 /// Why a change surely didn't run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NotRun {
+    /// The caller withdrew it before the driver handed it to the wire library.
+    NotDispatched,
     /// There's no session, or it was gone before the change left.
     NoConnection,
     /// The computer, or the service on it, is being updated and will be back in a moment.
@@ -327,9 +358,11 @@ pub enum Order {
     /// waits for its turn counts,** and one whose time is over before that was never sent: [`ChangeEnd::DidNotRun`].
     ///
     /// It goes through the library's record of changes, which finds out in the next session what became of one whose answer
-    /// was lost. So it belongs to no session. The service may be one that has only just started: in the first seconds of a
+    /// was lost. A session constraint applies to the initial send only. In the first seconds of a
     /// session, an operation that the computer doesn't offer yet is waited for.
     Change {
+        /// When present, only this connection may issue the change. Receipt recovery can use a later connection.
+        session: Option<SessionId>,
         /// Its number.
         change: ChangeNumber,
         /// The computer.
@@ -344,12 +377,27 @@ pub enum Order {
         /// The library gives up after this time.
         time: Millis,
     },
+    /// Withdraw this change if it has not been handed to the wire library. Its one end still comes.
+    WithdrawChange(ChangeNumber),
     /// Read something now, or not at all.
     Look {
         /// Its number.
         look: LookNumber,
         /// The computer.
         computer: ComputerKey,
+        /// What to call.
+        call: Call,
+        /// After this time the answer isn't needed any more.
+        time: Millis,
+    },
+    /// Like [`Look`](Self::Look), but refuse it rather than using any other session of the computer.
+    LookInSession {
+        /// The number of the look.
+        look: LookNumber,
+        /// The computer to ask.
+        computer: ComputerKey,
+        /// The only session that may carry the call.
+        session: SessionId,
         /// What to call.
         call: Call,
         /// After this time the answer isn't needed any more.
@@ -392,15 +440,19 @@ pub enum Order {
     /// stands. Its other actions are for the store, for Android or for the screens, and never come here. **The token and the proof in it
     /// aren't the phone's own,** and stand in no record.
     Deleting(DeletingAction),
+    /// Send this report once, using the phone's token only while the order's permit is valid.
+    ReportContent(ContentReportOrder),
     /// Tell the account's service at which address of Google's the alerts for this phone arrive, or, with `None`, that it has none.
     /// The service gets the fingerprint of the phone's key for alerts with it, as the store has the key at that moment.
     Route(Option<PushAddress>),
-    /// Take this phone off its account. Nothing on the phone is changed by it. **No [`Register`](DevicesAction::Register) may be
-    /// under way at the same time:** a key that is registered in between makes a phone that is still in the account look as if it
-    /// were gone.
-    Leave,
-    /// The answer to a [`Report::LeavingToSign`].
-    SignLeaving(Private<Result<Vec<u8>, SignerError>>),
+    /// Ask about taking this phone off its account without signing or removing it. Only a fresh nonzero review is answered.
+    PrepareLeave(u64),
+    /// Discard this review if it is still the prepared one.
+    ForgetLeave(u64),
+    /// Spend this review to take the phone off its account. Registration must not run at the same time.
+    ConfirmLeave(u64),
+    /// The answer to a [`Report::LeavingToSign`] for this review.
+    SignLeaving(u64, Private<Result<Vec<u8>, SignerError>>),
     /// Something for an open chat.
     Chat(ChatOrder),
     /// The same for a page that the work loop doesn't know. It has numbers of its own, beside those of the chat, and waits for its place
@@ -447,6 +499,12 @@ pub enum Order {
     },
     /// Somebody else has changed who is paired: the work loop has removed a computer. Read it from the store again.
     MembersChanged,
+    /// In a job of Android's: tell the computers that were removed on this phone that it has left, each once at most. Whom, the store
+    /// knows. While the app is open, the driver finds its occasions itself. No connection to the account's service is opened for it.
+    Depart(DepartureNumber),
+    /// The time for it is over. Whatever attempt runs is ended and waited for, and then comes the [`Report::Departed`]. For one that has
+    /// had its report nothing happens.
+    StopDeparting(DepartureNumber),
 }
 
 impl Order {
@@ -458,6 +516,7 @@ impl Order {
         match self {
             Self::Read { calls, .. } => calls.iter().all(is_question),
             Self::Look { call, .. }
+            | Self::LookInSession { call, .. }
             | Self::Fetch { call, .. }
             | Self::ReadSecrets { call, .. }
             | Self::Chat(ChatOrder::Call { call, .. })
@@ -510,11 +569,22 @@ pub enum NotTaken {
     Other(u16),
 }
 
-/// How [`Order::Leave`] has ended.
+/// Why a removal review could not be prepared. No removal was sent.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum LeavePreparationFailure {
+    /// The driver couldn't establish whether the phone can be removed.
+    NotConfirmed,
+    /// A refusal code or a word from the driver.
+    Refused(String),
+}
+
+/// How [`Order::ConfirmLeave`] has ended.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Leaving {
     /// The person has closed the prompt for the signature. Nothing has changed, and that's no failure.
     Cancelled,
+    /// Nothing was removed, and this review is spent.
+    Stale,
     /// The phone isn't on the account's list any more.
     Gone,
     /// Nothing has changed, for this reason: a word of the service, or one of the driver when it didn't get as far, such as
@@ -530,6 +600,8 @@ pub enum Leaving {
 pub enum Report {
     /// There is a session, and it's a new one.
     SessionUp(LinkId, SessionId),
+    /// The authenticated session's pairing identity, if established by the driver.
+    PairingIdentity(SessionId, PairingIdentity),
     /// The session is gone, with everything in it.
     SessionDown(LinkId),
     /// The session of this link carries no more bytes than this with one piece of a file. Told after the beginning of the
@@ -556,8 +628,8 @@ pub enum Report {
     /// All answers of a reading, in the order of its calls.
     Answered(ReadingId, Vec<Vec<u8>>),
     /// The computer has refused a call of this reading: what that means, and the code in its own words. The code is empty when there
-    /// was none that could be read.
-    Refused(ReadingId, Refusal, String),
+    /// was none that could be read. Beside it stands the reason in its `detail`, unread, if there's one.
+    Refused(ReadingId, Refusal, String, Option<Why>),
     /// The end of an [`Order::ReadSecrets`]: the answer of the vault, or `None` when there is none, for whatever reason.
     Secrets(SessionId, Option<Private<Zeroizing<Vec<u8>>>>),
     /// A call of this reading has ended without an answer.
@@ -586,8 +658,8 @@ pub enum Report {
     ChangeLeaves(ChangeNumber),
     /// A change has ended.
     ChangeEnded(ChangeNumber, ChangeEnd),
-    /// The answer to a look, or `None` when there is none.
-    Looked(LookNumber, Option<Answer>),
+    /// The answer to a look and the session that supplied it, if known. Without a session the answer cannot identify a pairing.
+    Looked(LookNumber, Option<Answer>, Option<SessionId>),
     /// A new session waits for the proof that this is a genuine app. The answer is an [`Order::Proof`].
     ProofWanted {
         /// Its number.
@@ -607,6 +679,10 @@ pub enum Report {
         /// The attestation challenge of the key, unchanged.
         challenge: [u8; 32],
     },
+    /// The end of an [`Order::Depart`]. It says nothing about whether any computer has heard it.
+    Departed(DepartureNumber),
+    /// A round not serving an Android job has ended and may have changed what still waits.
+    DepartureRoundEnded,
     /// The store has names of keys that Android may delete.
     ProofKeysAreOver,
     /// How the phone stands with its account. The first report of each driver, and the only one of its kind.
@@ -619,6 +695,8 @@ pub enum Report {
     Devices(DevicesEvent),
     /// What has come of an [`Order::Deleting`].
     Deleting(DeletingEvent),
+    /// Ends an [`Order::ReportContent`] without any of the request or answer text.
+    ContentReported(CommandId, ReportStatus),
     /// This call of [`Order::Devices`] needs a signature of the approval key. The work loop tells the rules with
     /// `AskedToSign` and keeps the message for Android's prompt. The answer is `GiveSignature`.
     SignatureWanted {
@@ -635,11 +713,13 @@ pub enum Report {
     OwnName(String),
     /// The answer to an [`Order::Route`].
     Routed(RouteEnd),
+    /// The answer to [`Order::PrepareLeave`]: whether the service warns about removing the last approver, or why the review failed.
+    LeavePrepared(u64, Result<bool, LeavePreparationFailure>),
     /// The phone has an approval key, and only a signature of that one takes it off its account. **The person is asked for it
     /// once,** with Android's prompt. The answer is [`Order::SignLeaving`].
-    LeavingToSign(Private<Vec<u8>>),
-    /// The answer to an [`Order::Leave`].
-    Left(Leaving),
+    LeavingToSign(u64, Private<Vec<u8>>),
+    /// The answer to [`Order::ConfirmLeave`].
+    Left(u64, Leaving),
     /// The phone doesn't belong to its account any more. Told once.
     AccountEnded(AccountEnd),
     /// Something is between the phone and its account's service for this reason, and waiting alone doesn't help. `None` when

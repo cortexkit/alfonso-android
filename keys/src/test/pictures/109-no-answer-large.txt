@@ -11,14 +11,13 @@ one of several “Site login”, not chosen, can't be pressed, under way  137.7,
     150.7,209.3 113x36.7 Site login
 one of several “Password for sudo”, not chosen, can't be pressed, under way  16,253 250x50.7
     29,260 224x36.7 Password for sudo
-field “Name, Fonsos ask for it by this name., printer-api”, can't be pressed  16,303.7 328x109.7
+field “Name, Fonsos ask for it by this name., printer-api”, can't be pressed  16,303.7 328x99.7
     16,303.7 200x37 printer-api
     22,303.7 66.3x34.7 Name
-    22,410.3 316x69.3 in 2 lines Fonsos ask for it by this name.
-text “studio didn’t answer. Try again.”  60,435.3 268x74
-    60,435.3 268x74 in 2 lines studio didn’t answer. Try again.
-button “Try again”  32,517.3 296x48
-    123.7,523.3 112.7x36 Try again
+text “studio didn’t answer. Try again.”  60,425.3 268x74
+    60,425.3 268x74 in 2 lines studio didn’t answer. Try again.
+button “Try again”  32,507.3 296x48
+    123.7,513.3 112.7x36 Try again
 button “Start over”  32,565.3 296x48
     120.3,571.3 119.7x36 Start over
 text “Try again sends the same sealed secret. Start over to change anything; you’ll type the key again.”  32,621.3 296x138.7

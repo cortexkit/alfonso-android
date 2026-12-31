@@ -1,6 +1,6 @@
 button “Back”  14,30 44x44
-heading “Projects and workspaces”  68,42 192.7x19.7
-    68,42 192.7x19.7 Projects and workspaces
+heading “Folder approvals”  96,42 128x19.7
+    96,42 128x19.7 Folder approvals
 text “On studio”  22,84 276x20
     22,84 276x20 On studio
 text “Approve only folders you trust. Fonsos can read and change the files in an approved folder.”  24,112 272x54

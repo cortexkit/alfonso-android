@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.Reason
@@ -163,8 +164,10 @@ internal fun JoiningPage(page: Page.Joining, does: (OnJoining) -> Unit) {
 @Composable
 internal fun WaitingPage(page: Page.WaitingForApproval, does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit) {
     val stopping: Sentence? = JoinWords.stopping(page.stopping)
+    val compact = page.stopping != Stopping.AlreadyIn && LocalDensity.current.fontScale > 1.3f
     FullPage(
         say(R.string.waiting_title),
+        compact = compact,
         foot = {
             // Once somebody has let this phone in, there's no request left to cancel. Signing out takes the phone off the account.
             if (page.stopping == Stopping.AlreadyIn) SignOut(goes)
@@ -175,6 +178,9 @@ internal fun WaitingPage(page: Page.WaitingForApproval, does: (OnJoining) -> Uni
                     else -> stopping?.let { say(it) }
                 }
                 Failure(failure)
+                Wash(say(R.string.waiting_cancel_warning_title)) {
+                    Paragraph(say(R.string.waiting_cancel_warning_text), tone = Tone.Ink)
+                }
                 val press = if (page.stopping == Stopping.UnderWay) Press.UnderWay else Press.Yes
                 MainButton(say(R.string.waiting_cancel), { does(OnJoining.StopWaiting) }, press, ButtonLook.Plain)
             }
@@ -182,8 +188,8 @@ internal fun WaitingPage(page: Page.WaitingForApproval, does: (OnJoining) -> Uni
     ) {
         if (stopping != null && page.stopping == Stopping.AlreadyIn) Wash(null) { Paragraph(say(stopping), tone = Tone.Ink) }
         if (page.stopping != Stopping.AlreadyIn) {
-            FullWords(say(R.string.waiting_text))
-            FullWords(say(R.string.waiting_code))
+            FullWords(say(R.string.waiting_text), compact = compact)
+            FullWords(say(R.string.waiting_code), compact = compact)
             Card { Paragraph(own(page.code), Letters.Digits, isCentered = true) }
         }
     }

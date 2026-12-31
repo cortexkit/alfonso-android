@@ -8,6 +8,8 @@
 //! the real services list them. Every order of the work loop is held against this list in the tests, and the driver notes
 //! what a real computer offers differently. Before a release, the list is compared with the programs of the services.
 
+use std::collections::HashMap;
+
 use crate::services::{
     AFT, ASTROCYTE, BASAL, CALLOSUM, CEREBELLUM, CINGULATE, CLAUSTRUM, COLLICULUS, ENTORHINAL,
     FUSIFORM, INSULA, MAGIC_CONTEXT, MCP_STDIO_ADAPTER, OCCIPITAL, PLEXUS, PREFRONTAL, STRIATUM,
@@ -26,6 +28,42 @@ pub enum Kind {
 }
 
 use Kind::{Change, Question, Watch};
+
+/// A catalog entry for an operation this app knows, with the kind the computer offers, if any.
+pub struct ComparedOperation {
+    /// The service the app calls.
+    pub service: &'static str,
+    /// The operation the app calls.
+    pub name: &'static str,
+    /// What the catalog says the operation is, or `None` when it isn't listed.
+    pub offered: Option<Kind>,
+    expected: Kind,
+}
+
+impl ComparedOperation {
+    /// An operation of a different kind cannot be called the way this app uses it.
+    pub fn matches(&self) -> bool {
+        self.offered == Some(self.expected)
+    }
+}
+
+/// Compare the advertised catalog to the calls the app actually knows how to make.
+pub fn compare_operations<'a>(
+    offered: impl IntoIterator<Item = (&'a str, &'a str, Kind)>,
+) -> impl Iterator<Item = ComparedOperation> {
+    let offered: HashMap<_, _> = offered
+        .into_iter()
+        .map(|(service, name, kind)| ((service, name), kind))
+        .collect();
+    OPERATIONS
+        .iter()
+        .map(move |&(service, name, expected)| ComparedOperation {
+            service,
+            name,
+            offered: offered.get(&(service, name)).copied(),
+            expected,
+        })
+}
 
 /// Every operation that this app calls, by its service.
 pub const OPERATIONS: &[(&str, &str, Kind)] = &[
@@ -46,13 +84,21 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     (BASAL, "flow.enable", Change),
     (BASAL, "flow.overview", Question),
     (BASAL, "flow.overview_watch", Watch),
+    (BASAL, "flow.restore_resume", Change),
+    (BASAL, "flow.restore_status", Question),
     (BASAL, "flow.templates", Question),
     (BASAL, "flow.uninstall", Change),
+    (CALLOSUM, "callosum.approval_key_standing", Question),
+    (CALLOSUM, crate::COMPUTER_PAGE_READ, Question),
+    (CALLOSUM, "callosum.computer_page_watch", Watch),
     (CALLOSUM, "callosum.consent_key_register", Change),
     (CALLOSUM, "callosum.consent_key_status", Question),
     (CALLOSUM, "callosum.own_declared_operations_read", Question),
     (CALLOSUM, "callosum.own_declared_operations_watch", Watch),
     (CALLOSUM, "callosum.own_proof_read", Question),
+    (CALLOSUM, "callosum.phone_introduce", Change),
+    (CALLOSUM, "callosum.phone_rename", Change),
+    (CALLOSUM, "callosum.phone_unpair", Change),
     // It ends a request, and yet it's a question. The call that waits for this very answer is a change of the same phone, and
     // changes wait for each other.
     (CALLOSUM, "callosum.presence_answer", Question),
@@ -92,6 +138,7 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     (CLAUSTRUM, "manage.reactivate", Change),
     (CLAUSTRUM, "manage.remove", Change),
     (CLAUSTRUM, "manage.revoke_grant", Change),
+    (CLAUSTRUM, "manage.secret_edit", Change),
     (CLAUSTRUM, "manage.secret_set_this_computer_only", Change),
     (CLAUSTRUM, "manage.set_charge_basis", Change),
     (CLAUSTRUM, "manage.set_plan", Change),
@@ -187,6 +234,7 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     (OCCIPITAL, "session.details", Question),
     (OCCIPITAL, "session.enqueue_user_message", Change),
     (OCCIPITAL, "session.media", Question),
+    (OCCIPITAL, "session.retry_unsent", Change),
     (OCCIPITAL, "session.stop", Change),
     (OCCIPITAL, "session.tool_detail", Question),
     (OCCIPITAL, "session.transcript_page", Question),
@@ -210,6 +258,7 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     (PLEXUS, "policies.list", Question),
     (PLEXUS, "policies.set", Change),
     (PLEXUS, "rules.add", Change),
+    (PLEXUS, "rules.prepare", Question),
     (PREFRONTAL, "agent.configuration", Question),
     (PREFRONTAL, "agent.configuration_watch", Watch),
     (PREFRONTAL, "agent.configure", Change),
@@ -315,5 +364,59 @@ mod tests {
         assert!(names.is_sorted_by(|one, next| one < next), "{names:?}");
         assert_eq!(kind_of(PREFRONTAL, "page.bundle"), Some(Change));
         assert_eq!(kind_of(OCCIPITAL, "page.bundle"), None);
+    }
+
+    #[test]
+    fn a_guarded_retry_is_a_change() {
+        assert_eq!(kind_of(OCCIPITAL, "session.retry_unsent"), Some(Change));
+    }
+
+    #[test]
+    fn restore_catalog_kinds_are_as_recorded() {
+        let cases: Vec<serde_json::Value> =
+            serde_json::from_str(include_str!("../fixtures/restore-status-v1/cases.json")).unwrap();
+        let operations: Vec<_> = cases
+            .iter()
+            .filter_map(|case| case.get("operation"))
+            .collect();
+        assert_eq!(operations.len(), 3);
+        for operation in operations {
+            let kind = match (operation["kind"].as_str(), operation["delivery"].as_str()) {
+                (Some("query"), None) => Kind::Question,
+                (Some("query"), Some("watch")) => Kind::Watch,
+                (Some("mutate"), None) => Kind::Change,
+                _ => panic!("unknown recorded operation {operation}"),
+            };
+            assert_eq!(
+                kind_of(CALLOSUM, operation["name"].as_str().unwrap()),
+                Some(kind)
+            );
+        }
+    }
+
+    #[test]
+    fn checking_a_restore_receipt_is_not_another_decision() {
+        assert_eq!(kind_of(BASAL, "flow.restore_status"), Some(Question));
+        assert_eq!(kind_of(BASAL, "flow.restore_resume"), Some(Change));
+    }
+
+    #[test]
+    fn computer_devices_operation_kinds() {
+        assert_eq!(
+            kind_of(CALLOSUM, "callosum.computer_page_read"),
+            Some(Question)
+        );
+        assert_eq!(
+            kind_of(CALLOSUM, "callosum.computer_page_watch"),
+            Some(Watch)
+        );
+        for operation in [
+            "callosum.phone_rename",
+            "callosum.phone_unpair",
+            "callosum.phone_introduce",
+        ] {
+            assert_eq!(kind_of(CALLOSUM, operation), Some(Change));
+        }
+        assert_eq!(kind_of(CALLOSUM, "callosum.phone_leave"), None);
     }
 }

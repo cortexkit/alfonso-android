@@ -3,8 +3,9 @@
 use std::fmt;
 
 use chat_outbox::{ComputerId, FonsoId, Outcome, Standing};
-use phone_pieces::Piece;
 use serde::{Deserialize, Serialize};
+use speech_hints::Context;
+use upload_pieces::Piece;
 
 use crate::failure::Failure;
 
@@ -58,7 +59,7 @@ pub struct WriteId(pub(crate) u64);
 ///
 /// An event about something that is over changes nothing. Nothing else than the events for it ends a recording: a page that
 /// is drawn anew or a message that is just being sent doesn't.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Debug)]
 pub enum Event {
     /// The person holds the button, or has chosen its action with TalkBack. The microphone may be used, and no call is on.
     Begin {
@@ -71,6 +72,8 @@ pub enum Event {
         fonso: FonsoId,
         /// The computer where this Fonso is.
         computer: ComputerId,
+        /// Spelling clues for the exact field being recorded into, used only in this process.
+        hints: Option<Context>,
     },
     /// The microphone couldn't begin, and there is nothing in the file.
     NoMicrophone(RecordingId),

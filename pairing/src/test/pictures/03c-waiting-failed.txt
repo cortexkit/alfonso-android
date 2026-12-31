@@ -6,7 +6,11 @@ text “Compare this code with the one on the other device.”  22,174 316x46
     22,174 316x46 in 2 lines Compare this code with the one on the other device.
 text “4071 9385”  32,250 296x34
     32,250 296x34 4071 9385
-text “The request couldn’t be cancelled, so it still waits on your other devices. Try again.”  30,664 300x40
-    30,664 300x40 in 2 lines The request couldn’t be cancelled, so it still waits on your other devices. Try again.
+text “The request couldn’t be cancelled, so it still waits on your other devices. Try again.”  30,565 300x40
+    30,565 300x40 in 2 lines The request couldn’t be cancelled, so it still waits on your other devices. Try again.
+heading “Before you cancel”  30,641 105x18
+    30,641 105x18 Before you cancel
+text “If you cancel, this phone can’t ask again for 24 hours.”  30,664 300x40
+    30,664 300x40 in 2 lines If you cancel, this phone can’t ask again for 24 hours.
 button “Cancel request”  16,728 328x52
     126,743.7 108.3x21 Cancel request

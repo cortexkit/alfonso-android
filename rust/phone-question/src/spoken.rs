@@ -12,8 +12,8 @@ use crate::events::{Field, HalfWritten};
 use crate::form::Kind;
 use crate::half::{Half, Picked};
 use crate::machine::Question;
-use crate::page::{Answering, FormField, State, TextField};
-use crate::record::Record;
+use crate::page::{Answering, FormField, QuestionText, State, TextField};
+use crate::record::{Asks, Record};
 
 /// A field that words can be said into. In a form it's one of this round: when the next round asks something else under the same id, that
 /// is another field.
@@ -141,6 +141,56 @@ impl HalfWritten {
 }
 
 impl Question {
+    /// Text of the open question and the prompts and options for `into`, never its current or earlier answers.
+    pub fn spelling_fragments(&self, into: &SpokenInto) -> Option<Vec<&str>> {
+        let record = self.record.as_ref()?;
+        if record.id.as_deref() != Some(self.id.as_str())
+            || !self.is_open()
+            || self.is_locked(&into.field)
+        {
+            return None;
+        }
+        let mut visible: Vec<_> = [
+            QuestionText::Question,
+            QuestionText::Context,
+            QuestionText::Why,
+            QuestionText::Scope,
+        ]
+        .into_iter()
+        .filter_map(|part| record.words_of(part).map(|(text, _)| text))
+        .collect();
+        match (&into.field, &record.asks) {
+            (Field::Words | Field::Back, Asks::Plain(options)) if into.round == 0 => {
+                for option in options {
+                    visible.push(&option.label);
+                    visible.extend(option.description.as_deref());
+                    visible.extend(option.tradeoff.as_deref());
+                }
+            }
+            (Field::Question(id) | Field::Own(id), Asks::Form(form))
+                if form.round == into.round =>
+            {
+                let asked = form.find(id)?;
+                visible.push(&asked.title);
+                visible.extend(asked.subtitle.as_deref());
+                match (&into.field, &asked.kind) {
+                    (Field::Question(_), Kind::Text { .. }) => {}
+                    (Field::Own(_), Kind::One(options) | Kind::Several(options)) => {
+                        for option in options {
+                            visible.push(&option.label);
+                            visible.extend(option.detail.as_deref());
+                        }
+                    }
+                    _ => return None,
+                }
+            }
+            (Field::Reply | Field::Back, Asks::Proposal(_)) | (Field::Back, Asks::Form(_))
+                if into.round == 0 => {}
+            _ => return None,
+        }
+        Some(visible)
+    }
+
     /// The fields on the page into which words can be said, as they are now. A number is typed, and what is on its way stays as it
     /// is.
     pub fn takes_words(&self) -> Vec<(SpokenInto, &TextField)> {

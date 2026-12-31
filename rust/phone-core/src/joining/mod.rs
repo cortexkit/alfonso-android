@@ -289,7 +289,12 @@ impl Work {
                     // Before whatever the person does next, so the account gets what stands on the page.
                     self.order(Order::Named(name));
                 }
-                Next::Driver(action) => self.order(Order::Joining(action)),
+                Next::Driver(action) => {
+                    if matches!(action, Action::Join { .. }) {
+                        self.uncertain_leave = false;
+                    }
+                    self.order(Order::Joining(action));
+                }
             }
         }
     }
@@ -547,6 +552,8 @@ pub(crate) enum AskedFor {
     SignatureByTap(phone_approval::SignId),
     /// The person's word and a signature, for something of a feature.
     FeatureSignature(u64),
+    /// A signature by the second key, for one feature's permission in this session.
+    FeatureTapSignature(u64, phone_feature::ComputerId, phone_feature::Session),
     /// A check of the person, for something of a feature.
     FeatureCheck(u64),
     /// One of Android's own pages, for a feature.
@@ -556,7 +563,7 @@ pub(crate) enum AskedFor {
     /// The person's word and a signature, for this call about new devices.
     Approval(CallId),
     /// The same, so that the account lets the phone go.
-    LeavingSignature,
+    LeavingSignature(u64),
 }
 
 impl AskedFor {
@@ -570,7 +577,7 @@ impl AskedFor {
                 | Self::FeatureSignature(_)
                 | Self::FeatureCheck(_)
                 | Self::Approval(_)
-                | Self::LeavingSignature
+                | Self::LeavingSignature(_)
         )
     }
 }

@@ -21,6 +21,7 @@ import io.cortexkit.alfonso.bridge.approval.End as EndOfApproval
 import io.cortexkit.alfonso.bridge.approval.Ending as EndingOfApproval
 import io.cortexkit.alfonso.bridge.approval.Fact as FactOfApproval
 import io.cortexkit.alfonso.bridge.approval.Field as FieldOfApproval
+import io.cortexkit.alfonso.bridge.approval.FolderChoice as FolderChoiceOfApproval
 import io.cortexkit.alfonso.bridge.approval.Fonso as FonsoOfApproval
 import io.cortexkit.alfonso.bridge.approval.ForGood as ForGoodOfApproval
 import io.cortexkit.alfonso.bridge.approval.GlanceAsker as GlanceAskerOfApproval
@@ -94,6 +95,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalEnding as FlatInApprovalEnding
 import io.cortexkit.alfonso.bridge.flat.InApprovalEndingVariant as FlatInApprovalEndingVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalFact as FlatInApprovalFact
 import io.cortexkit.alfonso.bridge.flat.InApprovalField as FlatInApprovalField
+import io.cortexkit.alfonso.bridge.flat.InApprovalFolderChoice as FlatInApprovalFolderChoice
 import io.cortexkit.alfonso.bridge.flat.InApprovalFonso as FlatInApprovalFonso
 import io.cortexkit.alfonso.bridge.flat.InApprovalForGood as FlatInApprovalForGood
 import io.cortexkit.alfonso.bridge.flat.InApprovalGlanceAsker as FlatInApprovalGlanceAsker
@@ -349,6 +351,13 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInApprovalGlanceLine.addNewPlugin(to, from.newPlugin)
             FlatInApprovalGlanceLine.endInApprovalGlanceLine(to)
         }
+        is GlanceLineOfApproval.RecoveryTransfer -> {
+            val transferNames = all.signed.inSignedTransferNames(from.transferNames)
+            FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
+            FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.RecoveryTransfer)
+            FlatInApprovalGlanceLine.addTransferNames(to, transferNames)
+            FlatInApprovalGlanceLine.endInApprovalGlanceLine(to)
+        }
         GlanceLineOfApproval.RecoveryFile -> {
             FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
             FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.RecoveryFile)
@@ -391,6 +400,17 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInApprovalSecretGlance.addHost(to, host)
             FlatInApprovalSecretGlance.endInApprovalSecretGlance(to)
         }
+        is SecretGlanceOfApproval.Program -> {
+            val program = text(from.program)
+            val part = all.signed.inSignedPart(from.part)
+            val fonso = from.fonso?.let { all.signed.inSignedNamed(it) } ?: 0
+            FlatInApprovalSecretGlance.startInApprovalSecretGlance(to)
+            FlatInApprovalSecretGlance.addVariant(to, FlatInApprovalSecretGlanceVariant.Program)
+            FlatInApprovalSecretGlance.addProgram(to, program)
+            FlatInApprovalSecretGlance.addPart(to, part)
+            FlatInApprovalSecretGlance.addFonso(to, fonso)
+            FlatInApprovalSecretGlance.endInApprovalSecretGlance(to)
+        }
     }
 
     fun inApprovalGlanceAsker(from: GlanceAskerOfApproval): Int = when (from) {
@@ -425,7 +445,6 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         val state = inApprovalState(from.state)
         val place = inApprovalPlace(from.place)
         val who = from.who?.let { inApprovalWho(it) } ?: 0
-        val requestCallsItself = from.requestCallsItself?.let { inApprovalCardText(it) } ?: 0
         val filedBy = from.filedBy?.let { inApprovalCardText(it) } ?: 0
         val what = from.what?.let { inApprovalWhat(it) } ?: 0
         val end = inApprovalEnd(from.end)
@@ -435,6 +454,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         val text = from.text?.let { inApprovalToRead(it) } ?: 0
         val programs = from.programs?.let { inApprovalPrograms(it) } ?: 0
         val options = places(from.options) { inApprovalOffer(it) }
+        val folderChoice = from.folderChoice?.let { inApprovalFolderChoice(it) } ?: 0
         val signed = from.signed?.let { inApprovalSigned(it) } ?: 0
         val line = from.line?.let { inApprovalLine(it) } ?: 0
         FlatInApprovalPage.startInApprovalPage(to)
@@ -444,7 +464,6 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInApprovalPage.addState(to, state)
         FlatInApprovalPage.addPlace(to, place)
         FlatInApprovalPage.addWho(to, who)
-        FlatInApprovalPage.addRequestCallsItself(to, requestCallsItself)
         FlatInApprovalPage.addFiledBy(to, filedBy)
         FlatInApprovalPage.addWhat(to, what)
         FlatInApprovalPage.addEnd(to, end)
@@ -456,8 +475,10 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInApprovalPage.addPrograms(to, programs)
         FlatInApprovalPage.addHasLookalikes(to, from.hasLookalikes)
         FlatInApprovalPage.addOptions(to, options)
+        FlatInApprovalPage.addFolderChoice(to, folderChoice)
         from.onlyDecline?.let { present { FlatInApprovalPage.addOnlyDecline(to, it.ordinal) } }
         FlatInApprovalPage.addSigned(to, signed)
+        from.keyNote?.let { present { FlatInApprovalPage.addKeyNote(to, it.ordinal) } }
         FlatInApprovalPage.addLine(to, line)
         return FlatInApprovalPage.endInApprovalPage(to)
     }
@@ -572,6 +593,11 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInApprovalEnding.startInApprovalEnding(to)
             FlatInApprovalEnding.addVariant(to, FlatInApprovalEndingVariant.Allowed)
             FlatInApprovalEnding.addText(to, text)
+            FlatInApprovalEnding.endInApprovalEnding(to)
+        }
+        EndingOfApproval.ApprovalRecorded -> {
+            FlatInApprovalEnding.startInApprovalEnding(to)
+            FlatInApprovalEnding.addVariant(to, FlatInApprovalEndingVariant.ApprovalRecorded)
             FlatInApprovalEnding.endInApprovalEnding(to)
         }
         is EndingOfApproval.Declined -> {
@@ -725,6 +751,11 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         KindOfApproval.VaultAccess -> {
             FlatInApprovalKind.startInApprovalKind(to)
             FlatInApprovalKind.addVariant(to, FlatInApprovalKindVariant.VaultAccess)
+            FlatInApprovalKind.endInApprovalKind(to)
+        }
+        KindOfApproval.RecoveryTransfer -> {
+            FlatInApprovalKind.startInApprovalKind(to)
+            FlatInApprovalKind.addVariant(to, FlatInApprovalKindVariant.RecoveryTransfer)
             FlatInApprovalKind.endInApprovalKind(to)
         }
         KindOfApproval.RecoveryFile -> {
@@ -895,10 +926,17 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         val command = from.command?.let { inApprovalCardText(it) } ?: 0
         val paths = places(from.paths) { inApprovalCardText(it) }
         val covers = from.covers?.let { inApprovalCardText(it) } ?: 0
+        val operation = from.operation?.let { text(it) } ?: 0
+        val home = from.home?.let { text(it) } ?: 0
+        val suggestedIs = from.suggestedIs?.let { text(it) } ?: 0
         FlatInApprovalTool.startInApprovalTool(to)
         FlatInApprovalTool.addCommand(to, command)
         FlatInApprovalTool.addPaths(to, paths)
         FlatInApprovalTool.addCovers(to, covers)
+        FlatInApprovalTool.addOperation(to, operation)
+        FlatInApprovalTool.addHome(to, home)
+        FlatInApprovalTool.addSuggestedIs(to, suggestedIs)
+        FlatInApprovalTool.addHasLastingYes(to, from.hasLastingYes)
         return FlatInApprovalTool.endInApprovalTool(to)
     }
 
@@ -1325,6 +1363,15 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInApprovalNotHere.addVariant(to, FlatInApprovalNotHereVariant.VaultIsAway)
             FlatInApprovalNotHere.endInApprovalNotHere(to)
         }
+    }
+
+    fun inApprovalFolderChoice(from: FolderChoiceOfApproval): Int {
+        val chosen = all.cardwords.inCardwordsChoice(from.chosen)
+        val offered = places(from.offered) { all.cardwords.inCardwordsChoice(it) }
+        FlatInApprovalFolderChoice.startInApprovalFolderChoice(to)
+        FlatInApprovalFolderChoice.addChosen(to, chosen)
+        FlatInApprovalFolderChoice.addOffered(to, offered)
+        return FlatInApprovalFolderChoice.endInApprovalFolderChoice(to)
     }
 
     fun inApprovalSigned(from: SignedOfApproval): Int {

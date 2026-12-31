@@ -3,14 +3,15 @@
 use std::sync::Arc;
 
 use phone_alerts::SeenNotices;
+use phone_approval::phone_signed;
 use phone_approval::{Checked, NoCheck, SignEnd};
-use phone_feature::{AndroidEnd, Change, Facts, LONGEST_CHECK, Lane, Reach};
+use phone_feature::{AndroidEnd, Change, ComputerId, Facts, LONGEST_CHECK, Lane, Reach, Session};
 use phone_views::{ApprovalKey, Input};
 
 use super::kept::FeatureStored;
 use super::{Does, OnFeature};
 use crate::clock::Time;
-use crate::doing::{Doing, FeatureTap};
+use crate::doing::{Doing, FeatureTap, check_by};
 use crate::joining::AskedFor;
 use crate::kotlin::{Answer, Ask, Batch, CommandId, Content, End, Note, Prompt, Refused, View};
 use crate::pictures::drawing::Library;
@@ -22,20 +23,27 @@ impl Work {
 
     /// Tells the features what has changed, and does what they want, until nobody has anything more to say.
     pub(crate) fn look_at_features(&mut self, now: Time) {
+        self.look_at_approval_keys(now);
         // An account that has just ended has nothing left to ask or to show.
-        if self.features.need_nothing() || self.ending.is_some() {
+        if self.ending.is_some() {
             return;
         }
         self.features.are_held(self.is_leaving());
         if let Some(facts) = self.facts_for_features(now) {
             self.features.knows(facts);
         }
+        if self.features.need_nothing() {
+            return;
+        }
         loop {
             let does = self.features.go_on(self.has_driver(), now.now());
+            let before = self.approval_keys.views();
+            self.look_at_approval_keys(now);
+            let keys_changed = !Arc::ptr_eq(&before, &self.approval_keys.views());
             let rules_of = self.features.wants_rules_of();
             let is_news = (self.meeting.as_mut())
                 .is_some_and(|its| its.rules_are_for_a_feature(rules_of, now.now()));
-            if does.is_empty() && !is_news {
+            if does.is_empty() && !is_news && !keys_changed {
                 break;
             }
             for what in does {
@@ -65,15 +73,29 @@ impl Work {
 
     fn facts_for_features(&mut self, now: Time) -> Option<Facts> {
         let (in_front, has_network) = (self.counts_as_front(), self.has_network());
+        let open_review = self
+            .doing
+            .as_ref()
+            .filter(|_| self.notes_are_in_front())
+            .and_then(Doing::shown_review);
+        let question_review = self
+            .doing
+            .as_ref()
+            .filter(|_| self.review_view_is_in_front(&View::Question))
+            .and_then(Doing::shown_question_review)
+            .cloned();
+        let open_question_document = self.open_question_document().cloned();
         let is_ours = |asked: &AskedFor| {
             matches!(
                 asked,
                 AskedFor::FeatureSignature(_)
+                    | AskedFor::FeatureTapSignature(..)
                     | AskedFor::FeatureCheck(_)
                     | AskedFor::FeaturePage(_)
             )
         };
         let is_asked_elsewhere = self.is_checking() && !self.has_asked_for(is_ours);
+        let has_tap_key = self.tap_key_name().is_some();
         let meeting = self.meeting.as_mut()?;
         // As long as nothing has changed it's the same piece, so that nobody has to compare it.
         let known = &self.features.facts().fonsos;
@@ -98,6 +120,11 @@ impl Work {
             if let Some(doing) = &self.doing {
                 let number = computer.id.0;
                 (computer.signing, computer.clock_ahead) = doing.signs_for_a_feature(number);
+                computer.session_proven =
+                    computer.session.is_some() && doing.session_proven(&computer.key);
+                if computer.session.is_some() && has_tap_key {
+                    computer.tap_key = doing.tap_key_for_a_feature(number, &computer.signing);
+                }
                 let is_connecting = matches!(
                     computer.reach,
                     Reach::Connecting { .. } | Reach::Answering | Reach::Updating
@@ -121,6 +148,7 @@ impl Work {
         });
         Some(Facts {
             language: self.app_language,
+            check_by: check_by(self.phone_speech),
             app_version: if *known.app_version == self.app_version {
                 known.app_version.clone()
             } else {
@@ -156,7 +184,9 @@ impl Work {
             },
             waiting: meeting.waiting_for_features(&known.waiting),
             questions: meeting.questions_for_features(&known.questions),
-            open_review: (self.doing.as_ref().filter(|_| in_front)).and_then(Doing::open_review),
+            open_review,
+            question_review,
+            open_question_document,
             told: known.told.clone(),
             service_rules: meeting.rules_for_a_feature(known.service_rules.as_ref()),
             open_room: meeting.open_room_for_features(),
@@ -164,6 +194,7 @@ impl Work {
             open_work,
             is_asked_elsewhere,
             computers: computers.into(),
+            approval_keys: self.approval_keys.views(),
             account_members: self.entrance.account_members.clone(),
             fonsos,
             in_front,
@@ -174,6 +205,7 @@ impl Work {
 
     fn does_for_a_feature(&mut self, what: Does, now: Time) {
         match what {
+            Does::AskApprovalKeyAgain(computer) => self.ask_approval_key_again(computer, now),
             Does::Order(order) => self.order(order),
             Does::Life(sign) => {
                 if let Some(meeting) = &mut self.meeting {
@@ -215,9 +247,16 @@ impl Work {
                     meeting.reads_open_work(&fonso, &work);
                 }
             }
+            Does::ReviewSeen(seen) => {
+                if let Some(meeting) = &mut self.meeting {
+                    meeting.input(Input::ReviewSeen(Some(seen.clone())), now.now());
+                }
+                self.doing(|doing| doing.review_seen(seen));
+            }
             Does::Job(job) => self.job(Job::Feature(job)),
-            Does::Tap(number, feature, tap) => {
-                let change = change_of(feature, tap.change);
+            Does::Tap(number, feature, tap, once) => {
+                let recheck = matches!(tap.change, Change::Call { .. });
+                let change = change_of(feature, tap.change, once);
                 let meeting = self.meeting.as_ref();
                 let tap = FeatureTap {
                     number,
@@ -227,8 +266,9 @@ impl Work {
                     tap: change,
                     until: tap.until,
                 };
-                self.doing(|doing| doing.taps_for_a_feature(tap, now.now()));
+                self.doing(|doing| doing.taps_for_a_feature(tap, recheck, now.now()));
             }
+            Does::WithdrawTap(number) => self.withdraw_feature_tap(number, now),
             Does::Sign(number, bytes, sentence) => {
                 // Android has one prompt. Whoever came first keeps it.
                 let end = match self.approval_key() {
@@ -247,6 +287,20 @@ impl Work {
                 };
                 self.features.signed(number, end);
             }
+            Does::SignByTap(number, computer, session, grant) => {
+                if self.is_checking() {
+                    return self.features.signed(number, SignEnd::Cancelled);
+                }
+                let Some(ask) = self.feature_tap_question(computer, session, grant.grant(), now)
+                else {
+                    let end = SignEnd::NotPossible(NoCheck::Other);
+                    return self.features.signed(number, end);
+                };
+                self.ask_for(
+                    AskedFor::FeatureTapSignature(number, computer, session),
+                    ask,
+                );
+            }
             Does::Check(number, what) => {
                 if self.is_checking() {
                     return self.features.checked(number, Checked::Cancelled);
@@ -261,7 +315,7 @@ impl Work {
             }
             Does::EndPrompt(number) => {
                 self.take_back_all(|asked| {
-                    matches!(asked, AskedFor::FeatureSignature(its) | AskedFor::FeatureCheck(its) if *its == number)
+                    matches!(asked, AskedFor::FeatureSignature(its) | AskedFor::FeatureTapSignature(its, ..) | AskedFor::FeatureCheck(its) if *its == number)
                 });
                 let (page, closing) =
                     (AskedFor::FeaturePage(number), AskedFor::ClosingPage(number));
@@ -387,9 +441,73 @@ impl Work {
         }
         self.features.signed(number, end);
     }
+
+    fn feature_tap_question(
+        &self,
+        computer: ComputerId,
+        session: Session,
+        grant: &phone_signed::ChoiceGrant,
+        now: Time,
+    ) -> Option<Ask> {
+        // The facts used to draw the page don't authorize using a key in a different session.
+        let machine = self
+            .meeting
+            .as_ref()?
+            .feature_tap_machine(computer, session)?;
+        if !grant
+            .permission()
+            .computers
+            .iter()
+            .any(|its| its.machine_id == machine)
+        {
+            return None;
+        }
+        let doing = self.doing.as_ref()?;
+        let (signing, clock_ahead) = doing.signs_for_a_feature(computer.0);
+        let second = doing.tap_key_for_a_feature(computer.0, &signing)?;
+        let key = self.tap_key_name()?;
+        // The signer checks both the delivery window and that a tap is enough for the permission.
+        let now = match clock_ahead {
+            Some(ahead) => phone_signed::Now {
+                ms: now.steady.saturating_add(ahead),
+                by: phone_signed::Clock::Computer,
+            },
+            None => phone_signed::Now {
+                ms: now.real,
+                by: phone_signed::Clock::Phone,
+            },
+        };
+        let signing = phone_signed::sign_by_tap(grant, &second, now).ok()?;
+        Some(Ask::SignByTap {
+            key: key.to_owned(),
+            message: signing.bytes().to_vec(),
+        })
+    }
+
+    pub(crate) fn feature_tap_was_signed(
+        &mut self,
+        number: u64,
+        computer: ComputerId,
+        session: Session,
+        answer: Answer,
+    ) {
+        let mut end = signed(answer);
+        if end == SignEnd::KeyGone {
+            self.doing(Doing::second_key_is_gone);
+        } else if matches!(end, SignEnd::Signature(_))
+            && self
+                .meeting
+                .as_ref()
+                .and_then(|its| its.feature_tap_machine(computer, session))
+                .is_none()
+        {
+            end = SignEnd::NotPossible(NoCheck::Other);
+        }
+        self.features.signed(number, end);
+    }
 }
 
-fn change_of(feature: &str, change: Change) -> phone_changes::Tap {
+fn change_of(feature: &str, change: Change, once: bool) -> phone_changes::Tap {
     match change {
         Change::Known(tap) => *tap,
         Change::Call { call, lane, check } => {
@@ -401,6 +519,7 @@ fn change_of(feature: &str, change: Change) -> phone_changes::Tap {
                 call,
                 order,
                 check: check.map(|check| check.min(LONGEST_CHECK)),
+                once,
             })
         }
     }

@@ -122,6 +122,7 @@ pub use automations::{
     Reach, WatchEnd, WatchId,
 };
 pub use json::Unexpected;
+pub use page::Held;
 pub use rows::*;
 pub use taps::End;
 #[doc(hidden)]
@@ -132,6 +133,6 @@ pub use work::Work;
 pub const LONGEST_SEARCH: u32 = limits::SEARCH as u32;
 
 /// The types of the crates below that the rows are made of.
-pub use phone_merge::{Change, ComputerKey, FonsoId, Keyed, Millis};
+pub use phone_merge::{ApprovalId, Change, ComputerKey, FonsoId, Keyed, Millis};
 /// How a list goes to a screen: whole, or as the steps from the last one.
 pub use phone_views::ListChange;

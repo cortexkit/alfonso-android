@@ -21,7 +21,7 @@ use crate::{
 
 impl Connections {
     /// The list of all connections.
-    pub fn list(&self) -> ListPage {
+    pub fn list(&self, language: phone_causes::Language) -> ListPage {
         let mut rows = Vec::new();
         let mut notes = Vec::new();
         for lane in &self.lanes {
@@ -45,6 +45,17 @@ impl Connections {
                 continue;
             };
             rows.extend(self.rows_of(lane));
+            notes.extend(overview.github_ended.iter().filter_map(|ended| {
+                let explanation = phone_causes::github_ended(
+                    language,
+                    ended.account.as_str(),
+                    ended.reason.as_deref(),
+                )?;
+                Some(Note::GithubEnded {
+                    computer: (self.lanes.len() > 1).then(computer),
+                    explanation,
+                })
+            }));
             if overview.is_partial {
                 notes.push(Note::CantRead {
                     computer: computer(),
@@ -57,6 +68,7 @@ impl Connections {
         };
         ListPage {
             nothing: rows.is_empty()
+                && notes.is_empty()
                 && !self.lanes.is_empty()
                 && self.lanes.iter().all(is_complete),
             reading: self.lanes.iter().any(Lane::is_reading),
@@ -147,7 +159,7 @@ impl Connections {
             names_computer: self.lanes.len() > 1,
             facts: self.facts(open),
             can_change: self.can_change(),
-            change: self.change().map(shown),
+            change: self.change().and_then(shown),
             policies: part(&open.policies, |list| self.policies(open, list)),
             sandbox: self.sandbox(open),
             uses: shown_uses.map(|one| self.use_row(one)).collect(),
@@ -338,7 +350,7 @@ impl Connections {
         Some(ToolsPage {
             tools: part(&open.tools, |list| self.tool_list(open, list)),
             can_change: self.can_change(),
-            change: self.change().map(shown),
+            change: self.change().and_then(shown),
         })
     }
 
@@ -448,7 +460,7 @@ impl Connections {
         Some(DraftPage {
             stamp: rule
                 .as_ref()
-                .map_or(Stamp(0), |rule| stamp(&(draft.id, rule))),
+                .map_or(Stamp(0), |rule| open.stamp_of(draft, rule)),
             title: (self.facts(open)).map_or_else(Title::default, |facts| facts.title),
             effect: draft.effect,
             who: draft.who.as_ref().map(|who| self.for_whom(who)),
@@ -563,11 +575,11 @@ fn part<T, S>(held: &Held<T>, show: impl FnOnce(&T) -> S) -> Part<S> {
     }
 }
 
-fn shown(change: &Change) -> ChangeShown {
-    ChangeShown {
+fn shown(change: &Change) -> Option<ChangeShown> {
+    Some(ChangeShown {
         kind: change.wish.kind(),
-        state: change.state(),
-    }
+        state: change.state()?,
+    })
 }
 
 fn reach(target: &Target) -> Reach {

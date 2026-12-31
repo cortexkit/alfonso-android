@@ -216,7 +216,7 @@ internal class Screens(private val application: AlfonsoApplication, private val 
 
     fun sawUnfinishedRecovery(page: Destination.Recovery) {
         val where = navigator.where.value
-        if (isUp && !callPlace.isShown && where.sheet == null && where.program == null && where.above.lastOrNull() == page) {
+        if (isUp && !callPlace.isShown && callPlace.consent == null && where.sheet == null && where.program == null && where.above.lastOrNull() == page) {
             recoveryWarnings.saw(page)
         }
     }
@@ -238,9 +238,8 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                     val app = core.pages.app.filterNotNull().first { it.facts.stage != Stage.Starting && it.facts.stage !is Stage.CantOpen }
                     navigator.goesOn(page, core.timeOfDay(), before.endedItself, stage = app.facts.stage)
                 }
-                // The question about a link lies over the whole window, and the navigator knows nothing of it.
-                val warning = snapshotFlow { application.linksInTexts.asked.value != null }
-                val attentionAtChat = combine(chatAttention, warning) { attention, covered -> attention to covered }
+                val over = snapshotFlow { liesOverPages }
+                val attentionAtChat = combine(chatAttention, over) { attention, covered -> attention to covered }
                 combine(layout.filterNotNull(), navigator.where, core.pages.home, nearsChat, attentionAtChat) { room, where, home, nears, (attention, covered) ->
                     val fonso = home?.facts?.chosen
                     val desk = if (room is WindowLayout.Desk) deskLayoutFor(where, fonso, attention, covered) else null
@@ -261,7 +260,7 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                 }
             }
             // Not from the screen, which hears of nothing while the app is in the back.
-            launch { combine(core.pages.calls, core.pages.app) { calls, app -> calls?.facts?.call to (app?.facts?.leaving != null) }.collect { (call, isLeaving) -> callPlace.stands(call, isLeaving) } }
+            launch { combine(core.pages.calls, core.pages.app) { calls, app -> calls?.facts to (app?.facts?.leaving != null) }.collect { (calls, isLeaving) -> callPlace.stands(calls?.call, isLeaving, calls?.asks) } }
             launch { core.leads.collect { leads -> leads.forEach(::follow) } }
             launch {
                 core.goTo.filterNotNull().collect {
@@ -285,6 +284,7 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                     LastLaid.forget()
                     putOff.forget()
                     lastTime.forget()
+                    application.reports.forget()
                     // All of these functions were thrown away together with everything else of the account.
                     listens()
                 }
@@ -324,14 +324,17 @@ internal class Screens(private val application: AlfonsoApplication, private val 
         core.followed(lead)
     }
 
+    /** The question about a link and the form for a report lie over the whole window, and the navigator knows nothing of them. */
+    private val liesOverPages get() = callPlace.consent != null || application.linksInTexts.asked.value != null || application.reports.open.value != null
+
     private fun listens() {
         application.alerts.open = { ticket, target -> navigator.goesTo(ticket, target) { kind -> core.command(kind) } }
-        // The page of a call and the question about a link lie over all others, and the navigator knows nothing of them.
+        // The page of a call lies over all others, too, and the navigator knows nothing of it either.
         application.alerts.isSeen = { alert ->
             val reads = readsNewest.takeIf { isUp && (!atDesk || chatAttention.value == it) }
             isInFront(
                 alert, navigator.where.value, seenPosts, reads, atDesk, deskPicked,
-                isCovered = callPlace.isShown || application.linksInTexts.asked.value != null,
+                isCovered = callPlace.isShown || liesOverPages,
             )
         }
         // Until the fields have what the last process has left, null, and then the old note counts.

@@ -100,12 +100,18 @@ impl Verify {
     ) -> Option<Sheet> {
         let mut sheet = self.sheet()?;
         let asked = self.requests[self.current_place()?].asked.as_ref()?;
-        if let Some(wording) = &asked.wording {
-            let on = card_words::on_computer(
-                name(&sheet.computer).unwrap_or_default(),
-                Some(&sheet.computer),
+        let name = name(&sheet.computer).unwrap_or_default();
+        let standing = self.computers.get(&sheet.computer)?.standing;
+        sheet.key_note = approval_standing::verify(standing).note.map(|note| {
+            approval_words::standing::verify(
+                note,
+                name,
+                approval_words::Device::AndroidPhone,
                 language,
-            );
+            )
+        });
+        if let Some(wording) = &asked.wording {
+            let on = card_words::on_computer(name, Some(&sheet.computer), language);
             let reader = card_words::Reader {
                 language,
                 names: &(),
@@ -121,6 +127,13 @@ impl Verify {
             }
         }
         Some(sheet)
+    }
+
+    /// Which computer and request the open sheet needs the approval-key standing for.
+    pub fn standing_front(&self) -> Option<(&str, &str)> {
+        let request = &self.requests[self.current_place()?];
+        request.sheet?;
+        Some((&request.computer, &request.id))
     }
 
     /// The computers of which a request waits for the person just now, by their public keys. One that they have answered or closed doesn't
@@ -184,6 +197,7 @@ impl Verify {
             }
             Event::Unpaired(computer) => self.unpaired(&computer),
             Event::Key(computer, key) => self.key(&computer, key),
+            Event::Standing(computer, standing) => self.standing(&computer, standing),
             Event::Clock(computer, ahead) => self.clock(computer, ahead),
             Event::WatchOpened(computer, number) => {
                 if let Some(its) = self.watched(&computer, number) {
@@ -297,6 +311,24 @@ impl Verify {
                 self.turn.act(Action::EndSign(signing.id));
                 request.progress = Progress::Open;
                 request.fails(Failure::NothingSent);
+            }
+        }
+    }
+
+    fn standing(&mut self, computer: &str, standing: approval_standing::Standing) {
+        let Some(its) = self.computers.get_mut(computer) else {
+            return;
+        };
+        its.standing = standing;
+        if approval_standing::verify(standing).may_say_yes {
+            return;
+        }
+        for request in &mut self.requests {
+            if request.computer == computer
+                && let Progress::Signing(signing) = &request.progress
+            {
+                self.turn.act(Action::EndSign(signing.id));
+                request.progress = Progress::Open;
             }
         }
     }

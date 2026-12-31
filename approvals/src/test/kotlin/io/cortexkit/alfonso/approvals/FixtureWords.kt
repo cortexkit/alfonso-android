@@ -63,12 +63,13 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
         return Shown(
             card = null,
             head = Head(ApprovalWords.title(page.who).shared(), ApprovalWords.work(page.who)?.shared(),
-                ApprovalWords.place(page.place).shared(), ApprovalWords.askedOn(page.place)?.shared(), ApprovalWords.requestName(page)?.shared(), filedBy = null),
+                ApprovalWords.place(page.place).shared(), ApprovalWords.askedOn(page.place)?.shared(), filedBy = null),
             state = heading(state),
             settled = settled?.let { SettledWords(it.at?.let { at -> Ages.spelled(at, now).words.shared() }, string(R.string.approval_always_allowed),
                 ApprovalWords.replaced(it)?.shared(), string(R.string.approval_open_newer)) },
             line = note?.shared(),
             question = title?.let { Heading(it, what?.kind?.let(ApprovalWords::warning)?.shared(), null) },
+            leftOut = io.cortexkit.alfonso.bridge.approvalwords.LeftOut(null, emptyList(), null),
             end = ApprovalWords.end(page.end, STEADY)?.words?.shared(),
             continueUntil = ApprovalWords.continueUntil(page, STEADY)?.words?.shared(),
             silence = (ApprovalWords.silence(page.silence) as? io.cortexkit.alfonso.words.Line.Ours)?.sentence?.shared(),
@@ -97,16 +98,19 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
                     lasting != null -> ApprovalWords.forGood(lasting, now, clock).words.shared()
                     one.label.text.isNotBlank() -> null
                     signed?.noDoes == NoDoes.LeavesTheFile -> sentence("Keep the approved ones")
-                    what?.kind == Kind.Settings && changes > 0 -> OldSettings.undo(changes).shared()
+                    what?.kind == Kind.Settings && changes > 0 && signed?.noDoes == NoDoes.NotSaid -> sentence("Don’t use the new settings")
+                    what?.kind == Kind.Settings && changes > 0 && signed?.noDoes == NoDoes.PutsBack -> OldSettings.undo(changes).shared()
                     else -> ApprovalWords.no().shared()
                 }
-                OptionWords(label, ApprovalWords.hint(one)?.shared(), one.pale?.let { ApprovalWords.pale(it, page).shared() },
+                OptionWords(inFolderChoice = false, label, ApprovalWords.hint(one)?.shared(), one.pale?.let { ApprovalWords.pale(it, page).shared() },
                     ApprovalWords.thenATap(one)?.shared(), (ApprovalWords.waits(one) ?: page.sections.firstOrNull { !it.fits }?.let(ApprovalWords::missing)
                         ?: page.ticksAllow?.let(ApprovalWords::ticks) ?: page.text?.let(ApprovalWords::text))?.shared(), lasting?.let(::permissionWords))
             },
+            folderChoice = null,
             onlyDecline = page.onlyDecline?.let { ApprovalWords.onlyDecline(it, page.who).shared() },
             danger = Heading(string(R.string.offer_danger), string(R.string.offer_danger_explained), null),
             signed = signed?.let { signed(page, it) },
+            keyNote = null,
             tryAgain = string(R.string.try_again), sendAgain = null, openPermissions = string(R.string.approval_open_permissions),
         )
     }
@@ -146,7 +150,7 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
                     (wants as? Wants.Secret)?.goesTo?.let(::destination),
                     (wants as? Wants.Sudo)?.let { OldSigned.undoable(it.undoable, request.asks).shared() },
                     request?.asks?.let { OldSigned.why(it).shared() }, request?.asks?.let { OldSigned.expects(it).shared() },
-                    request?.let { OldSigned.askedFrom(it, vault)?.shared() }, request?.let { OldSigned.presses(it, use)?.shared() })
+                    request?.let { OldSigned.askedFrom(it, vault)?.shared() }, request?.let { OldSigned.presses(it, use)?.shared() }, null)
             }.orEmpty(),
             lengths = signed.lengths.map { one ->
                 val length = one.lasts?.let { OldSigned.lasts(it, now, clock).words }
@@ -177,6 +181,7 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
                 val grants = when (val change = access.change) { is VaultChange.TakesIn -> change.gets; is VaultChange.Gives -> listOf(change.grant) }
                 VaultWords(grants.map { OldSigned.grant(it).shared() }, OldSigned.askedName(access)?.shared(), OldSigned.untilRevoked().shared())
             },
+            transfer = null,
         )
     }
 

@@ -114,8 +114,9 @@ abstract class ScreenTest {
         display: Display = Display.Light,
         moments: Moments = Moments({ NOW }, { STEADY }),
         isMoving: Boolean = false,
+        language: String = "",
         does: suspend AndroidComposeUiTest<ComponentActivity>.() -> Unit,
-    ) = opensScreen(content, display, moments, isMoving, restores = false) { does() }
+    ) = opensScreen(content, display, moments, isMoving, restores = false, language = language) { does() }
 
     /** Saves and recreates the composition at each call to the supplied function, without changing its test window. */
     protected fun restoringScreen(

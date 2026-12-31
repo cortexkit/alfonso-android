@@ -346,6 +346,8 @@ fn a_demo_opens_no_socket_writes_only_into_its_folder_and_asks_android_nothing()
     // Everything that would lead to a real account.
     for kind in [
         Kind::Leave(OnLeaving::Yes),
+        Kind::Leave(OnLeaving::Anyway(17)),
+        Kind::RemovePhone(23),
         Kind::Unpair(OnLeaving::Yes),
         Kind::Account(OnAccount::SetUp),
         Kind::Joining(OnJoining::Scanned(phone_core::phone_join::Secret::new(

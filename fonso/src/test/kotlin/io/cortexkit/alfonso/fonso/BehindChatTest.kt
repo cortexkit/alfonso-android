@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.assertCountEquals
@@ -42,6 +43,10 @@ import io.cortexkit.alfonso.bridge.programs.Line as ProgramLine
 import io.cortexkit.alfonso.bridge.programs.OpenWith
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.programs.Says
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
+import io.cortexkit.alfonso.bridge.sentences.TimeForm
 import io.cortexkit.alfonso.bridge.setup.Also
 import io.cortexkit.alfonso.bridge.setup.ApplyButton
 import io.cortexkit.alfonso.bridge.setup.Begins
@@ -54,6 +59,7 @@ import io.cortexkit.alfonso.bridge.setup.Member
 import io.cortexkit.alfonso.bridge.setup.Model
 import io.cortexkit.alfonso.bridge.setup.ModelList
 import io.cortexkit.alfonso.bridge.setup.MoveCard
+import io.cortexkit.alfonso.bridge.setup.MoveExplanation
 import io.cortexkit.alfonso.bridge.setup.MoveQuestion
 import io.cortexkit.alfonso.bridge.setup.MoveSheet
 import io.cortexkit.alfonso.bridge.setup.MoveState
@@ -95,6 +101,7 @@ import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.ui.things.LocalOffers
 import io.cortexkit.alfonso.ui.things.Offers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Team and setup behind a chat, with their sheets. */
@@ -120,6 +127,7 @@ class BehindChatTest : ScreenTest() {
     private val page = SetupPage(
         Place.Setup, "Juniper", Face("juniper.png", Rgb(0x4f9c8a)), ComputerName("studio", null), false, its,
         listOf("juniper", "tally", "wren", "ember").map { FaceOf(FonsoId(it), Face("$it.png", null)) }, names, modelsTrouble = null, refused = emptyList(),
+        stoppedExplanation = null,
     )
     private val madeOf = Summary(24, 3, 2)
 
@@ -265,6 +273,39 @@ class BehindChatTest : ScreenTest() {
         looks("120-moving-stuck-says", content = moves(moving.copy(state = MoveState.Stuck(REFUSED), steps = listOf(Step(StepName.Pause, StepState.Done, null), Step(StepName.MoveMemory, StepState.Failed, null)), canTryAgain = true, canStop = false)))
         looks("120-moving-stopped-says", Display.all, content = moves(moving.copy(state = MoveState.Stopped(false, StepName.Import, STAYED), steps = emptyList(), canStop = false)))
         looks("120-moving-done", content = moves(moving.copy(state = MoveState.Done, steps = emptyList(), canStop = false)))
+    }
+
+    @Test
+    fun `a stopped move keeps its heading and steps and says what to do before starting a new move`() {
+        val help = "Raise the limit or wait for it to reset before starting a new move."
+        val explanation = MoveExplanation(
+            Sentence(Language.English, listOf(
+                Piece.Words("The Fonso’s chat needed a summary first, but a spending limit is reached. Nothing moved. Limit reset: "),
+                Piece.Time(1_700_007_200_000L, TimeForm.Moment), Piece.Words("."),
+            )),
+            Sentence(Language.English, listOf(Piece.Words(help))),
+        )
+        fun withMove(card: MoveCard) = with(tab.copy(plan = null, canMove = false, card = card))
+        val stopped = moving.copy(
+            state = MoveState.Stopped(false, StepName.Summarize, null), canStop = false,
+            steps = moving.steps.map { if (it.name == StepName.Summarize) it.copy(state = StepState.Failed, count = null) else it },
+        )
+        var current by mutableStateOf(withMove(moving))
+        screen({ shows(current)() }) {
+            onNodeWithText("Moving to Claude Code").assertExists()
+            runOnUiThread { current = withMove(stopped) }
+            onNodeWithText("It stopped while summarizing its history.").assertExists()
+            runOnUiThread { current = current.copy(stoppedExplanation = explanation) }
+            onNodeWithText("The move stopped.", substring = true).assertExists()
+            val reason = onNodeWithText("Nothing moved. Limit reset:", substring = true).fetchSemanticsNode()
+            val written = reason.config[SemanticsProperties.Text].joinToString()
+            assertTrue(written, Regex("""\b\d{1,2}:\d{2}\b""").containsMatchIn(written))
+            onNodeWithText(help).assertExists()
+            onNodeWithText("Summarizing its history").assertExists()
+            onNodeWithText("It stopped while summarizing its history.").assertDoesNotExist()
+            onNodeWithText("Try again").assertDoesNotExist()
+            onNodeWithText("Stop the move").assertDoesNotExist()
+        }
     }
 
     @Test

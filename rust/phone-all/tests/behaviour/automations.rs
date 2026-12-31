@@ -96,6 +96,7 @@ impl There {
     fn answers(&self, operation: &str, params: &str) -> Result<Value, &'static str> {
         let params = json(params);
         match operation {
+            "flow.restore_status" if params == json!({}) => Ok(json!({"restore":null})),
             "flow.templates" => Ok(json(TEMPLATES)),
             "flow.details" => {
                 let id = params["flow_id"].as_str().expect("it names one");
@@ -890,15 +891,25 @@ fn a_pause_and_a_resume_never_overtake_each_other() {
         steady: 1_000,
         real: 1_000,
     };
-    let _ = feature.hears(Event::Opened(7, whole_list()), &bench.facts, now);
+    let opening = feature.hears(Event::Opened(7, whole_list()), &bench.facts, now);
     let orders = feature.hears(Event::Facts, &bench.facts, now);
     assert!(orders.is_empty(), "nothing is new: {orders:?}");
     let mut there = There::default();
     let row = json(LISTS[0])["flows"][0].clone();
     there.put(row.clone());
     there.put(with(row, json!({"flow_id": "another"})));
-    // Its first order was the watch.
-    let watch = Number(1);
+    let watches: Vec<_> = opening
+        .iter()
+        .filter_map(|order| match order {
+            Order::Watch { number, call, .. } if call.operation == "flow.overview_watch" => {
+                Some(*number)
+            }
+            _ => None,
+        })
+        .collect();
+    let [watch] = watches[..] else {
+        panic!("expected one overview watch: {opening:?}")
+    };
     let orders = feature.hears(
         Event::Frame(watch, bytes(&there.frame())),
         &bench.facts,

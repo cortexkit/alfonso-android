@@ -89,6 +89,7 @@ class JourneyTest : ScreenTest() {
         Place.Setup, "Juniper", Face("juniper.png", Rgb(0x4f9c8a)), studio, false,
         SetupTabs(juniper, ComputerKey("studio"), Known.Yes, now, isCurrent = true, team = Team(null, null, null, null, emptyList(), null, emptyList()), setup = tab), emptyList(),
         listOf(NameOfModel("anthropic/claude-opus-5-6", "Claude Opus 5.6")), modelsTrouble = null, refused = emptyList(),
+        stoppedExplanation = null,
     )
     private val rest = Page(juniper, Row(canOpen = true), null, null, null, null)
 

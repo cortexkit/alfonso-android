@@ -228,6 +228,23 @@ fn a_refusal_that_passes_can_be_tried_again_and_any_other_says_that_there_is_no_
             Finding::Failed,
         ),
         (Failure::RouteDead, Finding::Failed),
+        // The computer is being brought back from a backup, and the search is there again after that.
+        (
+            refused(
+                "fed_target_unavailable",
+                "",
+                Some(json!({"host_reason": "restoring"})),
+            ),
+            Finding::Failed,
+        ),
+        (
+            refused(
+                "target_unavailable",
+                "",
+                Some(json!({"reason": "restoring"})),
+            ),
+            Finding::Failed,
+        ),
         (
             refused("app_op_unavailable", "", None),
             Finding::NotAvailable,

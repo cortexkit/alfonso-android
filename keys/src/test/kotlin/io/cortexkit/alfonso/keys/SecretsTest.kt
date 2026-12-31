@@ -20,12 +20,15 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -72,6 +75,9 @@ import io.cortexkit.alfonso.bridge.secrets.NotTheSame
 import io.cortexkit.alfonso.bridge.secrets.PlaceKind
 import io.cortexkit.alfonso.bridge.secrets.Program
 import io.cortexkit.alfonso.bridge.secrets.ProgramElsewhere
+import io.cortexkit.alfonso.bridge.secrets.ReportQuestion
+import io.cortexkit.alfonso.bridge.secrets.ReportState
+import io.cortexkit.alfonso.bridge.secrets.ReportedComputer
 import io.cortexkit.alfonso.bridge.secrets.RevokeQuestion
 import io.cortexkit.alfonso.bridge.secrets.RowState
 import io.cortexkit.alfonso.bridge.secrets.Said
@@ -82,7 +88,6 @@ import io.cortexkit.alfonso.bridge.secrets.SecretKind
 import io.cortexkit.alfonso.bridge.secrets.ServicePage
 import io.cortexkit.alfonso.bridge.secrets.Sheet
 import io.cortexkit.alfonso.bridge.secrets.SshKey
-import io.cortexkit.alfonso.bridge.secrets.StillSaving
 import io.cortexkit.alfonso.bridge.secrets.TextTrouble
 import io.cortexkit.alfonso.bridge.secrets.Used
 import io.cortexkit.alfonso.bridge.secrets.ValueTrouble
@@ -162,17 +167,16 @@ class SecretsTest : ScreenTest() {
     }
 
     @Test
-    fun `what has ended, and what is still on its way`() {
-        val saving = listOf(StillSaving(savingId("a"), "map-api", atStudio, null), StillSaving(savingId("b"), "tide-api", atStudio, Why.NoAnswer))
-        val said = listOf(Said(1, "github", "home-pc", Ended.Deleted), Said(2, "weather-api", "studio", Ended.SavingRefused(Why.NameTaken)))
-        looks("105-secrets-on-the-way", secrets(list(all.shown).copy(saving = saving, said = said)))
+    fun `the list shows ended changes without an option to retry a save`() {
+        val said = listOf(Said(1, "github", "home-pc", Ended.Deleted), Said(2, "weather-api", "studio", Ended.NotSaved))
+        looks("105-secrets-on-the-way", secrets(list(all.shown).copy(said = said)))
         val heard = ArrayList<OnSecrets>()
-        val page = secrets(list(all.shown).copy(saving = saving, said = said))
+        val page = secrets(list(all.shown).copy(said = said))
         screen({ SecretsScreen(page, Means.Fingerprint, { heard += it }, {}) }) {
-            onNodeWithText("Try again").performTouchInput { click() }
-            onNodeWithText("Start over").performTouchInput { click() }
+            onNodeWithText("Try again").assertDoesNotExist()
+            onNodeWithText("Start over").assertDoesNotExist()
             onNode(hasContentDescription("Done", substring = true) and hasContentDescription("github", substring = true)).performTouchInput { click() }
-            assertEquals(listOf(OnSecrets.TryAgain(savingId("b")), OnSecrets.StartOver(savingId("b")), OnSecrets.PutAway(1)), heard)
+            assertEquals(listOf(OnSecrets.PutAway(1)), heard)
         }
     }
 
@@ -229,9 +233,7 @@ class SecretsTest : ScreenTest() {
         screen({ ServiceKeySheet(secrets(null, sheet = Sheet.Service(service.copy(about = null, trouble = Why.NoAnswer))), {}, {}) }) {
             onNodeWithText("Try again").assertExists()
         }
-        // The line at the top for a secret that is still being saved offers no "Try again" for a switched-off sync either.
-        val waiting = StillSaving(savingId("c"), "map-api", atStudio, Why.SyncDisabled(text))
-        val page = secrets(list(all.shown).copy(saving = listOf(waiting), said = emptyList()))
+        val page = adding(lost.copy(saving = Saving.Editing(Why.SyncDisabled(text))))
         screen({ SecretsScreen(page, Means.Fingerprint, {}, {}) }) {
             onNodeWithText(text).assertExists()
             onNodeWithText("Try again").assertDoesNotExist()
@@ -296,6 +298,133 @@ class SecretsTest : ScreenTest() {
             waitForIdle()
             onNodeWithText("Delete with your fingerprint").performTouchInput { click() }
             assertEquals(emptyList<Any>(), heard)
+        }
+    }
+
+    // ---- What another computer reports ----
+
+    private val reports by lazy { Reports(now) }
+    private val revokesUnknown = "Some requests to revoke access may still be waiting for another computer. This page can’t say which ones right now."
+
+    /** The page of studio, which can't check what the laptop says. */
+    private fun reported(shown: io.cortexkit.alfonso.bridge.secrets.Shown = reports.shown, sheet: ReportQuestion? = null) =
+        secrets(list(shown).copy(kept = Kept.At(atStudio, true)), sheet = sheet?.let(Sheet::RevokeReported)).copy(fonsos = fonsos + cedar)
+
+    private val asked = ReportQuestion(sheetId(8), "deploy-key", Holder.Fonso(cedar.id, false), laptop, atStudio, hasSameName = true, scope = null)
+
+    @Test
+    fun `what another computer says that it allowed`() {
+        looks("113-reported", reported(), Display.all)
+        looks("113-reported-end", reported(), listOf(Display.Large, Display.LargeDark, Display.Small), before = scrolled)
+        looks("113-reported-ask", reported(sheet = asked), Display.all)
+        val scope = deploy("d", "POST").scope
+        looks("113-reported-ask-scope", reported(sheet = asked.copy(holder = Holder.Automation("deploy", 2), hasSameName = false, scope = scope)), listOf(Display.Light, Display.Large))
+        val states = ReportState.entries.map { report(it.name, state = it) }.toTypedArray()
+        looks("113-reported-states", reported(reports.of(*states)), Display.all)
+        val unnamed = ReportedComputer(laptop.member.copy(paired = null, name = null), "3333cccc")
+        looks("113-reported-unnamed", reported(reports.of(deploy("a", "GET", "studio-install"), deploy("b", "GET", "attic-install"), report("c"), by = unnamed)))
+    }
+
+    @Test
+    fun `unknown revocations have a note with and without reported rows`() {
+        val atNote: AndroidComposeUiTest<ComponentActivity>.() -> Unit = {
+            onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(revokesUnknown))
+            scrolled()
+        }
+        val withRows = reports.of(report("a", state = ReportState.Started)).copy(shownGrantsIncomplete = true)
+        looks("113-reported-revokes-unknown", reported(withRows), Display.all, before = atNote)
+        val withoutRows = reports.shown.copy(reported = emptyList(), shownGrantsIncomplete = true)
+        looks("113-revokes-unknown-without-reports", reported(withoutRows), Display.all, before = atNote)
+    }
+
+    @Test
+    fun `an incomplete list has one spoken note and a complete list has none`() {
+        val withRows = reports.of(report("a", state = ReportState.Started)).copy(shownGrantsIncomplete = true)
+        var page by mutableStateOf(reported(withRows))
+        screen({ SecretsScreen(page, Means.Fingerprint, {}, {}) }) {
+            val note = hasText(revokesUnknown)
+            onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(note)
+            onAllNodes(note).assertCountEquals(1)
+            onAllNodes(hasContentDescription(revokesUnknown)).assertCountEquals(0)
+            onNodeWithText("Revoking… Access may still work on Laptop.", substring = true).assertExists()
+            onNodeWithContentDescription("studio").assertDoesNotExist()
+
+            val withoutRows = withRows.copy(reported = emptyList())
+            runOnIdle { page = reported(withoutRows) }
+            onAllNodes(note).assertCountEquals(1)
+            onNodeWithContentDescription("Reported by Laptop").assertDoesNotExist()
+            onNodeWithContentDescription("studio").assertExists()
+            onAllNodes(hasText("Revoked", substring = true)).assertCountEquals(0)
+
+            runOnIdle { page = reported(withoutRows.copy(shownGrantsIncomplete = false)) }
+            onNode(note).assertDoesNotExist()
+            onNodeWithContentDescription("studio").assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `a reported permission offers only to ask its computer, and TalkBack says which one it is`() {
+        val heard = ArrayList<OnSecrets>()
+        var page by mutableStateOf(reported())
+        screen({ SecretsScreen(page, Means.Fingerprint, { heard += it }, {}) }) {
+            fun taps(button: String) {
+                onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasContentDescription(button))
+                onNodeWithContentDescription(button).performTouchInput { click() }
+            }
+            onNodeWithContentDescription("Reported by Laptop").assertExists()
+            onNodeWithText("Laptop says that it allowed these. studio can’t check them, because it doesn’t know the device they were approved on.").assertExists()
+            // A key and a flow with one title each time, so the button says the secret and how far it reaches.
+            taps("Revoke, deploy-key · Cedar · Until revoked")
+            taps("Revoke, deploy-key · The automation deploy may use it · Version 2 · GET only")
+            taps("Revoke, studio-login · Cedar · Sign-in · For an hour · Ends in 43 min")
+            val rows = reports.shown.reported.flatMap { it.secrets }.flatMap { it.rows }
+            assertEquals(rows.map { OnSecrets.RevokeReported(it.key) }, heard)
+            heard.clear()
+
+            page = reported(sheet = asked)
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            onNodeWithText("Revoke access to deploy-key?").assertExists()
+            onNodeWithText("This asks Laptop, and every other computer with this permission, to end the access of Cedar. deploy-key on studio isn’t affected.").assertExists()
+            onNodeWithText("Revoke").performTouchInput { click() }
+            onNodeWithText("Cancel").performTouchInput { click() }
+            assertEquals(listOf<OnSecrets>(OnSecrets.Confirm(sheetId(8)), OnSecrets.Dismiss(sheetId(8))), heard)
+        }
+    }
+
+    @Test
+    fun `nothing ever says that a reported permission has ended`() {
+        val heard = ArrayList<OnSecrets>()
+        var page by mutableStateOf(reported(reports.of(report("a", state = ReportState.Started))))
+        screen({ SecretsScreen(page, Means.Fingerprint, { heard += it }, {}) }) {
+            fun saysNothingTooMuch() {
+                onAllNodes(hasContentDescription("Revoke", substring = true)).assertCountEquals(0)
+                onAllNodes(hasText("Revoked", substring = true)).assertCountEquals(0)
+                onAllNodes(hasText("Delete", substring = true)).assertCountEquals(0)
+            }
+            onNodeWithText("Revoking… Access may still work on Laptop.", substring = true).assertExists()
+            saysNothingTooMuch()
+            runOnIdle { page = reported(reports.of(report("a", state = ReportState.NotKnown))) }
+            onNodeWithText("It isn’t known whether this was revoked.", substring = true).assertExists()
+            onAllNodes(hasContentDescription("Revoke", substring = true)).assertCountEquals(0)
+            // The row is gone with the next list.
+            runOnIdle { page = reported(reports.shown.copy(cards = emptyList(), reported = emptyList())) }
+            onNode(hasContentDescription("Reported by", substring = true)).assertDoesNotExist()
+            saysNothingTooMuch()
+            val said = Said(1, "deploy-key", "studio", Ended.RevocationNotStarted)
+            runOnIdle { page = reported().let { it.copy(list = it.list!!.copy(said = listOf(said))) } }
+            onNodeWithText("Couldn’t start revocation. Check the list again.").assertExists()
+            assertEquals(emptyList<OnSecrets>(), heard)
+        }
+    }
+
+    /** The core offers nothing for these, but a page that can't draw them would be worse. */
+    @Test
+    fun `the same report twice is two rows without a button`() {
+        val twice = report("a", canRevoke = false)
+        screen({ SecretsScreen(reported(reports.of(twice, twice)), Means.Fingerprint, {}, {}) }) {
+            onAllNodes(hasText("Cedar", substring = true)).assertCountEquals(2)
+            onAllNodes(hasContentDescription("Revoke", substring = true)).assertCountEquals(0)
         }
     }
 
@@ -385,7 +514,6 @@ class SecretsTest : ScreenTest() {
     fun `how far the saving is`() {
         looks("109-no-answer", adding(lost), Display.all)
         looks("109-saving", adding(form.copy(saving = Saving.Under)))
-        looks("109-starting-over", adding(lost.copy(saving = Saving.StartingOver)))
         looks("109-refused", adding(form.copy(sealed = listOf(sealed(Field.Key)), saving = Saving.Editing(Why.NameTaken), canSave = false)))
     }
 
@@ -694,6 +822,21 @@ class SecretsTest : ScreenTest() {
             onAllAgain().forEach { it.performTouchInput { click() } }
             assertEquals(listOf(OnSecrets.StartOver(savingId("s")), OnSecrets.TryAgain(savingId("s")), OnSecrets.TryAgain(savingId("s"))), heard)
         }
+    }
+
+    @Test
+    fun `both forms can close while the deposit is on its way`() {
+        val heard = ArrayList<OnSecrets>()
+        screen({ SecretsScreen(adding(lost.copy(saving = Saving.Under)), Means.Fingerprint, { heard += it }, {}) }) {
+            onNodeWithText("Cancel").performTouchInput { click() }
+        }
+        var closed = 0
+        val page = secrets(null, sheet = Sheet.Service(service.copy(saving = Saving.Under)))
+        screen({ ServiceKeySheet(page, { heard += it }, { closed++ }) }) {
+            onNodeWithText("Cancel").performTouchInput { click() }
+        }
+        assertEquals(listOf(OnSecrets.Dismiss(lost.id), OnSecrets.Dismiss(service.id)), heard)
+        assertEquals(1, closed)
     }
 
     private fun AndroidComposeUiTest<ComponentActivity>.onAllAgain() = onAllNodes(hasText("Try again")).let { all -> all.fetchSemanticsNodes().indices.map { all[it] } }

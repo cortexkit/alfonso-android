@@ -13,6 +13,7 @@ mod artifacts;
 mod automations;
 mod budgets;
 mod catalog;
+mod computer_devices;
 mod connections;
 mod context;
 mod faces;
@@ -78,17 +79,29 @@ features! {
     Members: members::Members;
     Worker: worker::Worker;
     Restore: restore::Restore;
+    ComputerDevices: computer_devices::ComputerDevices;
     #[cfg(feature = "small")]
     Small: small::Small;
 }
 
 pub use artifacts::{ArtifactOpens, Artifacts, ArtifactsPage, OnArtifacts, OpenArtifacts};
 pub use automations::{
-    AutomationRefusal, Automations, AutomationsPage, OnAutomations, RunExplanation,
+    AutomationRefusal, Automations, AutomationsPage, HeldAutomation, HeldGroup, OnAutomations,
+    ReviewAction, ReviewButton, ReviewCard, ReviewDetail, ReviewLink, ReviewNotice,
+    ReviewNoticeKind, ReviewPage, ReviewReminder, RunExplanation,
 };
 pub use budgets::{Budgets, BudgetsPage, OnBudgets};
 pub use catalog::{
-    Catalog, CatalogPage, Drawn, OnCatalog, OpenCatalog, PackagePage, Picture as PackagePicture,
+    Catalog, CatalogPage, CatalogWords, Drawn, OnCatalog, OpenCatalog, PackagePage,
+    Picture as PackagePicture, PluginTopic, RowWords,
+};
+pub use computer_devices::view::{
+    DevicesAction, DevicesBlocked, DevicesButton, DevicesConfirmation, DevicesIcon, DevicesLink,
+    DevicesNotSent, DevicesOffer, DevicesOutcome, DevicesPeer, DevicesRefusal, DevicesRename,
+    DevicesResult, DevicesRow, DevicesSection, DevicesStatus,
+};
+pub use computer_devices::{
+    ApprovalKeyCard, ComputerDevices, ComputerDevicesPage, OnComputerDevices, OpenComputerDevices,
 };
 pub use connections::{Connections, ConnectionsAt, ConnectionsPage, OnConnections, OpenConnection};
 pub use context::{
@@ -96,12 +109,19 @@ pub use context::{
     OpenContext, StepsPiece,
 };
 pub use faces::FaceOf;
-pub use folders::{Folders, FoldersPage, OnFolders};
+pub use folders::{
+    FolderRowTrouble, FolderRowWords, FolderSheetWords, FolderTappedTrouble, Folders, FoldersPage,
+    FoldersWords, OnFolders,
+};
 pub use hiring::{
     ComputerOfPlaces, HireOf, Hiring, HiringAt, HiringPage, OnHiring, OpenHiring, PlacesPage,
     ProposalNow, ReadNow,
 };
-pub use history::{History, HistoryPage, OnHistory, OpenAnswer, OpenHistory};
+pub use history::{
+    AboutHistory, AnswerByline, AnswerFact, AnswerWords, History, HistoryLines, HistoryPage,
+    HistoryQuestionWords, HistoryRowWords, HistoryTrouble, HistoryWords, OnHistory, OpenAnswer,
+    OpenHistory,
+};
 pub use journey::{Journey, JourneyPage, OnJourney, OpenJourney};
 pub use makeup::{MadeOn, Makeup, MakeupPage, MakeupRefused, OnMakeup, OpenMakeup, OpenTool, Whom};
 pub use makeup_preview::{
@@ -121,12 +141,16 @@ pub use profile::{OnProfile, OpenProfile, Profile, ProfilePage};
 pub use programs::{
     CardOfMessage, NeedsOfSignIn, OnPrograms, OpenPrograms, Programs, ProgramsPage, RefusedMessage,
 };
-pub use project::{OnProject, OpenProject, ProjectPage, Projects};
+pub use project::{OnProject, OpenProject, ProjectPage, ProjectWords, Projects};
 pub use quotas::{OnQuotas, OpenAccount, OpenQuotas, Quotas, QuotasComputer, QuotasPage};
 pub use reach::{OnReach, OpenReach, Reach, ReachAt, ReachPage};
 pub use recovery::{
     CardNow, CardPage, FilePage, MakingNow, OnRecovery, OpenRecovery, Recovery, RecoveryPage,
     UnfinishedFile,
+};
+pub use restore::view::{
+    Cause as RestoreCause, Checklist as RestoreChecklist, Notice as RestoreNotice,
+    Part as RestorePart, Progress as RestoreProgress, Run as RestoreRun, Task as RestoreTask,
 };
 pub use restore::{OnRestore, OpenRestore, Restore, RestorePage};
 pub use run::{OnRun, OpenRun, Run, RunPage, RunsOn, StartedBy};

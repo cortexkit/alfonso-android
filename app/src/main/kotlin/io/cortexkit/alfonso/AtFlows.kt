@@ -47,6 +47,7 @@ internal fun AtFlows(core: Core, navigator: Navigator, open: OpenPages, facts: A
             when (it) {
                 ToFlows.Back -> navigator.back()
                 is ToFlows.Deeper -> navigator.open(Destination.Flows(it.view))
+                is ToFlows.Approval -> navigator.open(Destination.Approval(it.computer, it.id))
                 is ToFlows.AddKey -> navigator.turnsInto(place.copy(key = FlowKey(it.computer, it.key.provider, it.key.connection.text)))
             }
         }

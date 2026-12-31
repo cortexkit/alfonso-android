@@ -109,6 +109,7 @@ struct Known {
     announces: Vec<String>,
     offers: bool,
     signing: Option<SigningHere>,
+    standing: approval_standing::Standing,
     clock_ahead: Option<Millis>,
     /// The watch, with the number that it has for the rules.
     watch: Option<(u64, Number)>,
@@ -321,6 +322,15 @@ impl Verify {
             known.signing = Some(computer.signing.clone());
             news.push(Its::Key(key(), computer.signing.clone()));
         }
+        let standing = facts
+            .approval_keys
+            .get(&computer.key)
+            .map(|view| view.standing)
+            .unwrap_or_default();
+        if known.standing != standing {
+            known.standing = standing;
+            news.push(Its::Standing(key(), standing));
+        }
         if let Some(ahead) = computer.clock_ahead
             && known.clock_ahead != Some(ahead)
         {
@@ -428,6 +438,19 @@ impl Verify {
             }
             return;
         };
+        let front =
+            self.rules
+                .as_ref()
+                .and_then(Rules::standing_front)
+                .map(|(computer, request)| {
+                    (
+                        computer.into(),
+                        approval_standing::Front::Verify {
+                            request: request.to_owned(),
+                        },
+                    )
+                });
+        orders.push(Order::ApprovalKeyFront(number, front));
         let page = VerifyPage {
             computer: sheet.as_ref().and_then(|its| name(&its.computer, facts)),
             sheet: sheet.map(Arc::new),

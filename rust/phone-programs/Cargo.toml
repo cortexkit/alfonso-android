@@ -7,7 +7,7 @@ publish.workspace = true
 
 [dependencies]
 phone-causes = { path = "../phone-causes" }
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 phone-wire = { path = "../phone-wire" }
 serde_json.workspace = true
 

@@ -19,6 +19,8 @@ impl RegistryStore for LibraryStore {
         _local_key: PublicKey,
         update: RegistryUpdate,
     ) -> Result<(), StoreError> {
+        // The signed removal has the same storage effect whoever requested it. Older removal records can
+        // omit removal_self, which leaves the requester unknown rather than identifying a different device.
         self.apply_unverified(account_binding, &update.into_view())
             .map_err(failed)
     }
@@ -239,6 +241,7 @@ fn take_tombstone(
         // the first time. One that contradicts the first changes nothing either: the first one counts.
         return Ok(());
     }
+    super::departures::retire(transaction, computer)?;
     computers::end_pairing(transaction, computer)?;
     // The row under which the computer has joined again can come before the tombstone of its old one. Then it stays.
     if is_removed(transaction, computer)? {

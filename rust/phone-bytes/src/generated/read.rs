@@ -16,8 +16,105 @@ use phone_flat as flat;
 use crate::pieces::{fresh_random_bytes, ip, json};
 use crate::up::Malformed;
 
-pub(crate) fn in_files_file(from: flat::InFilesFile<'_>) -> Result<phone_files::File, Malformed> {
-    Ok(phone_files::File {
+pub(crate) fn in_sentences_sentence(
+    from: flat::InSentencesSentence<'_>,
+) -> Result<sentences::Sentence, Malformed> {
+    Ok(sentences::Sentence {
+        language: in_sentences_language(from.language())?,
+        pieces: match from.pieces() {
+            Some(it) => it
+                .iter()
+                .map(|it| Ok(in_sentences_piece(it)?))
+                .collect::<Result<_, Malformed>>()?,
+            None => Default::default(),
+        },
+    })
+}
+
+pub(crate) fn in_sentences_language(
+    from: flat::InSentencesLanguage,
+) -> Result<sentences::Language, Malformed> {
+    Ok(match from {
+        flat::InSentencesLanguage::English => sentences::Language::English,
+        flat::InSentencesLanguage::Turkish => sentences::Language::Turkish,
+        flat::InSentencesLanguage::Spanish => sentences::Language::Spanish,
+        flat::InSentencesLanguage::German => sentences::Language::German,
+        flat::InSentencesLanguage::French => sentences::Language::French,
+        flat::InSentencesLanguage::SimplifiedChinese => sentences::Language::SimplifiedChinese,
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_sentences_piece(
+    from: flat::InSentencesPiece<'_>,
+) -> Result<sentences::Piece, Malformed> {
+    Ok(match from.variant() {
+        flat::InSentencesPieceVariant::Words => {
+            sentences::Piece::Words(from.text().ok_or(Malformed)?.into())
+        }
+        flat::InSentencesPieceVariant::Name => sentences::Piece::Name {
+            text: from.text().ok_or(Malformed)?.into(),
+            of: in_sentences_of(from.of())?,
+            id: match from.id() {
+                Some(it) => Some(it.into()),
+                None => None,
+            },
+        },
+        flat::InSentencesPieceVariant::Quote => sentences::Piece::Quote {
+            text: from.text().ok_or(Malformed)?.into(),
+            from: match from.from() {
+                Some(it) => Some(it.into()),
+                None => None,
+            },
+        },
+        flat::InSentencesPieceVariant::Count => sentences::Piece::Count(from.number()),
+        flat::InSentencesPieceVariant::Size => sentences::Piece::Size(from.bytes()),
+        flat::InSentencesPieceVariant::Money => sentences::Piece::Money {
+            nanos: from.nanos(),
+            currency: from.currency().ok_or(Malformed)?.into(),
+        },
+        flat::InSentencesPieceVariant::Time => sentences::Piece::Time {
+            at: from.at(),
+            form: in_sentences_time_form(from.form())?,
+        },
+        flat::InSentencesPieceVariant::Countdown => sentences::Piece::Countdown {
+            until: from.until(),
+        },
+        flat::InSentencesPieceVariant::Duration => sentences::Piece::Duration(from.millis()),
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_sentences_of(from: flat::InSentencesOf) -> Result<sentences::Of, Malformed> {
+    Ok(match from {
+        flat::InSentencesOf::Fonso => sentences::Of::Fonso,
+        flat::InSentencesOf::Computer => sentences::Of::Computer,
+        flat::InSentencesOf::Project => sentences::Of::Project,
+        flat::InSentencesOf::Provider => sentences::Of::Provider,
+        flat::InSentencesOf::Program => sentences::Of::Program,
+        flat::InSentencesOf::Module => sentences::Of::Module,
+        flat::InSentencesOf::Model => sentences::Of::Model,
+        flat::InSentencesOf::Other => sentences::Of::Other,
+        flat::InSentencesOf::Workspace => sentences::Of::Workspace,
+        flat::InSentencesOf::Plugin => sentences::Of::Plugin,
+        flat::InSentencesOf::Address => sentences::Of::Address,
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_sentences_time_form(
+    from: flat::InSentencesTimeForm,
+) -> Result<sentences::TimeForm, Malformed> {
+    Ok(match from {
+        flat::InSentencesTimeForm::Moment => sentences::TimeForm::Moment,
+        flat::InSentencesTimeForm::Day => sentences::TimeForm::Day,
+        flat::InSentencesTimeForm::Left => sentences::TimeForm::Left,
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_files_file(from: flat::InFilesFile<'_>) -> Result<chat_files::File, Malformed> {
+    Ok(chat_files::File {
         id: chat_outbox::FileId::new(from.id()),
         stored_as: from.stored_as().into(),
         name: from.name().into(),
@@ -120,6 +217,9 @@ pub(crate) fn in_changes_owed(
         flat::InChangesOwedVariant::NoticeRead => phone_changes::Owed::NoticeRead {
             notice: from.notice(),
         },
+        flat::InChangesOwedVariant::NoticesRead => phone_changes::Owed::NoticesRead(
+            in_changes_all_read(from.all_read().ok_or(Malformed)?)?,
+        ),
         flat::InChangesOwedVariant::NoticeDismissed => phone_changes::Owed::NoticeDismissed {
             notice: from.notice(),
         },
@@ -173,6 +273,37 @@ pub(crate) fn in_changes_owed(
         flat::InChangesOwedVariant::Here => phone_changes::Owed::Here {
             person: person_is(from.person().ok_or(Malformed)?)?,
         },
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_changes_all_read(
+    from: flat::InChangesAllRead<'_>,
+) -> Result<phone_changes::AllRead, Malformed> {
+    Ok(phone_changes::AllRead {
+        through: from.through(),
+        unread: match from.unread() {
+            Some(it) => it
+                .iter()
+                .map(|it| Ok(it))
+                .collect::<Result<_, Malformed>>()?,
+            None => Default::default(),
+        },
+        how: in_changes_how_read(from.how())?,
+    })
+}
+
+pub(crate) fn in_changes_how_read(
+    from: flat::InChangesHowRead<'_>,
+) -> Result<phone_changes::HowRead, Malformed> {
+    Ok(match from.variant() {
+        flat::InChangesHowReadVariant::AtOnce => phone_changes::HowRead::AtOnce,
+        flat::InChangesHowReadVariant::Unanswered => {
+            phone_changes::HowRead::Unanswered(from.number())
+        }
+        flat::InChangesHowReadVariant::NeedsNumbers => phone_changes::HowRead::NeedsNumbers,
+        flat::InChangesHowReadVariant::OneByOne => phone_changes::HowRead::OneByOne,
+        flat::InChangesHowReadVariant::Listed => phone_changes::HowRead::Listed,
         _ => return Err(Malformed),
     })
 }
@@ -499,6 +630,10 @@ pub(crate) fn in_question_attachment(
             Some(it) => Some(in_question_opens(it)?),
             None => None,
         },
+        review_news: match from.review_news() {
+            Some(it) => Some(in_question_attachment_news(it)?),
+            None => None,
+        },
     })
 }
 
@@ -528,6 +663,15 @@ pub(crate) fn in_question_opens(
             phone_question::Opens::Web(from.text().ok_or(Malformed)?.into())
         }
         _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_question_attachment_news(
+    from: flat::InQuestionAttachmentNews<'_>,
+) -> Result<phone_question::AttachmentNews, Malformed> {
+    Ok(phone_question::AttachmentNews {
+        sentence: in_sentences_sentence(from.sentence())?,
+        opens: from.opens().into(),
     })
 }
 
@@ -623,6 +767,59 @@ pub(crate) fn in_chat_file_key(
             },
         },
         _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_display_opens(
+    from: flat::InDisplayOpens<'_>,
+) -> Result<phone_display::Opens, Malformed> {
+    Ok(match from.variant() {
+        flat::InDisplayOpensVariant::Question => {
+            phone_display::Opens::Question(from.id().ok_or(Malformed)?.into())
+        }
+        flat::InDisplayOpensVariant::Artifact => {
+            phone_display::Opens::Artifact(from.id().ok_or(Malformed)?.into())
+        }
+        flat::InDisplayOpensVariant::Work => {
+            phone_display::Opens::Work(from.id().ok_or(Malformed)?.into())
+        }
+        flat::InDisplayOpensVariant::Fonso => {
+            phone_display::Opens::Fonso(from.id().ok_or(Malformed)?.into())
+        }
+        flat::InDisplayOpensVariant::Shell => {
+            phone_display::Opens::Shell(from.id().ok_or(Malformed)?.into())
+        }
+        flat::InDisplayOpensVariant::File => phone_display::Opens::File {
+            file: in_display_call_file(from.file().ok_or(Malformed)?)?,
+            spot: match from.spot() {
+                Some(it) => Some(in_display_spot(it)?),
+                None => None,
+            },
+        },
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_display_call_file(
+    from: flat::InDisplayCallFile<'_>,
+) -> Result<phone_display::CallFile, Malformed> {
+    Ok(phone_display::CallFile {
+        path: from.path().into(),
+        computer: from.computer().into(),
+        name: from.name().into(),
+        folder: from.folder().into(),
+    })
+}
+
+pub(crate) fn in_display_spot(
+    from: flat::InDisplaySpot<'_>,
+) -> Result<phone_display::Spot, Malformed> {
+    Ok(phone_display::Spot {
+        line: from.line(),
+        found: match from.found() {
+            Some(it) => Some(it.into()),
+            None => None,
+        },
     })
 }
 
@@ -989,6 +1186,18 @@ pub(crate) fn in_signed_synced_version(
     })
 }
 
+pub(crate) fn in_secrets_report_key(
+    from: flat::InSecretsReportKey<'_>,
+) -> Result<phone_secrets::ReportKey, Malformed> {
+    Ok(phone_secrets::ReportKey {
+        vault: from.vault().into(),
+        reading: from.reading(),
+        computer: from.computer().into(),
+        id: from.id().into(),
+        digest: from.digest().into(),
+    })
+}
+
 pub(crate) fn in_secrets_place_kind(
     from: flat::InSecretsPlaceKind,
 ) -> Result<phone_secrets::PlaceKind, Malformed> {
@@ -1024,6 +1233,15 @@ pub(crate) fn in_secrets_field_name(
     Ok(phone_secrets::FieldName {
         name: from.name().into(),
         most: usize::try_from(from.most()).map_err(|_| Malformed)?,
+    })
+}
+
+pub(crate) fn in_secrets_seen_edit(
+    from: flat::InSecretsSeenEdit<'_>,
+) -> Result<phone_secrets::SeenEdit, Malformed> {
+    Ok(phone_secrets::SeenEdit {
+        sheet: phone_secrets::SheetId(from.sheet()),
+        state: from.state(),
     })
 }
 
@@ -1302,6 +1520,21 @@ pub(crate) fn in_automations_action(
     })
 }
 
+pub(crate) fn in_features_review_action(
+    from: flat::InFeaturesReviewAction,
+) -> Result<phone_all::ReviewAction, Malformed> {
+    Ok(match from {
+        flat::InFeaturesReviewAction::Refresh => phone_all::ReviewAction::Refresh,
+        flat::InFeaturesReviewAction::Check => phone_all::ReviewAction::Check,
+        flat::InFeaturesReviewAction::CanGoOn => phone_all::ReviewAction::CanGoOn,
+        flat::InFeaturesReviewAction::Reminders => phone_all::ReviewAction::Reminders,
+        flat::InFeaturesReviewAction::MoreReminders => phone_all::ReviewAction::MoreReminders,
+        flat::InFeaturesReviewAction::SwitchBackOn => phone_all::ReviewAction::SwitchBackOn,
+        flat::InFeaturesReviewAction::KeepOff => phone_all::ReviewAction::KeepOff,
+        _ => return Err(Malformed),
+    })
+}
+
 pub(crate) fn in_project_kind(
     from: flat::InProjectKind<'_>,
 ) -> Result<phone_project::Kind, Malformed> {
@@ -1417,6 +1650,15 @@ pub(crate) fn in_notices_notice_key(
     Ok(phone_notices::NoticeKey {
         computer: from.computer().into(),
         id: from.id(),
+    })
+}
+
+pub(crate) fn in_notices_read_up_to(
+    from: flat::InNoticesReadUpTo<'_>,
+) -> Result<phone_notices::ReadUpTo, Malformed> {
+    Ok(phone_notices::ReadUpTo {
+        computer: from.computer().into(),
+        through: from.through(),
     })
 }
 
@@ -1822,6 +2064,9 @@ pub(crate) fn in_features_open(
         flat::InFeaturesOpenVariant::Restore => phone_all::Open::Restore(in_features_open_restore(
             from.open_restore().ok_or(Malformed)?,
         )?),
+        flat::InFeaturesOpenVariant::ComputerDevices => phone_all::Open::ComputerDevices(
+            in_features_open_computer_devices(from.open_computer_devices().ok_or(Malformed)?)?,
+        ),
         _ => return Err(Malformed),
     })
 }
@@ -2199,6 +2444,14 @@ pub(crate) fn in_features_open_restore(
     })
 }
 
+pub(crate) fn in_features_open_computer_devices(
+    from: flat::InFeaturesOpenComputerDevices<'_>,
+) -> Result<phone_all::OpenComputerDevices, Malformed> {
+    Ok(phone_all::OpenComputerDevices {
+        computer: from.computer().into(),
+    })
+}
+
 pub(crate) fn opening(from: flat::Opening<'_>) -> Result<crate::Opening, Malformed> {
     Ok(crate::Opening {
         config: config(from.config())?,
@@ -2352,6 +2605,10 @@ pub(crate) fn open_document(
         flat::OpenDocumentVariant::InChat => phone_core::OpenDocument::InChat {
             page: from.page(),
             file: (in_chat_file_opens(from.file().ok_or(Malformed)?)?).into(),
+        },
+        flat::OpenDocumentVariant::InCall => phone_core::OpenDocument::InCall {
+            page: from.page(),
+            opens: (in_display_opens(from.opens().ok_or(Malformed)?)?).into(),
         },
         flat::OpenDocumentVariant::Whole => phone_core::OpenDocument::Whole {
             page: from.page(),
@@ -2694,8 +2951,13 @@ pub(crate) fn kind(from: flat::Kind<'_>) -> Result<phone_core::Kind, Malformed> 
         flat::KindVariant::Joining => {
             phone_core::Kind::Joining(on_joining(from.joining_what().ok_or(Malformed)?)?)
         }
-        flat::KindVariant::Leave => phone_core::Kind::Leave(on_leaving(from.step())?),
-        flat::KindVariant::Unpair => phone_core::Kind::Unpair(on_leaving(from.step())?),
+        flat::KindVariant::Leave => {
+            phone_core::Kind::Leave(on_leaving(from.step().ok_or(Malformed)?)?)
+        }
+        flat::KindVariant::RemovePhone => phone_core::Kind::RemovePhone(from.review()),
+        flat::KindVariant::Unpair => {
+            phone_core::Kind::Unpair(on_leaving(from.step().ok_or(Malformed)?)?)
+        }
         flat::KindVariant::Feature => phone_core::Kind::Feature(
             (on_feature(from.feature_what().ok_or(Malformed)?)?).into_core(),
         ),
@@ -2711,6 +2973,9 @@ pub(crate) fn kind(from: flat::Kind<'_>) -> Result<phone_core::Kind, Malformed> 
         flat::KindVariant::PhoneSpeech => {
             phone_core::Kind::PhoneSpeech(phone_speech(from.phone_speech().ok_or(Malformed)?)?)
         }
+        flat::KindVariant::ReportContent => phone_core::Kind::ReportContent(content_report(
+            from.content_report().ok_or(Malformed)?,
+        )?),
         _ => return Err(Malformed),
     })
 }
@@ -2853,6 +3118,10 @@ pub(crate) fn on_approval(from: flat::OnApproval<'_>) -> Result<phone_core::OnAp
             phone_core::OnApproval::RowsWereRead(phone_approval::RowsId(from.rows()))
         }
         flat::OnApprovalVariant::LookAgain => phone_core::OnApproval::LookAgain,
+        flat::OnApprovalVariant::ChooseFolder => phone_core::OnApproval::ChooseFolder {
+            version: phone_approval::Version(from.version()),
+            option: from.option().ok_or(Malformed)?.into(),
+        },
         _ => return Err(Malformed),
     })
 }
@@ -3855,6 +4124,13 @@ pub(crate) fn on_call(from: flat::OnCall<'_>) -> Result<phone_core::OnCall, Malf
         flat::OnCallVariant::Begin => {
             phone_core::OnCall::Begin(from.fonso().ok_or(Malformed)?.into())
         }
+        flat::OnCallVariant::Agree => {
+            phone_core::OnCall::Agree(from.text().ok_or(Malformed)?.into())
+        }
+        flat::OnCallVariant::Decline => {
+            phone_core::OnCall::Decline(from.text().ok_or(Malformed)?.into())
+        }
+        flat::OnCallVariant::NotNow => phone_core::OnCall::NotNow,
         flat::OnCallVariant::HangUp => phone_core::OnCall::HangUp,
         flat::OnCallVariant::Mute => phone_core::OnCall::Mute(from.on()),
         flat::OnCallVariant::Resume => phone_core::OnCall::Resume,
@@ -3919,12 +4195,12 @@ pub(crate) fn on_joining(from: flat::OnJoining<'_>) -> Result<phone_core::OnJoin
     })
 }
 
-pub(crate) fn on_leaving(from: flat::OnLeaving) -> Result<phone_core::OnLeaving, Malformed> {
-    Ok(match from {
-        flat::OnLeaving::Ask => phone_core::OnLeaving::Ask,
-        flat::OnLeaving::Yes => phone_core::OnLeaving::Yes,
-        flat::OnLeaving::Anyway => phone_core::OnLeaving::Anyway,
-        flat::OnLeaving::Keep => phone_core::OnLeaving::Keep,
+pub(crate) fn on_leaving(from: flat::OnLeaving<'_>) -> Result<phone_core::OnLeaving, Malformed> {
+    Ok(match from.variant() {
+        flat::OnLeavingVariant::Ask => phone_core::OnLeaving::Ask,
+        flat::OnLeavingVariant::Yes => phone_core::OnLeaving::Yes,
+        flat::OnLeavingVariant::Anyway => phone_core::OnLeaving::Anyway(from.review()),
+        flat::OnLeavingVariant::Keep => phone_core::OnLeaving::Keep,
         _ => return Err(Malformed),
     })
 }
@@ -4044,6 +4320,9 @@ pub(crate) fn in_features_input(
         flat::InFeaturesInputVariant::Restore => {
             phone_all::Input::Restore(in_features_on_restore(from.on_restore().ok_or(Malformed)?)?)
         }
+        flat::InFeaturesInputVariant::ComputerDevices => phone_all::Input::ComputerDevices(
+            in_features_on_computer_devices(from.on_computer_devices().ok_or(Malformed)?)?,
+        ),
         _ => return Err(Malformed),
     })
 }
@@ -4190,6 +4469,9 @@ pub(crate) fn in_features_on_secrets(
         flat::InFeaturesOnSecretsVariant::Revoke => {
             phone_all::OnSecrets::Revoke(in_secrets_row_key(from.row().ok_or(Malformed)?)?)
         }
+        flat::InFeaturesOnSecretsVariant::RevokeReported => phone_all::OnSecrets::RevokeReported(
+            in_secrets_report_key(from.report().ok_or(Malformed)?)?,
+        ),
         flat::InFeaturesOnSecretsVariant::Delete => {
             phone_all::OnSecrets::Delete(in_secrets_card_key(from.card().ok_or(Malformed)?)?)
         }
@@ -4214,6 +4496,13 @@ pub(crate) fn in_features_on_secrets(
         flat::InFeaturesOnSecretsVariant::Share => {
             phone_all::OnSecrets::Share(in_secrets_card_key(from.card().ok_or(Malformed)?)?)
         }
+        flat::InFeaturesOnSecretsVariant::Edit => {
+            phone_all::OnSecrets::Edit(in_secrets_card_key(from.card().ok_or(Malformed)?)?)
+        }
+        flat::InFeaturesOnSecretsVariant::OnEdit => phone_all::OnSecrets::OnEdit(
+            in_secrets_seen_edit(from.seen_edit().ok_or(Malformed)?)?,
+            in_secrets_on_edit(from.on_edit().ok_or(Malformed)?)?,
+        ),
         flat::InFeaturesOnSecretsVariant::Add => phone_all::OnSecrets::Add,
         flat::InFeaturesOnSecretsVariant::Confirm => {
             phone_all::OnSecrets::Confirm(phone_secrets::SheetId(from.sheet()))
@@ -4247,6 +4536,30 @@ pub(crate) fn in_features_on_secrets(
         flat::InFeaturesOnSecretsVariant::GetKey => {
             phone_all::OnSecrets::GetKey(phone_secrets::SheetId(from.sheet()))
         }
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_secrets_on_edit(
+    from: flat::InSecretsOnEdit<'_>,
+) -> Result<phone_secrets::OnEdit, Malformed> {
+    Ok(match from.variant() {
+        flat::InSecretsOnEditVariant::Website => phone_secrets::OnEdit::Website(
+            phone_secrets::FieldId(from.field()),
+            from.text().ok_or(Malformed)?.into(),
+        ),
+        flat::InSecretsOnEditVariant::Left => {
+            phone_secrets::OnEdit::Left(phone_secrets::FieldId(from.field()))
+        }
+        flat::InSecretsOnEditVariant::Add => phone_secrets::OnEdit::Add,
+        flat::InSecretsOnEditVariant::Remove => {
+            phone_secrets::OnEdit::Remove(phone_secrets::FieldId(from.field()))
+        }
+        flat::InSecretsOnEditVariant::CancelWebsites => phone_secrets::OnEdit::CancelWebsites,
+        flat::InSecretsOnEditVariant::Replace => phone_secrets::OnEdit::Replace,
+        flat::InSecretsOnEditVariant::CancelReplace => phone_secrets::OnEdit::CancelReplace,
+        flat::InSecretsOnEditVariant::SaveWebsites => phone_secrets::OnEdit::SaveWebsites,
+        flat::InSecretsOnEditVariant::ReplaceKey => phone_secrets::OnEdit::ReplaceKey,
         _ => return Err(Malformed),
     })
 }
@@ -4576,6 +4889,11 @@ pub(crate) fn in_features_on_automations(
     from: flat::InFeaturesOnAutomations<'_>,
 ) -> Result<phone_all::OnAutomations, Malformed> {
     Ok(match from.variant() {
+        flat::InFeaturesOnAutomationsVariant::Review => phone_all::OnAutomations::Review {
+            computer: from.computer().ok_or(Malformed)?.into(),
+            seen: from.seen(),
+            action: in_features_review_action(from.action())?,
+        },
         flat::InFeaturesOnAutomationsVariant::Look => {
             phone_all::OnAutomations::Look(in_automations_view(from.view().ok_or(Malformed)?)?)
         }
@@ -4589,7 +4907,7 @@ pub(crate) fn in_features_on_automations(
         flat::InFeaturesOnAutomationsVariant::ReadAgain => phone_all::OnAutomations::ReadAgain,
         flat::InFeaturesOnAutomationsVariant::Press => phone_all::OnAutomations::Press(
             in_automations_automation_key(from.automation().ok_or(Malformed)?)?,
-            in_automations_action(from.action())?,
+            in_automations_action(from.press_action())?,
         ),
         flat::InFeaturesOnAutomationsVariant::Confirm => {
             phone_all::OnAutomations::Confirm(phone_automations::QuestionId(from.question()))
@@ -4743,6 +5061,13 @@ pub(crate) fn in_notices_does(
             phone_notices::Does::Open(in_notices_notice_key(from.notice().ok_or(Malformed)?)?)
         }
         flat::InNoticesDoesVariant::Back => phone_notices::Does::Back,
+        flat::InNoticesDoesVariant::ReadAll => phone_notices::Does::ReadAll(match from.up_to() {
+            Some(it) => it
+                .iter()
+                .map(|it| Ok(in_notices_read_up_to(it)?))
+                .collect::<Result<_, Malformed>>()?,
+            None => Default::default(),
+        }),
         flat::InNoticesDoesVariant::Dismiss => {
             phone_notices::Does::Dismiss(in_notices_notice_key(from.notice().ok_or(Malformed)?)?)
         }
@@ -4923,6 +5248,12 @@ pub(crate) fn in_features_on_connections(
             phone_all::OnConnections::AddRule(phone_connections::Stamp(from.stamp()))
         }
         flat::InFeaturesOnConnectionsVariant::EndRule => phone_all::OnConnections::EndRule,
+        flat::InFeaturesOnConnectionsVariant::Signs => {
+            phone_all::OnConnections::Signs(phone_permissions::QuestionId(from.question()))
+        }
+        flat::InFeaturesOnConnectionsVariant::ClosesSheet => {
+            phone_all::OnConnections::ClosesSheet(phone_permissions::QuestionId(from.question()))
+        }
         flat::InFeaturesOnConnectionsVariant::Choose => phone_all::OnConnections::Choose(
             in_connections_tool_key(from.tool().ok_or(Malformed)?)?,
             from.on(),
@@ -5092,9 +5423,47 @@ pub(crate) fn in_features_on_restore(
 ) -> Result<phone_all::OnRestore, Malformed> {
     Ok(match from.variant() {
         flat::InFeaturesOnRestoreVariant::SetDone => phone_all::OnRestore::SetDone {
+            run: from.run().ok_or(Malformed)?.into(),
             id: from.id().ok_or(Malformed)?.into(),
             done: from.done(),
         },
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_features_on_computer_devices(
+    from: flat::InFeaturesOnComputerDevices<'_>,
+) -> Result<phone_all::OnComputerDevices, Malformed> {
+    Ok(match from.variant() {
+        flat::InFeaturesOnComputerDevicesVariant::Save => phone_all::OnComputerDevices::Save {
+            handle: from.handle(),
+            name: from.name().ok_or(Malformed)?.into(),
+        },
+        flat::InFeaturesOnComputerDevicesVariant::Unpair => phone_all::OnComputerDevices::Unpair {
+            handle: from.handle(),
+        },
+        flat::InFeaturesOnComputerDevicesVariant::Confirm => {
+            phone_all::OnComputerDevices::Confirm {
+                handle: from.handle(),
+            }
+        }
+        flat::InFeaturesOnComputerDevicesVariant::Cancel => phone_all::OnComputerDevices::Cancel {
+            handle: from.handle(),
+        },
+        flat::InFeaturesOnComputerDevicesVariant::PairThem => {
+            phone_all::OnComputerDevices::PairThem {
+                handle: from.handle(),
+            }
+        }
+        flat::InFeaturesOnComputerDevicesVariant::Refresh => phone_all::OnComputerDevices::Refresh,
+        flat::InFeaturesOnComputerDevicesVariant::Visible => {
+            phone_all::OnComputerDevices::Visible {
+                visible: from.visible(),
+            }
+        }
+        flat::InFeaturesOnComputerDevicesVariant::AskAgain => {
+            phone_all::OnComputerDevices::AskAgain
+        }
         _ => return Err(Malformed),
     })
 }
@@ -5270,6 +5639,31 @@ pub(crate) fn approval_check(
         flat::ApprovalCheck::Fingerprint => phone_core::ApprovalCheck::Fingerprint,
         flat::ApprovalCheck::Face => phone_core::ApprovalCheck::Face,
         flat::ApprovalCheck::ScreenLock => phone_core::ApprovalCheck::ScreenLock,
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn content_report(
+    from: flat::ContentReport<'_>,
+) -> Result<phone_core::ContentReport, Malformed> {
+    Ok(phone_core::ContentReport {
+        id: from.id().into(),
+        reason: report_reason(from.reason())?,
+        words: from.words().into(),
+        note: from.note().into(),
+    })
+}
+
+pub(crate) fn report_reason(
+    from: flat::ReportReason,
+) -> Result<phone_core::ReportReason, Malformed> {
+    Ok(match from {
+        flat::ReportReason::Sexual => phone_core::ReportReason::Sexual,
+        flat::ReportReason::Hate => phone_core::ReportReason::Hate,
+        flat::ReportReason::Violence => phone_core::ReportReason::Violence,
+        flat::ReportReason::Illegal => phone_core::ReportReason::Illegal,
+        flat::ReportReason::Deceptive => phone_core::ReportReason::Deceptive,
+        flat::ReportReason::Other => phone_core::ReportReason::Other,
         _ => return Err(Malformed),
     })
 }

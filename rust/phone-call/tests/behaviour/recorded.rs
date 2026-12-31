@@ -57,15 +57,15 @@ fn asks_like(sample: &Value) -> (Phone, Value) {
         computer: MAC,
         fonso: fonso.to_owned(),
     });
-    phone.does(Event::Ready(CALL));
-    phone.answers("head_reader.grant", granted(CALL, fonso));
     phone.answers(
         "route.select",
         crate::support::body(&json!({
             "decision_id": their["decision_id"], "expires_at_ms": 5,
-            "engine": { "model": their["model"], "module": "colliculus", "caller_local": false },
+            "engine": { "model": their["model"], "module": "colliculus", "provider": "openai", "caller_local": false },
         })),
     );
+    phone.does(Event::Ready(CALL));
+    phone.answers("head_reader.grant", granted(CALL, fonso));
     let sdp = Sdp(their["offer_sdp"].as_str().unwrap().to_owned());
     phone.does(Event::Offer(CALL, Some(sdp)));
     phone.does(Event::LineStored(CALL));
@@ -372,10 +372,10 @@ fn the_permission_is_asked_for_renewed_and_given_back_as_recorded() {
             computer: MAC,
             fonso: "head-reader-test".to_owned(),
         });
+        phone.answers("route.select", crate::support::selected());
         phone.does(Event::Ready(CALL));
         assert_eq!(theirs(&phone, "head_reader.grant", &request), request);
         phone.answers("head_reader.grant", answer);
-        phone.answers("route.select", crate::support::selected());
         let actions = phone.does(Event::Offer(CALL, Some(offer())));
         assert!(
             matches!(actions[..], [Action::StoreLine(_)]),
@@ -410,6 +410,7 @@ fn the_permission_is_asked_for_renewed_and_given_back_as_recorded() {
             computer: MAC,
             fonso: "head-reader-test".to_owned(),
         });
+        phone.answers("route.select", crate::support::selected());
         phone.does(Event::Ready(CALL));
         phone.answers("head_reader.grant", lease("call-grant").1);
         phone.does(Event::HangUp(CALL));
@@ -433,10 +434,10 @@ fn a_permission_that_has_ended_is_none() {
             computer: MAC,
             fonso: "head-reader-test".to_owned(),
         });
+        phone.answers("route.select", crate::support::selected());
         phone.does(Event::Ready(CALL));
         let answer = with_our_number(&json!({ "result": { "lease": row } }), theirs);
         phone.answers("head_reader.grant", Outcome::Ran(Answer::Body(answer)));
-        phone.answers("route.select", crate::support::selected());
         let actions = phone.does(Event::Offer(CALL, Some(offer())));
         assert_eq!(actions, [], "nothing begins with it");
     }
@@ -496,8 +497,6 @@ fn asks_google_like(token: &str) -> Phone {
         computer: MAC,
         fonso: fonso.to_owned(),
     });
-    phone.does(Event::Ready(CALL));
-    phone.answers("head_reader.grant", granted(CALL, fonso));
     phone.answers(
         "route.select",
         crate::support::body(&json!({
@@ -505,6 +504,8 @@ fn asks_google_like(token: &str) -> Phone {
             "engine": { "model": their["model"], "module": "colliculus", "provider": "google" },
         })),
     );
+    phone.does(Event::Ready(CALL));
+    phone.answers("head_reader.grant", granted(CALL, fonso));
     phone.does(Event::LineStored(CALL));
     phone
 }
@@ -552,10 +553,12 @@ fn a_refused_pass_is_read_as_recorded() {
         let mut phone = asks_google();
         phone.answers("realtime.token", google_outcome(&gemini(file)));
         assert_eq!(phone.over(), (Why::NotNow, false), "{file}");
-        // Asked for as the other kind first, it helps.
+        // Asked for as the other kind first, it helps, with a new choice that names the provider of this kind.
         let mut phone = Phone::asks();
         phone.does(Event::CarriesGoogle(MAC, true));
         phone.answers("realtime.token", google_outcome(&gemini(file)));
+        phone.answers("route.select", crate::support::google_selected());
+        phone.does(Event::LineStored(CALL));
         let again = params(&phone.request("realtime.token"));
         assert_eq!(again["protocols"], json!(["gemini_live"]), "{file}");
     }

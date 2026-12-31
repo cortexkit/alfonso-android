@@ -1,0 +1,27 @@
+button “Back”  14,30 44x44
+heading “Automations”  111,42 98x19.7
+    111,42 98x19.7 Automations
+tab “Automations”, chosen  16,86 144x44
+    47.3,100 81.3x16.3 Automations
+tab “Templates”, not chosen  160,86 144x44
+    198.7,100 67x16.3 Templates
+field “Search, ”  16,132 288x48
+    16,132 113.3x21 
+    60,144.7 49x23 Search
+DropdownList “All automations”  16,182 162.7x44
+    50,196 99.7x16.3 All automations
+heading “studio was brought back”  32,252 208.7x25
+    32,252 208.7x25 studio was brought back
+text “Its automations are off. Choose whether to switch them back on.”  32,280 256x40
+    32,280 256x40 in 2 lines Its automations are off. Choose whether to switch them back on.
+text “This has changed since you looked. Check it again.”  46,344 228x32.7
+    46,344 228x32.7 in 2 lines This has changed since you looked. Check it again.
+button “Automations that can go on, 4”  16,400.7 288x50
+    32,415.3 199x21 Automations that can go on
+    255,416.3 8x19 4
+button “Reminders to check, 3”  16,450.7 288x50
+    32,465.3 143.7x21 Reminders to check
+    255,466.3 8x19 3
+button “Switch 4 back on”  32,516.7 256x52
+    98.7,532.3 122.7x21 Switch 4 back on
+button “Keep all off”  32,578.7 256x13.3

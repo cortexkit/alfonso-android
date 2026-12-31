@@ -42,6 +42,9 @@ internal class UpWriter(private val to: FlatBufferBuilder) {
     private var cachedDevices: DevicesWriter? = null
     internal val devices: DevicesWriter
         get() = cachedDevices ?: DevicesWriter(this, to).also { cachedDevices = it }
+    private var cachedDisplay: DisplayWriter? = null
+    internal val display: DisplayWriter
+        get() = cachedDisplay ?: DisplayWriter(this, to).also { cachedDisplay = it }
     private var cachedDocuments: DocumentsWriter? = null
     internal val documents: DocumentsWriter
         get() = cachedDocuments ?: DocumentsWriter(this, to).also { cachedDocuments = it }
@@ -108,6 +111,9 @@ internal class UpWriter(private val to: FlatBufferBuilder) {
     private var cachedSecrets: SecretsWriter? = null
     internal val secrets: SecretsWriter
         get() = cachedSecrets ?: SecretsWriter(this, to).also { cachedSecrets = it }
+    private var cachedSentences: SentencesWriter? = null
+    internal val sentences: SentencesWriter
+        get() = cachedSentences ?: SentencesWriter(this, to).also { cachedSentences = it }
     private var cachedSetup: SetupWriter? = null
     internal val setup: SetupWriter
         get() = cachedSetup ?: SetupWriter(this, to).also { cachedSetup = it }

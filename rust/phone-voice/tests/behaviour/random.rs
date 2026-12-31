@@ -1066,6 +1066,7 @@ impl<'a> World<'a> {
                     field,
                     fonso,
                     computer,
+                    hints: None,
                 });
             }
             None => self.writes(field),

@@ -69,7 +69,7 @@ private fun TheList(page: CatalogPage?, pictures: Pictures, around: Around, does
     CatalogScreen(page, view, pictures, { what ->
         if (what is OnCatalog.Looks) view = what.view
         does(what)
-    }, goes)
+    }, goes, isOnTop = around.isOnTop)
 }
 
 private val ViewSaver = listSaver<View, String?>(

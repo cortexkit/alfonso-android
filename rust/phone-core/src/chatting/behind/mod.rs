@@ -377,6 +377,18 @@ impl Chatting {
         })
     }
 
+    /// The same for a file that the page of a call names. `None` also when the chat is on another computer than the call was: the same path
+    /// is another file there.
+    pub fn chat_with_file(
+        &self,
+        page: PageNumber,
+        file: &phone_chat::phone_display::CallFile,
+    ) -> Option<phone_documents::Chat> {
+        let chat = self.chat_with_files(page)?;
+        let its = self.computers.iter().find(|its| its.key == chat.computer)?;
+        (its.files.computer.as_deref() == Some(&*file.computer)).then_some(chat)
+    }
+
     /// For the tests: how many bytes of texts are held for the open step.
     pub fn held_for_the_step(&self) -> usize {
         self.chats.step_work()

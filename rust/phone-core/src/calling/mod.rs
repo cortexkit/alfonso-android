@@ -7,6 +7,7 @@
 //! | From | To | Rule |
 //! |---|---|---|
 //! | the person | `phone_call` | as [`OnCall`], with a reply. A call that an earlier core has heard of doesn't begin any more |
+//! | the storage | `phone_call` | the companies to which the person has agreed. A call that goes to another one waits for the yes to `consent` |
 //! | Android | `phone_call` | as [`CallReport`], without a reply. No other core ever gets it, because the call ends with its core |
 //! | `phone_call`: what Android does | Android | as [`CallOrder`], each once and in their order |
 //! | the start of a core | Android | [`CallOrder::HangUpAll`], before anything else |
@@ -22,10 +23,11 @@
 //! **Nothing of what is said on a call gets into a file or a record.** What is on its way to the page, the driver or Android is in types
 //! whose `Debug` leaves it out.
 //!
-//! `border` has what goes between the core and Kotlin, `storing` the storage's part, and `carrying` the loop's.
+//! `border` has what goes between the core and Kotlin, `consent` the question before the first call with a provider, `storing` the storage's part, and `carrying` the loop's.
 
 mod border;
 pub(crate) mod carrying;
+pub(crate) mod consent;
 pub(crate) mod storing;
 
 use std::collections::BTreeMap;
@@ -49,7 +51,8 @@ use crate::driver::{
 };
 use crate::kotlin::Note;
 
-pub use border::{CallNumber, CallOrder, CallPage, CallReport, CallsFacts, OnCall};
+pub use border::{CallConsent, CallNumber, CallOrder, CallPage, CallReport, CallsFacts, OnCall};
+use consent::Consent;
 use storing::CallJob;
 
 /// The first number that is given to a question to a computer here. Every part of the loop numbers its own questions, and the answers come
@@ -92,6 +95,7 @@ struct Held {
 /// See the head of this module.
 pub(crate) struct Calling {
     calls: Calls,
+    consent: Consent,
     computers: Vec<SeenComputer>,
     /// The state of the offers that `computers` was made with.
     offers_revision: u64,
@@ -131,7 +135,14 @@ fn outcome(answer: Answer) -> Outcome {
 
 impl Calling {
     /// Goes on with the ends that the last core has left. Only the computers that are paired still can hear of them.
-    pub fn start(ends: Vec<KeptCallEnd>, paired: &[(u32, ComputerKey)], now: Now) -> Self {
+    ///
+    /// `agreed` are the companies to which the person's voice may go, by the storage.
+    pub fn start(
+        ends: Vec<KeptCallEnd>,
+        agreed: Vec<String>,
+        paired: &[(u32, ComputerKey)],
+        now: Now,
+    ) -> Self {
         let mut list = Vec::new();
         let mut lines = Vec::new();
         for end in ends {
@@ -149,6 +160,7 @@ impl Calling {
         let (calls, actions) = Calls::start(&lines, now);
         let mut its = Self {
             calls,
+            consent: Consent::default(),
             computers: Vec::new(),
             offers_revision: 0,
             asks: BTreeMap::new(),
@@ -165,6 +177,9 @@ impl Calling {
             now,
         };
         its.do_all(actions);
+        for provider in agreed {
+            its.tell(Event::Agreed(provider));
+        }
         its
     }
 
@@ -257,7 +272,8 @@ impl Calling {
     /// The Fonso on the page of a call while that page is on the screen, by the word of the app. `None` when no call page is
     /// open on it.
     pub fn shown_fonso(&self) -> Option<FonsoId> {
-        if !self.is_shown {
+        // The connecting page reuses the portrait it already has until it's certain that the voice may go where the route leads.
+        if !self.is_shown || self.calls.is_routing() {
             return None;
         }
         let page = self.calls.page()?;
@@ -285,15 +301,26 @@ impl Calling {
         fonso: FonsoId,
         name: Option<String>,
         on: u32,
+        chosen: Option<FonsoId>,
     ) -> bool {
+        if self
+            .calls
+            .selecting()
+            .is_some_and(|(number, _)| number == Number::from(call))
+        {
+            return false;
+        }
+        self.discards_selection();
         if self.calls.talks_over().is_some() {
             return false;
         }
         let call = Number::from(call);
         let before = self.with.replace((call, fonso.clone(), name));
+        let computer = ComputerId(on);
+        self.consent.chosen = chosen;
         self.tell(Event::Call {
             call,
-            computer: ComputerId(on),
+            computer,
             fonso: fonso.as_str().to_owned(),
         });
         let has_begun = self.calls.page().is_some_and(|page| page.call == call);
@@ -303,11 +330,29 @@ impl Calling {
         has_begun
     }
 
+    /// Whether this very question stands on the screen: about this call and this provider.
+    fn asks_about(&self, call: CallNumber, provider: &str) -> bool {
+        let asks = self.calls.needs_consent();
+        asks.is_some_and(|its| its.call == call.into() && its.provider == provider)
+    }
+
+    pub fn agrees(&mut self, call: CallNumber, provider: &str) -> bool {
+        let is_asked = self.asks_about(call, provider);
+        if is_asked {
+            self.tell(Event::AgreeToProvider(call.into(), provider.to_owned()));
+        }
+        is_asked
+    }
+
     pub fn on_call(&mut self, call: CallNumber, input: OnCall) {
+        if matches!(&input, OnCall::Decline(provider) if !self.asks_about(call, provider)) {
+            return;
+        }
         let call = Number::from(call);
         self.tell(match input {
-            // It has a way of its own, because a computer belongs to it.
-            OnCall::Begin(_) => return,
+            // These have a way of their own, because a computer belongs to them.
+            OnCall::Begin(_) | OnCall::Agree(_) => return,
+            OnCall::Decline(_) | OnCall::NotNow => Event::DiscardSelection(call),
             OnCall::HangUp => Event::HangUp(call),
             OnCall::Mute(is_muted) => Event::Mute(call, is_muted),
             OnCall::Resume => Event::Resume(call),
@@ -344,6 +389,9 @@ impl Calling {
     /// Whether the app is in front. Behind another app nobody sees the page of the call, whatever was said of it last.
     pub fn is_in_front(&mut self, in_front: bool) {
         self.in_front = in_front;
+        if !in_front {
+            self.discards_selection();
+        }
         self.looks_who_sees_it();
     }
 
@@ -540,6 +588,13 @@ impl Calling {
             let actions = self.calls.handle(event, self.now);
             self.do_all(actions);
         }
+        // Also a call that Android has can come back to the question, when the computer chooses once more.
+        if self.calls.talks_over().is_none() {
+            self.consent.chosen = None;
+        }
+        if self.calls.page().is_none() {
+            self.with = None;
+        }
     }
 
     fn do_all(&mut self, actions: Vec<Action>) {
@@ -687,6 +742,7 @@ impl Calling {
             How::ChangeInTurn(name) => Sequence::call_permission(&name),
         };
         self.act(ToDo::Order(Order::Change {
+            session: None,
             change: ChangeNumber(number),
             computer,
             sequence,

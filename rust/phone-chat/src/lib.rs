@@ -163,11 +163,15 @@ mod turn;
 mod why;
 
 pub use alfonso_chat::clock::Zone;
+pub use alfonso_chat::list::words::held_for_restore;
 pub use alfonso_chat::transcript::{FallbackRound, NextModel};
 pub use cards::CardJob;
 pub use chats::Chats;
 pub use events::*;
-pub use facts::{ApprovalGlances, Edge, Facts, Looking, NamedFonso, Shows, Stops, Whose};
+pub use facts::{
+    Admission, AdmissionPage, ApprovalGlances, Edge, Facts, Looking, NamedFonso, Shows, Stops,
+    Whose,
+};
 pub use names::NOT_ANSWERING;
 pub use open::{Ready, Recipe};
 pub use page::Batch;

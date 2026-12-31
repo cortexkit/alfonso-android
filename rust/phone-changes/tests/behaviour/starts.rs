@@ -105,6 +105,7 @@ fn one_that_surely_has_not_gone_out_runs_unless_the_person_has_to_decide_again()
                 | Kind::ClearDnd
                 | Kind::RunCommand
                 | Kind::Revoke
+                | Kind::PublishPermission
                 | Kind::UseSavedReset
                 | Kind::ApplyPlan
                 | Kind::StartMove

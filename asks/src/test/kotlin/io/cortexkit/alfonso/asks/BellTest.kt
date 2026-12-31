@@ -74,6 +74,16 @@ class BellTest : ScreenTest() {
     fun bell() = looks("bell", Display.all) { Shown(bell) }
 
     @Test
+    fun reviewNews() = looks("bell-review-news", Display.all) {
+        val rows = listOf(
+            waiting[1].copy(reviewNews = bellSentence("Juniper answered with a new version")),
+            waiting[2].copy(reviewNews = bellSentence("Juniper answered your notes")),
+            waiting[3].copy(reviewNews = bellSentence("Moss changed the document")),
+        )
+        Shown(Bell(rows, facts(rows), null))
+    }
+
+    @Test
     fun `what comes from the account and from other pages`() = looks("bell-account") {
         val file = ask("f", null, "", HOUR).copy(key = NeedsKey.Feature(WaitsKey("recovery", "file-unsaved", studio, NOW - HOUR)), words = Words.Missing, computerName = ComputerName("studio", null))
         val rows = listOf(file) + waiting.take(1)

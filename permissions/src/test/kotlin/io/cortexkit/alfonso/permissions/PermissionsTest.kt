@@ -3,6 +3,7 @@
 package io.cortexkit.alfonso.permissions
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
@@ -12,6 +13,7 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.OnPermissions
+import io.cortexkit.alfonso.bridge.PagesInWords
 import io.cortexkit.alfonso.bridge.PermissionsForm
 import io.cortexkit.alfonso.bridge.PermissionsFound
 import io.cortexkit.alfonso.bridge.PermissionsShown
@@ -48,6 +50,7 @@ import io.cortexkit.alfonso.bridge.permissions.StoppedBy
 import io.cortexkit.alfonso.bridge.permissions.TheirWords
 import io.cortexkit.alfonso.bridge.permissions.Waiting
 import io.cortexkit.alfonso.bridge.permissions.WentBackNotice
+import io.cortexkit.alfonso.bridge.sentences.Piece
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import org.junit.Assert.assertEquals
@@ -62,7 +65,7 @@ class PermissionsTest : ScreenTest() {
     private val silent = Note.Silent(studio, now - MINUTE)
 
     private fun first(
-        holders: List<HolderRow>, notes: List<Note> = emptyList(), nothing: Boolean = false, said: List<Said> = emptyList(), checkedAt: Long? = now,
+        holders: List<HolderRow>, notes: List<Note> = emptyList(), nothing: Boolean = false, said: List<Said> = emptyList(), checkedAt: Long? = steady,
         wentBack: List<WentBackNotice> = emptyList(),
     ) = PermissionsShown.Holders(Page(holders, nothing, checkedAt, notes, said, wentBack))
 
@@ -128,7 +131,7 @@ class PermissionsTest : ScreenTest() {
 
     @Test
     fun `what a module said after a revoke`() {
-        val said = Said(3, home, TheirWords("GitHub: harbour-walk"), TheirWords("The token still works at GitHub until midnight."))
+        val said = Said(3, home, gmail, TheirWords("GitHub: harbour-walk"), TheirWords("The token still works at GitHub until midnight."))
         looks("44-holders-said", content = page(first(holders.take(2), said = listOf(said))))
         taps(page(first(holders, said = listOf(said)), heard), "Done, GitHub: harbour-walk" to OnPermissions.PutAway(3))
     }
@@ -136,7 +139,7 @@ class PermissionsTest : ScreenTest() {
     @Test
     fun search() {
         val found = PermissionsFound(
-            "printer", listOf(Found(one(juniper, "Juniper", 4), listOf(printerKey)), Found(holders.last(), listOf(identify(PlaceState.Allowed).copy(heldBy = TheirWords("opencode"))))), now,
+            "printer", listOf(Found(one(juniper, "Juniper", 4), listOf(printerKey)), Found(holders.last(), listOf(identify(PlaceState.Allowed).copy(heldBy = TheirWords("opencode"))))), steady,
             emptyList(), emptyList(),
         )
         looks("44-search", Display.all, content = page(PermissionsShown.Search(found)))
@@ -345,6 +348,42 @@ class PermissionsTest : ScreenTest() {
         )
     }
 
+    // ---- In another language ----
+
+    /** German has the longest words, and the smallest phone the least room for them. */
+    @Test
+    fun `a page in German on a small phone`() {
+        val rows = listOf(
+            identify(PlaceState.Pending(now - HOUR, null)),
+            printerKey.copy(
+                offer = Offer.Nothing,
+                places = listOf(place(home, PlaceState.Kept(Kept.Removing(listOf(RemovalOn(which(null, home), RemovalState.Removed), RemovalOn(which("attic"), RemovalState.NotConfirmed)))))),
+            ),
+            waits, refused,
+        )
+        val page = of(rows, listOf(silent, Note.NotAllowed(computer("attic"))))
+        looks("45-german", listOf(Display.Small, Display.Large)) {
+            HolderScreen(page, wordsOf(PermissionsShown.Holder(page), language = "de"), faces[juniper], null, {}, {})
+        }
+    }
+
+    /** A phone can lack a sentence in its language and get it in another one. The voice has to be that of the sentence. */
+    @Test
+    fun `TalkBack reads each sentence in its own language`() {
+        val shown = first(holders)
+        fun voices(language: String): Set<String> {
+            val intro = checkNotNull(PagesInWords(language).permissions(shown, now, steady).words.list).intro.pieces.joinToString("") { (it as Piece.Words).text }
+            var voices = emptySet<String>()
+            screen({ PermissionsScreen(shown, wordsOf(shown, language = language), faces, {}, {}) }) {
+                val text = onNodeWithText(intro, substring = true).fetchSemanticsNode().config[SemanticsProperties.Text].single()
+                voices = text.spanStyles.flatMap { span -> span.item.localeList?.map { it.language }.orEmpty() }.toSet()
+            }
+            return voices
+        }
+        assertEquals(setOf("de"), voices("de"))
+        assertEquals("that of the phone needs no word about it", emptySet<String>(), voices("en"))
+    }
+
     @Test
     fun `everything that can stand on a card`() = looks(
         "45-kinds",
@@ -404,7 +443,7 @@ class PermissionsTest : ScreenTest() {
             of(of(listOf(stopped, waits, refused)).copy(confirmAll = listOf(ConfirmAll(home, 2))), heard),
             "Back" to ToPermissions.Back, "Revoke, The key for the printer’s website" to OnPermissions.Press(RowKey("printer")),
             "Stopped by “Any Fonso: never”" to ToPermissions.Holder(HolderKey.AnyFonso, RowKey("no")),
-            "Confirm all…, Needs your confirmation on home-pc" to OnPermissions.PressConfirmAll(HolderKey.Fonso(juniper), home.key),
+            "Confirm all…, Needs your confirmation for home-pc" to OnPermissions.PressConfirmAll(HolderKey.Fonso(juniper), home.key),
             "Revoke, Send mail as Mila" to OnPermissions.Press(RowKey("anna")), "Confirm…, Send mail as Mila" to OnPermissions.PressConfirm(RowKey("anna"), home.key),
             "Allow again…, Send mail as Mila" to OnPermissions.Press(RowKey("press")),
         )

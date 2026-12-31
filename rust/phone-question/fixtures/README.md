@@ -4,6 +4,8 @@ Unchanged copies from the repository `prefrontal`, commit `33d0b7c77afe5455d7241
 `test-vectors/`. There they are made by the real handlers of the service. All people, ids and texts in them are invented,
 and what differs in each run is a placeholder such as `<ask>`.
 
+`ask-form-v1` is from `prefrontal` commit `f882d5bf7e7d641c5123c09feb45655d9e33bd52`.
+
 `ask-attachments-v1` is newer than that commit: its pictures have a width and a height
 (`ask-attachments-v1-picture-size-pretag`, 24 December 2026, not in `prefrontal` under a tag yet). `phone-watch-v1` is from the
 commit `8a6b94a385`. It has the one recorded question whose document was replaced, twice. `ask-recipient-v1` are questions of a

@@ -27,7 +27,7 @@ use crate::by_hand::{PAGE, Phone, differences, facts, fleet_row, words as reads}
 
 /// The answers of the toy computers have the form of these samples.
 const HIRES: &str = include_str!("../../../phone-hiring/fixtures/hire-app-v1/samples.json");
-const LISTS: &str = include_str!("../../../phone-folders/fixtures/projects-place-v1.16/list.json");
+const LISTS: &str = include_str!("../../fixtures/projects-place-v1.16/list.json");
 const ELSEWHERE: &str =
     include_str!("../../../phone-hiring/fixtures/project-computers-v1/fleet-v1.1.json");
 

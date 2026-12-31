@@ -9,11 +9,12 @@ import io.cortexkit.alfonso.bridge.TypedSecret
 import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.programs.Line
 import io.cortexkit.alfonso.bridge.secrets.CardKey
-import io.cortexkit.alfonso.bridge.secrets.Edit
 import io.cortexkit.alfonso.bridge.secrets.ElsewhereKey
 import io.cortexkit.alfonso.bridge.secrets.Field
+import io.cortexkit.alfonso.bridge.secrets.ReportKey
 import io.cortexkit.alfonso.bridge.secrets.RowKey
 import io.cortexkit.alfonso.bridge.secrets.SavingId
+import io.cortexkit.alfonso.bridge.secrets.SeenEdit
 import io.cortexkit.alfonso.bridge.secrets.Sheet
 import io.cortexkit.alfonso.bridge.secrets.SheetId
 
@@ -47,6 +48,9 @@ sealed interface OnSecrets {
     /** They tap "Revoke" on this row. Then the sheet has the question. */
     data class Revoke(val row: RowKey) : OnSecrets
 
+    /** They tap "Revoke" on a permission that another computer reports. Then the sheet has the question. */
+    data class RevokeReported(val report: ReportKey) : OnSecrets
+
     /**
      * They tap "Delete" on this card. The sheet has the question as soon as the computer has said what it would delete.
      */
@@ -70,6 +74,12 @@ sealed interface OnSecrets {
     /** They want to share a secret again that is kept on one computer. */
     data class Share(val card: CardKey) : OnSecrets
 
+    /** They tap "Edit…" on this card. Then its page takes the place of the list. */
+    data class Edit(val card: CardKey) : OnSecrets
+
+    /** They do this on that page, as they had it in front of them. */
+    data class OnEdit(val seenEdit: SeenEdit, val onEdit: io.cortexkit.alfonso.bridge.secrets.OnEdit) : OnSecrets
+
     /** They want to save a new one. */
     data object Add : OnSecrets
 
@@ -83,7 +93,7 @@ sealed interface OnSecrets {
      * They write or choose something on this sheet, and the page says what is wrong with it. `Edit::Sealed` comes from
      * no screen and does nothing here: what stands in a sealed field comes as [OnSecrets.Types].
      */
-    data class Edits(val sheet: SheetId, val edit: Edit) : OnSecrets
+    data class Edits(val sheet: SheetId, val edit: io.cortexkit.alfonso.bridge.secrets.Edit) : OnSecrets
 
     /** This stands in a sealed field now: the whole of it, after each change. Nothing empties the field. */
     data class Types(val sheet: SheetId, val field: Field, val typed: TypedSecret) : OnSecrets

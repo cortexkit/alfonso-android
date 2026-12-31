@@ -2,12 +2,26 @@
 
 #[cfg(feature = "fakes")]
 pub mod fakes;
-pub mod filed;
+pub mod outbox;
 
 /// The application resource language, shared by pages and by notifications from a background process.
 pub fn app_language(code: &str) -> Language {
     Language::choose([code])
 }
+
+/// The company behind the id of a provider, as a person knows it: "OpenAI" for `openai`. It's the same name for each id of one company, so
+/// it also says whether two ids are the same company. An id that the shared rules don't know gets a capital letter.
+pub fn company(provider: &str) -> String {
+    let known = |id: &str| cause_words::provider_company(id).map(str::to_owned);
+    // The keys that are paid by use have an id of their own in the catalog: that of the provider with this word behind it.
+    let paid = provider.strip_suffix("-platform").and_then(known);
+    paid.or_else(|| known(provider)).unwrap_or_else(|| {
+        let mut letters = provider.chars();
+        let first = letters.next().into_iter().flat_map(char::to_uppercase);
+        first.chain(letters.clone()).collect()
+    })
+}
+
 mod pieces;
 #[cfg(test)]
 mod tests;
@@ -16,7 +30,7 @@ pub use cause_words::Cause;
 use cause_words::{Asked, Causes, Reader, Started, Step, Told, tell};
 use serde_json::{Value, json};
 
-pub use cause_words::{Names, known_name, on_computer};
+pub use cause_words::{Names, github_ended, known_name, next_try, on_computer};
 pub use sentences::{Language, Of, Piece, Sentence};
 
 /// A service's causes, in order and without any rendered words.
@@ -63,6 +77,11 @@ impl Reasons {
     /// Reads a list saved on its own rather than in the service's answer.
     pub fn in_list(causes: &Value) -> Option<Self> {
         Self::in_value(&json!({"causes": causes}))
+    }
+
+    /// The same from the text of that list. Shared rules carry it like this, without reading it.
+    pub fn in_text(causes: &str) -> Option<Self> {
+        Self::in_list(&serde_json::from_str(causes).ok()?)
     }
 
     /// Reads the optional causes of a refusal that stands inside of an answer: in its detail, or beside its code if it has none.
@@ -118,6 +137,35 @@ impl Reasons {
         .pop()?;
         told.is_known
             .then(|| pieces::of(told.says, view.clock_ahead))
+    }
+
+    /// Just the launch wait and any known Routing explanation below it, with no advice or diagnostic codes.
+    pub fn launch_wait_sentences(&self, view: &View<'_>) -> Vec<Sentence> {
+        let first = self.0.first();
+        if first.module.as_deref().unwrap_or(view.module) != "prefrontal"
+            || first.code != "task_waits_for_model"
+        {
+            return Vec::new();
+        }
+        let mut words = self.known_sentence(view).into_iter().collect::<Vec<_>>();
+        if !words.is_empty() {
+            let asked = view.asked();
+            let reader = view.reader();
+            for cause in self
+                .0
+                .iter()
+                .skip(1)
+                .filter(|cause| cause.module.as_deref() == Some("striatum"))
+            {
+                words.extend(
+                    tell(std::slice::from_ref(cause), &asked, &reader)
+                        .into_iter()
+                        .filter(|told| told.is_known)
+                        .map(|told| pieces::of(told.says, view.clock_ahead)),
+                );
+            }
+        }
+        words
     }
 
     fn render(&self, view: &View<'_>, message: Option<&str>, show: Show) -> Option<Trouble> {
@@ -303,6 +351,7 @@ impl View<'_> {
                 fonso: thing("fonso").or_else(|| self.fonso.map(str::to_owned))?,
             }),
             Step::OpenAutomations => Some(Leads::Automations),
+            Step::OpenComputers => Some(Leads::Computers),
             // It needs the address from the shared rules. Whoever has only the cause has none.
             Step::OpenProvider => None,
             _ => None,
@@ -404,4 +453,6 @@ pub enum Leads {
         /// Which Fonso.
         fonso: String,
     },
+    /// The list, never the computer that sent the checklist.
+    Computers,
 }

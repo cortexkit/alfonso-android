@@ -24,6 +24,7 @@ import io.cortexkit.alfonso.bridge.connections.NeedsAccess
 import io.cortexkit.alfonso.bridge.connections.NotOffered
 import io.cortexkit.alfonso.bridge.connections.NotStarted
 import io.cortexkit.alfonso.bridge.connections.Note
+import io.cortexkit.alfonso.bridge.connections.OnlyHere
 import io.cortexkit.alfonso.bridge.connections.PartOfPolicies
 import io.cortexkit.alfonso.bridge.connections.PartOfSandbox
 import io.cortexkit.alfonso.bridge.connections.PartOfTools
@@ -37,6 +38,7 @@ import io.cortexkit.alfonso.bridge.connections.RuleAction
 import io.cortexkit.alfonso.bridge.connections.RuleEffect
 import io.cortexkit.alfonso.bridge.connections.RuleRow
 import io.cortexkit.alfonso.bridge.connections.RuleSentence
+import io.cortexkit.alfonso.bridge.connections.RuleSharing
 import io.cortexkit.alfonso.bridge.connections.Sandbox
 import io.cortexkit.alfonso.bridge.connections.ServerState
 import io.cortexkit.alfonso.bridge.connections.SettingChoice
@@ -81,6 +83,48 @@ class ConnectionWordsTest {
         assertEquals("[The approval expired before it could be used]", ConnectionWords.useReason(expired.copy(reason = TheirWords("The approval expired before it could be used")))?.let(Finished::text))
     }
     private val studio = ComputerName(ComputerKey("ck-studio"), "studio", null)
+
+    private val sharings = mapOf(
+        RuleSharing.Outdated to "This changed meanwhile, so nothing was done. Look at it again.",
+        RuleSharing.CantConfirm to "This permission couldn’t be checked. Nothing was added.",
+        RuleSharing.Adding to "Saving…",
+        RuleSharing.AddNotKnown to "It isn’t known whether this rule was added.",
+        RuleSharing.Publishing to "Allowed on this computer. Sending the permission to your other computers…",
+        RuleSharing.Published to "Allowed on this computer. It will pass the permission on to your other computers.",
+        RuleSharing.NotPublished("fleet_secret_code") to "Allowed on this computer. The permission couldn’t be sent to your other computers.",
+        RuleSharing.PublishNotSent to "Allowed on this computer. The permission couldn’t be sent to your other computers.",
+        RuleSharing.PublishNotKnown to "Allowed on this computer. It isn’t known whether the permission reached your other computers.",
+    )
+
+    @Test
+    fun `each step of a rule for all computers has its sentence, and none shows a code`() {
+        for ((sharing, words) in sharings) assertEquals(words, Finished.text(ConnectionWords.sharing(sharing)))
+    }
+
+    @Test
+    fun `a rule for this computer says from when on it could count everywhere, rounded up to the minute`() {
+        val now = 1_798_034_760_000L // 23 December 2026, 14:06
+        val minute = 60_000L
+        fun says(fromMs: Long?) = Finished.text(ConnectionWords.onlyHere(OnlyHere(fromMs, wasShared = false), now, utc))
+        assertEquals("Counts on this computer only.", says(null))
+        assertEquals("Counts on this computer only. From 14:20 you can allow it on all your computers.", says(now + 14 * minute))
+        assertEquals("Counts on this computer only. From 14:20 you can allow it on all your computers.", says(now + 13 * minute + 1))
+        assertEquals("Counts on this computer only. From Thu 00:00 you can allow it on all your computers.", says(now + 593 * minute + 59_999))
+        assertEquals("Counts on this computer only. From 12 Jan, 14:06 you can allow it on all your computers.", says(now + 20 * 24 * 60 * minute))
+        // It's written anew exactly when it would say something else, for example when that day has come.
+        for (from in listOf(null, now, now + 1, now + 3 * DAY, now + 30 * DAY)) FourthSupport().showTimed("$from", now) { ConnectionWords.onlyHere(OnlyHere(from, wasShared = false), it, utc) }
+        says(Long.MAX_VALUE)
+        says(Long.MIN_VALUE)
+    }
+
+    @Test
+    fun `a button for a tap promises no check of the person`() {
+        for (means in Means.entries) assertEquals("Allow", Finished.text(ConnectionWords.signButton(takesATap = true, means)))
+        assertEquals("Allow with your fingerprint", Finished.text(ConnectionWords.signButton(takesATap = false, Means.Fingerprint)))
+        assertEquals("Allow with your face", Finished.text(ConnectionWords.signButton(takesATap = false, Means.Face)))
+        assertEquals("Allow", Finished.text(ConnectionWords.signing(takesATap = true)))
+        assertEquals("Waiting for you to verify it’s you…", Finished.text(ConnectionWords.signing(takesATap = false)))
+    }
 
     @Test
     fun `the words of connections cover every code and keep foreign words out`() {
@@ -378,6 +422,13 @@ class ConnectionWordsTest {
         out.show("Action placeholder", ConnectionWords.actionPlaceholder())
         for (asks in listOf(false, true)) for (means in Means.values()) out.show("Add rule btn $asks $means", ConnectionWords.addRuleButton(asks, means))
         assertEquals("Add the rule with your fingerprint", Finished.text(ConnectionWords.addRuleButton(true, Means.Fingerprint)))
+
+        for (from in listOf(null, now() + 1)) out.show("Only here $from", ConnectionWords.onlyHere(OnlyHere(from, false), now(), utc).words)
+        for (sharing in sharings.keys) out.show("Sharing ${sharing::class.simpleName}", ConnectionWords.sharing(sharing))
+        for (tap in listOf(false, true)) {
+            for (means in Means.values()) out.show("Sign button $tap $means", ConnectionWords.signButton(tap, means))
+            out.show("Signing $tap", ConnectionWords.signing(tap))
+        }
 
         for (who in whos) for (eff in listOf(RuleEffect.Allow, RuleEffect.Deny)) for (act in listOf<RuleAction>(RuleAction.One(TheirWords("Send mail")), RuleAction.Every(exceptMail = false), RuleAction.Every(exceptMail = true))) {
             for (reach in reaches) {

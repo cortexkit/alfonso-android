@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -13,8 +14,10 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
+import io.cortexkit.alfonso.bridge.ApprovalId
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.automations.Action
 import io.cortexkit.alfonso.bridge.automations.Approval
@@ -41,6 +44,7 @@ import io.cortexkit.alfonso.bridge.automations.Standing
 import io.cortexkit.alfonso.bridge.automations.Tapped
 import io.cortexkit.alfonso.bridge.automations.Update
 import io.cortexkit.alfonso.bridge.automations.Weekday
+import io.cortexkit.alfonso.bridge.features.AutomationRefusal
 import io.cortexkit.alfonso.bridge.features.OnAutomations
 import io.cortexkit.alfonso.bridge.features.RunExplanation
 import io.cortexkit.alfonso.bridge.causes.Trouble
@@ -51,6 +55,7 @@ import io.cortexkit.alfonso.keys.ServiceKeySheet
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.words.R
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -80,8 +85,8 @@ class FlowSheetTest : ScreenTest() {
     fun `one that runs`() = looks("sheet", Display.all) { Area(on(sheet())) }
 
     private val german = System.getProperty("alfonso.language") == "de"
-    private fun cause(says: String, help: String? = null, details: String? = null): Trouble {
-        fun line(words: String) = Sentence(if (german) Language.German else Language.English, listOf(Piece.Words(words)))
+    private fun cause(says: String, help: String? = null, details: String? = null, language: Language = if (german) Language.German else Language.English): Trouble {
+        fun line(words: String) = Sentence(language, listOf(Piece.Words(words)))
         return Trouble(says = line(says), short = null, help = help?.let(::line), doubt = null, reason = null, command = null, link = null,
             quotes = emptyList(), step = null, canTryAgain = false, code = null, details = details, computer = "studio")
     }
@@ -251,6 +256,56 @@ class FlowSheetTest : ScreenTest() {
     private fun AndroidComposeUiTest<ComponentActivity>.press(words: String) {
         to(words)
         onNodeWithText(words).performTouchInput { click() }
+    }
+
+    private fun waitingForApproval(id: ApprovalId?, language: String = "en") = run {
+        // The Rust cause-words crate supplies both lines. Match the screen locale, which changes between screenshots.
+        val why = when (language) {
+            "de" -> cause("Diese Automatisierung braucht deine Genehmigung.", "Sieh dir die Anfrage an.", language = Language.German)
+            "fr" -> cause("Cette automatisation a besoin de votre approbation.", "Regardez la demande d’approbation.", language = Language.French)
+            "es" -> cause("Esta automatización necesita tu aprobación.", "Revisa la solicitud de aprobación.", language = Language.Spanish)
+            "zh" -> cause("这个自动化需要你的批准。", "请查看批准请求。", language = Language.SimplifiedChinese)
+            else -> cause("This automation needs your approval.", "Review the approval request.", language = Language.English)
+        }
+        val card = paused.copy(tapped = Tapped.Refused(Action.Resume, Refusal.Other("waiting_for_card")))
+        val refusal = AutomationRefusal(card.key, why, id)
+        on(sheet(card)).copy(changeExplanations = listOf(refusal))
+    }
+
+    @Test
+    fun `resume needs approval`() {
+        val id = ApprovalId("el_123")
+        val left = mutableListOf<ToFlows>()
+        for (display in Display.all) looksAfterScroll("sheet-resume-approval", display, scroll = {
+            val screen = checkNotNull(activity)
+            to(screen.getString(R.string.flow_resume))
+            left.clear()
+            onNodeWithText(screen.getString(R.string.voice_open_card)).assertIsDisplayed().performTouchInput { click() }
+            waitForIdle()
+            assertEquals(listOf(ToFlows.Approval(paused.key.computer, id)), left)
+        }) {
+            Area(waitingForApproval(id, LocalConfiguration.current.locales[0].language), goes = { left += it })
+        }
+    }
+
+    @Test
+    fun `resume opens only the filed approval on its own computer`() {
+        val id = ApprovalId("el_123")
+        val left = mutableListOf<ToFlows>()
+        val orders = mutableListOf<OnAutomations>()
+        var page by mutableStateOf(waitingForApproval(id))
+        screen({ Area(page, { orders += it }, { left += it }) }) {
+            to("Open approval")
+            orders.clear()
+            onNodeWithText("Open approval").performTouchInput { click() }
+            waitForIdle()
+            assertEquals(listOf(ToFlows.Approval(paused.key.computer, id)), left)
+            assertEquals(emptyList<OnAutomations>(), orders)
+            page = waitingForApproval(null)
+            waitForIdle()
+            onNodeWithContentDescription("Review the approval request.", substring = true).assertExists()
+            onNodeWithText("Open approval").assertDoesNotExist()
+        }
     }
 
     @Test

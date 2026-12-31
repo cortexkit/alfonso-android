@@ -94,6 +94,8 @@ words! {
     UsageStepsSummary: ASTROCYTE, USAGE_STEPS_SUMMARY = "usage-steps-summary/v1";
     /// A vault can delete a synced password saved on a different computer. Only its own word counts for it.
     DeleteElsewhere: CLAUSTRUM, DELETE_ELSEWHERE = "secret-delete-elsewhere/v1";
+    /// A vault can change the websites of a saved key, and replace the key without ending its permissions.
+    EditsKeys: CLAUSTRUM, EDITS_KEYS = "secret-edit/v1";
 }
 
 fn has(words: &ServiceWords, word: Word) -> bool {
@@ -112,6 +114,8 @@ pub struct Extras {
     pub usage_steps_summary: bool,
     /// The vault can delete a password saved on another computer.
     pub deletes_elsewhere: bool,
+    /// The vault can change a saved key.
+    pub edits_keys: bool,
 }
 
 impl Extras {
@@ -122,6 +126,7 @@ impl Extras {
             budget_screen: has(words, Word::BudgetScreen),
             usage_steps_summary: has(words, Word::UsageStepsSummary),
             deletes_elsewhere: has(words, Word::DeleteElsewhere),
+            edits_keys: has(words, Word::EditsKeys),
         }
     }
 }

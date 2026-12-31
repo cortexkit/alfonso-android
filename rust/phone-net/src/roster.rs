@@ -11,7 +11,7 @@ use fed_core::pairing::display_safe;
 use fed_core::rdv::{DirectAddresses, PrivateSubnet, RegistryRow, direct_addresses};
 use phone_core::{AccountComputer, ComputerKey, Membership, PhoneAddress, Report};
 use phone_join::{Event, Unfinished};
-use phone_store::{LibraryStore, ProofKey, Standing, computer_key};
+use phone_store::{LibraryStore, computer_key};
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::computer::{Shared, lock};
@@ -92,6 +92,11 @@ impl Members {
     pub fn has_links(&self, computer: ComputerKey, links: UnboundedSender<LinkOrder>) {
         lock(&self.links).insert(computer, links);
     }
+
+    /// The way to the task of its links, if there was ever an order for this computer.
+    pub fn links_to(&self, computer: &ComputerKey) -> Option<UnboundedSender<LinkOrder>> {
+        lock(&self.links).get(computer).cloned()
+    }
 }
 
 impl Shared {
@@ -102,10 +107,26 @@ impl Shared {
 
     /// The same by this roster. What counts, and in which order, is the library's rule.
     pub fn addresses_in(&self, roster: &Roster, computer: &ComputerKey) -> DirectAddresses {
+        self.addresses_out_of(
+            roster
+                .computers
+                .get(computer)
+                .map(|its| (&*its.learned, its.row.as_ref())),
+        )
+    }
+
+    /// The same for a computer of which only these addresses are known.
+    pub fn addresses_learned(&self, learned: &[String]) -> DirectAddresses {
+        self.addresses_out_of(Some((learned, None)))
+    }
+
+    fn addresses_out_of(
+        &self,
+        known: Option<(&[String], Option<&RegistryRow>)>,
+    ) -> DirectAddresses {
         let networks = lock(&self.members.networks);
-        let whereabouts = roster.computers.get(computer);
-        let addresses = whereabouts.map_or_else(DirectAddresses::default, |its| {
-            direct_addresses(&its.learned, its.row.as_ref(), &networks)
+        let addresses = known.map_or_else(DirectAddresses::default, |(learned, row)| {
+            direct_addresses(learned, row, &networks)
         });
         let more = (self.more_addresses)();
         if more.is_empty() {
@@ -180,18 +201,13 @@ impl Shared {
     pub async fn members_changed(self: &Arc<Self>) -> Result<(), StoreError> {
         let _turn = self.members.turn.lock().await;
         let store = self.store.clone();
-        let read = tokio::task::spawn_blocking(move || {
-            let to_delete = |key: &ProofKey| key.standing == Standing::ToDelete;
-            let keys = store.proof_keys().unwrap_or_default();
-            Ok::<_, StoreError>((Roster::read(&store)?, keys.iter().any(to_delete)))
-        });
+        let read = tokio::task::spawn_blocking(move || Roster::read(&store));
         let read = read.await;
-        let (new, are_keys_over) = read.map_err(|error| StoreError::Backend(Box::new(error)))??;
+        let new = read.map_err(|error| StoreError::Backend(Box::new(error)))??;
         let before = std::mem::replace(&mut *lock(&self.members.newest), new.clone());
         self.tells_the_links();
-        // The end of a pairing gives up its keys for the proof.
-        let is_gone = |computer| !new.computers.contains_key(computer);
-        let has_lost_one = before.computers.keys().any(is_gone);
+        // A new pairing with the same computer can retire the proof kept for its previous departure.
+        let pairings_changed = new.membership.pairings != before.membership.pairings;
         if new.membership != before.membership {
             self.outlet.tell(Report::Membership(new.membership));
             // Before the first list of the account, nobody knows whom it has.
@@ -199,8 +215,8 @@ impl Shared {
                 self.tells_the_account().await;
             }
         }
-        if has_lost_one && are_keys_over {
-            self.outlet.tell(Report::ProofKeysAreOver);
+        if pairings_changed {
+            self.proofs.report_retirements().await;
         }
         Ok(())
     }

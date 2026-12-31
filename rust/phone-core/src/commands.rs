@@ -18,7 +18,7 @@ use crate::kotlin::{
     View,
 };
 use crate::meeting::TappedRow;
-use crate::pages::{OnAccount, OpenPage, PageInput, Post};
+use crate::pages::{OnAccount, OnMessage, OpenPage, PageInput, Post};
 use crate::permissions::PermissionsForm;
 use crate::storing::{Job, Wish};
 use crate::voicing::OnVoice;
@@ -35,6 +35,9 @@ impl Work {
             self.phone_speech = speech;
             if let Some(doing) = &mut self.doing {
                 doing.changes_phone_speech(speech);
+            }
+            if let Some(meeting) = &mut self.meeting {
+                meeting.permissions_name_the_check_anew();
             }
             return self.reply(id, End::Done);
         }
@@ -107,7 +110,10 @@ impl Work {
                 | Kind::Unpair(_)
                 | Kind::Feature(_)
         );
-        let needs_the_account = matches!(command.kind, Kind::Joining(_) | Kind::Leave(_));
+        let needs_the_account = matches!(
+            command.kind,
+            Kind::Joining(_) | Kind::Leave(_) | Kind::RemovePhone(_)
+        );
         let is_early = needs_the_store && self.meeting.is_none()
             || needs_the_account && !self.entrance.is_there();
         if is_early {
@@ -186,6 +192,12 @@ impl Work {
                 if let Some(doing) = &mut self.doing
                     && !command.again
                 {
+                    if let PageInput::Question(action) = &input
+                        && let Some(voice) = &self.voicing
+                        && doing.waits_for_dictation(action, voice)
+                    {
+                        return;
+                    }
                     doing.on_page(page, input, now.now());
                 }
                 return;
@@ -268,13 +280,28 @@ impl Work {
                 return doing.writes_to_a_fonso(id, message, chat, command.again, now.now());
             }
             Kind::OnMessage(post, what) => {
+                if what == OnMessage::SendAgain {
+                    self.look_at_chats(now);
+                }
                 let chatting = self.chats.chatting.as_ref();
-                let elsewhere = chatting.and_then(|chats| chats.refused_elsewhere(&post));
+                let elsewhere = chatting
+                    .and_then(|chats| chats.refused_elsewhere(&post, what == OnMessage::SendAgain));
                 let Some(doing) = &mut self.doing else {
                     return self.malformed(id);
                 };
                 if let Some(elsewhere) = elsewhere {
+                    if what == OnMessage::SendAgain
+                        && let Some(meeting) = &self.meeting
+                    {
+                        // The outbox may not know the Fonso yet if only another device has written to it.
+                        doing.fonso_is_at(meeting.chat_of(&elsewhere.fonso), now.now());
+                    }
                     return doing.on_message_of_another_device(id, elsewhere, what, now.now());
+                }
+                if what == OnMessage::SendAgain
+                    && chatting.is_some_and(|chat| chat.is_listed_refusal(&post))
+                {
+                    return self.reply(id, End::Refused(Refused::NotNow));
                 }
                 return doing.on_message(id, post, what, now.now());
             }
@@ -296,6 +323,7 @@ impl Work {
                 } else if let Some(meeting) = &mut self.meeting {
                     meeting.choose(fonso, now.now());
                 }
+                self.check_call_selection(now);
             }
             Kind::Dock(dock) => self.input(phone_views::Input::Dock(dock), now),
             Kind::Clear(rows) => return self.clears_the_storage(id, &rows, now),
@@ -447,8 +475,10 @@ impl Work {
                     }
                 }
             }
-            Kind::Leave(step) => self.leaves(asks_again(step, command.again), now),
-            Kind::Unpair(OnLeaving::Anyway) => return self.malformed(id),
+            Kind::Leave(step) => return self.leaves(id, asks_again(step, command.again), now),
+            Kind::RemovePhone(_) if command.again => return self.leaves(id, OnLeaving::Ask, now),
+            Kind::RemovePhone(review) => return self.removes_phone(id, review, now),
+            Kind::Unpair(OnLeaving::Anyway(_)) => return self.malformed(id),
             Kind::Unpair(step) => {
                 let Some(computer) = command.computer else {
                     return self.malformed(id);
@@ -480,6 +510,9 @@ impl Work {
             }
             Kind::PhoneSpeech(_) => {
                 unreachable!("phone speech is handled before commands that can be refused")
+            }
+            Kind::ReportContent(_) => {
+                unreachable!("content reports arrive with their foreground visit")
             }
         }
         self.reply(id, End::Done);
@@ -540,12 +573,15 @@ impl Work {
                 self.doing(|doing| doing.signed_by_tap(number, end, now.now()));
             }
             AskedFor::FeatureSignature(number) => self.feature_was_signed(number, answer, now),
+            AskedFor::FeatureTapSignature(number, computer, session) => {
+                self.feature_tap_was_signed(number, computer, session, answer);
+            }
             AskedFor::FeatureCheck(number) => self.features.checked(number, checked(answer)),
             AskedFor::FeaturePage(number) | AskedFor::ClosingPage(number) => {
                 self.feature_page_has_ended(number, answer);
             }
             AskedFor::Approval(call) => self.prompt_was_answered(call, answer, now),
-            AskedFor::LeavingSignature => self.leaving_was_signed(answer),
+            AskedFor::LeavingSignature(review) => self.leaving_was_signed(review, answer),
         }
         true
     }
@@ -850,7 +886,7 @@ fn has_to_survive(command: &Command) -> bool {
 /// A yes was one to what an earlier core has shown. That one has ended, and perhaps something else is true now.
 fn asks_again(step: OnLeaving, again: bool) -> OnLeaving {
     match step {
-        OnLeaving::Yes | OnLeaving::Anyway if again => OnLeaving::Ask,
+        OnLeaving::Yes | OnLeaving::Anyway(_) if again => OnLeaving::Ask,
         step => step,
     }
 }
@@ -867,6 +903,7 @@ fn comes_from_a_command(kind: TapKind) -> bool {
         | TapKind::ParkClosed
         | TapKind::Approve
         | TapKind::Revoke
+        | TapKind::PublishPermission
         | TapKind::UseSavedReset
         | TapKind::ApplyPlan
         | TapKind::StartMove

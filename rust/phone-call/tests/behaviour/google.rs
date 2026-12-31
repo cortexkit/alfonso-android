@@ -49,10 +49,9 @@ fn the_provider_decides_the_kind() {
     assert!(asked.get("offer_sdp").is_some());
 
     // Google doesn't wait for the first offer.
-    let mut phone = Phone::prepares();
+    let mut phone = Phone::prepares_for_google();
     phone.does(Event::CarriesGoogle(MAC, true));
     phone.answers("head_reader.grant", granted(CALL, FONSO));
-    phone.answers("route.select", google_selected());
     phone.does(Event::LineStored(CALL));
     assert!(phone.asked(TOKEN).is_some());
     // But a phone that can't make one can't make one for Google either.
@@ -61,7 +60,7 @@ fn the_provider_decides_the_kind() {
 }
 
 #[test]
-fn a_wrong_guess_is_asked_once_more_with_the_right_kind() {
+fn a_wrong_guess_is_asked_once_more_with_the_choice_of_the_right_provider() {
     let wrong = |kind: &str| {
         let detail = json!({ "class": "permanent", "protocol": kind, "model": "m" });
         refused("protocol_unsupported", &detail)
@@ -69,6 +68,9 @@ fn a_wrong_guess_is_asked_once_more_with_the_right_kind() {
     let mut phone = Phone::asks();
     phone.does(Event::CarriesGoogle(MAC, true));
     phone.answers(TOKEN, wrong("gemini_live"));
+    assert_eq!(phone.asked(TOKEN), None, "the choice has named another one");
+    phone.answers("route.select", google_selected());
+    phone.does(Event::LineStored(CALL));
     let asked = params(&phone.request(TOKEN));
     assert_eq!(asked["protocols"], json!(["gemini_live"]));
     assert_eq!(asked["call_id"], json!(CALL.id()));
@@ -79,11 +81,12 @@ fn a_wrong_guess_is_asked_once_more_with_the_right_kind() {
     // The first offer is still there for the other way round.
     let mut phone = Phone::asks_for_google();
     phone.answers(TOKEN, wrong("openai_live"));
+    phone.answers("route.select", selected());
+    phone.does(Event::LineStored(CALL));
     let asked = params(&phone.request(TOKEN));
     assert_eq!(asked["offer_sdp"], json!(offer().0));
-    // This answer is about another model than the chosen one.
     phone.answers(TOKEN, token());
-    assert_eq!(phone.over(), (Why::CouldNotStart, false));
+    assert!(phone.goes_on());
 
     // A kind that this app doesn't know is a refusal like any other.
     let mut phone = Phone::asks();
@@ -93,24 +96,22 @@ fn a_wrong_guess_is_asked_once_more_with_the_right_kind() {
 
 #[test]
 fn a_computer_that_cannot_carry_google_is_told_before_the_token() {
-    let mut phone = Phone::prepares();
+    let mut phone = Phone::routes();
     phone.does(Event::CarriesGoogle(MAC, false));
-    phone.answers("head_reader.grant", granted(CALL, FONSO));
     phone.answers("route.select", google_selected());
     assert_eq!(phone.over(), (Why::ComputerTooOld, false));
     assert!(!phone.page().can_try_again && !phone.page().closes_by_itself);
     assert!(phone.lines.is_empty(), "nothing has begun");
 
     // The other kind doesn't need it.
-    let mut phone = Phone::prepares();
+    let mut phone = Phone::routes();
     phone.does(Event::CarriesGoogle(MAC, false));
     phone.answers("route.select", selected());
     assert!(phone.goes_on());
 
     // As long as nobody knows, the call waits.
-    let mut phone = Phone::prepares();
+    let mut phone = Phone::prepares_for_google();
     phone.answers("head_reader.grant", granted(CALL, FONSO));
-    phone.answers("route.select", google_selected());
     assert!(phone.lines.is_empty());
     phone.does(Event::CarriesGoogle(ComputerId(9), true));
     assert!(phone.lines.is_empty());
@@ -330,10 +331,9 @@ fn the_gate_ends_with_the_earlier_permission() {
     );
 
     // Nobody knows how the computer's clock stands. Then the minute counts from the request.
-    let mut phone = Phone::prepares();
+    let mut phone = Phone::prepares_for_google();
     phone.does(Event::CarriesGoogle(MAC, true));
     phone.answers("head_reader.grant", granted(CALL, FONSO));
-    phone.answers("route.select", google_selected());
     phone.does(Event::LineStored(CALL));
     let sent = phone.now.steady;
     phone.after(5 * SECOND);
@@ -1139,7 +1139,8 @@ fn a_new_call_does_not_wait_for_the_last_count_of_the_old_one() {
     };
     assert_eq!(phone.does(call(CALL)), [], "that one is over");
     let actions = phone.does(call(next));
-    assert_eq!(actions[..2], [Action::HangUp(CALL), Action::Prepare(next)]);
+    assert_eq!(actions[0], Action::HangUp(CALL));
+    assert!(phone.asked("route.select").is_some());
     assert_eq!(
         params(&phone.request(END))["final"]["reports"]
             .as_array()

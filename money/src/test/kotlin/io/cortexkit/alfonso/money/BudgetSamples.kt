@@ -37,7 +37,7 @@ import io.cortexkit.alfonso.bridge.budgets.WhichComputer
 import io.cortexkit.alfonso.bridge.budgets.Who
 import io.cortexkit.alfonso.bridge.features.BudgetsPage
 
-internal class BudgetSamples(now: Long) {
+internal class BudgetSamples(now: Long, steady: Long) {
     val on = ComputerName(studio, "studio")
     val home = ComputerName(homePc, "home-pc")
     val juniper = FonsoId("juniper")
@@ -56,7 +56,7 @@ internal class BudgetSamples(now: Long) {
     private val openRouter = SignInName("openrouter", "OpenRouter", null)
     private val owl = FonsoId("owl")
     val overall = Amounts(Amount(14_200_000_000, 25_000_000_000, false, Bar(568, Tone.Green)), Amount(212_400_000_000, null, false, null), null)
-    val shown = Shown(on, now, now - 240_000, true, listOf(
+    val shown = Shown(on, now, steady, now - 240_000, true, listOf(
         row("about", Section.About, What.About("Europe/Madrid", false, listOf(WhichComputer(home, null)))),
         row("all", Section.Overall, What.Overall, overall, listOf(Note.HeldToday(420_000_000), Note.NotPriced(208))),
         row("studio", Section.Computers, What.Computer(WhichComputer(on, null), Reported.At(now - 240_000), emptyList()),

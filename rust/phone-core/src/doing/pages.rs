@@ -144,6 +144,12 @@ impl Doing {
                     self.tell_approval(phone_approval::Event::RowsWereRead(rows), now);
                 }
                 OnApproval::LookAgain => self.looks_at_the_card_again(now),
+                OnApproval::ChooseFolder { version, option } => {
+                    self.tell_approval(
+                        phone_approval::Event::ChooseFolder { version, option },
+                        now,
+                    );
+                }
             },
             PageInput::Notes(input) if self.notes_number() == Some(page) => {
                 self.on_notes(input, now);
@@ -187,8 +193,17 @@ impl Doing {
         let content = match view {
             View::Question => {
                 self.questions.has_news = false;
-                let (number, page) = self.questions.page()?;
-                Content::Question(number, Box::new(page.clone()))
+                let number = self.questions.number()?;
+                let (_, question) = self.questions.open_machine()?;
+                let (page, shown) = question.page_with_review_news(
+                    self.questions.review_seen.as_deref(),
+                    self.language,
+                    self.shown_question_review(),
+                );
+                if self.questions.review_page_in_front {
+                    self.questions.shown_review = shown.map(|review| (number, review));
+                }
+                Content::Question(number, Box::new(page))
             }
             View::Approval => {
                 self.approvals.has_news = false;
@@ -222,10 +237,19 @@ impl Doing {
     }
 
     /// The posts, for the page with the rooms.
-    pub fn take_posts(&mut self) -> RoomsFacts {
+    pub fn take_posts(
+        &mut self,
+        words: &phone_feature::causes::outbox::Words,
+        room_title: impl Fn(&phone_views::RoomId) -> Option<std::sync::Arc<str>>,
+    ) -> RoomsFacts {
         self.posts.has_news = false;
         RoomsFacts {
-            posts: self.posts.in_rooms(),
+            posts: self
+                .posts
+                .in_rooms()
+                .iter()
+                .filter_map(|post| phone_views::RoomPost::of(post, words, &room_title))
+                .collect(),
             unreadable: self.posts.unreadable.clone(),
         }
     }

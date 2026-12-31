@@ -556,3 +556,13 @@ fun MicrophoneButton(name: Words, onTap: () -> Unit, touches: Touches, shakes: I
         Alignment.Center,
     ) { Drawn(Sign.Microphone, 20.dp, colors.soft) }
 }
+
+/** The same with a ground of its own, for a field on a page. It looks like a [RoundButton] and is held like the creature's button. */
+@Composable
+fun RoundMicrophone(name: Words, onTap: () -> Unit, touches: Touches, shakes: Int = 0) = Box(Modifier.roomForFinger().shaken(shakes), Alignment.Center) {
+    Box(
+        Modifier.semantics { contentDescription = name.said }.size(44.dp).cardBack(LocalLook.current, 22.dp)
+            .pressed(Press.Yes, 22.dp, onPress = onTap).pointerInput(touches) { gives(touches) },
+        Alignment.Center,
+    ) { Drawn(Sign.Microphone, 22.dp, colors.ink) }
+}

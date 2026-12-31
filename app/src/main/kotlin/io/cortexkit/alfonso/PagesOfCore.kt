@@ -18,6 +18,7 @@ import io.cortexkit.alfonso.bridge.features.ConnectionsAt
 import io.cortexkit.alfonso.bridge.features.Open
 import io.cortexkit.alfonso.bridge.features.OpenArtifacts
 import io.cortexkit.alfonso.bridge.features.OpenCatalog
+import io.cortexkit.alfonso.bridge.features.OpenComputerDevices
 import io.cortexkit.alfonso.bridge.features.OpenConnection
 import io.cortexkit.alfonso.bridge.features.OpenHiring
 import io.cortexkit.alfonso.bridge.features.OpenHistory
@@ -27,6 +28,7 @@ import io.cortexkit.alfonso.bridge.features.OpenPrograms
 import io.cortexkit.alfonso.bridge.features.OpenProject
 import io.cortexkit.alfonso.bridge.features.OpenQuotas
 import io.cortexkit.alfonso.bridge.features.OpenReach
+import io.cortexkit.alfonso.bridge.features.OpenRestore
 import io.cortexkit.alfonso.bridge.features.OpenRun
 import io.cortexkit.alfonso.bridge.features.OpenSecrets
 import io.cortexkit.alfonso.bridge.features.ReachAt
@@ -80,7 +82,7 @@ internal fun needs(page: Destination): List<Needs> = when (page) {
     is Destination.Run -> listOf(runOf(page))
     is Destination.Permissions -> listOf(itsPermissions)
     is Destination.Removal -> listOf(removalOf(page))
-    is Destination.Computer -> listOf(programsOn(page))
+    is Destination.Computer -> listOf(programsOn(page), restoreOn(page), devicesOn(page))
     is Destination.Folders -> listOf(foldersOf(page))
     is Destination.Reach -> listOf(reachOf(page))
     is Destination.Settings -> when (page.page) {
@@ -146,6 +148,12 @@ internal val budgetsNeed = Needs.OfFeature(Destination.Budgets, Open.Budgets)
 internal val quotasNeed = Needs.OfFeature(Destination.Quotas, Open.Quotas(OpenQuotas(null)))
 /** The programs that can be installed on a computer: the sheet about one of them opens on the computer's page. */
 internal fun programsOn(page: Destination.Computer) = Needs.OfFeature(page, Open.Programs(OpenPrograms(emptyList(), emptyList(), null)))
+
+/** Restore status lives beside Programs, never in front of its sheet. Opening the list of computers starts no watches. */
+internal fun restoreOn(page: Destination.Computer) = Needs.OfFeature(page.key, Open.Restore(OpenRestore(page.key)), isPart = true)
+
+/** The devices that are paired with it are only read, and only listened for, while its page is open. */
+internal fun devicesOn(page: Destination.Computer) = Needs.OfFeature(page.key, Open.ComputerDevices(OpenComputerDevices(page.key)), isPart = true)
 
 internal data class ProgramsOfChat(val fonso: FonsoId)
 

@@ -28,6 +28,7 @@ import io.cortexkit.alfonso.bridge.secrets.FormPage
 import io.cortexkit.alfonso.bridge.secrets.KeepQuestion
 import io.cortexkit.alfonso.bridge.secrets.Kept
 import io.cortexkit.alfonso.bridge.secrets.PlaceKind
+import io.cortexkit.alfonso.bridge.secrets.ReportQuestion
 import io.cortexkit.alfonso.bridge.secrets.RevokeQuestion
 import io.cortexkit.alfonso.bridge.secrets.Saving
 import io.cortexkit.alfonso.bridge.secrets.SavingId
@@ -68,6 +69,8 @@ import io.cortexkit.alfonso.ui.Typed
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.timed
+import io.cortexkit.alfonso.ui.together
 import io.cortexkit.alfonso.words.Heading
 import io.cortexkit.alfonso.words.Filling
 import io.cortexkit.alfonso.words.Means
@@ -83,9 +86,12 @@ internal fun SecretSheet(sheet: Sheet, page: SecretsPage, means: Means, does: (O
     val words = secretWords(page)
     when (sheet) {
         is Sheet.Revoke -> RevokeSheet(sheet.revokeQuestion, words, does)
+        is Sheet.RevokeReported -> RevokeReportedSheet(sheet.reportQuestion, words, does)
         is Sheet.Delete -> DeleteSheet(sheet.deleteQuestion, page, means, words, does)
         is Sheet.Keep -> KeepSheet(sheet.keepQuestion, words, does)
         is Sheet.Add -> key(sheet.formPage.id.number) { AddSheet(sheet.formPage, page, words, does) }
+        // It's a page over the list and no sheet.
+        is Sheet.Edit -> Unit
         is Sheet.Service -> key(sheet.servicePage.id.number) { ServiceSheet(sheet.servicePage, words, does) }
     }
 }
@@ -100,6 +106,23 @@ private fun RevokeSheet(question: RevokeQuestion, words: SecretWords, does: (OnS
             MainButton(say(R.string.cancel), closes, look = ButtonLook.Plain)
         },
     ) { Below(words.afterwards(question)) }
+}
+
+/** Show the scope when another report names the same key and holder on this computer. */
+@Composable
+private fun RevokeReportedSheet(question: ReportQuestion, words: SecretWords, does: (OnSecrets) -> Unit) {
+    val closes = { does(OnSecrets.Dismiss(question.id)) }
+    Sheet(
+        closes, say(words.title(question)), together(words.afterwards(question).map { say(it) }),
+        foot = {
+            MainButton(say(R.string.perm_revoke), { does(OnSecrets.Confirm(question.id)) }, look = ButtonLook.Danger)
+            MainButton(say(R.string.cancel), closes, look = ButtonLook.Plain)
+        },
+    ) {
+        question.scope?.let { scope ->
+            timed { now -> words.details(scope, question.holder, now) }?.let { Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 16.dp)) { Paragraph(it) } }
+        }
+    }
 }
 
 @Composable
@@ -171,7 +194,7 @@ private fun AddSheet(form: FormPage, page: SecretsPage, words: SecretWords, does
     fun edits(edit: Edit) = does(OnSecrets.Edits(form.id, edit))
     FullSheet(
         { does(OnSecrets.Dismiss(form.id)) }, say(R.string.secret_add), say(R.string.cancel), { Save(saving, form.savingId, form.canSave, say(words.cantSave(form)), form.id, does) },
-        isHeld = saving.isHeld, foot = { HowFar(words.saving(saving, form.computer, form.kind), saving, form.savingId, does) },
+        foot = { HowFar(words.saving(saving, form.computer, form.kind), saving, form.savingId, does) },
         isUnkept = { saving is Saving.Editing && form.hasChanges },
     ) {
         Chips(KINDS.map { say(words.kind(it)) }, setOf(KINDS.indexOf(form.kind)), { edits(Edit.Kind(KINDS[it])) }, press = press)
@@ -195,20 +218,17 @@ private val FormPage.hasChanges get() =
 /** The button at the end of the bar. After a lost answer it sends the same bytes once more. */
 @Composable
 private fun Save(saving: Saving, id: SavingId?, canSave: Boolean, why: Words, sheet: SheetId, does: (OnSecrets) -> Unit) {
-    val press = if (saving != Saving.Under && saving != Saving.StartingOver) null else Press.UnderWay
+    val press = if (saving == Saving.Under) Press.UnderWay else null
     if (saving is Saving.Waits && id != null && saving.why !is Why.SyncDisabled) Button44(say(R.string.try_again), { does(OnSecrets.TryAgain(id)) }, look = ButtonLook.Dark, isAtEnd = true)
     else Button44(say(R.string.secret_save), { does(OnSecrets.Save(sheet)) }, press ?: if (canSave) Press.Yes else Press.Not(why), ButtonLook.Dark, isAtEnd = true)
 }
-
-/** While the bytes are on their way, or are being thrown away, closing would only hide what becomes of them. */
-private val Saving.isHeld get() = this == Saving.Under || this == Saving.StartingOver
 
 /** How far the saving is, below the form, where it's seen however far the form is scrolled. */
 @Composable
 private fun HowFar(heading: Heading?, saving: Saving, id: SavingId?, does: (OnSecrets) -> Unit) {
     if (heading == null) return
     Box(Modifier.padding(top = 8.dp)) {
-        if (saving.isHeld) RowsCard { Row(say(heading.title), start = Start.AWheel) }
+        if (saving == Saving.Under) RowsCard { Row(say(heading.title), start = Start.AWheel) }
         else Card(Tone.Brick) {
             androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
                 SignOf(Sign.Warning, 19.dp, Tone.Brick)
@@ -368,7 +388,7 @@ private fun ServiceSheet(
     }
     val canSave = page.canSave && files?.isBusy(page.id) != true && files?.hasFailure(page.id) != true
     FullSheet(
-        closes, say(heading.title), say(R.string.cancel), { Save(saving, page.savingId, canSave, say(words.cantSave(page)), page.id, does) }, isHeld = saving.isHeld,
+        closes, say(heading.title), say(R.string.cancel), { Save(saving, page.savingId, canSave, say(words.cantSave(page)), page.id, does) },
         foot = { HowFar(words.saving(saving, page.computer, null), saving, page.savingId, does) },
         isUnkept = { saving is Saving.Editing && files?.hasChange(page.id) == true },
     ) {

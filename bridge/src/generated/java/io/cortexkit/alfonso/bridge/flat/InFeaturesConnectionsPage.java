@@ -50,17 +50,26 @@ public final class InFeaturesConnectionsPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InConnectionsDraftPage draft() { return draft(new io.cortexkit.alfonso.bridge.flat.InConnectionsDraftPage()); }
   public io.cortexkit.alfonso.bridge.flat.InConnectionsDraftPage draft(io.cortexkit.alfonso.bridge.flat.InConnectionsDraftPage obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean draftSame() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InConnectionsOnlyHere onlyHere() { return onlyHere(new io.cortexkit.alfonso.bridge.flat.InConnectionsOnlyHere()); }
+  public io.cortexkit.alfonso.bridge.flat.InConnectionsOnlyHere onlyHere(io.cortexkit.alfonso.bridge.flat.InConnectionsOnlyHere obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InConnectionsRuleSheet ruleSheet() { return ruleSheet(new io.cortexkit.alfonso.bridge.flat.InConnectionsRuleSheet()); }
+  public io.cortexkit.alfonso.bridge.flat.InConnectionsRuleSheet ruleSheet(io.cortexkit.alfonso.bridge.flat.InConnectionsRuleSheet obj) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean ruleSheetSame() { int o = __offset(36); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalNotHere cannotSign() { return cannotSign(new io.cortexkit.alfonso.bridge.flat.InApprovalNotHere()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalNotHere cannotSign(io.cortexkit.alfonso.bridge.flat.InApprovalNotHere obj) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InConnectionsRuleSharing sharing() { return sharing(new io.cortexkit.alfonso.bridge.flat.InConnectionsRuleSharing()); }
+  public io.cortexkit.alfonso.bridge.flat.InConnectionsRuleSharing sharing(io.cortexkit.alfonso.bridge.flat.InConnectionsRuleSharing obj) { int o = __offset(40); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InConnectionsUsePage oneUse() { return oneUse(new io.cortexkit.alfonso.bridge.flat.InConnectionsUsePage()); }
-  public io.cortexkit.alfonso.bridge.flat.InConnectionsUsePage oneUse(io.cortexkit.alfonso.bridge.flat.InConnectionsUsePage obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean oneUseSame() { int o = __offset(34); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean isChanging() { int o = __offset(36); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean isAdding() { int o = __offset(38); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InConnectionsUsePage oneUse(io.cortexkit.alfonso.bridge.flat.InConnectionsUsePage obj) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean oneUseSame() { int o = __offset(44); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean isChanging() { int o = __offset(46); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean isAdding() { int o = __offset(48); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf faces(int j) { return faces(new io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf faces(io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf obj, int j) { int o = __offset(40); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int facesLength() { int o = __offset(40); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf faces(io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf obj, int j) { int o = __offset(50); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int facesLength() { int o = __offset(50); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf.Vector facesVector() { return facesVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf.Vector facesVector(io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf.Vector obj) { int o = __offset(40); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean facesSame() { int o = __offset(42); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf.Vector facesVector(io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf.Vector obj) { int o = __offset(50); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean facesSame() { int o = __offset(52); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesConnectionsPage(FlatBufferBuilder builder,
       int atOffset,
@@ -77,15 +86,24 @@ public final class InFeaturesConnectionsPage extends Table {
       boolean historySame,
       int draftOffset,
       boolean draftSame,
+      int onlyHereOffset,
+      int ruleSheetOffset,
+      boolean ruleSheetSame,
+      int cannotSignOffset,
+      int sharingOffset,
       int oneUseOffset,
       boolean oneUseSame,
       boolean isChanging,
       boolean isAdding,
       int facesOffset,
       boolean facesSame) {
-    builder.startTable(20);
+    builder.startTable(25);
     InFeaturesConnectionsPage.addFaces(builder, facesOffset);
     InFeaturesConnectionsPage.addOneUse(builder, oneUseOffset);
+    InFeaturesConnectionsPage.addSharing(builder, sharingOffset);
+    InFeaturesConnectionsPage.addCannotSign(builder, cannotSignOffset);
+    InFeaturesConnectionsPage.addRuleSheet(builder, ruleSheetOffset);
+    InFeaturesConnectionsPage.addOnlyHere(builder, onlyHereOffset);
     InFeaturesConnectionsPage.addDraft(builder, draftOffset);
     InFeaturesConnectionsPage.addHistory(builder, historyOffset);
     InFeaturesConnectionsPage.addTools(builder, toolsOffset);
@@ -99,6 +117,7 @@ public final class InFeaturesConnectionsPage extends Table {
     InFeaturesConnectionsPage.addIsAdding(builder, isAdding);
     InFeaturesConnectionsPage.addIsChanging(builder, isChanging);
     InFeaturesConnectionsPage.addOneUseSame(builder, oneUseSame);
+    InFeaturesConnectionsPage.addRuleSheetSame(builder, ruleSheetSame);
     InFeaturesConnectionsPage.addDraftSame(builder, draftSame);
     InFeaturesConnectionsPage.addHistorySame(builder, historySame);
     InFeaturesConnectionsPage.addToolsSame(builder, toolsSame);
@@ -107,7 +126,7 @@ public final class InFeaturesConnectionsPage extends Table {
     return InFeaturesConnectionsPage.endInFeaturesConnectionsPage(builder);
   }
 
-  public static void startInFeaturesConnectionsPage(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startInFeaturesConnectionsPage(FlatBufferBuilder builder) { builder.startTable(25); }
   public static void addAt(FlatBufferBuilder builder, int atOffset) { builder.addOffset(0, atOffset, 0); }
   public static void addList(FlatBufferBuilder builder, int listOffset) { builder.addOffset(1, listOffset, 0); }
   public static void addListSame(FlatBufferBuilder builder, boolean listSame) { builder.addBoolean(2, listSame, false); }
@@ -122,14 +141,19 @@ public final class InFeaturesConnectionsPage extends Table {
   public static void addHistorySame(FlatBufferBuilder builder, boolean historySame) { builder.addBoolean(11, historySame, false); }
   public static void addDraft(FlatBufferBuilder builder, int draftOffset) { builder.addOffset(12, draftOffset, 0); }
   public static void addDraftSame(FlatBufferBuilder builder, boolean draftSame) { builder.addBoolean(13, draftSame, false); }
-  public static void addOneUse(FlatBufferBuilder builder, int oneUseOffset) { builder.addOffset(14, oneUseOffset, 0); }
-  public static void addOneUseSame(FlatBufferBuilder builder, boolean oneUseSame) { builder.addBoolean(15, oneUseSame, false); }
-  public static void addIsChanging(FlatBufferBuilder builder, boolean isChanging) { builder.addBoolean(16, isChanging, false); }
-  public static void addIsAdding(FlatBufferBuilder builder, boolean isAdding) { builder.addBoolean(17, isAdding, false); }
-  public static void addFaces(FlatBufferBuilder builder, int facesOffset) { builder.addOffset(18, facesOffset, 0); }
+  public static void addOnlyHere(FlatBufferBuilder builder, int onlyHereOffset) { builder.addOffset(14, onlyHereOffset, 0); }
+  public static void addRuleSheet(FlatBufferBuilder builder, int ruleSheetOffset) { builder.addOffset(15, ruleSheetOffset, 0); }
+  public static void addRuleSheetSame(FlatBufferBuilder builder, boolean ruleSheetSame) { builder.addBoolean(16, ruleSheetSame, false); }
+  public static void addCannotSign(FlatBufferBuilder builder, int cannotSignOffset) { builder.addOffset(17, cannotSignOffset, 0); }
+  public static void addSharing(FlatBufferBuilder builder, int sharingOffset) { builder.addOffset(18, sharingOffset, 0); }
+  public static void addOneUse(FlatBufferBuilder builder, int oneUseOffset) { builder.addOffset(19, oneUseOffset, 0); }
+  public static void addOneUseSame(FlatBufferBuilder builder, boolean oneUseSame) { builder.addBoolean(20, oneUseSame, false); }
+  public static void addIsChanging(FlatBufferBuilder builder, boolean isChanging) { builder.addBoolean(21, isChanging, false); }
+  public static void addIsAdding(FlatBufferBuilder builder, boolean isAdding) { builder.addBoolean(22, isAdding, false); }
+  public static void addFaces(FlatBufferBuilder builder, int facesOffset) { builder.addOffset(23, facesOffset, 0); }
   public static int createFacesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFacesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addFacesSame(FlatBufferBuilder builder, boolean facesSame) { builder.addBoolean(19, facesSame, false); }
+  public static void addFacesSame(FlatBufferBuilder builder, boolean facesSame) { builder.addBoolean(24, facesSame, false); }
   public static int endInFeaturesConnectionsPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // at

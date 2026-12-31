@@ -16,6 +16,7 @@ use crate::harness::{StartMove, StopMove};
 use crate::lanes::Order;
 use crate::limits::{FEATURE, RESET, REVOKE, RUN, STOP, TAP, Time};
 use crate::plan::ApplyPlan;
+use crate::publish_permission::PublishPermission;
 use crate::questions::{AgainQuestion, AnswerQuestion, Clarify, Dismiss, KeepForLater, Photo};
 use crate::reading::{PHOTOS_ARE_GONE, Read, Seen, body, refusal};
 use crate::resets::UseSavedReset;
@@ -160,11 +161,11 @@ impl<T> Entry<T> {
         }
     }
 
-    fn call(&self, tap: &T, stamp: &Stamp) -> Call {
+    fn call(&self, tap: &T, stamp: &Stamp, raw_params: Option<&str>) -> Call {
         Call {
             service: self.service,
             operation: self.operation,
-            params: (self.params)(tap, stamp).to_string(),
+            params: raw_params.map_or_else(|| (self.params)(tap, stamp).to_string(), str::to_owned),
         }
     }
 
@@ -286,11 +287,11 @@ macro_rules! table {
             }
 
             /// The call that does it, as its entry makes it.
-            fn call_of_its_entry(&self, stamp: &Stamp) -> Call {
+            fn call_of_its_entry(&self, stamp: &Stamp, raw_params: Option<&str>) -> Call {
                 match self {
                     $( Self::$kind(tap) => {
                         const ENTRY: Entry<$of> = $entry;
-                        ENTRY.call(tap, stamp)
+                        ENTRY.call(tap, stamp, raw_params)
                     } )*
                 }
             }
@@ -799,6 +800,24 @@ table! {
         ends_at_once: &[],
         doubt: Doubt::ItsPageReads,
     };
+    /// Publishes signed permission records without starting another approval.
+    PublishPermission(PublishPermission) = Entry {
+        word: "fleet.record_publish",
+        service: CINGULATE,
+        operation: "fleet.record_publish",
+        order: |_| Order::PERMISSIONS,
+        goes_along: |_| false,
+        photos: |_| &[],
+        can_be_taken_back: false,
+        time: Time { sends: 1, ..FEATURE },
+        after_a_start: AfterAStart::Asks,
+        // The signed record publisher already made the request as text; see `Tap::call`.
+        params: |_, _| Value::Null,
+        read: PublishPermission::read,
+        settles: &[],
+        ends_at_once: &[],
+        doubt: Doubt::ItsPageReads,
+    };
     /// Opens a closed question again.
     OpenAgain(AgainQuestion) = closed_question("ask.reopen", "ask.reopen");
     /// Opens a closed question again and parks it, in one change.
@@ -832,10 +851,12 @@ const fn closed_question(word: &'static str, operation: &'static str) -> Entry<A
 impl Tap {
     /// The call that does it. It's the same in each try.
     pub(crate) fn call(&self, stamp: &Stamp) -> Call {
-        match self {
-            Self::OfAFeature(tap) => tap.call.clone(),
-            _ => self.call_of_its_entry(stamp),
-        }
+        let raw_params = match self {
+            Self::OfAFeature(tap) => return tap.call.clone(),
+            Self::PublishPermission(tap) => Some(tap.params.get()),
+            _ => None,
+        };
+        self.call_of_its_entry(stamp, raw_params)
     }
 
     /// How long, and how often.
@@ -844,10 +865,15 @@ impl Tap {
         match self {
             Self::OfAFeature(tap) => Time {
                 send: tap.send(),
+                sends: if tap.once { 1 } else { time.sends },
                 ..time
             },
             _ => time,
         }
+    }
+
+    pub(crate) fn is_one_attempt(&self) -> bool {
+        matches!(self, Self::OfAFeature(tap) if tap.once)
     }
 }
 

@@ -31,19 +31,25 @@ public final class InFeaturesAutomationRefusal extends Table {
   public io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey key(io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble() { return trouble(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
   public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String approval() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer approvalAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer approvalInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
 
   public static int createInFeaturesAutomationRefusal(FlatBufferBuilder builder,
       int keyOffset,
-      int troubleOffset) {
-    builder.startTable(2);
+      int troubleOffset,
+      int approvalOffset) {
+    builder.startTable(3);
+    InFeaturesAutomationRefusal.addApproval(builder, approvalOffset);
     InFeaturesAutomationRefusal.addTrouble(builder, troubleOffset);
     InFeaturesAutomationRefusal.addKey(builder, keyOffset);
     return InFeaturesAutomationRefusal.endInFeaturesAutomationRefusal(builder);
   }
 
-  public static void startInFeaturesAutomationRefusal(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInFeaturesAutomationRefusal(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(0, keyOffset, 0); }
   public static void addTrouble(FlatBufferBuilder builder, int troubleOffset) { builder.addOffset(1, troubleOffset, 0); }
+  public static void addApproval(FlatBufferBuilder builder, int approvalOffset) { builder.addOffset(2, approvalOffset, 0); }
   public static int endInFeaturesAutomationRefusal(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // key

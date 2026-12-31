@@ -49,6 +49,7 @@ internal fun ApprovalPlace(core: Core, navigator: Navigator, place: Destination.
     OneApproval(ApprovalKey(place.computer, place.id), newest, says.means, faces::get, { number, what -> core.command(Kind.OnPage(number, PageInput.Approval(what))) }) { to ->
         when (to) {
             ToApproval.Close -> navigator.back()
+            ToApproval.Computer -> navigator.open(Destination.Computer(place.computer))
             is ToApproval.Newer -> navigator.turnsInto(Destination.Approval(place.computer, ApprovalId(to.id)))
             ToApproval.Permissions -> navigator.open(Destination.Permissions())
             ToApproval.LockSettings -> activity?.opensLockSettings()

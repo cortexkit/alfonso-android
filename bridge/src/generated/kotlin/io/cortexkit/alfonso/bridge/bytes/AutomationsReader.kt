@@ -13,6 +13,8 @@ import io.cortexkit.alfonso.bridge.automations.Card as CardOfAutomations
 import io.cortexkit.alfonso.bridge.automations.ComputerName as ComputerNameOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Decline as DeclineOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Details as DetailsOfAutomations
+import io.cortexkit.alfonso.bridge.automations.DurationBound as DurationBoundOfAutomations
+import io.cortexkit.alfonso.bridge.automations.DurationUnit as DurationUnitOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Empty as EmptyOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Facts as FactsOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Filter as FilterOfAutomations
@@ -72,6 +74,7 @@ import io.cortexkit.alfonso.bridge.flat.InAutomationsCard as FlatInAutomationsCa
 import io.cortexkit.alfonso.bridge.flat.InAutomationsComputerName as FlatInAutomationsComputerName
 import io.cortexkit.alfonso.bridge.flat.InAutomationsDetails as FlatInAutomationsDetails
 import io.cortexkit.alfonso.bridge.flat.InAutomationsDetailsVariant as FlatInAutomationsDetailsVariant
+import io.cortexkit.alfonso.bridge.flat.InAutomationsDurationBound as FlatInAutomationsDurationBound
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFacts as FlatInAutomationsFacts
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFilter as FlatInAutomationsFilter
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFires as FlatInAutomationsFires
@@ -185,6 +188,8 @@ internal class AutomationsReader(private val all: DownReader) {
     private val inAutomationsNoteSilentComputer = FlatInAutomationsComputerName()
     private val inAutomationsNoteTemplatesUnreadableComputer = FlatInAutomationsComputerName()
     private val inAutomationsNoteUnreadableComputer = FlatInAutomationsComputerName()
+    private val inAutomationsParamKindDurationDurationMax = FlatInAutomationsDurationBound()
+    private val inAutomationsParamKindDurationDurationMin = FlatInAutomationsDurationBound()
     private val inAutomationsQuestionComputer = FlatInAutomationsComputerName()
     private val inAutomationsQuestionKey = FlatInAutomationsAutomationKey()
     private val inAutomationsQuestionName = FlatInAutomationsName()
@@ -521,9 +526,20 @@ internal class AutomationsReader(private val all: DownReader) {
             max = if (from.hasMax()) from.max() else null,
         )
         FlatInAutomationsParamKindVariant.Moment -> ParamKindOfAutomations.Moment(within = if (from.hasWithin()) from.within() else null)
+        FlatInAutomationsParamKindVariant.Duration -> ParamKindOfAutomations.Duration(
+            min = inAutomationsDurationBound(from.durationMin(inAutomationsParamKindDurationDurationMin)),
+            max = inAutomationsDurationBound(from.durationMax(inAutomationsParamKindDurationDurationMax)),
+        )
         FlatInAutomationsParamKindVariant.Other -> ParamKindOfAutomations.Other(word = from.word())
         else -> throw BadBytes("ParamKindOfAutomations $variant")
     }
+
+    fun inAutomationsDurationBound(from: FlatInAutomationsDurationBound): DurationBoundOfAutomations = DurationBoundOfAutomations(
+        count = from.count(),
+        unit = inAutomationsDurationUnit(from.unit()),
+    )
+
+    fun inAutomationsDurationUnit(number: Int): DurationUnitOfAutomations = DurationUnitOfAutomations.entries[number]
 
     fun inAutomationsNote(from: FlatInAutomationsNote): NoteOfAutomations = when (val variant = from.variant()) {
         FlatInAutomationsNoteVariant.NotYetRead -> NoteOfAutomations.NotYetRead(

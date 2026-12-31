@@ -20,9 +20,9 @@ pub trait Painter: Send + Sync {
 pub struct Library;
 
 impl Library {
-    /// Everything that the library draws. Its own list has only what is offered for new Fonsos. Two kinds can be missing there: the
-    /// oldest, which isn't offered any more but which some Fonsos still have, and the newest, which every app learns to draw before it's
-    /// offered. A Fonso that got it from another app would have no picture here without it.
+    /// Everything that the library draws. Its own list has only what is offered for new Fonsos. Some can be missing there: the
+    /// oldest, which isn't offered any more but which some Fonsos still have, and the newest ones, which every app learns to draw before
+    /// they're offered. A Fonso that got one of these from another app would have no picture here otherwise.
     pub fn kinds() -> Vec<Kind> {
         let offered = avatar::types().iter();
         let mut kinds: Vec<Kind> = offered
@@ -31,7 +31,8 @@ impl Library {
                 versions: kind.versions.into(),
             })
             .collect();
-        for (name, version) in [(avatar::FOLDED_PAPER, 1), (avatar::CLASSIC, 2)] {
+        let learned = [avatar::FOLDED_PAPER, avatar::ABSTRACT].map(|name| (name, 1));
+        for (name, version) in learned.into_iter().chain([(avatar::CLASSIC, 2)]) {
             if kinds.iter().all(|kind| *kind.name != *name) {
                 kinds.push(Kind {
                     name: name.into(),
@@ -144,7 +145,7 @@ mod tests {
     #[test]
     fn every_kind_that_is_named_is_drawn_in_every_mood_and_the_next_version_isnt() {
         let kinds = Library::kinds();
-        assert_eq!(kinds.len(), 9);
+        assert_eq!(kinds.len(), 10);
         for Kind { name, versions } in kinds {
             for version in &versions {
                 let mut one = drawing(&name, *version);

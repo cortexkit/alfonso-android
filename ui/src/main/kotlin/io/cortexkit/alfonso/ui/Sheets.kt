@@ -143,7 +143,7 @@ fun rememberSheet(about: Any? = null): SheetState = remember(about) { SheetState
  * @param onEnd the end of the content was really drawn, while the sheet stood and nothing lay over it. Said once for each [state].
  * @param over a small caption above the title, as on a sheet about one account.
  * @param closeAtStart a close button alongside the title, even when there is no caption.
- * @param top a [SheetTop] in place of the title, for a sheet that is closed with a button of its own.
+ * @param top a [SheetTop] in place of the title, for a sheet that is closed with a button of its own. Use its callback for that button.
  * @param isUnkept whether the form has changes it would lose on close, beyond what its fields report.
  * @param isFull whether it takes the available height even when the words need less room.
  */
@@ -151,7 +151,7 @@ fun rememberSheet(about: Any? = null): SheetState = remember(about) { SheetState
 fun Sheet(
     onClose: () -> Unit, title: Words, words: Words? = null, isHeld: Boolean = false, foot: (@Composable ColumnScope.(close: () -> Unit) -> Unit)? = null,
     state: SheetState = rememberSheet(), onBack: (() -> Unit)? = null, onEnd: (() -> Unit)? = null,
-    over: Words? = null, closeAtStart: Boolean = over != null, top: (@Composable () -> Unit)? = null, isUnkept: () -> Boolean = { false },
+    over: Words? = null, closeAtStart: Boolean = over != null, top: (@Composable (close: () -> Unit) -> Unit)? = null, isUnkept: () -> Boolean = { false },
     isFull: Boolean = false, content: @Composable ColumnScope.() -> Unit = {},
 ) = Rising(onClose, title, isHeld, isFull = isFull, onBack = onBack, isUnkept = isUnkept) { layer, close ->
     val scroll = state.scroll
@@ -162,12 +162,12 @@ fun Sheet(
     }
     if (onEnd != null && state.isEndDrawn) LaunchedEffect(state) { onEnd() }
     val isLow = LocalSheetRoom.current.isLow
-    if (!isLow) top?.invoke()
+    if (!isLow) top?.invoke(close)
     // A low sheet takes all of its room anyway. While its content grew with an animation, the line that is being written couldn't be scrolled to.
     val grows = if (isLow) Modifier else Modifier.animateContentSize(tween(200))
     Scrolls(scroll, Modifier.weight(1f, fill = false).then(looks), grows) {
         Column(Modifier.onSizeChanged { state.whole = it.height }) {
-            if (isLow) top?.invoke()
+            if (isLow) top?.invoke(close)
             if (closeAtStart || over != null) SheetTitle(title, over, close.takeIf { closeAtStart }, isHeld)
             else if (top == null) Text(title, TextLook.sheetTitle, colors.ink, Modifier.padding(horizontal = 22.dp).semantics { heading() })
             if (words != null) Text(words, TextLook.sheetWords, colors.soft, Modifier.padding(start = 22.dp, end = 22.dp, top = 7.dp))

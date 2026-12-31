@@ -1,0 +1,18 @@
+sheet “The sign shop’s issues”  0,64 360x756
+heading “The sign shop’s issues”  22,100 270x84.7
+    22,100 270x84.7 in 2 lines The sign shop’s issues
+button “Close”  302,92 44x44
+text “Runs on, On an event of Service Connections”  32,188.7 296x33.3
+    32,142.7 296x79.3 in 2 lines On an event of Service Connections
+text “Current version, 1”  32,229 296x74.3
+    32,229 168.7x34.7 Current version
+    32,263.7 15.3x39.7 1
+text “Its runs show here once it’s installed.”  24,329.3 312x69.3
+    24,329.3 312x69.3 in 2 lines Its runs show here once it’s installed.
+text “A permission is missing. / Allow it on the computer.”  58,424.7 272x153.3
+    58,424.7 272x74.7 in 2 lines A permission is missing.
+    58,503.3 272x74.7 in 2 lines Allow it on the computer.
+button “Off since studio was brought back”  16,602 328x98
+    32,614 271x74 in 2 lines Off since studio was brought back
+button “Uninstall”  16,712 328x52
+    125,719.7 110.3x37 Uninstall

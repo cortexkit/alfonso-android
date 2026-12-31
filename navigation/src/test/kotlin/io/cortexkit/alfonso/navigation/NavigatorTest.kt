@@ -27,6 +27,8 @@ import io.cortexkit.alfonso.bridge.automations.Which
 import io.cortexkit.alfonso.bridge.catalog.PackageId
 import io.cortexkit.alfonso.bridge.chat.FileKey
 import io.cortexkit.alfonso.bridge.chat.FileOpens
+import io.cortexkit.alfonso.bridge.display.CallFile
+import io.cortexkit.alfonso.bridge.display.Opens as OpensInCall
 import io.cortexkit.alfonso.bridge.connections.ConnectionKey
 import io.cortexkit.alfonso.bridge.devices.CardId
 import io.cortexkit.alfonso.bridge.documents.Chat
@@ -68,7 +70,7 @@ class NavigatorTest {
     private fun app(stage: Stage = Stage.Ready, joining: JoinPage? = null, leaving: LeavingFacts? = null) = AppFacts(
         stage, computers = emptyList(), storageFull = false, lost = null, joining = joining, offersDemo = false, leaving = leaving,
         accountTrouble = null,
-        signedOut = null, alertsCantReach = false, untold = emptyList(), waits = null, settled = emptyList(), done = emptyList(),
+        signedOut = null, alertsCantReach = false, untold = emptyList(), waits = null, departureWork = null, settled = emptyList(), done = emptyList(),
         told = AllTold(technical = null, asks = emptyList(), personas = emptyList()), ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = emptyList(),
     )
 
@@ -189,7 +191,7 @@ class NavigatorTest {
         val lost = WouldBeLost(emptyList(), emptyList(), emptyList(), approvals = 0, emptyList(), emptyList(), emptyList(), recordings = 0)
         val notYet = listOf(
             null, app(Stage.Starting), app(Stage.CantOpen(Closed.Keys, leaves = null)), app(Stage.SignedOut), app(Stage.NoComputer),
-            app(joining = JoinPage.NoComputer(afterAll = false)), app(leaving = LeavingFacts(Leaves.Phone, lost, LeavingStep.Asks)),
+            app(joining = JoinPage.NoComputer(afterAll = false)), app(leaving = LeavingFacts(Leaves.Phone, lost, LeavingStep.Asks, anyway = null)),
         )
         navigator.fromOutside("1", Target.Page(question))
         for (facts in notYet) {
@@ -621,13 +623,17 @@ class NavigatorTest {
 
     @Test
     fun `a file that only its row knows isn't opened again after an end of the app, and what lies below it is`() {
-        val row = Destination.Document(OpenDocument.InChat(4, FileOpens(FileKey.Checksum("00"), null, null)))
-        navigator.show(Pane.Chat)
-        navigator.open(Destination.Computers)
-        navigator.open(row)
-        val next = Navigator {}
-        next.goesOn(navigator.note(5), 6, endedItself = false)
-        assertEquals(Where(Pane.Chat, listOf(Destination.Computers)), next.where.value)
+        val file = CallFile("/work/harbor/gauge.rs", "a computer", "gauge.rs", "")
+        for (row in listOf(OpenDocument.InChat(4, FileOpens(FileKey.Checksum("00"), null, null)), OpenDocument.InCall(4, OpensInCall.File(file, null)))) {
+            val before = Navigator {}
+            before.show(Pane.Chat)
+            before.open(Destination.Computers)
+            before.open(Destination.Document(row))
+            assertFalse("no path is written down", "gauge.rs" in before.note(5).toString())
+            val next = Navigator {}
+            next.goesOn(before.note(5), 6, endedItself = false)
+            assertEquals(Where(Pane.Chat, listOf(Destination.Computers)), next.where.value)
+        }
     }
 
     @Test

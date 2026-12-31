@@ -11,13 +11,14 @@ use phone_core::phone_join::{
     PairingResult, Progress, Request, Route, Secret,
 };
 use phone_core::{
-    Leaving, LibraryStore, Membership, Millis, Order, ProofAnswer, ProofNumber, Report, RouteEnd,
+    LibraryStore, Membership, Millis, Order, ProofAnswer, ProofNumber, Report, RouteEnd,
 };
 use phone_store::public_key;
 use serde_json::json;
 use sha2::{Digest as _, Sha256};
 
 use super::account::AccountService;
+use super::leaving::{LeaveScript, Reviews};
 use crate::account::{Account, members, nobody_answers, standing};
 
 /// How long the made-up computer needs for a step of a pairing.
@@ -28,7 +29,6 @@ const TYPING: Millis = 6_000;
 const KEY: Millis = 15_000;
 
 /// The account of the test world, with what is under way in it.
-#[derive(Default)]
 pub(crate) struct Entrance {
     /// `None` while no core has the world.
     library: Option<Arc<LibraryStore>>,
@@ -38,6 +38,7 @@ pub(crate) struct Entrance {
     handles: u32,
     pairing: Option<Pairing>,
     last_proof: u64,
+    reviews: Reviews,
 }
 
 struct Pairing {
@@ -74,6 +75,7 @@ impl Next {
 
 impl Account for Entrance {
     fn begins(&mut self, library: Arc<LibraryStore>, all: &Membership) -> Vec<Report> {
+        self.reviews.reset();
         self.library = Some(library);
         let mut reports = Vec::new();
         if !self.is_empty && !self.members().signed_in {
@@ -92,9 +94,15 @@ impl Account for Entrance {
             Order::Joining(action) => return self.does(action, all, now),
             Order::Proof { proof, answer } => self.has_proof(proof, answer, now),
             Order::MembersChanged => Some(Report::Membership(self.members())),
-            Order::Leave => {
-                self.is_empty = true;
-                Some(Report::Left(Leaving::Gone))
+            Order::PrepareLeave(review) => self.reviews.prepare(review, now),
+            Order::ForgetLeave(review) => {
+                self.reviews.forget(review);
+                None
+            }
+            Order::ConfirmLeave(review) => {
+                let (removed, report) = self.reviews.confirm(review, now);
+                self.is_empty |= removed;
+                report
             }
             _ => None,
         };
@@ -102,25 +110,38 @@ impl Account for Entrance {
     }
 
     fn run(&mut self, all: &Membership, now: Millis) -> Vec<Report> {
-        self.goes_on(all, now)
+        let mut reports = self.goes_on(all, now);
+        reports.extend(self.reviews.run(now));
+        reports
     }
 
     fn wake_at(&self) -> Option<Millis> {
-        self.pairing.as_ref()?.next.at()
+        self.pairing
+            .as_ref()
+            .and_then(|pairing| pairing.next.at())
+            .into_iter()
+            .chain(self.reviews.wake_at())
+            .min()
     }
 
     fn is_left(&mut self) {
         self.library = None;
         self.pairing = None;
+        self.reviews.reset();
     }
 }
 
 impl Entrance {
     /// `is_empty` for a phone that belongs to no account.
-    pub fn new(is_empty: bool) -> Self {
+    pub fn new(is_empty: bool, leave: Vec<LeaveScript>) -> Self {
         Self {
+            library: None,
             is_empty,
-            ..Self::default()
+            account: AccountService::default(),
+            handles: 0,
+            pairing: None,
+            last_proof: 0,
+            reviews: Reviews::new(leave),
         }
     }
 
@@ -161,6 +182,9 @@ impl Entrance {
                         signed_in: true,
                         ..Membership::default()
                     });
+                    if self.members().signed_in {
+                        self.reviews.retire();
+                    }
                 }
                 reports.push(Report::Joining(Event::Joined(join)));
                 reports.push(Report::Joining(Event::ListThere));

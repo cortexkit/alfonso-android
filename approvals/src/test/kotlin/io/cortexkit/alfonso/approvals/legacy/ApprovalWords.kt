@@ -99,6 +99,8 @@ object ApprovalWords {
                 null -> null
                 Without.OnlyInforms -> Heading(say(R.string.approval_informs))
                 Without.Elsewhere -> Heading(say(R.string.approval_elsewhere))
+                // The old words have none for it. Its note has them.
+                Without.KeyNotListed -> null
             }
             is State.Checking, is State.Signing -> Heading(say(R.string.approval_verifying))
             is State.AtTheVault -> atTheVault(state.step, page)
@@ -147,6 +149,7 @@ object ApprovalWords {
         Ending.Expired -> say(R.string.approval_expired_unanswered)
         Ending.Withdrawn -> say(R.string.approval_withdrawn)
         Ending.AccessAdded -> say(R.string.approval_access_added)
+        Ending.ApprovalRecorded -> say(R.string.approval_recorded)
     }
 
     private fun answered(choice: CardText?, by: By): Sentence? = quoted(choice?.text)?.let {
@@ -164,7 +167,8 @@ object ApprovalWords {
     private fun outcome(settled: Settled): Sentence? {
         when (settled.how) {
             is Ending.Allowed -> {}
-            is Ending.Declined, is Ending.Unclear, Ending.Expired, Ending.Withdrawn, Ending.AccessAdded -> return null
+            is Ending.Declined, is Ending.Unclear, Ending.Expired, Ending.Withdrawn, Ending.AccessAdded,
+            Ending.ApprovalRecorded -> return null
         }
         return when (val outcome = settled.outcome) {
             null -> say(R.string.outcome_waiting)
@@ -284,8 +288,6 @@ object ApprovalWords {
 
     fun isRunOnce(page: Page, offer: Offer) = page.what?.kind == Kind.SandboxEscape && offer.id == "run_once" && offer.allows
 
-    fun requestName(page: Page): Sentence? = quoted(page.requestCallsItself?.text)?.let { say(R.string.request_calls_itself, it) }
-
     /** Why Android can't check that it's the person. */
     internal fun noCheck(why: NoCheck): Sentence = when (why) {
         NoCheck.NoScreenLock -> say(R.string.line_no_screen_lock)
@@ -339,7 +341,7 @@ object ApprovalWords {
         Kind.SandboxEscape -> say(R.string.escape_title)
         Kind.Consent, Kind.ToolPermission, Kind.MacosPermission, Kind.Install, Kind.FlowDecision, is Kind.Other -> null
         // These are signed, and SignedWords makes the question of what is signed.
-        Kind.Permission, Kind.Settings, Kind.SecretUse, Kind.VaultAccess -> null
+        Kind.Permission, Kind.Settings, Kind.SecretUse, Kind.VaultAccess, Kind.RecoveryTransfer -> null
         // It has a page of its own.
         Kind.RecoveryFile -> null
     }
@@ -348,7 +350,7 @@ object ApprovalWords {
     fun warning(kind: Kind): Sentence? = when (kind) {
         Kind.SandboxEscape -> say(R.string.escape_warning)
         Kind.Consent, Kind.ToolPermission, Kind.MacosPermission, Kind.Install, Kind.FlowDecision, Kind.Permission, Kind.Settings, Kind.SecretUse, Kind.VaultAccess,
-        Kind.RecoveryFile, is Kind.Other -> null
+        Kind.RecoveryFile, Kind.RecoveryTransfer, is Kind.Other -> null
     }
 
     fun keepsRunning(command: Command): Sentence? = if (command.keepsRunning) say(R.string.escape_keeps_running) else null

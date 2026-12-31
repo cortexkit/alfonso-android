@@ -21,13 +21,13 @@ use phone_notes::{Document, ReviewId, WriteId as NotesWriteId};
 use phone_pictures::{Color, Event, Fingerprint, FoundFile, FoundGenome, Genome};
 use phone_question::HalfWritten;
 use phone_store::{
-    AnswerPhotos, Cache, CachePart, CacheSizes, CacheStart, Draft, Error, Field, FileChange,
-    FileOwner, ForSent, KeptCallEnd, KeptCards, KeptChat, KeptFile, KeptHire, KeptMessage,
-    KeptNotes, KeptOfFeature, KeptReview, KeptRun, KeptShare, KeyState, Known, LibraryStore,
-    Membership, NewCommand, NewRun, OpenKey, Opened, Opening, OutboxChange, OwedThing, PutAside,
-    SealedOfFeature, Seals, Sent, SentFile, SharedFile, SignedRecords, Standing, Start as Started,
-    TapKey, Unfinished, VaultAnswer, VaultCard, Words, Written, WrittenWords, Zeroizing, open,
-    public_key, sort,
+    AnswerPhotos, Cache, CachePart, CacheSizes, CacheStart, Draft, Error, ExactPairing, Field,
+    FileChange, FileOwner, ForSent, KeptCallEnd, KeptCards, KeptChat, KeptFile, KeptHire,
+    KeptMessage, KeptNotes, KeptOfFeature, KeptReview, KeptRun, KeptShare, KeyState, Known,
+    LibraryStore, Membership, NewCommand, NewRun, OpenKey, Opened, Opening, OutboxChange,
+    OwedThing, PairingBinding, PutAside, SealedOfFeature, Seals, Sent, SentFile, SharedFile,
+    SignedRecords, Standing, Start as Started, TapKey, Unfinished, VaultAnswer, VaultCard, Words,
+    Written, WrittenWords, Zeroizing, open, sort,
 };
 use phone_views::{
     ApprovalKey, BellOrder, ComputerKey, FonsoId, Input, KeptBoard, KeptRoom, Millis, Part,
@@ -116,7 +116,7 @@ pub(crate) enum Job {
     /// What the outbox wants written, whole or not at all.
     Outbox(WriteId, Vec<OfMessage>),
     /// What is known of the uploads of files, whole or not at all.
-    Files(phone_files::Write),
+    Files(chat_files::Write),
     /// Read the words and the files that stand in a field.
     ReadDraft(CommandId, Field),
     /// Read which files stand in a share.
@@ -169,6 +169,10 @@ pub(crate) enum Job {
     UseCode([u8; 32], Millis),
     /// Say by which fingerprint computers name this phone.
     OwnDevice,
+    /// Check if the exact pairing still needs evidence before asking the computer for it.
+    CheckPairingBinding(From, ExactPairing),
+    /// Remember a remote id for the exact pairing that was asked.
+    KeepPairingBinding(ExactPairing, String),
     /// Say the public half of the phone's key for deposits.
     DepositKey,
     /// Say its private half, for the feature that has ordered it with this number.
@@ -266,9 +270,11 @@ pub(crate) enum Job {
     /// Android doesn't have this key any more.
     KeyIsDeleted(String),
     /// Say what isn't finished: before a computer is removed, and before the phone signs out.
-    LookAtTheRest(Vec<(QuestionId, CommandId)>),
+    LookAtTheRest(u64, Vec<(QuestionId, CommandId)>),
     /// End the pairing with this computer. The words for what is on another paired one stay.
-    Unpair(ComputerKey, Whereabouts),
+    Unpair(ExactPairing, Whereabouts, bool),
+    /// Read what a background job could still tell removed computers.
+    DepartureReadiness,
     /// Put a new, empty store in the place of this one. Everybody else who uses it has to be gone. With the reason and what was
     /// open, for the note that the person reads afterwards.
     StartOver(WhySignedOut, StillOpen),
@@ -340,6 +346,12 @@ pub(crate) enum OfMessage {
         from: Option<MessageId>,
         at: Millis,
     },
+    TakeIn {
+        id: MessageId,
+        brought: MessageId,
+        record: Record,
+        files: Vec<FileId>,
+    },
     /// The same for a message that is one of a share. The share keeps its files until [`IsShared`](Self::IsShared).
     BeginShared {
         id: MessageId,
@@ -395,7 +407,9 @@ impl OfMessage {
     fn files(&self) -> FilesOf<'_> {
         let mut its = FilesOf::default();
         match self {
-            Self::Begin { files, .. } => its.ids = files.iter().map(FileId::as_str).collect(),
+            Self::Begin { files, .. } | Self::TakeIn { files, .. } => {
+                its.ids = files.iter().map(FileId::as_str).collect();
+            }
             Self::BeginShared { files, .. } => {
                 let lines = files.iter().map(|line| SharedFile {
                     staged: line.staged.as_str(),
@@ -429,6 +443,17 @@ impl OfMessage {
                 files: &files.ids,
                 from: from.as_ref().map(MessageId::as_str),
                 written: field.as_ref().map(|to| Written { to, at: *at }),
+            },
+            Self::TakeIn {
+                id,
+                brought,
+                record,
+                ..
+            } => OutboxChange::TakeIn {
+                id: id.as_str(),
+                brought: brought.as_str(),
+                record: record.bytes(),
+                files: &files.ids,
             },
             Self::BeginShared {
                 id,
@@ -511,6 +536,7 @@ pub(crate) enum Stored {
     PermissionsRead(Vec<(ComputerKey, Vec<u8>)>),
     /// Nobody but the record has to know it, because the person has lost nothing.
     PermissionsNotKept(Error),
+    PairingBindingNotKept(Error),
     /// What became of a [`GenomeJob`], if there is anything to say.
     Genome(Option<Event>, Option<Error>),
     Started(CommandId, Result<Started, Error>),
@@ -518,7 +544,7 @@ pub(crate) enum Stored {
     /// `None` as long as the client library doesn't know it.
     RunLookedAt(CommandId, Result<Option<phone_commands::RunEnd>, Error>),
     Outbox(WriteId, Result<AfterOutbox, Error>),
-    Files(phone_files::WriteId, Result<(), Error>),
+    Files(chat_files::WriteId, Result<(), Error>),
     DraftRead(
         CommandId,
         Field,
@@ -550,6 +576,7 @@ pub(crate) enum Stored {
     /// The open sign-in is kept or forgotten.
     SignInKept(Result<(), Error>),
     OwnDevice(Option<String>),
+    PairingBindingChecked(From, ExactPairing, Result<PairingBinding, Error>),
     /// Also `None` when it couldn't be read.
     AccountAddress(Option<Address>),
     /// It's written down that Android may have a second key.
@@ -568,8 +595,10 @@ pub(crate) enum Stored {
     /// The open sign-in for the deletion of the account is kept or forgotten.
     AskingKept(Result<(), Error>),
     KeysToDelete(Vec<String>),
-    RestRead(Result<Rest, Error>),
+    RestRead(u64, Result<Rest, Error>),
+    RegistrationKept(Result<(), Error>),
     Unpaired(Result<Unpaired, Error>),
+    DepartureReadiness(Option<Millis>),
     PhoneKeysLookedAt(Result<KeysLooked, Error>),
     PhoneKeysPut(Result<(), Error>),
     /// With whether the computer takes the ids of secrets, and what it may hear without them.
@@ -616,6 +645,7 @@ pub(crate) struct Unpaired {
     pub membership: Membership,
     /// Its alerts that may be on the screen.
     pub alerts: Result<Vec<Gone>, Error>,
+    pub departure_until: Option<Millis>,
 }
 
 /// What isn't finished, as far as the storage knows it. The posts are in the outbox.
@@ -667,6 +697,7 @@ pub(crate) struct Unlocked {
 
 /// What an opened store has kept.
 pub(crate) struct Start {
+    pub file_name: String,
     pub saved: Saved,
     pub restored: Vec<Input>,
     pub put_aside: Option<PutAside>,
@@ -714,6 +745,8 @@ pub(crate) struct Found {
     pub runs: Vec<KeptRun>,
     /// The ends of calls that computers still have to hear of.
     pub call_ends: Vec<KeptCallEnd>,
+    /// The person has agreed to where their voice goes on a call.
+    pub may_call: Vec<String>,
 }
 
 /// Does the jobs. It belongs to the thread of the storage.
@@ -1149,6 +1182,18 @@ impl Storing {
                 let device = self.library().and_then(LibraryStore::own_fingerprint);
                 Stored::OwnDevice(device.unwrap_or(None))
             }
+            Job::KeepPairingBinding(pairing, remote_id) => {
+                let kept = self
+                    .library()
+                    .and_then(|library| library.remember_pairing_binding(&pairing, &remote_id));
+                return kept.err().map(Stored::PairingBindingNotKept);
+            }
+            Job::CheckPairingBinding(from, pairing) => {
+                let binding = self
+                    .library()
+                    .and_then(|library| library.pairing_binding(&pairing));
+                Stored::PairingBindingChecked(from, pairing, binding)
+            }
             Job::DepositKey => {
                 let key = self.library().and_then(LibraryStore::deposit_key);
                 let key = key.unwrap_or(None).map(|key| *key.public().as_bytes());
@@ -1219,8 +1264,7 @@ impl Storing {
             }
             Job::KeepRegistration(registration) => {
                 let kept = self.library();
-                let kept = kept.and_then(|its| its.keep_approval_key(&registration));
-                return kept.err().map(|error| Stored::Written(Err(error)));
+                Stored::RegistrationKept(kept.and_then(|its| its.keep_approval_key(&registration)))
             }
             Job::ForgetRegistration => {
                 let gone = self.library().and_then(LibraryStore::forget_approval_key);
@@ -1346,10 +1390,11 @@ impl Storing {
                 let _ = (self.library()).and_then(|its| its.proof_key_is_deleted(&name));
                 return None;
             }
-            Job::LookAtTheRest(answers) => Stored::RestRead(self.rest(&answers)),
-            Job::Unpair(computer, whereabouts) => {
-                Stored::Unpaired(self.unpair(&computer, &whereabouts))
+            Job::LookAtTheRest(read, answers) => Stored::RestRead(read, self.rest(&answers)),
+            Job::Unpair(computer, whereabouts, departs) => {
+                Stored::Unpaired(self.unpair(&computer, &whereabouts, departs))
             }
+            Job::DepartureReadiness => Stored::DepartureReadiness(self.departure_readiness()),
             Job::StartOver(why, open) => Stored::StartedOver(self.start_over(why, open)),
         })
     }
@@ -1447,7 +1492,7 @@ impl Storing {
             sign_in: sign_in.map(|kept| SignIn::new(kept.to_vec())),
             phone_name: self.sent()?.phone_name()?,
             preferred_phone_name: self.sent()?.preferred_phone_name()?,
-            own_device: library.own_fingerprint()?,
+            own_device: library.opening_fingerprint()?,
             account_address: self.account_address(),
             own: match library.members()?.0.signed_in {
                 true => self.own()?,
@@ -1512,23 +1557,41 @@ impl Storing {
 
     fn unpair(
         &mut self,
-        computer: &ComputerKey,
+        pairing: &ExactPairing,
         whereabouts: &Whereabouts,
+        departs: bool,
     ) -> Result<Unpaired, Error> {
+        let computer = phone_store::computer_key(pairing.computer);
         let mut words = ForSent::default();
         let forget = [StoreAction::Forget(computer.clone())];
         keep_words(self.sent()?, &forget, whereabouts, &mut words)?;
         let library = self.library()?;
-        let key = public_key(computer)?;
-        let saved = library.computers()?.into_iter().find(|its| its.key == key);
-        library.unpair(key, &words)?;
+        if departs {
+            use phone_store::ExplicitRemoval;
+            if library.remove_explicitly(pairing, &words)? == ExplicitRemoval::NoLongerCurrent {
+                return Err(Error::OldEdition);
+            }
+        } else {
+            library.unpair_local(pairing, &words)?;
+        }
         let membership = library.members()?.0;
+        let departure_until = departs.then(|| self.departure_readiness()).flatten();
         // If this can't be written, the next start finds it: it names everybody who is still paired.
-        let alerts = match saved {
-            Some(its) => (self.alerts()).and_then(|all| all.forget_computer(computer, its.pairing)),
-            None => Ok(Vec::new()),
-        };
-        Ok(Unpaired { membership, alerts })
+        let alerts = self
+            .alerts()
+            .and_then(|all| all.forget_computer(&computer, pairing.number));
+        Ok(Unpaired {
+            membership,
+            alerts,
+            departure_until,
+        })
+    }
+
+    fn departure_readiness(&self) -> Option<Millis> {
+        self.library()
+            .and_then(LibraryStore::ready_departures_until)
+            .ok()
+            .flatten()
     }
 
     // What the alerts need
@@ -1943,6 +2006,7 @@ impl Storing {
         let key = sent.key_state();
         // When it can't be written now, the next start tries it again.
         let _ = sent.forget_old_shares(self.clock.now().real);
+        let features = sent.kept_for_features()?;
         let found = Found {
             lines: sent.unfinished_commands()?,
             owed: sent.owed()?,
@@ -1955,12 +2019,14 @@ impl Storing {
             voice: voicing::storing::found(&sent, &self.recordings)?,
             runs: sent.kept_runs()?,
             call_ends: sent.call_ends()?,
+            may_call: calling::consent::agreed(&features),
         };
-        let features = sent.kept_for_features()?;
         let chat_levels = sent.chat_levels()?;
         let seen_failures = sent.seen_failures()?;
+        let file_name = sent.identity().name;
         self.keep_open(sent, cache);
         Ok(Start {
+            file_name,
             features,
             saved,
             restored,
@@ -2159,17 +2225,17 @@ impl Storing {
     }
 }
 
-/// One change of `phone_files` in the words of the store, which borrows what it writes.
+/// One change of `chat_files` in the words of the store, which borrows what it writes.
 enum FileLine<'a> {
-    Upload(&'a FileId, &'a phone_files::Record),
-    Replaced(SentFile, &'a phone_files::Record),
+    Upload(&'a FileId, &'a chat_files::Record),
+    Replaced(SentFile, &'a chat_files::Record),
 }
 
 impl<'a> FileLine<'a> {
-    fn of(change: &'a phone_files::Change) -> Self {
+    fn of(change: &'a chat_files::Change) -> Self {
         match change {
-            phone_files::Change::Upload { file, record } => Self::Upload(file, record),
-            phone_files::Change::Replaced { file, record } => Self::Replaced(line_of(file), record),
+            chat_files::Change::Upload { file, record } => Self::Upload(file, record),
+            chat_files::Change::Replaced { file, record } => Self::Replaced(line_of(file), record),
         }
     }
 

@@ -14,18 +14,24 @@ use cortexkit_fed_client::{ClientStore as _, CredentialStore as _, SendLogState}
 use cortexkit_trust::KeyListState;
 use fed_core::frame::EffectRef;
 use phone_store::{
-    AnswerPhotos, Counter, Error, FileChange, FileOwner, KeptCallEnd, KeptFile, KeptMessage,
-    KeptNotes, KeptOfFeature, KeptRun, KeptShare, KeptSpeech, Known, LibraryStore, NewCommand,
-    NewRun, OutboxChange, OwedThing, QuestionField, Reason, RunSends, SavedComputer, SeenNotice,
-    Sent, SentFile, SpeechChange, Standing, TapKey, ToSay, VaultCard, Written, computer_key, sort,
+    AnswerPhotos, Counter, Error, ExactPairing, FileChange, FileOwner, ForSent, KeptCallEnd,
+    KeptFile, KeptMessage, KeptNotes, KeptOfFeature, KeptRun, KeptShare, KeptSpeech, Known,
+    LibraryStore, NewCommand, NewRun, OutboxChange, OwedThing, PairingBinding, QuestionField,
+    Reason, RunSends, SavedComputer, SeenNotice, Sent, SentFile, SpeechChange, Standing, TapKey,
+    ToSay, VaultCard, Written, computer_key, sort,
 };
 use phone_views::{BellOrder, PairedComputer, StoreAction};
 use phone_voice::RecordingId;
-use rusqlite::Connection;
+use rusqlite::{Connection, params};
 
 use crate::library::signing_keys::Signer;
-use crate::library::{self as lib, ACCOUNT, BEGINNING, HOUR, key, peer};
+use crate::library::{self as lib, ACCOUNT, BEGINNING, DAY, HOUR, key, peer};
 use crate::support::*;
+
+const CURRENT_VERSION: u32 = 4;
+const VERSIONS: [u32; 4] = [1, 2, 3, CURRENT_VERSION];
+const EXPIRY: i64 = BEGINNING + 30 * DAY;
+const CHECKLISTS: &[u8] = b"a synthetic checklist collection";
 
 /// A `sent.db` of each version, with at least one line of every kind.
 fn old_file(version: u32) -> PathBuf {
@@ -263,8 +269,14 @@ fn fill_library(sent: &Arc<Sent>) {
         .apply_unverified(ACCOUNT, &lib::removal(key(3), 1))
         .unwrap();
     lib::pair(&store, key(1), [1; 16]);
+    store
+        .remember_pairing_binding(&studio_pairing(sent), " studio pairing ")
+        .unwrap();
     sent.keep_alerts_of(&computer_key(key(1)), false).unwrap();
     store.learn_address(key(1), "192.0.2.1:9444").unwrap();
+    // The departure fixture needs a retired generation, distinct from the unfinished pairing it will coexist with.
+    store.pin_peer(key(2)).unwrap();
+    store.unpair(key(2), &ForSent::default()).unwrap();
     lib::reach_receipt(
         &store,
         key(2),
@@ -283,6 +295,7 @@ fn fill_library(sent: &Arc<Sent>) {
     store
         .publish_sign_in(lib::token("ada", "seal"), lib::pin("p"))
         .unwrap();
+    store.write_checklists("ada", Some(CHECKLISTS)).unwrap();
     store
         .keep_account_address("ada", Some("ada@example.test"))
         .unwrap();
@@ -301,12 +314,20 @@ fn fill_library(sent: &Arc<Sent>) {
     store.see_notice("notice-1", 2, "approval").unwrap();
 }
 
+fn studio_pairing(sent: &Sent) -> ExactPairing {
+    ExactPairing {
+        file_name: sent.identity().name,
+        computer: key(1),
+        number: 1,
+    }
+}
+
 /// Run it by hand when the file gets a new version, and never again for that version:
-/// `cargo test -p phone-store -- --ignored make_the_file_of_this_version`
+/// `cargo test --locked -p phone-store -- --ignored make_the_file_of_this_version`
 #[test]
 #[ignore = "writes a file into the repository"]
 fn make_the_file_of_this_version() {
-    let version = 2;
+    let version = CURRENT_VERSION;
     assert!(
         !old_file(version).exists(),
         "files of old versions stay as they are"
@@ -323,6 +344,26 @@ fn make_the_file_of_this_version() {
     let connection = folder.sqlite("sent.db");
     let note = "INSERT INTO signed_out (id, note) VALUES (1, 'a note')";
     connection.execute(note, []).unwrap();
+    // No production path saves departures yet.
+    let departed = key(2).to_hex();
+    assert_eq!(
+        connection
+            .execute(
+                "INSERT INTO departures
+                 (computer, pairing, remote_id, machine_id, account, proof_key, expires_at, state, attempt)
+                 SELECT computer, 2, 'old pairing', NULL, 'ada', number, ?2, 'ready', 0
+                 FROM release_keys WHERE computer = ?1",
+                params![departed, EXPIRY],
+            )
+            .unwrap(),
+        1
+    );
+    connection
+        .execute(
+            "INSERT INTO departure_addresses (computer, position, address) VALUES (?1, 0, '192.0.2.2:9444')",
+            [&departed],
+        )
+        .unwrap();
     connection
         .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))
         .unwrap();
@@ -334,7 +375,7 @@ fn make_the_file_of_this_version() {
 /// A table that is empty in the old file would show nothing about how a new version reads it.
 #[test]
 fn the_file_of_this_version_has_a_line_of_every_kind() {
-    for version in [1, 2] {
+    for version in VERSIONS {
         check_tables(version);
     }
 }
@@ -351,8 +392,12 @@ fn check_tables(version: u32) {
     assert!(names.len() > 20);
     assert_eq!(
         names.iter().any(|name| name == "signing_key_lists"),
-        version == 2
+        version >= 2
     );
+    for new_table in ["pairing_bindings", "departures", "departure_addresses"] {
+        assert_eq!(names.iter().any(|name| name == new_table), version >= 3);
+    }
+    assert_eq!(names.iter().any(|name| name == "checklists"), version >= 4);
     for name in names {
         let query = format!("SELECT EXISTS (SELECT 1 FROM \"{name}\")");
         let has_a_line: bool = connection.query_row(&query, [], |row| row.get(0)).unwrap();
@@ -362,7 +407,7 @@ fn check_tables(version: u32) {
 
 #[test]
 fn a_file_of_each_version_opens_with_everything_in_it() {
-    for version in [1, 2] {
+    for version in VERSIONS {
         check_contents(version);
     }
 }
@@ -491,6 +536,252 @@ fn check_contents(version: u32) {
     assert_eq!((said.text.as_str(), said.edition), ("Hello Lin", 1));
     assert_eq!(sent.editions().unwrap()[0], (field("ada"), 0));
     assert_eq!(sent.identity().name, name);
+    let connection = folder.sqlite("sent.db");
+    let current: u32 = connection
+        .query_row(
+            "SELECT MAX(version) FROM cortexkit_schema_version WHERE namespace = 'sent'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(current, CURRENT_VERSION);
+    let store = library(&sent);
+    let binding = if version >= 3 {
+        check_departure(&connection);
+        PairingBinding::Bound(" studio pairing ".into())
+    } else {
+        PairingBinding::Missing
+    };
+    assert_eq!(store.pairing_binding(&studio_pairing(&sent)), Ok(binding));
+}
+
+#[test]
+fn a_stopped_v3_upgrade_rolls_back_v3_when_starting_at_v1() {
+    check_stopped_v3_upgrade(1);
+}
+
+#[test]
+fn a_stopped_v3_upgrade_rolls_back_v3_when_starting_at_v2() {
+    check_stopped_v3_upgrade(2);
+}
+
+fn check_stopped_v3_upgrade(version: u32) {
+    let folder = Folder::new();
+    fs::copy(old_file(version), folder.file("sent.db")).unwrap();
+    let connection = folder.sqlite("sent.db");
+    let versions = || {
+        connection
+            .prepare("SELECT version FROM cortexkit_schema_version WHERE namespace = 'sent' ORDER BY version")
+            .unwrap()
+            .query_map([], |row| row.get::<_, u32>(0))
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap()
+    };
+    let v3_objects = || {
+        connection
+            .prepare(
+                "SELECT name, type FROM sqlite_schema
+                 WHERE name IN ('pairing_bindings', 'departures', 'departure_addresses')
+                 ORDER BY name",
+            )
+            .unwrap()
+            .query_map([], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+            })
+            .unwrap()
+            .collect::<Result<Vec<_>, _>>()
+            .unwrap()
+    };
+    let identity = || {
+        connection
+            .query_row("SELECT name, epoch FROM identity", [], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+            })
+            .unwrap()
+    };
+    let studio = || {
+        connection
+            .query_row(
+                "SELECT number, key, machine_id FROM computers WHERE number = 1",
+                [],
+                |row| {
+                    Ok((
+                        row.get::<_, i64>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, Vec<u8>>(2)?,
+                    ))
+                },
+            )
+            .unwrap()
+    };
+    assert_eq!(versions(), (1..=version).collect::<Vec<_>>());
+    assert!(v3_objects().is_empty());
+    let original_identity = identity();
+    let original_studio = studio();
+
+    // The conflict is at the last v3 table, so the first two creations have already run.
+    connection
+        .execute_batch("CREATE VIEW departure_addresses AS SELECT 1")
+        .unwrap();
+    let Err(error) = folder.try_open() else {
+        panic!("the v3 migration must fail");
+    };
+    assert!(
+        matches!(&error, Error::System(text) if text.contains("departure_addresses") && text.contains("already exists")),
+        "{error:?}"
+    );
+    assert_eq!(folder.names("sent-aside"), [""; 0]);
+    assert_eq!(
+        v3_objects(),
+        [("departure_addresses".into(), "view".into())]
+    );
+    assert_eq!(identity(), original_identity);
+    assert_eq!(studio(), original_studio);
+    // Each migration commits separately. Even from v1, the completed v2 step stays.
+    assert_eq!(versions(), [1, 2]);
+
+    connection
+        .execute_batch("DROP VIEW departure_addresses")
+        .unwrap();
+    let opened = folder.open();
+    let sent = Arc::new(opened.sent);
+    let current = sent.identity();
+    assert_eq!((current.name, current.epoch), original_identity);
+    assert_eq!(versions(), (1..=CURRENT_VERSION).collect::<Vec<_>>());
+    assert_eq!(
+        v3_objects(),
+        ["departure_addresses", "departures", "pairing_bindings"]
+            .map(|name| (name.into(), "table".into()))
+    );
+    unlock(&sent);
+    let store = library(&sent);
+    check_library(&store, version);
+    assert_eq!(
+        store.pairing_binding(&studio_pairing(&sent)),
+        Ok(PairingBinding::Missing)
+    );
+}
+
+#[test]
+fn a_stopped_pairing_write_on_an_upgraded_file_keeps_the_old_state() {
+    for version in [1, 2] {
+        let folder = Folder::new();
+        fs::copy(old_file(version), folder.file("sent.db")).unwrap();
+        let sent = Arc::new(folder.open().sent);
+        let store = library(&sent);
+        let pairing = studio_pairing(&sent);
+        store
+            .remember_pairing_binding(&pairing, "original")
+            .unwrap();
+        let old = store.computers().unwrap();
+        let connection = folder.sqlite("sent.db");
+        connection
+            .execute_batch(
+                "CREATE TRIGGER stop_pair BEFORE INSERT ON computers
+                 BEGIN SELECT RAISE(ABORT, 'stopped pairing write'); END",
+            )
+            .unwrap();
+        assert!(store.pin_peer(pairing.computer).is_err());
+        assert_eq!(store.computers(), Ok(old));
+        assert_eq!(
+            store.pairing_binding(&pairing),
+            Ok(PairingBinding::Bound("original".into()))
+        );
+        connection.execute_batch("DROP TRIGGER stop_pair").unwrap();
+        store.pin_peer(pairing.computer).unwrap();
+        assert_eq!(store.computers().unwrap()[0].pairing, 2);
+        assert_eq!(
+            store.pairing_binding(&pairing),
+            Ok(PairingBinding::NotCurrent)
+        );
+    }
+}
+
+const INTERRUPTED: i32 = 17;
+
+pub fn interrupt_checklist_upgrade(folder: &Path) {
+    let connection = Connection::open(folder.join("sent.db")).unwrap();
+    connection.execute_batch("BEGIN IMMEDIATE").unwrap();
+    connection
+        .execute_batch(include_str!("../../src/sent-4.sql"))
+        .unwrap();
+    connection
+        .execute(
+            "INSERT INTO cortexkit_schema_version VALUES ('sent', 4, 0)",
+            [],
+        )
+        .unwrap();
+    // Leave SQLite to recover the uncommitted changes when the phone next opens the file.
+    std::process::exit(INTERRUPTED);
+}
+
+#[test]
+fn an_interrupted_checklist_upgrade_is_retried_without_losing_old_rows() {
+    let folder = Folder::new();
+    fs::copy(old_file(3), folder.file("sent.db")).unwrap();
+    let ran = crate::child::command("checklist migration", folder.path())
+        .output()
+        .unwrap();
+    assert_eq!(ran.status.code(), Some(INTERRUPTED));
+    {
+        let connection = folder.sqlite("sent.db");
+        let query = "SELECT EXISTS (SELECT 1 FROM sqlite_schema WHERE name = 'checklists')";
+        assert!(
+            !connection
+                .query_row(query, [], |row| row.get::<_, bool>(0))
+                .unwrap()
+        );
+    }
+    let sent = Arc::new(folder.open().sent);
+    unlock(&sent);
+    let store = library(&sent);
+    check_library(&store, 3);
+    check_departure(&folder.sqlite("sent.db"));
+    store.write_checklists("ada", Some(CHECKLISTS)).unwrap();
+    assert!(store.read_checklists("ada").unwrap().as_deref() == Some(CHECKLISTS));
+}
+
+fn check_departure(connection: &Connection) {
+    let departed = key(2).to_hex();
+    let departure = connection.query_row(
+        "SELECT pairing, remote_id, machine_id, account, proof_key, expires_at, state, attempt
+         FROM departures WHERE computer = ?1",
+        [&departed],
+        |row| {
+            Ok((
+                row.get::<_, i64>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, Option<Vec<u8>>>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, i64>(4)?,
+                row.get::<_, i64>(5)?,
+                row.get::<_, String>(6)?,
+                row.get::<_, i64>(7)?,
+            ))
+        },
+    );
+    assert_eq!(
+        departure.unwrap(),
+        (
+            2,
+            "old pairing".into(),
+            None,
+            "ada".into(),
+            2,
+            EXPIRY,
+            "ready".into(),
+            0
+        )
+    );
+    let address: String = connection
+        .query_row(
+            "SELECT address FROM departure_addresses WHERE computer = ?1 AND position = 0",
+            [&departed],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(address, "192.0.2.2:9444");
 }
 
 fn check_library(store: &LibraryStore, version: u32) {
@@ -546,6 +837,9 @@ fn check_library(store: &LibraryStore, version: u32) {
     assert_eq!(found, Some(alerts));
 
     assert_eq!(store.renewal_token().unwrap(), lib::token("ada", "seal"));
+    assert!(
+        store.read_checklists("ada").unwrap().as_deref() == (version >= 4).then_some(CHECKLISTS)
+    );
     assert_eq!(
         store.account_pin().unwrap(),
         Some(("ada".into(), lib::pin("p")))
@@ -583,7 +877,7 @@ fn check_library(store: &LibraryStore, version: u32) {
 
 /// A step that was changed after it had been on phones would leave old files without the change, and nobody would notice.
 #[test]
-fn a_new_file_has_the_same_tables_as_one_that_grew_from_version_1() {
+fn a_new_file_has_the_same_tables_as_each_saved_version_after_opening() {
     let tables = |folder: &Folder| -> Vec<String> {
         let connection: Connection = folder.sqlite("sent.db");
         let mut statement = connection
@@ -592,10 +886,28 @@ fn a_new_file_has_the_same_tables_as_one_that_grew_from_version_1() {
         let rows = statement.query_map([], |row| row.get(0)).unwrap();
         rows.map(Result::unwrap).collect()
     };
-    let (old, new) = (Folder::new(), Folder::new());
-    fs::copy(old_file(1), old.file("sent.db")).unwrap();
-    drop((old.open(), new.open()));
-    assert_eq!(tables(&old), tables(&new));
+    let new = Folder::new();
+    drop(new.open());
+    let expected = tables(&new);
+    for version in VERSIONS {
+        let old = Folder::new();
+        fs::copy(old_file(version), old.file("sent.db")).unwrap();
+        drop(old.open());
+        assert_eq!(tables(&old), expected, "version {version}");
+    }
+}
+
+#[test]
+fn a_current_file_with_a_missing_or_misshapen_checklist_table_is_put_aside() {
+    for sql in [
+        "DROP TABLE checklists",
+        "DROP TABLE checklists; CREATE TABLE checklists (id INTEGER, account TEXT, content BLOB)",
+    ] {
+        let folder = Folder::new();
+        drop(folder.open());
+        folder.sqlite("sent.db").execute_batch(sql).unwrap();
+        assert_eq!(folder.open().put_aside.unwrap().reason, Reason::Damaged);
+    }
 }
 
 #[test]
@@ -603,9 +915,11 @@ fn the_file_of_a_newer_app_is_refused_and_left_alone() {
     let folder = Folder::new();
     let identity = folder.open().sent.identity();
     let version = |change: &str| folder.sqlite("sent.db").execute(change, []).unwrap();
-    version("INSERT INTO cortexkit_schema_version VALUES ('sent', 3, 0)");
+    version("INSERT INTO cortexkit_schema_version VALUES ('sent', 5, 0)");
+    let before = fs::read(folder.file("sent.db")).unwrap();
     assert_eq!(folder.try_open().err(), Some(Error::NewerApp));
     assert_eq!(folder.names("sent-aside"), [""; 0]);
-    version("DELETE FROM cortexkit_schema_version WHERE version = 3");
+    assert_eq!(fs::read(folder.file("sent.db")).unwrap(), before);
+    version("DELETE FROM cortexkit_schema_version WHERE version = 5");
     assert_eq!(folder.open().sent.identity(), identity);
 }

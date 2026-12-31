@@ -669,6 +669,7 @@ impl Inside {
             ours.quantum_safe_link = state.offers_safe_links;
             let announcement = HelloAnnouncement {
                 machine_id: state.machine_id.clone(),
+                hub_detached: false,
                 ..HelloAnnouncement::default()
             };
             (ours, announcement, state.speaks.clone())

@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-install/src/growth.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-install/src/growth.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.install
 
 /** An operation named by Automations in the comparison of access. */

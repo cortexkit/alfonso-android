@@ -54,6 +54,8 @@ public final class InDetailsWorkRow extends Table {
   public boolean canOpen() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public boolean hasDay() { return 0 != __offset(28); }
   public long day() { int o = __offset(28); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InDetailsWaitingForLaunch launchWait() { return launchWait(new io.cortexkit.alfonso.bridge.flat.InDetailsWaitingForLaunch()); }
+  public io.cortexkit.alfonso.bridge.flat.InDetailsWaitingForLaunch launchWait(io.cortexkit.alfonso.bridge.flat.InDetailsWaitingForLaunch obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInDetailsWorkRow(FlatBufferBuilder builder,
       int keyOffset,
@@ -68,9 +70,11 @@ public final class InDetailsWorkRow extends Table {
       int ofOffset,
       int transcriptOffset,
       boolean canOpen,
-      long day) {
-    builder.startTable(13);
+      long day,
+      int launchWaitOffset) {
+    builder.startTable(14);
     InDetailsWorkRow.addDay(builder, day);
+    InDetailsWorkRow.addLaunchWait(builder, launchWaitOffset);
     InDetailsWorkRow.addTranscript(builder, transcriptOffset);
     InDetailsWorkRow.addOf(builder, ofOffset);
     InDetailsWorkRow.addBelow(builder, below);
@@ -86,7 +90,7 @@ public final class InDetailsWorkRow extends Table {
     return InDetailsWorkRow.endInDetailsWorkRow(builder);
   }
 
-  public static void startInDetailsWorkRow(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startInDetailsWorkRow(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(0, keyOffset, 0); }
   public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(1, titleOffset, 0); }
   public static void addDoing(FlatBufferBuilder builder, int doingOffset) { builder.addOffset(2, doingOffset, 0); }
@@ -100,6 +104,7 @@ public final class InDetailsWorkRow extends Table {
   public static void addTranscript(FlatBufferBuilder builder, int transcriptOffset) { builder.addOffset(10, transcriptOffset, 0); }
   public static void addCanOpen(FlatBufferBuilder builder, boolean canOpen) { builder.addBoolean(11, canOpen, false); }
   public static void addDay(FlatBufferBuilder builder, long day) { builder.addLong(12, day, 0L); }
+  public static void addLaunchWait(FlatBufferBuilder builder, int launchWaitOffset) { builder.addOffset(13, launchWaitOffset, 0); }
   public static int endInDetailsWorkRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // key

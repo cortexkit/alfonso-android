@@ -296,6 +296,7 @@ pub(crate) struct Change {
 #[derive(Debug)]
 pub struct World {
     pub(crate) has_worker: bool,
+    pub(crate) phone: Option<String>,
     /// The present moment at which the story begins, in Unix milliseconds.
     pub began: Millis,
     /// The moment of the story that a still picture shows.
@@ -385,6 +386,7 @@ impl World {
         }
         let mut world = Self {
             has_worker: false,
+            phone: None,
             began,
             still_at: index.still_at,
             delay: index.delay,

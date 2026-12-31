@@ -26,6 +26,8 @@ pub enum Manner {
     LosesTheAnswer,
     /// It's refused with this code.
     Refuses(&'static str),
+    /// It's refused with this code and this detail, which is JSON.
+    RefusesWith(&'static str, &'static str),
     /// It runs at once, and the reply travels this long.
     Slow(Millis),
     /// It arrives after this time.
@@ -79,6 +81,7 @@ impl World {
         at: At,
         (call, piece): (Call, Option<FilePiece>),
         time: Millis,
+        required: Option<phone_core::SessionId>,
     ) {
         assert!(self.ever_changed.insert(number), "a number came twice");
         if matches!(
@@ -109,7 +112,9 @@ impl World {
             "page.bundle" => self.library.seals,
             _ => self.manners.get(&at).copied(),
         };
-        let session = self.living_session(at);
+        let session = self
+            .living_session(at)
+            .filter(|id| required.is_none_or(|needed| needed == *id));
         let flying = Flying {
             at,
             session,
@@ -196,6 +201,14 @@ impl World {
         }
         if let Some(Manner::Refuses(code)) = manner {
             return self.change_ends(number, ChangeEnd::Ran(refused(code)), self.delay);
+        }
+        if let Some(Manner::RefusesWith(code, detail)) = manner {
+            let refusal = Answer::Refused {
+                code: code.to_owned(),
+                detail: Some(detail.into()),
+                message: None,
+            };
+            return self.change_ends(number, ChangeEnd::Ran(refusal), self.delay);
         }
         // A run can wait for the person at the computer. Then its answer comes with that word.
         if let Some(answer) = self.run_change(number) {
@@ -344,7 +357,12 @@ impl World {
             let has_left = flying.session.is_some() && !flying.has_run;
             let can_arrive = !matches!(
                 flying.manner,
-                Some(Manner::DoesNotRun(_) | Manner::Vanishes | Manner::Refuses(_))
+                Some(
+                    Manner::DoesNotRun(_)
+                        | Manner::Vanishes
+                        | Manner::Refuses(_)
+                        | Manner::RefusesWith(..)
+                )
             );
             if has_left && can_arrive && self.random.once_in(2) {
                 self.flying.insert(number, flying);
@@ -364,10 +382,10 @@ impl World {
             .or_default() += 1;
         self.looks.insert(look);
         let Some(session) = self.living_session(at) else {
-            let nothing = Happening::Looked(look, None);
+            let nothing = Happening::Looked(look, None, None);
             return self.put(self.now() + self.delay, nothing);
         };
-        self.put(self.now() + time, Happening::Looked(look, None));
+        self.put(self.now() + time, Happening::Looked(look, None, None));
         if self.looks_get_lost {
             return;
         }
@@ -405,20 +423,25 @@ impl World {
                 Some(Conduct::Hangs) => return,
                 Some(Conduct::RefusesReadings(_)) => answer = refused("busy"),
                 Some(Conduct::LosesReadings) => {
-                    return self.put(back, Happening::Looked(look, None));
+                    return self.put(back, Happening::Looked(look, None, None));
                 }
                 Some(Conduct::GarbledAnswers) => answer = Answer::Body(b"[{".to_vec()),
                 Some(Conduct::Slow(span) | Conduct::LongAnswers(span)) => back += span,
                 _ => {}
             }
-            self.put(back, Happening::Looked(look, Some(answer)));
+            self.put(back, Happening::Looked(look, Some(answer), Some(session)));
         }
     }
 
-    pub fn has_looked(&mut self, look: LookNumber, answer: Option<Answer>) {
+    pub fn has_looked(
+        &mut self,
+        look: LookNumber,
+        answer: Option<Answer>,
+        session: Option<SessionId>,
+    ) {
         // The first word about it counts.
         if self.looks.remove(&look) {
-            self.report(Report::Looked(look, answer));
+            self.report(Report::Looked(look, answer, session));
         }
     }
 }

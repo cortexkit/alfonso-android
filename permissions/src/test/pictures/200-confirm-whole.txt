@@ -1,6 +1,6 @@
-sheet “Confirm these permissions?”  0,199 360x621
-heading “Confirm these permissions?”  22,225 239.3x25
-    22,225 239.3x25 Confirm these permissions?
+sheet “Confirm these 2 permissions?”  0,199 360x621
+heading “Confirm these 2 permissions?”  22,225 255x25
+    22,225 255x25 Confirm these 2 permissions?
 text “Juniper may use Gmail.”  32,280 145.3x20
     32,280 145.3x20 Juniper may use Gmail.
 text “Juniper may send email with Gmail to anyone.”  32,306 284.3x20

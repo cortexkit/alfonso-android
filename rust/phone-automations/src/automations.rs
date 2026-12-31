@@ -368,6 +368,19 @@ impl Automations {
         }
     }
 
+    /// Reads the computer's overview afresh when shown. An earlier read or watch cannot update it after this request.
+    pub fn refresh_overview(&mut self, computer: &ComputerKey) {
+        let Some(lane) = self.lane_mut(computer) else {
+            return;
+        };
+        let (read, watch) = lane.refresh_overview();
+        if let Some(read) = read {
+            self.asks.remove(&read);
+        }
+        self.closed.extend(watch);
+        self.changed();
+    }
+
     /// Opens the sheet of one automation. Returns `false` if nothing is known of it.
     pub fn open(&mut self, key: &AutomationKey) -> bool {
         let row = self.row(key).cloned();
@@ -744,6 +757,12 @@ impl Automations {
     /// The next [`take`](Self::take) brings all lines.
     pub fn start_over(&mut self) {
         self.screen.start_over();
+    }
+
+    /// The pending restore review for this automation, as reported by its computer's last overview.
+    pub fn restore_row(&self, key: &AutomationKey) -> Option<&automation_review::Row> {
+        let list = self.lane(&key.computer)?.list.as_ref()?;
+        list.rows.get(&key.id)?.restore.as_ref()
     }
 
     /// The row of an automation by the last word of its computer, also of one that was removed there.

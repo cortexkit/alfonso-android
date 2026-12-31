@@ -11,6 +11,7 @@ use std::{
     sync::Arc,
 };
 
+use alfonso_chat::transcript::FonsoPaused;
 use phone_causes::{Language, Names, Of, View};
 use phone_details::{
     Card, ClosedAsk, Details, Event, First, Habits, KindChoice, Next, Older, Request, RequestId,
@@ -49,7 +50,7 @@ const NOT_UNDERSTOOD: &str = "invalid_request";
 /// What is new on the page of a Fonso's history. Three lists are finished, and the screen shows one of them.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DetailsNews {
-    /// The work that the Fonso has given to others: what runs, then what is paused, then everything else.
+    /// The work that the Fonso has given to others: what runs, what waits to start, what is paused, then everything else.
     pub work: ListChange<WorkLine>,
     /// The open questions, and what else waits for the person at this Fonso, in the order of the bell.
     pub open: ListChange<NeedsRow>,
@@ -75,6 +76,8 @@ pub struct WorkLine {
 pub enum WorkPart {
     /// It's open, and nobody has paused it.
     Running,
+    /// It is waiting to start.
+    Waiting,
     /// Somebody has paused it.
     Paused,
     /// Everything else, by [day](WorkRow::day).
@@ -163,9 +166,10 @@ pub struct WorkFacts {
     pub list: ListFacts,
     pub kinds: Vec<KindChoice>,
     pub chosen: Option<WorkKind>,
-    pub runs: Option<u32>,
+    pub active: Option<u32>,
     pub running_count: Option<u32>,
     pub paused_count: Option<u32>,
+    pub waiting_count: Option<u32>,
 }
 
 /// How a list stands.
@@ -312,6 +316,14 @@ struct History {
 }
 
 impl History {
+    fn turn_paused(&self) -> Option<(&ComputerKey, FonsoPaused)> {
+        if self.has_moved || self.from != self.read_from {
+            None
+        } else {
+            self.read_from.as_ref().zip(self.details.turn_paused())
+        }
+    }
+
     fn new(number: u64, fonso: FonsoId, from: Option<ComputerKey>) -> Self {
         Self {
             number,
@@ -390,6 +402,13 @@ pub(crate) struct Histories {
 }
 
 impl Histories {
+    pub(crate) fn turn_paused(&self, fonso: &FonsoId) -> Option<(&ComputerKey, FonsoPaused)> {
+        self.all
+            .iter()
+            .find(|it| it.details.fonso() == fonso)?
+            .turn_paused()
+    }
+
     pub(crate) fn still_reads_from(&self, fonso: &FonsoId, computer: &ComputerKey) -> bool {
         self.all.iter().any(|history| {
             history.details.fonso() == fonso
@@ -832,7 +851,7 @@ impl DetailsPage {
             same_again: false,
         });
         if mem::take(&mut self.is_stale) || cause_place_changed {
-            self.make_lists(&history.details, view.as_ref());
+            self.make_lists(&history.details, view.as_ref(), now.real);
         } else if open_changed {
             self.beside.1 = self.make_closed(&history.details);
         }
@@ -858,23 +877,32 @@ impl DetailsPage {
             _ => None,
         };
         let fails_at = fails_at.map(|(at, _)| at).filter(|at| *at > now.steady);
-        self.look_again_at = fresh_until.into_iter().chain(fails_at).min();
+        let detail_pause = history.turn_paused().and_then(|(computer, pause)| {
+            (holder.map(|holder| holder.key) == Some(computer)).then_some(pause)
+        });
+        let row = row.map(|row| {
+            home::home_row(
+                row,
+                &phone.computers,
+                phone.faces,
+                phone.unsent,
+                phone.seen_failures,
+                (now.real, language),
+                detail_pause,
+            )
+        });
+        self.look_again_at = fresh_until
+            .into_iter()
+            .chain(fails_at)
+            .chain(home::detail_pause_wake(row.as_ref(), detail_pause, now))
+            .min();
         let (work, closed, timeline) = self.beside.clone();
         let card = self
             .card
             .as_ref()
             .and_then(|key| history.details.card_in(key, view.as_ref()));
         self.work.set_facts(DetailsFacts {
-            row: row.map(|row| {
-                home::home_row(
-                    row,
-                    &phone.computers,
-                    phone.faces,
-                    phone.unsent,
-                    phone.seen_failures,
-                    now.real,
-                )
-            }),
+            row,
             work,
             closed,
             timeline,
@@ -888,10 +916,11 @@ impl DetailsPage {
         });
     }
 
-    fn make_lists(&mut self, details: &Details, view: Option<&View<'_>>) {
-        let work = details.work_in(view);
+    fn make_lists(&mut self, details: &Details, view: Option<&View<'_>>, real: Millis) {
+        let work = details.work_in(view, real);
         let line = |part| move |row| WorkLine { part, row };
         let lines = (work.running.into_iter().map(line(WorkPart::Running)))
+            .chain(work.waiting.into_iter().map(line(WorkPart::Waiting)))
             .chain(work.paused.into_iter().map(line(WorkPart::Paused)))
             .chain(work.others.into_iter().map(line(WorkPart::Other)));
         self.work.set_rows(lines.collect());
@@ -907,9 +936,10 @@ impl DetailsPage {
             },
             kinds: work.kinds,
             chosen: work.chosen,
-            runs: work.runs,
+            active: work.active,
             running_count: work.running_count,
             paused_count: work.paused_count,
+            waiting_count: work.waiting_count,
         };
         let of_events = ListFacts {
             first: timeline.first,

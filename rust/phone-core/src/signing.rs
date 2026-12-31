@@ -176,6 +176,10 @@ impl Part {
         self.step == Step::Done
     }
 
+    fn stopped_after_last_try(&self) -> bool {
+        self.step == Step::Stopped(Again::WithACard) && self.vain >= TRIES
+    }
+
     fn begins_again(&mut self, now: Millis) {
         self.step = Step::Due(now);
         self.vain = 0;
@@ -363,6 +367,31 @@ impl Signers {
         self.has_asked_for_deposit &= self.deposit.is_some();
     }
 
+    pub fn own_device(&self) -> Option<&str> {
+        self.own_device.as_deref()
+    }
+
+    pub fn own_key(&self) -> Option<&OwnKey> {
+        match &self.key {
+            Key::There(key) => Some(key),
+            _ => None,
+        }
+    }
+
+    pub fn status_needs_fallback(&self, number: Number, is_absent: bool) -> bool {
+        match self.key {
+            Key::NotKnown => false,
+            Key::There(_) => {
+                is_absent
+                    || self
+                        .sessions
+                        .get(&number)
+                        .is_some_and(|its| its.at_computer.stopped_after_last_try())
+            }
+            Key::NoScreenLock | Key::NoFinger | Key::NoSensor | Key::Failed => true,
+        }
+    }
+
     pub fn deposit_key(&mut self, key: Option<[u8; 32]>) {
         self.deposit = key;
     }
@@ -540,19 +569,16 @@ impl Signers {
     // What came of it
 
     /// The answer to a look, or that there is none.
-    pub fn looked(&mut self, number: Number, run: Run, answer: Option<Answer>, now: Millis) {
+    pub fn looked(&mut self, number: Number, run: Run, said: Option<ConsentKey>, now: Millis) {
         let (Some(session), Key::There(key)) = (self.sessions.get_mut(&number), &self.key) else {
             return;
         };
         if session.run != run {
             return;
         }
-        let said = match &answer {
-            Some(Answer::Body(body)) => read_consent_key(body).ok(),
-            Some(Answer::Refused { .. }) | None => None,
-        };
         let Some(said) = said else {
-            return is_in_vain(&mut session.at_computer, NotHere::NotAccepted, now);
+            is_in_vain(&mut session.at_computer, NotHere::NotAccepted, now);
+            return;
         };
         let Some(facts) = facts_of(&said, &session.computer, self.own_device.as_deref()) else {
             // It speaks of another computer or another phone. A signature with such facts would be worth nothing.
@@ -692,7 +718,7 @@ impl Signers {
                 continue;
             };
             for part in [&mut session.at_computer, &mut session.at_vault] {
-                if part.step == Step::Stopped(Again::WithACard) && part.vain >= TRIES {
+                if part.stopped_after_last_try() {
                     part.step = Step::Due(now.saturating_add(PAUSE_WITH_A_CARD));
                 }
             }
@@ -794,6 +820,13 @@ impl Signers {
     /// How far the clock of this computer is ahead of the steady one.
     pub fn clock(&self, number: Number) -> Option<Millis> {
         self.clocks.get(&number).map(|clock| clock.ahead())
+    }
+}
+
+pub(crate) fn read_status(answer: Option<Answer>) -> Option<ConsentKey> {
+    match answer {
+        Some(Answer::Body(body)) => read_consent_key(&body).ok(),
+        Some(Answer::Refused { .. }) | None => None,
     }
 }
 

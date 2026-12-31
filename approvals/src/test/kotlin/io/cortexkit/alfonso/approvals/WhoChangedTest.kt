@@ -63,6 +63,20 @@ class WhoChangedTest : AllowingTest() {
     @Test fun `somebody that this phone doesn't know asks`() = looks("asker-not-known-here", listOf(Display.Light, Display.Large)) { Shown(siteForUnknown) }
     @Test fun `the file of a project`() = looks("project", changedSetting(cedar, NoDoes.LeavesTheFile))
 
+    @Test
+    fun `declining without a file action never promises to undo a change`() {
+        val page = changedSetting(cedar, NoDoes.NotSaid)
+        for (display in listOf(Display.Light, Display.Large, Display.Small)) {
+            val heard = ArrayList<OnApproval>()
+            screen({ Shown(page, heard::add) }, display) {
+                draw()
+                onNodeWithText("Undo the change", substring = true).assertDoesNotExist()
+                onNodeWithText("Don’t use the new settings").assertIsDisplayed().performTouchInput { click() }
+                assertEquals(listOf<OnApproval>(OnApproval.Tap(Tap(page.version, page.choices, "decline"))), heard)
+            }
+        }
+    }
+
     /** Several long ones, so that the last can't be on the first screen. */
     private val many = ChangedBy(mapleAtLength.authors + mapleAtLength.authors + cedar.authors, others = true)
 

@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-history/src/rows.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-history/src/rows.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.history
 
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -383,7 +383,7 @@ data class Deletion(
 
 /** How far deleting is. */
 sealed interface Deleting {
-    /** Android asks the person who they are. Nothing was sent. */
+    /** The phone asks the person who they are. Nothing was sent. */
     data object Verifying : Deleting
 
     /** It's on its way. */

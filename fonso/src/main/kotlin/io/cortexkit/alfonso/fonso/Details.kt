@@ -91,6 +91,7 @@ import io.cortexkit.alfonso.ui.things.TroubleCopyDetails
 import io.cortexkit.alfonso.ui.things.TroubleLines
 import io.cortexkit.alfonso.ui.things.TroubleLook
 import io.cortexkit.alfonso.ui.things.WaitsCard
+import io.cortexkit.alfonso.ui.things.say as sayShared
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.Clock
@@ -196,7 +197,7 @@ private fun TheTabs(on: Shows, hasShells: Boolean, details: Details?, shells: Sh
     Shows.entries.filter { it != Shows.Shells || hasShells }.map { one ->
         val name = say(one.tab?.let(DetailsWords::tab) ?: Sentence(R.string.shells_tab, null, emptyList()))
         val count = when (one) {
-            Shows.Work -> details?.facts?.work?.runs
+            Shows.Work -> details?.facts?.work?.active
             Shows.Asks -> details?.open?.size?.toLong()
             Shows.Timeline -> null
             Shows.Shells -> shells?.list?.runs
@@ -216,15 +217,22 @@ private fun PageScope.work(details: Details, clock: Clock, reads: ((Transcript) 
         Chips(
             kinds.mapIndexed { at, kind ->
                 val name = say(DetailsWords.choice(kind))
-                facts.kinds.getOrNull(at - 1)?.running?.takeIf { it > 0 }?.let { name + own(it.toString()) } ?: name
+                facts.kinds.getOrNull(at - 1)?.active?.takeIf { it > 0 }?.let { name + own(it.toString()) } ?: name
             },
             setOf(kinds.indexOf(facts.chosen)), { does(OnDetails.Choose(kinds[it])) }, isFilter = true,
         )
     }
-    for (part in listOf(WorkPart.Running, WorkPart.Paused)) {
+    for (part in WorkPart.entries) {
+        val heading = DetailsWords.part(part) ?: continue
         val lines = details.work.filter { it.part == part }
         if (lines.isEmpty()) continue
-        DetailsWords.part(part)?.let { section(say(it), if (part == WorkPart.Running) facts.runningCount else facts.pausedCount) }
+        val count = when (part) {
+            WorkPart.Running -> facts.runningCount
+            WorkPart.Waiting -> facts.waitingCount
+            WorkPart.Paused -> facts.pausedCount
+            WorkPart.Other -> null
+        }
+        item("work section $part", "section") { Section(say(heading), count) }
         rowsCard(lines, { it.key.toString() }) { OfWork(it.row, reads, does) }
     }
     byDay(details.work.filter { it.part == WorkPart.Other }, "work", clock, { it.row.day }) { lines -> rowsCard(lines, { it.key.toString() }) { OfWork(it.row, reads, does) } }
@@ -293,12 +301,17 @@ private fun OfWork(row: WorkRow, reads: ((Transcript) -> Unit)?, does: (OnDetail
         if (row.doing == Doing.Running && time != null) time else Timed(doing.words.then(time?.words), earliest(doing.changesAt, time?.changesAt))
     }
     val isDone = row.doing == Doing.Ended(How.Done)
+    val wait = row.launchWait
+    val supporting = wait?.reasons?.map { sayShared(it) }.orEmpty()
+    val retry = wait?.nextTry?.let { timed { now -> DetailsWords.nextTry(it, now, clock) } }
+    val standing = if (wait == null) row.doing.shown() else Stands.Waits
     JobRow(
-        row.key.kind.sign, row.title?.let { own(it.text) } ?: say(DetailsWords.kind(row.key.kind)), if (isDone || said == null) null else Standing(row.doing.shown(), said),
+        row.key.kind.sign, row.title?.let { own(it.text) } ?: say(DetailsWords.kind(row.key.kind)), if (isDone || said == null) null else Standing(standing, said),
         { does(OnDetails.Card(row.key)) }, aside = if (isDone) said else null, badge = if (row.doing is Doing.Ended) null else row.model?.let { own(it.name) },
         over = DetailsWords.of(row)?.let { say(it) }, value = row.score?.let { say(DetailsWords.points(it)) }, below = row.below.toInt(),
         // The computer's prose can be arbitrarily long. A sentence of our own must fit in full.
         standingLines = if (row.trouble != null || row.failure == null) Int.MAX_VALUE else 1,
+        supporting = if (retry == null) supporting else supporting + retry,
     )
     val live = row.transcript?.takeIf { row.doing == Doing.Running }
     if (live != null && reads != null) Box(Modifier.padding(start = (62 + 20 * row.below.toInt()).dp, end = 16.dp, bottom = 10.dp)) {

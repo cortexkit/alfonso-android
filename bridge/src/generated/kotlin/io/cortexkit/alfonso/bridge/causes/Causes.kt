@@ -96,4 +96,7 @@ sealed interface Leads {
         /** Which Fonso. */
         val fonso: String,
     ) : Leads
+
+    /** The list, never the computer that sent the checklist. */
+    data object Computers : Leads
 }

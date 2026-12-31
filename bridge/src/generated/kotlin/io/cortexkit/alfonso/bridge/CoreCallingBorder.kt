@@ -32,10 +32,33 @@ sealed interface OnCall {
     /**
      * The person has tapped the phone beside this Fonso's name, or "Try again". The number is a new one.
      *
-     * A recording that runs is cut off by it, and its strip offers what was said. [Refused.NotNow] while another call
-     * is there or the phone is leaving its account.
+     * A recording stops only when Android is to prepare the call. The recorded part is still available in the chat's
+     * input area. [Refused.NotNow] while another call is there or the phone is leaving its account.
+     *
+     * Only the route is looked up first. If it goes to a provider that the person hasn't agreed to yet,
+     * [CallsFacts.asks] has the question, and only [OnCall.Agree] with the same number and provider lets the call go
+     * on.
      */
     data class Begin(val fonso: FonsoId) : OnCall
+
+    /**
+     * "Agree and call", in the answer to [CallsFacts.asks], with [CallConsent.provider] as the person has read it. A
+     * second one, and one to a question that is over or about another provider, does nothing. The computer's setting is
+     * looked at once more then: if it leads to yet another provider, the next question comes under the same number.
+     */
+    data class Agree(val text: String) : OnCall
+
+    /**
+     * "Not now", with [CallConsent.provider] as the person has read it. Like [OnCall.Agree] it only answers this very
+     * question.
+     */
+    data class Decline(val text: String) : OnCall
+
+    /**
+     * Leaving the page while only the provider is being checked. This does not end a call that goes on, but no question
+     * comes up for it.
+     */
+    data object NotNow : OnCall
 
     /** "End call". */
     data object HangUp : OnCall
@@ -234,8 +257,31 @@ data class CallsFacts(
      * to it.
      */
     val call: CallPage?,
+    /**
+     * The question after the computer has chosen a supported provider, but before any media or chat preparation. It
+     * goes away by itself when the call couldn't begin any more or the app isn't in front.
+     */
+    val asks: CallConsent?,
     /** The phone stands beside the names of these Fonsos. There's none while a call is there. */
     val canBeCalled: List<FonsoId>,
+)
+
+/**
+ * The privacy notice before the first call with a provider. Its agreement is kept for the current text, provider, phone
+ * and account.
+ */
+data class CallConsent(
+    /** The call that it's about, with the number of its [OnCall.Begin]. The answer needs the same. */
+    val call: CallNumber,
+    /** Whom the person calls. */
+    val fonso: FonsoId,
+    /** The company that would hear the call, by its name. The answer needs the same. */
+    val provider: String,
+    /**
+     * This provider can also receive what is new in the chat and on the board during the call. The notice has a
+     * sentence about it.
+     */
+    val getsUpdates: Boolean,
 )
 
 /**

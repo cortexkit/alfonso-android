@@ -67,12 +67,18 @@ pub struct Caller {
     pub hears_no_speech: bool,
     /// The person has Google's voices.
     pub is_google: bool,
+    /// The computer calls its provider like this, and not by the usual id.
+    pub named: Option<&'static str>,
+    /// It refuses a token for another kind of call than that of the voice, and names the right one.
+    pub corrects_the_kind: bool,
     pub board: Switchboard,
     pub line: Option<Line>,
     /// What the core has said last about what may leave.
     gate: Option<(Option<CallNumber>, bool, Millis)>,
     /// The orders in the order in which they came, since the process has begun.
     pub orders: Vec<CallOrder>,
+    /// What reached the computer, including the parameters, in the order it received them.
+    pub requests: Vec<Call>,
     /// Android says nothing about a new call until the person allows the microphone.
     pub asks_for_the_microphone: bool,
     last: u64,
@@ -104,7 +110,13 @@ pub fn is_of_calls(call: &Call) -> bool {
 
 impl Switchboard {
     /// The computer's answer. `now` is its own time of day.
-    fn answers(&mut self, at: At, call: &Call, is_google: bool, now: Millis) -> Answer {
+    fn answers(
+        &mut self,
+        at: At,
+        call: &Call,
+        (is_google, named): (bool, Option<&str>),
+        now: Millis,
+    ) -> Answer {
         let params: Value = serde_json::from_str(&call.params).expect("it's JSON");
         let id = params["call_id"].as_str().unwrap_or_default().to_owned();
         self.last += 1;
@@ -116,9 +128,10 @@ impl Switchboard {
             }})),
             "head_reader.end" => body(&json!({ "ended": true })),
             "route.select" => {
-                let provider = if is_google { "google" } else { "openai" };
+                let usual = if is_google { "google" } else { "openai" };
+                let provider = named.unwrap_or(usual);
                 body(
-                    &json!({ "decision_id": format!("d{number}"), "expires_at_ms": now, "engine": {
+                    &json!({ "decision_id": format!("d{number}"), "expires_at_ms": now + 600 * SECOND, "engine": {
                         "model": "voices-1", "module": "colliculus", "provider": provider, "local": false,
                         "caller_local": false,
                     }}),
@@ -218,9 +231,27 @@ impl World {
 
     pub fn serves_a_call(&mut self, at: At, call: &Call) -> Answer {
         let now = self.real();
+        self.caller.requests.push(call.clone());
         self.notes_a_call(format!("  the computer hears {}", call.operation));
         let is_google = self.caller.is_google;
-        self.caller.board.answers(at, call, is_google, now)
+        let kind = if is_google {
+            "gemini_live"
+        } else {
+            "openai_live"
+        };
+        if self.caller.corrects_the_kind
+            && call.operation == "realtime.token"
+            && !call.params.contains(kind)
+        {
+            let detail = json!({ "class": "permanent", "protocol": kind });
+            return Answer::Refused {
+                code: "protocol_unsupported".into(),
+                detail: Some(detail.to_string().into_bytes()),
+                message: None,
+            };
+        }
+        let voice = (is_google, self.caller.named);
+        self.caller.board.answers(at, call, voice, now)
     }
 
     /// The phone has heard the end of a change. After the answer to an end it may never say that end again.

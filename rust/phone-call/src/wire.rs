@@ -213,16 +213,21 @@ pub(crate) fn is_granted(bytes: &[u8], call: &str, fonso: &str) -> bool {
 pub(crate) struct Engine {
     pub decision: String,
     pub model: String,
-    /// Whose voices these are, as far as the provider's name says it.
-    pub kind: Kind,
+    /// The company that hears the call, by its name.
+    pub provider: String,
+    /// The kinds of calls that this provider has. The first one is what the phone asks for.
+    pub kinds: &'static [Kind],
+    pub expires_at: Option<Millis>,
 }
 
-/// Reads which model speaks. `None` when it's no engine of the computer's Voice and Media, which alone can begin a call.
+/// Reads which model speaks. `None` when it's no engine of the computer's Voice and Media, which alone can begin a call, and when its provider
+/// isn't one of those that this version can talk with. One without a name could be anybody.
 pub(crate) fn read_engine(bytes: &[u8]) -> Option<Engine> {
     #[derive(Deserialize)]
     struct Selected {
         decision_id: String,
         engine: Its,
+        expires_at_ms: Option<Millis>,
     }
     #[derive(Deserialize)]
     struct Its {
@@ -231,21 +236,29 @@ pub(crate) fn read_engine(bytes: &[u8]) -> Option<Engine> {
         provider: Option<String>,
         #[serde(default)]
         caller_local: bool,
+        #[serde(default)]
+        local: bool,
     }
     let Selected {
         decision_id,
         engine,
+        expires_at_ms,
     } = body(bytes).and_then(object)?;
-    let is_ours = engine.module == COLLICULUS && !engine.caller_local;
+    let provider = engine.provider?;
+    let kinds: &[Kind] = match provider.as_str() {
+        // Computers have two names for OpenAI's voices.
+        "openai" | "openai-platform" => &[Kind::OpenAi],
+        "google" => &[Kind::Google],
+        _ => return None,
+    };
+    let is_ours = engine.module == COLLICULUS && !engine.caller_local && !engine.local;
     let is_whole = !decision_id.is_empty() && !engine.model.is_empty();
     (is_ours && is_whole).then_some(Engine {
         decision: decision_id,
         model: engine.model,
-        kind: if engine.provider.as_deref() == Some("google") {
-            Kind::Google
-        } else {
-            Kind::OpenAi
-        },
+        provider: phone_causes::company(&provider),
+        kinds,
+        expires_at: expires_at_ms,
     })
 }
 

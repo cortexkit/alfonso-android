@@ -4,11 +4,11 @@ use std::collections::BTreeSet;
 use std::sync::Mutex;
 
 use phone_changes::{
-    AgreeToPost, AnswerQuestion, Answers, ApplyPlan, Approve, Call, Clarify, ClearDnd, ComputerId,
-    CreateRoom, Dismiss, EarlierMove, End, EndRoom, Invite, Keep, KeepForLater, Kind, Leave,
-    Member, Model, MuteScope, MuteTime, NotBrought, OfAFeature, Order, Owed, Photo, Remove, Revoke,
-    RunCommand, SavedReset, SetDnd, StartMove, Stop, StopMove, Tap, Unmute, UseSavedReset, When,
-    Whom, Why,
+    AgreeToPost, AllRead, AnswerQuestion, Answers, ApplyPlan, Approve, Call, Clarify, ClearDnd,
+    ComputerId, CreateRoom, Dismiss, EarlierMove, End, EndRoom, HowRead, Invite, Keep,
+    KeepForLater, Kind, Leave, Member, Model, MuteScope, MuteTime, NotBrought, OfAFeature, Order,
+    Owed, Photo, PublishPermission, Remove, Revoke, RunCommand, SavedReset, SetDnd, StartMove,
+    Stop, StopMove, Tap, Unmute, UseSavedReset, When, Whom, Why,
 };
 use serde_json::json;
 
@@ -168,6 +168,9 @@ fn any_tap(world: &mut World, computer: ComputerId) {
             Kind::Revoke => Tap::Revoke(Revoke {
                 params: raw(&json!({"module": "claustrum", "id": words})),
             }),
+            Kind::PublishPermission => Tap::PublishPermission(PublishPermission {
+                params: raw(&json!({"containers_b64url": [words]})),
+            }),
             // Each is about an account of its own. How several get on with each other is played in `phone-quotas`, whose page offers them.
             Kind::UseSavedReset => {
                 let reset = SavedReset {
@@ -193,6 +196,7 @@ fn any_tap(world: &mut World, computer: ComputerId) {
                     lane => Order::feature("small", &lane.to_string()),
                 },
                 check: chance.then_some(120 * SECOND),
+                once: false,
             }),
         }
     });
@@ -200,7 +204,13 @@ fn any_tap(world: &mut World, computer: ComputerId) {
 
 fn any_owed(random: &mut Random) -> Owed {
     let notice = random.below(15) as i64;
-    match random.below(6) {
+    match random.below(7) {
+        // A later moment has all that an earlier one has.
+        6 => Owed::NoticesRead(AllRead {
+            through: notice,
+            unread: (0..=notice).rev().collect(),
+            how: HowRead::AtOnce,
+        }),
         0 => Owed::NoticeDismissed { notice },
         3 => Owed::PostSettled {
             room: "rm_0".into(),

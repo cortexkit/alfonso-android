@@ -47,6 +47,7 @@ impl LibraryStore {
         let are_first = wanted.starts_with(&stay);
         self.sent.write(|transaction| {
             transaction.execute("DELETE FROM account", [])?;
+            transaction.execute("DELETE FROM checklists", [])?;
             if membership.signed_in {
                 let query = "INSERT INTO account (id, content) VALUES (1, ?1)";
                 transaction.execute(query, [&sealed])?;

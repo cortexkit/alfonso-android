@@ -420,6 +420,34 @@ fn a_project_names_the_folder_the_fonso_works_in() {
 }
 
 #[test]
+fn a_restored_chat_and_a_failed_first_start_have_distinct_causes() {
+    let samples = json(sample!("not-confirmed-here-0111/samples.json"));
+    for (case, expected) in [
+        ("computer-replaced", Some("computer_replaced")),
+        ("chat-missing", Some("restored_chat_missing")),
+        ("residence-pending", Some("residence_pending")),
+        ("works-again", None),
+        ("first-start-failed", None),
+    ] {
+        let detail = &samples[format!("details-{case}")];
+        let id = detail["request"]["params"]["agentId"].as_str().unwrap();
+        let list = whole(&samples[format!("fleet-{case}")]["reply"]["result"]);
+        let held = list.rows()[id].held.as_ref();
+        if case == "chat-missing" {
+            let row = &list.rows()[id];
+            assert!(row.residence.is_none());
+            assert!(row.released_here.as_ref().unwrap().end_confirmed);
+            assert_eq!(detail["reply"]["result"]["status"]["retrying"], false);
+        }
+        assert_eq!(held.is_some(), case != "works-again");
+        assert_eq!(held.and_then(|it| it.admission_reason.as_deref()), expected);
+        if let Some(held) = held {
+            assert_eq!(held.code, detail["reply"]["result"]["status"]["code"]);
+        }
+    }
+}
+
+#[test]
 fn a_fonso_that_waits_for_a_permission_says_so_until_it_has_it() {
     let samples = json(sample!("held-for-module-v1/samples.json"));
     let row = |name: &str| {
@@ -427,11 +455,11 @@ fn a_fonso_that_waits_for_a_permission_says_so_until_it_has_it() {
         FleetRow::clone(list.rows().values().next().expect("a Fonso"))
     };
     let waits = Held {
+        admission_reason: None,
         state: HeldState::Waiting,
         code: "waiting_for_permission".to_owned(),
-        text:
-            "This Fonso needs the module key-guard in its chat. Allow it on the card in Approvals."
-                .to_owned(),
+        text: "This Fonso needs key-guard in its chat. Allow it on the card in Approvals."
+            .to_owned(),
         card_id: Some("el_00000000000000000001".to_owned()),
     };
     assert_eq!(row("fleet-waiting-for-permission").held, Some(waits));

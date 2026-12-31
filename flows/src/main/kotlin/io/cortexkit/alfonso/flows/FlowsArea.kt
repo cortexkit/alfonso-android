@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import io.cortexkit.alfonso.bridge.ApprovalId
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -18,6 +19,8 @@ import io.cortexkit.alfonso.bridge.automations.View
 import io.cortexkit.alfonso.bridge.automations.Which
 import io.cortexkit.alfonso.bridge.features.AutomationsPage
 import io.cortexkit.alfonso.bridge.features.OnAutomations
+import io.cortexkit.alfonso.bridge.features.ReviewAction
+import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.things.TroubleActions
 
 /** Where the pages of the flows lead. */
@@ -29,6 +32,9 @@ sealed interface ToFlows {
 
     /** The place for a key that a flow on this computer waits for. It lies over the sheet of the flow. */
     data class AddKey(val computer: ComputerKey, val key: KeyNeeded) : ToFlows
+
+    /** The request this computer filed because resuming the automation requires fresh approval. */
+    data class Approval(val computer: ComputerKey, val id: ApprovalId) : ToFlows
 }
 
 /** The list with nothing narrowed. The whole area begins here. */
@@ -43,6 +49,9 @@ val allFlows = View.Groups("", Filter(Which.All, null))
 @Stable
 class LastFlows {
     private val pages = HashMap<Any, AutomationsPage>()
+
+    /** The list has to show the review of this computer, because something on a page above it has led there. */
+    internal var leadsTo by mutableStateOf<ComputerKey?>(null)
 
     /** The page for what is looked at: the new one if it's about that, and otherwise the last one that was. */
     internal fun of(wanted: View, new: AutomationsPage?): AutomationsPage? {
@@ -75,16 +84,47 @@ fun FlowsArea(
     LaunchedEffect(wanted, isOnTop, core) { if (isOnTop) does(OnAutomations.Look(wanted)) }
     val shown = last.of(wanted, page)
     val names = rememberNames(shown, computers)
+    // Kept here, so that the list is where it was after a page of a review has lain over it.
+    val list = rememberPage()
+    var open by rememberSaveable(stateSaver = OpenReviewSaver) { mutableStateOf(null) }
+    val detail = if (wanted is View.Groups) open?.on(shown) else null
+    var hasOpened by remember(open) { mutableStateOf(false) }
+    // The core has closed it, because the review is another one or over. It must not come back by itself later.
+    LaunchedEffect(open, detail == null) { if (detail != null) hasOpened = true else if (hasOpened) open = null }
+    val leadsTo = last.leadsTo
+    LaunchedEffect(leadsTo, isOnTop) {
+        if (leadsTo == null || !isOnTop) return@LaunchedEffect
+        // The person may have come up here from the templates.
+        if (wanted is View.Templates) wanted = allFlows
+        if (wanted !is View.Groups) return@LaunchedEffect
+        open = null
+        val place = shown?.placeOfReview(leadsTo) ?: 0
+        if (place == 0) list.beginsAnew() else list.holds(ABOVE_REVIEWS + place, 0)
+        last.leadsTo = null
+    }
     when (val view = wanted) {
-        is View.Groups, is View.Templates -> FlowsScreen(view, shown, names, { wanted = it }, does, goes)
+        is View.Groups, is View.Templates -> {
+            val review = shown?.reviews?.find { it.computer == open?.computer }
+            if (detail == null || review == null) FlowsScreen(view, shown, names, list, actions, { wanted = it }, { open = it }, does, goes)
+            else ReviewDetailScreen(checkNotNull(open), detail, names, does, { review.presses(it, does) }) { open = null }
+        }
         is View.Group -> GroupScreen(shown, names, does, goes)
         is View.Template -> TemplateScreen(shown, names, does, goes)
         View.Removed -> RemovedScreen(shown, names, does, goes)
     }
     val sheet = shown?.sheet ?: return
     // While the page above it opens, this one can still have a sheet of before.
-    if (isOnTop) FlowSheet(sheet, shown, names, actions, does, goes)
+    if (isOnTop) FlowSheet(sheet, shown, names, actions, does, goes) { held ->
+        does(OnAutomations.CloseSheet)
+        val computer = held.key.computer
+        if (!held.isOnCard) shown.reviews.find { it.computer == computer }?.presses(ReviewAction.Refresh, does)
+        last.leadsTo = computer
+        if (wanted !is View.Groups) goes(ToFlows.Deeper(allFlows))
+    }
 }
+
+/** The switch between the lists and the search. */
+private const val ABOVE_REVIEWS = 2
 
 /** Only the list itself changes what it's about. The others are what they were opened with. */
 internal val ViewSaver = listSaver<View, Any?>(

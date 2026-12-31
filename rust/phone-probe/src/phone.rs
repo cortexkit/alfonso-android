@@ -13,12 +13,12 @@ use phone_all::{
     Artifacts, ArtifactsPage, Input, Journey, JourneyPage, OnArtifacts, OnJourney, Open,
     OpenArtifacts, OpenJourney, Page as Any,
 };
+use phone_core::chat_files::File as Attached;
 use phone_core::phone_alerts::Alerts;
 use phone_core::phone_approval::{Checked, NoCheck};
 use phone_core::phone_chat::Aim;
 use phone_core::phone_documents::Stored;
 use phone_core::phone_feature::{AndroidEnd, Feature as _};
-use phone_core::phone_files::File as Attached;
 use phone_core::phone_join::{self, Page, Refusal as No, Trouble};
 use phone_core::phone_question::DecimalMark;
 use phone_core::phone_record::Computer;

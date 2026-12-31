@@ -87,6 +87,9 @@ sealed interface Facts {
 
     /** A program that wants into the vault itself. */
     data class VaultAccess(val vaultAccess: io.cortexkit.alfonso.bridge.signed.VaultAccess) : Facts
+
+    /** A card reserved for giving a recovery key to another computer. */
+    data class RecoveryTransfer(val recoveryTransfer: io.cortexkit.alfonso.bridge.signed.RecoveryTransfer) : Facts
 }
 
 /** One way to say yes. */

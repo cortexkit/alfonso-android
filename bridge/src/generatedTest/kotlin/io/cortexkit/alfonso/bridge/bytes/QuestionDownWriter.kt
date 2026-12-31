@@ -11,6 +11,7 @@ import io.cortexkit.alfonso.bridge.flat.InQuestionAnsweringVariant as FlatInQues
 import io.cortexkit.alfonso.bridge.flat.InQuestionAttachment as FlatInQuestionAttachment
 import io.cortexkit.alfonso.bridge.flat.InQuestionAttachmentKind as FlatInQuestionAttachmentKind
 import io.cortexkit.alfonso.bridge.flat.InQuestionAttachmentKindVariant as FlatInQuestionAttachmentKindVariant
+import io.cortexkit.alfonso.bridge.flat.InQuestionAttachmentNews as FlatInQuestionAttachmentNews
 import io.cortexkit.alfonso.bridge.flat.InQuestionCan as FlatInQuestionCan
 import io.cortexkit.alfonso.bridge.flat.InQuestionCanceled as FlatInQuestionCanceled
 import io.cortexkit.alfonso.bridge.flat.InQuestionCanceledVariant as FlatInQuestionCanceledVariant
@@ -52,6 +53,7 @@ import io.cortexkit.alfonso.bridge.flat.InQuestionPhotos as FlatInQuestionPhotos
 import io.cortexkit.alfonso.bridge.flat.InQuestionPrevious as FlatInQuestionPrevious
 import io.cortexkit.alfonso.bridge.flat.InQuestionProblem as FlatInQuestionProblem
 import io.cortexkit.alfonso.bridge.flat.InQuestionProblemVariant as FlatInQuestionProblemVariant
+import io.cortexkit.alfonso.bridge.flat.InQuestionQuestionReviewNews as FlatInQuestionQuestionReviewNews
 import io.cortexkit.alfonso.bridge.flat.InQuestionRecipient as FlatInQuestionRecipient
 import io.cortexkit.alfonso.bridge.flat.InQuestionRecordedAnswer as FlatInQuestionRecordedAnswer
 import io.cortexkit.alfonso.bridge.flat.InQuestionRecordedAnswerVariant as FlatInQuestionRecordedAnswerVariant
@@ -84,6 +86,7 @@ import io.cortexkit.alfonso.bridge.question.Along as AlongOfQuestion
 import io.cortexkit.alfonso.bridge.question.Answering as AnsweringOfQuestion
 import io.cortexkit.alfonso.bridge.question.Attachment as AttachmentOfQuestion
 import io.cortexkit.alfonso.bridge.question.AttachmentKind as AttachmentKindOfQuestion
+import io.cortexkit.alfonso.bridge.question.AttachmentNews as AttachmentNewsOfQuestion
 import io.cortexkit.alfonso.bridge.question.Can as CanOfQuestion
 import io.cortexkit.alfonso.bridge.question.Canceled as CanceledOfQuestion
 import io.cortexkit.alfonso.bridge.question.CannotAnswer as CannotAnswerOfQuestion
@@ -112,6 +115,7 @@ import io.cortexkit.alfonso.bridge.question.PhotoRow as PhotoRowOfQuestion
 import io.cortexkit.alfonso.bridge.question.Photos as PhotosOfQuestion
 import io.cortexkit.alfonso.bridge.question.Previous as PreviousOfQuestion
 import io.cortexkit.alfonso.bridge.question.Problem as ProblemOfQuestion
+import io.cortexkit.alfonso.bridge.question.QuestionReviewNews as QuestionReviewNewsOfQuestion
 import io.cortexkit.alfonso.bridge.question.Recipient as RecipientOfQuestion
 import io.cortexkit.alfonso.bridge.question.RecordedAnswer as RecordedAnswerOfQuestion
 import io.cortexkit.alfonso.bridge.question.RecordedItem as RecordedItemOfQuestion
@@ -177,6 +181,7 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
         val previous = from.previous?.let { inQuestionPrevious(it) } ?: 0
         val silence = from.silence?.let { inQuestionSilence(it) } ?: 0
         val document = from.document?.let { inQuestionReviewedDocument(it) } ?: 0
+        val reviewNews = from.reviewNews?.let { inQuestionQuestionReviewNews(it) } ?: 0
         val waiting = inQuestionWaitingNotes(from.waiting)
         val proposal = from.proposal?.let { all.hiring.inHiringProposalPage(it) } ?: 0
         val answering = from.answering?.let { inQuestionAnswering(it) } ?: 0
@@ -202,6 +207,7 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInQuestionPage.addPrevious(to, previous)
         FlatInQuestionPage.addSilence(to, silence)
         FlatInQuestionPage.addDocument(to, document)
+        FlatInQuestionPage.addReviewNews(to, reviewNews)
         FlatInQuestionPage.addWaiting(to, waiting)
         FlatInQuestionPage.addProposal(to, proposal)
         FlatInQuestionPage.addAnswering(to, answering)
@@ -266,6 +272,7 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
         val mime = from.mime?.let { text(it) } ?: 0
         val pixels = from.pixels?.let { pairOfU32AndU32(it) } ?: 0
         val opens = from.opens?.let { inQuestionOpens(it) } ?: 0
+        val reviewNews = from.reviewNews?.let { inQuestionAttachmentNews(it) } ?: 0
         FlatInQuestionAttachment.startInQuestionAttachment(to)
         FlatInQuestionAttachment.addTitle(to, title)
         FlatInQuestionAttachment.addKind(to, kind)
@@ -273,6 +280,7 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
         from.bytes?.let { present { FlatInQuestionAttachment.addBytes(to, it) } }
         FlatInQuestionAttachment.addPixels(to, pixels)
         FlatInQuestionAttachment.addOpens(to, opens)
+        FlatInQuestionAttachment.addReviewNews(to, reviewNews)
         return FlatInQuestionAttachment.endInQuestionAttachment(to)
     }
 
@@ -322,6 +330,15 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInQuestionOpens.addText(to, text)
             FlatInQuestionOpens.endInQuestionOpens(to)
         }
+    }
+
+    fun inQuestionAttachmentNews(from: AttachmentNewsOfQuestion): Int {
+        val sentence = all.sentences.inSentencesSentence(from.sentence)
+        val opens = text(from.opens)
+        FlatInQuestionAttachmentNews.startInQuestionAttachmentNews(to)
+        FlatInQuestionAttachmentNews.addSentence(to, sentence)
+        FlatInQuestionAttachmentNews.addOpens(to, opens)
+        return FlatInQuestionAttachmentNews.endInQuestionAttachmentNews(to)
     }
 
     fun inQuestionKept(from: KeptOfQuestion): Int {
@@ -562,6 +579,15 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInQuestionAlong.addVariant(to, FlatInQuestionAlongVariant.Sent)
             FlatInQuestionAlong.endInQuestionAlong(to)
         }
+    }
+
+    fun inQuestionQuestionReviewNews(from: QuestionReviewNewsOfQuestion): Int {
+        val sentence = all.sentences.inSentencesSentence(from.sentence)
+        val review = from.review?.let { text(it.text) } ?: 0
+        FlatInQuestionQuestionReviewNews.startInQuestionQuestionReviewNews(to)
+        FlatInQuestionQuestionReviewNews.addSentence(to, sentence)
+        FlatInQuestionQuestionReviewNews.addReview(to, review)
+        return FlatInQuestionQuestionReviewNews.endInQuestionQuestionReviewNews(to)
     }
 
     fun inQuestionWaitingNotes(from: WaitingNotesOfQuestion): Int {

@@ -43,8 +43,11 @@ internal val Kind.keep: Keep
         -> Keep.Always
         // A hold of the button means something only to the core whose button it was, and a proof stays nowhere.
         is Kind.Account -> if (what is OnAccount.Delete || what == OnAccount.SetupAlertTapped) Keep.WithItsCore else Keep.Always
+        // A later core can assign the same number to a different phone removal.
+        is Kind.RemovePhone -> Keep.WithItsCore
         // It names the page of the record by the number that it has in this core. Its end has what was asked for.
         is Kind.OnRecord, Kind.CheckComputer -> Keep.WithItsCore
+        is Kind.ReportContent -> Keep.WithItsCore
         is Kind.Feature -> when (what) {
             is OnFeature.Input -> Keep.Never
             // A tap in the bell.
@@ -66,13 +69,13 @@ internal val Kind.isSecret: Boolean
     get() = when (this) {
         // A token, a code, or the text of a scanned code.
         is Kind.Joining -> true
-        is Kind.Answer -> true
+        is Kind.Answer, is Kind.ReportContent -> true
         // The same, for a sign-in to delete the account.
         is Kind.Account -> what is OnAccount.Delete
-        // Never put a work title or an artifact link's label in the restart note, even before the core answers the opening command.
+        // Never put a work title, an artifact link's label, or a path and a line of a call in the restart note, even before the core answers the opening command.
         is Kind.Open -> when (val page = page) {
             is OpenPage.Transcript -> true
-            is OpenPage.Document -> ((page.document as? OpenDocument.OnBoard)?.target as? Target.Artifact)?.words != null
+            is OpenPage.Document -> page.document is OpenDocument.InCall || ((page.document as? OpenDocument.OnBoard)?.target as? Target.Artifact)?.words != null
             else -> false
         }
         is Kind.OnPage -> (input as? PageInput.Approval)?.what is OnApproval.Send
@@ -80,7 +83,7 @@ internal val Kind.isSecret: Boolean
         is Kind.OnMessage, is Kind.AddFile, is Kind.RemoveFile, is Kind.ReadDraft, is Kind.Dock, is Kind.BellOrder,
         is Kind.OnDetails, is Kind.OnRoom, is Kind.Stage, is Kind.Unstage, is Kind.ReadStaged, is Kind.Share,
         Kind.ForgetLost, is Kind.Leave, is Kind.Unpair, Kind.KeysAgain, is Kind.Feature, is Kind.Voice, is Kind.Call, Kind.SendWhatWaits, is Kind.AlertsOf, is Kind.Clear,
-        is Kind.OnRecord, Kind.CheckComputer, Kind.Malformed, is Kind.Layout, is Kind.PhoneSpeech,
+        is Kind.OnRecord, Kind.CheckComputer, is Kind.RemovePhone, Kind.Malformed, is Kind.Layout, is Kind.PhoneSpeech,
         -> false
     }
 

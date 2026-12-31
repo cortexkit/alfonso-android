@@ -62,7 +62,7 @@ class VerifyTest : AllowingTest() {
         ),
     )
     private val sheet = Sheet(
-        id(3), "ab".repeat(32), "Approvals", rule, Scope.ThisDevice, steady + 281_000, Stage.Open, Approve.Works, Decline.Works, close = null, back = Back.Declines, failure = null, worksFrom = steady,
+        id(3), "ab".repeat(32), "Approvals", rule, Scope.ThisDevice, steady + 281_000, Stage.Open, keyNote = null, Approve.Works, Decline.Works, close = null, back = Back.Declines, failure = null, worksFrom = steady,
     )
     private val review = sheet.copy(
         askedBy = "Settings", scope = Scope.AllDevices, approve = Approve.ReadFirst, close = Close.WithoutAnswering,
@@ -96,6 +96,16 @@ class VerifyTest : AllowingTest() {
     @Test fun `it can't be shown`() = looks("verify-cannot-show", sheet.copy(asks = Asks.CannotBeShown, approve = Approve.Not))
     @Test fun `no screen lock`() = looks("verify-no-lock", sheet.copy(approve = Approve.NotHere(NotHere.NoScreenLock)))
     @Test fun `it's over`() = looks("verify-over", sheet.copy(stage = Stage.Over, approve = Approve.Waits, decline = Decline.Waits, close = Close.WithoutAnswering))
+
+    private fun keyStanding(line: String): Sheet {
+        fun sentence(value: String) = Sentence(Language.English, listOf(Piece.Words(value)))
+        val note = io.cortexkit.alfonso.bridge.approvalwords.Heading(sentence("Confirm this on home-pc"), sentence(line), null)
+        return sheet.copy(keyNote = note, approve = Approve.Not, decline = Decline.Not, close = Close.WithoutAnswering, back = Back.Closes)
+    }
+
+    @Test fun keyStandingWaits() = looks("verify-key-waits", keyStanding("home-pc hasn’t allowed approvals from this phone yet, so a yes from here doesn’t count."), listOf(Display.Light, Display.Large, Display.Small))
+
+    @Test fun keyStandingNotListed() = looks("verify-key-not-listed", keyStanding("home-pc doesn’t accept approvals from this phone, so a yes from here doesn’t count."), listOf(Display.Light, Display.Large, Display.Small))
 
     @Test
     fun `a request that can't be shown isn't said to wait for this phone alone`() = screen({ Shown(page(sheet.copy(asks = Asks.CannotBeShown, approve = Approve.Not))) }) {

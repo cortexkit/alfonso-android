@@ -275,6 +275,11 @@ impl FakeService {
         token(phone, &until)
     }
 
+    /// A token with which this phone belongs to another account. Only the phone's store ever takes it.
+    pub fn token_of_another_account(&self, phone: PublicKey) -> String {
+        token_for("01JOTHERACCT00000000000000", phone, FAR_AHEAD)
+    }
+
     /// This phone belongs to the account, without having joined it here.
     pub(super) fn has(&self, phone: &DeviceKeypair) {
         let signing_key = phone.public_key().expect("a key in memory works");
@@ -431,8 +436,12 @@ pub(super) fn pin(keys: &DeviceKeypair) -> AccountSigningKeyPin {
 
 /// A token for the open connection of this phone.
 pub(super) fn token(phone: PublicKey, until: &str) -> String {
+    token_for(ACCOUNT, phone, until)
+}
+
+fn token_for(account: &str, phone: PublicKey, until: &str) -> String {
     let claims = json!({
-        "account_id": ACCOUNT, "x25519_pubkey_hex": phone.to_hex(),
+        "account_id": account, "x25519_pubkey_hex": phone.to_hex(),
         "token_id": TOKEN, "token_version": "1", "expires_at_ms": until,
     });
     format!("{}.seal", URL_SAFE_NO_PAD.encode(claims.to_string()))

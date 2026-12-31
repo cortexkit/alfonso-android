@@ -10,6 +10,7 @@ import io.cortexkit.alfonso.bridge.automations.CameFrom as CameFromOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Card as CardOfAutomations
 import io.cortexkit.alfonso.bridge.automations.ComputerName as ComputerNameOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Details as DetailsOfAutomations
+import io.cortexkit.alfonso.bridge.automations.DurationBound as DurationBoundOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Facts as FactsOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Filter as FilterOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Fires as FiresOfAutomations
@@ -63,6 +64,7 @@ import io.cortexkit.alfonso.bridge.flat.InAutomationsCard as FlatInAutomationsCa
 import io.cortexkit.alfonso.bridge.flat.InAutomationsComputerName as FlatInAutomationsComputerName
 import io.cortexkit.alfonso.bridge.flat.InAutomationsDetails as FlatInAutomationsDetails
 import io.cortexkit.alfonso.bridge.flat.InAutomationsDetailsVariant as FlatInAutomationsDetailsVariant
+import io.cortexkit.alfonso.bridge.flat.InAutomationsDurationBound as FlatInAutomationsDurationBound
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFacts as FlatInAutomationsFacts
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFilter as FlatInAutomationsFilter
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFires as FlatInAutomationsFires
@@ -830,6 +832,15 @@ internal class AutomationsDownWriter(private val all: DownWriter, to: FlatBuffer
             from.within?.let { present { FlatInAutomationsParamKind.addWithin(to, it) } }
             FlatInAutomationsParamKind.endInAutomationsParamKind(to)
         }
+        is ParamKindOfAutomations.Duration -> {
+            val durationMin = inAutomationsDurationBound(from.min)
+            val durationMax = inAutomationsDurationBound(from.max)
+            FlatInAutomationsParamKind.startInAutomationsParamKind(to)
+            FlatInAutomationsParamKind.addVariant(to, FlatInAutomationsParamKindVariant.Duration)
+            FlatInAutomationsParamKind.addDurationMin(to, durationMin)
+            FlatInAutomationsParamKind.addDurationMax(to, durationMax)
+            FlatInAutomationsParamKind.endInAutomationsParamKind(to)
+        }
         is ParamKindOfAutomations.Other -> {
             val word = from.word?.let { text(it) } ?: 0
             FlatInAutomationsParamKind.startInAutomationsParamKind(to)
@@ -837,6 +848,13 @@ internal class AutomationsDownWriter(private val all: DownWriter, to: FlatBuffer
             FlatInAutomationsParamKind.addWord(to, word)
             FlatInAutomationsParamKind.endInAutomationsParamKind(to)
         }
+    }
+
+    fun inAutomationsDurationBound(from: DurationBoundOfAutomations): Int {
+        FlatInAutomationsDurationBound.startInAutomationsDurationBound(to)
+        FlatInAutomationsDurationBound.addCount(to, from.count)
+        FlatInAutomationsDurationBound.addUnit(to, from.unit.ordinal)
+        return FlatInAutomationsDurationBound.endInAutomationsDurationBound(to)
     }
 
     fun inAutomationsNote(from: NoteOfAutomations): Int = when (from) {

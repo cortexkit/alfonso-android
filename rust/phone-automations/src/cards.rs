@@ -2,7 +2,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use phone_merge::Millis;
+use phone_merge::{ComputerKey, Millis};
 
 use crate::{
     answer::Template,
@@ -72,8 +72,20 @@ impl Automations {
     /// The card of a row, from the last time if nothing on it has changed.
     pub(crate) fn made(&mut self, key: &AutomationKey, row: &Arc<Held>) -> Option<Made> {
         let lane = self.lane(&key.computer)?;
+        let from = self.card_from(lane, key, row);
+        let is_same = |made: &&Made| Arc::ptr_eq(&made.row, row) && made.from == from;
+        if let Some(made) = self.cards.0.get(key).filter(is_same) {
+            return Some(made.clone());
+        }
+        self.work.count(|work| work.cards += 1);
+        let made = Made::new(key, row, from);
+        self.cards.0.insert(key.clone(), made.clone());
+        Some(made)
+    }
+
+    fn card_from(&self, lane: &Lane, key: &AutomationKey, row: &Held) -> From {
         let tap = self.taps.get(key);
-        let from = From {
+        From {
             title: self.title_for(lane, row),
             fonso: (row.fonso().and_then(|id| self.fonsos.get(id))).map(|one| one.name.clone()),
             installer_name: row
@@ -85,15 +97,33 @@ impl Automations {
             says: tap.and_then(|tap| tap.says(row)),
             tapped: tap.and_then(|tap| tap.shown()),
             offer: offer(lane, row, tap),
-        };
-        let is_same = |made: &&Made| Arc::ptr_eq(&made.row, row) && made.from == from;
-        if let Some(made) = self.cards.0.get(key).filter(is_same) {
-            return Some(made.clone());
         }
-        self.work.count(|work| work.cards += 1);
-        let made = Made::new(key, row, from);
-        self.cards.0.insert(key.clone(), made.clone());
-        Some(made)
+    }
+
+    /// The held overview rows of one computer, in automation ID order regardless of the open page.
+    pub fn restore_rows(
+        &self,
+        computer: &ComputerKey,
+    ) -> Vec<(AutomationKey, Card, automation_review::Row)> {
+        let Some((lane, list)) = self
+            .lane(computer)
+            .and_then(|lane| Some((lane, lane.list.as_ref()?)))
+        else {
+            return Vec::new();
+        };
+        list.rows
+            .values()
+            .filter_map(|row| {
+                let restore = row.restore.as_ref()?;
+                let key = AutomationKey {
+                    computer: computer.clone(),
+                    id: row.id.clone(),
+                };
+                let from = self.card_from(lane, &key, row);
+                let card = Arc::unwrap_or_clone(Made::new(&key, row, from).card);
+                Some((key, card, restore.clone()))
+            })
+            .collect()
     }
 
     pub(crate) fn card(&mut self, key: &AutomationKey, row: &Arc<Held>) -> Option<Arc<Card>> {
@@ -264,7 +294,7 @@ fn standing(row: &Held, says: Option<&State>) -> Standing {
             Off::ByOwner => Standing::Paused {
                 by: row.owner.clone(),
             },
-            Off::Other => Standing::Paused { by: None },
+            Off::Other | Off::Resume(_) => Standing::Paused { by: None },
         },
         State::Pending => match (row.decline, off) {
             (Some(why), _) => Standing::NotInstalled(why),

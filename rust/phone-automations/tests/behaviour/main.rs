@@ -7,6 +7,7 @@ mod random;
 mod reading;
 mod recorded;
 mod removed;
+mod restore_review;
 mod searching;
 mod sheets;
 mod support;

@@ -40,9 +40,20 @@ impl From<phone_call::CallNumber> for CallNumber {
 pub enum OnCall {
     /// The person has tapped the phone beside this Fonso's name, or "Try again". The number is a new one.
     ///
-    /// A recording that runs is cut off by it, and its strip offers what was said. [`Refused::NotNow`](crate::Refused::NotNow) while
-    /// another call is there or the phone is leaving its account.
+    /// A recording stops only when Android is to prepare the call. The recorded part is still available in the chat's input area.
+    /// [`Refused::NotNow`](crate::Refused::NotNow) while another call is there or the phone is leaving its account.
+    ///
+    /// Only the route is looked up first. If it goes to a provider that the person hasn't agreed to yet, [`CallsFacts::asks`] has the
+    /// question, and only [`Agree`](Self::Agree) with the same number and provider lets the call go on.
     Begin(FonsoId),
+    /// "Agree and call", in the answer to [`CallsFacts::asks`], with [`CallConsent::provider`] as the person has read it. A second one, and
+    /// one to a question that is over or about another provider, does nothing. The computer's setting is looked at once more then: if it
+    /// leads to yet another provider, the next question comes under the same number.
+    Agree(String),
+    /// "Not now", with [`CallConsent::provider`] as the person has read it. Like [`Agree`](Self::Agree) it only answers this very question.
+    Decline(String),
+    /// Leaving the page while only the provider is being checked. This does not end a call that goes on, but no question comes up for it.
+    NotNow,
     /// "End call".
     HangUp,
     /// The person has switched the microphone off or on. It counts from the first sound on when the call is still connecting.
@@ -188,8 +199,24 @@ impl fmt::Debug for CallOrder {
 pub struct CallsFacts {
     /// The call that is being made or runs, or the last one as long as its page stays. Every page can show the way back to it.
     pub call: Option<CallPage>,
+    /// The question after the computer has chosen a supported provider, but before any media or chat preparation. It goes away by itself
+    /// when the call couldn't begin any more or the app isn't in front.
+    pub asks: Option<CallConsent>,
     /// The phone stands beside the names of these Fonsos. There's none while a call is there.
     pub can_be_called: Vec<FonsoId>,
+}
+
+/// The privacy notice before the first call with a provider. Its agreement is kept for the current text, provider, phone and account.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CallConsent {
+    /// The call that it's about, with the number of its [`OnCall::Begin`]. The answer needs the same.
+    pub call: CallNumber,
+    /// Whom the person calls.
+    pub fonso: FonsoId,
+    /// The company that would hear the call, by its name. The answer needs the same.
+    pub provider: String,
+    /// This provider can also receive what is new in the chat and on the board during the call. The notice has a sentence about it.
+    pub gets_updates: bool,
 }
 
 /// The page of a call, which is also what a bar over the other pages and Android's notification show.

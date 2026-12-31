@@ -3,6 +3,7 @@
 use std::fmt;
 use std::sync::Arc;
 
+use phone_approval::phone_signed::ChoiceGrant;
 pub use phone_approval::{Checked, NoCheck, SignEnd};
 use phone_causes::Reasons;
 pub use phone_changes::Call;
@@ -248,6 +249,28 @@ impl fmt::Debug for TapEnd {
     }
 }
 
+/// A checked grant for one tap. Its rows and the bytes behind them aren't for the record.
+#[derive(Clone, PartialEq, Eq)]
+pub struct TapGrant(Box<ChoiceGrant>);
+
+impl TapGrant {
+    /// Carry one checked choice without exposing it through the order's debug output.
+    pub fn new(grant: Box<ChoiceGrant>) -> Self {
+        Self(grant)
+    }
+
+    /// The checked choice. The signer still checks that a tap is enough and that it can sign now.
+    pub fn grant(&self) -> &ChoiceGrant {
+        &self.0
+    }
+}
+
+impl fmt::Debug for TapGrant {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("TapGrant(..)")
+    }
+}
+
 /// Something to do.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Order<O, P> {
@@ -288,12 +311,13 @@ pub enum Order<O, P> {
     /// can't be taken back, and forgetting it does nothing. For a [page of Android's](Self::Android) this only closes it, and its end still
     /// comes.
     Forget(Number),
-    /// This question mustn't leave any more. If it hasn't yet, it ends with [`Failure::NotSent`]. If it has, nothing happens, and it ends
-    /// as if nobody had said this. For a question that carries a yes of the person, when that yes doesn't count any more.
+    /// Withdraw a question or a [`TapOnce`](Self::TapOnce) that hasn't left yet. It still gets its end, as not sent if withdrawn.
     TakeBack(Number),
 
     /// Change something on a computer, because the person has tapped.
     Tap(Tap),
+    /// Make one attempt at a feature's own change. Any further attempt must come from another tap.
+    TapOnce(Tap),
     /// Have the person sign with the approval key. Only for a page that is open and in front.
     Sign {
         /// For the signature.
@@ -302,6 +326,18 @@ pub enum Order<O, P> {
         bytes: Vec<u8>,
         /// What Android's prompt says. Nothing in it comes from outside.
         sentence: Sentence,
+    },
+    /// Sign one everyday permission for the visible page using a second key already registered in this session.
+    /// Ends with [`Event::Signed`]. It never introduces a key or falls back to [`Self::Sign`].
+    SignByTap {
+        /// For the signature.
+        number: Number,
+        /// The computer where the person allows the permission.
+        computer: ComputerId,
+        /// The session with that computer at the press.
+        session: Session,
+        /// The checked choice that the person saw.
+        grant: TapGrant,
     },
     /// Tell the vault of this computer this phone's keys once more, after it has said `phone_not_registered`. The core does it by itself in
     /// each session, so nobody needs this before a vault has said that.
@@ -397,6 +433,12 @@ pub enum Order<O, P> {
     /// [named](crate::Feature::TELLS) is taken.
     Tells(Told),
 
+    /// Which approval-key surface this page shows. The core forgets it when the page closes.
+    ApprovalKeyFront(PageNumber, Option<(ComputerKey, approval_standing::Front)>),
+
+    /// The person tapped "Ask again" on this computer's page.
+    AskApprovalKeyAgain(PageNumber, ComputerKey),
+
     /// While this page is open, say in [`Facts::service_rules`](crate::Facts::service_rules) which rules of Service Connections on this
     /// computer can be removed. The core reads that computer's permissions for it, for as long as the app is in front. Ordering it again
     /// names another computer, or none as soon as the page doesn't show them any more. It also ends with the page.
@@ -411,6 +453,8 @@ pub enum Order<O, P> {
     ReadsRoom(RoomId, u64),
     /// Read the details of this work again, but only if its card is still open.
     ReadsWork(FonsoId, phone_views::WorkKey),
+    /// Share the artifacts feature's immutable read history with the question projections.
+    ReviewSeen(std::sync::Arc<phone_views::ReviewSeen>),
 
     /// A line for the app's record. Never a name, a word of an answer or anything else that is private.
     Note(String),

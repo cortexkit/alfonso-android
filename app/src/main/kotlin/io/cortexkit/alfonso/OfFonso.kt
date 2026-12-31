@@ -212,7 +212,7 @@ internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: O
             }
             Copies(open, its, shells?.opening, shells?.page?.taken?.nth, (shells?.page?.taken?.what as? Whole.Copied)?.copied)
             DetailsScreen(
-                fonso, row?.name, details, shells?.page, frame.room, frame.head,
+                fonso, row?.name, details, shells?.page, frame.room, { frame.Head(details?.facts?.row) },
                 does = { core.command(Kind.OnDetails(fonso, it), seen = seen()) },
                 doesShells = { tells(Input.Shells(it)) },
                 goes = {

@@ -41,11 +41,12 @@ data class CardMark(val words: Words, val tone: Tone = Tone.Soft)
  * @param by who asks, when it isn't the Fonso whose name stands above the card.
  * @param end what time does to it: "Goes ahead in 3h".
  * @param why it can't be opened. Then the card leads nowhere.
+ * @param reviewNews a reply to the person's notes, a new document version, or both.
  */
 @Composable
 fun AskCard(
     question: Words, onTap: (() -> Unit)?, age: Words? = null, marks: List<CardMark> = emptyList(), by: Words? = null, end: Words? = null, why: Words? = null,
-    margin: PaddingValues = WAIT_CARD_MARGIN,
+    margin: PaddingValues = WAIT_CARD_MARGIN, reviewNews: Words? = null,
 ) {
     val look = LocalLook.current
     Column(
@@ -55,6 +56,7 @@ fun AskCard(
     ) {
         if (by != null) Text(by, TextLook.meta, look.colors.soft)
         Text(question, TextLook.questionInList, look.colors.ink, Modifier.across(question))
+        if (reviewNews != null) Text(reviewNews, TextLook.toolDetail, look.colors.amber, Modifier.across(reviewNews))
         if (why != null) Text(why, TextLook.toolDetail, look.colors.soft)
         Foot(marks, end, age, onTap != null)
     }

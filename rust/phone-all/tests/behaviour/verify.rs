@@ -493,7 +493,7 @@ fn with_marks_the_time_left_is_known_at_once() {
     phone.hears(Event::Frame(watch, notice.to_string().into()));
     phone.hears(Event::Frame(watch, br#"{"replayed":true}"#.to_vec()));
     let orders = phone.hears(Event::Opened(1, OpenVerify::ByItself));
-    let [Order::Shows(1, page)] = &orders[..] else {
+    let [Order::ApprovalKeyFront(1, _), Order::Shows(1, page)] = &orders[..] else {
         panic!("{orders:?}");
     };
     let sheet = page.sheet.as_ref().expect("a sheet");
@@ -591,7 +591,7 @@ impl Phone {
         self.told = told;
         assert_eq!(orders, [Order::Calls(OpenVerify::ByItself)]);
         let orders = self.hears(Event::Opened(1, OpenVerify::ByItself));
-        let [Order::Shows(1, page)] = &orders[..] else {
+        let [Order::ApprovalKeyFront(1, _), Order::Shows(1, page)] = &orders[..] else {
             panic!("{orders:?}");
         };
         page.sheet.clone().expect("a sheet")

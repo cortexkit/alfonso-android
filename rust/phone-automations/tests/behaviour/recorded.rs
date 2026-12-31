@@ -4,6 +4,8 @@ use std::{fmt::Write, fs, path::Path};
 
 use crate::support::*;
 
+const CAUSES: &str = "flows-causes-v1-pretag3";
+
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
 }
@@ -11,6 +13,64 @@ fn root() -> &'static Path {
 fn read(folder: &str, file: &str) -> Value {
     let path = root().join("fixtures").join(folder).join(file);
     serde_json::from_slice(&fs::read(&path).expect("a sample")).expect("JSON")
+}
+
+#[test]
+fn template_duration_recording_keeps_all_three_pages() {
+    let response = read("flows-phone-v1.15-pretag", "templates.json");
+    let mut phone = Phone::new(1);
+    phone.is_told(0, &snapshot("d1", &[]));
+    phone.answers(0, "flow.templates", "{}", &response);
+    let (lines, facts) = phone.page(View::Templates {
+        search: String::new(),
+    });
+    assert_eq!(lines.len(), 3, "{:?}", told(&lines));
+    assert!(facts.notes.is_empty(), "{:?}", facts.notes);
+
+    let asks_for = |name| {
+        let Head::Template(Some(page)) = phone.page(View::Template(text(name))).1.head else {
+            panic!("missing template: {name}");
+        };
+        page.asks_for.clone()
+    };
+    assert!(asks_for("phone-persona").is_empty());
+    let ordinary = asks_for("phone-template");
+    assert_eq!(ordinary.len(), 3);
+    assert_eq!(
+        ordinary[0].kind,
+        ParamKind::Choice([TheirWords(text("Quick")), TheirWords(text("Detailed"))].into())
+    );
+    assert_eq!(
+        ordinary[1].kind,
+        ParamKind::Number {
+            min: Some(1),
+            max: Some(5)
+        }
+    );
+    assert_eq!(
+        ordinary[2].kind,
+        ParamKind::Moment {
+            within: Some(86_400)
+        }
+    );
+
+    let synthetic = asks_for("synthetic-self");
+    assert_eq!(synthetic.len(), 1);
+    assert_eq!(synthetic[0].title.as_str(), "Check every");
+    assert!(synthetic[0].required);
+    assert_eq!(
+        synthetic[0].kind,
+        ParamKind::Duration {
+            min: DurationBound {
+                count: 5,
+                unit: DurationUnit::Minutes
+            },
+            max: DurationBound {
+                count: 1,
+                unit: DurationUnit::Days
+            },
+        }
+    );
 }
 
 #[test]
@@ -124,7 +184,6 @@ fn without_causes(of: &Value) -> Value {
 /// Newer services say why, beside everything else. That takes nothing away from what a page shows today.
 #[test]
 fn an_answer_with_causes_keeps_the_same_page_facts() {
-    const SET: &str = "flows-causes-v1-pretag2";
     let mut seen = 0;
     let mut same = |name: &str, with: &Value, before: &Value| {
         assert!(with.to_string().contains("\"causes\""), "{name}");
@@ -138,20 +197,23 @@ fn an_answer_with_causes_keeps_the_same_page_facts() {
         "catalog-keys.json",
         "catalog-connect.json",
     ] {
-        for (name, sample) in read(SET, file).as_object().expect("answers") {
+        for (name, sample) in read(CAUSES, file).as_object().expect("answers") {
             same(name, sample, &without_causes(sample));
         }
     }
-    let details = read(SET, "phone-card.json");
+    let details = read(CAUSES, "phone-card.json");
     same("details-card", &details, &without_causes(&details));
-    let before = read(SET, "phone-extra-legacy.json");
-    for (name, sample) in read(SET, "phone-extra.json").as_object().expect("answers") {
+    let before = read(CAUSES, "phone-extra-legacy.json");
+    for (name, sample) in read(CAUSES, "phone-extra.json")
+        .as_object()
+        .expect("answers")
+    {
         same(name, sample, &before[name]);
     }
     assert!(seen > 25, "{seen}");
 
     // The change builds on the first frame of the older recording, and leads to the snapshot beside it.
-    let watch = read(SET, "watch.json");
+    let watch = read(CAUSES, "watch.json");
     let first = read(WATCH, "snapshot.json");
     assert_eq!(watch["changes"]["base"], first["digest"]);
     let after = |frames: &[&Value], end: &Value| {
@@ -194,8 +256,47 @@ fn cause_view(language: &str) -> phone_causes::View<'static> {
 }
 
 #[test]
+fn a_replaced_computer_explains_only_the_automations_it_paused() {
+    let fixture = read(CAUSES, "phone-replacement.json");
+    let replacement = phone_causes::Reasons::for_code("basal", "computer_replaced").unwrap();
+    let rows = fixture["flows"].as_array().unwrap();
+    assert_eq!(rows.len(), 5);
+    let screen = |body: &Value, id: &str| {
+        let mut phone = Phone::new(1);
+        let frame = json!({"frame":"snapshot", "digest":"d", "body":body});
+        phone.is_told(0, &bytes(&frame));
+        assert!(phone.all.open(&key(0, id)), "{id}");
+        let sheet = phone.sheet();
+        (phone, sheet)
+    };
+    for id in [
+        "normal",
+        "ownerless",
+        "fresh-arrival",
+        "person-paused",
+        "pending-move",
+    ] {
+        let (phone, sheet) = screen(&fixture, id);
+        let (_, before) = screen(&without_causes(&fixture), id);
+        assert_eq!(sheet, before, "{id}: actions and facts");
+        for language in phone_causes::Language::ALL {
+            let view = cause_view(language.tag());
+            let shown = phone.all.standing_explanation(&sheet, &view);
+            if matches!(id, "person-paused" | "fresh-arrival") {
+                assert!(shown.is_none(), "{id}");
+                continue;
+            }
+            let shown = shown.expect(id);
+            assert_eq!(shown.says.language, language);
+            let expected = replacement.known_sentence(&view).unwrap();
+            assert_eq!(shown.says == expected, id != "pending-move", "{id}");
+        }
+    }
+}
+
+#[test]
 fn automation_causes_explain_off_states_without_changing_actions() {
-    let fixture = read("flows-causes-v1-pretag2", "phone-extra.json");
+    let fixture = read(CAUSES, "phone-extra.json");
     let rows = &fixture["overview-states"]["flows"];
     for (id, has_old_prose) in [("card-ended", true), ("dispatch-rate", false)] {
         let row = rows
@@ -237,7 +338,7 @@ fn automation_causes_explain_off_states_without_changing_actions() {
 
 #[test]
 fn automation_causes_of_the_last_run_and_each_failed_run_keep_the_runs_error() {
-    let fixture = read("flows-causes-v1-pretag2", "phone-extra.json");
+    let fixture = read(CAUSES, "phone-extra.json");
     let mut details = fixture["details-failed"].clone();
     details["runs"][0]["error"] = json!("could not find the rehearsal document");
     let mut phone = Phone::new(1);
@@ -269,8 +370,297 @@ fn automation_causes_of_the_last_run_and_each_failed_run_keep_the_runs_error() {
 }
 
 #[test]
+fn resume_after_a_confirmed_card_follows_the_latest_status() {
+    let set = "restore-resume-v1-pretag";
+    let card = read(set, "card-confirmed.json");
+    for next in [
+        "waiting-for-key",
+        "declined",
+        "key-not-granted",
+        "expired",
+        "cancelled",
+    ] {
+        let mut phone = Phone::new(1);
+        let sent = call(&mut phone, "saved-report", Action::Resume);
+        let detail = bytes(&card["enable"]["error"]["detail"]);
+        phone.ends(&sent, End::Refused("waiting_for_card", Some(&detail)));
+        phone.is_told(0, &snapshot("pending", &[card["overview"].clone()]));
+        assert!(phone.all.refused_changes().any(|(_, _, id)| id.is_some()));
+        assert!(
+            phone
+                .all
+                .standing_explanation(&phone.sheet(), &cause_view("en"))
+                .is_none()
+        );
+        let row = read(set, &format!("{next}.json"));
+        phone.is_told(0, &snapshot("later", &[row["overview"].clone()]));
+        assert!(
+            phone.all.refused_changes().next().is_none(),
+            "{next} should replace the old card link"
+        );
+        assert_eq!(
+            phone
+                .all
+                .standing_explanation(&phone.sheet(), &cause_view("en"))
+                .is_some(),
+            next != "cancelled"
+        );
+    }
+}
+
+#[test]
+fn a_recorded_row_that_waits_for_the_review_has_no_resume() {
+    let set = "restore-rows-v1-pretag";
+    let (list, details) = (read(set, "overview.json"), read(set, "details.json"));
+    let id = "restore-review-sample";
+    let mut phone = Phone::new(1);
+    phone.is_told(0, &snapshot("one", &[list["flows"][0].clone()]));
+    let expected = &list["flows"][0]["restore"];
+    let holds = |phone: &Phone| {
+        let row = phone.all.restore_row(&key(0, id)).expect("it waits");
+        assert!(row.restore_pending && !row.would_resume);
+        assert_eq!(row.run.as_deref(), expected["run"].as_str());
+        assert_eq!(row.review_id.as_deref(), expected["review_id"].as_str());
+        assert!(!phone.card(0, id).offer.resume);
+    };
+    holds(&phone);
+    assert!(phone.taps(0, id, Action::Resume).is_none());
+    assert!(phone.all.open(&key(0, id)));
+    phone.goes_on();
+    phone.answers(0, "flow.details", "", &details);
+    holds(&phone);
+    assert!(matches!(phone.sheet().details, Details::Here(_)));
+}
+
+#[test]
+fn a_resume_reply_cannot_reopen_a_card_after_the_watch_moved_on() {
+    let set = "restore-resume-v1-pretag";
+    let card = read(set, "card-confirmed.json");
+    for next in ["waiting-for-key", "cancelled", "expired"] {
+        let mut phone = Phone::new(1);
+        let sent = call(&mut phone, "saved-report", Action::Resume);
+        phone.is_told(0, &snapshot("pending", &[card["overview"].clone()]));
+        let row = read(set, &format!("{next}.json"));
+        phone.is_told(0, &snapshot("later", &[row["overview"].clone()]));
+        if next == "expired" {
+            phone.is_told(0, &snapshot("another-card", &[card["overview"].clone()]));
+        }
+        let detail = bytes(&card["enable"]["error"]["detail"]);
+        phone.ends(&sent, End::Refused("waiting_for_card", Some(&detail)));
+        assert!(phone.all.refused_changes().next().is_none(), "{next}");
+    }
+}
+
+#[test]
+fn resume_recorded_rows_show_the_reason() {
+    let set = "restore-resume-v1-pretag";
+    for name in [
+        "card-confirmed",
+        "declined",
+        "expired",
+        "key-not-granted",
+        "waiting-for-key",
+    ] {
+        let sample = read(set, &format!("{name}.json"));
+        let mut phone = Phone::new(1);
+        phone.is_told(0, &snapshot("d", &[sample["overview"].clone()]));
+        assert!(phone.all.open(&key(0, "saved-report")));
+        let view = cause_view("en");
+        let reasons = phone_causes::Reasons::in_list(&sample["overview"]["causes"]).unwrap();
+        assert_eq!(
+            phone
+                .all
+                .standing_explanation(&phone.sheet(), &view)
+                .unwrap_or_else(|| panic!("{name}"))
+                .says,
+            reasons.show_explanation(&view, None).unwrap().says
+        );
+    }
+}
+
+#[test]
+fn restored_resume_recordings_keep_the_approval_link_with_its_confirmed_reply() {
+    let set = "restore-resume-v1-pretag";
+    let mut replies = 0;
+    let mut rows = 0;
+    for name in [
+        "cancelled",
+        "card-confirmed",
+        "declined",
+        "delivery-unconfirmed",
+        "expired",
+        "key-not-granted",
+        "no-request",
+        "ordinary-resume",
+        "provider-refused",
+        "temporarily-unsent",
+        "waiting-for-key",
+    ] {
+        let sample = read(set, &format!("{name}.json"));
+        let id = "saved-report";
+        if let Some(row) = sample.get("overview") {
+            let mut phone = Phone::new(1);
+            phone.is_told(0, &snapshot("overview", std::slice::from_ref(row)));
+            assert!(phone.all.open(&key(0, id)), "{name}");
+            phone.goes_on();
+            phone.answers(0, "flow.details", "", &sample["details"]);
+            let sheet = phone.sheet();
+            assert!(matches!(sheet.details, Details::Here(_)), "{name}");
+            assert_eq!(
+                phone.card(0, id).offer.resume,
+                !matches!(name, "card-confirmed" | "waiting-for-key"),
+                "{name}"
+            );
+            assert!(
+                matches!(sheet.card.standing, Standing::Paused { .. }),
+                "{name}"
+            );
+            if row.get("causes").is_none() {
+                assert!(
+                    phone
+                        .all
+                        .standing_explanation(&sheet, &cause_view("en"))
+                        .is_none(),
+                    "{name}"
+                );
+            }
+            rows += 1;
+        }
+        for result in ["enable", "enable_repeat"]
+            .iter()
+            .filter_map(|member| sample.get(*member))
+        {
+            let mut phone = Phone::new(1);
+            let sent = call(&mut phone, id, Action::Resume);
+            replies += 1;
+            if let Some(ok) = result.get("reply") {
+                assert_eq!(name, "ordinary-resume");
+                phone.ends(&sent, End::Answer(&bytes(ok)));
+                continue;
+            }
+            let error = &result["error"];
+            let detail = error.get("detail").map(bytes);
+            phone.ends(
+                &sent,
+                End::Refused(error["code"].as_str().unwrap(), detail.as_deref()),
+            );
+            let refusal = phone.all.refused_changes().next();
+            let link = refusal.and_then(|(_, _, link)| link).map(|id| id.as_str());
+            assert_eq!(
+                link,
+                (name == "card-confirmed").then_some("example-card"),
+                "{name}"
+            );
+            if let Some((_, reasons, _)) = refusal {
+                let mut view = cause_view("en");
+                view.changes = true;
+                let explanation = reasons.show_explanation(&view, None).unwrap();
+                assert_eq!(
+                    explanation.doubt.is_some(),
+                    name == "delivery-unconfirmed",
+                    "{name}"
+                );
+            } else {
+                assert!(
+                    matches!(name, "provider-refused" | "temporarily-unsent"),
+                    "{name}"
+                );
+                assert!(phone.card(0, id).tapped.is_some());
+            }
+        }
+    }
+    assert_eq!((rows, replies), (10, 7));
+}
+
+#[test]
+fn a_filed_resume_explains_the_wait_without_a_sending_warning() {
+    for (code, filed, unknown) in [
+        ("waiting_for_card", true, false),
+        ("waiting_for_card", false, true),
+        ("waiting_for_key", false, false),
+    ] {
+        let mut detail = serde_json::json!({"causes":[{"code":code,"group":"wait"}]});
+        if filed {
+            detail["card_filed"] = Value::Bool(true);
+            detail["elicitation_id"] = Value::String("el_1".into());
+        }
+        if unknown {
+            detail["causes"][0]["started"] = Value::String("unknown".into());
+        }
+        let mut phone = Phone::new(1);
+        let sent = call(&mut phone, "a", Action::Resume);
+        let standing = phone.card(0, "a").standing.clone();
+        assert_eq!(sent.operation, "flow.enable");
+        phone.ends(&sent, End::Refused(code, Some(&bytes(&detail))));
+        let card = phone.card(0, "a");
+        assert_eq!(card.standing, standing);
+        let (target, reasons, approval) = phone.all.refused_changes().next().unwrap();
+        assert_eq!(approval.map(|id| id.as_str()), filed.then_some("el_1"));
+        assert_eq!(target, &card.key);
+        let mut view = cause_view("en");
+        view.changes = true;
+        let explanation = reasons.show_explanation(&view, None).unwrap();
+        assert_eq!(explanation.doubt.is_some(), unknown);
+        assert!(!explanation.can_try_again);
+        assert!(explanation.help.is_some());
+    }
+}
+
+#[test]
+fn resume_links_only_to_a_confirmed_approval_on_the_same_automation() {
+    let filed = br#"{"card_filed":true,"elicitation_id":"el_123","card_id":"another"}"#;
+    for (action, code, detail) in [
+        (Action::Pause, "waiting_for_card", &filed[..]),
+        (Action::Resume, "waiting_for_key", filed),
+        (
+            Action::Resume,
+            "waiting_for_card",
+            br#"{"card_filed":false,"elicitation_id":"el_123"}"#,
+        ),
+        (
+            Action::Resume,
+            "waiting_for_card",
+            br#"{"elicitation_id":"el_123"}"#,
+        ),
+        (
+            Action::Resume,
+            "waiting_for_card",
+            br#"{"card_filed":true,"card_id":"el_123"}"#,
+        ),
+        (
+            Action::Resume,
+            "waiting_for_card",
+            br#"{"card_filed":true,"elicitation_id":" "}"#,
+        ),
+        (
+            Action::Resume,
+            "waiting_for_card",
+            br#"{"card_filed":true,"elicitation_id":"el_123","elicitation_id":"el_124"}"#,
+        ),
+    ] {
+        let mut phone = Phone::new(1);
+        let sent = call(&mut phone, "a", action);
+        phone.ends(&sent, End::Refused(code, Some(detail)));
+        assert!(
+            phone
+                .all
+                .refused_changes()
+                .all(|(_, _, approval)| approval.is_none())
+        );
+    }
+    let mut phone = Phone::new(1);
+    let sent = call(&mut phone, "a", Action::Resume);
+    phone.ends(&sent, End::Refused("waiting_for_card", Some(filed)));
+    let (target, _, approval) = phone.all.refused_changes().next().unwrap();
+    assert_eq!(target, &key(0, "a"));
+    assert_eq!(approval.unwrap().as_str(), "el_123");
+    phone.is_told(0, &snapshot("d2", &[flow("a")]));
+    assert!(phone.all.refused_changes().next().is_none());
+}
+
+#[test]
 fn automation_causes_explain_a_generic_refusal_without_changing_the_action() {
-    let fixture = read("flows-causes-v1-pretag2", "phone-extra.json");
+    let fixture = read(CAUSES, "phone-extra.json");
     let refusal = &fixture["read-failure"]["error"];
     let code = refusal["code"].as_str().unwrap();
     let detail = bytes(&refusal["detail"]);
@@ -301,7 +691,7 @@ fn automation_causes_explain_a_generic_refusal_without_changing_the_action() {
             .all
             .refused_changes()
             .next()
-            .and_then(|(_, reasons)| reasons.show_explanation(&view, None));
+            .and_then(|(_, reasons, _)| reasons.show_explanation(&view, None));
         (phone.card(0, "a"), why)
     };
     let (before, none) = change(None);

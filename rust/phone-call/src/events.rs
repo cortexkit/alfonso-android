@@ -67,6 +67,28 @@ pub enum Kind {
     Google,
 }
 
+impl Kind {
+    /// Whether the computer talks to the provider while the call lasts, so that this one can hear what is new in the chat and on the board.
+    /// With Google's voices only the phone is connected.
+    pub(crate) fn gets_updates(self) -> bool {
+        match self {
+            Self::OpenAi => true,
+            Self::Google => false,
+        }
+    }
+}
+
+/// What the person has to know and agree to before a call sends their voice away.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Notice {
+    /// The call.
+    pub call: CallNumber,
+    /// The company to which the voice would go, by its name.
+    pub provider: String,
+    /// It can also receive what is new in the chat and on the board during the call.
+    pub gets_updates: bool,
+}
+
 /// Where the phone's offer for Google goes: a whole address, which holds the pass to the call. **Whoever has it can take the call
 /// over,** so [`Debug`](fmt::Debug) only says how long it is, and it belongs into no log, no file and no text of an error.
 #[derive(Clone, PartialEq, Eq)]
@@ -284,6 +306,9 @@ pub enum Event {
     CarriesGoogle(ComputerId, bool),
 
     /// The person has tapped the phone beside a Fonso's name, or "Try again". While another call runs, nothing happens.
+    ///
+    /// First only the route is asked for, without the Fonso's id. When it goes to a provider that the person has agreed to, everything
+    /// else follows. Otherwise [`Calls::needs_consent`](crate::Calls::needs_consent) has the notice.
     Call {
         /// The number of the new call.
         call: CallNumber,
@@ -292,6 +317,13 @@ pub enum Event {
         /// The Fonso.
         fonso: String,
     },
+    /// The person has agreed for good that their voice goes to this provider, by the name that the notice has shown. To be said for each
+    /// one after the start, and when a new yes is on the storage. It counts from the next call on.
+    Agreed(String),
+    /// The person agrees to the notice about this provider, for this call. It does nothing when another notice stands there by now.
+    AgreeToProvider(CallNumber, String),
+    /// Discard this attempt if the person hasn't agreed to anything about it yet. One that goes on doesn't bring up a notice any more.
+    DiscardSelection(CallNumber),
     /// The person has tapped "End call", in the app, in the notification or in a car.
     HangUp(CallNumber),
     /// The person has switched the microphone off or on. It counts from the first sound on when the call is still connecting.
@@ -357,6 +389,24 @@ pub enum Event {
 
     /// Nothing but the time. To be sent when [`Calls::wake_at`](crate::Calls::wake_at) has come, after everything else that waits.
     Tick,
+}
+
+impl Event {
+    /// The call whose part of Android or whose connection says this.
+    pub(crate) fn comes_from(&self) -> Option<CallNumber> {
+        match self {
+            Self::Ready(call)
+            | Self::NotReady(call, _)
+            | Self::Offer(call, _)
+            | Self::Active(call)
+            | Self::OnHold(call)
+            | Self::Lost(call)
+            | Self::SoundFailed(call)
+            | Self::Provider(call, _)
+            | Self::Heard(call, _) => Some(*call),
+            _ => None,
+        }
+    }
 }
 
 /// Something to be done, in the order given.
@@ -439,7 +489,8 @@ pub enum Action {
         /// After this time nobody waits for the answer any more.
         time: Millis,
     },
-    /// The answer to this question isn't needed any more. Only for a [`How::Question`].
+    /// The answer to this isn't needed any more. Only for a [`How::Question`] and for the choice of a route, which the computer forgets by
+    /// itself when no call uses it.
     Forget(AskId),
     /// Open a watch.
     OpenWatch {

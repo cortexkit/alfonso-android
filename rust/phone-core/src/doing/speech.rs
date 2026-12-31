@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 
 use phone_notes::{Document, Field as NoteField};
+use phone_question::SpokenInto;
 use phone_views::{ComputerKey, Now, QuestionId};
 use phone_voice::{CallId, RecordingId};
 
@@ -157,6 +158,71 @@ impl Doing {
 
     // The fields of the open pages
 
+    /// A tap can reach the core before the screen sees the recording. Never
+    /// queue it for later: the person must see and send the completed text.
+    pub fn waits_for_dictation(
+        &self,
+        action: &crate::pages::OnQuestion,
+        voice: &crate::voicing::Voicing,
+    ) -> bool {
+        use crate::pages::OnQuestion;
+        use phone_question::{Answering, Field, FormField};
+
+        let asking_back = match action {
+            OnQuestion::AskBack { .. } => true,
+            OnQuestion::Send { .. } | OnQuestion::SendWords { .. } => false,
+            _ => return false,
+        };
+        let Some((id, question)) = self.questions.open_machine() else {
+            return false;
+        };
+        voice.waits().any(|(place, _)| {
+            let Place::Question(owner, into) = &place else {
+                return false;
+            };
+            if owner != id
+                || !question
+                    .takes_words()
+                    .iter()
+                    .any(|(field, _)| field == into)
+            {
+                return false;
+            }
+            match &into.field {
+                Field::Back => asking_back,
+                Field::Words | Field::Question(_) => !asking_back,
+                Field::Own(key) if !asking_back => {
+                    let Some(Answering::Form { questions, .. }) = &question.page().answering else {
+                        return false;
+                    };
+                    questions.iter().any(|row| {
+                        row.id == *key
+                            && matches!(
+                                row.field,
+                                FormField::Options {
+                                    own_is_on: true,
+                                    ..
+                                }
+                            )
+                    })
+                }
+                _ => false,
+            }
+        })
+    }
+
+    pub fn question_spelling_fragments(
+        &self,
+        id: &QuestionId,
+        into: &SpokenInto,
+    ) -> Option<Vec<&str>> {
+        let (shown, machine) = self.questions.open_machine()?;
+        if shown != id {
+            return None;
+        }
+        machine.spelling_fragments(into)
+    }
+
     pub fn fields_of_the_question(&self) -> Vec<OpenField> {
         let Some((id, machine)) = self.questions.open_machine() else {
             return Vec::new();
@@ -204,6 +270,7 @@ impl Doing {
         let change = self.next_change();
         self.taps.out.insert(change, Out::Voice(number));
         self.act(Do::Order(Order::Change {
+            session: None,
             change,
             computer,
             sequence: phone_changes::Order::VOICE,

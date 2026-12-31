@@ -1,9 +1,7 @@
 package io.cortexkit.alfonso.writing
 
-import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
@@ -34,7 +32,6 @@ import io.cortexkit.alfonso.bridge.chat.Stops
 import io.cortexkit.alfonso.bridge.commands.Opens
 import io.cortexkit.alfonso.bridge.panel.OnPanel
 import io.cortexkit.alfonso.bridge.rooms.Answers
-import io.cortexkit.alfonso.bridge.voice.Strip
 import io.cortexkit.alfonso.drawing.DrawingScreen
 import io.cortexkit.alfonso.drawing.PhotoScreen
 import io.cortexkit.alfonso.exchange.Added
@@ -43,9 +40,9 @@ import io.cortexkit.alfonso.ui.Covered
 import io.cortexkit.alfonso.ui.ListKey
 import io.cortexkit.alfonso.ui.OnBarField
 import io.cortexkit.alfonso.ui.WholePageOver
+import io.cortexkit.alfonso.ui.FieldWithNote
 import io.cortexkit.alfonso.ui.WithBar
 import io.cortexkit.alfonso.voice.HoldState
-import io.cortexkit.alfonso.voice.MicrophonePermission
 
 /** Where something in the bar leads. The bar knows no other page. */
 sealed interface ToWriting {
@@ -213,8 +210,7 @@ fun WithMessageBar(
     val closesPanel = { onCreature(OnCreature.Closes) }
     if (isOpen) BackHandler { if (written.creature.isList) onCreature(OnCreature.WithModel(OnPanel.ClosesList)) else closesPanel() }
 
-    val hold = speaking.state as? HoldState.Recording
-    val since = remember(speaking.recording, hold != null) { SystemClock.elapsedRealtime() }
+    val spoken = spokenPage(speaking, facts, written.to.computer)
     val bar = BarPage(
         to = written.to,
         files = writing.files,
@@ -229,16 +225,10 @@ fun WithMessageBar(
             writing.remark?.takeIf { it != Writing.TOO_LONG && !(it.isTooLong && tooManyBytes != null) }?.let(Above::Said), speaking.notSpoken?.let(Above::NotSpoken),
         ) +
             its.mapNotNull { one -> (one.state as? Added.State.Not)?.let { Above.NotAFile(one.number, it.why) } },
-        // The core says it a moment after the finger, and the person mustn't wait for that.
-        strip = facts?.strip ?: hold?.let { speaking.recording }?.let { Strip.Recording(it, since) },
-        offers = facts?.offers,
-        trouble = facts?.trouble,
-        held = when {
-            hold != null -> Held(hold.letGoCancels, hold.hasButtons)
-            // It has just been let go, and the core is about to say what comes of it.
-            (facts?.strip as? Strip.Recording)?.id.let { it != null && it == speaking.recording } -> Held(letGoCancels = false, hasButtons = false)
-            else -> null
-        },
+        strip = spoken.strip,
+        offers = spoken.offers,
+        trouble = spoken.trouble,
+        held = spoken.held,
         isMicrophoneOff = speaking.isMicrophoneOff,
         hasButton = facts?.hasButton == true,
         shakes = speaking.shakes,
@@ -275,16 +265,7 @@ fun WithMessageBar(
                             is Above.NotSpoken -> speaking.hasRead()
                         }
                         OnBar.Speaks -> speaking.starts()
-                        is OnBar.StopsSpeaking -> speaking.stops(what.recording)
-                        is OnBar.CancelsSpeaking -> speaking.cancels(what.recording)
-                        is OnBar.UsesRecording -> speaking.uses(what.recording)
-                        is OnBar.DiscardsRecording -> speaking.discards(what.recording)
-                        is OnBar.OpensApproval -> goes(ToWriting.Approval(what.card))
-                        OnBar.OpensSettings -> {
-                            speaking.microphoneIs(isOff = false)
-                            context.startActivity(MicrophonePermission.settings(context))
-                        }
-                        OnBar.LeavesMicrophoneOff -> speaking.microphoneIs(isOff = false)
+                        is OnBar.OnStrip -> speaking.does(what, context, goes)
                         OnBar.DropsCommand -> does(OnCommands.Drop)
                         is OnBar.Runs -> does(OnCommands.Press(what.seen, what.wasHeld))
                     }
@@ -294,7 +275,7 @@ fun WithMessageBar(
             )
     }
     WithBar(
-        bar = if (note == null) message else ({ Column { note(); message() } }),
+        bar = { FieldWithNote(note, message) },
         over = if (isOpen && written.to is To.AFonso) ({
             CreaturePanel(
                 written.creature,
@@ -349,7 +330,7 @@ fun WithMessageBar(
 /** In the place of a photo's id. */
 private const val EMPTY_SHEET = ""
 
-/** What a chat takes that has said nothing yet: the default of `Limits` in `rust/phone-files`. */
+/** What a chat takes that has said nothing yet: the default of `Limits` in the shared crate `chat-files`. */
 private const val PHOTOS = 4L
 private const val FILES = 4L
 

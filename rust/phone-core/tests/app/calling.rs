@@ -14,20 +14,37 @@ use serde_json::json;
 
 use crate::caller::SECRET;
 use crate::changing::Manner;
-use crate::chats::talking;
+use crate::chats::about_to_talk;
+use crate::consent;
 use crate::paintings::{Painting, is_whole};
 use crate::support::{DAY, HOUR, MINUTE, SECOND, cases};
 use crate::truth::{Doing, key_of};
 use crate::world::World;
 
-/// A phone whose Fonsos can be called. The chat of the first one is open.
+/// A phone whose Fonsos can be called. The chat of the first one is open, and the person has agreed to where their voice goes long ago.
 pub fn with_calls(
     computers: usize,
     fonsos: usize,
     is_google: bool,
     case: u64,
 ) -> (World, Vec<String>) {
-    let (mut world, ids) = talking(computers, fonsos, 9_000 + case);
+    let kept = Some(consent::AGREED);
+    with_kept_consent(kept, (computers, fonsos), is_google, case)
+}
+
+/// The same with this in the place of the person's yes. With `None` nobody has been asked yet.
+pub fn with_kept_consent(
+    kept: Option<&[u8]>,
+    (computers, fonsos): (usize, usize),
+    is_google: bool,
+    case: u64,
+) -> (World, Vec<String>) {
+    let (mut world, ids) = about_to_talk(computers, fonsos, 9_000 + case);
+    if let Some(value) = kept {
+        consent::keeps(&world, value);
+    }
+    world.open();
+    world.run(10 * SECOND);
     world.speaks_with(1);
     world.caller.offers = true;
     world.caller.is_google = is_google;
@@ -38,7 +55,7 @@ pub fn with_calls(
     (world, ids)
 }
 
-fn goes_on(world: &mut World, seconds: i64) {
+pub fn goes_on(world: &mut World, seconds: i64) {
     for _ in 0..seconds {
         world.run(SECOND);
         world.screens_follow();
@@ -416,7 +433,11 @@ fn removing_the_computer_and_signing_out_hang_up() {
         says(&mut world, OnLeaving::Ask);
         world.run(0);
         assert!(world.is_on_a_call(), "nothing is decided yet");
-        says(&mut world, OnLeaving::Yes);
+        if signs_out {
+            world.remove_phone();
+        } else {
+            says(&mut world, OnLeaving::Yes);
+        }
         world.run(5 * SECOND);
         assert!(world.caller.line.is_none());
         world.run(MINUTE);

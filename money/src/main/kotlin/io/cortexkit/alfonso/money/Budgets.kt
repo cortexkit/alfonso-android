@@ -78,7 +78,7 @@ fun BudgetsScreen(page: BudgetsPage?, does: (OnBudgets) -> Unit, goes: (ToBudget
             }
         }
         if (shown != null && page != null) {
-            if (data.cannotRead == null) item("read", "notice") { timed { words.read(shown, it) }?.let { Note(it) } }
+            if (data.cannotRead == null) item("read", "notice") { timed(isSteady = true) { words.read(shown, it) }?.let { Note(it) } }
             fun rows(section: Section) = sections[section].orEmpty()
             for (row in rows(Section.Overall)) item(row.key.text, "overall") { OverallCard(row, words) }
             for (line in words.differ(shown)) note(say(line))

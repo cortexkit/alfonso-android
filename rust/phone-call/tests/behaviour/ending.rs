@@ -285,6 +285,7 @@ fn two_calls_right_after_each_other() {
         computer: MAC,
         fonso: FONSO.to_owned(),
     });
+    phone.answers("route.select", crate::support::selected());
     let actions = phone.does(Event::Ready(next));
     let lanes: Vec<_> = (actions.iter())
         .filter_map(|action| match action {

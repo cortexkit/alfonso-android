@@ -17,6 +17,7 @@ causes are new in them, and a few facts beside them.
 | `plan-change-view-v1`, `runner-head-flush-v1` | the plan that waits, and applying it |
 | `harness-switch-targets-v1`, `-v2` | where a Fonso can move to |
 | `harness-switch-app-v1`, `-v2` | a move, its start, its stop and its watch |
+| `harness-switch-spend-limit-v1` | a move stopped by a spending limit, from Agent Coordination 0.1.10, tag `harness-switch-app-v2.3` (`8a47f680`) |
 
 `SHA256SUMS` has the checksums of all of them: `shasum -a 256 -c SHA256SUMS` in this folder. The lists that came with the folders
 were compared before they were put together here.

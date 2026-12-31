@@ -68,7 +68,7 @@ enum class ChangeLineKind {
     /** A reading is in progress. */
     Reading,
 
-    /** The turn is waiting for the current model's usage limit to reset. */
+    /** The current model is held by a limit. */
     Holds,
 
     /** A model or the reading is unavailable, or a change failed. */

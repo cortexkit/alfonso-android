@@ -1,6 +1,6 @@
-sheet “Confirm these permissions?”  0,64 360x756
-heading “Confirm these permissions?”  22,90 316x84.7
-    22,90 316x84.7 in 2 lines Confirm these permissions?
+sheet “Confirm these 32 permissions?”  0,64 360x756
+heading “Confirm these 32 permissions?”  22,90 316x84.7
+    22,90 316x84.7 in 2 lines Confirm these 32 permissions?
 text “32 of 47”  22,181.7 99.3x39.7
     22,181.7 99.3x39.7 32 of 47
 text “Juniper may send email with Gmail to walker-0@harbour.example.”  32,251.3 296x149.3

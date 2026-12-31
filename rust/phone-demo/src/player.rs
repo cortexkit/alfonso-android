@@ -15,6 +15,8 @@ use crate::account::{Account, Invented};
 use crate::computer::{Due, News, NoAnswer, State};
 use crate::model_changes::ModelChanges;
 #[cfg(feature = "test-world")]
+use crate::test_world::LeaveScript;
+#[cfg(feature = "test-world")]
 use crate::test_world::long::{Diary, Long};
 use crate::track::{Event, Track};
 use crate::worker::Worker;
@@ -141,19 +143,30 @@ impl Player {
     /// The test world. It has an account's service that takes everybody.
     #[cfg(feature = "test-world")]
     pub fn test_world(way: Way) -> Self {
+        Self::test_world_with_leaving(way, Vec::new())
+    }
+
+    /// The test world with one script entry per fresh removal preparation, then ordinary successful reviews.
+    #[cfg(feature = "test-world")]
+    pub fn test_world_with_leaving(way: Way, leave: Vec<LeaveScript>) -> Self {
         if way == Way::Long {
             // For tests, which have no file for it and begin at a time of their own.
-            return Self::long(Diary::new(LONG_BEGINS), LONG_BEGINS);
+            return Self::long_with_leaving(Diary::new(LONG_BEGINS), LONG_BEGINS, leave);
         }
-        let account = crate::test_world::Entrance::new(way == Way::Empty);
+        let account = crate::test_world::Entrance::new(way == Way::Empty, leave);
         Self::with(World::test_world(), way, Box::new(account))
     }
 
     /// The world for measuring, as it was left when the app ended. `now` is the time of day.
     #[cfg(feature = "test-world")]
     pub fn long(diary: Diary, now: Millis) -> Self {
+        Self::long_with_leaving(diary, now, Vec::new())
+    }
+
+    #[cfg(feature = "test-world")]
+    fn long_with_leaving(diary: Diary, now: Millis, leave: Vec<LeaveScript>) -> Self {
         let (world, long) = Long::new(diary, now);
-        let account = crate::test_world::Entrance::new(false);
+        let account = crate::test_world::Entrance::new(false, leave);
         let mut player = Self::with(world, Way::Long, Box::new(account));
         player.long = Some(long);
         player
@@ -237,9 +250,12 @@ impl Player {
     /// account.
     pub fn begins(&mut self, library: Arc<LibraryStore>, now: Millis) {
         self.is_left();
-        let reports = self.account.begins(library, &self.world.membership());
+        let reports = self
+            .account
+            .begins(library.clone(), &self.world.membership());
         let is_paired = |report: &Report| matches!(report, Report::Membership(_));
         if reports.iter().any(is_paired) {
+            self.world.phone = library.own_fingerprint().ok().flatten();
             // The phone has to know its computers first.
             self.posts_at = Some(now + self.world.delay);
         }
@@ -290,24 +306,35 @@ impl Player {
             | Order::CheckAccount
             | Order::ForgetReading(_)
             | Order::ForgetLook(_)
+            | Order::WithdrawChange(_)
             | Order::ForgetWeb(_)
             | Order::Network { .. }
             | Order::AppVersion(_)
             | Order::Named(_)
-            | Order::SignLeaving(_) => {}
+            | Order::SignLeaving(..)
+            | Order::StopDeparting(_) => {}
+            // No computer was ever removed here.
+            Order::Depart(number) => self.reply(None, Report::Departed(number), now),
             // These computers have no vault, and none of their sessions is quantum-safe, so nobody orders it.
             Order::ReadSecrets { session, .. } => {
                 self.reply(None, Report::Secrets(session, None), now);
             }
             // Nothing is sent to anybody.
             Order::Post { post, .. } => self.reply(None, Report::Posted(post, None), now),
+            Order::ReportContent(order) => self.reply(
+                None,
+                Report::ContentReported(order.command, phone_core::ReportStatus::Failed),
+                now,
+            ),
             order @ (Order::Devices(_)
             | Order::Deleting(_)
             | Order::Route(_)
             | Order::Joining(_)
             | Order::Proof { .. }
             | Order::MembersChanged
-            | Order::Leave) => {
+            | Order::PrepareLeave(_)
+            | Order::ForgetLeave(_)
+            | Order::ConfirmLeave(_)) => {
                 let all = self.world.membership();
                 for report in self.account.take(order, &all, now) {
                     self.reply(None, report, now);
@@ -335,6 +362,10 @@ impl Player {
                 };
                 self.reply(None, Report::ChangeEnded(change, end), now);
             }
+            // A recorded reply cannot establish which authenticated session answered.
+            Order::LookInSession { look, .. } => {
+                self.reply(None, Report::Looked(look, None, None), now);
+            }
             Order::Look {
                 look,
                 computer,
@@ -349,7 +380,7 @@ impl Player {
             } => {
                 let at = self.reached(computer.as_str());
                 let body = at.and_then(|at| self.is_called(at, &call, now).ok());
-                self.reply(None, Report::Looked(look, body.map(Said::Body)), now);
+                self.reply(None, Report::Looked(look, body.map(Said::Body), None), now);
             }
             Order::Connect { link, computer } => {
                 if let Some(computer) = self.at(computer.as_str()) {
@@ -408,10 +439,10 @@ impl Player {
                 let report = match bodies {
                     Ok(bodies) => Report::Answered(reading, bodies),
                     Err(NoAnswer::NotOffered) => {
-                        Report::Refused(reading, Refusal::NotAllowed, NOT_OFFERED.into())
+                        Report::Refused(reading, Refusal::NotAllowed, NOT_OFFERED.into(), None)
                     }
                     Err(NoAnswer::NotReady) => {
-                        Report::Refused(reading, Refusal::NotNow, NOT_READY.into())
+                        Report::Refused(reading, Refusal::NotNow, NOT_READY.into(), None)
                     }
                 };
                 self.reply(Some(session), report, now);
@@ -546,6 +577,7 @@ impl Player {
         self.links.clear();
         self.watches.clear();
         self.arrivals.clear();
+        self.world.phone = None;
         self.account.is_left();
     }
 

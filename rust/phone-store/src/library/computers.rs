@@ -6,14 +6,14 @@ use phone_merge::{BoxId, ComputerKey, Millis};
 use phone_views::PairedComputer;
 use rusqlite::{Connection, OptionalExtension as _, Transaction, params};
 
-use super::{LibraryStore, pairing, proof_keys, registry};
+use super::{ExactPairing, LibraryStore, bindings, departures, pairing, proof_keys, registry};
 use crate::error::Error;
 use crate::sort::ForSent;
 use crate::{calls, features, hires, owed, quiet, records, runs, vault, words};
 
 /// So many addresses of a computer are kept, the newest ones. A computer at home gets another one now and then, and each
 /// old one costs time when it's tried.
-const ADDRESSES: i64 = 8;
+pub(super) const ADDRESSES: i64 = 8;
 
 /// A paired computer.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -131,20 +131,46 @@ impl LibraryStore {
     /// [`StoreAction::Forget`](phone_views::StoreAction::Forget) does that. It never ends a pairing: it can come late, when
     /// the computer is paired anew.
     pub fn unpair(&self, computer: PublicKey, words: &ForSent) -> Result<(), Error> {
+        self.sent
+            .write_and_free(|transaction| unpair(transaction, computer, words))
+    }
+
+    /// Local cleanup only. A replacement pairing must keep its words, even if the driver
+    /// has not yet told the phone about it. A stale check rolls back pending writes too.
+    pub fn unpair_local(&self, pairing: &ExactPairing, words: &ForSent) -> Result<(), Error> {
+        if self.sent.identity().name != pairing.file_name {
+            return Err(Error::OldEdition);
+        }
         self.sent.write_and_free(|transaction| {
-            end_pairing(transaction, computer)?;
-            let its = [computer_key(computer)];
-            let freed = words::forget(transaction, &its, &words.stays)?;
-            owed::forget(transaction, &its)?;
-            // A yes that was signed for this pairing must not go out in the next one.
-            vault::forget(transaction, &its)?;
-            records::forget(transaction, &its)?;
-            hires::forget(transaction, &its)?;
-            features::forget(transaction, &its)?;
-            calls::forget(transaction, &its)?;
-            Ok(freed)
+            let current: bool = transaction.query_row(
+                "SELECT EXISTS(SELECT 1 FROM computers WHERE key = ?1 AND number = ?2)",
+                params![pairing.computer.to_hex(), pairing.number],
+                |row| row.get(0),
+            )?;
+            if !current {
+                return Err(Error::OldEdition);
+            }
+            unpair(transaction, pairing.computer, words)
         })
     }
+}
+
+pub(super) fn unpair(
+    transaction: &Transaction,
+    computer: PublicKey,
+    words: &ForSent,
+) -> Result<Vec<String>, Error> {
+    end_pairing(transaction, computer)?;
+    let its = [computer_key(computer)];
+    let freed = words::forget(transaction, &its, &words.stays)?;
+    owed::forget(transaction, &its)?;
+    // Signed approvals for this pairing must not be sent in the next one.
+    vault::forget(transaction, &its)?;
+    records::forget(transaction, &its)?;
+    hires::forget(transaction, &its)?;
+    features::forget(transaction, &its)?;
+    calls::forget(transaction, &its)?;
+    Ok(freed)
 }
 
 // Every query sees the same state, because each read is one transaction.
@@ -233,6 +259,8 @@ pub(super) fn pair(
         .query_row(query, [&key], |row| row.get(0))
         .optional()?;
     let name = registry::newest_name(transaction, computer)?.or(old_name.flatten());
+    departures::retire(transaction, computer)?;
+    bindings::forget(transaction, &key)?;
     // Only a new line gets a number that was never used. An update would keep the old one.
     transaction.execute("DELETE FROM computers WHERE key = ?1", [&key])?;
     transaction.execute(
@@ -247,6 +275,7 @@ pub(super) fn pair(
 /// it stays, and so do poisoned epochs: a change that is still open may have run, and must never turn into one that surely didn't.
 pub(super) fn end_pairing(transaction: &Transaction, computer: PublicKey) -> Result<(), Error> {
     let key = computer.to_hex();
+    bindings::forget(transaction, &key)?;
     transaction.execute("DELETE FROM computers WHERE key = ?1", [&key])?;
     transaction.execute("DELETE FROM addresses WHERE computer = ?1", [&key])?;
     pairing::delete_record(transaction, computer)?;

@@ -9,7 +9,7 @@
 //! | [`phone_documents`] | what a link leads to, what is loaded of a document and what is kept, and which bytes of it a selection means |
 //! | [`phone_changes`] | how a tap gets to its computer, and what happens when nobody knows whether it did |
 //! | [`chat_outbox`] | when a message or a post goes, and when it has arrived |
-//! | [`phone_files`] | how a file gets to its computer piece by piece, before its message goes |
+//! | [`chat_files`] | how a file gets to its computer piece by piece, before its message goes |
 //! | [`phone_chat`] | what an open chat shows, and what it asks its computer for |
 //! | [`phone_commands`] | the commands with "/" in a chat: the list, the card with its preview, and one run for each press |
 //! | [`phone_join`] | what comes next while the person signs in or pairs a computer |
@@ -64,6 +64,7 @@
 
 mod alerts;
 mod app;
+mod approval_keys;
 mod asking;
 mod back_job;
 mod calling;
@@ -73,6 +74,7 @@ mod clock;
 mod coloring;
 mod commanding;
 mod commands;
+mod content_reporting;
 mod core;
 mod demo;
 mod devices;
@@ -105,8 +107,10 @@ mod work;
 mod work_loop;
 
 pub use alerts::AlertsNote;
-pub use app::{AccountComputers, AccountRow, AppFacts, Closed, Lacks, PairedRow, Stage};
-pub use calling::{CallNumber, CallOrder, CallPage, CallReport, CallsFacts, OnCall};
+pub use app::{
+    AccountComputers, AccountRow, AppFacts, Closed, DepartureWork, Lacks, PairedRow, Stage,
+};
+pub use calling::{CallConsent, CallNumber, CallOrder, CallPage, CallReport, CallsFacts, OnCall};
 pub use calls::Call;
 pub use chatting::{
     ChatLinks, ChatOrder, ChatRefusal, ChatReport, OnSearch, OnStep, RowPictures, SearchGapWords,
@@ -114,6 +118,7 @@ pub use chatting::{
 };
 pub use clock::{Alarm, Clock, Moment, Time};
 pub use commanding::{CommandsFacts, OnCommands};
+pub use content_reporting::ContentReportOrder;
 #[doc(hidden)]
 pub use core::Stepped;
 pub use core::{Cores, Handle, Outside, Record};
@@ -126,9 +131,9 @@ pub use documents::{
 };
 pub use driver::{
     AccountComputer, AccountEnd, AccountTrouble, Announced, Carries, ChangeEnd, ChangeNumber,
-    Driver, FilePiece, Leaving, LookNumber, MakeDriver, NotRun, NotTaken, Order, PostNumber,
-    ProofAnswer, ProofNumber, ProxyTrouble, Report, Reports, RouteEnd, SessionId, UnknownCause,
-    WebNumber,
+    DEPARTS, DepartureNumber, Driver, FilePiece, LeavePreparationFailure, Leaving, LookNumber,
+    MakeDriver, NotRun, NotTaken, Order, PairingIdentity, PostNumber, ProofAnswer, ProofNumber,
+    ProxyTrouble, Report, Reports, RouteEnd, SessionId, UnknownCause, WebNumber,
 };
 #[doc(hidden)]
 pub use driver::{Heard, Told};
@@ -140,10 +145,13 @@ pub use joining::{
 };
 pub use kotlin::{
     AlertsAre, Answer, ApprovalCheck, ApprovalKeyIs, Ask, Batch, CardPrompt, Command, CommandId,
-    Computers, Config, Content, End, FileField, Given, Kind, Layout, Membership, Next, Note,
-    PhoneAddress, PhoneNetwork, PhoneProxy, PhoneSpeech, Prompt, PushAddress, Question,
-    QuestionNumber, Refused, Reply, Signal, SigningNote, SmallerPhoto, View,
+    Computers, Config, Content, ContentReport, End, FileField, Given, Kind, Layout, Membership,
+    Next, Note, PhoneAddress, PhoneNetwork, PhoneProxy, PhoneSpeech, Prompt, PushAddress, Question,
+    QuestionNumber, Refused, Reply, ReportReason, ReportStatus, Signal, SigningNote, SmallerPhoto,
+    View,
 };
+#[doc(hidden)]
+pub use meeting::permissions_in_words;
 pub use notes::{
     NoteRow, NotesAbout, NotesNews, OnNotes, OpenNotes, OpenVersion, OpenedNotes, Selected,
     ShownText, TextIs, VersionIs, VersionPage, VersionShows,
@@ -154,8 +162,12 @@ pub use pages::{
     Unarrived, Waits,
 };
 pub use permissions::{
-    OnPermissions, PermissionsFacts, PermissionsForm, PermissionsFound, PermissionsNote,
-    PermissionsShown,
+    AboutPermission, AlsoEnding, AlsoEndingWords, AlsoEnds, AskingWords, ChoiceWords,
+    ConfirmAllWords, ConfirmWords, EndsWithChoice, HolderPageWords, HolderWords, InsteadWords,
+    LinkedHeading, ListWords, OnPermissions, PartWords, PermissionLines, PermissionTrouble,
+    PermissionWarning, PermissionWords, PermissionsFacts, PermissionsForm, PermissionsFound,
+    PermissionsNote, PermissionsShown, PermissionsWords, ProblemWords, QuestionWords, SheetWords,
+    StateWords, StoppedWords, WentBackWords,
 };
 pub use record_page::{OnRecord, RecordFacts, RecordText, record_clock, record_folder, recorder};
 #[doc(hidden)]
@@ -172,15 +184,15 @@ pub use pictures::drawing::{Library, Painter};
 pub use presence::ToldPerson;
 /// The crates whose types stand on the pages and in the commands. Many names are in more than one of them, such as `Page`.
 pub use {
-    chat_outbox, phone_alerts, phone_approval, phone_call, phone_changes, phone_chat,
+    chat_files, chat_outbox, phone_alerts, phone_approval, phone_call, phone_changes, phone_chat,
     phone_commands, phone_deletion, phone_details, phone_devices, phone_documents, phone_feature,
-    phone_files, phone_join, phone_notes, phone_permissions, phone_question, phone_record,
-    phone_rooms, phone_voice, phone_words,
+    phone_join, phone_notes, phone_permissions, phone_question, phone_record, phone_rooms,
+    phone_voice, phone_words,
 };
 
+pub use chat_files::PieceForm;
 /// The types of the crates below that the ones here are made of.
 pub use phone_changes::{Answer as Said, Order as Sequence};
-pub use phone_files::PieceForm;
 pub use phone_link::{
     Away, FonsoNumber, LinkId, ReadingId, Refusal, RefusalDetail, RoomNumber, Thing, WatchEnd,
     WatchId,

@@ -71,9 +71,9 @@ class BudgetWords(private val computer: (ComputerKey) -> PairedName?, private va
         }
     }
 
-    /** "Read 4 min ago". Null in the first minute, so a screen asks again when the reply is one minute old. */
+    /** "Read 4 min ago". Null in the first minute. [now] is on the steady clock. */
     fun read(shown: Shown, now: Long): Timed? =
-        if (between(shown.readAt, now) < MINUTE) null else Ages.spelled(shown.readAt, now).inside { say(R.string.budgets_read, it) }
+        if (between(shown.readAtSteady, now) < MINUTE) null else Ages.spelled(shown.readAtSteady, now).inside { say(R.string.budgets_read, it) }
 
     /** The heading over the rows of a section. Null for those that stand without one. */
     fun section(section: Section): Sentence? = when (section) {

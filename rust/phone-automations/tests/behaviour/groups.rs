@@ -258,6 +258,108 @@ fn a_template_has_its_newest_copies() {
 }
 
 #[test]
+fn template_duration_compares_exact_values_without_changing_units() {
+    use DurationUnit::{Days, Hours, Minutes, Seconds};
+
+    let bound = |count, unit| DurationBound { count, unit };
+    let cases = [
+        ("000000060s", "1m", bound(60, Seconds), bound(1, Minutes)),
+        ("24h", "1d", bound(24, Hours), bound(1, Days)),
+        (
+            "61s",
+            "999999999d",
+            bound(61, Seconds),
+            bound(999_999_999, Days),
+        ),
+        (
+            "999999998d",
+            "999999999d",
+            bound(999_999_998, Days),
+            bound(999_999_999, Days),
+        ),
+    ];
+    let params = cases.map(|(min, max, _, _)| {
+        json!({
+            "type": "duration", "name": "every", "min": min, "max": max,
+        })
+    });
+    let page = template_with_parameters(&params);
+    assert_eq!(page.asks_for.len(), cases.len());
+    for (ask, (low, high, min, max)) in page.asks_for.iter().zip(cases) {
+        assert_eq!(
+            ask.kind,
+            ParamKind::Duration { min, max },
+            "{low} to {high}"
+        );
+    }
+}
+
+#[test]
+fn template_duration_leaves_bad_and_future_parameters_visible() {
+    let base =
+        json!({ "type": "duration", "name": "every", "required": false, "min": "1m", "max": "1d" });
+    let mut params = vec![without(base.clone(), "min"), without(base.clone(), "max")];
+    params.extend([
+        with(base.clone(), json!({"min": null})),
+        with(base.clone(), json!({"max": 86400})),
+        with(base.clone(), json!({"max": "0d"})),
+        with(base.clone(), json!({"min": "2m", "max": "119s"})),
+        with(base.clone(), json!({"min": "25h"})),
+    ]);
+    for value in [
+        "",
+        "m",
+        "0m",
+        "59s",
+        "0000000001m",
+        "99999999999999999999d",
+        "1.5m",
+        "-1m",
+        "+1m",
+        " 1m",
+        "1m ",
+        "1 m",
+        "1h1m",
+        "60000ms",
+        "1w",
+        "1M",
+        "١m",
+    ] {
+        params.push(with(base.clone(), json!({"min": value})));
+    }
+    params.push(with(base, json!({"type": "future"})));
+
+    let page = template_with_parameters(&params);
+    assert_eq!(page.asks_for.len(), params.len());
+    for (ask, param) in page.asks_for.iter().zip(params) {
+        assert_eq!(ask.title.as_str(), "every");
+        assert!(!ask.required);
+        assert_eq!(
+            ask.kind,
+            ParamKind::Other {
+                word: param["type"].as_str().map(text)
+            },
+            "{param}"
+        );
+    }
+}
+
+fn template_with_parameters(params: &[Value]) -> std::sync::Arc<TemplatePage> {
+    let mut phone = Phone::new(1);
+    phone.is_told(0, &snapshot("d1", &[]));
+    phone.answers(
+        0,
+        "flow.templates",
+        "{}",
+        &json!({"templates": [{"name": "interval", "params": params}]}),
+    );
+    let Head::Template(Some(page)) = phone.page(View::Template(text("interval"))).1.head else {
+        panic!("missing template");
+    };
+    page
+}
+
+#[test]
 fn a_computer_without_templates_says_so_only_there() {
     let mut phone = Phone::new(1);
     phone.is_told(0, &snapshot("d1", &[copy("a", "remind-at")]));

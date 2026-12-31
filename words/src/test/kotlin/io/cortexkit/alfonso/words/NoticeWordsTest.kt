@@ -20,6 +20,7 @@ import io.cortexkit.alfonso.bridge.notices.Who
 import io.cortexkit.alfonso.bridge.sentences.Language
 import io.cortexkit.alfonso.bridge.sentences.Piece
 import io.cortexkit.alfonso.bridge.sentences.Sentence as SharedSentence
+import io.cortexkit.alfonso.bridge.sentences.TimeForm
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Instant
@@ -77,10 +78,15 @@ class NoticeWordsTest {
         assertEquals("Created 3 hr ago · Updated 2 hr ago", text(NoticeWords.times(full, now)))
         assertEquals("the first of the two that changes", now + HOUR, NoticeWords.times(full, now).changesAt)
         assertEquals("Updated 2 hr ago", text(NoticeWords.times(full.copy(createdAt = null), now)))
-        assertEquals("✓ Resolved · It answers again", text(NoticeWords.resolved(Resolved("It answers again", null))))
-        assertEquals("✓ Resolved", text(NoticeWords.resolved(Resolved(null, null))))
+        assertEquals("✓ Resolved · It answers again", text(NoticeWords.resolved(Resolved("It answers again", null), now, utc)))
+        assertEquals("✓ Resolved", text(NoticeWords.resolved(Resolved(null, null), now, utc)))
         val ours = listOf(Paragraph(listOf(SharedSentence(Language.German, listOf(Piece.Words("Sie antwortet wieder."))))))
-        assertEquals("✓ Resolved · Sie antwortet wieder.", text(NoticeWords.resolved(Resolved("It answers again", ours))))
+        assertEquals("✓ Resolved · Sie antwortet wieder.", text(NoticeWords.resolved(Resolved("It answers again", ours), now, utc)))
+        // A time in the service's sentence stays in it, and the line changes when that reads differently.
+        val until = listOf(Paragraph(listOf(SharedSentence(Language.English, listOf(Piece.Words("Paused until "), Piece.Time(now + HOUR, TimeForm.Moment), Piece.Words("."))))))
+        val paused = NoticeWords.resolved(Resolved(null, until), now, utc)
+        assertEquals("✓ Resolved · Paused until ${utc.time(now + HOUR)}.", text(paused))
+        assertEquals(Piece.Time(now + HOUR, TimeForm.Moment).words(utc, now, isAlone = false).changesAt, paused.changesAt)
         assertEquals("Attachment", text(NoticeWords.attachment(Attachment(null, LeadsTo.Nowhere, null))))
         assertEquals("Offer", text(NoticeWords.attachment(Attachment("Offer", LeadsTo.Nowhere, null))))
     }

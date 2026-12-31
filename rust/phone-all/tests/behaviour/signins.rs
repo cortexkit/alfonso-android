@@ -836,6 +836,32 @@ fn place(number: u32, id: &str) -> Place {
 }
 
 #[test]
+fn the_sign_ins_list_ages_even_when_the_phone_date_changes() {
+    const FIVE_MINUTES: i64 = 5 * 60_000;
+    const DAY: i64 = 24 * 60 * 60_000;
+    for date_change in [-DAY, DAY] {
+        let mut desk = Desk::new();
+        let orders = desk.phone.hears(Event::Opened(PAGE, SignInsAt::List));
+        desk.phone.now = later(2_000);
+        desk.answers(orders);
+        let read = desk.phone.now.steady;
+        let deadline = read + FIVE_MINUTES;
+        assert_eq!(desk.phone.feature.wake_at(), Some(deadline));
+
+        desk.phone.now = later(2_000 + FIVE_MINUTES - 1);
+        desk.phone.now.real += date_change;
+        desk.phone.hears(Event::Wakes);
+        assert_eq!(desk.phone.page().list.checked_at, None);
+
+        desk.phone.now.steady += 1;
+        desk.phone.now.real += 1;
+        desk.phone.hears(Event::Wakes);
+        let list = &desk.phone.page().list;
+        assert_eq!((list.checked_at, list.changes_at), (Some(read), None));
+    }
+}
+
+#[test]
 fn a_cause_opens_sign_ins_at_its_provider_without_opening_a_sheet() {
     let open = |computer| SignInsAt::Provider {
         provider: "claude".into(),

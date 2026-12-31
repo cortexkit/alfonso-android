@@ -53,7 +53,7 @@ internal val OpenPage.endsWithItsCore: Boolean
     get() = when (this) {
         is OpenPage.Step, is OpenPage.Search, is OpenPage.SetupRequest -> true
         is OpenPage.Document -> when (document) {
-            is OpenDocument.InChat, is OpenDocument.Whole, is OpenDocument.QuestionWhole, is OpenDocument.ThreadWhole -> true
+            is OpenDocument.InChat, is OpenDocument.InCall, is OpenDocument.Whole, is OpenDocument.QuestionWhole, is OpenDocument.ThreadWhole -> true
             // It names no page. But a core opens it only for a post that it has read, and one that has just been started has read no room yet.
             is OpenDocument.RoomWhole, is OpenDocument.SentWhole -> true
             is OpenDocument.Named, is OpenDocument.Linked, is OpenDocument.OnBoard, is OpenDocument.Attached, is OpenDocument.Noted -> false

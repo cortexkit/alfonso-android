@@ -1,6 +1,7 @@
 // Made by rust/phone-mirror from rust/phone-all/src/automations.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.features
 
+import io.cortexkit.alfonso.bridge.ApprovalId
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.Fonso
 import io.cortexkit.alfonso.bridge.automations.Action
@@ -14,6 +15,16 @@ import io.cortexkit.alfonso.bridge.causes.Trouble
 
 /** What the person does on the page. */
 sealed interface OnAutomations {
+    /** The card on which the person pressed, not just the computer that supplied it. */
+    data class Review(
+        /** The computer whose review was shown. */
+        val computer: ComputerKey,
+        /** Identifies this presentation of the choices. */
+        val seen: Long,
+        /** The control the person pressed. */
+        val action: ReviewAction,
+    ) : OnAutomations
+
     /**
      * They look at something else: a group, a template, what was removed, or the same list with another letter in the
      * search.
@@ -71,6 +82,12 @@ data class AutomationsPage(
      * them.
      */
     val fonsos: List<Fonso>,
+    /** The restore reviews, in the order of pairing. No search and no filter hides them. */
+    val reviews: List<ReviewPage>,
+    /** Every automation that waits for a review, whatever is looked at. */
+    val held: List<HeldAutomation>,
+    /** The groups that wait as a whole. */
+    val heldGroups: List<HeldGroup>,
 )
 
 /** A recent run whose failure has a shared explanation. */
@@ -87,4 +104,6 @@ data class AutomationRefusal(
     val key: AutomationKey,
     /** What went wrong. */
     val trouble: Trouble,
+    /** Only a confirmed filing on the automation's own computer has a request to open. */
+    val approval: ApprovalId?,
 )

@@ -8,7 +8,9 @@ use phone_core::phone_devices::{
     Action as DevicesAction, DeletionError, Event as DevicesEvent, Private,
 };
 use phone_core::phone_join::Account as Standing;
-use phone_core::{Leaving, LibraryStore, Membership, Millis, Order, Report, RouteEnd};
+use phone_core::{
+    LeavePreparationFailure, Leaving, LibraryStore, Membership, Millis, Order, Report, RouteEnd,
+};
 
 /// Does the orders that are about the account and the pairing.
 pub(crate) trait Account: Send {
@@ -57,10 +59,12 @@ pub(crate) fn members(library: Option<&LibraryStore>) -> Membership {
 #[derive(Default)]
 pub(crate) struct Invented {
     library: Option<Arc<LibraryStore>>,
+    latest_leave_review: u64,
 }
 
 impl Account for Invented {
     fn begins(&mut self, library: Arc<LibraryStore>, all: &Membership) -> Vec<Report> {
+        self.latest_leave_review = 0;
         // On a full phone this can't be written. Then the phone has no computer, and the pages say so.
         let is_written = library.belongs_to_an_invented_account(all).is_ok();
         let membership = members(Some(&library));
@@ -79,7 +83,14 @@ impl Account for Invented {
             // No alert ever comes from here, so any address will do.
             Order::Route(_) => Some(Report::Routed(RouteEnd::Done)),
             Order::MembersChanged => Some(Report::Membership(members(self.library.as_deref()))),
-            Order::Leave => Some(Report::Left(Leaving::Refused("not_in_the_demo".into()))),
+            Order::PrepareLeave(review) if review > self.latest_leave_review => {
+                self.latest_leave_review = review;
+                Some(Report::LeavePrepared(
+                    review,
+                    Err(LeavePreparationFailure::Refused("not_in_the_demo".into())),
+                ))
+            }
+            Order::ConfirmLeave(review) => Some(Report::Left(review, Leaving::Stale)),
             _ => None,
         };
         report.into_iter().collect()

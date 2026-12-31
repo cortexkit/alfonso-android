@@ -64,6 +64,7 @@ object SignedWords {
         is Facts.Install -> quoted(facts.install.automation.flowId)?.let { say(R.string.install_title, it) } ?: say(R.string.permission_install)
         is Facts.SecretUse -> wants(facts.secretUse, computer)
         is Facts.VaultAccess -> access(facts.vaultAccess)
+        is Facts.RecoveryTransfer -> error("Transfer cards use the recorded page and its checked wording")
     }
 
     internal fun decision(decision: Decision): Sentence = when (decision) {
@@ -81,6 +82,7 @@ object SignedWords {
         if (use.requests.size > 1) return say(R.string.wants_secrets, who, number(use.requests.size.toLong()))
         return when (val wants = readable.firstOrNull()?.wants) {
             is Wants.Secret -> signsIn(wants.name, wants.goesTo) ?: say(R.string.wants_secret, who)
+            is Wants.Program -> error("A program request needs the signed statement’s shared wording")
             null -> say(R.string.wants_secret, who)
             is Wants.Sudo -> if (wants.user == "root") say(R.string.wants_sudo, who)
             else quoted(wants.user)?.let { say(R.string.wants_sudo_as, who, it) } ?: say(R.string.wants_sudo, who)
@@ -133,7 +135,7 @@ object SignedWords {
             is VaultChange.TakesIn -> say(if (change.gets.isEmpty()) R.string.access_nothing else R.string.access_can)
             is VaultChange.Gives -> say(R.string.access_can)
         }
-        is Facts.Permission, is Facts.Permissions, is Facts.Settings -> null
+        is Facts.Permission, is Facts.Permissions, is Facts.Settings, is Facts.RecoveryTransfer -> null
     }
 
     /**

@@ -1,6 +1,7 @@
 package io.cortexkit.alfonso.money
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
@@ -44,6 +45,7 @@ import io.cortexkit.alfonso.bridge.budgets.WhenUnreachable
 import io.cortexkit.alfonso.bridge.budgets.WhichComputer
 import io.cortexkit.alfonso.bridge.budgets.Why
 import io.cortexkit.alfonso.bridge.features.OnBudgets
+import io.cortexkit.alfonso.ui.Moments
 import io.cortexkit.alfonso.ui.Page
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
@@ -58,9 +60,30 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BudgetsTest : ScreenTest() {
-    private val sample = BudgetSamples(now)
+    private val sample = BudgetSamples(now, steady)
 
     @Test fun budgets() = looks("143-budgets", Display.all) { BudgetsScreen(sample.ready, {}, {}) }
+
+    @Test fun `the read age ignores changes to the phone date`() {
+        val minute = 60_000L
+        val day = 24 * 60 * minute
+        var date by mutableLongStateOf(now)
+        var elapsed by mutableLongStateOf(steady)
+        screen({ BudgetsScreen(sample.ready, {}, {}) }, moments = Moments({ date }, { elapsed })) {
+            for (shift in listOf(day, -day)) {
+                runOnUiThread {
+                    date = now + shift + minute - 1
+                    elapsed = steady + minute - 1
+                }
+                onNodeWithText("Read ", substring = true).assertDoesNotExist()
+                runOnUiThread {
+                    date++
+                    elapsed++
+                }
+                onNodeWithText("Read 1 min", substring = true).assertExists()
+            }
+        }
+    }
 
     @Test fun furtherDown() = looks("144-budgets-further-down", Display.all, before = {
         onNode(hasScrollToIndexAction()).performScrollToIndex(PROJECTS_SECTION)

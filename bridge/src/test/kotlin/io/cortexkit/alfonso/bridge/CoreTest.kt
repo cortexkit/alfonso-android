@@ -405,7 +405,7 @@ class CoreTest {
     fun `what means something only to its core ends with it, and somebody hears that`() {
         start()
         library.change { last.hangs = true }
-        val given = listOf(tap(Kind.OnRecord(3, OnRecord.Piece(0))), tap(Kind.Account(OnAccount.Delete(OnDeleting.Held(HoldId(1))))))
+        val given = listOf(tap(Kind.OnRecord(3, OnRecord.Piece(0))), tap(Kind.Account(OnAccount.Delete(OnDeleting.Held(HoldId(1))))), tap(Kind.RemovePhone(7)))
         library.change { last.isStopped = true }
         isOpen(2)
         everyCommandHasItsEnd()
@@ -1223,6 +1223,44 @@ class CoreTest {
         library.change { last.isStopped = true }
         isOpen(2)
         everyCommandHasItsEnd()
+    }
+
+    @Test
+    fun `a content report is private and never goes to the next core`() {
+        start()
+        library.change { last.hangs = true }
+        val report = ContentReport("013456789abcdef0013456789abcdef0", ReportReason.Other, "report words", "report note")
+        val kind = Kind.ReportContent(report)
+        assertTrue(kind.isSecret)
+        val id = tap(kind)
+        val retained = tap(Kind.KeysAgain)
+        signal(PhoneSignal.Back)
+        val note = NoteFile(folder.root, "1")
+        eventually("the note keeps only the other command") { note.read()?.commands?.map { it.id } == listOf(retained) }
+        val bytes = String(folder.root.resolve("note").readBytes(), Charsets.ISO_8859_1)
+        for (text in listOf(report.id, report.words, report.note)) {
+            assertFalse(text in bytes || text in kind.toString() || text in report.toString() || lines.any { text in it })
+        }
+        signal(PhoneSignal.Front)
+        library.change { last.isStopped = true }
+        isOpen(2)
+        everyCommandHasItsEnd()
+        assertEquals(listOf<End>(End.Refused(Refused.Gone)), ends[id])
+        assertEquals(listOf(retained), library.look { last.commands.map { it.id } })
+    }
+
+    @Test
+    fun `a content report does not wait for a core or for the app to return`() {
+        val kind = Kind.ReportContent(ContentReport("013456789abcdef0013456789abcdef0", ReportReason.Other, "report words", ""))
+        val tooEarly = tap(kind)
+        eventually("the report was refused") { ends[tooEarly] == listOf(End.ContentReported(ReportStatus.Failed)) }
+        assertTrue(library.look { cores.isEmpty() })
+        start()
+        signal(PhoneSignal.Back)
+        val inBack = tap(kind)
+        eventually("the report was refused in the background") { ends[inBack] == listOf(End.ContentReported(ReportStatus.Failed)) }
+        signal(PhoneSignal.Front)
+        assertTrue(library.look { last.commands.none { it.kind is Kind.ReportContent } })
     }
 
     @Test

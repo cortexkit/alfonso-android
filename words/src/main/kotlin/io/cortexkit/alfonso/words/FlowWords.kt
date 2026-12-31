@@ -11,6 +11,8 @@ import io.cortexkit.alfonso.bridge.automations.Card
 import io.cortexkit.alfonso.bridge.automations.ComputerName
 import io.cortexkit.alfonso.bridge.automations.Decline
 import io.cortexkit.alfonso.bridge.automations.Details
+import io.cortexkit.alfonso.bridge.automations.DurationBound
+import io.cortexkit.alfonso.bridge.automations.DurationUnit
 import io.cortexkit.alfonso.bridge.automations.Empty
 import io.cortexkit.alfonso.bridge.automations.Filter
 import io.cortexkit.alfonso.bridge.automations.Fires
@@ -308,6 +310,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         is ParamKind.Choice -> Labelled(say(R.string.template_one_of), kind.list.map { it.text })
         is ParamKind.Number -> Labelled(wholeNumber(kind.min, kind.max), emptyList())
         is ParamKind.Moment -> Labelled(kind.within?.let(::within) ?: say(R.string.template_moment), emptyList())
+        is ParamKind.Duration -> Labelled(say(R.string.template_duration_between, durationBound(kind.min), durationBound(kind.max)), emptyList())
         is ParamKind.Other -> Labelled(say(R.string.template_something), emptyList())
     }
 
@@ -316,6 +319,16 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         min != null -> say(R.string.template_number_least, number(min))
         max != null -> say(R.string.template_number_most, number(max))
         else -> say(R.string.template_number)
+    }
+
+    private fun durationBound(bound: DurationBound): Filling.Span {
+        val unit = when (bound.unit) {
+            DurationUnit.Seconds -> R.plurals.span_seconds
+            DurationUnit.Minutes -> R.plurals.span_minutes
+            DurationUnit.Hours -> R.plurals.span_hours
+            DurationUnit.Days -> R.plurals.span_days
+        }
+        return Filling.Span(count(unit, bound.count))
     }
 
     private fun within(seconds: Long): Sentence {
@@ -343,7 +356,7 @@ class FlowWords(private val fonso: (FonsoId) -> String?, private val computer: (
         More.NotRead -> say(R.string.flows_removed_unread)
     }
 
-    /** "Checked 3 min ago". Null in the first minute, so a screen asks again when the lists are one minute old. */
+    /** "Checked 3 min ago". Null in the first minute. Both moments are on the steady clock. */
     fun checked(at: Long, now: Long): Timed? = if (between(at, now) < MINUTE) null else PermissionWords.checked(at, now)
 
     /** Something that the person has to know about the list. @param filter the Fonso of the filter, for [Note.MayReach]. */

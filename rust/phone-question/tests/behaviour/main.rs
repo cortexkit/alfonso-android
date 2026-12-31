@@ -14,6 +14,7 @@ mod photos;
 mod random;
 mod recorded;
 mod restarts;
+mod review_news;
 mod speaking;
 mod support;
 mod two_taps;

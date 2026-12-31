@@ -541,7 +541,7 @@ impl SignIns {
             self.again_at = Some(now.steady.saturating_add(PAUSE));
             return orders;
         }
-        let heard = self.rules.heard(id, came, now.real);
+        let heard = self.rules.heard_at(id, came, now.steady, now.real);
         orders.extend(self.does_after(heard, facts, now));
         orders
     }
@@ -584,11 +584,10 @@ impl SignIns {
             return orders;
         };
         let list = match &*self.search {
-            "" => self.rules.page(now.real),
-            words => self.rules.search(words, now.real),
+            "" => self.rules.page(now.steady),
+            words => self.rules.search(words, now.steady),
         };
-        let steady = |at: Millis| (now.steady).saturating_add(at.saturating_sub(now.real));
-        self.changes_at = list.changes_at.map(steady);
+        self.changes_at = list.changes_at;
         let one = self.at.one();
         let row = self.at.place().and_then(|place| self.rules.row(place));
         let linked_services = row

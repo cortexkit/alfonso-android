@@ -111,7 +111,7 @@ pub enum Happening {
     /// The client library asks this computer what became of old changes.
     LibraryAsks(At),
     LookArrives(LookNumber, SessionId, Call),
-    Looked(LookNumber, Option<Said>),
+    Looked(LookNumber, Option<Said>, Option<SessionId>),
     /// The same for what comes of documents and pictures.
     FetchArrives(LookNumber, SessionId, Call),
     Fetched(LookNumber, Option<Said>),
@@ -169,6 +169,15 @@ impl Tally {
     pub fn requests(&self) -> u32 {
         self.watches.values().sum::<u32>() + self.readings.values().sum::<u32>() + self.more_calls
     }
+}
+
+/// What the driver was ordered about computers that were removed.
+#[derive(Default)]
+pub struct Departures {
+    /// A core that is opened from now on tells them that the phone has left. Otherwise it's as in the app.
+    pub are_on: bool,
+    pub begun: Vec<phone_core::DepartureNumber>,
+    pub stopped: Vec<phone_core::DepartureNumber>,
 }
 
 pub struct World {
@@ -254,6 +263,7 @@ pub struct World {
     pub phone_network: PhoneNetwork,
     /// What the driver was told about it.
     pub networks: Vec<(Vec<PhoneAddress>, Option<PhoneProxy>)>,
+    pub departures: Departures,
     /// The version of the app, as each driver was told it.
     pub versions: Vec<String>,
     /// Android has stopped the app: no thread runs.
@@ -431,6 +441,7 @@ impl World {
             network: true,
             phone_network: network_at_home(1),
             networks: Vec::new(),
+            departures: Departures::default(),
             versions: Vec::new(),
             stopped: false,
             agenda: BTreeMap::new(),
@@ -558,7 +569,10 @@ impl World {
             features: self.features.clone(),
         };
         self.awake_since = self.now();
-        let core = Stepped::open(config, outside, self.brush.clone());
+        let mut core = Stepped::open(config, outside, self.brush.clone());
+        if self.departures.are_on {
+            core.departs(true);
+        }
         for command in self.screens.meet_a_new_core() {
             core.command(command);
         }
@@ -703,6 +717,11 @@ impl World {
         let id = command.id;
         self.give(command);
         id
+    }
+
+    /// The driver has nothing to do with any computer, nor with the account's service.
+    pub fn links_are_closed(&self) -> bool {
+        self.links.is_empty() && !self.account
     }
 
     /// The core hears this from the driver.
@@ -1404,7 +1423,7 @@ impl World {
             Happening::Approved(number) => self.approval_has_come(number),
             Happening::LibraryAsks(at) => self.library_asks(at),
             Happening::LookArrives(look, session, call) => self.look_arrives(look, session, &call),
-            Happening::Looked(look, answer) => self.has_looked(look, answer),
+            Happening::Looked(look, answer, session) => self.has_looked(look, answer, session),
             Happening::FetchArrives(look, session, call) => {
                 self.fetch_arrives(look, session, &call)
             }
@@ -1579,8 +1598,10 @@ impl World {
                         if service == Service::Room && calls[0].params.contains("\"limit\":1}") => {
                     }
                     Some(Conduct::RefusesReadings(refusal)) => {
-                        return self
-                            .send(session, Report::Refused(reading, *refusal, String::new()));
+                        return self.send(
+                            session,
+                            Report::Refused(reading, *refusal, String::new(), None),
+                        );
                     }
                     Some(Conduct::LosesReadings) => {
                         return self.send(session, Report::Failed(reading));
@@ -1608,8 +1629,8 @@ impl World {
                     .collect();
                 let bodies = match bodies {
                     Ok(bodies) => bodies,
-                    Err((refusal, code)) => {
-                        return self.send(session, Report::Refused(reading, refusal, code));
+                    Err((refusal, code, why)) => {
+                        return self.send(session, Report::Refused(reading, refusal, code, why));
                     }
                 };
                 if service == Service::Permissions {
@@ -1908,7 +1929,9 @@ impl World {
                     self.ask(session, Request::Read(reading, calls));
                 }
                 Order::ForgetReading(reading) => self.cancel(reading),
+                Order::WithdrawChange(_) => {}
                 Order::Change {
+                    session,
                     change,
                     computer,
                     sequence,
@@ -1935,7 +1958,7 @@ impl World {
                         if let Some((_, manner)) = self.next_one.take_if(is_it) {
                             self.manners.insert(at, manner);
                         }
-                        self.change_begins(change, at, (call, piece), time);
+                        self.change_begins(change, at, (call, piece), time, session);
                         self.manners.remove(&at);
                         self.manners.extend(manner.map(|manner| (at, manner)));
                     }
@@ -1948,6 +1971,20 @@ impl World {
                 } => {
                     let at = self.at_named(&computer);
                     self.look_begins(look, at, call, time);
+                }
+                Order::LookInSession {
+                    look,
+                    computer,
+                    session,
+                    call,
+                    time,
+                } => {
+                    let at = self.at_named(&computer);
+                    if self.living_session(at) == Some(session) {
+                        self.look_begins(look, at, call, time);
+                    } else {
+                        self.report(Report::Looked(look, None, None));
+                    }
                 }
                 Order::Fetch {
                     look,
@@ -1975,8 +2012,10 @@ impl World {
                 order @ (Order::Proof { .. }
                 | Order::Named(_)
                 | Order::Joining(_)
-                | Order::Leave
-                | Order::SignLeaving(_)
+                | Order::PrepareLeave(_)
+                | Order::ForgetLeave(_)
+                | Order::ConfirmLeave(_)
+                | Order::SignLeaving(..)
                 | Order::MembersChanged) => self.entrance_takes(order),
                 Order::Devices(action) => self.asks_the_account(action),
                 Order::Deleting(action) => self.asks_to_delete(action),
@@ -1984,13 +2023,18 @@ impl World {
                 Order::Network { addresses, proxy } => self.networks.push((addresses, proxy)),
                 Order::AppVersion(version) => self.versions.push(version),
                 Order::Chat(order) => self.asks_for_a_chat(order),
+                Order::Depart(number) => self.departures.begun.push(number),
+                Order::StopDeparting(number) => self.departures.stopped.push(number),
                 Order::Post {
                     post,
                     address,
                     body,
                 } => self.posts_to_google(post, &address.0, &body.0),
-                Order::Feature(_) | Order::Web { .. } | Order::ForgetWeb(_) => {
-                    unreachable!("this world has no features")
+                Order::Feature(_)
+                | Order::Web { .. }
+                | Order::ForgetWeb(_)
+                | Order::ReportContent(_) => {
+                    unreachable!("this world does not serve this order")
                 }
             }
             assert!(

@@ -3,9 +3,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use chat_outbox::{ComputerId, FonsoId, Millis, NotRun, Now, Outcome, Standing};
-use phone_pieces::{ANSWER, LEAST_PIECE, NEXT_TRY, NextPiece, Piece, PieceForm, Speed, There};
+use phone_wire::OnAMove;
 use phone_wire::services::{COLLICULUS, STRIATUM};
-use phone_wire::{OnAMove, UploadRefusal};
+use speech_hints::Context;
+use upload_pieces::UploadRefusal;
+use upload_pieces::{ANSWER, LEAST_PIECE, NEXT_TRY, NextPiece, Piece, PieceForm, Speed, There};
 
 use crate::clock::Clock;
 use crate::events::{
@@ -294,7 +296,8 @@ impl Voice {
                 field,
                 fonso,
                 computer,
-            } => self.begin(id, field, fonso, computer),
+                hints,
+            } => self.begin(id, field, fonso, computer, hints),
             Event::NoMicrophone(id) => {
                 if self.step(&id) == Some(&Step::Recording) {
                     self.drop(&id, Gone::NothingRecorded);
@@ -411,7 +414,14 @@ impl Voice {
 
     // The person
 
-    fn begin(&mut self, id: RecordingId, field: Field, fonso: FonsoId, computer: ComputerId) {
+    fn begin(
+        &mut self,
+        id: RecordingId,
+        field: Field,
+        fonso: FonsoId,
+        computer: ComputerId,
+        hints: Option<Context>,
+    ) {
         let is_there = |its: &&Recording| its.gone.is_none();
         let mut all = self.recordings.iter().filter(|(_, its)| is_there(its));
         let records = all.find(|(_, its)| its.kept.step == Step::Recording);
@@ -447,6 +457,7 @@ impl Voice {
             retries: Default::default(),
         };
         let mut its = Recording::new(kept, self.clock.now.steady);
+        its.hints = hints;
         its.is_changed = true;
         self.recordings.insert(id.clone(), its);
         self.actions.push(Action::Record(id));
@@ -1022,11 +1033,16 @@ impl Voice {
         if has_not_asked(its) {
             // Before the first call, a stricter setting can still make it another job. After a lost answer it can't.
             let key = (its.kept.home.clone(), its.kept.fonso.clone());
-            if self
-                .lists
-                .list(&key)
-                .is_some_and(|list| its.privacy(list.privacy) < under)
-            {
+            let has_remote_bias = matches!(
+                its.kept.job,
+                Some(Job::Asked {
+                    remote_bias: true,
+                    ..
+                })
+            );
+            if self.lists.list(&key).is_some_and(|list| {
+                its.privacy(list.privacy) < under || (has_remote_bias && !list.terms_may_leave)
+            }) {
                 its.kept.job = None;
                 its.is_changed = true;
                 return;
@@ -1118,10 +1134,14 @@ impl Voice {
         let (Some(choice), Some(upload)) = (&its.choice, &its.kept.upload) else {
             return;
         };
+        // The chosen engine's permission applies to both the list and the public names added to it.
         let terms = if list.terms_may_leave || choice.engine.is_local {
-            &list.terms[..]
+            match &its.hints {
+                Some(hints) => hints.rank(&list.terms),
+                None => list.terms,
+            }
         } else {
-            &[]
+            Vec::new()
         };
         let job = wire::NewJob {
             client_job: &its.client_job(id),
@@ -1129,13 +1149,14 @@ impl Voice {
             engine: &choice.engine,
             upload: &upload.id,
             sound: &sound,
-            terms,
+            terms: &terms,
         };
         its.kept.job = Some(Job::Asked {
             computer,
             home: Some(its.kept.home.clone()),
             params: job.params(),
             under: privacy,
+            remote_bias: !choice.engine.is_local && !terms.is_empty(),
             may_run: true,
             engine: choice.engine.name().map(|name| JobEngine {
                 name,
@@ -1389,10 +1410,27 @@ fn nothing() -> Kept {
     }
 }
 
+#[cfg(test)]
+#[test]
+fn spelling_index_is_neither_logged_nor_restored_from_a_recording() {
+    let mut recording = Recording::new(nothing(), 0);
+    let private = "secret-phrase";
+    let hints = Context::new(Default::default(), [private, "Fonso"]);
+    recording.hints = Some(hints);
+    assert!(!format!("{recording:?}").contains(private));
+    let saved = recording.record();
+    let kept: Kept = read(&saved).unwrap();
+    assert_eq!(kept, recording.kept);
+    assert!(Recording::new(kept, 0).hints.is_none());
+    drop_it(&mut recording, Gone::Discarded, false);
+    assert!(recording.hints.is_none());
+}
+
 /// Nobody needs this recording any more. If a job runs for it, or its answer is still on its way, the line stays until the job
 /// has heard that it's over.
 fn drop_it(its: &mut Recording, why: Gone, is_asked: bool) {
     its.gone = Some(why);
+    its.hints = None;
     its.kept.step = Step::Dropped(why);
     its.kept.upload = None;
     its.kept.sound = None;
@@ -1792,6 +1830,7 @@ fn about_the_job(
                     Ok(Some(words)) => {
                         its.kept.step = Step::Text(words);
                         its.kept.job = None;
+                        its.hints = None;
                         its.is_changed = true;
                     }
                     Ok(None) => its.job_has_ended(Why::NothingSaid, true),

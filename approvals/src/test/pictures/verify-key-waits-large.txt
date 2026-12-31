@@ -1,0 +1,15 @@
+sheet “Verify it’s you”  0,163 360x657
+heading “Verify it’s you”  22,189 192.3x42.3
+    22,189 192.3x42.3 Verify it’s you
+text “Approvals on home-pc asks:”  22,238.3 316x79.3
+    22,238.3 316x79.3 in 2 lines Approvals on home-pc asks:
+text “Revoke this permission in Service Connections”  32,347.7 296x80.7
+    32,347.7 296x80.7 in 2 lines Revoke this permission in Service Connections
+text “Expires in 4:41.”  22,454.3 168.3x34.7
+    22,454.3 168.3x34.7 Expires in 4:41.
+heading “Confirm this on home-pc”  30,511 279.3x34.7
+    30,511 279.3x34.7 Confirm this on home-pc
+text “home-pc hasn’t allowed approvals from this phone yet, so a yes from here doesn’t count.”  30,550.7 300x149.3
+    30,550.7 300x149.3 in 4 lines home-pc hasn’t allowed approvals from this phone yet, so a yes from here doesn’t count.
+button “Close”  16,724 328x52
+    144.7,731.7 71x37 Close

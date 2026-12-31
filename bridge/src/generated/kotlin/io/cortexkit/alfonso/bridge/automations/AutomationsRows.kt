@@ -494,11 +494,42 @@ sealed interface ParamKind {
         val within: Long?,
     ) : ParamKind
 
+    /** A duration between these bounds, including both endpoints. */
+    data class Duration(
+        /** The least. */
+        val min: DurationBound,
+        /** The greatest. */
+        val max: DurationBound,
+    ) : ParamKind
+
     /** Anything else. */
     data class Other(
         /** The computer's word. `null` if it's no word. */
         val word: String?,
     ) : ParamKind
+}
+
+/** One endpoint of a duration range, in the unit supplied by its computer. */
+data class DurationBound(
+    /** How many of the unit. */
+    val count: Long,
+    /** The unit used for this endpoint. */
+    val unit: DurationUnit,
+)
+
+/** The units that a computer can use for a duration bound. */
+enum class DurationUnit {
+    /** Seconds. */
+    Seconds,
+
+    /** Minutes of 60 seconds. */
+    Minutes,
+
+    /** Hours of 60 minutes. */
+    Hours,
+
+    /** Days of 24 hours. */
+    Days,
 }
 
 /** What is known about the removed ones of one computer. */
@@ -671,8 +702,8 @@ data class Facts(
     /** What stands over the lines. */
     val head: Head,
     /**
-     * When the lists were right last, if no watch keeps them so: the oldest moment of the computers that answer. The
-     * others have a [Note].
+     * When the lists were right last, if no watch keeps them so: the oldest moment on the steady clock of the computers
+     * that answer. The others have a [Note].
      */
     val checkedAt: Long?,
     /** What isn't known. */

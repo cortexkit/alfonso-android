@@ -225,6 +225,8 @@ data class Held(
     val text: String,
     /** The approval for which it waits, as long as that is open. */
     val cardId: String?,
+    /** Only `fonso_admission_wait` distinguishes a restored chat from a first start with the same status code. */
+    val admissionReason: String?,
 )
 
 /** How the last turn of a Fonso's chat failed. One that waits, was stopped or was cancelled doesn't count. */

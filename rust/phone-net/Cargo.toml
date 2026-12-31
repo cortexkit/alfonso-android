@@ -8,7 +8,7 @@ publish.workspace = true
 [features]
 traffic = []
 # A computer and an account service on this machine, for tests. Never in the app.
-fakes = ["dep:phone-chat", "dep:chat-outbox", "dep:hex", "dep:phone-files", "dep:tokio-tungstenite", "phone-files/fakes", "phone-store/fakes", "tokio/net", "tokio/io-util"]
+fakes = ["dep:phone-chat", "dep:chat-outbox", "dep:hex", "dep:chat-files-fakes", "dep:tokio-tungstenite", "phone-store/fakes", "tokio/net", "tokio/io-util"]
 
 [dependencies]
 async-trait = "0.1"
@@ -45,7 +45,8 @@ zeroize = "1.9"
 
 hex = { version = "0.4", optional = true }
 chat-outbox = { workspace = true, optional = true }
-phone-files = { path = "../phone-files", optional = true }
+chat-files-fakes = { workspace = true, optional = true }
+upload-pieces.workspace = true
 tokio-tungstenite = { version = "0.26", optional = true }
 
 [dev-dependencies]
@@ -53,7 +54,8 @@ tokio-tungstenite = { version = "0.26", optional = true }
 phone-net = { path = ".", features = ["fakes"] }
 phone-link = { path = "../phone-link" }
 chat-outbox.workspace = true
-phone-files = { path = "../phone-files", features = ["fakes"] }
+chat-files.workspace = true
+chat-files-fakes.workspace = true
 tokio = { version = "1", features = ["test-util"] }
 
 [lints]

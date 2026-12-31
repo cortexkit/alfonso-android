@@ -80,6 +80,9 @@ pub struct AppFacts {
     /// The same content doesn't come twice because time has passed. So a job that could do nothing leads to no news here, and Android's own
     /// growing pauses go on: make a new job only for another content, and never in the place of one that waits or runs already.
     pub waits: Option<Waits>,
+    /// What the background scheduler knows about telling removed computers that this phone has left. It doesn't name a computer and
+    /// isn't something to show. Like [`Self::waits`], it only calls for a job while the app is in the back.
+    pub departure_work: Option<DepartureWork>,
     /// What was settled from here a moment ago. An alert about it goes away now, without waiting for the computer.
     pub settled: Vec<NeedsKey>,
     /// Small things that the person has done and that the lists of the computers may not say yet. Every page that shows
@@ -87,6 +90,15 @@ pub struct AppFacts {
     pub done: Vec<(ComputerKey, Owed)>,
     /// What one feature knows and all pages need: how technical the person is, and which computers wait for them just now.
     pub told: AllTold,
+}
+
+/// A separate reason for the same Android job that sends waiting messages.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DepartureWork {
+    /// The account's store hasn't been read. Keep any existing job and its retry delay until the answer is known.
+    Reading,
+    /// There is a departure that can be tried now.
+    Ready,
 }
 
 /// Entries this computer cannot provide.
@@ -223,6 +235,7 @@ impl AppPage {
                 alerts_cant_reach: false,
                 untold: Vec::new(),
                 waits: None,
+                departure_work: None,
                 settled: Vec::new(),
                 done: Vec::new(),
                 told: AllTold::default(),

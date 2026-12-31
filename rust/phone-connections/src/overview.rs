@@ -20,6 +20,8 @@ pub(crate) struct Overview {
     pub digest: Option<Arc<str>>,
     /// The person's own connections, each id once.
     pub connections: Vec<Connection>,
+    /// Newest first. These notices belong to the GitHub app, not to an individual plugin connection.
+    pub github_ended: Vec<EndedAccount>,
     /// A row can't be read, or an id stands there twice. So a connection that isn't in the list may be there all the same.
     pub is_partial: bool,
 }
@@ -206,9 +208,33 @@ pub(crate) fn read(body: &[u8]) -> Result<Overview, Unexpected> {
     });
     Ok(Overview {
         digest: members.id("digest"),
+        github_ended: github_ended(&members),
         connections,
         is_partial,
     })
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct EndedAccount {
+    pub account: TheirWords,
+    pub reason: Option<Arc<str>>,
+}
+
+fn github_ended(members: &Members<'_>) -> Vec<EndedAccount> {
+    let Some(rows) = members
+        .object("github_app")
+        .and_then(|app| app.rows("ended").ok())
+    else {
+        return Vec::new();
+    };
+    rows.into_iter()
+        .filter_map(|raw| {
+            let row = Members::of(raw)?;
+            let account = TheirWords::of(&row.text("account")?, limits::NAME)?;
+            let reason = row.text("reason").as_deref().and_then(crate::words::code);
+            Some(EndedAccount { account, reason })
+        })
+        .collect()
 }
 
 enum Row {

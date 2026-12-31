@@ -3,7 +3,7 @@
 //! Only Android can make a key and sign with it. At a pairing the library asks for the certificates of a new key, and in each new
 //! session for a signature with it. It waits 15 and 2 seconds, and goes on without the proof then.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -15,7 +15,7 @@ use cortexkit_fed_client::proof::{
 };
 use fed_core::identity::PublicKey;
 use phone_core::{ProofAnswer, ProofNumber, Report};
-use phone_store::LibraryStore;
+use phone_store::{LibraryStore, Standing};
 use tokio::sync::oneshot;
 use tokio::time::timeout;
 
@@ -33,6 +33,7 @@ pub(crate) struct Proofs {
     outlet: Arc<Outlet>,
     last: AtomicU64,
     open: Mutex<HashMap<ProofNumber, oneshot::Sender<Option<ProofAnswer>>>>,
+    reported: Arc<Mutex<HashSet<String>>>,
 }
 
 impl Proofs {
@@ -42,6 +43,7 @@ impl Proofs {
             outlet,
             last: AtomicU64::new(0),
             open: Mutex::default(),
+            reported: Arc::default(),
         }
     }
 
@@ -65,6 +67,53 @@ impl Proofs {
         answered.await.ok().flatten()
     }
 
+    /// Has Android sign for a session with this key. `None` when it gives no signature.
+    pub async fn signs(&self, key: String, challenge: ProofChallenge) -> Option<SessionProof> {
+        let answer = self.ask(|proof| Report::ProofWanted {
+            proof,
+            key,
+            challenge: *challenge.as_bytes(),
+        });
+        match answer.await {
+            Some(ProofAnswer::Signature(signature)) => {
+                small(&signature).map(|signature| SessionProof::AndroidKey { signature })
+            }
+            // Certificates are no answer to this question.
+            Some(ProofAnswer::Chain(_)) | None => None,
+        }
+    }
+
+    /// Proof settlement and a roster refresh can observe the same retired key.
+    /// Compare the actual pending keys, not the number of computers: a replacement
+    /// can retire a key without changing that number. Only the store authorizes deletion.
+    pub(crate) async fn report_retirements(&self) {
+        let reported = self.reported.clone();
+        let store = self.store.clone();
+        let outlet = self.outlet.clone();
+        let check = tokio::task::spawn_blocking(move || {
+            // Serialize snapshots so a slower read cannot replace a newer one.
+            let mut last = lock(&reported);
+            let Ok(keys) = store.proof_keys() else {
+                // Ask the work loop for a fresh read rather than assuming there is no work.
+                return outlet.tell(Report::ProofKeysAreOver);
+            };
+            let pending: HashSet<_> = keys
+                .into_iter()
+                .filter(|key| key.standing == Standing::ToDelete)
+                .map(|key| key.name)
+                .collect();
+            let added = !pending.is_subset(&last);
+            *last = pending;
+            // Report here too: cancellation of the waiter must not hide an observed key.
+            if added {
+                outlet.tell(Report::ProofKeysAreOver);
+            }
+        });
+        if check.await.is_err() {
+            self.outlet.tell(Report::ProofKeysAreOver);
+        }
+    }
+
     /// Takes in what became of the key that was made for this challenge.
     async fn settle(&self, challenge: ProofChallenge, outcome: PairingProofOutcome) {
         let store = self.store.clone();
@@ -72,7 +121,7 @@ impl Proofs {
         // When it can't be written, the key stays in the list as one that was offered. It costs nothing there, and the next pairing
         // with this computer gives it up.
         if let Ok(Ok(true)) = tokio::task::spawn_blocking(settle).await {
-            self.outlet.tell(Report::ProofKeysAreOver);
+            self.report_retirements().await;
         }
     }
 }
@@ -136,17 +185,6 @@ impl AppProof for Proofs {
         let Some(key) = key else {
             return Ok(None);
         };
-        let answer = self.ask(|proof| Report::ProofWanted {
-            proof,
-            key,
-            challenge: *challenge.as_bytes(),
-        });
-        Ok(match answer.await {
-            Some(ProofAnswer::Signature(signature)) => {
-                small(&signature).map(|signature| SessionProof::AndroidKey { signature })
-            }
-            // Certificates are no answer to this question.
-            Some(ProofAnswer::Chain(_)) | None => None,
-        })
+        Ok(self.signs(key, challenge).await)
     }
 }

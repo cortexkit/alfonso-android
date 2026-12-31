@@ -2,42 +2,57 @@
 package io.cortexkit.alfonso.bridge.bytes
 
 import com.google.flatbuffers.FlatBufferBuilder
+import io.cortexkit.alfonso.bridge.AboutPermission
 import io.cortexkit.alfonso.bridge.AccountComputers
 import io.cortexkit.alfonso.bridge.AccountFacts
 import io.cortexkit.alfonso.bridge.AccountRow
 import io.cortexkit.alfonso.bridge.AccountTrouble
+import io.cortexkit.alfonso.bridge.AlsoEnding
+import io.cortexkit.alfonso.bridge.AlsoEndingWords
+import io.cortexkit.alfonso.bridge.AlsoEnds
 import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.Ask
+import io.cortexkit.alfonso.bridge.AskingWords
 import io.cortexkit.alfonso.bridge.Batch
 import io.cortexkit.alfonso.bridge.Became
+import io.cortexkit.alfonso.bridge.CallConsent
 import io.cortexkit.alfonso.bridge.CallNumber
 import io.cortexkit.alfonso.bridge.CallOrder
 import io.cortexkit.alfonso.bridge.CallPage
 import io.cortexkit.alfonso.bridge.CallsFacts
 import io.cortexkit.alfonso.bridge.Change
 import io.cortexkit.alfonso.bridge.ChatLinks
+import io.cortexkit.alfonso.bridge.ChoiceWords
 import io.cortexkit.alfonso.bridge.CommandsFacts
 import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.ConfirmAllWords
+import io.cortexkit.alfonso.bridge.ConfirmWords
 import io.cortexkit.alfonso.bridge.Content
 import io.cortexkit.alfonso.bridge.CopyIs
 import io.cortexkit.alfonso.bridge.DocumentNews
 import io.cortexkit.alfonso.bridge.DocumentText
 import io.cortexkit.alfonso.bridge.End
+import io.cortexkit.alfonso.bridge.EndsWithChoice
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FieldFacts
 import io.cortexkit.alfonso.bridge.FieldInRoom
 import io.cortexkit.alfonso.bridge.FieldsFacts
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Given
+import io.cortexkit.alfonso.bridge.HolderPageWords
+import io.cortexkit.alfonso.bridge.HolderWords
 import io.cortexkit.alfonso.bridge.HomeRow
 import io.cortexkit.alfonso.bridge.InField
 import io.cortexkit.alfonso.bridge.InShare
+import io.cortexkit.alfonso.bridge.InsteadWords
 import io.cortexkit.alfonso.bridge.Lacks
 import io.cortexkit.alfonso.bridge.Leaves
 import io.cortexkit.alfonso.bridge.LeavingFacts
 import io.cortexkit.alfonso.bridge.LeavingStep
 import io.cortexkit.alfonso.bridge.LinkIn
+import io.cortexkit.alfonso.bridge.LinkedHeading
 import io.cortexkit.alfonso.bridge.ListChange
+import io.cortexkit.alfonso.bridge.ListWords
 import io.cortexkit.alfonso.bridge.LostAnswer
 import io.cortexkit.alfonso.bridge.LostChange
 import io.cortexkit.alfonso.bridge.LostDraft
@@ -55,13 +70,21 @@ import io.cortexkit.alfonso.bridge.Offers
 import io.cortexkit.alfonso.bridge.OpenVersion
 import io.cortexkit.alfonso.bridge.OpenedNotes
 import io.cortexkit.alfonso.bridge.PairedRow
+import io.cortexkit.alfonso.bridge.PartWords
+import io.cortexkit.alfonso.bridge.PermissionLines
+import io.cortexkit.alfonso.bridge.PermissionTrouble
+import io.cortexkit.alfonso.bridge.PermissionWarning
+import io.cortexkit.alfonso.bridge.PermissionWords
 import io.cortexkit.alfonso.bridge.PermissionsFacts
 import io.cortexkit.alfonso.bridge.PermissionsFound
 import io.cortexkit.alfonso.bridge.PermissionsShown
+import io.cortexkit.alfonso.bridge.PermissionsWords
 import io.cortexkit.alfonso.bridge.PictureShows
 import io.cortexkit.alfonso.bridge.PostLinks
+import io.cortexkit.alfonso.bridge.ProblemWords
 import io.cortexkit.alfonso.bridge.Prompt
 import io.cortexkit.alfonso.bridge.Question
+import io.cortexkit.alfonso.bridge.QuestionWords
 import io.cortexkit.alfonso.bridge.RecordFacts
 import io.cortexkit.alfonso.bridge.RecordText
 import io.cortexkit.alfonso.bridge.RecorderOrder
@@ -78,11 +101,14 @@ import io.cortexkit.alfonso.bridge.SentShare
 import io.cortexkit.alfonso.bridge.SetupRequest
 import io.cortexkit.alfonso.bridge.ShareFacts
 import io.cortexkit.alfonso.bridge.ShareTo
+import io.cortexkit.alfonso.bridge.SheetWords
 import io.cortexkit.alfonso.bridge.Shortcut
 import io.cortexkit.alfonso.bridge.SignedOut
 import io.cortexkit.alfonso.bridge.SmallerPhoto
 import io.cortexkit.alfonso.bridge.Stage
+import io.cortexkit.alfonso.bridge.StateWords
 import io.cortexkit.alfonso.bridge.StepNews
+import io.cortexkit.alfonso.bridge.StoppedWords
 import io.cortexkit.alfonso.bridge.StorageFacts
 import io.cortexkit.alfonso.bridge.StorageLine
 import io.cortexkit.alfonso.bridge.TextColors
@@ -94,29 +120,42 @@ import io.cortexkit.alfonso.bridge.VersionContent
 import io.cortexkit.alfonso.bridge.VersionIs
 import io.cortexkit.alfonso.bridge.View
 import io.cortexkit.alfonso.bridge.Waits
+import io.cortexkit.alfonso.bridge.WentBackWords
 import io.cortexkit.alfonso.bridge.WouldBeLost
 import io.cortexkit.alfonso.bridge.WritingField
 import io.cortexkit.alfonso.bridge.changes.Owed as OwedOfChanges
 import io.cortexkit.alfonso.bridge.devices.Page as PageOfDevices
 import io.cortexkit.alfonso.bridge.documents.Opens as OpensOfDocuments
+import io.cortexkit.alfonso.bridge.flat.AboutPermission as FlatAboutPermission
+import io.cortexkit.alfonso.bridge.flat.AboutPermissionVariant as FlatAboutPermissionVariant
 import io.cortexkit.alfonso.bridge.flat.AccountComputers as FlatAccountComputers
 import io.cortexkit.alfonso.bridge.flat.AccountFacts as FlatAccountFacts
 import io.cortexkit.alfonso.bridge.flat.AccountRow as FlatAccountRow
 import io.cortexkit.alfonso.bridge.flat.AccountTrouble as FlatAccountTrouble
 import io.cortexkit.alfonso.bridge.flat.AccountTroubleVariant as FlatAccountTroubleVariant
+import io.cortexkit.alfonso.bridge.flat.AlsoEnding as FlatAlsoEnding
+import io.cortexkit.alfonso.bridge.flat.AlsoEndingWords as FlatAlsoEndingWords
+import io.cortexkit.alfonso.bridge.flat.AlsoEndingWordsVariant as FlatAlsoEndingWordsVariant
+import io.cortexkit.alfonso.bridge.flat.AlsoEnds as FlatAlsoEnds
 import io.cortexkit.alfonso.bridge.flat.AppFacts as FlatAppFacts
 import io.cortexkit.alfonso.bridge.flat.Ask as FlatAsk
 import io.cortexkit.alfonso.bridge.flat.AskVariant as FlatAskVariant
+import io.cortexkit.alfonso.bridge.flat.AskingWords as FlatAskingWords
+import io.cortexkit.alfonso.bridge.flat.AskingWordsVariant as FlatAskingWordsVariant
 import io.cortexkit.alfonso.bridge.flat.Batch as FlatBatch
 import io.cortexkit.alfonso.bridge.flat.Became as FlatBecame
 import io.cortexkit.alfonso.bridge.flat.BecameVariant as FlatBecameVariant
+import io.cortexkit.alfonso.bridge.flat.CallConsent as FlatCallConsent
 import io.cortexkit.alfonso.bridge.flat.CallNumber as FlatCallNumber
 import io.cortexkit.alfonso.bridge.flat.CallOrder as FlatCallOrder
 import io.cortexkit.alfonso.bridge.flat.CallOrderVariant as FlatCallOrderVariant
 import io.cortexkit.alfonso.bridge.flat.CallPage as FlatCallPage
 import io.cortexkit.alfonso.bridge.flat.CallsFacts as FlatCallsFacts
 import io.cortexkit.alfonso.bridge.flat.ChatLinks as FlatChatLinks
+import io.cortexkit.alfonso.bridge.flat.ChoiceWords as FlatChoiceWords
 import io.cortexkit.alfonso.bridge.flat.CommandsFacts as FlatCommandsFacts
+import io.cortexkit.alfonso.bridge.flat.ConfirmAllWords as FlatConfirmAllWords
+import io.cortexkit.alfonso.bridge.flat.ConfirmWords as FlatConfirmWords
 import io.cortexkit.alfonso.bridge.flat.Content as FlatContent
 import io.cortexkit.alfonso.bridge.flat.ContentVariant as FlatContentVariant
 import io.cortexkit.alfonso.bridge.flat.CopyIs as FlatCopyIs
@@ -125,15 +164,19 @@ import io.cortexkit.alfonso.bridge.flat.DocumentNews as FlatDocumentNews
 import io.cortexkit.alfonso.bridge.flat.DocumentText as FlatDocumentText
 import io.cortexkit.alfonso.bridge.flat.End as FlatEnd
 import io.cortexkit.alfonso.bridge.flat.EndVariant as FlatEndVariant
+import io.cortexkit.alfonso.bridge.flat.EndsWithChoice as FlatEndsWithChoice
 import io.cortexkit.alfonso.bridge.flat.FieldFacts as FlatFieldFacts
 import io.cortexkit.alfonso.bridge.flat.FieldInRoom as FlatFieldInRoom
 import io.cortexkit.alfonso.bridge.flat.FieldsFacts as FlatFieldsFacts
 import io.cortexkit.alfonso.bridge.flat.Given as FlatGiven
 import io.cortexkit.alfonso.bridge.flat.GivenVariant as FlatGivenVariant
+import io.cortexkit.alfonso.bridge.flat.HolderPageWords as FlatHolderPageWords
+import io.cortexkit.alfonso.bridge.flat.HolderWords as FlatHolderWords
 import io.cortexkit.alfonso.bridge.flat.HomeRowRows as FlatHomeRowRows
 import io.cortexkit.alfonso.bridge.flat.HomeRowStep as FlatHomeRowStep
 import io.cortexkit.alfonso.bridge.flat.InField as FlatInField
 import io.cortexkit.alfonso.bridge.flat.InShare as FlatInShare
+import io.cortexkit.alfonso.bridge.flat.InsteadWords as FlatInsteadWords
 import io.cortexkit.alfonso.bridge.flat.Lacks as FlatLacks
 import io.cortexkit.alfonso.bridge.flat.Leaves as FlatLeaves
 import io.cortexkit.alfonso.bridge.flat.LeavesVariant as FlatLeavesVariant
@@ -142,6 +185,8 @@ import io.cortexkit.alfonso.bridge.flat.LeavingStep as FlatLeavingStep
 import io.cortexkit.alfonso.bridge.flat.LeavingStepVariant as FlatLeavingStepVariant
 import io.cortexkit.alfonso.bridge.flat.LinkIn as FlatLinkIn
 import io.cortexkit.alfonso.bridge.flat.LinkInVariant as FlatLinkInVariant
+import io.cortexkit.alfonso.bridge.flat.LinkedHeading as FlatLinkedHeading
+import io.cortexkit.alfonso.bridge.flat.ListWords as FlatListWords
 import io.cortexkit.alfonso.bridge.flat.LostAnswer as FlatLostAnswer
 import io.cortexkit.alfonso.bridge.flat.LostChange as FlatLostChange
 import io.cortexkit.alfonso.bridge.flat.LostDraft as FlatLostDraft
@@ -168,15 +213,23 @@ import io.cortexkit.alfonso.bridge.flat.PairOfInWordsTargetAndInDocumentsOpens a
 import io.cortexkit.alfonso.bridge.flat.PairOfShareToAndBecame as FlatPairOfShareToAndBecame
 import io.cortexkit.alfonso.bridge.flat.PairOfU64AndInDevicesPage as FlatPairOfU64AndInDevicesPage
 import io.cortexkit.alfonso.bridge.flat.PairedRow as FlatPairedRow
+import io.cortexkit.alfonso.bridge.flat.PartWords as FlatPartWords
+import io.cortexkit.alfonso.bridge.flat.PermissionLines as FlatPermissionLines
+import io.cortexkit.alfonso.bridge.flat.PermissionTrouble as FlatPermissionTrouble
+import io.cortexkit.alfonso.bridge.flat.PermissionWarning as FlatPermissionWarning
+import io.cortexkit.alfonso.bridge.flat.PermissionWords as FlatPermissionWords
 import io.cortexkit.alfonso.bridge.flat.PermissionsFacts as FlatPermissionsFacts
 import io.cortexkit.alfonso.bridge.flat.PermissionsFound as FlatPermissionsFound
 import io.cortexkit.alfonso.bridge.flat.PermissionsShown as FlatPermissionsShown
 import io.cortexkit.alfonso.bridge.flat.PermissionsShownVariant as FlatPermissionsShownVariant
+import io.cortexkit.alfonso.bridge.flat.PermissionsWords as FlatPermissionsWords
 import io.cortexkit.alfonso.bridge.flat.PictureShows as FlatPictureShows
 import io.cortexkit.alfonso.bridge.flat.PostLinks as FlatPostLinks
+import io.cortexkit.alfonso.bridge.flat.ProblemWords as FlatProblemWords
 import io.cortexkit.alfonso.bridge.flat.Prompt as FlatPrompt
 import io.cortexkit.alfonso.bridge.flat.PromptVariant as FlatPromptVariant
 import io.cortexkit.alfonso.bridge.flat.Question as FlatQuestion
+import io.cortexkit.alfonso.bridge.flat.QuestionWords as FlatQuestionWords
 import io.cortexkit.alfonso.bridge.flat.RecordFacts as FlatRecordFacts
 import io.cortexkit.alfonso.bridge.flat.RecordText as FlatRecordText
 import io.cortexkit.alfonso.bridge.flat.RecorderOrder as FlatRecorderOrder
@@ -197,13 +250,16 @@ import io.cortexkit.alfonso.bridge.flat.SetupRequest as FlatSetupRequest
 import io.cortexkit.alfonso.bridge.flat.ShareFacts as FlatShareFacts
 import io.cortexkit.alfonso.bridge.flat.ShareTo as FlatShareTo
 import io.cortexkit.alfonso.bridge.flat.ShareToVariant as FlatShareToVariant
+import io.cortexkit.alfonso.bridge.flat.SheetWords as FlatSheetWords
 import io.cortexkit.alfonso.bridge.flat.Shortcut as FlatShortcut
 import io.cortexkit.alfonso.bridge.flat.SignedOut as FlatSignedOut
 import io.cortexkit.alfonso.bridge.flat.SmallerPhoto as FlatSmallerPhoto
 import io.cortexkit.alfonso.bridge.flat.Stage as FlatStage
 import io.cortexkit.alfonso.bridge.flat.StageVariant as FlatStageVariant
+import io.cortexkit.alfonso.bridge.flat.StateWords as FlatStateWords
 import io.cortexkit.alfonso.bridge.flat.Step as FlatStep
 import io.cortexkit.alfonso.bridge.flat.StepNews as FlatStepNews
+import io.cortexkit.alfonso.bridge.flat.StoppedWords as FlatStoppedWords
 import io.cortexkit.alfonso.bridge.flat.StorageFacts as FlatStorageFacts
 import io.cortexkit.alfonso.bridge.flat.StorageLine as FlatStorageLine
 import io.cortexkit.alfonso.bridge.flat.TextColors as FlatTextColors
@@ -221,6 +277,7 @@ import io.cortexkit.alfonso.bridge.flat.VersionIsVariant as FlatVersionIsVariant
 import io.cortexkit.alfonso.bridge.flat.View as FlatView
 import io.cortexkit.alfonso.bridge.flat.ViewVariant as FlatViewVariant
 import io.cortexkit.alfonso.bridge.flat.Waits as FlatWaits
+import io.cortexkit.alfonso.bridge.flat.WentBackWords as FlatWentBackWords
 import io.cortexkit.alfonso.bridge.flat.WouldBeLost as FlatWouldBeLost
 import io.cortexkit.alfonso.bridge.flat.WritingField as FlatWritingField
 import io.cortexkit.alfonso.bridge.flat.WritingFieldVariant as FlatWritingFieldVariant
@@ -594,6 +651,12 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatEnd.addWord(to, word)
             FlatEnd.endEnd(to)
         }
+        is End.ContentReported -> {
+            FlatEnd.startEnd(to)
+            FlatEnd.addVariant(to, FlatEndVariant.ContentReported)
+            FlatEnd.addReportStatus(to, from.reportStatus.ordinal)
+            FlatEnd.endEnd(to)
+        }
     }
 
     fun inField(from: InField): Int {
@@ -726,6 +789,11 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         Refused.NotTakenBack -> {
             FlatRefused.startRefused(to)
             FlatRefused.addVariant(to, FlatRefusedVariant.NotTakenBack)
+            FlatRefused.endRefused(to)
+        }
+        Refused.RetryIncomplete -> {
+            FlatRefused.startRefused(to)
+            FlatRefused.addVariant(to, FlatRefusedVariant.RetryIncomplete)
             FlatRefused.endRefused(to)
         }
     }
@@ -1160,6 +1228,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatAppFacts.addAlertsCantReach(to, from.alertsCantReach)
         FlatAppFacts.addUntold(to, untold)
         FlatAppFacts.addWaits(to, waits)
+        from.departureWork?.let { present { FlatAppFacts.addDepartureWork(to, it.ordinal) } }
         FlatAppFacts.addSettled(to, settled)
         FlatAppFacts.addDone(to, done)
         FlatAppFacts.addTold(to, told)
@@ -1248,6 +1317,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatLeavingFacts.addWhat(to, what)
         FlatLeavingFacts.addLost(to, lost)
         FlatLeavingFacts.addStep(to, step)
+        from.anyway?.let { present { FlatLeavingFacts.addAnyway(to, it) } }
         return FlatLeavingFacts.endLeavingFacts(to)
     }
 
@@ -1360,6 +1430,18 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatLeavingStep.addVariant(to, FlatLeavingStepVariant.Asks)
             FlatLeavingStep.endLeavingStep(to)
         }
+        LeavingStep.Checking -> {
+            FlatLeavingStep.startLeavingStep(to)
+            FlatLeavingStep.addVariant(to, FlatLeavingStepVariant.Checking)
+            FlatLeavingStep.endLeavingStep(to)
+        }
+        is LeavingStep.Reviewed -> {
+            FlatLeavingStep.startLeavingStep(to)
+            FlatLeavingStep.addVariant(to, FlatLeavingStepVariant.Reviewed)
+            FlatLeavingStep.addReview(to, from.review)
+            FlatLeavingStep.addWarned(to, from.warned)
+            FlatLeavingStep.endLeavingStep(to)
+        }
         LeavingStep.UnderWay -> {
             FlatLeavingStep.startLeavingStep(to)
             FlatLeavingStep.addVariant(to, FlatLeavingStepVariant.UnderWay)
@@ -1438,7 +1520,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
     }
 
     fun roomsFacts(from: RoomsFacts): Int {
-        val posts = places(from.posts) { all.outbox.inOutboxMessage(it) }
+        val posts = places(from.posts) { all.views.roomPost(it) }
         val unreadable = places(from.unreadable) { text(it.text) }
         FlatRoomsFacts.startRoomsFacts(to)
         FlatRoomsFacts.addPosts(to, posts)
@@ -1642,6 +1724,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
 
     fun documentNews(from: DocumentNews): Int {
         val page = all.documents.inDocumentsPage(from.page)
+        val folder = from.folder?.let { text(it) } ?: 0
         val offers = from.offers?.let { offers(it) } ?: 0
         val copy = copyIs(from.copy)
         val text = from.text?.let { documentText(it) } ?: 0
@@ -1650,6 +1733,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatDocumentNews.addNumber(to, from.number)
         FlatDocumentNews.addIsWhole(to, from.isWhole)
         FlatDocumentNews.addPage(to, page)
+        FlatDocumentNews.addFolder(to, folder)
         FlatDocumentNews.addOffers(to, offers)
         FlatDocumentNews.addCopy(to, copy)
         FlatDocumentNews.addText(to, text)
@@ -1717,6 +1801,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatTextStands.addCount(to, from.count)
             FlatTextStands.addSection(to, section)
             from.line?.let { present { FlatTextStands.addLine(to, it) } }
+            FlatTextStands.addHasChanged(to, from.hasChanged)
             FlatTextStands.endTextStands(to)
         }
         is TextStands.Blocks -> {
@@ -1911,12 +1996,22 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
 
     fun permissionsFacts(from: PermissionsFacts): Int {
         val shown = permissionsShown(from.shown)
+        val words = permissionsWords(from.words)
         val asking = from.asking?.let { all.permissions.inPermissionsAsking(it) } ?: 0
         val cannotSign = from.cannotSign?.let { all.approval.inApprovalNotHere(it) } ?: 0
+        val troubles = places(from.troubles) { permissionTrouble(it) }
+        val headings = places(from.headings) { linkedHeading(it) }
+        val alsoEnds = from.alsoEnds?.let { alsoEnds(it) } ?: 0
+        val warnings = places(from.warnings) { permissionWarning(it) }
         FlatPermissionsFacts.startPermissionsFacts(to)
         FlatPermissionsFacts.addShown(to, shown)
+        FlatPermissionsFacts.addWords(to, words)
         FlatPermissionsFacts.addAsking(to, asking)
         FlatPermissionsFacts.addCannotSign(to, cannotSign)
+        FlatPermissionsFacts.addTroubles(to, troubles)
+        FlatPermissionsFacts.addHeadings(to, headings)
+        FlatPermissionsFacts.addAlsoEnds(to, alsoEnds)
+        FlatPermissionsFacts.addWarnings(to, warnings)
         return FlatPermissionsFacts.endPermissionsFacts(to)
     }
 
@@ -1961,6 +2056,372 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatPermissionsFound.addNotes(to, notes)
         FlatPermissionsFound.addSaid(to, said)
         return FlatPermissionsFound.endPermissionsFound(to)
+    }
+
+    fun permissionsWords(from: PermissionsWords): Int {
+        val list = from.list?.let { listWords(it) } ?: 0
+        val holder = from.holder?.let { holderPageWords(it) } ?: 0
+        val notes = places(from.notes) { permissionLines(it) }
+        val said = places(from.said) { all.sentences.inSentencesSentence(it) }
+        val rows = places(from.rows) { permissionWords(it) }
+        val reading = all.sentences.inSentencesSentence(from.reading)
+        val asking = from.asking?.let { askingWords(it) } ?: 0
+        FlatPermissionsWords.startPermissionsWords(to)
+        FlatPermissionsWords.addList(to, list)
+        FlatPermissionsWords.addHolder(to, holder)
+        FlatPermissionsWords.addNotes(to, notes)
+        FlatPermissionsWords.addSaid(to, said)
+        FlatPermissionsWords.addRows(to, rows)
+        FlatPermissionsWords.addReading(to, reading)
+        FlatPermissionsWords.addAsking(to, asking)
+        return FlatPermissionsWords.endPermissionsWords(to)
+    }
+
+    fun listWords(from: ListWords): Int {
+        val title = all.sentences.inSentencesSentence(from.title)
+        val intro = all.sentences.inSentencesSentence(from.intro)
+        val checked = from.checked?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val search = all.sentences.inSentencesSentence(from.search)
+        val fonsos = all.sentences.inSentencesSentence(from.fonsos)
+        val others = all.sentences.inSentencesSentence(from.others)
+        val empty = from.empty?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val wentBack = places(from.wentBack) { wentBackWords(it) }
+        val holders = places(from.holders) { holderWords(it) }
+        FlatListWords.startListWords(to)
+        FlatListWords.addTitle(to, title)
+        FlatListWords.addIntro(to, intro)
+        FlatListWords.addChecked(to, checked)
+        FlatListWords.addSearch(to, search)
+        FlatListWords.addFonsos(to, fonsos)
+        FlatListWords.addOthers(to, others)
+        FlatListWords.addEmpty(to, empty)
+        FlatListWords.addWentBack(to, wentBack)
+        FlatListWords.addHolders(to, holders)
+        return FlatListWords.endListWords(to)
+    }
+
+    fun wentBackWords(from: WentBackWords): Int {
+        val notice = all.sentences.inSentencesSentence(from.notice)
+        val dismiss = from.dismiss?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        FlatWentBackWords.startWentBackWords(to)
+        FlatWentBackWords.addNotice(to, notice)
+        FlatWentBackWords.addDismiss(to, dismiss)
+        return FlatWentBackWords.endWentBackWords(to)
+    }
+
+    fun holderWords(from: HolderWords): Int {
+        val title = all.sentences.inSentencesSentence(from.title)
+        val count = all.sentences.inSentencesSentence(from.count)
+        val note = from.note?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        FlatHolderWords.startHolderWords(to)
+        FlatHolderWords.addTitle(to, title)
+        FlatHolderWords.addCount(to, count)
+        FlatHolderWords.addNote(to, note)
+        return FlatHolderWords.endHolderWords(to)
+    }
+
+    fun holderPageWords(from: HolderPageWords): Int {
+        val holder = holderWords(from.holder)
+        val empty = from.empty?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val confirmAll = places(from.confirmAll) { confirmAllWords(it) }
+        FlatHolderPageWords.startHolderPageWords(to)
+        FlatHolderPageWords.addHolder(to, holder)
+        FlatHolderPageWords.addEmpty(to, empty)
+        FlatHolderPageWords.addConfirmAll(to, confirmAll)
+        return FlatHolderPageWords.endHolderPageWords(to)
+    }
+
+    fun confirmAllWords(from: ConfirmAllWords): Int {
+        val title = all.sentences.inSentencesSentence(from.title)
+        val count = from.count?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val button = all.sentences.inSentencesSentence(from.button)
+        FlatConfirmAllWords.startConfirmAllWords(to)
+        FlatConfirmAllWords.addTitle(to, title)
+        FlatConfirmAllWords.addCount(to, count)
+        FlatConfirmAllWords.addButton(to, button)
+        return FlatConfirmAllWords.endConfirmAllWords(to)
+    }
+
+    fun permissionLines(from: PermissionLines): Int {
+        val title = all.sentences.inSentencesSentence(from.title)
+        val text = from.text?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        FlatPermissionLines.startPermissionLines(to)
+        FlatPermissionLines.addTitle(to, title)
+        FlatPermissionLines.addText(to, text)
+        return FlatPermissionLines.endPermissionLines(to)
+    }
+
+    fun permissionWords(from: PermissionWords): Int {
+        val row = text(from.row.text)
+        val mark = from.mark?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val worker = from.worker?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val mail = places(from.mail) { all.sentences.inSentencesSentence(it) }
+        val methods = from.methods?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val reach = places(from.reach) { all.sentences.inSentencesSentence(it) }
+        val left = from.left?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val doesntCount = from.doesntCount?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val old = places(from.old) { all.sentences.inSentencesSentence(it) }
+        val states = places(from.states) { stateWords(it) }
+        val also = places(from.also) { all.sentences.inSentencesSentence(it) }
+        val onComputer = from.onComputer?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val stopped = places(from.stopped) { stoppedWords(it) }
+        val confirms = places(from.confirms) { confirmWords(it) }
+        val problems = places(from.problems) { problemWords(it) }
+        val button = from.button?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        FlatPermissionWords.startPermissionWords(to)
+        FlatPermissionWords.addRow(to, row)
+        FlatPermissionWords.addMark(to, mark)
+        FlatPermissionWords.addWorker(to, worker)
+        FlatPermissionWords.addMail(to, mail)
+        FlatPermissionWords.addMethods(to, methods)
+        FlatPermissionWords.addReach(to, reach)
+        FlatPermissionWords.addLeft(to, left)
+        FlatPermissionWords.addDoesntCount(to, doesntCount)
+        FlatPermissionWords.addOld(to, old)
+        FlatPermissionWords.addStates(to, states)
+        FlatPermissionWords.addAlso(to, also)
+        FlatPermissionWords.addOnComputer(to, onComputer)
+        FlatPermissionWords.addStopped(to, stopped)
+        FlatPermissionWords.addConfirms(to, confirms)
+        FlatPermissionWords.addProblems(to, problems)
+        FlatPermissionWords.addButton(to, button)
+        return FlatPermissionWords.endPermissionWords(to)
+    }
+
+    fun stateWords(from: StateWords): Int {
+        val words = all.sentences.inSentencesSentence(from.words)
+        val computer = from.computer?.let { text(it.text) } ?: 0
+        FlatStateWords.startStateWords(to)
+        FlatStateWords.addWords(to, words)
+        FlatStateWords.addComputer(to, computer)
+        return FlatStateWords.endStateWords(to)
+    }
+
+    fun stoppedWords(from: StoppedWords): Int {
+        val words = all.sentences.inSentencesSentence(from.words)
+        val leadsTo = from.leadsTo?.let { all.permissions.inPermissionsOtherRow(it) } ?: 0
+        FlatStoppedWords.startStoppedWords(to)
+        FlatStoppedWords.addWords(to, words)
+        FlatStoppedWords.addLeadsTo(to, leadsTo)
+        return FlatStoppedWords.endStoppedWords(to)
+    }
+
+    fun confirmWords(from: ConfirmWords): Int {
+        val computer = text(from.computer.text)
+        val waits = from.waits?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val button = all.sentences.inSentencesSentence(from.button)
+        FlatConfirmWords.startConfirmWords(to)
+        FlatConfirmWords.addComputer(to, computer)
+        FlatConfirmWords.addWaits(to, waits)
+        FlatConfirmWords.addButton(to, button)
+        return FlatConfirmWords.endConfirmWords(to)
+    }
+
+    fun problemWords(from: ProblemWords): Int {
+        val itsFrom = from.from?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        FlatProblemWords.startProblemWords(to)
+        FlatProblemWords.addFrom(to, itsFrom)
+        return FlatProblemWords.endProblemWords(to)
+    }
+
+    fun askingWords(from: AskingWords): Int = when (from) {
+        is AskingWords.Question -> {
+            val words = questionWords(from.words)
+            FlatAskingWords.startAskingWords(to)
+            FlatAskingWords.addVariant(to, FlatAskingWordsVariant.Question)
+            FlatAskingWords.addWords(to, words)
+            FlatAskingWords.endAskingWords(to)
+        }
+        is AskingWords.Sheet -> {
+            val sheetWords = sheetWords(from.words)
+            FlatAskingWords.startAskingWords(to)
+            FlatAskingWords.addVariant(to, FlatAskingWordsVariant.Sheet)
+            FlatAskingWords.addSheetWords(to, sheetWords)
+            FlatAskingWords.endAskingWords(to)
+        }
+        is AskingWords.Instead -> {
+            val insteadWords = insteadWords(from.words)
+            FlatAskingWords.startAskingWords(to)
+            FlatAskingWords.addVariant(to, FlatAskingWordsVariant.Instead)
+            FlatAskingWords.addInsteadWords(to, insteadWords)
+            FlatAskingWords.endAskingWords(to)
+        }
+    }
+
+    fun questionWords(from: QuestionWords): Int {
+        val title = all.sentences.inSentencesSentence(from.title)
+        val whom = all.sentences.inSentencesSentence(from.whom)
+        val mail = places(from.mail) { all.sentences.inSentencesSentence(it) }
+        val afterwards = places(from.afterwards) { all.sentences.inSentencesSentence(it) }
+        val choices = places(from.choices) { choiceWords(it) }
+        FlatQuestionWords.startQuestionWords(to)
+        FlatQuestionWords.addTitle(to, title)
+        FlatQuestionWords.addWhom(to, whom)
+        FlatQuestionWords.addMail(to, mail)
+        FlatQuestionWords.addAfterwards(to, afterwards)
+        FlatQuestionWords.addChoices(to, choices)
+        return FlatQuestionWords.endQuestionWords(to)
+    }
+
+    fun choiceWords(from: ChoiceWords): Int {
+        val title = all.sentences.inSentencesSentence(from.title)
+        val text = from.text?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val button = all.sentences.inSentencesSentence(from.button)
+        FlatChoiceWords.startChoiceWords(to)
+        FlatChoiceWords.addTitle(to, title)
+        FlatChoiceWords.addText(to, text)
+        FlatChoiceWords.addButton(to, button)
+        return FlatChoiceWords.endChoiceWords(to)
+    }
+
+    fun sheetWords(from: SheetWords): Int {
+        val title = all.sentences.inSentencesSentence(from.title)
+        val some = from.some?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val parts = places(from.parts) { partWords(it) }
+        val leftOut = places(from.leftOut) { all.sentences.inSentencesSentence(it) }
+        val afterwards = places(from.afterwards) { all.sentences.inSentencesSentence(it) }
+        val button = from.button?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val scroll = from.scroll?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val blocked = from.blocked?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val notSigned = from.notSigned?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        FlatSheetWords.startSheetWords(to)
+        FlatSheetWords.addTitle(to, title)
+        FlatSheetWords.addSome(to, some)
+        FlatSheetWords.addParts(to, parts)
+        FlatSheetWords.addLeftOut(to, leftOut)
+        FlatSheetWords.addAfterwards(to, afterwards)
+        FlatSheetWords.addButton(to, button)
+        FlatSheetWords.addScroll(to, scroll)
+        FlatSheetWords.addBlocked(to, blocked)
+        FlatSheetWords.addNotSigned(to, notSigned)
+        return FlatSheetWords.endSheetWords(to)
+    }
+
+    fun partWords(from: PartWords): Int {
+        val reach = places(from.reach) { all.sentences.inSentencesSentence(it) }
+        FlatPartWords.startPartWords(to)
+        FlatPartWords.addReach(to, reach)
+        return FlatPartWords.endPartWords(to)
+    }
+
+    fun insteadWords(from: InsteadWords): Int {
+        val title = from.title?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val leftOut = places(from.leftOut) { all.sentences.inSentencesSentence(it) }
+        FlatInsteadWords.startInsteadWords(to)
+        FlatInsteadWords.addTitle(to, title)
+        FlatInsteadWords.addLeftOut(to, leftOut)
+        return FlatInsteadWords.endInsteadWords(to)
+    }
+
+    fun permissionTrouble(from: PermissionTrouble): Int {
+        val about = aboutPermission(from.about)
+        val trouble = all.causes.inCausesTrouble(from.trouble)
+        FlatPermissionTrouble.startPermissionTrouble(to)
+        FlatPermissionTrouble.addAbout(to, about)
+        FlatPermissionTrouble.addTrouble(to, trouble)
+        return FlatPermissionTrouble.endPermissionTrouble(to)
+    }
+
+    fun aboutPermission(from: AboutPermission): Int = when (from) {
+        is AboutPermission.List -> {
+            val computer = text(from.computer.text)
+            FlatAboutPermission.startAboutPermission(to)
+            FlatAboutPermission.addVariant(to, FlatAboutPermissionVariant.List)
+            FlatAboutPermission.addComputer(to, computer)
+            FlatAboutPermission.endAboutPermission(to)
+        }
+        is AboutPermission.Module -> {
+            val computer = text(from.computer.text)
+            val module = text(from.module)
+            FlatAboutPermission.startAboutPermission(to)
+            FlatAboutPermission.addVariant(to, FlatAboutPermissionVariant.Module)
+            FlatAboutPermission.addComputer(to, computer)
+            FlatAboutPermission.addModule(to, module)
+            FlatAboutPermission.endAboutPermission(to)
+        }
+        is AboutPermission.Place -> {
+            val row = text(from.row.text)
+            val computer = text(from.computer.text)
+            FlatAboutPermission.startAboutPermission(to)
+            FlatAboutPermission.addVariant(to, FlatAboutPermissionVariant.Place)
+            FlatAboutPermission.addRow(to, row)
+            FlatAboutPermission.addComputer(to, computer)
+            FlatAboutPermission.endAboutPermission(to)
+        }
+        is AboutPermission.Said -> {
+            FlatAboutPermission.startAboutPermission(to)
+            FlatAboutPermission.addVariant(to, FlatAboutPermissionVariant.Said)
+            FlatAboutPermission.addId(to, from.id)
+            FlatAboutPermission.endAboutPermission(to)
+        }
+        AboutPermission.Question -> {
+            FlatAboutPermission.startAboutPermission(to)
+            FlatAboutPermission.addVariant(to, FlatAboutPermissionVariant.Question)
+            FlatAboutPermission.endAboutPermission(to)
+        }
+    }
+
+    fun linkedHeading(from: LinkedHeading): Int {
+        val parent = text(from.parent.text)
+        val heading = all.sentences.inSentencesSentence(from.heading)
+        FlatLinkedHeading.startLinkedHeading(to)
+        FlatLinkedHeading.addParent(to, parent)
+        FlatLinkedHeading.addHeading(to, heading)
+        return FlatLinkedHeading.endLinkedHeading(to)
+    }
+
+    fun alsoEnds(from: AlsoEnds): Int {
+        val heading = all.sentences.inSentencesSentence(from.heading)
+        val choices = places(from.choices) { endsWithChoice(it) }
+        FlatAlsoEnds.startAlsoEnds(to)
+        FlatAlsoEnds.addQuestion(to, from.question.number)
+        FlatAlsoEnds.addHeading(to, heading)
+        FlatAlsoEnds.addChoices(to, choices)
+        return FlatAlsoEnds.endAlsoEnds(to)
+    }
+
+    fun endsWithChoice(from: EndsWithChoice): Int {
+        val ends = places(from.ends) { alsoEnding(it) }
+        FlatEndsWithChoice.startEndsWithChoice(to)
+        FlatEndsWithChoice.addEnds(to, ends)
+        return FlatEndsWithChoice.endEndsWithChoice(to)
+    }
+
+    fun alsoEnding(from: AlsoEnding): Int {
+        val words = alsoEndingWords(from.words)
+        val places = from.places?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        FlatAlsoEnding.startAlsoEnding(to)
+        FlatAlsoEnding.addWords(to, words)
+        FlatAlsoEnding.addPlaces(to, places)
+        return FlatAlsoEnding.endAlsoEnding(to)
+    }
+
+    fun alsoEndingWords(from: AlsoEndingWords): Int = when (from) {
+        is AlsoEndingWords.Ours -> {
+            val paragraphs = places(from.paragraphs) { all.causes.inCausesParagraph(it) }
+            FlatAlsoEndingWords.startAlsoEndingWords(to)
+            FlatAlsoEndingWords.addVariant(to, FlatAlsoEndingWordsVariant.Ours)
+            FlatAlsoEndingWords.addParagraphs(to, paragraphs)
+            FlatAlsoEndingWords.endAlsoEndingWords(to)
+        }
+        is AlsoEndingWords.AsWritten -> {
+            val text = text(from.text)
+            FlatAlsoEndingWords.startAlsoEndingWords(to)
+            FlatAlsoEndingWords.addVariant(to, FlatAlsoEndingWordsVariant.AsWritten)
+            FlatAlsoEndingWords.addText(to, text)
+            FlatAlsoEndingWords.endAlsoEndingWords(to)
+        }
+    }
+
+    fun permissionWarning(from: PermissionWarning): Int {
+        val heading = all.sentences.inSentencesSentence(from.heading)
+        val text = from.text?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val reasons = places(from.reasons) { all.causes.inCausesTrouble(it) }
+        FlatPermissionWarning.startPermissionWarning(to)
+        FlatPermissionWarning.addHeading(to, heading)
+        FlatPermissionWarning.addText(to, text)
+        FlatPermissionWarning.addReasons(to, reasons)
+        return FlatPermissionWarning.endPermissionWarning(to)
     }
 
     fun shareFacts(from: ShareFacts): Int {
@@ -2020,10 +2481,11 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatBecame.endBecame(to)
         }
         is Became.Refused -> {
-            val why = all.outbox.inOutboxWhy(from.why)
+            val why = from.why?.let { all.sentences.inSentencesSentence(it) } ?: 0
             FlatBecame.startBecame(to)
             FlatBecame.addVariant(to, FlatBecameVariant.Refused)
             FlatBecame.addWhy(to, why)
+            FlatBecame.addRoomHasEnded(to, from.roomHasEnded)
             FlatBecame.endBecame(to)
         }
         Became.MayHaveArrived -> {
@@ -2101,9 +2563,11 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
 
     fun callsFacts(from: CallsFacts): Int {
         val call = from.call?.let { callPage(it) } ?: 0
+        val asks = from.asks?.let { callConsent(it) } ?: 0
         val canBeCalled = places(from.canBeCalled) { text(it.text) }
         FlatCallsFacts.startCallsFacts(to)
         FlatCallsFacts.addCall(to, call)
+        FlatCallsFacts.addAsks(to, asks)
         FlatCallsFacts.addCanBeCalled(to, canBeCalled)
         return FlatCallsFacts.endCallsFacts(to)
     }
@@ -2144,6 +2608,18 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatCallNumber.addHigh(to, from.high)
         FlatCallNumber.addLow(to, from.low)
         return FlatCallNumber.endCallNumber(to)
+    }
+
+    fun callConsent(from: CallConsent): Int {
+        val call = callNumber(from.call)
+        val fonso = text(from.fonso.text)
+        val provider = text(from.provider)
+        FlatCallConsent.startCallConsent(to)
+        FlatCallConsent.addCall(to, call)
+        FlatCallConsent.addFonso(to, fonso)
+        FlatCallConsent.addProvider(to, provider)
+        FlatCallConsent.addGetsUpdates(to, from.getsUpdates)
+        return FlatCallConsent.endCallConsent(to)
     }
 
     fun shortcut(from: Shortcut): Int {

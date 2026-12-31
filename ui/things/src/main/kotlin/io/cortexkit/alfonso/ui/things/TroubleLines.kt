@@ -141,10 +141,14 @@ private fun TroubleContent(trouble: Trouble, actions: TroubleActions?, retry: ((
 /** A failed work card puts its technical details below the rest of the work, not among the remedies. */
 @Composable
 fun TroubleCopyDetails(trouble: Trouble, actions: TroubleActions?) {
-    val details = trouble.details ?: return
-    if (actions == null) return
+    TroubleCopyDetails(trouble.details, actions?.copy)
+}
+
+@Composable
+internal fun TroubleCopyDetails(details: String?, copy: ((String) -> Boolean)?) {
+    if (details == null || copy == null) return
     var copied by remember(details) { mutableStateOf(false) }
-    CopyDetails(details) { copied = actions.copy(it) }
+    CopyDetails(details) { copied = copy(it) }
     if (copied) Said(say(R.string.copied)) { copied = false }
 }
 

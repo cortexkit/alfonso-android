@@ -3,8 +3,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use chat_outbox::{ComputerId, FonsoId, Millis};
-use phone_pieces::{DAMAGED, Pause, Way};
 use serde::{Deserialize, Serialize};
+use speech_hints::Context;
+use upload_pieces::{DAMAGED, Pause, Way};
 
 use crate::events::{CallId, Field, Gone, Record, RecordingId, Stopped, Strip, WriteId};
 use crate::failure::{Failure, Why};
@@ -106,6 +107,9 @@ pub(crate) enum Job {
         home: Option<ComputerId>,
         params: String,
         under: Privacy,
+        /// Sending this request to an online engine still needs the list's permission.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        remote_bias: bool,
         /// The computer may have taken it.
         may_run: bool,
         #[serde(default)]
@@ -169,6 +173,8 @@ pub(crate) struct Recording {
     pub kept: Kept,
 
     // From here on nothing is kept.
+    /// The spelling hints captured at the start, also for a new try in the same process.
+    pub hints: Option<Context>,
     /// When it began, by the steady clock. A recording from before the start of the app can have a negative one.
     pub began: Millis,
     /// The storage has something older.
@@ -216,6 +222,7 @@ impl Recording {
     pub fn new(kept: Kept, began: Millis) -> Self {
         let mut its = Self {
             kept,
+            hints: None,
             began,
             is_changed: false,
             writing: None,

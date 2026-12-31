@@ -336,7 +336,7 @@ fn another_kind_begins_with_what_is_here_and_then_anew() {
         &[],
     ));
     let kinds: Vec<_> = (phone.details.work().kinds.into_iter())
-        .map(|one| (one.kind, one.running))
+        .map(|one| (one.kind, one.active))
         .collect();
     assert_eq!(
         kinds,

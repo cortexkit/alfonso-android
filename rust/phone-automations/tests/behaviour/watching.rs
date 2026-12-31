@@ -113,17 +113,17 @@ fn without_a_watch_the_list_is_read_every_half_minute() {
     let mut phone = Phone::with_offers(&[no_watch]);
     assert!(phone.watches.is_empty());
     phone.reads(0, &[flow("a")]);
-    let checked = phone.now.real;
+    let checked = phone.now;
     phone.waits(29 * SECOND);
     assert!(phone.asked(0, "flow.overview", "").is_empty());
-    assert_eq!(phone.page(home()).1.checked_at, Some(checked));
+    assert_eq!(phone.page(home()).1.checked_at, Some(checked.steady));
     phone.waits(SECOND);
     let ask = phone.takes(0, "flow.overview", "{}");
     phone.hears(ask, Came::NoAnswer);
     let Note::Silent { since, .. } = phone.notes()[0] else {
         panic!("{:?}", phone.notes());
     };
-    assert_eq!(since, Some(checked));
+    assert_eq!(since, Some(checked.real));
     assert!(phone.has(0, "a"));
     phone.waits(30 * SECOND);
     phone.reads(0, &[flow("a")]);
@@ -233,15 +233,18 @@ fn a_computer_that_goes_away_leaves_its_list_with_the_moment() {
     phone.is_told(0, &snapshot("d1", &[flow("a")]));
     phone.is_told(1, &snapshot("d1", &[flow("b")]));
     phone.waits(2 * MINUTE);
-    let last = phone.now.real;
+    let last = phone.now;
     phone.is_away(0, Reach::Connecting);
     phone.waits(MINUTE);
     let (_, facts) = phone.page(home());
-    assert_eq!((facts.checked_at, facts.notes.len()), (Some(last), 0));
+    assert_eq!(
+        (facts.checked_at, facts.notes.len()),
+        (Some(last.steady), 0)
+    );
     phone.is_away(0, Reach::Silent);
     let (lines, facts) = phone.page(home());
     assert_eq!(lines.len(), 2);
-    assert!(matches!(facts.notes[..], [Note::Silent { since: Some(at), .. }] if at == last));
+    assert!(matches!(facts.notes[..], [Note::Silent { since: Some(at), .. }] if at == last.real));
     assert_eq!(facts.checked_at, None, "the other one is watched");
 }
 

@@ -13,10 +13,9 @@ import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.OnMessage
 import io.cortexkit.alfonso.bridge.features.CardOfMessage
 import io.cortexkit.alfonso.bridge.features.ProgramsPage
-import io.cortexkit.alfonso.bridge.outbox.Address
 import io.cortexkit.alfonso.bridge.outbox.MessageId
-import io.cortexkit.alfonso.bridge.outbox.State
-import io.cortexkit.alfonso.bridge.outbox.Why
+import io.cortexkit.alfonso.bridge.causes.MessageLook
+import io.cortexkit.alfonso.bridge.chat.ProgramCard
 import io.cortexkit.alfonso.bridge.programs.Bar
 import io.cortexkit.alfonso.bridge.programs.Card
 import io.cortexkit.alfonso.bridge.programs.CardId
@@ -47,12 +46,12 @@ import org.junit.Test
 @OptIn(ExperimentalTestApi::class)
 class ChatProgramsTest : ScreenTest() {
     private val id = CardId("m5")
-    private fun stopped(why: Why, isKnown: Boolean = true) = mine(
-        id.text, "The printer needs the size of the back page.", State.Stopped(why, "runner_refused", 0),
-        nothing.copy(sendAgain = true, edit = true, delete = true), refusedBy = Address(studio, "claude-code", "harbour").takeIf { isKnown },
+    private fun stopped(program: ProgramCard? = null) = mine(
+        id.text, "The printer needs the size of the back page.", standing(MessageLook.Stopped, "Couldn’t be sent", code = "runner_refused"),
+        resend, programCard = program,
     )
 
-    private val missingRow = stopped(Why.NoProgram(Program.ClaudeCode, false))
+    private val missingRow = stopped(ProgramCard(studio, Program.ClaudeCode, "claude-code", false, 0))
     private val missing = Card(Line(studio, Program.ClaudeCode, Says.Missing, InstallKind.Install, OpenWith.Install, null, null), couldNotBeRead = false, sendAgain = false)
     private fun page(card: Card) = ProgramsPage(listOf(CardOfMessage(id, card)), emptyList(), null, listOf(studio to studioName))
 
@@ -93,7 +92,7 @@ class ChatProgramsTest : ScreenTest() {
 
     @Test fun `a refusal with no program address can still be sent again from its problem card`() {
         val heard = mutableListOf<OnChatPage.Message>()
-        val old = stopped(Why.NoProgram(null, false), isKnown = false)
+        val old = stopped()
         screen({ Chat(Shown(listOf(old)), does = { if (it is OnChatPage.Message) heard += it }) }) {
             onNodeWithContentDescription("Couldn’t be sent").performTouchInput { click() }
             onNodeWithText("Install…").assertDoesNotExist()
@@ -116,8 +115,7 @@ class ChatProgramsTest : ScreenTest() {
 
     @Test fun `old switched-off and unavailable refusals offer no install`() {
         val denied = missing.copy(line = missing.line.copy(button = null, noInstall = NoInstall.NoList))
-        for ((row, card) in listOf(stopped(Why.NoProgram(null, false), isKnown = false) to page(missing),
-            stopped(Why.ProgramSwitchedOff(Program.ClaudeCode)) to page(missing), missingRow to page(denied))) {
+        for ((row, card) in listOf(stopped() to page(missing), missingRow to page(denied))) {
             screen({ Chat(Shown(listOf(row)), programs = ChatPrograms(card, { _, _ -> }, {}, { _, _ -> })) }) {
                 onNodeWithContentDescription("Couldn’t be sent").performTouchInput { click() }
                 onNodeWithText("Install…").assertDoesNotExist()

@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use automation_review::Row;
 use phone_causes::Reasons;
 use phone_merge::{FonsoId, Millis};
 use serde_json::{Value, value::RawValue};
@@ -58,6 +59,7 @@ pub(crate) struct Held {
     pub keys: Arc<[KeyNeeded]>,
     /// What the computer says can be done. `None` for one of an older version, which doesn't say it.
     pub allowed: Option<Offer>,
+    pub restore: Option<Row>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -70,6 +72,8 @@ pub(crate) struct ReminderNote {
 /// Why an automation is [off](State::Disabled).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Off {
+    /// A Resume request supersedes the earlier pause until the computer stops reporting it.
+    Resume(Resume),
     /// It has moved here with its Fonso, and nobody has approved it here yet.
     Moved,
     /// The move has turned it off for another reason. The computer says why, and what helps.
@@ -78,6 +82,24 @@ pub(crate) enum Off {
     ByOwner,
     /// Anything else.
     Other,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Resume {
+    Card,
+    Key,
+    Ended,
+}
+
+fn resume(row: &Members<'_>) -> Option<(Off, Reasons)> {
+    let causes: Value = row.read("causes")?;
+    let status = match causes[0]["code"].as_str()? {
+        "waiting_for_card" => Resume::Card,
+        "waiting_for_key" => Resume::Key,
+        "approval_declined" | "approval_expired" | "key_not_granted" => Resume::Ended,
+        _ => return None,
+    };
+    Some((Off::Resume(status), Reasons::in_list(&causes)?))
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -107,7 +129,12 @@ pub(crate) struct Unreadable {
 pub(crate) fn read_row(raw: &RawValue) -> Result<Held, Unreadable> {
     let row = Members::of(raw).ok_or(Unreadable { id: None })?;
     let id = row.id("flow_id").ok_or(Unreadable { id: None })?;
-    read_members(&row, &id).ok_or(Unreadable { id: Some(id) })
+    let mut held = read_members(&row, &id).ok_or(Unreadable { id: Some(id) })?;
+    if row.has("restore") {
+        let restore = Row::read(raw.get().as_bytes());
+        held.restore = restore.restore_pending.then_some(restore);
+    }
+    Ok(held)
 }
 
 /// `None` only if nobody could say how it stands. Whatever else can't be read is missing or unknown on the card.
@@ -145,11 +172,19 @@ pub(crate) fn read_members(row: &Members<'_>, id: &Arc<str>) -> Option<Held> {
     let (said, written, reminder_note) = params(row, template.as_deref() == Some("remind-at"));
     let (fires, once) = fires(row);
     let title = words("title", limits::NAME).filter(|title| *title.0 != **id);
-    let off = off(row);
+    let (off, off_reasons) = if state == State::Disabled
+        && let Some((why, causes)) = resume(row)
+    {
+        (why, Some(causes))
+    } else {
+        let why = off(row);
+        let causes = off_reasons(row, &why);
+        (why, causes)
+    };
     let last_run = row.object("last_run");
     Some(Held {
         id: id.clone(),
-        off_reasons: off_reasons(row, &off),
+        off_reasons,
         off,
         name: row.object("name").and_then(|name| read_name(&name)),
         title,
@@ -186,6 +221,7 @@ pub(crate) fn read_members(row: &Members<'_>, id: &Arc<str>) -> Option<Held> {
         }),
         keys: keys(row, waits_for_key, decline),
         allowed: allowed(row),
+        restore: None,
         state,
     })
 }
@@ -296,11 +332,19 @@ fn off_reasons(row: &Members<'_>, off: &Off) -> Option<Reasons> {
     if matches!(off, Off::AfterMove { .. }) {
         return disabled.reasons();
     }
-    if *off != Off::Other || matches!(disabled.text("by").as_deref(), Some("operator" | "persona"))
-    {
+    if *off != Off::Other {
         return None;
     }
     let causes: Value = disabled.read("causes")?;
+    // On replacement, `operator` names who may resume the automation, not who paused it.
+    // Other operator pauses can have the person's own reason, which we must not replace.
+    match disabled.text("by").as_deref() {
+        Some("operator") if causes[0]["code"] == "computer_replaced" => {
+            return Reasons::in_list(&causes);
+        }
+        Some("operator" | "persona") => return None,
+        _ => {}
+    }
     matches!(
         causes[0]["code"].as_str(),
         Some("rate_paused" | "permission_lost" | "approval_expired" | "agent_retired")

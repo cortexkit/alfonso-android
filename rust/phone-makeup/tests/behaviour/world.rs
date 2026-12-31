@@ -7,8 +7,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use phone_changes::{
     Action, Answer, Call, ChangeId, Changes, Command, CommandId, ComputerId, End as TapEnd,
-    Event as TapEvent, Found, FoundLine, Given, Now, OfAFeature, Order as Lane, Outcome, Revoke,
-    Tap as RealTap, WhyNot,
+    Event as TapEvent, Found, FoundLine, Given, Now, OfAFeature, Order as Lane, Outcome,
+    PublishPermission, Revoke, Tap as RealTap, WhyNot,
 };
 
 use crate::{computer as computer_of_keys, support::*};
@@ -587,6 +587,11 @@ impl World {
             RealTap::Revoke(Revoke {
                 params: params.into(),
             })
+        } else if what.operation == "fleet.record_publish" {
+            let params = serde_json::value::RawValue::from_string(what.params).expect("it's JSON");
+            RealTap::PublishPermission(PublishPermission {
+                params: params.into(),
+            })
         } else {
             RealTap::OfAFeature(OfAFeature {
                 call: Call {
@@ -596,6 +601,7 @@ impl World {
                 },
                 order: Lane::feature("makeup", &what.lane),
                 check: what.asks_the_person.then_some(300 * SECOND),
+                once: false,
             })
         };
         self.number += 1;

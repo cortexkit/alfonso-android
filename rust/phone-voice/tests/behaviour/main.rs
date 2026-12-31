@@ -9,5 +9,6 @@ mod lists;
 mod random;
 mod routing;
 mod samples;
+mod spelling;
 mod spoken;
 mod upload;

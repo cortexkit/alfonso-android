@@ -63,7 +63,7 @@ internal sealed interface OfFeature {
          * `null` when nothing is left out.
          */
         val follows: Long?,
-        /** The page. */
+        /** The page. Both are large and of different size, so each stands by itself. */
         val page: io.cortexkit.alfonso.bridge.features.Page,
     ) : OfFeature
 

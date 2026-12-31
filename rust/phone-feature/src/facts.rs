@@ -32,12 +32,16 @@ pub type SavedLabels = BTreeMap<ComputerKey, KeyLabels>;
 pub struct Facts {
     /// What language the app's own pages speak.
     pub language: phone_causes::Language,
+    /// What Android uses to verify it's the person, for the wording of a feature's buttons.
+    pub check_by: approval_words::CheckBy,
     /// The version of the app that draws these pages.
     pub app_version: Arc<str>,
     /// What is added to steady time to age records kept across starts of the app.
     pub lasting_offset: Option<Millis>,
     /// The paired computers, in the order of pairing.
     pub computers: Arc<[Computer]>,
+    /// What each paired computer says about this phone's approval key.
+    pub approval_keys: Arc<BTreeMap<ComputerKey, approval_standing::View>>,
     /// The vault ids and names of unpaired computers in the account's list.
     pub account_members: AccountMembers,
     /// Every Fonso that some computer names, in the order of the home page's list.
@@ -78,6 +82,10 @@ pub struct Facts {
     /// The review whose notes lie on the screen, while the app is in front. `None` when no page of notes is open, or when its document
     /// has no review yet.
     pub open_review: Option<OpenReview>,
+    /// A reply whose review names no document, shown on this question's own page.
+    pub question_review: Option<phone_views::ReadReview>,
+    /// The exact attachment version visible on the open document page.
+    pub open_question_document: Option<phone_views::ReadDocument>,
     /// What the person has [read, put away or muted](crate::Order::Owes) and a computer's list may not say yet, also from before the start of
     /// the app. A page lays it over what the computer has said.
     pub owed: Arc<[OwedThere]>,
@@ -105,9 +113,11 @@ impl Default for Facts {
     fn default() -> Self {
         Self {
             language: Default::default(),
+            check_by: approval_words::CheckBy::ThenVerify,
             app_version: "".into(),
             lasting_offset: None,
             computers: Arc::new([]),
+            approval_keys: Arc::default(),
             account_members: Arc::new([]),
             fonsos: Arc::new([]),
             projects: Arc::default(),
@@ -124,6 +134,8 @@ impl Default for Facts {
             waiting: Arc::new([]),
             questions: Arc::new([]),
             open_review: None,
+            question_review: None,
+            open_question_document: None,
             owed: Arc::new([]),
             not_owed: Arc::new([]),
             told: AllTold::default(),
@@ -237,6 +249,10 @@ pub struct Computer {
     pub words_presence: bool,
     /// Whether this phone may sign something that **the computer itself** checks, and with what. That names the session and no pairing.
     pub signing: SigningHere,
+    /// Only this connection's explicit proof counts for device administration, not a stored pairing or signing key.
+    pub session_proven: bool,
+    /// The second key, only while signing is ready and this computer has accepted it in the current session.
+    pub tap_key: Option<phone_approval::phone_signed::PublicKey>,
     /// Whether it may sign something that **its vault** checks, such as the delete of a saved key. That names the pairing, and it's ready
     /// only when the vault has taken the phone's keys in this session.
     pub signs_at_vault: SigningHere,
@@ -347,6 +363,8 @@ pub struct Fonso {
     /// things apart:** without a row nobody has said anything, a member that isn't there means that the Fonso has none, and one that is
     /// named in [`left_out`](FleetRow::left_out) couldn't be read.
     pub row: Option<Arc<FleetRow>>,
+    /// The pause as shown in lists, if nothing that needs the person takes its place.
+    pub pause: Option<phone_views::PauseWords>,
     /// The model of the next message to it. **Only for the Fonso whose chat is open,** because only the chat says it, and `None` until that
     /// one has. As long as nothing about it has changed, it's the same piece.
     pub next_model: Option<Arc<NextModel>>,

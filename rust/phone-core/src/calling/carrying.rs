@@ -5,7 +5,7 @@ use phone_feature::Offer;
 use phone_store::{Error, KeptCallEnd};
 use phone_views::{ComputerKey, Runs};
 
-use super::storing::CallStored;
+use super::storing::{CallJob, CallStored};
 use super::{
     CallNumber, CallOrder, CallReport, Calling, CallsFacts, Offered, OnCall, SeenComputer, ToDo,
 };
@@ -50,15 +50,17 @@ impl Work {
     pub(crate) fn begins_to_call(
         &mut self,
         ends: Vec<KeptCallEnd>,
+        agreed: Vec<String>,
         paired: &[(u32, ComputerKey)],
         now: Time,
     ) {
-        self.calling = Some(Calling::start(ends, paired, now_of(now)));
+        self.calling = Some(Calling::start(ends, agreed, paired, now_of(now)));
     }
 
     /// A call is being made or runs, so nothing else gets the microphone.
     pub(crate) fn has_a_call(&self) -> bool {
-        (self.calling.as_ref()).is_some_and(|calling| calling.talks_over().is_some())
+        (self.calling.as_ref())
+            .is_some_and(|calling| calling.talks_over().is_some() && calling.selecting().is_none())
     }
 
     // What comes in
@@ -72,8 +74,9 @@ impl Work {
     ) {
         let end = match input {
             // The person has tapped long ago, and what an earlier core has begun is over.
-            OnCall::Begin(_) if again => End::NotSent,
+            OnCall::Begin(_) | OnCall::Agree(_) if again => End::NotSent,
             OnCall::Begin(fonso) => self.calls(call, fonso, now),
+            OnCall::Agree(provider) => self.agrees(call, provider, now),
             input => {
                 self.calling(now, |calling| calling.on_call(call, input));
                 End::Done
@@ -82,10 +85,55 @@ impl Work {
         self.reply(id, end);
     }
 
+    /// The person has said yes to the question before this call, so it goes on now or never.
+    fn agrees(&mut self, call: CallNumber, provider: String, now: Time) -> End {
+        self.check_call_selection(now);
+        if let Some(calling) = &mut self.calling {
+            calling.now = now_of(now);
+            if calling.agrees(call, &provider) {
+                // This call can start before consent is saved. The next one needs the saved answer.
+                self.job(Job::Call(CallJob::KeepConsent(provider)));
+            }
+        }
+        End::Done
+    }
+
+    /// Discard the route lookup as well as a question already on screen when the place it belongs to changes.
+    pub(crate) fn check_call_selection(&mut self, now: Time) {
+        let may_begin =
+            self.is_in_front() && !self.is_leaving() && !self.is_locked && self.has_microphone;
+        let Some((meeting, calling)) = self.meeting.as_ref().zip(self.calling.as_mut()) else {
+            return;
+        };
+        let Some((fonso, was_on)) = calling.selecting() else {
+            return;
+        };
+        let session = calling
+            .computers
+            .iter()
+            .find(|its| its.number == was_on)
+            .and_then(|its| its.session);
+        let stays = may_begin
+            && meeting.chosen() == calling.consent.chosen.as_ref()
+            && session.is_none_or(|session| meeting.keeps_call_session(was_on, session))
+            && matches!(meeting.where_runs(fonso), Runs::On { computer, .. }
+                if meeting.paired().into_iter().any(|(number, key)| number == was_on && key == computer));
+        if !stays {
+            calling.now = now_of(now);
+            calling.discards_selection();
+        }
+    }
+
+    pub(crate) fn abandon_call_selection(&mut self, now: Time) {
+        self.calling(now, Calling::discards_selection);
+    }
+
+    /// Every call that this phone makes goes through here, "Try again" included.
     fn calls(&mut self, call: CallNumber, fonso: phone_views::FonsoId, now: Time) -> End {
         if self.is_leaving() || self.has_a_call() || !self.has_microphone {
             return End::Refused(Refused::NotNow);
         }
+        let may_select = self.is_in_front() && !self.is_locked;
         let Some((meeting, calling)) = self.meeting.as_ref().zip(self.calling.as_mut()) else {
             return End::NotSent;
         };
@@ -99,13 +147,14 @@ impl Work {
         let Some((number, _)) = paired.into_iter().find(|(_, key)| *key == on) else {
             return End::Refused(Refused::NotPaired);
         };
-        let name = meeting.name_of_the_fonso(&fonso);
-        calling.now = now_of(now);
-        if !calling.begins(call, fonso, name, number) {
+        if !calling.has_consent() && !may_select {
             return End::Refused(Refused::NotNow);
         }
-        // What was said until now stays, and its strip offers it.
-        self.cuts_the_recording_off(now);
+        let name = meeting.name_of_the_fonso(&fonso);
+        calling.now = now_of(now);
+        if !calling.begins(call, fonso, name, number, meeting.chosen().cloned()) {
+            return End::Refused(Refused::NotNow);
+        }
         End::Done
     }
 
@@ -119,12 +168,20 @@ impl Work {
                 self.has_written(&kept);
                 self.calling(now, |calling| calling.line_was_kept(call, kept.is_ok()));
             }
+            CallStored::ConsentKept(provider, kept) => {
+                self.has_written(&kept);
+                if kept.is_ok() {
+                    self.calling(now, |calling| calling.consent_was_kept(provider));
+                }
+            }
             CallStored::NotForgotten(error) => self.has_written::<()>(&Err::<(), Error>(error)),
         }
     }
 
     /// Tells the calls something that the driver has said.
     pub(crate) fn tells_the_calls(&mut self, now: Time, tell: impl FnOnce(&mut Calling)) {
+        // A reply may be queued in the same turn as a session change, before look_at_calls updates the machine.
+        self.check_call_selection(now);
         self.calling(now, tell);
     }
 
@@ -191,6 +248,16 @@ impl Work {
                 calling.microphone_is_free();
             }
         });
+        self.check_call_selection(now);
+        if !is_free
+            && self
+                .calling
+                .as_ref()
+                .is_some_and(|calling| calling.held.is_some())
+        {
+            // Only when Android needs the microphone does a call interrupt a recording.
+            self.cuts_the_recording_off(now);
+        }
         self.does_what_calls_want(now);
         let Some((calling, doing)) = self.calling.as_ref().zip(self.doing.as_mut()) else {
             return;
@@ -255,6 +322,7 @@ impl Work {
             page.face = meeting.face_for_call(&page.fonso);
         }
         now.call = call;
+        now.asks = calling.question();
         // It's the same after nearly every turn, and then nothing is copied.
         if !meeting.fonsos_on(&open).eq(&now.can_be_called) {
             now.can_be_called = meeting.fonsos_on(&open).cloned().collect();

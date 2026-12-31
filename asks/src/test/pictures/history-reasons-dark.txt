@@ -1,0 +1,47 @@
+button “Back”  14,38 44x44
+button “More”  302,38 44x44
+heading “Permissions”  132,50 96x19.7
+    132,50 96x19.7 Permissions
+tab “Allowed now”, not chosen  16,94 164x44
+    58,108 80.3x16.3 Allowed now
+tab “History”, chosen  180,94 164x44
+    239.3,108 45.7x16.3 History
+DropdownList “Answered by, You”  16,153 151.3x34
+    29,160 80x20 Answered by
+    114,162 24.3x16.3 You
+DropdownList “All Fonsos”  175.3,153 108.3x34
+    188.3,162 66.3x16.3 All Fonsos
+text “Not deleted. laptop refused it.”  32,197.3 191.7x43
+    32,209.3 191.7x19 Not deleted. laptop refused it.
+button “Done, Not deleted. laptop refused it., Done”  269.3,202 58.7x34
+    282.3,211 32.7x16.3 Done
+text “Approvals can’t read or save something. The disk may be full.”  32,244 296x40
+    32,244 296x40 in 2 lines Approvals can’t read or save something. The disk may be full.
+text “shelf_is_full”  32,288 95.3x19
+    32,288 95.3x19 shelf_is_full
+text “studio’s answers can’t be shown right now.”  24,331 312x28
+    51,335 285x20 studio’s answers can’t be shown right now.
+text “Its answers from before Tue 9:15 AM are missing here.”  51,361 285x36
+    51,361 285x36 in 2 lines Its answers from before Tue 9:15 AM are missing here.
+text “Nothing can be approved on studio at the moment. Your permissions stay as they are. / The database of Approvals is damaged.”  51,399 285x64
+    51,399 285x40 in 2 lines Nothing can be approved on studio at the moment. Your permissions stay as they are.
+    51,443 247x20 The database of Approvals is damaged.
+text “laptop’s answers can’t be shown right now.”  24,473 312x28
+    51,477 285x20 laptop’s answers can’t be shown right now.
+text “Approvals couldn’t find out which parts of CortexKit are there. / Try again in a moment.”  51,503 285x64
+    51,503 285x40 in 2 lines Approvals couldn’t find out which parts of CortexKit are there.
+    51,547 141.7x20 Try again in a moment.
+text “attic’s history couldn’t be read just now.”  24,577 312x28
+    51,581 285x20 attic’s history couldn’t be read just now.
+text “Pull down to try again.”  24,615 128x18
+    24,615 128x18 Pull down to try again.
+heading “Today, TODAY”  22,663 46.7x18
+    22,663 46.7x18 TODAY
+button “Run a command outside the sandbox, Juniper, Allowed once · this phone, 2:02 PM”  16,689 328x102
+    76,701 188x42 in 2 lines Run a command outside the sandbox
+    76,743 43.7x18 Juniper
+    76,761 148.7x18 Allowed once · this phone
+    276,701 52x19 2:02 PM
+button “Use “printer-key” for harbour-print.example, Juniper, Always allowed · Alfonso on studio, 1:47 PM”  16,791 328x29
+    76,803 188x42 in 2 lines Use “printer-key” for harbour-print.example
+    276,803 52x19 1:47 PM

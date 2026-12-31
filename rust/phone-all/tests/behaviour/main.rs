@@ -1,8 +1,10 @@
 //! The list as a whole, and each feature in the toy world of `phone-feature`: one file for each.
 //! `by_hand` and `answers` have what several of them need.
 
+mod always_allow;
 mod answers;
 mod artifacts;
+mod automation_reviews;
 mod automations;
 mod budgets;
 mod by_hand;
@@ -22,6 +24,7 @@ mod panel;
 mod profile;
 mod programs;
 mod project;
+mod project_changes;
 mod quotas;
 mod reach;
 mod recovery;

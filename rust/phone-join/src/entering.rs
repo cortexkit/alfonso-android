@@ -383,7 +383,7 @@ fn entering_failed(
             return entering.into();
         }
         JoinFailure::ServiceBusy { wait } => {
-            // Automatic retries keep the person on this screen. For long waits, offer a way back to sign-in instead.
+            // While the phone waits by itself, the page has no way back. So a longer wait is for the person to decide.
             entering.next = if wait <= JOIN_TRIES {
                 Next::Service(turn.after(wait))
             } else {

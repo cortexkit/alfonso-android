@@ -1,5 +1,6 @@
 //! Off the account, from wherever the phone is.
 
+use phone_net::fakes::Instead;
 use serde_json::json;
 
 use crate::script::{Folder, Script};
@@ -126,5 +127,56 @@ fn in_the_back_too() {
     script.does("back", json!({}));
     leaves(&world, &mut script);
     script.does("front", json!({}));
+    script.ends();
+}
+
+const REVIEW: &str = "device/removals/self/challenge";
+const REMOVE: &str = "device/removals/self";
+
+#[test]
+fn the_probe_does_not_press_a_warned_review() {
+    let (world, folder) = Folder::with_world(World::new());
+    let (mut script, _) = Script::opens(&folder);
+    script.does("join", world.sign_in());
+    world.service.instead(
+        REVIEW,
+        Instead::WithHeaders(vec![("ck-last-approver".into(), "true".into())]),
+    );
+    let (code, _) = script.fails("leave", json!({}));
+    assert_eq!(code, "last_approver");
+    assert_eq!(world.service.own_removal_requests(), (1, vec![]));
+    script.ends();
+}
+
+#[test]
+fn after_a_spent_review_the_probe_leaves_the_next_review_unpressed() {
+    let (world, folder) = Folder::with_world(World::new());
+    let (mut script, _) = Script::opens(&folder);
+    script.does("join", world.sign_in());
+    world
+        .service
+        .instead(REMOVE, Instead::refuses(409, "challenge_expired"));
+    let (code, why) = script.fails("leave", json!({}));
+    assert_eq!(code, "not_confirmed");
+    assert_eq!(why["reason"], "review_changed");
+    assert_eq!(world.service.own_removal_requests().1.len(), 1);
+    assert!(!world.service.has_left(world.service.enrollments()[0].0));
+    script.ends();
+}
+
+#[test]
+fn after_a_lost_answer_the_probe_does_not_press_again() {
+    let (world, folder) = Folder::with_world(World::new());
+    let (mut script, _) = Script::opens(&folder);
+    script.does("join", world.sign_in());
+    world.service.instead(REMOVE, Instead::NeverArrives);
+    world.service.instead(REMOVE, Instead::NeverArrives);
+    let (code, _) = script.fails("leave", json!({"timeout_ms": 30_000}));
+    assert_eq!(code, "not_confirmed");
+    let (challenges, bodies) = world.service.own_removal_requests();
+    assert_eq!(challenges, 2);
+    assert_eq!(bodies.len(), 2);
+    assert_eq!(bodies[0], bodies[1], "only the SDK repeated the request");
+    assert!(!world.service.has_left(world.service.enrollments()[0].0));
     script.ends();
 }

@@ -82,6 +82,35 @@ pub const FOREIGN: &[Foreign] = &[
         docs: "How a fact of a service looks. The shared library decides it.",
         words: &["Neutral", "Info", "Success", "Warning", "Danger"],
     },
+    // The crate declares these variants in a macro, so the source reader cannot see the enum.
+    Foreign {
+        name: "cause_words::Step",
+        shown_by: "outbox_words",
+        docs: "What the person can do about a cause, if the app can open that page.",
+        words: &[
+            "SignInAgain",
+            "OpenSignIns",
+            "UnlockVault",
+            "ReplaceKey",
+            "RemoveOneKey",
+            "OpenSettings",
+            "OpenPermissions",
+            "OpenApprovals",
+            "SignInToCortexkit",
+            "OpenUpdates",
+            "UpdateApp",
+            "RestartModule",
+            "InstallProgram",
+            "ChooseModel",
+            "DownloadModel",
+            "RaiseLimit",
+            "OpenProvider",
+            "OpenFonsos",
+            "OpenAutomations",
+            "RepairRoom",
+            "OpenComputers",
+        ],
+    },
 ];
 
 /// See [`FOREIGN`].
@@ -127,8 +156,12 @@ pub const AT_THE_TOP: &[&str] = &[
 
 /// Packages with another name than their crate.
 pub const PACKAGES: &[(&str, &str)] = &[
+    ("approval_standing", "approvalstanding"),
     ("approval_words", "approvalwords"),
+    ("chat_files", "files"),
     ("chat_outbox", "outbox"),
+    ("outbox_words", "outboxwords"),
+    ("package_words", "packagewords"),
     ("phone_all", "features"),
 ];
 
@@ -139,10 +172,7 @@ pub const PAGE_OF_FEATURE: &str = "phone_all::Page";
 pub const AROUND_THE_PAGE: &[&str] = &["phone_bytes::Down", "phone_bytes::OfFeature"];
 
 /// Types for the same thing in crates that don't know each other. Kotlin has only the second one.
-pub const THE_SAME: &[(&str, &str)] = &[
-    ("chat_outbox::FonsoId", "phone_merge::FonsoId"),
-    ("chat_outbox::ComputerId", "phone_merge::ComputerKey"),
-];
+pub const THE_SAME: &[(&str, &str)] = &[("chat_outbox::ComputerId", "phone_merge::ComputerKey")];
 
 /// Crates whose types hold private words almost everywhere. In Rust, only the type of the whole page keeps them out of its `Debug`, and
 /// the type of a single row shows them. A screen in Kotlin works with single rows, so there no type of these crates shows in its
@@ -171,6 +201,10 @@ pub const RENAMED: &[(&str, &str)] = &[
     ("phone_core::VersionPage", "VersionContent"),
     // The page of a card there is called `Page`, too.
     ("phone_recovery::opening::Page", "OpeningPage"),
+    ("package_words::catalog::PageSays", "CatalogSays"),
+    ("package_words::catalog::PackageSays", "CatalogPackageSays"),
+    ("package_words::install::PageSays", "InstallSays"),
+    ("package_words::project::PageSays", "ProjectSays"),
 ];
 
 /// The keys of rows that aren't simply a member of the row, as Kotlin finds them.
@@ -186,11 +220,18 @@ pub const KEYS: &[(&str, &str)] = &[
 ];
 
 /// Tuples with more than two members, by the member that holds them, and the names for Kotlin.
-pub const TUPLES: &[(&str, &str, &[&str])] = &[(
-    "phone_chat::Changes::files",
-    "ChangedFile",
-    &["what", "path", "added", "removed"],
-)];
+pub const TUPLES: &[(&str, &str, &[&str])] = &[
+    (
+        "phone_chat::Changes::files",
+        "ChangedFile",
+        &["what", "path", "added", "removed"],
+    ),
+    (
+        "package_words::install::PageSays::only_here",
+        "OnlyHereSays",
+        &["list", "choice", "words"],
+    ),
+];
 
 /// Members that cross as another type than the one they have in Rust.
 pub const CROSS_AS: &[CrossAs] = &[
@@ -338,15 +379,7 @@ pub const CROSS_AS: &[CrossAs] = &[
     },
     // The outbox knows only the word of the computer, and one program can have two of them.
     CrossAs {
-        member: "chat_outbox::Why::NoProgram::harness",
-        ty: "Option<Program>",
-        seen_from: &["phone_programs"],
-        how: "({}).as_deref().map(phone_programs::Program::named)",
-        back: None,
-        example: "random.maybe(|random| random.text())",
-    },
-    CrossAs {
-        member: "chat_outbox::Why::ProgramSwitchedOff::harness",
+        member: "phone_chat::ProgramCard::program",
         ty: "Option<Program>",
         seen_from: &["phone_programs"],
         how: "({}).as_deref().map(phone_programs::Program::named)",
@@ -439,8 +472,11 @@ pub const GIVEN_BACK: &[&str] = &[
     "phone_recovery::PageId",
     "phone_project::QuestionId",
     "phone_secrets::CardKey",
+    "phone_secrets::FieldId",
+    "phone_secrets::ReportKey",
     "phone_secrets::RowKey",
     "phone_secrets::SavingId",
+    "phone_secrets::SeenEdit",
     "phone_secrets::SheetId",
     "phone_signins::Place",
     "phone_signins::Seen",
@@ -464,13 +500,82 @@ const LEFT_OUT: &[(&str, Option<&str>, Option<&str>)] = &[
     // What a computer says about a refusal gets its words in Rust, and the page has them beside it.
     ("phone_context::Summary::reasons", None, Some("None")),
     ("phone_feature::Fonso::model_change", None, Some("None")),
+    ("phone_wire::FleetRow::paused", None, Some("None")),
     ("phone_join::WhyNotPaired::Failed::0", None, Some("None")),
+    ("phone_folders::Page::causes", None, Some("None")),
+    ("phone_folders::Row::causes", None, Some("None")),
+    ("phone_folders::Tapped::causes", None, Some("None")),
     ("phone_hiring::Reason::reasons", None, Some("None")),
     ("phone_makeup::NotSaved::reasons", None, Some("None")),
     ("phone_makeup::Said::Refused::reasons", None, Some("None")),
     ("phone_setup::Refusal::Code::reasons", None, Some("None")),
+    ("phone_history::Deleting::Refused::why", None, Some("None")),
+    ("phone_history::Missing::Refused::why", None, Some("None")),
+    (
+        "phone_permissions::Asking::CantSign::why",
+        None,
+        Some("None"),
+    ),
+    (
+        "phone_permissions::Asking::NoAnswer::why",
+        None,
+        Some("None"),
+    ),
+    (
+        "phone_permissions::Asking::NotAllowed::why",
+        None,
+        Some("None"),
+    ),
+    (
+        "phone_permissions::Asking::CantRead::why",
+        None,
+        Some("None"),
+    ),
+    ("phone_permissions::Note::Silent::why", None, Some("None")),
+    (
+        "phone_permissions::Note::NotAllowed::why",
+        None,
+        Some("None"),
+    ),
+    (
+        "phone_permissions::Note::ModuleOff::why",
+        None,
+        Some("None"),
+    ),
+    (
+        "phone_permissions::Note::ModuleUnread::why",
+        None,
+        Some("None"),
+    ),
+    (
+        "phone_permissions::PlaceState::Revoked::why",
+        None,
+        Some("None"),
+    ),
+    (
+        "phone_permissions::PlaceState::Pending::why",
+        None,
+        Some("None"),
+    ),
+    (
+        "phone_permissions::PlaceState::NotRevoked::1",
+        None,
+        Some("None"),
+    ),
+    ("phone_permissions::Said::why", None, Some("None")),
+    // What else a revoke ends stands beside the question in words, for each of its choices.
+    (
+        "phone_permissions::Question::also_ends",
+        None,
+        Some("Vec::new()"),
+    ),
     ("phone_voice::Failure::causes", None, Some("None")),
     ("phone_voice::Failure::answered_on", None, Some("None")),
+    (
+        "phone_chat::Own::state",
+        None,
+        Some("chat_outbox::State::OnItsWay"),
+    ),
     // Rust counts in bytes and a screen in letters, which are in the tint of the note.
     ("phone_notes::Place::bytes", None, None),
     // Only `phone-all` knows what is in them, and so the bridge gives it beside them, see `phone_bytes::OfFeature`.
@@ -489,6 +594,7 @@ const LEFT_OUT: &[(&str, Option<&str>, Option<&str>)] = &[
     ("phone_changes::Tap::StartMove", None, None),
     ("phone_changes::Tap::StopMove", None, None),
     ("phone_changes::Tap::OfAFeature", None, None),
+    ("phone_changes::Tap::PublishPermission", None, None),
     // What stands in a sealed field comes as `OnSecrets::Types`, and the page itself finds out what the rules need of it.
     ("phone_secrets::Edit::Sealed", None, None),
     // Nobody on a screen should have to know what good random bytes are.
@@ -549,6 +655,12 @@ pub const DOCS_FROM: &[(&str, &str)] = &[
 
 /// Names for members that have none in Rust, where the name of their type says too little.
 const NAMES: &[(&str, &str)] = &[
+    ("package_words::Line::Ours::0", "sentence"),
+    ("package_words::Line::Own::0", "text"),
+    ("package_words::Line::Prose::0", "prose"),
+    ("package_words::catalog::ButtonSays::Review::0", "label"),
+    ("package_words::catalog::ButtonSays::Checking::0", "label"),
+    ("package_words::catalog::ButtonSays::Not::0", "label"),
     ("approval_words::CheckTitle::Card::0", "title"),
     ("approval_words::CheckTitle::App::0", "sentence"),
     ("approval_words::Headline::Card::0", "title"),
@@ -613,6 +725,7 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_artifacts::ShortType::Named::0", "word"),
     ("phone_artifacts::About::Link::0", "host"),
     ("phone_notices::LeadsTo::Web::0", "address"),
+    ("phone_notices::Does::ReadAll::0", "up_to"),
     ("phone_panel::Below::NotChanged::0", "why"),
     ("phone_panel::ListIs::NothingFound::0", "search"),
     ("phone_panel::OnPanel::OpensChange::0", "seen"),
@@ -743,11 +856,10 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_core::Kind::OnRoom::0", "room"),
     ("phone_core::Kind::OnRoom::1", "what"),
     ("phone_views::RoomPageRow::Waits::key", "place"),
-    ("chat_outbox::Why::HostRefused::0", "cause"),
-    ("chat_outbox::Why::NotDelivered::0", "reason"),
-    ("chat_outbox::ForNow::ReplyPaused::0", "by"),
-    ("chat_outbox::PausedBy::Other::0", "word"),
-    ("chat_outbox::WithoutEnd::Refusal::0", "by"),
+    ("outbox_words::Help::Step::0", "step"),
+    ("outbox_words::Help::InstallProgram::0", "program"),
+    ("outbox_words::Help::SwitchProgramOn::0", "program"),
+    ("outbox_words::Help::ChooseFolder::0", "path"),
     ("phone_quotas::WhyNoReading::Says::0", "text"),
     ("phone_approval::End::At::0", "at"),
     ("phone_approval::GlanceLine::Question::0", "question"),
@@ -773,6 +885,9 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_core::Content::Bell::0", "rows"),
     ("phone_core::Content::Bell::1", "facts"),
     ("phone_core::Content::Permissions::0", "number"),
+    ("phone_core::AskingWords::Question::0", "words"),
+    ("phone_core::AskingWords::Sheet::0", "words"),
+    ("phone_core::AskingWords::Instead::0", "words"),
     ("phone_core::Content::Permissions::1", "facts"),
     ("phone_core::Content::Question::0", "number"),
     ("phone_core::Content::Question::1", "page"),
@@ -792,6 +907,8 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_core::End::RecordPiece::0", "text"),
     ("phone_core::End::Shared::0", "file"),
     ("phone_core::Kind::Told::0", "command"),
+    ("phone_core::Kind::RemovePhone::0", "review"),
+    ("phone_core::OnLeaving::Anyway::0", "review"),
     ("phone_core::LeavingStep::Refused::0", "word"),
     ("phone_core::OnJoining::Accepted::0", "yes"),
     ("phone_core::OnJoining::CloseOffer::0", "offer"),
@@ -1076,11 +1193,6 @@ const LEAVES: &[Leaf] = &[
         "chat_outbox::FileId::new(random.id::<String>())",
     ),
     Leaf::name(
-        "chat_outbox::FonsoId",
-        "chat_outbox::FonsoId::new({})",
-        "chat_outbox::FonsoId::new(random.id::<String>())",
-    ),
-    Leaf::name(
         "phone_voice::RecordingId",
         "phone_voice::RecordingId::new({})",
         "phone_voice::RecordingId::new(random.id::<String>())",
@@ -1125,7 +1237,11 @@ pub fn renamed(path: &str) -> Option<String> {
     line.map(|(_, name)| (*name).to_owned())
 }
 
-pub fn package(of: &str) -> Option<&'static str> {
+pub fn package(of: &str, module: &[String]) -> Option<&'static str> {
+    // Recorded card text still uses the `causes` package in Kotlin even though the Rust types are now shared.
+    if module == ["card_words", "filed"] {
+        return Some("causes");
+    }
     if AT_THE_TOP.contains(&of) {
         return None;
     }

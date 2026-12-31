@@ -25,12 +25,11 @@ heading “Runs on”  22,522 47.7x18
 button “Runner, Model Runner”  16,545 328x63
     32,557 41.3x18 Runner
     32,575 101x21 Model Runner
-button “Model, Claude Opus 5.6, Anthropic · Claude subscription”  16,608 328x52
+button “Model, Claude Opus 5.6, Anthropic · Claude subscription”  16,608 328x42
     32,620 36x18 Model
     32,638 118.7x21 Claude Opus 5.6
-    32,659 180.3x18 Anthropic · Claude subscription
-button “Cancel”  16,664 328x44
-    157.3,676 45.7x20 Cancel
+button “Cancel”  16,654 328x44
+    157.3,666 45.7x20 Cancel
 button “Hire Letters from every harbour”, can't be pressed  16,712 328x44
     75,724 210x20 Hire Letters from every harbour
 text “The name can have at most 24 characters.”  22,764 245.7x18

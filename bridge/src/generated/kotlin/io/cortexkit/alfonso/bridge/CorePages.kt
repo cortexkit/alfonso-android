@@ -15,7 +15,6 @@ import io.cortexkit.alfonso.bridge.join.Secret
 import io.cortexkit.alfonso.bridge.join.SignInWith
 import io.cortexkit.alfonso.bridge.outbox.FileId
 import io.cortexkit.alfonso.bridge.outbox.FileTrouble
-import io.cortexkit.alfonso.bridge.outbox.Message
 import io.cortexkit.alfonso.bridge.outbox.MessageId
 import io.cortexkit.alfonso.bridge.question.AgainAction
 
@@ -571,6 +570,16 @@ sealed interface OnApproval {
      * They want the card to be read again, its text to be opened again, or what the ticks allow to be asked for again.
      */
     data object LookAgain : OnApproval
+
+    /** They choose a folder without answering the card. */
+    data class ChooseFolder(
+        /** The version of the page on which the folder was shown. */
+        val version: io.cortexkit.alfonso.bridge.approval.Version,
+        /** The option id for the folder. */
+        val option: String,
+    ) : OnApproval {
+        override fun toString() = "ChooseFolder(..)"
+    }
 }
 
 /**
@@ -663,8 +672,7 @@ data class InField(
 }
 
 /**
- * What the person does with a message or a post that hasn't arrived for sure. Its
- * [Message.offers][io.cortexkit.alfonso.bridge.outbox.Message.offers] say which of them there are.
+ * What the person does with a message or a post that hasn't arrived for sure. Its `offers` say which of them there are.
  */
 enum class OnMessage {
     /** Don't wait for the next try. */
@@ -685,8 +693,7 @@ enum class OnMessage {
      * its reply is [End.Done], the message has only stopped, and nothing has touched the field. The screen then gives
      * the second one by itself, as if the person had tapped it. So the words come at a moment that the screen knows,
      * and can't be overwritten by what the person types meanwhile. **It does the same when it opens a chat with a
-     * message that has stopped as [Why.TakenBack][io.cortexkit.alfonso.bridge.outbox.Why.TakenBack]:** the app had
-     * ended in between.
+     * message that has stopped as `TakenBack`:** the app had ended in between.
      */
     Edit,
 
@@ -697,7 +704,7 @@ enum class OnMessage {
 /** The content of [View.Rooms]: what the person has posted and what the rooms don't show yet. */
 data class RoomsFacts(
     /** The posts in their order. */
-    val posts: List<Message>,
+    val posts: List<RoomPost>,
     /** Posts of another version of the app, whose words this one can't read. They can only be deleted. */
     val unreadable: List<MessageId>,
 )

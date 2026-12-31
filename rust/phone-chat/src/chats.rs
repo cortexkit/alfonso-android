@@ -17,13 +17,16 @@ use alfonso_chat::list::now::Now as Stands;
 use alfonso_chat::list::screens::{Beside, Heard, Part, Passed, Reading, Screens};
 use alfonso_chat::list::shared::{Entry, Held, Kind, State, View as Entries};
 use alfonso_chat::list::shown::{Place as Spot, Unsent};
-use alfonso_chat::list::thing::{Outside, SentHere, Setting};
+use alfonso_chat::list::thing::{Outside, SentHere, Setting, can_retry_refusal};
 use alfonso_chat::list::wire;
 use alfonso_chat::list::words::{is_forbidden, is_gone, trouble};
 use alfonso_chat::rows::ending::run_ending;
 use alfonso_chat::rows::items::{Item, Party};
-use alfonso_chat::transcript::{FallbackRound, Key as ChatKey, NextModel, computer_label};
-use chat_outbox::{MessageId, TakingBack};
+use alfonso_chat::transcript::{
+    FallbackRound, Key as ChatKey, NextModel, NoFacts, computer_label, moving_words,
+};
+use chat_outbox::MessageId;
+use phone_causes::outbox::Words as OutboxWords;
 use serde_json::Value;
 
 use crate::behind::Behind;
@@ -38,11 +41,11 @@ use crate::known::Known;
 use crate::open::{Ready, Recipe};
 use crate::own;
 use crate::page::{Batch, Draft, LeftAs, Page, Sheet, shows};
-use crate::rows::{AllOf, Key, RowCopy, Work, entry_of, is_cut};
+use crate::rows::{AllOf, Fetched, Key, RowCopy, Work, entry_of, is_cut};
 use crate::search::Search;
 use crate::step::{Around as AroundAStep, Copied, Source, Step, StepLines, TextId};
 use crate::turn::{Computer, LONG, SECOND, Turn};
-use crate::why::Why;
+use crate::{Why, held_for_restore};
 
 /// A program that was just started again is back in a few seconds. So an open chat says only after this time that nothing comes from its
 /// program. The apps for computers wait as long.
@@ -98,6 +101,7 @@ macro_rules! turn {
 pub struct Chats {
     zone: Zone,
     language: sentences::Language,
+    outbox_words: OutboxWords,
     lists: Lists,
     screens: Screens,
     /// The shown one is the last, if there is one.
@@ -118,7 +122,12 @@ pub struct Chats {
     /// The person's messages that the outbox has, by the page of their chat.
     own: HashMap<PageId, Vec<OwnMessage>>,
     /// The ids under which the outbox sends nothing any more.
-    settled: BTreeSet<String>,
+    settled: BTreeSet<MessageId>,
+    /// A retry can finish after the person closed its chat.
+    retry_reads: HashMap<Address, BTreeSet<(MessageId, MessageId)>>,
+    listed_retries: HashMap<Address, BTreeMap<MessageId, MessageId>>,
+    /// Once the outbox has heard the chat's news, draw and ask with the resulting snapshot.
+    own_again_at: Option<Millis>,
     asked_outside: HashSet<Unknown>,
     /// The piece of code whose colors are being worked out, and the page that it's for.
     coloring: Option<(PageId, ToColor)>,
@@ -156,6 +165,54 @@ struct Around<'a> {
     setting: Setting,
     known: &'a Known,
     mine: &'a own::Mine,
+}
+
+/// What the shared rules have to know of a page to word the things on it.
+fn setting_of(
+    page: &Page,
+    sheet: &Sheet,
+    known: &Known,
+    lists: &Lists,
+    computers: &BTreeMap<ComputerId, Computer>,
+    (zone, language): (Zone, sentences::Language),
+    now: Now,
+) -> Setting {
+    let speaker = known.speaker(&page.id).to_owned();
+    let is_of_a_fonso = page.work.is_none();
+    Setting {
+        addressee: Party::Alfonso {
+            name: speaker.clone(),
+            // The page of a transcript has an id that means nothing to anybody else.
+            id: is_of_a_fonso.then(|| page.id.to_string()),
+        },
+        waits_for: speaker.clone(),
+        // This is about the messages of other devices. Those of this phone say what its outbox says.
+        takes_back: is_of_a_fonso,
+        // Android draws its own take-back actions from the outbox and the chat's current offer.
+        withdraws_waiting: false,
+        retries_unsent: page.at.as_ref().is_some_and(|at| key_of(at) == sheet.key)
+            && retry_model(lists, computers, page).is_some(),
+        speaker,
+        ask_to: known.ask_to(page.work.as_ref()),
+        // A question that a worker has asked its Fonso can't be answered by the person.
+        ask_cards: is_of_a_fonso,
+        call_cards: true,
+        names_commands: true,
+        prompts: false,
+        chat: Some(sheet.key.clone()),
+        zone,
+        language,
+        now: now.real,
+    }
+}
+
+/// What the Fonso does, for the line at the chat's end: its newest call, or that it thinks.
+fn line_at_the_end(stands: &Stands, beside: &Around<'_>) -> String {
+    let setting = &beside.setting;
+    stands.doing(setting, beside).unwrap_or_else(|| {
+        let facts = stands.call_facts(&NoFacts);
+        moving_words(stands.newest_step(), &facts, setting.language)
+    })
 }
 
 impl Beside for Around<'_> {
@@ -243,6 +300,10 @@ impl Chats {
         Self {
             zone,
             language: chat_language(language),
+            outbox_words: OutboxWords {
+                language,
+                ..OutboxWords::default()
+            },
             lists,
             screens: Screens::default(),
             pages: Vec::new(),
@@ -258,6 +319,9 @@ impl Chats {
             fonsos: Arc::default(),
             own: HashMap::new(),
             settled: BTreeSet::new(),
+            retry_reads: HashMap::new(),
+            listed_retries: HashMap::new(),
+            own_again_at: None,
             asked_outside: HashSet::new(),
             coloring: None,
             called: HashMap::new(),
@@ -343,6 +407,9 @@ impl Chats {
                     self.session(computer, session, now, out);
                 }
             }
+            Event::ComputerName { computer, name } => {
+                self.computers.entry(computer).or_default().name = name;
+            }
             Event::Answers { computer, answers } => {
                 self.computers.entry(computer).or_default().answers = answers;
             }
@@ -351,6 +418,10 @@ impl Chats {
             }
             Event::Answer { number, result } => {
                 let mut turn = turn!(self, now, out);
+                let result = match self.carrier.answer(number, result, &mut turn) {
+                    Ok(came) => return self.came(came, now, out),
+                    Err(result) => result.map_err(for_what_stands_beside),
+                };
                 if self.behind.answer(number, &result, &mut turn) {
                     return;
                 }
@@ -364,9 +435,6 @@ impl Chats {
                     if page.mine.answer(number, &result, &mut turn) {
                         return self.draw_soon(now);
                     }
-                }
-                if let Ok(came) = self.carrier.answer(number, result, &mut turn) {
-                    self.came(came, now, out);
                 }
             }
             Event::TooSlow { number } => {
@@ -411,13 +479,16 @@ impl Chats {
                 }
             }
             Event::WatchEnded { number, result } => {
-                let mut turn = turn!(self, now, out);
-                if self.behind.watch_ended(number, &result, &mut turn) {
-                    return;
-                }
-                if let Some(came) = self.carrier.watch_ended(number, result) {
-                    self.is_unsure_of(&came.chat);
-                    self.came(came, now, out);
+                match self.carrier.watch_ended(number, result) {
+                    Ok(came) => {
+                        self.is_unsure_of(&came.chat);
+                        self.came(came, now, out);
+                    }
+                    Err(result) => {
+                        let result = result.map_err(for_what_stands_beside);
+                        let mut turn = turn!(self, now, out);
+                        self.behind.watch_ended(number, &result, &mut turn);
+                    }
                 }
             }
             Event::Shows { page, level } => self.show_detail(&page, level, now, out),
@@ -445,9 +516,55 @@ impl Chats {
                 }
             }
             Event::Own { page, messages } => self.has_own(page, messages, now, out),
+            Event::RetryAvailable {
+                computer,
+                session,
+                offered,
+            } => {
+                if let Some(known) = self.computers.get_mut(&computer)
+                    && known.session == Some(session)
+                {
+                    known.retry_available = offered;
+                }
+            }
+            Event::Files { computer, reader } => {
+                self.computers.entry(computer).or_default().files = reader;
+            }
+            Event::ReadRetry {
+                at,
+                previous,
+                replacement,
+            } => {
+                if at.computer.is_some() && previous != replacement {
+                    self.retry_reads
+                        .entry(at)
+                        .or_default()
+                        .insert((previous, replacement));
+                }
+            }
+            Event::RetryPairs(pending) => {
+                let mut next = HashMap::<Address, BTreeMap<MessageId, MessageId>>::new();
+                for (chat, id, new) in pending {
+                    next.entry(chat).or_default().insert(id, new);
+                }
+                if self.listed_retries != next {
+                    self.listed_retries = next;
+                    for page in &mut self.pages {
+                        reserve_rows(page, &self.listed_retries);
+                    }
+                    self.draw_soon(now);
+                }
+            }
             Event::Settled(ids) => {
-                self.settled
-                    .extend(ids.iter().map(|id| id.as_str().to_owned()));
+                let before = self.settled.len();
+                self.settled.extend(ids);
+                if self.settled.len() != before {
+                    let settled: Vec<_> = self.settled.iter().cloned().collect();
+                    for page in &mut self.pages {
+                        let held = live_own_list(&self.lists, page);
+                        page.mine.settled(&settled, held);
+                    }
+                }
             }
             Event::LookFor { page, goal, sent } => {
                 if let Some(its) = self.page(&page) {
@@ -461,10 +578,10 @@ impl Chats {
                 let Self { pages, lists, .. } = self;
                 let page = pages.iter_mut().find(|its| *its.id == *page);
                 if let Some(page) = page.filter(|its| its.work.is_none())
-                    && let Some(held) = held(lists, page.sheet.as_ref())
+                    && let Some(held) = live_own_list(lists, page)
                     && let Some(id) = entry_of(&key, Kind::Person)
                 {
-                    page.mine.takes_back(id, held, now.display);
+                    page.mine.takes_back(id, held, now.steady);
                     self.draw_soon(now);
                 }
             }
@@ -551,6 +668,10 @@ impl Chats {
             Event::Front => self.front(now, out),
             Event::Back => self.back(now, out),
             Event::Unpaired(computer) => {
+                self.listed_retries
+                    .retain(|at, _| at.computer != Some(computer));
+                self.retry_reads
+                    .retain(|at, _| at.computer != Some(computer));
                 let its = self.pages.iter().filter_map(|page| {
                     let at = page.at.as_ref()?;
                     let away = Address {
@@ -586,13 +707,17 @@ impl Chats {
         {
             self.still_looks(&page, now, out);
         }
-        if self.draw_at.is_some_and(|at| now.display >= at) {
+        let outbox_has_news = self.hear_own(now, out);
+        self.own_again_at = outbox_has_news.then_some(now.display);
+        if !outbox_has_news && self.draw_at.is_some_and(|at| now.display >= at) {
             self.draw(now, out);
         }
         // Whether a reply stands still is only known when the page is drawn. Before that, its moment could be over already, and the
         // caller would be woken for it once more.
         self.look_at_the_link(now, out);
-        self.look_after_own(now, out);
+        if !outbox_has_news {
+            self.look_after_own(now, out);
+        }
         self.look_after_cards(now, out);
         self.look_after_questions(now, out);
         self.look_behind(now, out);
@@ -674,7 +799,7 @@ impl Chats {
     /// The network has brought something for the rules of a chat.
     fn came(&mut self, came: Came, now: Now, out: &mut Output) {
         if let Some(page) = self.pages.iter_mut().find(|page| page.has(&came.chat)) {
-            if came.is_opening {
+            if came.is_opening && page.at.as_ref().is_some_and(|at| key_of(at) == came.chat) {
                 page.is_sure = true;
                 page.mine.is_opened();
             }
@@ -686,7 +811,7 @@ impl Chats {
                 }
                 follow::Event::Ended(_, Err(failure @ Failure::Refused { .. })) => {
                     page.stands = false;
-                    match Why::of(failure, self.language) {
+                    match Why::of(failure, None, self.language) {
                         why @ Why::ProgramIsOff(_) => page.is_off(Some(why), now.display),
                         _ => page.off = None,
                     }
@@ -869,12 +994,14 @@ impl Chats {
             let did = self.tells_of_the_way(chat, false, now);
             self.does(did, now, out);
         }
-        let Some((at, key)) = at.zip(key) else { return };
         let mut turn = turn!(self, now, out);
         let Some(its) = self.pages.iter_mut().find(|its| *its.id == *page) else {
             return;
         };
-        its.mine.forget_the_chat(&mut turn);
+        let settled: Vec<_> = self.settled.iter().cloned().collect();
+        its.mine.changes_chat(at.as_ref(), &settled, &mut turn);
+        reserve_rows(its, &self.listed_retries);
+        let Some((at, key)) = at.zip(key) else { return };
         if !held.contains(&key) {
             its.off = None;
         }
@@ -1153,41 +1280,34 @@ impl Chats {
 
     fn has_own(&mut self, page: PageId, messages: Vec<OwnMessage>, now: Now, out: &mut Output) {
         let zone = self.zone;
-        let language = self.language;
         let Self { pages, .. } = self;
         let before = self.own.get(&page);
         let is_there = |new: &OwnMessage| {
             let first = &new.message.first_id;
-            let is_it = |old: &&OwnMessage| {
-                // As long as the words of another device's message only wait to go again, nobody has sent anything here.
-                old.message.first_id == *first
-                    && old.message.taking_back != Some(TakingBack::SendAgain)
-            };
             let is_wish = new.message.taking_back.is_some();
-            is_wish || before.is_some_and(|before| before.iter().any(|old| is_it(&old)))
+            is_wish
+                || before
+                    .is_some_and(|before| before.iter().any(|old| old.message.first_id == *first))
         };
         let just_sent = messages.iter().find(|new| new.is_new && !is_there(new));
         let is_new = messages.iter().any(|new| !is_there(new));
-        for old in before.into_iter().flatten() {
-            let id = &old.message.id;
-            let was_wanted = matches!(
-                old.message.taking_back,
-                Some(TakingBack::Edit | TakingBack::SendAgain)
-            );
-            let goes_on = |new: &OwnMessage| new.message.first_id == old.message.first_id;
-            // Another device's message that the computer hasn't let go of goes from the outbox, and nobody has settled it. Its entry
-            // stands there as before. Of a message of this phone that means that the Fonso has it.
-            let is_in_vain = was_wanted && !messages.iter().any(goes_on);
-            if messages.iter().all(|new| new.message.id != *id) && !is_in_vain {
-                self.settled.insert(id.as_str().to_owned());
-            }
-        }
+        // A message can leave this device's outbox after another device
+        // wins a retry. Only the outbox's Settled event permits cleanup.
+        let settled: Vec<_> = self.settled.iter().cloned().collect();
         if let Some(its) = pages.iter_mut().find(|its| its.id == page) {
-            let own = its.mine.set(messages.clone(), now, zone, language);
+            let held = live_own_list(&self.lists, its);
+            let own = its.mine.set(
+                messages.clone(),
+                &settled,
+                held,
+                now,
+                zone,
+                &self.outbox_words,
+            );
             for (from, to) in own.renamed {
                 its.list.renames(from, to);
             }
-            its.list.set_own(own.rows);
+            its.list.set_own(own.rows, held);
             if let Some(own) = just_sent
                 && its.is_shown()
             {
@@ -1418,17 +1538,9 @@ impl Chats {
             return;
         }
         self.drawn = Some(now.display);
-        self.keep_rows_without_entries(now);
-        let mut passed = self.pass(now);
+        let passed = self.pass(now);
         let mut away = Vec::new();
         let others = self.goes_over(&mut away);
-        // The chat that a page goes over to can have an entry for a message for which the last one had none, or the other way round. With the
-        // name from there, the message would stand on the page twice, or not at all.
-        if !others.is_empty() && self.keep_rows_without_entries(now) {
-            let more = self.pass(now);
-            passed.moved.extend(more.moved);
-            passed.due = more.due;
-        }
         if let Some(due) = passed.due {
             let due = Millis::try_from(due.as_millis()).unwrap_or(STEP);
             self.draw_at = Some(now.display + due.max(self.step_time()));
@@ -1438,12 +1550,13 @@ impl Chats {
             .and_then(|run| run.spend_check_next_change(now.real))
             .map(|at| now.display.saturating_add(at.saturating_sub(now.real)));
         self.look_at_the_programs(now);
+        let (zone, language) = (self.zone, self.language);
         let Self {
             pages,
             screens,
-            settled,
             lists,
             computers,
+            known,
             ..
         } = self;
         for page in pages.iter_mut().filter(|page| page.is_shown()) {
@@ -1454,20 +1567,38 @@ impl Chats {
                     level: page.facts.level,
                     looking: page.looking,
                     still_asleep: page.facts.still_asleep,
+                    admission: page.facts.admission.clone(),
                     ..Facts::default()
                 };
                 continue;
             };
             let drawn = screens.of(sheet.screen);
             if page.work.is_none() {
-                let hidden = page
-                    .mine
-                    .hidden(held(lists, Some(&sheet)), settled, page.is_sure);
+                // While moving, the sheet can still show the last chat rather than the live list.
+                let is_sure =
+                    page.is_sure && page.at.as_ref().is_some_and(|at| key_of(at) == sheet.key);
+                let held = held(lists, Some(&sheet));
+                let hidden = page.mine.hidden(held, is_sure);
                 page.list.set_given_up(hidden);
-                let deletes = page.mine.deletes(held(lists, Some(&sheet)), page.is_sure);
+                let deletes = page.mine.deletes(held, is_sure);
                 page.list.set_deletes(deletes);
-                let whole = held(lists, Some(&sheet)).map(|held| page.mine.rest.whole_ones(held));
-                let whole = whole.into_iter().flatten().map(|id| own::key_of(&id));
+                let retry = is_sure && retry_model(lists, computers, page).is_some();
+                let whole = held.into_iter().flat_map(|list| {
+                    page.mine
+                        .rest
+                        .whole_ones(list)
+                        .into_iter()
+                        .filter_map(move |id| {
+                            let entry = list.entry(&id)?;
+                            Some((
+                                own::key_of(&id),
+                                Fetched {
+                                    can_edit: has_only_words(entry),
+                                    can_retry: can_retry_refusal(entry, retry),
+                                },
+                            ))
+                        })
+                });
                 page.list.set_whole(whole.collect());
             }
             if let Some(drawn) = drawn {
@@ -1480,14 +1611,9 @@ impl Chats {
                     sheet.part.clone_from(&draws.part);
                 }
                 let held = held(lists, page.sheet.as_ref());
-                page.draw(Draft { drawn, held }, anew, now, self.language);
-                page.list.account_waits(
-                    held,
-                    self.known.speaker(&page.id),
-                    now,
-                    self.zone,
-                    self.language,
-                );
+                page.draw(Draft { drawn, held }, anew, now, language);
+                page.list
+                    .account_waits(held, known.speaker(&page.id), now, zone, language);
                 if let Some(held) = held {
                     page.finds_its_row(drawn, held, now);
                 }
@@ -1509,7 +1635,8 @@ impl Chats {
             // The shared rules name a refusal after the second try. While there are rows, it's the same sentence with the same time. Whoever
             // has none would only see an empty page until then.
             let is_program = |why: &Shows| matches!(why, Shows::Trouble(Why::ProgramIsOff(_)));
-            let why = follow.and_then(|follow| why(follow, self.language));
+            let called = computer.and_then(|its| its.name.as_deref());
+            let why = follow.and_then(|follow| why(follow, called, language));
             let why = why.filter(|why| !(has_rows && is_program(why)));
             page.refusal = if why.is_some() && !page.is_out_of_reach() {
                 follow
@@ -1566,7 +1693,23 @@ impl Chats {
                 ..Facts::default()
             };
             let draft = draft(lists, screens, Some(&sheet));
-            page.set_facts(facts, stands, draft, now);
+            let doing = stands.map(|stands| {
+                let beside = Around {
+                    setting: setting_of(
+                        page,
+                        &sheet,
+                        known,
+                        lists,
+                        computers,
+                        (zone, language),
+                        now,
+                    ),
+                    known,
+                    mine: &page.mine,
+                };
+                line_at_the_end(stands, &beside)
+            });
+            page.set_facts(facts, doing, draft, now);
             let steers = stands.filter(|_| page.is_sure && page.work.is_none());
             let steers = steers.map(Stands::takes_steer);
             if let Some(steers) = steers
@@ -1619,37 +1762,22 @@ impl Chats {
             known,
             zone,
             language,
+            computers,
             ..
         } = self;
         let mut around = Vec::new();
         for page in pages.iter().filter(|page| page.is_shown()) {
             for sheet in page.sheets() {
-                let speaker = known.speaker(&page.id).to_owned();
-                let is_of_a_fonso = page.work.is_none();
                 let beside = Around {
-                    setting: Setting {
-                        addressee: Party::Alfonso {
-                            name: speaker.clone(),
-                            // The page of a transcript has an id that means nothing to anybody else.
-                            id: is_of_a_fonso.then(|| page.id.to_string()),
-                        },
-                        waits_for: speaker.clone(),
-                        // This is about the messages of other devices. Those of this phone say what its outbox says.
-                        takes_back: is_of_a_fonso,
-                        // Android draws its own take-back actions from the outbox and the chat's current offer.
-                        withdraws_waiting: false,
-                        speaker,
-                        ask_to: known.ask_to(page.work.as_ref()),
-                        // A question that a worker has asked its Fonso can't be answered by the person.
-                        ask_cards: is_of_a_fonso,
-                        call_cards: true,
-                        names_commands: true,
-                        prompts: false,
-                        chat: Some(sheet.key.clone()),
-                        zone: *zone,
-                        language: *language,
-                        now: now.real,
-                    },
+                    setting: setting_of(
+                        page,
+                        sheet,
+                        known,
+                        lists,
+                        computers,
+                        (*zone, *language),
+                        now,
+                    ),
                     known,
                     mine: &page.mine,
                 };
@@ -1691,58 +1819,60 @@ impl Chats {
         others
     }
 
-    /// The shared rules let go of a message whose entry was withdrawn, also when the outbox still has its words. Says whether any
-    /// message has another name now.
-    fn keep_rows_without_entries(&mut self, now: Now) -> bool {
-        let Self {
-            pages,
-            lists,
-            zone,
-            language,
-            ..
-        } = self;
-        let mut has_others = false;
-        for page in pages.iter_mut().filter(|page| page.is_shown()) {
-            if let Some(held) = held(lists, page.sheet.as_ref())
-                && let Some(own) = page.mine.lose_their_entries(held, now, *zone, *language)
+    /// Send the live list's news before another pass draws or asks about outbox messages.
+    fn hear_own(&mut self, now: Now, out: &mut Output) -> bool {
+        let mut has_news = false;
+        let mut wants_draw = false;
+        for page in &mut self.pages {
+            if let Some(at) = &page.at
+                && let Some(held) = live_own_list(&self.lists, page)
             {
-                for (from, to) in own.renamed {
-                    page.list.renames(from, to);
+                let heard = page.mine.list_shows(held);
+                if let Some(gives_back) = heard.gives_back {
+                    out.gives_back.push((at.clone(), gives_back));
+                    has_news = true;
                 }
-                page.list.set_own(own.rows);
-                has_others = true;
+                if !heard.news.is_empty() {
+                    wants_draw |= heard
+                        .news
+                        .iter()
+                        .any(|(_, shows)| *shows == chat_outbox::Shows::TakenBack);
+                    out.shown.push(Shown {
+                        at: at.clone(),
+                        messages: heard.news,
+                    });
+                    has_news = true;
+                }
+                if let Some(own) = page.mine.renamed(now, self.zone, &self.outbox_words) {
+                    for (from, to) in own.renamed {
+                        page.list.renames(from, to);
+                    }
+                    page.list.set_own(own.rows, None);
+                    wants_draw = true;
+                }
             }
         }
-        has_others
+        if wants_draw {
+            self.draw_soon(now);
+        }
+        has_news
     }
 
-    /// Tells the outbox what the chats say of its messages, and asks for those of which they say nothing.
+    /// Ask about missing messages only after drawing from the new outbox snapshot.
     fn look_after_own(&mut self, now: Now, out: &mut Output) {
-        let mut has_lost_one = false;
         let is_seen = self.is_in_front && !self.is_covered;
         let mut turn = turn!(self, now, out);
-        let of_fonsos = self.pages.iter_mut().filter(|page| page.work.is_none());
-        for page in of_fonsos.filter(|page| page.is_sure) {
+        for page in &mut self.pages {
             let Some(at) = &page.at else { continue };
-            let chat = key_of(at);
-            let Some(held) = self.lists.of(&chat).map(Follow::held) else {
+            let Some(held) = live_own_list(&self.lists, page) else {
                 continue;
             };
-            if let Some(gives_back) = page.mine.news_of_the_chat(held) {
-                turn.out.gives_back.push((at.clone(), gives_back));
+            if let Some(reads) = self.retry_reads.remove(at) {
+                for (previous, replacement) in reads {
+                    page.mine.read_retry(previous, replacement);
+                }
             }
-            let news = page.mine.news(held);
-            has_lost_one |= news
-                .iter()
-                .any(|(_, its)| *its == chat_outbox::Shows::TakenBack);
-            if !news.is_empty() {
-                turn.out.shown.push(Shown {
-                    at: at.clone(),
-                    messages: news,
-                });
-            }
-            let is_whole = own::is_whole(held);
-            page.mine.ask(held, is_whole, &self.settled, at, &mut turn);
+            page.mine.ask(held, at, &mut turn);
             if is_seen && page.is_shown() {
                 // The outbox has all words of its own messages.
                 let is_own = |id: &str| page.mine.messages().any(|its| its.id.as_str() == id);
@@ -1751,9 +1881,6 @@ impl Chats {
                 let cut: Vec<&str> = cut.iter().map(String::as_str).collect();
                 page.mine.rest.read(&cut, held, at, &mut turn);
             }
-        }
-        if has_lost_one {
-            self.draw_soon(now);
         }
     }
 
@@ -1814,6 +1941,7 @@ impl Chats {
             chat: &chat,
             fonsos,
             works: page.map_or(&no_works, |page| &page.known_works),
+            files: self.files_of(page),
             names: self.known.names(),
             words: words.as_ref(),
             zone: self.zone,
@@ -1825,6 +1953,13 @@ impl Chats {
         let news = self.drawing.tells(events, &mut turn!(self, now, out));
         self.takes_cards(news);
         self.behind.step.is_some()
+    }
+
+    /// Whether the computer of this chat gives files to this phone now.
+    fn files_of(&self, page: Option<&Page>) -> phone_display::FileReader {
+        let computer = page.and_then(|page| page.at.as_ref()?.computer);
+        let computer = computer.and_then(|id| self.computers.get(&id));
+        computer.map_or_else(Default::default, |its| its.files.clone())
     }
 
     /// The computer whose reply the person is watching, and when to look at its link if nothing comes until then.
@@ -1907,10 +2042,30 @@ impl Chats {
     fn use_language(&mut self, language: sentences::Language, now: Now) {
         if self.language != language {
             self.language = language;
-            for page in &mut self.pages {
-                let own = page.mine.reword(now, self.zone, language);
-                page.list.set_own(own.rows);
+            self.outbox_words.language = language;
+            self.reword_outbox(now);
+            self.draw_at = Some(now.display);
+        }
+    }
+
+    /// Refresh reasons independently of the outbox, which needn't hear about a rename or the app's language.
+    pub fn use_outbox_words(&mut self, words: OutboxWords, now: Now) {
+        if self.outbox_words != words {
+            self.outbox_words = words;
+            self.reword_outbox(now);
+        }
+    }
+
+    fn reword_outbox(&mut self, now: Now) {
+        let mut changed = false;
+        for page in &mut self.pages {
+            if page.mine.messages().next().is_some() {
+                let own = page.mine.reword(now, self.zone, &self.outbox_words);
+                let held = live_own_list(&self.lists, page);
+                changed |= page.list.set_own(own.rows, held);
             }
+        }
+        if changed {
             self.draw_at = Some(now.display);
         }
     }
@@ -1925,6 +2080,16 @@ impl Chats {
         let page = self.shown_page()?;
         let source = page.sheet.as_ref()?.computer?;
         (page.at.as_ref()?.computer == Some(source)).then_some(source)
+    }
+
+    /// A change to the fleet alone can clear the explanation, without a new message or chat read.
+    pub fn admission(&mut self, admission: Option<crate::Admission>) {
+        if let Some(shown) = &self.shown
+            && let Some(page) = self.pages.iter_mut().find(|page| &page.id == shown)
+            && page.facts.admission.as_deref() != admission.as_ref()
+        {
+            page.facts.admission = admission.map(Into::into);
+        }
     }
 
     /// Make the available approval questions part of the chat's display, without changing its entries or taps.
@@ -1960,7 +2125,10 @@ impl Chats {
     pub fn wake_at(&self) -> Option<Millis> {
         let wakes = self.wakes.values();
         let wakes = wakes.map(|at| Millis::try_from(*at).unwrap_or(Millis::MAX) - self.ahead);
-        let own = self.pages.iter().filter_map(|page| page.mine.wake_at());
+        let own = self
+            .pages
+            .iter()
+            .filter_map(|page| page.mine.wake_at(self.ahead));
         let shown = self.shown_page().filter(|_| self.is_in_front);
         let rests = shown.and_then(|page| page.list.rests_at());
         let thinks = shown.and_then(Page::stops_thinking_at);
@@ -1971,6 +2139,7 @@ impl Chats {
         let asks = asks.and(self.drawn);
         wakes
             .chain(own)
+            .chain(self.own_again_at)
             .chain(self.keep_at.values().copied())
             .chain(self.draw_at)
             .chain(rests)
@@ -2143,6 +2312,15 @@ impl Chats {
         self.behind.search.is_some()
     }
 
+    /// The complete set of currently usable retry offers. A watch ending,
+    /// a move or a connection change withdraws the previous selection.
+    pub fn retry_offers(&self) -> impl Iterator<Item = (&Address, crate::RetrySelection<'_>)> {
+        self.pages.iter().filter_map(|page| {
+            let offer = retry_model(&self.lists, &self.computers, page)?;
+            Some((page.at.as_ref()?, offer))
+        })
+    }
+
     /// Whether something that is open over the chat has news: a step or the search.
     pub fn has_news_behind(&self) -> bool {
         self.has_news_of_step() || self.has_news_of_search()
@@ -2153,11 +2331,37 @@ impl Chats {
         self.behind.step.as_ref().map_or(0, |step| step.work())
     }
 
-    /// A message of another device that couldn't be sent, as the shown page has it, for what the person wants to do about it. `None` when
-    /// it isn't one like that, or as long as only the beginning of its words is here. The rest comes by itself while its row is on the screen.
+    /// A stale retry tap on a listed refusal must not be interpreted as a local outbox command.
+    pub fn is_listed_refusal(&self, id: &MessageId) -> bool {
+        let Some(page) = self.shown_page().filter(|page| page.work.is_none()) else {
+            return false;
+        };
+        !page.mine.messages().any(|own| own.id == *id)
+            && held(&self.lists, page.sheet.as_ref())
+                .and_then(|list| list.entry(id.as_str()))
+                .is_some_and(|entry| entry.kind == Kind::Person && entry.state == State::Refused)
+    }
+
+    /// The complete text for Edit, never the beginning of a long message.
     pub fn refused_elsewhere(&self, id: &MessageId) -> Option<RefusedElsewhere> {
+        self.foreign_refusal(id, false)
+    }
+
+    /// Recheck the live chat at the tap, even if a stale button is still on screen.
+    /// File-only messages have no editable text and can still be retried by id.
+    pub fn retry_elsewhere(&self, id: &MessageId) -> Option<RefusedElsewhere> {
+        self.foreign_refusal(id, true)
+    }
+
+    fn foreign_refusal(&self, id: &MessageId, retry: bool) -> Option<RefusedElsewhere> {
         let page = self.shown_page().filter(|page| page.work.is_none())?;
-        if page.mine.messages().any(|own| own.id == *id) {
+        if page.mine.messages().any(|own| own.id == *id)
+            || page
+                .at
+                .as_ref()
+                .and_then(|at| self.listed_retries.get(at))
+                .is_some_and(|ids| ids.contains_key(id) || ids.values().any(|new| new == id))
+        {
             return None;
         }
         let sheet = page.sheet.as_ref()?;
@@ -2165,16 +2369,37 @@ impl Chats {
         if entry.kind != Kind::Person || entry.state != State::Refused {
             return None;
         }
-        let text = match is_cut(entry) {
-            true => page.mine.rest.whole(entry),
-            false => entry.text(),
+        let text = if is_cut(entry) {
+            page.mine.rest.whole(entry)?
+        } else {
+            entry.text().unwrap_or_default()
         };
-        let parts = entry.content.get("parts").and_then(Value::as_array);
+        let edit = if retry {
+            let current = retry_model(&self.lists, &self.computers, page).is_some();
+            if !can_retry_refusal(entry, current) {
+                return None;
+            }
+            None
+        } else {
+            if text.trim().is_empty() || !has_only_words(entry) {
+                return None;
+            }
+            Some(text.to_owned())
+        };
+        let chat_outbox::Shows::Refused(refusal) =
+            chat_outbox::Shows::read("refused", &entry.content)
+        else {
+            return None;
+        };
+        let quota = refusal.runner_code.as_deref() == Some("account_limit_exhausted");
         Some(RefusedElsewhere {
-            text: text.filter(|text| !text.trim().is_empty())?.to_owned(),
-            has_files: parts.is_some_and(|parts| parts.iter().any(|part| part["type"] == "file")),
+            refusal,
+            edit,
             written: entry.at_ms,
-            at: page.at.clone().filter(|at| key_of(at) == sheet.key),
+            at: page
+                .at
+                .clone()
+                .filter(|at| (!quota || (page.is_sure && page.stands)) && key_of(at) == sheet.key),
         })
     }
 
@@ -2299,6 +2524,17 @@ impl Chats {
     }
 }
 
+/// A separate text read does not recover the sending device's attachments.
+fn has_only_words(entry: &Entry) -> bool {
+    entry.content.get("parts").is_none_or(|parts| {
+        parts.as_array().is_some_and(|parts| {
+            parts
+                .iter()
+                .all(|part| part.get("type").and_then(Value::as_str) == Some("text"))
+        })
+    })
+}
+
 fn chat_language(language: sentences::Language) -> sentences::Language {
     if chat_words::has(language) {
         language
@@ -2316,6 +2552,22 @@ fn zone_name(zone: Zone) -> String {
     name.unwrap_or_else(|| "UTC".to_owned())
 }
 
+fn reserve_rows(page: &mut Page, pending: &HashMap<Address, BTreeMap<MessageId, MessageId>>) {
+    let ids = page
+        .at
+        .as_ref()
+        .and_then(|at| pending.get(at))
+        .cloned()
+        .unwrap_or_default();
+    page.list.set_retrying(
+        ids.keys()
+            .chain(ids.values())
+            .map(|id| own::key_of(id.as_str()))
+            .collect(),
+    );
+    page.mine.set_retry_pairs(ids);
+}
+
 fn shown<'a>(pages: &'a [Page], page: Option<&PageId>) -> Option<&'a Page> {
     let page = page?;
     pages.iter().find(|its| its.id == *page)
@@ -2323,6 +2575,57 @@ fn shown<'a>(pages: &'a [Page], page: Option<&PageId>) -> Option<&'a Page> {
 
 fn held<'a>(lists: &'a Lists, sheet: Option<&Sheet>) -> Option<&'a Held> {
     lists.of(&sheet?.key).map(Follow::held)
+}
+
+/// A selection from a saved page, even one that still names the same
+/// computer, cannot authorize replacing a message in a new session.
+fn retry_model<'a>(
+    lists: &'a Lists,
+    computers: &BTreeMap<ComputerId, Computer>,
+    page: &Page,
+) -> Option<crate::RetrySelection<'a>> {
+    let at = page.at.as_ref()?;
+    let computer = computers.get(&at.computer?)?;
+    if !computer.retry_available
+        || computer.refuses_phone
+        || !page.stands
+        || page.coming.is_some()
+        || !page.is_sure
+        || page.work.is_some()
+    {
+        return None;
+    }
+    // The sheet already owns a list key, but it can still draw the chat the Fonso left.
+    let sheet = page.sheet.as_ref().filter(|sheet| {
+        sheet.computer == at.computer && sheet.key.0 == at.harness && sheet.key.1 == at.session
+    })?;
+    let chat = &lists.of(&sheet.key)?.held().chat()?.content;
+    if chat.get("sender")?.get("retryUnsent")?.as_bool() != Some(true) {
+        return None;
+    }
+    let model = chat.get("model")?;
+    fn word(value: &Value) -> Option<&str> {
+        value.as_str().filter(|s| !s.trim().is_empty())
+    }
+    let optional = |value| match value {
+        None => Some(None),
+        Some(v) => Some(Some(word(v)?)),
+    };
+    Some(crate::RetrySelection {
+        provider: word(model.get("provider")?)?,
+        model: word(model.get("model")?)?,
+        variant: optional(model.get("variant"))?,
+        service_tier: optional(chat.get("serviceTier"))?,
+    })
+}
+
+/// A copy restored from storage, or the chat the page is moving away from, cannot answer for the outbox.
+fn live_own_list<'a>(lists: &'a Lists, page: &Page) -> Option<&'a Held> {
+    let at = page.at.as_ref()?;
+    if page.work.is_some() || !page.is_sure {
+        return None;
+    }
+    lists.of(&key_of(at)).map(Follow::held)
 }
 
 /// What the rows of a page are made from.
@@ -2359,11 +2662,20 @@ fn source<'a>(
 }
 
 /// Why nothing new comes, if that is so.
-fn why(follow: &Follow, language: sentences::Language) -> Option<Shows> {
-    let refused = follow
-        .refused()
-        .map(|failure| Shows::Closed(Why::of(failure, language)));
-    refused.or_else(|| Some(Shows::Trouble(Why::of(follow.trouble()?, language))))
+fn why(follow: &Follow, computer: Option<&str>, language: sentences::Language) -> Option<Shows> {
+    let of = |failure| Why::of(failure, computer, language);
+    let refused = follow.refused().map(|failure| Shows::Closed(of(failure)));
+    refused.or_else(|| Some(Shows::Trouble(of(follow.trouble()?))))
+}
+
+/// What a refusal means to everything but the chat's own list, such as the page of a step or the search. They take a refusal as the last word
+/// of the service. A computer that is being brought back from a backup is only out of reach for a while, so they ask again.
+fn for_what_stands_beside(failure: Failure) -> Failure {
+    if held_for_restore(&failure) {
+        Failure::RouteDead
+    } else {
+        failure
+    }
 }
 
 /// Whether this answer has the entry of the chat itself.

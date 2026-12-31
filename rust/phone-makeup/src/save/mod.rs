@@ -622,18 +622,18 @@ fn plugin_off(permission: &str, end: &End<'_>) -> Became {
     use phone_permissions::End as Its;
     let end = match end {
         End::Answered(body) => Its::Answer(body),
-        End::Refused { code, .. } => Its::Refused(code),
+        End::Refused { code, .. } => Its::Refused(code, None),
         End::NotSent => Its::NotSent,
         End::NotKnown => Its::NotKnown,
     };
     match revoke_became(PLEXUS, permission, end) {
         Revoked::Over { .. } => Became::TurnedOff,
-        Revoked::Pending { message } => Became::Pending {
+        Revoked::Pending { message, .. } => Became::Pending {
             message: message.map(|message| message.as_str().into()),
         },
         Revoked::NotKnown => Became::NotKnown,
         Revoked::NotSent => Became::NotSent,
-        Revoked::NotRevoked(why) => {
+        Revoked::NotRevoked(why, _) => {
             let code = match why {
                 NotRevoked::NotVerified => "operator_confirmation_declined".into(),
                 NotRevoked::RowChanged => "row_changed".into(),

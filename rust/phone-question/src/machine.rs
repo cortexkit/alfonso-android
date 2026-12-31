@@ -35,6 +35,8 @@ pub struct Question {
     /// The computer that gets what is sent: the one that lists the question, or else the one where it was read.
     pub(crate) place: Option<ComputerKey>,
     pub(crate) record: Option<Record>,
+    /// Review facts can change without changing the page number used to guard answers.
+    review_facts_changed: bool,
     /// A newer version that has come while an answer was on its way. The page shows what was sent until its end is known.
     pub(crate) waiting: Option<Record>,
     /// How often a row has come or the record has changed, so that a reading can tell whether it's older than what is here.
@@ -143,6 +145,7 @@ impl Question {
             listed: InList::Unknown,
             place: None,
             record: None,
+            review_facts_changed: false,
             waiting: None,
             changes: 0,
             half,
@@ -633,6 +636,11 @@ impl Question {
                 self.photos_go();
             }
         }
+        self.review_facts_changed |= (self
+            .record
+            .as_ref()
+            .and_then(|held| held.review_facts.as_ref()))
+            != record.review_facts.as_ref();
         self.record = Some(record);
         self.changes += 1;
         self.gone = false;
@@ -994,7 +1002,7 @@ impl Question {
         self.saves();
         Output {
             actions: std::mem::take(&mut self.turn.actions),
-            has_changed,
+            has_changed: has_changed || std::mem::take(&mut self.review_facts_changed),
         }
     }
 

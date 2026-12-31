@@ -241,6 +241,7 @@ fn every_shared_step_has_a_phone_destination_or_none() {
         (OpenFonsos, None),
         (OpenAutomations, Some(Leads::Automations)),
         (RepairRoom, None),
+        (OpenComputers, Some(Leads::Computers)),
     ];
     let input = |values| {
         Reasons::in_value(&json!({"causes": [{
@@ -304,4 +305,22 @@ fn a_provider_opens_only_at_the_address_of_the_shared_rules() {
     };
     assert_eq!(company, "OpenAI");
     assert_eq!(page, "https://chatgpt.com/codex/settings/usage");
+}
+
+#[test]
+fn each_id_of_a_provider_leads_to_the_name_of_its_company() {
+    for (id, name) in [
+        ("openai", "OpenAI"),
+        ("openai-platform", "OpenAI"),
+        ("codex", "OpenAI"),
+        ("google", "Google"),
+        ("anthropic-platform", "Anthropic"),
+        ("elevenlabs", "ElevenLabs"),
+        ("quiet-harbour", "Quiet-harbour"),
+        ("quiet-harbour-platform", "Quiet-harbour-platform"),
+        ("élan", "Élan"),
+        ("", ""),
+    ] {
+        assert_eq!(crate::company(id), name, "{id}");
+    }
 }

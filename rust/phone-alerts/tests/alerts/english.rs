@@ -1,7 +1,7 @@
 //! Makes the pre-existing English recording comparisons independent of Android's resource loader.
 
+use card_words::filed;
 use phone_alerts::{AlertText, ApprovalKind, Asker, Fixed};
-use phone_causes::filed;
 
 pub fn public_english(text: &AlertText) -> &'static str {
     match text {

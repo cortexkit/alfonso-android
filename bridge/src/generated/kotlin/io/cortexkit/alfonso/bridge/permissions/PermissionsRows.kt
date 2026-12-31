@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-permissions/src/rows.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-permissions/src/rows.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.permissions
 
 import io.cortexkit.alfonso.bridge.ComputerKey
@@ -173,6 +173,12 @@ data class Module(
 data class Row(
     /** What it's known by. */
     val key: RowKey,
+    /**
+     * The row that this permission ends with, by the current word of each of its computers. **It's always among the
+     * same rows, and this one stands below it.** `null` as well when that row isn't among them, such as in what a
+     * search has found. A parent never has a parent itself.
+     */
+    val parent: RowKey?,
     /** Under whom it stands. */
     val holder: HolderKey,
     /**
@@ -196,6 +202,11 @@ data class Row(
     val read: PermissionText?,
     /** The service that watches over it. */
     val module: Module,
+    /**
+     * What service or Catalog plugin this permission is for, only when every copy supplies the same current evidence.
+     * For display only; it does not identify a grant or affect what can be done with it.
+     */
+    val identity: PermissionIdentity?,
     /** It allows as much as the broadest choice that there is. */
     val broad: Boolean,
     /** Whether it allows something at all. */
@@ -234,6 +245,24 @@ data class Row(
     val offer: Offer,
 ) {
     override fun toString() = "Row(..)"
+}
+
+/**
+ * A service or plugin named explicitly by the module that sent the permission.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+sealed interface PermissionIdentity {
+    /** GitHub, as named by Credential Vault or Service Connections. */
+    data object GitHub : PermissionIdentity
+
+    /** A plugin named by Service Connections. */
+    data class Plugin(
+        /** The full Catalog id, including its scope and name. */
+        val id: String,
+    ) : PermissionIdentity {
+        override fun toString() = "Plugin(..)"
+    }
 }
 
 /**
@@ -508,7 +537,10 @@ sealed interface PlaceState {
     /** The computer didn't answer, so nothing was sent. */
     data object NotReached : PlaceState
 
-    /** It wasn't revoked. */
+    /**
+     * It wasn't revoked. Beside that stands the reason that the computer gave. For [NotRevoked.NotVerified] there's
+     * never one, because that is the reason already.
+     */
     data class NotRevoked(val why: io.cortexkit.alfonso.bridge.permissions.NotRevoked) : PlaceState {
         override fun toString() = "NotRevoked(..)"
     }
@@ -878,6 +910,8 @@ data class Said(
     val id: Long,
     /** The computer. */
     val computer: ComputerName,
+    /** The module. */
+    val module: Module,
     /** What was revoked. */
     val subject: TheirWords,
     /** The module's sentence. */
@@ -901,7 +935,7 @@ data class Page(
      * completely.
      */
     val nothing: Boolean,
-    /** The oldest moment at which one of the answering computers was read. The others have a [Note]. */
+    /** The oldest reading on the steady clock of the computers that answer in this run. The others have a [Note]. */
     val checkedAt: Long?,
     /** What isn't known. */
     val notes: List<Note>,
@@ -939,9 +973,15 @@ data class WentBackNotice(
 data class HolderPage(
     /** The holder. Its count is 0 when it has nothing any more. */
     val holder: HolderRow,
-    /** The broad ones first, then by name. */
+    /**
+     * The broad ones first, then by name. Those with a [Row.parent] stand directly below it, in the same order among
+     * themselves.
+     */
     val rows: List<Row>,
-    /** As in [Page.checkedAt]. */
+    /**
+     * The oldest known reading in Unix milliseconds from the computers that answer, including readings restored from
+     * disk. Its presence says whether any of them has a list, even if it gives this holder nothing.
+     */
     val checkedAt: Long?,
     /** As in [Page.notes]. What isn't known may belong to this holder, too. */
     val notes: List<Note>,
@@ -980,7 +1020,10 @@ data class ConfirmAll(
 data class Found(
     /** The holder, with the number of all its permissions. */
     val holder: HolderRow,
-    /** Those that were found, in the order of the holder's page. There's at least one. */
+    /**
+     * Those that were found, ordered like the rows of a [HolderPage]. There's at least one. One whose [Row.parent]
+     * wasn't found stands where it would without a parent.
+     */
     val rows: List<Row>,
 ) {
     override fun toString() = "Found(..)"

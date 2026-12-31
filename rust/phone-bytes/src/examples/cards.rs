@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use phone_approval::phone_signed::{Pairing, Place, PublicKey, Session};
 use phone_approval::{
-    Action, Age, Approval, Came, Event, Millis, Names, Now, Opening, Reading, SecondKey, Signer,
-    Signing, SigningHere, TextEnd, VaultName,
+    Action, Age, Approval, Came, Draws, Event, Millis, Names, Now, Opening, Reading, SecondKey,
+    Signer, Signing, SigningHere, TextEnd, VaultName,
 };
 use phone_core::{Batch, Content, Given, Next, View};
 use phone_wire::Json;
@@ -35,7 +35,7 @@ pub struct Recorded<'a> {
     pub real: Millis,
     /// The same moment on the steady clock.
     pub steady: Millis,
-    /// Picks to replay after opening, in the order they were made, as JSON triples of section, thing and mark.
+    /// What the client draws and the selections to replay. Never submits an answer.
     pub picks: &'a [u8],
 }
 
@@ -43,6 +43,14 @@ pub struct Recorded<'a> {
 ///
 /// If the card has a text to read, it's opened. The card says how many bytes the text has, and `text` makes one of that length.
 pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<Example> {
+    type Selections = (
+        Vec<(String, String, bool)>,
+        Option<String>,
+        bool,
+        Option<String>,
+    );
+    let (picks, length, folder_choice, folder): Selections =
+        serde_json::from_slice(recorded.picks).ok()?;
     let card: Value = serde_json::from_slice(recorded.card).ok()?;
     let id = card["elicitationId"].as_str()?.to_owned();
     // The last thing that happens is at the moment that the caller has named.
@@ -54,7 +62,7 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
         asked: now.steady,
         clock_ahead: None,
     };
-    let mut approval = Approval::new(now);
+    let mut approval = Approval::with_draws(now, Draws { folder_choice });
     let names = Names {
         computer: "studio".to_owned(),
         computers: Place {
@@ -128,7 +136,6 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
     now.steady += 1_000;
     now.real += 1_000;
     approval.handle(Event::Tick, now);
-    let picks: Vec<(String, String, bool)> = serde_json::from_slice(recorded.picks).ok()?;
     for (section, thing, on) in picks {
         let version = approval.page()?.version;
         approval.handle(
@@ -140,6 +147,17 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
             },
             now,
         );
+    }
+    if let Some(length) = length {
+        let version = approval.page()?.version;
+        approval.handle(Event::Length { version, length }, now);
+        now.steady += 1_000;
+        now.real += 1_000;
+        approval.handle(Event::Tick, now);
+    }
+    if let Some(option) = folder {
+        let version = approval.page()?.version;
+        approval.handle(Event::ChooseFolder { version, option }, now);
     }
     let page = approval.page()?;
     let words = approval_words::page(

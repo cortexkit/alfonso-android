@@ -43,6 +43,8 @@ pub(crate) struct Record {
     pub asks: Asks,
     /// The review of the document that it wants a verdict on.
     pub review: Option<ReviewId>,
+    /// Review facts read from the same ask row as the list uses.
+    pub review_facts: Option<Arc<phone_wire::AskReviewFacts>>,
     /// The artifacts among its attachments, in their order.
     pub versions: Vec<Versions>,
     /// An answer can have photos with it.
@@ -183,6 +185,7 @@ impl Record {
                 .and_then(|silence| silence.wait_until_ms)
                 .filter(|at| *at > 0),
             review: text(&whole, "review").map(ReviewId::from),
+            review_facts: row.and_then(|row| row.review_facts),
             versions: (list(&whole, "attachments").iter())
                 .filter_map(versions)
                 .collect(),
@@ -422,6 +425,7 @@ fn attachment(from: &Value) -> Attachment {
         bytes: from.get("byteCount").and_then(Value::as_u64),
         pixels: pixels(from),
         opens,
+        review_news: None,
     }
 }
 

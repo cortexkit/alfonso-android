@@ -786,9 +786,9 @@ pub(crate) fn smaller_photo<'a>(
 
 pub(crate) fn in_files_file<'a>(
     to: &mut To<'a>,
-    from: &phone_files::File,
+    from: &chat_files::File,
 ) -> WIPOffset<flat::InFilesFile<'a>> {
-    let phone_files::File {
+    let chat_files::File {
         id: its_id,
         stored_as: its_stored_as,
         name: its_name,
@@ -867,6 +867,10 @@ pub(crate) fn end<'a>(to: &mut To<'a>, from: &phone_core::End) -> WIPOffset<flat
                 Some(it) => Some(to.create_string(it)),
                 None => None,
             };
+        }
+        phone_core::End::ContentReported(its_report_status) => {
+            args.variant = flat::EndVariant::ContentReported;
+            args.report_status = report_status(its_report_status);
         }
     }
     flat::End::create(to, &args)
@@ -964,9 +968,9 @@ pub(crate) fn in_field<'a>(
 
 pub(crate) fn in_files_limits<'a>(
     to: &mut To<'a>,
-    from: &phone_files::Limits,
+    from: &chat_files::Limits,
 ) -> WIPOffset<flat::InFilesLimits<'a>> {
-    let phone_files::Limits {
+    let chat_files::Limits {
         photos: its_photos,
         files: its_files,
         files_bytes: its_files_bytes,
@@ -1115,6 +1119,9 @@ pub(crate) fn refused<'a>(
         phone_core::Refused::NotTakenBack => {
             args.variant = flat::RefusedVariant::NotTakenBack;
         }
+        phone_core::Refused::RetryIncomplete => {
+            args.variant = flat::RefusedVariant::RetryIncomplete;
+        }
     }
     flat::Refused::create(to, &args)
 }
@@ -1182,6 +1189,15 @@ pub(crate) fn in_voice_not_begun<'a>(
         }
     }
     flat::InVoiceNotBegun::create(to, &args)
+}
+
+pub(crate) fn report_status(from: &phone_core::ReportStatus) -> flat::ReportStatus {
+    match from {
+        phone_core::ReportStatus::Sent => flat::ReportStatus::Sent,
+        phone_core::ReportStatus::Limited => flat::ReportStatus::Limited,
+        phone_core::ReportStatus::Later => flat::ReportStatus::Later,
+        phone_core::ReportStatus::Failed => flat::ReportStatus::Failed,
+    }
 }
 
 pub(crate) fn batch<'a>(to: &mut To<'a>, from: &phone_core::Batch) -> WIPOffset<flat::Batch<'a>> {
@@ -1496,6 +1512,7 @@ pub(crate) fn app_facts<'a>(
         alerts_cant_reach: its_alerts_cant_reach,
         untold: its_untold,
         waits: its_waits,
+        departure_work: its_departure_work,
         settled: its_settled,
         done: its_done,
         told: its_told,
@@ -1570,6 +1587,7 @@ pub(crate) fn app_facts<'a>(
             Some(it) => Some(waits(to, it)),
             None => None,
         },
+        departure_work: its_departure_work.as_ref().map(|it| departure_work(it)),
         settled: if its_settled.is_empty() {
             None
         } else {
@@ -2425,6 +2443,9 @@ pub(crate) fn in_causes_leads<'a>(
             args.variant = flat::InCausesLeadsVariant::ChooseModel;
             args.fonso = Some(to.create_string(its_fonso));
         }
+        phone_causes::Leads::Computers => {
+            args.variant = flat::InCausesLeadsVariant::Computers;
+        }
     }
     flat::InCausesLeads::create(to, &args)
 }
@@ -2652,11 +2673,13 @@ pub(crate) fn leaving_facts<'a>(
         what: its_what,
         lost: its_lost,
         step: its_step,
+        anyway: its_anyway,
     } = from;
     let args = flat::LeavingFactsArgs {
         what: Some(leaves(to, its_what)),
         lost: Some(would_be_lost(to, its_lost)),
         step: Some(leaving_step(to, its_step)),
+        anyway: its_anyway.as_ref().map(|it| *it),
     };
     flat::LeavingFacts::create(to, &args)
 }
@@ -2816,6 +2839,7 @@ pub(crate) fn in_changes_kind(from: &phone_changes::Kind) -> flat::InChangesKind
         phone_changes::Kind::StartMove => flat::InChangesKind::StartMove,
         phone_changes::Kind::StopMove => flat::InChangesKind::StopMove,
         phone_changes::Kind::OfAFeature => flat::InChangesKind::OfAFeature,
+        phone_changes::Kind::PublishPermission => flat::InChangesKind::PublishPermission,
         phone_changes::Kind::OpenAgain => flat::InChangesKind::OpenAgain,
         phone_changes::Kind::ParkClosed => flat::InChangesKind::ParkClosed,
     }
@@ -2949,6 +2973,17 @@ pub(crate) fn leaving_step<'a>(
         phone_core::LeavingStep::Asks => {
             args.variant = flat::LeavingStepVariant::Asks;
         }
+        phone_core::LeavingStep::Checking => {
+            args.variant = flat::LeavingStepVariant::Checking;
+        }
+        phone_core::LeavingStep::Reviewed {
+            review: its_review,
+            warned: its_warned,
+        } => {
+            args.variant = flat::LeavingStepVariant::Reviewed;
+            args.review = *its_review;
+            args.warned = *its_warned;
+        }
         phone_core::LeavingStep::UnderWay => {
             args.variant = flat::LeavingStepVariant::UnderWay;
         }
@@ -3051,6 +3086,13 @@ pub(crate) fn waits<'a>(to: &mut To<'a>, from: &phone_core::Waits) -> WIPOffset<
     flat::Waits::create(to, &args)
 }
 
+pub(crate) fn departure_work(from: &phone_core::DepartureWork) -> flat::DepartureWork {
+    match from {
+        phone_core::DepartureWork::Reading => flat::DepartureWork::Reading,
+        phone_core::DepartureWork::Ready => flat::DepartureWork::Ready,
+    }
+}
+
 pub(crate) fn needs_key<'a>(
     to: &mut To<'a>,
     from: &phone_views::NeedsKey,
@@ -3116,6 +3158,10 @@ pub(crate) fn in_changes_owed<'a>(
         phone_changes::Owed::NoticeRead { notice: its_notice } => {
             args.variant = flat::InChangesOwedVariant::NoticeRead;
             args.notice = *its_notice;
+        }
+        phone_changes::Owed::NoticesRead(its_all_read) => {
+            args.variant = flat::InChangesOwedVariant::NoticesRead;
+            args.all_read = Some(in_changes_all_read(to, its_all_read));
         }
         phone_changes::Owed::NoticeDismissed { notice: its_notice } => {
             args.variant = flat::InChangesOwedVariant::NoticeDismissed;
@@ -3198,6 +3244,56 @@ pub(crate) fn in_changes_owed<'a>(
         }
     }
     flat::InChangesOwed::create(to, &args)
+}
+
+pub(crate) fn in_changes_all_read<'a>(
+    to: &mut To<'a>,
+    from: &phone_changes::AllRead,
+) -> WIPOffset<flat::InChangesAllRead<'a>> {
+    let phone_changes::AllRead {
+        through: its_through,
+        unread: its_unread,
+        how: its_how,
+    } = from;
+    let args = flat::InChangesAllReadArgs {
+        through: *its_through,
+        unread: if its_unread.is_empty() {
+            None
+        } else {
+            Some({
+                let them: Vec<_> = its_unread.iter().map(|it| *it).collect();
+                to.create_vector(&them)
+            })
+        },
+        how: Some(in_changes_how_read(to, its_how)),
+    };
+    flat::InChangesAllRead::create(to, &args)
+}
+
+pub(crate) fn in_changes_how_read<'a>(
+    to: &mut To<'a>,
+    from: &phone_changes::HowRead,
+) -> WIPOffset<flat::InChangesHowRead<'a>> {
+    let mut args = flat::InChangesHowReadArgs::default();
+    match from {
+        phone_changes::HowRead::AtOnce => {
+            args.variant = flat::InChangesHowReadVariant::AtOnce;
+        }
+        phone_changes::HowRead::Unanswered(its_number) => {
+            args.variant = flat::InChangesHowReadVariant::Unanswered;
+            args.number = *its_number;
+        }
+        phone_changes::HowRead::NeedsNumbers => {
+            args.variant = flat::InChangesHowReadVariant::NeedsNumbers;
+        }
+        phone_changes::HowRead::OneByOne => {
+            args.variant = flat::InChangesHowReadVariant::OneByOne;
+        }
+        phone_changes::HowRead::Listed => {
+            args.variant = flat::InChangesHowReadVariant::Listed;
+        }
+    }
+    flat::InChangesHowRead::create(to, &args)
 }
 
 pub(crate) fn in_changes_mute_scope(from: &phone_changes::MuteScope) -> flat::InChangesMuteScope {
@@ -3644,6 +3740,12 @@ pub(crate) fn standing<'a>(
             args.variant = flat::StandingVariant::NotRunning;
             args.ended_at = its_ended_at.as_ref().map(|it| *it);
         }
+        phone_views::Standing::Admission {
+            temporary: its_temporary,
+        } => {
+            args.variant = flat::StandingVariant::Admission;
+            args.temporary = *its_temporary;
+        }
         phone_views::Standing::Held {
             why: its_why,
             says: its_says,
@@ -3659,6 +3761,10 @@ pub(crate) fn standing<'a>(
                 Some(it) => Some(approval_key(to, it)),
                 None => None,
             };
+        }
+        phone_views::Standing::Paused { words: its_words } => {
+            args.variant = flat::StandingVariant::Paused;
+            args.words = Some(pause_words(to, its_words));
         }
         phone_views::Standing::Working => {
             args.variant = flat::StandingVariant::Working;
@@ -3714,6 +3820,21 @@ pub(crate) fn held_back(from: &phone_views::HeldBack) -> flat::HeldBack {
         phone_views::HeldBack::Starting => flat::HeldBack::Starting,
         phone_views::HeldBack::CouldntStart => flat::HeldBack::CouldntStart,
     }
+}
+
+pub(crate) fn pause_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_views::PauseWords,
+) -> WIPOffset<flat::PauseWords<'a>> {
+    let phone_views::PauseWords {
+        line: its_line,
+        sentence: its_sentence,
+    } = from;
+    let args = flat::PauseWordsArgs {
+        line: Some(to.create_string(its_line)),
+        sentence: Some(to.create_string(its_sentence)),
+    };
+    flat::PauseWords::create(to, &args)
 }
 
 pub(crate) fn speech<'a>(
@@ -4070,6 +4191,7 @@ pub(crate) fn needs_row<'a>(
         by_worker: its_by_worker,
         words: its_words,
         approval_words: its_approval_words,
+        review_news: its_review_news,
         stops: its_stops,
         hard_to_undo: its_hard_to_undo,
         draft: its_draft,
@@ -4095,6 +4217,10 @@ pub(crate) fn needs_row<'a>(
         words: Some(words(to, its_words)),
         approval_words: match its_approval_words {
             Some(it) => Some(in_approvalwords_glance_words(to, it)),
+            None => None,
+        },
+        review_news: match its_review_news {
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         stops: *its_stops,
@@ -4148,8 +4274,8 @@ pub(crate) fn words<'a>(to: &mut To<'a>, from: &phone_views::Words) -> WIPOffset
             asker: its_asker,
         } => {
             args.variant = flat::WordsVariant::Approval;
-            args.line = Some(in_approval_glance_line(to, its_line));
-            args.asker = Some(in_approval_glance_asker(to, its_asker));
+            args.line = Some(in_approval_glance_line(to, (&**its_line)));
+            args.asker = Some(in_approval_glance_asker(to, (&**its_asker)));
         }
         phone_views::Words::Missing => {
             args.variant = flat::WordsVariant::Missing;
@@ -4212,6 +4338,10 @@ pub(crate) fn in_approval_glance_line<'a>(
             args.variant = flat::InApprovalGlanceLineVariant::VaultAccess;
             args.who = Some(in_signed_who(to, its_who));
             args.new_plugin = *its_new_plugin;
+        }
+        phone_approval::GlanceLine::RecoveryTransfer(its_transfer_names) => {
+            args.variant = flat::InApprovalGlanceLineVariant::RecoveryTransfer;
+            args.transfer_names = Some(in_signed_transfer_names(to, its_transfer_names));
         }
         phone_approval::GlanceLine::RecoveryFile => {
             args.variant = flat::InApprovalGlanceLineVariant::RecoveryFile;
@@ -4276,8 +4406,63 @@ pub(crate) fn in_approval_secret_glance<'a>(
             args.variant = flat::InApprovalSecretGlanceVariant::Ssh;
             args.host = Some(to.create_string(its_host));
         }
+        phone_approval::SecretGlance::Program {
+            program: its_program,
+            part: its_part,
+            fonso: its_fonso,
+        } => {
+            args.variant = flat::InApprovalSecretGlanceVariant::Program;
+            args.program = Some(to.create_string(its_program));
+            args.part = Some(in_signed_part(to, its_part));
+            args.fonso = match its_fonso {
+                Some(it) => Some(in_signed_named(to, it)),
+                None => None,
+            };
+        }
     }
     flat::InApprovalSecretGlance::create(to, &args)
+}
+
+pub(crate) fn in_signed_part<'a>(
+    to: &mut To<'a>,
+    from: &phone_signed::Part,
+) -> WIPOffset<flat::InSignedPart<'a>> {
+    let mut args = flat::InSignedPartArgs::default();
+    match from {
+        phone_signed::Part::Itself => {
+            args.variant = flat::InSignedPartVariant::Itself;
+        }
+        phone_signed::Part::Worker => {
+            args.variant = flat::InSignedPartVariant::Worker;
+        }
+        phone_signed::Part::Other(its_word) => {
+            args.variant = flat::InSignedPartVariant::Other;
+            args.word = Some(to.create_string(its_word));
+        }
+    }
+    flat::InSignedPart::create(to, &args)
+}
+
+pub(crate) fn in_signed_named<'a>(
+    to: &mut To<'a>,
+    from: &phone_signed::Named,
+) -> WIPOffset<flat::InSignedNamed<'a>> {
+    let phone_signed::Named {
+        id: its_id,
+        name: its_name,
+        named_by: its_named_by,
+        needs_id: its_needs_id,
+    } = from;
+    let args = flat::InSignedNamedArgs {
+        id: Some(to.create_string(its_id)),
+        name: match its_name {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        named_by: Some(to.create_string(its_named_by)),
+        needs_id: *its_needs_id,
+    };
+    flat::InSignedNamed::create(to, &args)
 }
 
 pub(crate) fn in_signed_who<'a>(
@@ -4296,6 +4481,25 @@ pub(crate) fn in_signed_who<'a>(
         }
     }
     flat::InSignedWho::create(to, &args)
+}
+
+pub(crate) fn in_signed_transfer_names<'a>(
+    to: &mut To<'a>,
+    from: &phone_signed::TransferNames,
+) -> WIPOffset<flat::InSignedTransferNames<'a>> {
+    let phone_signed::TransferNames {
+        sender: its_sender,
+        sender_id: its_sender_id,
+        receiver: its_receiver,
+        receiver_id: its_receiver_id,
+    } = from;
+    let args = flat::InSignedTransferNamesArgs {
+        sender: Some(to.create_string(its_sender)),
+        sender_id: Some(to.create_string(its_sender_id)),
+        receiver: Some(to.create_string(its_receiver)),
+        receiver_id: Some(to.create_string(its_receiver_id)),
+    };
+    flat::InSignedTransferNames::create(to, &args)
 }
 
 pub(crate) fn in_approval_glance_asker<'a>(
@@ -4415,9 +4619,9 @@ pub(crate) fn card_wording<'a>(
 
 pub(crate) fn in_causes_paragraph<'a>(
     to: &mut To<'a>,
-    from: &phone_causes::filed::Paragraph,
+    from: &card_words::filed::Paragraph,
 ) -> WIPOffset<flat::InCausesParagraph<'a>> {
-    let phone_causes::filed::Paragraph { lines: its_lines } = from;
+    let card_words::filed::Paragraph { lines: its_lines } = from;
     let args = flat::InCausesParagraphArgs {
         lines: if its_lines.is_empty() {
             None
@@ -5060,6 +5264,7 @@ pub(crate) fn work_line<'a>(
 pub(crate) fn work_part(from: &phone_views::WorkPart) -> flat::WorkPart {
     match from {
         phone_views::WorkPart::Running => flat::WorkPart::Running,
+        phone_views::WorkPart::Waiting => flat::WorkPart::Waiting,
         phone_views::WorkPart::Paused => flat::WorkPart::Paused,
         phone_views::WorkPart::Other => flat::WorkPart::Other,
     }
@@ -5083,6 +5288,7 @@ pub(crate) fn in_details_work_row<'a>(
         transcript: its_transcript,
         can_open: its_can_open,
         day: its_day,
+        launch_wait: its_launch_wait,
     } = from;
     let args = flat::InDetailsWorkRowArgs {
         key: Some(in_details_work_key(to, its_key)),
@@ -5119,6 +5325,10 @@ pub(crate) fn in_details_work_row<'a>(
         },
         can_open: *its_can_open,
         day: its_day.as_ref().map(|it| *it),
+        launch_wait: match its_launch_wait {
+            Some(it) => Some(in_details_waiting_for_launch(to, it)),
+            None => None,
+        },
     };
     flat::InDetailsWorkRow::create(to, &args)
 }
@@ -5312,6 +5522,45 @@ pub(crate) fn in_details_transcript<'a>(
         session: Some(to.create_string(its_session)),
     };
     flat::InDetailsTranscript::create(to, &args)
+}
+
+pub(crate) fn in_details_waiting_for_launch<'a>(
+    to: &mut To<'a>,
+    from: &phone_details::WaitingForLaunch,
+) -> WIPOffset<flat::InDetailsWaitingForLaunch<'a>> {
+    let phone_details::WaitingForLaunch {
+        reasons: its_reasons,
+        next_try: its_next_try,
+    } = from;
+    let args = flat::InDetailsWaitingForLaunchArgs {
+        reasons: if its_reasons.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_reasons.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        next_try: match its_next_try {
+            Some(it) => Some(in_details_wait_retry(to, it)),
+            None => None,
+        },
+    };
+    flat::InDetailsWaitingForLaunch::create(to, &args)
+}
+
+pub(crate) fn in_details_wait_retry<'a>(
+    to: &mut To<'a>,
+    from: &phone_details::WaitRetry,
+) -> WIPOffset<flat::InDetailsWaitRetry<'a>> {
+    let phone_details::WaitRetry {
+        at: its_at,
+        words: its_words,
+    } = from;
+    let args = flat::InDetailsWaitRetryArgs {
+        at: *its_at,
+        words: Some(in_sentences_sentence(to, its_words)),
+    };
+    flat::InDetailsWaitRetry::create(to, &args)
 }
 
 pub(crate) fn closed_line<'a>(
@@ -5538,9 +5787,10 @@ pub(crate) fn work_facts<'a>(
         list: its_list,
         kinds: its_kinds,
         chosen: its_chosen,
-        runs: its_runs,
+        active: its_active,
         running_count: its_running_count,
         paused_count: its_paused_count,
+        waiting_count: its_waiting_count,
     } = from;
     let args = flat::WorkFactsArgs {
         list: Some(list_facts(to, its_list)),
@@ -5555,9 +5805,10 @@ pub(crate) fn work_facts<'a>(
             Some(it) => Some(in_details_work_kind(to, it)),
             None => None,
         },
-        runs: its_runs.as_ref().map(|it| *it),
+        active: its_active.as_ref().map(|it| *it),
         running_count: its_running_count.as_ref().map(|it| *it),
         paused_count: its_paused_count.as_ref().map(|it| *it),
+        waiting_count: its_waiting_count.as_ref().map(|it| *it),
     };
     flat::WorkFacts::create(to, &args)
 }
@@ -5602,11 +5853,11 @@ pub(crate) fn in_details_kind_choice<'a>(
 ) -> WIPOffset<flat::InDetailsKindChoice<'a>> {
     let phone_details::KindChoice {
         kind: its_kind,
-        running: its_running,
+        active: its_active,
     } = from;
     let args = flat::InDetailsKindChoiceArgs {
         kind: Some(in_details_work_kind(to, its_kind)),
-        running: its_running.as_ref().map(|it| *it),
+        active: its_active.as_ref().map(|it| *it),
     };
     flat::InDetailsKindChoice::create(to, &args)
 }
@@ -5934,9 +6185,7 @@ pub(crate) fn rooms_facts<'a>(
         posts: if its_posts.is_empty() {
             None
         } else {
-            Some(vector(to, its_posts.iter(), |to, it| {
-                in_outbox_message(to, it)
-            }))
+            Some(vector(to, its_posts.iter(), |to, it| room_post(to, it)))
         },
         unreadable: if its_unreadable.is_empty() {
             None
@@ -5949,574 +6198,173 @@ pub(crate) fn rooms_facts<'a>(
     flat::RoomsFacts::create(to, &args)
 }
 
-pub(crate) fn in_outbox_message<'a>(
+pub(crate) fn room_post<'a>(
     to: &mut To<'a>,
-    from: &chat_outbox::Message,
-) -> WIPOffset<flat::InOutboxMessage<'a>> {
-    let chat_outbox::Message {
+    from: &phone_views::RoomPost,
+) -> WIPOffset<flat::RoomPost<'a>> {
+    let phone_views::RoomPost {
         id: its_id,
-        first_id: its_first_id,
-        to: its_to,
-        went_to: its_went_to,
-        refused_by: its_refused_by,
+        room: its_room,
         text: its_text,
-        files: its_files,
         written: its_written,
-        state: its_state,
-        taking_back: its_taking_back,
-        offers: its_offers,
+        standing: its_standing,
+        help_on: its_help_on,
     } = from;
-    let args = flat::InOutboxMessageArgs {
+    let args = flat::RoomPostArgs {
         id: Some(to.create_string(its_id.as_str())),
-        first_id: Some(to.create_string(its_first_id.as_str())),
-        to: Some(in_outbox_to(to, its_to)),
-        went_to: match its_went_to {
-            Some(it) => Some(in_outbox_address(to, it)),
-            None => None,
-        },
-        refused_by: match its_refused_by {
-            Some(it) => Some(in_outbox_address(to, it)),
-            None => None,
-        },
+        room: Some(to.create_string(its_room.as_str())),
         text: Some(to.create_string(its_text)),
-        files: if its_files.is_empty() {
+        written: *its_written,
+        standing: Some(in_causes_message_standing(to, its_standing)),
+        help_on: match its_help_on {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+    };
+    flat::RoomPost::create(to, &args)
+}
+
+pub(crate) fn in_causes_message_standing<'a>(
+    to: &mut To<'a>,
+    from: &phone_causes::outbox::MessageStanding,
+) -> WIPOffset<flat::InCausesMessageStanding<'a>> {
+    let phone_causes::outbox::MessageStanding {
+        stands: its_stands,
+        says: its_says,
+        buttons: its_buttons,
+        code: its_code,
+    } = from;
+    let args = flat::InCausesMessageStandingArgs {
+        stands: in_causes_message_look(its_stands),
+        says: match its_says {
+            Some(it) => Some(in_outboxwords_says(to, it)),
+            None => None,
+        },
+        buttons: if its_buttons.is_empty() {
             None
         } else {
-            Some(vector(to, its_files.iter(), |to, it| {
-                to.create_string(it.as_str())
+            Some(vector(to, its_buttons.iter(), |to, it| {
+                pair_of_in_outbox_command_and_in_sentences_sentence(to, (&it.0), (&it.1))
             }))
         },
-        written: *its_written,
-        state: Some(in_outbox_state(to, its_state)),
-        taking_back: its_taking_back.as_ref().map(|it| in_outbox_taking_back(it)),
-        offers: Some(in_outbox_offers(to, its_offers)),
-    };
-    flat::InOutboxMessage::create(to, &args)
-}
-
-pub(crate) fn in_outbox_to<'a>(
-    to: &mut To<'a>,
-    from: &chat_outbox::To,
-) -> WIPOffset<flat::InOutboxTo<'a>> {
-    let mut args = flat::InOutboxToArgs::default();
-    match from {
-        chat_outbox::To::Fonso {
-            fonso: its_fonso,
-            mode: its_mode,
-        } => {
-            args.variant = flat::InOutboxToVariant::Fonso;
-            args.fonso = Some(to.create_string(its_fonso.as_str()));
-            args.mode = its_mode.as_ref().map(|it| in_outbox_mode(it));
-        }
-        chat_outbox::To::Chat {
-            chat: its_chat,
-            mode: its_mode,
-        } => {
-            args.variant = flat::InOutboxToVariant::Chat;
-            args.chat = Some(in_outbox_address(to, its_chat));
-            args.mode = its_mode.as_ref().map(|it| in_outbox_mode(it));
-        }
-        chat_outbox::To::Room {
-            room: its_room,
-            urgent: its_urgent,
-            answers: its_answers,
-        } => {
-            args.variant = flat::InOutboxToVariant::Room;
-            args.room = Some(in_outbox_room(to, its_room));
-            args.urgent = *its_urgent;
-            args.answers = its_answers.as_ref().map(|it| *it);
-        }
-    }
-    flat::InOutboxTo::create(to, &args)
-}
-
-pub(crate) fn in_outbox_mode(from: &chat_outbox::Mode) -> flat::InOutboxMode {
-    match from {
-        chat_outbox::Mode::Steer => flat::InOutboxMode::Steer,
-        chat_outbox::Mode::Queue => flat::InOutboxMode::Queue,
-    }
-}
-
-pub(crate) fn in_outbox_address<'a>(
-    to: &mut To<'a>,
-    from: &chat_outbox::Address,
-) -> WIPOffset<flat::InOutboxAddress<'a>> {
-    let chat_outbox::Address {
-        computer: its_computer,
-        harness: its_harness,
-        session: its_session,
-    } = from;
-    let args = flat::InOutboxAddressArgs {
-        computer: Some(to.create_string(its_computer.as_str())),
-        harness: Some(to.create_string(its_harness)),
-        session: Some(to.create_string(its_session)),
-    };
-    flat::InOutboxAddress::create(to, &args)
-}
-
-pub(crate) fn in_outbox_room<'a>(
-    to: &mut To<'a>,
-    from: &chat_outbox::Room,
-) -> WIPOffset<flat::InOutboxRoom<'a>> {
-    let chat_outbox::Room {
-        computer: its_computer,
-        room: its_room,
-    } = from;
-    let args = flat::InOutboxRoomArgs {
-        computer: Some(to.create_string(its_computer.as_str())),
-        room: Some(to.create_string(its_room)),
-    };
-    flat::InOutboxRoom::create(to, &args)
-}
-
-pub(crate) fn in_outbox_state<'a>(
-    to: &mut To<'a>,
-    from: &chat_outbox::State,
-) -> WIPOffset<flat::InOutboxState<'a>> {
-    let mut args = flat::InOutboxStateArgs::default();
-    match from {
-        chat_outbox::State::OnItsWay => {
-            args.variant = flat::InOutboxStateVariant::OnItsWay;
-        }
-        chat_outbox::State::Waiting {
-            what: its_what,
-            since: its_since,
-            may_have_arrived: its_may_have_arrived,
-        } => {
-            args.variant = flat::InOutboxStateVariant::Waiting;
-            args.what = Some(in_outbox_waits_for(to, its_what));
-            args.since = *its_since;
-            args.may_have_arrived = *its_may_have_arrived;
-        }
-        chat_outbox::State::Taken { awaits: its_awaits } => {
-            args.variant = flat::InOutboxStateVariant::Taken;
-            args.awaits = match its_awaits {
-                Some(it) => Some(in_outbox_awaits(to, it)),
-                None => None,
-            };
-        }
-        chat_outbox::State::Stopped {
-            why: its_why,
-            code: its_code,
-            since: its_since,
-        } => {
-            args.variant = flat::InOutboxStateVariant::Stopped;
-            args.why = Some(in_outbox_why(to, its_why));
-            args.code = match its_code {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-            args.since = *its_since;
-        }
-    }
-    flat::InOutboxState::create(to, &args)
-}
-
-pub(crate) fn in_outbox_waits_for<'a>(
-    to: &mut To<'a>,
-    from: &chat_outbox::WaitsFor,
-) -> WIPOffset<flat::InOutboxWaitsFor<'a>> {
-    let mut args = flat::InOutboxWaitsForArgs::default();
-    match from {
-        chat_outbox::WaitsFor::Computer(its_computer) => {
-            args.variant = flat::InOutboxWaitsForVariant::Computer;
-            args.computer = Some(to.create_string(its_computer.as_str()));
-        }
-        chat_outbox::WaitsFor::Service(its_computer) => {
-            args.variant = flat::InOutboxWaitsForVariant::Service;
-            args.computer = Some(to.create_string(its_computer.as_str()));
-        }
-        chat_outbox::WaitsFor::Restore(its_computer) => {
-            args.variant = flat::InOutboxWaitsForVariant::Restore;
-            args.computer = Some(to.create_string(its_computer.as_str()));
-        }
-        chat_outbox::WaitsFor::Answer(its_computer) => {
-            args.variant = flat::InOutboxWaitsForVariant::Answer;
-            args.computer = Some(to.create_string(its_computer.as_str()));
-        }
-        chat_outbox::WaitsFor::Place => {
-            args.variant = flat::InOutboxWaitsForVariant::Place;
-        }
-        chat_outbox::WaitsFor::Move => {
-            args.variant = flat::InOutboxWaitsForVariant::Move;
-        }
-        chat_outbox::WaitsFor::Agreement(its_computer) => {
-            args.variant = flat::InOutboxWaitsForVariant::Agreement;
-            args.computer = Some(to.create_string(its_computer.as_str()));
-        }
-        chat_outbox::WaitsFor::Refusal {
-            by: its_by,
-            next: its_next,
-            until: its_until,
-        } => {
-            args.variant = flat::InOutboxWaitsForVariant::Refusal;
-            args.by = Some(in_outbox_for_now(to, its_by));
-            args.next = its_next.as_ref().map(|it| *it);
-            args.until = its_until.as_ref().map(|it| *it);
-        }
-        chat_outbox::WaitsFor::Files => {
-            args.variant = flat::InOutboxWaitsForVariant::Files;
-        }
-        chat_outbox::WaitsFor::Storage => {
-            args.variant = flat::InOutboxWaitsForVariant::Storage;
-        }
-    }
-    flat::InOutboxWaitsFor::create(to, &args)
-}
-
-pub(crate) fn in_outbox_for_now<'a>(
-    to: &mut To<'a>,
-    from: &chat_outbox::ForNow,
-) -> WIPOffset<flat::InOutboxForNow<'a>> {
-    let mut args = flat::InOutboxForNowArgs::default();
-    match from {
-        chat_outbox::ForNow::AccountLimit => {
-            args.variant = flat::InOutboxForNowVariant::AccountLimit;
-        }
-        chat_outbox::ForNow::NoAccountNow => {
-            args.variant = flat::InOutboxForNowVariant::NoAccountNow;
-        }
-        chat_outbox::ForNow::AccountBusy => {
-            args.variant = flat::InOutboxForNowVariant::AccountBusy;
-        }
-        chat_outbox::ForNow::SpendCheck => {
-            args.variant = flat::InOutboxForNowVariant::SpendCheck;
-        }
-        chat_outbox::ForNow::ModelList(its_model_list) => {
-            args.variant = flat::InOutboxForNowVariant::ModelList;
-            args.model_list = in_outbox_model_list(its_model_list);
-        }
-        chat_outbox::ForNow::VaultNotOpen => {
-            args.variant = flat::InOutboxForNowVariant::VaultNotOpen;
-        }
-        chat_outbox::ForNow::Restoring {
-            reason: its_reason,
-            path: its_path,
-        } => {
-            args.variant = flat::InOutboxForNowVariant::Restoring;
-            args.reason = in_outbox_not_back(its_reason);
-            args.path = match its_path {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-        }
-        chat_outbox::ForNow::ReplyPaused(its_by) => {
-            args.variant = flat::InOutboxForNowVariant::ReplyPaused;
-            args.by = Some(in_outbox_paused_by(to, its_by));
-        }
-        chat_outbox::ForNow::Busy => {
-            args.variant = flat::InOutboxForNowVariant::Busy;
-        }
-    }
-    flat::InOutboxForNow::create(to, &args)
-}
-
-pub(crate) fn in_outbox_model_list(from: &chat_outbox::ModelList) -> flat::InOutboxModelList {
-    match from {
-        chat_outbox::ModelList::Withdrawn => flat::InOutboxModelList::Withdrawn,
-        chat_outbox::ModelList::Unchecked => flat::InOutboxModelList::Unchecked,
-        chat_outbox::ModelList::Replaced => flat::InOutboxModelList::Replaced,
-        chat_outbox::ModelList::Other => flat::InOutboxModelList::Other,
-    }
-}
-
-pub(crate) fn in_outbox_not_back(from: &chat_outbox::NotBack) -> flat::InOutboxNotBack {
-    match from {
-        chat_outbox::NotBack::Underway => flat::InOutboxNotBack::Underway,
-        chat_outbox::NotBack::NeedsFolder => flat::InOutboxNotBack::NeedsFolder,
-        chat_outbox::NotBack::StillUsed => flat::InOutboxNotBack::StillUsed,
-        chat_outbox::NotBack::Failing => flat::InOutboxNotBack::Failing,
-        chat_outbox::NotBack::NeedsOwner => flat::InOutboxNotBack::NeedsOwner,
-    }
-}
-
-pub(crate) fn in_outbox_paused_by<'a>(
-    to: &mut To<'a>,
-    from: &chat_outbox::PausedBy,
-) -> WIPOffset<flat::InOutboxPausedBy<'a>> {
-    let mut args = flat::InOutboxPausedByArgs::default();
-    match from {
-        chat_outbox::PausedBy::SignIn => {
-            args.variant = flat::InOutboxPausedByVariant::SignIn;
-        }
-        chat_outbox::PausedBy::AccountLimit => {
-            args.variant = flat::InOutboxPausedByVariant::AccountLimit;
-        }
-        chat_outbox::PausedBy::SpendLimit => {
-            args.variant = flat::InOutboxPausedByVariant::SpendLimit;
-        }
-        chat_outbox::PausedBy::SpendCheck => {
-            args.variant = flat::InOutboxPausedByVariant::SpendCheck;
-        }
-        chat_outbox::PausedBy::HeldTool => {
-            args.variant = flat::InOutboxPausedByVariant::HeldTool;
-        }
-        chat_outbox::PausedBy::Restart => {
-            args.variant = flat::InOutboxPausedByVariant::Restart;
-        }
-        chat_outbox::PausedBy::Other(its_word) => {
-            args.variant = flat::InOutboxPausedByVariant::Other;
-            args.word = match its_word {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-        }
-    }
-    flat::InOutboxPausedBy::create(to, &args)
-}
-
-pub(crate) fn in_outbox_awaits<'a>(
-    to: &mut To<'a>,
-    from: &chat_outbox::Awaits,
-) -> WIPOffset<flat::InOutboxAwaits<'a>> {
-    let chat_outbox::Awaits {
-        party: its_party,
-        reason: its_reason,
-        since: its_since,
-        deadline: its_deadline,
-        next: its_next,
-        without_end: its_without_end,
-    } = from;
-    let args = flat::InOutboxAwaitsArgs {
-        party: Some(to.create_string(its_party)),
-        reason: Some(to.create_string(its_reason)),
-        since: its_since.as_ref().map(|it| *it),
-        deadline: its_deadline.as_ref().map(|it| *it),
-        next: its_next.as_ref().map(|it| *it),
-        without_end: match its_without_end {
-            Some(it) => Some(in_outbox_without_end(to, it)),
+        code: match its_code {
+            Some(it) => Some(to.create_string(it)),
             None => None,
         },
     };
-    flat::InOutboxAwaits::create(to, &args)
+    flat::InCausesMessageStanding::create(to, &args)
 }
 
-pub(crate) fn in_outbox_without_end<'a>(
+pub(crate) fn in_causes_message_look(
+    from: &phone_causes::outbox::MessageLook,
+) -> flat::InCausesMessageLook {
+    match from {
+        phone_causes::outbox::MessageLook::OnItsWay => flat::InCausesMessageLook::OnItsWay,
+        phone_causes::outbox::MessageLook::Waiting => flat::InCausesMessageLook::Waiting,
+        phone_causes::outbox::MessageLook::Taken => flat::InCausesMessageLook::Taken,
+        phone_causes::outbox::MessageLook::Stopped => flat::InCausesMessageLook::Stopped,
+    }
+}
+
+pub(crate) fn in_outboxwords_says<'a>(
     to: &mut To<'a>,
-    from: &chat_outbox::WithoutEnd,
-) -> WIPOffset<flat::InOutboxWithoutEnd<'a>> {
-    let mut args = flat::InOutboxWithoutEndArgs::default();
-    match from {
-        chat_outbox::WithoutEnd::Asleep => {
-            args.variant = flat::InOutboxWithoutEndVariant::Asleep;
-        }
-        chat_outbox::WithoutEnd::Refusal(its_by) => {
-            args.variant = flat::InOutboxWithoutEndVariant::Refusal;
-            args.by = Some(in_outbox_for_now(to, its_by));
-        }
-    }
-    flat::InOutboxWithoutEnd::create(to, &args)
-}
-
-pub(crate) fn in_outbox_why<'a>(
-    to: &mut To<'a>,
-    from: &chat_outbox::Why,
-) -> WIPOffset<flat::InOutboxWhy<'a>> {
-    let mut args = flat::InOutboxWhyArgs::default();
-    match from {
-        chat_outbox::Why::MayHaveArrived => {
-            args.variant = flat::InOutboxWhyVariant::MayHaveArrived;
-        }
-        chat_outbox::Why::Refused {
-            by: its_by,
-            until: its_until,
-        } => {
-            args.variant = flat::InOutboxWhyVariant::Refused;
-            args.by = Some(in_outbox_for_now(to, its_by));
-            args.until = its_until.as_ref().map(|it| *it);
-        }
-        chat_outbox::Why::TakenBack => {
-            args.variant = flat::InOutboxWhyVariant::TakenBack;
-        }
-        chat_outbox::Why::TooLong => {
-            args.variant = flat::InOutboxWhyVariant::TooLong;
-        }
-        chat_outbox::Why::Moved => {
-            args.variant = flat::InOutboxWhyVariant::Moved;
-        }
-        chat_outbox::Why::NotPaired => {
-            args.variant = flat::InOutboxWhyVariant::NotPaired;
-        }
-        chat_outbox::Why::ChatNotRunning => {
-            args.variant = flat::InOutboxWhyVariant::ChatNotRunning;
-        }
-        chat_outbox::Why::Paused => {
-            args.variant = flat::InOutboxWhyVariant::Paused;
-        }
-        chat_outbox::Why::NoAccount => {
-            args.variant = flat::InOutboxWhyVariant::NoAccount;
-        }
-        chat_outbox::Why::SpendingPlacementChanged => {
-            args.variant = flat::InOutboxWhyVariant::SpendingPlacementChanged;
-        }
-        chat_outbox::Why::SpendCheckUnavailable => {
-            args.variant = flat::InOutboxWhyVariant::SpendCheckUnavailable;
-        }
-        chat_outbox::Why::NoProgram {
-            harness: its_harness,
-            is_broken: its_is_broken,
-        } => {
-            args.variant = flat::InOutboxWhyVariant::NoProgram;
-            args.harness = {
-                let crossing = (its_harness).as_deref().map(phone_programs::Program::named);
-                match (&crossing) {
-                    Some(it) => Some(in_programs_program(to, it)),
-                    None => None,
-                }
-            };
-            args.is_broken = *its_is_broken;
-        }
-        chat_outbox::Why::ProgramSwitchedOff {
-            harness: its_harness,
-        } => {
-            args.variant = flat::InOutboxWhyVariant::ProgramSwitchedOff;
-            args.harness = {
-                let crossing = (its_harness).as_deref().map(phone_programs::Program::named);
-                match (&crossing) {
-                    Some(it) => Some(in_programs_program(to, it)),
-                    None => None,
-                }
-            };
-        }
-        chat_outbox::Why::NoFolder { path: its_path } => {
-            args.variant = flat::InOutboxWhyVariant::NoFolder;
-            args.path = match its_path {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-        }
-        chat_outbox::Why::NotRestored {
-            reason: its_reason,
-            path: its_path,
-        } => {
-            args.variant = flat::InOutboxWhyVariant::NotRestored;
-            args.reason = in_outbox_not_back(its_reason);
-            args.path = match its_path {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-        }
-        chat_outbox::Why::NotBackedUp => {
-            args.variant = flat::InOutboxWhyVariant::NotBackedUp;
-        }
-        chat_outbox::Why::WasMoving => {
-            args.variant = flat::InOutboxWhyVariant::WasMoving;
-        }
-        chat_outbox::Why::ModelGone {
-            end: its_end,
-            provider: its_provider,
-            model: its_model,
-        } => {
-            args.variant = flat::InOutboxWhyVariant::ModelGone;
-            args.end = in_outbox_model_end(its_end);
-            args.provider = match its_provider {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-            args.model = match its_model {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-        }
-        chat_outbox::Why::NotDelivered(its_reason) => {
-            args.variant = flat::InOutboxWhyVariant::NotDelivered;
-            args.not_delivered_reason = match its_reason {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-        }
-        chat_outbox::Why::HostRefused(its_cause) => {
-            args.variant = flat::InOutboxWhyVariant::HostRefused;
-            args.cause = match its_cause {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-        }
-        chat_outbox::Why::Archived => {
-            args.variant = flat::InOutboxWhyVariant::Archived;
-        }
-        chat_outbox::Why::Released {
-            deleted_at: its_deleted_at,
-        } => {
-            args.variant = flat::InOutboxWhyVariant::Released;
-            args.deleted_at = its_deleted_at.as_ref().map(|it| *it);
-        }
-        chat_outbox::Why::NotAllowed => {
-            args.variant = flat::InOutboxWhyVariant::NotAllowed;
-        }
-        chat_outbox::Why::RunnerRefused => {
-            args.variant = flat::InOutboxWhyVariant::RunnerRefused;
-        }
-        chat_outbox::Why::NotChecked => {
-            args.variant = flat::InOutboxWhyVariant::NotChecked;
-        }
-        chat_outbox::Why::Invalid => {
-            args.variant = flat::InOutboxWhyVariant::Invalid;
-        }
-        chat_outbox::Why::TooLarge => {
-            args.variant = flat::InOutboxWhyVariant::TooLarge;
-        }
-        chat_outbox::Why::RequestTooLong(its_size) => {
-            args.variant = flat::InOutboxWhyVariant::RequestTooLong;
-            args.size = Some(in_outbox_request_too_long(to, its_size));
-        }
-        chat_outbox::Why::IdConflict => {
-            args.variant = flat::InOutboxWhyVariant::IdConflict;
-        }
-        chat_outbox::Why::Files => {
-            args.variant = flat::InOutboxWhyVariant::Files;
-        }
-        chat_outbox::Why::File(its_why) => {
-            args.variant = flat::InOutboxWhyVariant::File;
-            args.why = Some(in_outbox_file_trouble(to, its_why));
-        }
-        chat_outbox::Why::RoomEnded => {
-            args.variant = flat::InOutboxWhyVariant::RoomEnded;
-        }
-        chat_outbox::Why::NotInRoom => {
-            args.variant = flat::InOutboxWhyVariant::NotInRoom;
-        }
-        chat_outbox::Why::Unknown => {
-            args.variant = flat::InOutboxWhyVariant::Unknown;
-        }
-    }
-    flat::InOutboxWhy::create(to, &args)
-}
-
-pub(crate) fn in_outbox_model_end(from: &chat_outbox::ModelEnd) -> flat::InOutboxModelEnd {
-    match from {
-        chat_outbox::ModelEnd::NotSignedIn => flat::InOutboxModelEnd::NotSignedIn,
-        chat_outbox::ModelEnd::Unknown => flat::InOutboxModelEnd::Unknown,
-    }
-}
-
-pub(crate) fn in_outbox_taking_back(from: &chat_outbox::TakingBack) -> flat::InOutboxTakingBack {
-    match from {
-        chat_outbox::TakingBack::Edit => flat::InOutboxTakingBack::Edit,
-        chat_outbox::TakingBack::Delete => flat::InOutboxTakingBack::Delete,
-        chat_outbox::TakingBack::SendAgain => flat::InOutboxTakingBack::SendAgain,
-    }
-}
-
-pub(crate) fn in_outbox_offers<'a>(
-    to: &mut To<'a>,
-    from: &chat_outbox::Offers,
-) -> WIPOffset<flat::InOutboxOffers<'a>> {
-    let chat_outbox::Offers {
-        try_now: its_try_now,
-        send_again: its_send_again,
-        edit: its_edit,
-        delete: its_delete,
-        agree: its_agree,
+    from: &outbox_words::Says,
+) -> WIPOffset<flat::InOutboxwordsSays<'a>> {
+    let outbox_words::Says {
+        title: its_title,
+        text: its_text,
+        helps: its_helps,
+        details: its_details,
     } = from;
-    let args = flat::InOutboxOffersArgs {
-        try_now: *its_try_now,
-        send_again: *its_send_again,
-        edit: *its_edit,
-        delete: *its_delete,
-        agree: *its_agree,
+    let args = flat::InOutboxwordsSaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        text: match its_text {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        helps: match its_helps {
+            Some(it) => Some(in_outboxwords_help(to, it)),
+            None => None,
+        },
+        details: match its_details {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
     };
-    flat::InOutboxOffers::create(to, &args)
+    flat::InOutboxwordsSays::create(to, &args)
+}
+
+pub(crate) fn in_outboxwords_help<'a>(
+    to: &mut To<'a>,
+    from: &outbox_words::Help,
+) -> WIPOffset<flat::InOutboxwordsHelp<'a>> {
+    let mut args = flat::InOutboxwordsHelpArgs::default();
+    match from {
+        outbox_words::Help::Step(its_step) => {
+            args.variant = flat::InOutboxwordsHelpVariant::Step;
+            args.step = in_outboxwords_step(its_step);
+        }
+        outbox_words::Help::Models => {
+            args.variant = flat::InOutboxwordsHelpVariant::Models;
+        }
+        outbox_words::Help::InstallProgram(its_program) => {
+            args.variant = flat::InOutboxwordsHelpVariant::InstallProgram;
+            args.program = Some(to.create_string(its_program));
+        }
+        outbox_words::Help::SwitchProgramOn(its_program) => {
+            args.variant = flat::InOutboxwordsHelpVariant::SwitchProgramOn;
+            args.program = Some(to.create_string(its_program));
+        }
+        outbox_words::Help::ChooseFolder(its_path) => {
+            args.variant = flat::InOutboxwordsHelpVariant::ChooseFolder;
+            args.path = match its_path {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+        outbox_words::Help::AllowProjectFiles => {
+            args.variant = flat::InOutboxwordsHelpVariant::AllowProjectFiles;
+        }
+    }
+    flat::InOutboxwordsHelp::create(to, &args)
+}
+
+pub(crate) fn in_outboxwords_step(from: &outbox_words::Step) -> flat::InOutboxwordsStep {
+    match from {
+        outbox_words::Step::SignInAgain => flat::InOutboxwordsStep::SignInAgain,
+        outbox_words::Step::OpenSignIns => flat::InOutboxwordsStep::OpenSignIns,
+        outbox_words::Step::UnlockVault => flat::InOutboxwordsStep::UnlockVault,
+        outbox_words::Step::ReplaceKey => flat::InOutboxwordsStep::ReplaceKey,
+        outbox_words::Step::RemoveOneKey => flat::InOutboxwordsStep::RemoveOneKey,
+        outbox_words::Step::OpenSettings => flat::InOutboxwordsStep::OpenSettings,
+        outbox_words::Step::OpenPermissions => flat::InOutboxwordsStep::OpenPermissions,
+        outbox_words::Step::OpenApprovals => flat::InOutboxwordsStep::OpenApprovals,
+        outbox_words::Step::SignInToCortexkit => flat::InOutboxwordsStep::SignInToCortexkit,
+        outbox_words::Step::OpenUpdates => flat::InOutboxwordsStep::OpenUpdates,
+        outbox_words::Step::UpdateApp => flat::InOutboxwordsStep::UpdateApp,
+        outbox_words::Step::RestartModule => flat::InOutboxwordsStep::RestartModule,
+        outbox_words::Step::InstallProgram => flat::InOutboxwordsStep::InstallProgram,
+        outbox_words::Step::ChooseModel => flat::InOutboxwordsStep::ChooseModel,
+        outbox_words::Step::DownloadModel => flat::InOutboxwordsStep::DownloadModel,
+        outbox_words::Step::RaiseLimit => flat::InOutboxwordsStep::RaiseLimit,
+        outbox_words::Step::OpenProvider => flat::InOutboxwordsStep::OpenProvider,
+        outbox_words::Step::OpenFonsos => flat::InOutboxwordsStep::OpenFonsos,
+        outbox_words::Step::OpenAutomations => flat::InOutboxwordsStep::OpenAutomations,
+        outbox_words::Step::RepairRoom => flat::InOutboxwordsStep::RepairRoom,
+        outbox_words::Step::OpenComputers => flat::InOutboxwordsStep::OpenComputers,
+    }
+}
+
+pub(crate) fn in_outbox_command(from: &chat_outbox::Command) -> flat::InOutboxCommand {
+    match from {
+        chat_outbox::Command::Send => flat::InOutboxCommand::Send,
+        chat_outbox::Command::TakeIn => flat::InOutboxCommand::TakeIn,
+        chat_outbox::Command::TryNow => flat::InOutboxCommand::TryNow,
+        chat_outbox::Command::SendAgain => flat::InOutboxCommand::SendAgain,
+        chat_outbox::Command::Edit => flat::InOutboxCommand::Edit,
+        chat_outbox::Command::Delete => flat::InOutboxCommand::Delete,
+        chat_outbox::Command::Agree => flat::InOutboxCommand::Agree,
+    }
 }
 
 pub(crate) fn room_news<'a>(
@@ -6556,7 +6404,7 @@ pub(crate) fn room_page_row<'a>(
         } => {
             args.variant = flat::RoomPageRowVariant::Waits;
             args.place = Some(in_rooms_row_key(to, its_place));
-            args.post = Some(in_outbox_message(to, (&**its_post)));
+            args.post = Some(room_post(to, (&**its_post)));
             args.written = Some(in_words_written(to, (&**its_written)));
             args.answers = match its_answers {
                 Some(it) => Some(in_rooms_answers(to, it)),
@@ -7529,6 +7377,7 @@ pub(crate) fn in_question_page<'a>(
         previous: its_previous,
         silence: its_silence,
         document: its_document,
+        review_news: its_review_news,
         waiting: its_waiting,
         proposal: its_proposal,
         answering: its_answering,
@@ -7582,6 +7431,10 @@ pub(crate) fn in_question_page<'a>(
         },
         document: match its_document {
             Some(it) => Some(in_question_reviewed_document(to, it)),
+            None => None,
+        },
+        review_news: match its_review_news {
+            Some(it) => Some(in_question_question_review_news(to, it)),
             None => None,
         },
         waiting: Some(in_question_waiting_notes(to, its_waiting)),
@@ -7746,6 +7599,7 @@ pub(crate) fn in_question_attachment<'a>(
         bytes: its_bytes,
         pixels: its_pixels,
         opens: its_opens,
+        review_news: its_review_news,
     } = from;
     let args = flat::InQuestionAttachmentArgs {
         title: match its_title {
@@ -7764,6 +7618,10 @@ pub(crate) fn in_question_attachment<'a>(
         },
         opens: match its_opens {
             Some(it) => Some(in_question_opens(to, it)),
+            None => None,
+        },
+        review_news: match its_review_news {
+            Some(it) => Some(in_question_attachment_news(to, it)),
             None => None,
         },
     };
@@ -7813,6 +7671,21 @@ pub(crate) fn in_question_opens<'a>(
         }
     }
     flat::InQuestionOpens::create(to, &args)
+}
+
+pub(crate) fn in_question_attachment_news<'a>(
+    to: &mut To<'a>,
+    from: &phone_question::AttachmentNews,
+) -> WIPOffset<flat::InQuestionAttachmentNews<'a>> {
+    let phone_question::AttachmentNews {
+        sentence: its_sentence,
+        opens: its_opens,
+    } = from;
+    let args = flat::InQuestionAttachmentNewsArgs {
+        sentence: Some(in_sentences_sentence(to, its_sentence)),
+        opens: Some(to.create_string(its_opens)),
+    };
+    flat::InQuestionAttachmentNews::create(to, &args)
 }
 
 pub(crate) fn in_question_kept<'a>(
@@ -8229,6 +8102,24 @@ pub(crate) fn in_notes_too_long(from: &phone_notes::TooLong) -> flat::InNotesToo
         phone_notes::TooLong::Wording => flat::InNotesTooLong::Wording,
         phone_notes::TooLong::Quote => flat::InNotesTooLong::Quote,
     }
+}
+
+pub(crate) fn in_question_question_review_news<'a>(
+    to: &mut To<'a>,
+    from: &phone_question::QuestionReviewNews,
+) -> WIPOffset<flat::InQuestionQuestionReviewNews<'a>> {
+    let phone_question::QuestionReviewNews {
+        sentence: its_sentence,
+        review: its_review,
+    } = from;
+    let args = flat::InQuestionQuestionReviewNewsArgs {
+        sentence: Some(in_sentences_sentence(to, its_sentence)),
+        review: match its_review {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+    };
+    flat::InQuestionQuestionReviewNews::create(to, &args)
 }
 
 pub(crate) fn in_question_waiting_notes<'a>(
@@ -9495,7 +9386,6 @@ pub(crate) fn in_approval_page<'a>(
         state: its_state,
         place: its_place,
         who: its_who,
-        request_calls_itself: its_request_calls_itself,
         filed_by: its_filed_by,
         what: its_what,
         end: its_end,
@@ -9507,8 +9397,10 @@ pub(crate) fn in_approval_page<'a>(
         programs: its_programs,
         has_lookalikes: its_has_lookalikes,
         options: its_options,
+        folder_choice: its_folder_choice,
         only_decline: its_only_decline,
         signed: its_signed,
+        key_note: its_key_note,
         line: its_line,
     } = from;
     let args = flat::InApprovalPageArgs {
@@ -9519,10 +9411,6 @@ pub(crate) fn in_approval_page<'a>(
         place: Some(in_approval_place(to, its_place)),
         who: match its_who {
             Some(it) => Some(in_approval_who(to, it)),
-            None => None,
-        },
-        request_calls_itself: match its_request_calls_itself {
-            Some(it) => Some(in_approval_card_text(to, it)),
             None => None,
         },
         filed_by: match its_filed_by {
@@ -9563,6 +9451,10 @@ pub(crate) fn in_approval_page<'a>(
                 in_approval_offer(to, it)
             }))
         },
+        folder_choice: match its_folder_choice {
+            Some(it) => Some(in_approval_folder_choice(to, it)),
+            None => None,
+        },
         only_decline: its_only_decline
             .as_ref()
             .map(|it| in_approval_only_decline(it)),
@@ -9570,6 +9462,7 @@ pub(crate) fn in_approval_page<'a>(
             Some(it) => Some(in_approval_signed(to, it)),
             None => None,
         },
+        key_note: its_key_note.as_ref().map(|it| in_approvalstanding_note(it)),
         line: match its_line {
             Some(it) => Some(in_approval_line(to, it)),
             None => None,
@@ -9646,6 +9539,7 @@ pub(crate) fn in_approval_without(from: &phone_approval::Without) -> flat::InApp
     match from {
         phone_approval::Without::OnlyInforms => flat::InApprovalWithout::OnlyInforms,
         phone_approval::Without::Elsewhere => flat::InApprovalWithout::Elsewhere,
+        phone_approval::Without::KeyNotListed => flat::InApprovalWithout::KeyNotListed,
     }
 }
 
@@ -9706,6 +9600,9 @@ pub(crate) fn in_approval_ending<'a>(
                 Some(it) => Some(in_approval_card_text(to, it)),
                 None => None,
             };
+        }
+        phone_approval::Ending::ApprovalRecorded => {
+            args.variant = flat::InApprovalEndingVariant::ApprovalRecorded;
         }
         phone_approval::Ending::Declined(its_text) => {
             args.variant = flat::InApprovalEndingVariant::Declined;
@@ -9948,6 +9845,9 @@ pub(crate) fn in_approval_kind<'a>(
         }
         phone_approval::Kind::VaultAccess => {
             args.variant = flat::InApprovalKindVariant::VaultAccess;
+        }
+        phone_approval::Kind::RecoveryTransfer => {
+            args.variant = flat::InApprovalKindVariant::RecoveryTransfer;
         }
         phone_approval::Kind::RecoveryFile => {
             args.variant = flat::InApprovalKindVariant::RecoveryFile;
@@ -10248,6 +10148,10 @@ pub(crate) fn in_approval_tool<'a>(
         command: its_command,
         paths: its_paths,
         covers: its_covers,
+        operation: its_operation,
+        home: its_home,
+        suggested_is: its_suggested_is,
+        has_lasting_yes: its_has_lasting_yes,
     } = from;
     let args = flat::InApprovalToolArgs {
         command: match its_command {
@@ -10265,6 +10169,19 @@ pub(crate) fn in_approval_tool<'a>(
             Some(it) => Some(in_approval_card_text(to, it)),
             None => None,
         },
+        operation: match its_operation {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        home: match its_home {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        suggested_is: match its_suggested_is {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        has_lasting_yes: *its_has_lasting_yes,
     };
     flat::InApprovalTool::create(to, &args)
 }
@@ -10813,28 +10730,6 @@ pub(crate) fn in_signed_holder<'a>(
         }
     }
     flat::InSignedHolder::create(to, &args)
-}
-
-pub(crate) fn in_signed_named<'a>(
-    to: &mut To<'a>,
-    from: &phone_signed::Named,
-) -> WIPOffset<flat::InSignedNamed<'a>> {
-    let phone_signed::Named {
-        id: its_id,
-        name: its_name,
-        named_by: its_named_by,
-        needs_id: its_needs_id,
-    } = from;
-    let args = flat::InSignedNamedArgs {
-        id: Some(to.create_string(its_id)),
-        name: match its_name {
-            Some(it) => Some(to.create_string(it)),
-            None => None,
-        },
-        named_by: Some(to.create_string(its_named_by)),
-        needs_id: *its_needs_id,
-    };
-    flat::InSignedNamed::create(to, &args)
 }
 
 pub(crate) fn in_signed_automation<'a>(
@@ -11462,6 +11357,42 @@ pub(crate) fn in_approval_not_here<'a>(
     flat::InApprovalNotHere::create(to, &args)
 }
 
+pub(crate) fn in_approval_folder_choice<'a>(
+    to: &mut To<'a>,
+    from: &phone_approval::FolderChoice,
+) -> WIPOffset<flat::InApprovalFolderChoice<'a>> {
+    let phone_approval::FolderChoice {
+        chosen: its_chosen,
+        offered: its_offered,
+    } = from;
+    let args = flat::InApprovalFolderChoiceArgs {
+        chosen: Some(in_cardwords_choice(to, its_chosen)),
+        offered: if its_offered.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_offered.iter(), |to, it| {
+                in_cardwords_choice(to, it)
+            }))
+        },
+    };
+    flat::InApprovalFolderChoice::create(to, &args)
+}
+
+pub(crate) fn in_cardwords_choice<'a>(
+    to: &mut To<'a>,
+    from: &card_words::folders::Choice,
+) -> WIPOffset<flat::InCardwordsChoice<'a>> {
+    let card_words::folders::Choice {
+        id: its_id,
+        folder: its_folder,
+    } = from;
+    let args = flat::InCardwordsChoiceArgs {
+        id: Some(to.create_string(its_id)),
+        folder: Some(to.create_string(its_folder)),
+    };
+    flat::InCardwordsChoice::create(to, &args)
+}
+
 pub(crate) fn in_approval_only_decline(
     from: &phone_approval::OnlyDecline,
 ) -> flat::InApprovalOnlyDecline {
@@ -11590,6 +11521,10 @@ pub(crate) fn in_signed_facts<'a>(
         phone_signed::Facts::VaultAccess(its_vault_access) => {
             args.variant = flat::InSignedFactsVariant::VaultAccess;
             args.vault_access = Some(in_signed_vault_access(to, its_vault_access));
+        }
+        phone_signed::Facts::RecoveryTransfer(its_recovery_transfer) => {
+            args.variant = flat::InSignedFactsVariant::RecoveryTransfer;
+            args.recovery_transfer = Some(in_signed_recovery_transfer(to, its_recovery_transfer));
         }
     }
     flat::InSignedFacts::create(to, &args)
@@ -12502,6 +12437,39 @@ pub(crate) fn in_signed_wants<'a>(
             args.expects = Some(to.create_string(its_expects));
             args.undoable = in_signed_undoable(its_undoable);
         }
+        phone_signed::Wants::Program {
+            name: its_name,
+            secret_version: its_secret_version,
+            program: its_program,
+            path: its_path,
+            file: its_file,
+            argument_lines: its_argument_lines,
+            folder: its_folder,
+            purpose: its_purpose,
+            expects: its_expects,
+            undoable: its_undoable,
+        } => {
+            args.variant = flat::InSignedWantsVariant::Program;
+            args.name = Some(to.create_string(its_name));
+            args.secret_version = Some(to.create_string(its_secret_version));
+            args.program = Some(to.create_string(its_program));
+            args.path = Some(to.create_string(its_path));
+            args.file = match its_file {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+            args.argument_lines = if its_argument_lines.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_argument_lines.iter(), |to, it| {
+                    to.create_string(it)
+                }))
+            };
+            args.folder = Some(to.create_string(its_folder));
+            args.purpose = Some(to.create_string(its_purpose));
+            args.expects = Some(to.create_string(its_expects));
+            args.undoable = in_signed_undoable(its_undoable);
+        }
         phone_signed::Wants::Ssh {
             key: its_key,
             key_version: its_key_version,
@@ -12556,26 +12524,6 @@ pub(crate) fn in_signed_asker<'a>(
         chat_epoch: *its_chat_epoch,
     };
     flat::InSignedAsker::create(to, &args)
-}
-
-pub(crate) fn in_signed_part<'a>(
-    to: &mut To<'a>,
-    from: &phone_signed::Part,
-) -> WIPOffset<flat::InSignedPart<'a>> {
-    let mut args = flat::InSignedPartArgs::default();
-    match from {
-        phone_signed::Part::Itself => {
-            args.variant = flat::InSignedPartVariant::Itself;
-        }
-        phone_signed::Part::Worker => {
-            args.variant = flat::InSignedPartVariant::Worker;
-        }
-        phone_signed::Part::Other(its_word) => {
-            args.variant = flat::InSignedPartVariant::Other;
-            args.word = Some(to.create_string(its_word));
-        }
-    }
-    flat::InSignedPart::create(to, &args)
 }
 
 pub(crate) fn in_signed_vault<'a>(
@@ -12695,6 +12643,86 @@ pub(crate) fn in_signed_vault_right(from: &phone_signed::VaultRight) -> flat::In
         phone_signed::VaultRight::Read => flat::InSignedVaultRight::Read,
         phone_signed::VaultRight::List => flat::InSignedVaultRight::List,
     }
+}
+
+pub(crate) fn in_signed_recovery_transfer<'a>(
+    to: &mut To<'a>,
+    from: &phone_signed::RecoveryTransfer,
+) -> WIPOffset<flat::InSignedRecoveryTransfer<'a>> {
+    let phone_signed::RecoveryTransfer {
+        state: its_state,
+        names: its_names,
+        statement_sha256: its_statement_sha256,
+        window: its_window,
+        end: its_end,
+        listable: its_listable,
+    } = from;
+    let args = flat::InSignedRecoveryTransferArgs {
+        state: in_signed_transfer_state(its_state),
+        names: match its_names {
+            Some(it) => Some(in_signed_transfer_names(to, it)),
+            None => None,
+        },
+        statement_sha256: match its_statement_sha256 {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        window: match its_window {
+            Some(it) => Some(pair_of_i64_and_i64(to, (&it.0), (&it.1))),
+            None => None,
+        },
+        end: match its_end {
+            Some(it) => Some(in_signed_transfer_end(to, it)),
+            None => None,
+        },
+        listable: *its_listable,
+    };
+    flat::InSignedRecoveryTransfer::create(to, &args)
+}
+
+pub(crate) fn in_signed_transfer_state(
+    from: &phone_signed::TransferState,
+) -> flat::InSignedTransferState {
+    match from {
+        phone_signed::TransferState::Pending => flat::InSignedTransferState::Pending,
+        phone_signed::TransferState::Answered => flat::InSignedTransferState::Answered,
+        phone_signed::TransferState::Withdrawn => flat::InSignedTransferState::Withdrawn,
+        phone_signed::TransferState::Expired => flat::InSignedTransferState::Expired,
+        phone_signed::TransferState::Unreadable => flat::InSignedTransferState::Unreadable,
+    }
+}
+
+pub(crate) fn in_signed_transfer_end<'a>(
+    to: &mut To<'a>,
+    from: &phone_signed::TransferEnd,
+) -> WIPOffset<flat::InSignedTransferEnd<'a>> {
+    let mut args = flat::InSignedTransferEndArgs::default();
+    match from {
+        phone_signed::TransferEnd::AllowedByDevice {
+            device: its_device,
+            envelope_sha256: its_envelope_sha256,
+        } => {
+            args.variant = flat::InSignedTransferEndVariant::AllowedByDevice;
+            args.device = Some(to.create_string(its_device.as_str()));
+            args.envelope_sha256 = Some(to.create_string(its_envelope_sha256));
+        }
+        phone_signed::TransferEnd::AllowedAtComputer {
+            envelope_sha256: its_envelope_sha256,
+        } => {
+            args.variant = flat::InSignedTransferEndVariant::AllowedAtComputer;
+            args.envelope_sha256 = Some(to.create_string(its_envelope_sha256));
+        }
+        phone_signed::TransferEnd::Declined => {
+            args.variant = flat::InSignedTransferEndVariant::Declined;
+        }
+        phone_signed::TransferEnd::Withdrawn => {
+            args.variant = flat::InSignedTransferEndVariant::Withdrawn;
+        }
+        phone_signed::TransferEnd::Expired => {
+            args.variant = flat::InSignedTransferEndVariant::Expired;
+        }
+    }
+    flat::InSignedTransferEnd::create(to, &args)
 }
 
 pub(crate) fn in_approval_says_itself<'a>(
@@ -12878,6 +12906,7 @@ pub(crate) fn in_approval_no_does(from: &phone_approval::NoDoes) -> flat::InAppr
     match from {
         phone_approval::NoDoes::PutsBack => flat::InApprovalNoDoes::PutsBack,
         phone_approval::NoDoes::LeavesTheFile => flat::InApprovalNoDoes::LeavesTheFile,
+        phone_approval::NoDoes::NotSaid => flat::InApprovalNoDoes::NotSaid,
         phone_approval::NoDoes::NotKnown => flat::InApprovalNoDoes::NotKnown,
     }
 }
@@ -13071,6 +13100,15 @@ pub(crate) fn in_approval_vault_place<'a>(
     flat::InApprovalVaultPlace::create(to, &args)
 }
 
+pub(crate) fn in_approvalstanding_note(
+    from: &approval_standing::Note,
+) -> flat::InApprovalstandingNote {
+    match from {
+        approval_standing::Note::Waits => flat::InApprovalstandingNote::Waits,
+        approval_standing::Note::NotListed => flat::InApprovalstandingNote::NotListed,
+    }
+}
+
 pub(crate) fn in_approval_line<'a>(
     to: &mut To<'a>,
     from: &phone_approval::Line,
@@ -13260,6 +13298,7 @@ pub(crate) fn in_approvalwords_shown<'a>(
         settled: its_settled,
         line: its_line,
         question: its_question,
+        left_out: its_left_out,
         end: its_end,
         continue_until: its_continue_until,
         silence: its_silence,
@@ -13273,9 +13312,11 @@ pub(crate) fn in_approvalwords_shown<'a>(
         to_read: its_to_read,
         programs: its_programs,
         options: its_options,
+        folder_choice: its_folder_choice,
         only_decline: its_only_decline,
         danger: its_danger,
         signed: its_signed,
+        key_note: its_key_note,
         try_again: its_try_again,
         send_again: its_send_again,
         open_permissions: its_open_permissions,
@@ -13305,6 +13346,7 @@ pub(crate) fn in_approvalwords_shown<'a>(
             Some(it) => Some(in_approvalwords_heading(to, it)),
             None => None,
         },
+        left_out: Some(in_approvalwords_left_out(to, its_left_out)),
         end: match its_end {
             Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
@@ -13363,6 +13405,10 @@ pub(crate) fn in_approvalwords_shown<'a>(
                 in_approvalwords_option_words(to, it)
             }))
         },
+        folder_choice: match its_folder_choice {
+            Some(it) => Some(in_approvalwords_folder_words(to, it)),
+            None => None,
+        },
         only_decline: match its_only_decline {
             Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
@@ -13373,6 +13419,10 @@ pub(crate) fn in_approvalwords_shown<'a>(
         },
         signed: match its_signed {
             Some(it) => Some(in_approvalwords_signed_words(to, it)),
+            None => None,
+        },
+        key_note: match its_key_note {
+            Some(it) => Some(in_approvalwords_note_words(to, it)),
             None => None,
         },
         try_again: match its_try_again {
@@ -13400,7 +13450,6 @@ pub(crate) fn in_approvalwords_head<'a>(
         work: its_work,
         place: its_place,
         asked_on: its_asked_on,
-        calls_itself: its_calls_itself,
         filed_by: its_filed_by,
     } = from;
     let args = flat::InApprovalwordsHeadArgs {
@@ -13411,10 +13460,6 @@ pub(crate) fn in_approvalwords_head<'a>(
         },
         place: Some(in_sentences_sentence(to, its_place)),
         asked_on: match its_asked_on {
-            Some(it) => Some(in_sentences_sentence(to, it)),
-            None => None,
-        },
-        calls_itself: match its_calls_itself {
             Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
@@ -13478,6 +13523,33 @@ pub(crate) fn in_approvalwords_settled_words<'a>(
         },
     };
     flat::InApprovalwordsSettledWords::create(to, &args)
+}
+
+pub(crate) fn in_approvalwords_left_out<'a>(
+    to: &mut To<'a>,
+    from: &approval_words::LeftOut,
+) -> WIPOffset<flat::InApprovalwordsLeftOut<'a>> {
+    let approval_words::LeftOut {
+        command: its_command,
+        paths: its_paths,
+        pattern: its_pattern,
+    } = from;
+    let args = flat::InApprovalwordsLeftOutArgs {
+        command: match its_command {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        paths: if its_paths.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_paths.iter(), |to, it| to.create_string(it)))
+        },
+        pattern: match its_pattern {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+    };
+    flat::InApprovalwordsLeftOut::create(to, &args)
 }
 
 pub(crate) fn in_approvalwords_details<'a>(
@@ -13876,6 +13948,7 @@ pub(crate) fn in_approvalwords_option_words<'a>(
     from: &approval_words::OptionWords,
 ) -> WIPOffset<flat::InApprovalwordsOptionWords<'a>> {
     let approval_words::OptionWords {
+        in_folder_choice: its_in_folder_choice,
         title: its_title,
         hint: its_hint,
         pale: its_pale,
@@ -13884,6 +13957,7 @@ pub(crate) fn in_approvalwords_option_words<'a>(
         permission: its_permission,
     } = from;
     let args = flat::InApprovalwordsOptionWordsArgs {
+        in_folder_choice: *its_in_folder_choice,
         title: match its_title {
             Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
@@ -13912,6 +13986,57 @@ pub(crate) fn in_approvalwords_option_words<'a>(
     flat::InApprovalwordsOptionWords::create(to, &args)
 }
 
+pub(crate) fn in_approvalwords_folder_words<'a>(
+    to: &mut To<'a>,
+    from: &approval_words::FolderWords,
+) -> WIPOffset<flat::InApprovalwordsFolderWords<'a>> {
+    let approval_words::FolderWords {
+        title: its_title,
+        parts: its_parts,
+        covers: its_covers,
+        button: its_button,
+        option: its_option,
+    } = from;
+    let args = flat::InApprovalwordsFolderWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        parts: if its_parts.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_parts.iter(), |to, it| {
+                in_approvalwords_folder_part(to, it)
+            }))
+        },
+        covers: Some(in_sentences_sentence(to, its_covers)),
+        button: Some(in_sentences_sentence(to, its_button)),
+        option: Some(to.create_string(its_option)),
+    };
+    flat::InApprovalwordsFolderWords::create(to, &args)
+}
+
+pub(crate) fn in_approvalwords_folder_part<'a>(
+    to: &mut To<'a>,
+    from: &approval_words::FolderPart,
+) -> WIPOffset<flat::InApprovalwordsFolderPart<'a>> {
+    let approval_words::FolderPart {
+        name: its_name,
+        folder: its_folder,
+        option: its_option,
+        is_chosen: its_is_chosen,
+        is_on_path: its_is_on_path,
+    } = from;
+    let args = flat::InApprovalwordsFolderPartArgs {
+        name: Some(to.create_string(its_name)),
+        folder: Some(to.create_string(its_folder)),
+        option: match its_option {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        is_chosen: *its_is_chosen,
+        is_on_path: *its_is_on_path,
+    };
+    flat::InApprovalwordsFolderPart::create(to, &args)
+}
+
 pub(crate) fn in_approvalwords_signed_words<'a>(
     to: &mut To<'a>,
     from: &approval_words::SignedWords,
@@ -13932,6 +14057,7 @@ pub(crate) fn in_approvalwords_signed_words<'a>(
         settings: its_settings,
         install: its_install,
         vault: its_vault,
+        transfer: its_transfer,
     } = from;
     let args = flat::InApprovalwordsSignedWordsArgs {
         question: Some(in_approvalwords_heading(to, its_question)),
@@ -14009,6 +14135,10 @@ pub(crate) fn in_approvalwords_signed_words<'a>(
             Some(it) => Some(in_approvalwords_vault_words(to, it)),
             None => None,
         },
+        transfer: match its_transfer {
+            Some(it) => Some(in_approvalwords_recovery_transfer_words(to, it)),
+            None => None,
+        },
     };
     flat::InApprovalwordsSignedWords::create(to, &args)
 }
@@ -14026,6 +14156,7 @@ pub(crate) fn in_approvalwords_request_words<'a>(
         expects: its_expects,
         asked_from: its_asked_from,
         signs_in: its_signs_in,
+        program: its_program,
     } = from;
     let args = flat::InApprovalwordsRequestWordsArgs {
         unreadable: match its_unreadable {
@@ -14060,6 +14191,10 @@ pub(crate) fn in_approvalwords_request_words<'a>(
             Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
+        program: match its_program {
+            Some(it) => Some(in_approvalwords_request_program_words(to, it)),
+            None => None,
+        },
     };
     flat::InApprovalwordsRequestWords::create(to, &args)
 }
@@ -14080,6 +14215,29 @@ pub(crate) fn in_approvalwords_destination_words<'a>(
         },
     };
     flat::InApprovalwordsDestinationWords::create(to, &args)
+}
+
+pub(crate) fn in_approvalwords_request_program_words<'a>(
+    to: &mut To<'a>,
+    from: &approval_words::RequestProgramWords,
+) -> WIPOffset<flat::InApprovalwordsRequestProgramWords<'a>> {
+    let approval_words::RequestProgramWords {
+        path: its_path,
+        file: its_file,
+        arguments: its_arguments,
+        folder: its_folder,
+        computer: its_computer,
+        computer_name: its_computer_name,
+    } = from;
+    let args = flat::InApprovalwordsRequestProgramWordsArgs {
+        path: Some(in_sentences_sentence(to, its_path)),
+        file: Some(in_sentences_sentence(to, its_file)),
+        arguments: Some(in_sentences_sentence(to, its_arguments)),
+        folder: Some(in_sentences_sentence(to, its_folder)),
+        computer: Some(in_sentences_sentence(to, its_computer)),
+        computer_name: Some(in_sentences_sentence(to, its_computer_name)),
+    };
+    flat::InApprovalwordsRequestProgramWords::create(to, &args)
 }
 
 pub(crate) fn in_approvalwords_signed_permission<'a>(
@@ -14473,7 +14631,7 @@ pub(crate) fn in_approvalwords_start_words<'a>(
             None
         } else {
             Some(vector(to, its_programs.iter(), |to, it| {
-                pair_of_list_named535_in_order_and_list_named535_in_order(to, (&it.0), (&it.1))
+                pair_of_list_named545_in_order_and_list_named545_in_order(to, (&it.0), (&it.1))
             }))
         },
     };
@@ -14596,6 +14754,45 @@ pub(crate) fn in_approvalwords_vault_words<'a>(
         lasts: Some(in_sentences_sentence(to, its_lasts)),
     };
     flat::InApprovalwordsVaultWords::create(to, &args)
+}
+
+pub(crate) fn in_approvalwords_recovery_transfer_words<'a>(
+    to: &mut To<'a>,
+    from: &approval_words::RecoveryTransferWords,
+) -> WIPOffset<flat::InApprovalwordsRecoveryTransferWords<'a>> {
+    let approval_words::RecoveryTransferWords {
+        title: its_title,
+        rows: its_rows,
+    } = from;
+    let args = flat::InApprovalwordsRecoveryTransferWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                in_approvalwords_heading(to, it)
+            }))
+        },
+    };
+    flat::InApprovalwordsRecoveryTransferWords::create(to, &args)
+}
+
+pub(crate) fn in_approvalwords_note_words<'a>(
+    to: &mut To<'a>,
+    from: &approval_words::standing::NoteWords,
+) -> WIPOffset<flat::InApprovalwordsNoteWords<'a>> {
+    let approval_words::standing::NoteWords {
+        note: its_note,
+        open_computer: its_open_computer,
+    } = from;
+    let args = flat::InApprovalwordsNoteWordsArgs {
+        note: Some(in_approvalwords_heading(to, its_note)),
+        open_computer: match its_open_computer {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InApprovalwordsNoteWords::create(to, &args)
 }
 
 pub(crate) fn in_approval_opened_text<'a>(
@@ -15597,6 +15794,7 @@ pub(crate) fn document_news<'a>(
         number: its_number,
         is_whole: its_is_whole,
         page: its_page,
+        folder: its_folder,
         offers: its_offers,
         copy: its_copy,
         text: its_text,
@@ -15606,6 +15804,10 @@ pub(crate) fn document_news<'a>(
         number: *its_number,
         is_whole: *its_is_whole,
         page: Some(in_documents_page(to, its_page)),
+        folder: match its_folder {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
         offers: match its_offers {
             Some(it) => Some(offers(to, it)),
             None => None,
@@ -16231,11 +16433,13 @@ pub(crate) fn text_stands<'a>(
             count: its_count,
             section: its_section,
             line: its_line,
+            has_changed: its_has_changed,
         } => {
             args.variant = flat::TextStandsVariant::Lines;
             args.count = *its_count;
             args.section = Some(part(to, its_section));
             args.line = its_line.as_ref().map(|it| *it);
+            args.has_changed = *its_has_changed;
         }
         phone_core::TextStands::Blocks { count: its_count } => {
             args.variant = flat::TextStandsVariant::Blocks;
@@ -17657,14 +17861,21 @@ pub(crate) fn in_chat_own<'a>(
         text: its_text,
         quote: its_quote,
         files: its_files,
-        state: its_state,
-        refused_by: its_refused_by,
+        standing: its_standing,
+        help_on: its_help_on,
+        program_card: its_program_card,
         taking_back: its_taking_back,
         shows_state: its_shows_state,
         account_wait: its_account_wait,
-        offers: its_offers,
+        shows_wait_strip: its_shows_wait_strip,
+        shows_wait_summary: its_shows_wait_summary,
+        take_back_first: its_take_back_first,
+        finish_edit: its_finish_edit,
+        edit_first: its_edit_first,
+        warn_two_copies: its_warn_two_copies,
         offers_models: its_offers_models,
         time: its_time,
+        ..
     } = from;
     let args = flat::InChatOwnArgs {
         id: Some(to.create_string(its_id.as_str())),
@@ -17678,9 +17889,13 @@ pub(crate) fn in_chat_own<'a>(
         } else {
             Some(vector(to, its_files.iter(), |to, it| in_chat_file(to, it)))
         },
-        state: Some(in_outbox_state(to, its_state)),
-        refused_by: match its_refused_by {
-            Some(it) => Some(in_outbox_address(to, it)),
+        standing: Some(in_causes_message_standing(to, its_standing)),
+        help_on: match its_help_on {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+        program_card: match its_program_card {
+            Some(it) => Some(in_chat_program_card(to, it)),
             None => None,
         },
         taking_back: its_taking_back.as_ref().map(|it| in_outbox_taking_back(it)),
@@ -17689,11 +17904,50 @@ pub(crate) fn in_chat_own<'a>(
             Some(it) => Some(to.create_string(it)),
             None => None,
         },
-        offers: Some(in_outbox_offers(to, its_offers)),
+        shows_wait_strip: *its_shows_wait_strip,
+        shows_wait_summary: *its_shows_wait_summary,
+        take_back_first: *its_take_back_first,
+        finish_edit: *its_finish_edit,
+        edit_first: *its_edit_first,
+        warn_two_copies: *its_warn_two_copies,
         offers_models: *its_offers_models,
         time: Some(to.create_string(its_time)),
     };
     flat::InChatOwn::create(to, &args)
+}
+
+pub(crate) fn in_chat_program_card<'a>(
+    to: &mut To<'a>,
+    from: &phone_chat::ProgramCard,
+) -> WIPOffset<flat::InChatProgramCard<'a>> {
+    let phone_chat::ProgramCard {
+        computer: its_computer,
+        program: its_program,
+        harness: its_harness,
+        is_broken: its_is_broken,
+        since: its_since,
+    } = from;
+    let args = flat::InChatProgramCardArgs {
+        computer: Some(to.create_string(its_computer.as_str())),
+        program: {
+            let crossing = (its_program).as_deref().map(phone_programs::Program::named);
+            match (&crossing) {
+                Some(it) => Some(in_programs_program(to, it)),
+                None => None,
+            }
+        },
+        harness: Some(to.create_string(its_harness)),
+        is_broken: *its_is_broken,
+        since: *its_since,
+    };
+    flat::InChatProgramCard::create(to, &args)
+}
+
+pub(crate) fn in_outbox_taking_back(from: &chat_outbox::TakingBack) -> flat::InOutboxTakingBack {
+    match from {
+        chat_outbox::TakingBack::Edit => flat::InOutboxTakingBack::Edit,
+        chat_outbox::TakingBack::Delete => flat::InOutboxTakingBack::Delete,
+    }
 }
 
 pub(crate) fn in_chat_words<'a>(
@@ -18628,8 +18882,56 @@ pub(crate) fn in_display_opens<'a>(
             args.variant = flat::InDisplayOpensVariant::Shell;
             args.id = Some(to.create_string(its_id));
         }
+        phone_display::Opens::File {
+            file: its_file,
+            spot: its_spot,
+        } => {
+            args.variant = flat::InDisplayOpensVariant::File;
+            args.file = Some(in_display_call_file(to, its_file));
+            args.spot = match its_spot {
+                Some(it) => Some(in_display_spot(to, it)),
+                None => None,
+            };
+        }
     }
     flat::InDisplayOpens::create(to, &args)
+}
+
+pub(crate) fn in_display_call_file<'a>(
+    to: &mut To<'a>,
+    from: &phone_display::CallFile,
+) -> WIPOffset<flat::InDisplayCallFile<'a>> {
+    let phone_display::CallFile {
+        path: its_path,
+        computer: its_computer,
+        name: its_name,
+        folder: its_folder,
+    } = from;
+    let args = flat::InDisplayCallFileArgs {
+        path: Some(to.create_string(its_path)),
+        computer: Some(to.create_string(its_computer)),
+        name: Some(to.create_string(its_name)),
+        folder: Some(to.create_string(its_folder)),
+    };
+    flat::InDisplayCallFile::create(to, &args)
+}
+
+pub(crate) fn in_display_spot<'a>(
+    to: &mut To<'a>,
+    from: &phone_display::Spot,
+) -> WIPOffset<flat::InDisplaySpot<'a>> {
+    let phone_display::Spot {
+        line: its_line,
+        found: its_found,
+    } = from;
+    let args = flat::InDisplaySpotArgs {
+        line: *its_line,
+        found: match its_found {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+    };
+    flat::InDisplaySpot::create(to, &args)
 }
 
 pub(crate) fn in_display_table<'a>(
@@ -18876,6 +19178,7 @@ pub(crate) fn in_display_numbered_line<'a>(
         number: its_number,
         text: its_text,
         marks: its_marks,
+        spot: its_spot,
     } = from;
     let args = flat::InDisplayNumberedLineArgs {
         number: its_number.as_ref().map(|it| *it),
@@ -18886,6 +19189,10 @@ pub(crate) fn in_display_numbered_line<'a>(
             Some(vector(to, its_marks.iter(), |to, it| {
                 pair_of_u32_and_u32(to, (&it.0), (&it.1))
             }))
+        },
+        spot: match its_spot {
+            Some(it) => Some(in_display_spot(to, it)),
+            None => None,
         },
     };
     flat::InDisplayNumberedLine::create(to, &args)
@@ -18924,6 +19231,7 @@ pub(crate) fn in_display_match_group<'a>(
         title: its_title,
         detail: its_detail,
         opens: its_opens,
+        file: its_file,
         lines: its_lines,
     } = from;
     let args = flat::InDisplayMatchGroupArgs {
@@ -18931,6 +19239,10 @@ pub(crate) fn in_display_match_group<'a>(
         detail: Some(to.create_string(its_detail)),
         opens: match its_opens {
             Some(it) => Some(in_display_opens(to, it)),
+            None => None,
+        },
+        file: match its_file {
+            Some(it) => Some(in_display_in_file(to, it)),
             None => None,
         },
         lines: if its_lines.is_empty() {
@@ -18942,6 +19254,21 @@ pub(crate) fn in_display_match_group<'a>(
         },
     };
     flat::InDisplayMatchGroup::create(to, &args)
+}
+
+pub(crate) fn in_display_in_file<'a>(
+    to: &mut To<'a>,
+    from: &phone_display::InFile,
+) -> WIPOffset<flat::InDisplayInFile<'a>> {
+    let phone_display::InFile {
+        folder: its_folder,
+        lines: its_lines,
+    } = from;
+    let args = flat::InDisplayInFileArgs {
+        folder: Some(to.create_string(its_folder)),
+        lines: *its_lines,
+    };
+    flat::InDisplayInFile::create(to, &args)
 }
 
 pub(crate) fn in_display_output<'a>(
@@ -19048,6 +19375,7 @@ pub(crate) fn in_display_state_row<'a>(
         detail: its_detail,
         state: its_state,
         opens: its_opens,
+        is_file: its_is_file,
     } = from;
     let args = flat::InDisplayStateRowArgs {
         label: Some(to.create_string(its_label)),
@@ -19060,6 +19388,7 @@ pub(crate) fn in_display_state_row<'a>(
             Some(it) => Some(in_display_opens(to, it)),
             None => None,
         },
+        is_file: *its_is_file,
     };
     flat::InDisplayStateRow::create(to, &args)
 }
@@ -19174,6 +19503,9 @@ pub(crate) fn in_chat_who<'a>(
                 Some(it) => Some(to.create_string(it)),
                 None => None,
             };
+        }
+        phone_chat::Who::Mail => {
+            args.variant = flat::InChatWhoVariant::Mail;
         }
     }
     flat::InChatWho::create(to, &args)
@@ -19661,6 +19993,7 @@ pub(crate) fn in_chat_facts<'a>(
         looking: its_looking,
         fonsos: its_fonsos,
         approvals: its_approvals,
+        admission: its_admission,
     } = from;
     let args = flat::InChatFactsArgs {
         whose: Some(in_chat_whose(to, its_whose)),
@@ -19697,6 +20030,10 @@ pub(crate) fn in_chat_facts<'a>(
             Some(vector(to, its_approvals.iter(), |to, it| {
                 pair_of_text_and_in_approvalwords_glance_words(to, (&it.0), (&it.1))
             }))
+        },
+        admission: match its_admission {
+            Some(it) => Some(in_chat_admission(to, (&**it))),
+            None => None,
         },
     };
     flat::InChatFacts::create(to, &args)
@@ -19865,6 +20202,54 @@ pub(crate) fn in_chat_named_fonso<'a>(
         },
     };
     flat::InChatNamedFonso::create(to, &args)
+}
+
+pub(crate) fn in_chat_admission<'a>(
+    to: &mut To<'a>,
+    from: &phone_chat::Admission,
+) -> WIPOffset<flat::InChatAdmission<'a>> {
+    let mut args = flat::InChatAdmissionArgs::default();
+    match from {
+        phone_chat::Admission::Explained {
+            says: its_says,
+            help: its_help,
+            opens: its_opens,
+        } => {
+            args.variant = flat::InChatAdmissionVariant::Explained;
+            args.says = Some(in_sentences_sentence(to, its_says));
+            args.help = Some(in_sentences_sentence(to, its_help));
+            args.opens = match its_opens {
+                Some(it) => Some(in_chat_admission_page(to, it)),
+                None => None,
+            };
+        }
+        phone_chat::Admission::Status {
+            temporary: its_temporary,
+        } => {
+            args.variant = flat::InChatAdmissionVariant::Status;
+            args.temporary = *its_temporary;
+        }
+    }
+    flat::InChatAdmission::create(to, &args)
+}
+
+pub(crate) fn in_chat_admission_page<'a>(
+    to: &mut To<'a>,
+    from: &phone_chat::AdmissionPage,
+) -> WIPOffset<flat::InChatAdmissionPage<'a>> {
+    let mut args = flat::InChatAdmissionPageArgs::default();
+    match from {
+        phone_chat::AdmissionPage::Folders {
+            computer: its_computer,
+        } => {
+            args.variant = flat::InChatAdmissionPageVariant::Folders;
+            args.computer = Some(to.create_string(its_computer));
+        }
+        phone_chat::AdmissionPage::Computers => {
+            args.variant = flat::InChatAdmissionPageVariant::Computers;
+        }
+    }
+    flat::InChatAdmissionPage::create(to, &args)
 }
 
 pub(crate) fn in_chat_opens<'a>(
@@ -21535,11 +21920,17 @@ pub(crate) fn permissions_facts<'a>(
 ) -> WIPOffset<flat::PermissionsFacts<'a>> {
     let phone_core::PermissionsFacts {
         shown: its_shown,
+        words: its_words,
         asking: its_asking,
         cannot_sign: its_cannot_sign,
+        troubles: its_troubles,
+        headings: its_headings,
+        also_ends: its_also_ends,
+        warnings: its_warnings,
     } = from;
     let args = flat::PermissionsFactsArgs {
         shown: Some(permissions_shown(to, its_shown)),
+        words: Some(permissions_words(to, its_words)),
         asking: match its_asking {
             Some(it) => Some(in_permissions_asking(to, it)),
             None => None,
@@ -21547,6 +21938,31 @@ pub(crate) fn permissions_facts<'a>(
         cannot_sign: match its_cannot_sign {
             Some(it) => Some(in_approval_not_here(to, it)),
             None => None,
+        },
+        troubles: if its_troubles.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_troubles.iter(), |to, it| {
+                permission_trouble(to, it)
+            }))
+        },
+        headings: if its_headings.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_headings.iter(), |to, it| {
+                linked_heading(to, it)
+            }))
+        },
+        also_ends: match its_also_ends {
+            Some(it) => Some(also_ends(to, it)),
+            None => None,
+        },
+        warnings: if its_warnings.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_warnings.iter(), |to, it| {
+                permission_warning(to, it)
+            }))
         },
     };
     flat::PermissionsFacts::create(to, &args)
@@ -21707,6 +22123,7 @@ pub(crate) fn in_permissions_note<'a>(
         phone_permissions::Note::Silent {
             computer: its_computer,
             since: its_since,
+            ..
         } => {
             args.variant = flat::InPermissionsNoteVariant::Silent;
             args.computer = Some(in_permissions_computer_name(to, (&**its_computer)));
@@ -21714,6 +22131,7 @@ pub(crate) fn in_permissions_note<'a>(
         }
         phone_permissions::Note::NotAllowed {
             computer: its_computer,
+            ..
         } => {
             args.variant = flat::InPermissionsNoteVariant::NotAllowed;
             args.computer = Some(in_permissions_computer_name(to, (&**its_computer)));
@@ -21722,6 +22140,7 @@ pub(crate) fn in_permissions_note<'a>(
             computer: its_computer,
             module: its_module,
             read_at: its_read_at,
+            ..
         } => {
             args.variant = flat::InPermissionsNoteVariant::ModuleOff;
             args.computer = Some(in_permissions_computer_name(to, (&**its_computer)));
@@ -21731,6 +22150,7 @@ pub(crate) fn in_permissions_note<'a>(
         phone_permissions::Note::ModuleUnread {
             computer: its_computer,
             module: its_module,
+            ..
         } => {
             args.variant = flat::InPermissionsNoteVariant::ModuleUnread;
             args.computer = Some(in_permissions_computer_name(to, (&**its_computer)));
@@ -21810,12 +22230,15 @@ pub(crate) fn in_permissions_said<'a>(
     let phone_permissions::Said {
         id: its_id,
         computer: its_computer,
+        module: its_module,
         subject: its_subject,
         message: its_message,
+        ..
     } = from;
     let args = flat::InPermissionsSaidArgs {
         id: *its_id,
         computer: Some(in_permissions_computer_name(to, (&**its_computer))),
+        module: Some(in_permissions_module(to, (&**its_module))),
         subject: Some(to.create_string(its_subject.as_str())),
         message: Some(to.create_string(its_message.as_str())),
     };
@@ -21896,6 +22319,7 @@ pub(crate) fn in_permissions_row<'a>(
 ) -> WIPOffset<flat::InPermissionsRow<'a>> {
     let phone_permissions::Row {
         key: its_key,
+        parent: its_parent,
         holder: its_holder,
         held_by: its_held_by,
         through_worker: its_through_worker,
@@ -21904,6 +22328,7 @@ pub(crate) fn in_permissions_row<'a>(
         line: its_line,
         read: its_read,
         module: its_module,
+        identity: its_identity,
         broad: its_broad,
         effect: its_effect,
         everywhere: its_everywhere,
@@ -21919,6 +22344,10 @@ pub(crate) fn in_permissions_row<'a>(
     } = from;
     let args = flat::InPermissionsRowArgs {
         key: Some(to.create_string(its_key.as_str())),
+        parent: match its_parent {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
         holder: Some(in_permissions_holder_key(to, its_holder)),
         held_by: match its_held_by {
             Some(it) => Some(to.create_string(it.as_str())),
@@ -21939,6 +22368,10 @@ pub(crate) fn in_permissions_row<'a>(
             None => None,
         },
         module: Some(in_permissions_module(to, (&**its_module))),
+        identity: match its_identity {
+            Some(it) => Some(in_permissions_permission_identity(to, it)),
+            None => None,
+        },
         broad: *its_broad,
         effect: in_permissions_effect(its_effect),
         everywhere: *its_everywhere,
@@ -22008,6 +22441,23 @@ pub(crate) fn in_permissions_permission_text<'a>(
         },
     };
     flat::InPermissionsPermissionText::create(to, &args)
+}
+
+pub(crate) fn in_permissions_permission_identity<'a>(
+    to: &mut To<'a>,
+    from: &phone_permissions::PermissionIdentity,
+) -> WIPOffset<flat::InPermissionsPermissionIdentity<'a>> {
+    let mut args = flat::InPermissionsPermissionIdentityArgs::default();
+    match from {
+        phone_permissions::PermissionIdentity::GitHub => {
+            args.variant = flat::InPermissionsPermissionIdentityVariant::GitHub;
+        }
+        phone_permissions::PermissionIdentity::Plugin { id: its_id } => {
+            args.variant = flat::InPermissionsPermissionIdentityVariant::Plugin;
+            args.id = Some(to.create_string(its_id));
+        }
+    }
+    flat::InPermissionsPermissionIdentity::create(to, &args)
 }
 
 pub(crate) fn in_permissions_effect(from: &phone_permissions::Effect) -> flat::InPermissionsEffect {
@@ -22214,6 +22664,7 @@ pub(crate) fn in_permissions_place_state<'a>(
         }
         phone_permissions::PlaceState::Revoked {
             stopping: its_stopping,
+            ..
         } => {
             args.variant = flat::InPermissionsPlaceStateVariant::Revoked;
             args.stopping = *its_stopping;
@@ -22221,6 +22672,7 @@ pub(crate) fn in_permissions_place_state<'a>(
         phone_permissions::PlaceState::Pending {
             since: its_since,
             message: its_message,
+            ..
         } => {
             args.variant = flat::InPermissionsPlaceStateVariant::Pending;
             args.since = its_since.as_ref().map(|it| *it);
@@ -22235,7 +22687,7 @@ pub(crate) fn in_permissions_place_state<'a>(
         phone_permissions::PlaceState::NotReached => {
             args.variant = flat::InPermissionsPlaceStateVariant::NotReached;
         }
-        phone_permissions::PlaceState::NotRevoked(its_why) => {
+        phone_permissions::PlaceState::NotRevoked(its_why, ..) => {
             args.variant = flat::InPermissionsPlaceStateVariant::NotRevoked;
             args.why = Some(in_permissions_not_revoked(to, its_why));
         }
@@ -22571,6 +23023,569 @@ pub(crate) fn in_permissions_found<'a>(
     flat::InPermissionsFound::create(to, &args)
 }
 
+pub(crate) fn permissions_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::PermissionsWords,
+) -> WIPOffset<flat::PermissionsWords<'a>> {
+    let phone_core::PermissionsWords {
+        list: its_list,
+        holder: its_holder,
+        notes: its_notes,
+        said: its_said,
+        rows: its_rows,
+        reading: its_reading,
+        asking: its_asking,
+    } = from;
+    let args = flat::PermissionsWordsArgs {
+        list: match its_list {
+            Some(it) => Some(list_words(to, it)),
+            None => None,
+        },
+        holder: match its_holder {
+            Some(it) => Some(holder_page_words(to, it)),
+            None => None,
+        },
+        notes: if its_notes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_notes.iter(), |to, it| {
+                permission_lines(to, it)
+            }))
+        },
+        said: if its_said.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_said.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                permission_words(to, it)
+            }))
+        },
+        reading: Some(in_sentences_sentence(to, its_reading)),
+        asking: match its_asking {
+            Some(it) => Some(asking_words(to, it)),
+            None => None,
+        },
+    };
+    flat::PermissionsWords::create(to, &args)
+}
+
+pub(crate) fn list_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::ListWords,
+) -> WIPOffset<flat::ListWords<'a>> {
+    let phone_core::ListWords {
+        title: its_title,
+        intro: its_intro,
+        checked: its_checked,
+        search: its_search,
+        fonsos: its_fonsos,
+        others: its_others,
+        empty: its_empty,
+        went_back: its_went_back,
+        holders: its_holders,
+    } = from;
+    let args = flat::ListWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        intro: Some(in_sentences_sentence(to, its_intro)),
+        checked: match its_checked {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        search: Some(in_sentences_sentence(to, its_search)),
+        fonsos: Some(in_sentences_sentence(to, its_fonsos)),
+        others: Some(in_sentences_sentence(to, its_others)),
+        empty: match its_empty {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        went_back: if its_went_back.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_went_back.iter(), |to, it| {
+                went_back_words(to, it)
+            }))
+        },
+        holders: if its_holders.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_holders.iter(), |to, it| {
+                holder_words(to, it)
+            }))
+        },
+    };
+    flat::ListWords::create(to, &args)
+}
+
+pub(crate) fn went_back_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::WentBackWords,
+) -> WIPOffset<flat::WentBackWords<'a>> {
+    let phone_core::WentBackWords {
+        notice: its_notice,
+        dismiss: its_dismiss,
+    } = from;
+    let args = flat::WentBackWordsArgs {
+        notice: Some(in_sentences_sentence(to, its_notice)),
+        dismiss: match its_dismiss {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::WentBackWords::create(to, &args)
+}
+
+pub(crate) fn holder_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::HolderWords,
+) -> WIPOffset<flat::HolderWords<'a>> {
+    let phone_core::HolderWords {
+        title: its_title,
+        count: its_count,
+        note: its_note,
+    } = from;
+    let args = flat::HolderWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        count: Some(in_sentences_sentence(to, its_count)),
+        note: match its_note {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::HolderWords::create(to, &args)
+}
+
+pub(crate) fn holder_page_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::HolderPageWords,
+) -> WIPOffset<flat::HolderPageWords<'a>> {
+    let phone_core::HolderPageWords {
+        holder: its_holder,
+        empty: its_empty,
+        confirm_all: its_confirm_all,
+    } = from;
+    let args = flat::HolderPageWordsArgs {
+        holder: Some(holder_words(to, its_holder)),
+        empty: match its_empty {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        confirm_all: if its_confirm_all.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_confirm_all.iter(), |to, it| {
+                confirm_all_words(to, it)
+            }))
+        },
+    };
+    flat::HolderPageWords::create(to, &args)
+}
+
+pub(crate) fn confirm_all_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::ConfirmAllWords,
+) -> WIPOffset<flat::ConfirmAllWords<'a>> {
+    let phone_core::ConfirmAllWords {
+        title: its_title,
+        count: its_count,
+        button: its_button,
+    } = from;
+    let args = flat::ConfirmAllWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        count: match its_count {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        button: Some(in_sentences_sentence(to, its_button)),
+    };
+    flat::ConfirmAllWords::create(to, &args)
+}
+
+pub(crate) fn permission_lines<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::PermissionLines,
+) -> WIPOffset<flat::PermissionLines<'a>> {
+    let phone_core::PermissionLines {
+        title: its_title,
+        text: its_text,
+    } = from;
+    let args = flat::PermissionLinesArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        text: match its_text {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::PermissionLines::create(to, &args)
+}
+
+pub(crate) fn permission_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::PermissionWords,
+) -> WIPOffset<flat::PermissionWords<'a>> {
+    let phone_core::PermissionWords {
+        row: its_row,
+        mark: its_mark,
+        worker: its_worker,
+        mail: its_mail,
+        methods: its_methods,
+        reach: its_reach,
+        left: its_left,
+        doesnt_count: its_doesnt_count,
+        old: its_old,
+        states: its_states,
+        also: its_also,
+        on_computer: its_on_computer,
+        stopped: its_stopped,
+        confirms: its_confirms,
+        problems: its_problems,
+        button: its_button,
+    } = from;
+    let args = flat::PermissionWordsArgs {
+        row: Some(to.create_string(its_row.as_str())),
+        mark: match its_mark {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        worker: match its_worker {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        mail: if its_mail.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_mail.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        methods: match its_methods {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        reach: if its_reach.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_reach.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        left: match its_left {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        doesnt_count: match its_doesnt_count {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        old: if its_old.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_old.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        states: if its_states.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_states.iter(), |to, it| state_words(to, it)))
+        },
+        also: if its_also.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_also.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        on_computer: match its_on_computer {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        stopped: if its_stopped.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_stopped.iter(), |to, it| {
+                stopped_words(to, it)
+            }))
+        },
+        confirms: if its_confirms.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_confirms.iter(), |to, it| {
+                confirm_words(to, it)
+            }))
+        },
+        problems: if its_problems.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_problems.iter(), |to, it| {
+                problem_words(to, it)
+            }))
+        },
+        button: match its_button {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::PermissionWords::create(to, &args)
+}
+
+pub(crate) fn state_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::StateWords,
+) -> WIPOffset<flat::StateWords<'a>> {
+    let phone_core::StateWords {
+        words: its_words,
+        computer: its_computer,
+    } = from;
+    let args = flat::StateWordsArgs {
+        words: Some(in_sentences_sentence(to, its_words)),
+        computer: match its_computer {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+    };
+    flat::StateWords::create(to, &args)
+}
+
+pub(crate) fn stopped_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::StoppedWords,
+) -> WIPOffset<flat::StoppedWords<'a>> {
+    let phone_core::StoppedWords {
+        words: its_words,
+        leads_to: its_leads_to,
+    } = from;
+    let args = flat::StoppedWordsArgs {
+        words: Some(in_sentences_sentence(to, its_words)),
+        leads_to: match its_leads_to {
+            Some(it) => Some(in_permissions_other_row(to, it)),
+            None => None,
+        },
+    };
+    flat::StoppedWords::create(to, &args)
+}
+
+pub(crate) fn confirm_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::ConfirmWords,
+) -> WIPOffset<flat::ConfirmWords<'a>> {
+    let phone_core::ConfirmWords {
+        computer: its_computer,
+        waits: its_waits,
+        button: its_button,
+    } = from;
+    let args = flat::ConfirmWordsArgs {
+        computer: Some(to.create_string(its_computer.as_str())),
+        waits: match its_waits {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        button: Some(in_sentences_sentence(to, its_button)),
+    };
+    flat::ConfirmWords::create(to, &args)
+}
+
+pub(crate) fn problem_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::ProblemWords,
+) -> WIPOffset<flat::ProblemWords<'a>> {
+    let phone_core::ProblemWords { from: its_from } = from;
+    let args = flat::ProblemWordsArgs {
+        from: match its_from {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::ProblemWords::create(to, &args)
+}
+
+pub(crate) fn asking_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::AskingWords,
+) -> WIPOffset<flat::AskingWords<'a>> {
+    let mut args = flat::AskingWordsArgs::default();
+    match from {
+        phone_core::AskingWords::Question(its_words) => {
+            args.variant = flat::AskingWordsVariant::Question;
+            args.words = Some(question_words(to, its_words));
+        }
+        phone_core::AskingWords::Sheet(its_words) => {
+            args.variant = flat::AskingWordsVariant::Sheet;
+            args.sheet_words = Some(sheet_words(to, its_words));
+        }
+        phone_core::AskingWords::Instead(its_words) => {
+            args.variant = flat::AskingWordsVariant::Instead;
+            args.instead_words = Some(instead_words(to, its_words));
+        }
+    }
+    flat::AskingWords::create(to, &args)
+}
+
+pub(crate) fn question_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::QuestionWords,
+) -> WIPOffset<flat::QuestionWords<'a>> {
+    let phone_core::QuestionWords {
+        title: its_title,
+        whom: its_whom,
+        mail: its_mail,
+        afterwards: its_afterwards,
+        choices: its_choices,
+    } = from;
+    let args = flat::QuestionWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        whom: Some(in_sentences_sentence(to, its_whom)),
+        mail: if its_mail.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_mail.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        afterwards: if its_afterwards.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_afterwards.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        choices: if its_choices.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_choices.iter(), |to, it| {
+                choice_words(to, it)
+            }))
+        },
+    };
+    flat::QuestionWords::create(to, &args)
+}
+
+pub(crate) fn choice_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::ChoiceWords,
+) -> WIPOffset<flat::ChoiceWords<'a>> {
+    let phone_core::ChoiceWords {
+        title: its_title,
+        text: its_text,
+        button: its_button,
+    } = from;
+    let args = flat::ChoiceWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        text: match its_text {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        button: Some(in_sentences_sentence(to, its_button)),
+    };
+    flat::ChoiceWords::create(to, &args)
+}
+
+pub(crate) fn sheet_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::SheetWords,
+) -> WIPOffset<flat::SheetWords<'a>> {
+    let phone_core::SheetWords {
+        title: its_title,
+        some: its_some,
+        parts: its_parts,
+        left_out: its_left_out,
+        afterwards: its_afterwards,
+        button: its_button,
+        scroll: its_scroll,
+        blocked: its_blocked,
+        not_signed: its_not_signed,
+    } = from;
+    let args = flat::SheetWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        some: match its_some {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        parts: if its_parts.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_parts.iter(), |to, it| part_words(to, it)))
+        },
+        left_out: if its_left_out.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_left_out.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        afterwards: if its_afterwards.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_afterwards.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        button: match its_button {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        scroll: match its_scroll {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        blocked: match its_blocked {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        not_signed: match its_not_signed {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::SheetWords::create(to, &args)
+}
+
+pub(crate) fn part_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::PartWords,
+) -> WIPOffset<flat::PartWords<'a>> {
+    let phone_core::PartWords { reach: its_reach } = from;
+    let args = flat::PartWordsArgs {
+        reach: if its_reach.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_reach.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::PartWords::create(to, &args)
+}
+
+pub(crate) fn instead_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::InsteadWords,
+) -> WIPOffset<flat::InsteadWords<'a>> {
+    let phone_core::InsteadWords {
+        title: its_title,
+        left_out: its_left_out,
+    } = from;
+    let args = flat::InsteadWordsArgs {
+        title: match its_title {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        left_out: if its_left_out.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_left_out.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::InsteadWords::create(to, &args)
+}
+
 pub(crate) fn in_permissions_asking<'a>(
     to: &mut To<'a>,
     from: &phone_permissions::Asking,
@@ -22598,8 +23613,12 @@ pub(crate) fn in_permissions_asking<'a>(
                 }))
             };
         }
-        phone_permissions::Asking::CantSign => {
+        phone_permissions::Asking::CantSign {
+            computer: its_computer,
+            ..
+        } => {
             args.variant = flat::InPermissionsAskingVariant::CantSign;
+            args.computer = Some(in_permissions_computer_name(to, (&**its_computer)));
         }
         phone_permissions::Asking::Over => {
             args.variant = flat::InPermissionsAskingVariant::Over;
@@ -22609,12 +23628,14 @@ pub(crate) fn in_permissions_asking<'a>(
         }
         phone_permissions::Asking::NoAnswer {
             computer: its_computer,
+            ..
         } => {
             args.variant = flat::InPermissionsAskingVariant::NoAnswer;
             args.computer = Some(in_permissions_computer_name(to, (&**its_computer)));
         }
         phone_permissions::Asking::NotAllowed {
             computer: its_computer,
+            ..
         } => {
             args.variant = flat::InPermissionsAskingVariant::NotAllowed;
             args.computer = Some(in_permissions_computer_name(to, (&**its_computer)));
@@ -22622,6 +23643,7 @@ pub(crate) fn in_permissions_asking<'a>(
         phone_permissions::Asking::CantRead {
             computer: its_computer,
             module: its_module,
+            ..
         } => {
             args.variant = flat::InPermissionsAskingVariant::CantRead;
             args.computer = Some(in_permissions_computer_name(to, (&**its_computer)));
@@ -22650,8 +23672,10 @@ pub(crate) fn in_permissions_question<'a>(
         asks_again: its_asks_again,
         counts_again: its_counts_again,
         choices: its_choices,
+        fleet_targets: its_fleet_targets,
         silent: its_silent,
         elsewhere: its_elsewhere,
+        ..
     } = from;
     let args = flat::InPermissionsQuestionArgs {
         id: *(&its_id.0),
@@ -22693,6 +23717,13 @@ pub(crate) fn in_permissions_question<'a>(
         } else {
             Some(vector(to, its_choices.iter(), |to, it| {
                 in_permissions_choice(to, it)
+            }))
+        },
+        fleet_targets: if its_fleet_targets.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_fleet_targets.iter(), |to, it| {
+                in_permissions_which_computer(to, it)
             }))
         },
         silent: if its_silent.is_empty() {
@@ -22764,9 +23795,9 @@ pub(crate) fn in_permissions_sheet<'a>(
         belongs_together: its_belongs_together,
         waiting: its_waiting,
         left_out: its_left_out,
-        removal_note: its_removal_note,
         asks_again: its_asks_again,
         counts_again: its_counts_again,
+        not_known: its_not_known,
         state: its_state,
     } = from;
     let args = flat::InPermissionsSheetArgs {
@@ -22795,16 +23826,19 @@ pub(crate) fn in_permissions_sheet<'a>(
                 in_permissions_left_out(to, it)
             }))
         },
-        removal_note: match its_removal_note {
-            Some(it) => Some(to.create_string(it.as_str())),
-            None => None,
-        },
         asks_again: *its_asks_again,
         counts_again: if its_counts_again.is_empty() {
             None
         } else {
             Some(vector(to, its_counts_again.iter(), |to, it| {
                 in_permissions_other_row(to, it)
+            }))
+        },
+        not_known: if its_not_known.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_not_known.iter(), |to, it| {
+                in_permissions_note(to, it)
             }))
         },
         state: Some(in_permissions_sheet_state(to, its_state)),
@@ -22922,6 +23956,183 @@ pub(crate) fn in_permissions_not_signed<'a>(
         }
     }
     flat::InPermissionsNotSigned::create(to, &args)
+}
+
+pub(crate) fn permission_trouble<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::PermissionTrouble,
+) -> WIPOffset<flat::PermissionTrouble<'a>> {
+    let phone_core::PermissionTrouble {
+        about: its_about,
+        trouble: its_trouble,
+    } = from;
+    let args = flat::PermissionTroubleArgs {
+        about: Some(about_permission(to, its_about)),
+        trouble: Some(in_causes_trouble(to, its_trouble)),
+    };
+    flat::PermissionTrouble::create(to, &args)
+}
+
+pub(crate) fn about_permission<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::AboutPermission,
+) -> WIPOffset<flat::AboutPermission<'a>> {
+    let mut args = flat::AboutPermissionArgs::default();
+    match from {
+        phone_core::AboutPermission::List {
+            computer: its_computer,
+        } => {
+            args.variant = flat::AboutPermissionVariant::List;
+            args.computer = Some(to.create_string(its_computer.as_str()));
+        }
+        phone_core::AboutPermission::Module {
+            computer: its_computer,
+            module: its_module,
+        } => {
+            args.variant = flat::AboutPermissionVariant::Module;
+            args.computer = Some(to.create_string(its_computer.as_str()));
+            args.module = Some(to.create_string(its_module));
+        }
+        phone_core::AboutPermission::Place {
+            row: its_row,
+            computer: its_computer,
+        } => {
+            args.variant = flat::AboutPermissionVariant::Place;
+            args.row = Some(to.create_string(its_row.as_str()));
+            args.computer = Some(to.create_string(its_computer.as_str()));
+        }
+        phone_core::AboutPermission::Said { id: its_id } => {
+            args.variant = flat::AboutPermissionVariant::Said;
+            args.id = *its_id;
+        }
+        phone_core::AboutPermission::Question => {
+            args.variant = flat::AboutPermissionVariant::Question;
+        }
+    }
+    flat::AboutPermission::create(to, &args)
+}
+
+pub(crate) fn linked_heading<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::LinkedHeading,
+) -> WIPOffset<flat::LinkedHeading<'a>> {
+    let phone_core::LinkedHeading {
+        parent: its_parent,
+        heading: its_heading,
+    } = from;
+    let args = flat::LinkedHeadingArgs {
+        parent: Some(to.create_string(its_parent.as_str())),
+        heading: Some(in_sentences_sentence(to, its_heading)),
+    };
+    flat::LinkedHeading::create(to, &args)
+}
+
+pub(crate) fn also_ends<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::AlsoEnds,
+) -> WIPOffset<flat::AlsoEnds<'a>> {
+    let phone_core::AlsoEnds {
+        question: its_question,
+        heading: its_heading,
+        choices: its_choices,
+    } = from;
+    let args = flat::AlsoEndsArgs {
+        question: *(&its_question.0),
+        heading: Some(in_sentences_sentence(to, its_heading)),
+        choices: if its_choices.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_choices.iter(), |to, it| {
+                ends_with_choice(to, it)
+            }))
+        },
+    };
+    flat::AlsoEnds::create(to, &args)
+}
+
+pub(crate) fn ends_with_choice<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::EndsWithChoice,
+) -> WIPOffset<flat::EndsWithChoice<'a>> {
+    let phone_core::EndsWithChoice { ends: its_ends } = from;
+    let args = flat::EndsWithChoiceArgs {
+        ends: if its_ends.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_ends.iter(), |to, it| also_ending(to, it)))
+        },
+    };
+    flat::EndsWithChoice::create(to, &args)
+}
+
+pub(crate) fn also_ending<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::AlsoEnding,
+) -> WIPOffset<flat::AlsoEnding<'a>> {
+    let phone_core::AlsoEnding {
+        words: its_words,
+        places: its_places,
+    } = from;
+    let args = flat::AlsoEndingArgs {
+        words: Some(also_ending_words(to, its_words)),
+        places: match its_places {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::AlsoEnding::create(to, &args)
+}
+
+pub(crate) fn also_ending_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::AlsoEndingWords,
+) -> WIPOffset<flat::AlsoEndingWords<'a>> {
+    let mut args = flat::AlsoEndingWordsArgs::default();
+    match from {
+        phone_core::AlsoEndingWords::Ours {
+            paragraphs: its_paragraphs,
+        } => {
+            args.variant = flat::AlsoEndingWordsVariant::Ours;
+            args.paragraphs = if its_paragraphs.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_paragraphs.iter(), |to, it| {
+                    in_causes_paragraph(to, it)
+                }))
+            };
+        }
+        phone_core::AlsoEndingWords::AsWritten { text: its_text } => {
+            args.variant = flat::AlsoEndingWordsVariant::AsWritten;
+            args.text = Some(to.create_string(its_text));
+        }
+    }
+    flat::AlsoEndingWords::create(to, &args)
+}
+
+pub(crate) fn permission_warning<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::PermissionWarning,
+) -> WIPOffset<flat::PermissionWarning<'a>> {
+    let phone_core::PermissionWarning {
+        heading: its_heading,
+        text: its_text,
+        reasons: its_reasons,
+    } = from;
+    let args = flat::PermissionWarningArgs {
+        heading: Some(in_sentences_sentence(to, its_heading)),
+        text: match its_text {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        reasons: if its_reasons.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_reasons.iter(), |to, it| {
+                in_causes_trouble(to, it)
+            }))
+        },
+    };
+    flat::PermissionWarning::create(to, &args)
 }
 
 pub(crate) fn share_facts<'a>(
@@ -23068,9 +24279,16 @@ pub(crate) fn became<'a>(
         phone_core::Became::Sent => {
             args.variant = flat::BecameVariant::Sent;
         }
-        phone_core::Became::Refused(its_why) => {
+        phone_core::Became::Refused {
+            why: its_why,
+            room_has_ended: its_room_has_ended,
+        } => {
             args.variant = flat::BecameVariant::Refused;
-            args.why = Some(in_outbox_why(to, its_why));
+            args.why = match its_why {
+                Some(it) => Some(in_sentences_sentence(to, it)),
+                None => None,
+            };
+            args.room_has_ended = *its_room_has_ended;
         }
         phone_core::Became::MayHaveArrived => {
             args.variant = flat::BecameVariant::MayHaveArrived;
@@ -23414,11 +24632,16 @@ pub(crate) fn calls_facts<'a>(
 ) -> WIPOffset<flat::CallsFacts<'a>> {
     let phone_core::CallsFacts {
         call: its_call,
+        asks: its_asks,
         can_be_called: its_can_be_called,
     } = from;
     let args = flat::CallsFactsArgs {
         call: match its_call {
             Some(it) => Some(call_page(to, it)),
+            None => None,
+        },
+        asks: match its_asks {
+            Some(it) => Some(call_consent(to, it)),
             None => None,
         },
         can_be_called: if its_can_be_called.is_empty() {
@@ -23690,6 +24913,25 @@ pub(crate) fn in_call_doing(from: &phone_call::Doing) -> flat::InCallDoing {
         phone_call::Doing::LookingUp => flat::InCallDoing::LookingUp,
         phone_call::Doing::PassedOn => flat::InCallDoing::PassedOn,
     }
+}
+
+pub(crate) fn call_consent<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::CallConsent,
+) -> WIPOffset<flat::CallConsent<'a>> {
+    let phone_core::CallConsent {
+        call: its_call,
+        fonso: its_fonso,
+        provider: its_provider,
+        gets_updates: its_gets_updates,
+    } = from;
+    let args = flat::CallConsentArgs {
+        call: Some(call_number(to, its_call)),
+        fonso: Some(to.create_string(its_fonso.as_str())),
+        provider: Some(to.create_string(its_provider)),
+        gets_updates: *its_gets_updates,
+    };
+    flat::CallConsent::create(to, &args)
 }
 
 pub(crate) fn shortcut<'a>(
@@ -24246,9 +25488,9 @@ pub(crate) fn in_alerts_approval_kind(
 
 pub(crate) fn in_causes_notice_text<'a>(
     to: &mut To<'a>,
-    from: &phone_causes::filed::NoticeText,
+    from: &card_words::filed::NoticeText,
 ) -> WIPOffset<flat::InCausesNoticeText<'a>> {
-    let phone_causes::filed::NoticeText {
+    let card_words::filed::NoticeText {
         title: its_title,
         body: its_body,
         resolution: its_resolution,
@@ -24384,11 +25626,15 @@ pub(crate) fn of_feature<'a>(
                 _ => (None,),
             };
             args.follows = its_follows.as_ref().map(|it| *it);
-            args.page = Some(in_features_page(to, its_page, last_page));
+            args.page = Some(in_features_page(
+                to,
+                (&**its_page),
+                last_page.map(|last| &**last),
+            ));
         }
         crate::OfFeature::Opens(its_open) => {
             args.variant = flat::OfFeatureVariant::Opens;
-            args.open = Some(in_features_open(to, its_open));
+            args.open = Some(in_features_open(to, (&**its_open)));
         }
     }
     flat::OfFeature::create(to, &args)
@@ -24743,6 +25989,20 @@ pub(crate) fn in_features_page<'a>(
                 to,
                 its_restore_page,
                 last_restore_page,
+            ));
+        }
+        phone_all::Page::ComputerDevices(its_computer_devices_page) => {
+            args.variant = flat::InFeaturesPageVariant::ComputerDevices;
+            let (last_computer_devices_page,) = match last {
+                Some(phone_all::Page::ComputerDevices(last_computer_devices_page, ..)) => {
+                    (Some(last_computer_devices_page),)
+                }
+                _ => (None,),
+            };
+            args.computer_devices_page = Some(in_features_computer_devices_page(
+                to,
+                its_computer_devices_page,
+                last_computer_devices_page,
             ));
         }
         #[allow(unreachable_patterns)]
@@ -25999,6 +27259,7 @@ pub(crate) fn in_budgets_shown<'a>(
     let phone_budgets::Shown {
         computer: its_computer,
         read_at: its_read_at,
+        read_at_steady: its_read_at_steady,
         synced_at: its_synced_at,
         answers: its_answers,
         rows: its_rows,
@@ -26007,6 +27268,7 @@ pub(crate) fn in_budgets_shown<'a>(
     let args = flat::InBudgetsShownArgs {
         computer: Some(in_budgets_computer_name(to, (&**its_computer))),
         read_at: *its_read_at,
+        read_at_steady: *its_read_at_steady,
         synced_at: its_synced_at.as_ref().map(|it| *it),
         answers: *its_answers,
         rows: if its_rows.is_empty() {
@@ -28253,7 +29515,6 @@ pub(crate) fn in_secrets_page<'a>(
         asking: its_asking,
         silent: its_silent,
         no_changes: its_no_changes,
-        saving: its_saving,
         list: its_list,
         is_reading: its_is_reading,
         trouble: its_trouble,
@@ -28278,13 +29539,6 @@ pub(crate) fn in_secrets_page<'a>(
             }))
         },
         no_changes: its_no_changes.as_ref().map(|it| in_secrets_no_changes(it)),
-        saving: if its_saving.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_saving.iter(), |to, it| {
-                in_secrets_still_saving(to, it)
-            }))
-        },
         list: match its_list {
             Some(it) => Some(in_secrets_shown(to, it)),
             None => None,
@@ -28411,189 +29665,6 @@ pub(crate) fn in_secrets_no_changes(from: &phone_secrets::NoChanges) -> flat::In
     }
 }
 
-pub(crate) fn in_secrets_still_saving<'a>(
-    to: &mut To<'a>,
-    from: &phone_secrets::StillSaving,
-) -> WIPOffset<flat::InSecretsStillSaving<'a>> {
-    let phone_secrets::StillSaving {
-        id: its_id,
-        name: its_name,
-        computer: its_computer,
-        why: its_why,
-    } = from;
-    let args = flat::InSecretsStillSavingArgs {
-        id: Some(to.create_string((&its_id.0))),
-        name: Some(to.create_string(its_name)),
-        computer: Some(in_secrets_at(to, its_computer)),
-        why: match its_why {
-            Some(it) => Some(in_secrets_why(to, it)),
-            None => None,
-        },
-    };
-    flat::InSecretsStillSaving::create(to, &args)
-}
-
-pub(crate) fn in_secrets_why<'a>(
-    to: &mut To<'a>,
-    from: &phone_secrets::Why,
-) -> WIPOffset<flat::InSecretsWhy<'a>> {
-    let mut args = flat::InSecretsWhyArgs::default();
-    match from {
-        phone_secrets::Why::NoAnswer => {
-            args.variant = flat::InSecretsWhyVariant::NoAnswer;
-        }
-        phone_secrets::Why::NotReached => {
-            args.variant = flat::InSecretsWhyVariant::NotReached;
-        }
-        phone_secrets::Why::NotNow => {
-            args.variant = flat::InSecretsWhyVariant::NotNow;
-        }
-        phone_secrets::Why::NotReady => {
-            args.variant = flat::InSecretsWhyVariant::NotReady;
-        }
-        phone_secrets::Why::NoChanges(its_no_changes) => {
-            args.variant = flat::InSecretsWhyVariant::NoChanges;
-            args.no_changes = in_secrets_no_changes(its_no_changes);
-        }
-        phone_secrets::Why::NotRegistered => {
-            args.variant = flat::InSecretsWhyVariant::NotRegistered;
-        }
-        phone_secrets::Why::KeptElsewhere => {
-            args.variant = flat::InSecretsWhyVariant::KeptElsewhere;
-        }
-        phone_secrets::Why::NameTaken => {
-            args.variant = flat::InSecretsWhyVariant::NameTaken;
-        }
-        phone_secrets::Why::Unusable(its_value_trouble) => {
-            args.variant = flat::InSecretsWhyVariant::Unusable;
-            args.value_trouble = match its_value_trouble {
-                Some(it) => Some(in_secrets_value_trouble(to, it)),
-                None => None,
-            };
-        }
-        phone_secrets::Why::NoSeveral => {
-            args.variant = flat::InSecretsWhyVariant::NoSeveral;
-        }
-        phone_secrets::Why::NoSignIn => {
-            args.variant = flat::InSecretsWhyVariant::NoSignIn;
-        }
-        phone_secrets::Why::NoSudo => {
-            args.variant = flat::InSecretsWhyVariant::NoSudo;
-        }
-        phone_secrets::Why::Refused => {
-            args.variant = flat::InSecretsWhyVariant::Refused;
-        }
-        phone_secrets::Why::TooLong => {
-            args.variant = flat::InSecretsWhyVariant::TooLong;
-        }
-        phone_secrets::Why::SealNotOpened => {
-            args.variant = flat::InSecretsWhyVariant::SealNotOpened;
-        }
-        phone_secrets::Why::DeletedSince => {
-            args.variant = flat::InSecretsWhyVariant::DeletedSince;
-        }
-        phone_secrets::Why::NoKeyToSeal => {
-            args.variant = flat::InSecretsWhyVariant::NoKeyToSeal;
-        }
-        phone_secrets::Why::NotWritten => {
-            args.variant = flat::InSecretsWhyVariant::NotWritten;
-        }
-        phone_secrets::Why::DifferentVersions => {
-            args.variant = flat::InSecretsWhyVariant::DifferentVersions;
-        }
-        phone_secrets::Why::AlreadyConnected => {
-            args.variant = flat::InSecretsWhyVariant::AlreadyConnected;
-        }
-        phone_secrets::Why::Declined => {
-            args.variant = flat::InSecretsWhyVariant::Declined;
-        }
-        phone_secrets::Why::NotAnswered => {
-            args.variant = flat::InSecretsWhyVariant::NotAnswered;
-        }
-        phone_secrets::Why::SyncOff => {
-            args.variant = flat::InSecretsWhyVariant::SyncOff;
-        }
-        phone_secrets::Why::SyncDisabled {
-            message: its_message,
-        } => {
-            args.variant = flat::InSecretsWhyVariant::SyncDisabled;
-            args.message = match its_message {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-        }
-        phone_secrets::Why::ComputerTooOld => {
-            args.variant = flat::InSecretsWhyVariant::ComputerTooOld;
-        }
-        phone_secrets::Why::NeverShared => {
-            args.variant = flat::InSecretsWhyVariant::NeverShared;
-        }
-        phone_secrets::Why::PhoneNotListed => {
-            args.variant = flat::InSecretsWhyVariant::PhoneNotListed;
-        }
-        phone_secrets::Why::KeyExists => {
-            args.variant = flat::InSecretsWhyVariant::KeyExists;
-        }
-        phone_secrets::Why::NoSuchService => {
-            args.variant = flat::InSecretsWhyVariant::NoSuchService;
-        }
-        phone_secrets::Why::Other(its_text) => {
-            args.variant = flat::InSecretsWhyVariant::Other;
-            args.text = match its_text {
-                Some(it) => Some(to.create_string(it)),
-                None => None,
-            };
-        }
-    }
-    flat::InSecretsWhy::create(to, &args)
-}
-
-pub(crate) fn in_secrets_value_trouble<'a>(
-    to: &mut To<'a>,
-    from: &phone_secrets::ValueTrouble,
-) -> WIPOffset<flat::InSecretsValueTrouble<'a>> {
-    let mut args = flat::InSecretsValueTroubleArgs::default();
-    match from {
-        phone_secrets::ValueTrouble::TooShort { least: its_least } => {
-            args.variant = flat::InSecretsValueTroubleVariant::TooShort;
-            args.least = (*its_least as u64);
-        }
-        phone_secrets::ValueTrouble::TooLong { most: its_most } => {
-            args.variant = flat::InSecretsValueTroubleVariant::TooLong;
-            args.most = (*its_most as u64);
-        }
-        phone_secrets::ValueTrouble::Placeholder => {
-            args.variant = flat::InSecretsValueTroubleVariant::Placeholder;
-        }
-        phone_secrets::ValueTrouble::CantBeSent => {
-            args.variant = flat::InSecretsValueTroubleVariant::CantBeSent;
-        }
-        phone_secrets::ValueTrouble::NotText => {
-            args.variant = flat::InSecretsValueTroubleVariant::NotText;
-        }
-        phone_secrets::ValueTrouble::Link(its_link_trouble) => {
-            args.variant = flat::InSecretsValueTroubleVariant::Link;
-            args.link_trouble = in_secrets_link_trouble(its_link_trouble);
-        }
-    }
-    flat::InSecretsValueTrouble::create(to, &args)
-}
-
-pub(crate) fn in_secrets_link_trouble(
-    from: &phone_secrets::LinkTrouble,
-) -> flat::InSecretsLinkTrouble {
-    match from {
-        phone_secrets::LinkTrouble::NotALink => flat::InSecretsLinkTrouble::NotALink,
-        phone_secrets::LinkTrouble::NotByTime => flat::InSecretsLinkTrouble::NotByTime,
-        phone_secrets::LinkTrouble::Twice => flat::InSecretsLinkTrouble::Twice,
-        phone_secrets::LinkTrouble::UnknownSetting => flat::InSecretsLinkTrouble::UnknownSetting,
-        phone_secrets::LinkTrouble::Seed => flat::InSecretsLinkTrouble::Seed,
-        phone_secrets::LinkTrouble::Algorithm => flat::InSecretsLinkTrouble::Algorithm,
-        phone_secrets::LinkTrouble::Digits => flat::InSecretsLinkTrouble::Digits,
-        phone_secrets::LinkTrouble::Period => flat::InSecretsLinkTrouble::Period,
-    }
-}
-
 pub(crate) fn in_secrets_shown<'a>(
     to: &mut To<'a>,
     from: &phone_secrets::Shown,
@@ -28605,8 +29676,10 @@ pub(crate) fn in_secrets_shown<'a>(
         ssh_keys: its_ssh_keys,
         elsewhere: its_elsewhere,
         programs_elsewhere: its_programs_elsewhere,
+        reported: its_reported,
         unreadable: its_unreadable,
         is_empty: its_is_empty,
+        shown_grants_incomplete: its_shown_grants_incomplete,
     } = from;
     let args = flat::InSecretsShownArgs {
         checked_at: *its_checked_at,
@@ -28639,8 +29712,16 @@ pub(crate) fn in_secrets_shown<'a>(
                 in_secrets_program_elsewhere(to, it)
             }))
         },
+        reported: if its_reported.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_reported.iter(), |to, it| {
+                in_secrets_reported_by(to, it)
+            }))
+        },
         unreadable: *its_unreadable,
         is_empty: *its_is_empty,
+        shown_grants_incomplete: *its_shown_grants_incomplete,
     };
     flat::InSecretsShown::create(to, &args)
 }
@@ -28661,6 +29742,8 @@ pub(crate) fn in_secrets_card<'a>(
         here: its_here,
         others: its_others,
         unreadable: its_unreadable,
+        on_the_way: its_on_the_way,
+        edit: its_edit,
         keeping: its_keeping,
         delete: its_delete,
     } = from;
@@ -28699,6 +29782,17 @@ pub(crate) fn in_secrets_card<'a>(
             }))
         },
         unreadable: *its_unreadable,
+        on_the_way: if its_on_the_way.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_on_the_way.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        edit: match its_edit {
+            Some(it) => Some(in_secrets_edit_button(to, it)),
+            None => None,
+        },
         keeping: Some(in_secrets_keeping(to, its_keeping)),
         delete: Some(in_secrets_delete(to, its_delete)),
     };
@@ -28883,6 +29977,7 @@ pub(crate) fn in_secrets_row<'a>(
         has_ended: its_has_ended,
         used_at: its_used_at,
         methods: its_methods,
+        covers: its_covers,
         sign_in: its_sign_in,
         program: its_program,
         state: its_state,
@@ -28901,6 +29996,10 @@ pub(crate) fn in_secrets_row<'a>(
             Some(vector(to, its_methods.iter(), |to, it| {
                 to.create_string(it)
             }))
+        },
+        covers: match its_covers {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
         },
         sign_in: *its_sign_in,
         program: match its_program {
@@ -29048,6 +30147,167 @@ pub(crate) fn in_secrets_row_state<'a>(
     flat::InSecretsRowState::create(to, &args)
 }
 
+pub(crate) fn in_secrets_why<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::Why,
+) -> WIPOffset<flat::InSecretsWhy<'a>> {
+    let mut args = flat::InSecretsWhyArgs::default();
+    match from {
+        phone_secrets::Why::NoAnswer => {
+            args.variant = flat::InSecretsWhyVariant::NoAnswer;
+        }
+        phone_secrets::Why::NotReached => {
+            args.variant = flat::InSecretsWhyVariant::NotReached;
+        }
+        phone_secrets::Why::NotNow => {
+            args.variant = flat::InSecretsWhyVariant::NotNow;
+        }
+        phone_secrets::Why::NotReady => {
+            args.variant = flat::InSecretsWhyVariant::NotReady;
+        }
+        phone_secrets::Why::NoChanges(its_no_changes) => {
+            args.variant = flat::InSecretsWhyVariant::NoChanges;
+            args.no_changes = in_secrets_no_changes(its_no_changes);
+        }
+        phone_secrets::Why::NotRegistered => {
+            args.variant = flat::InSecretsWhyVariant::NotRegistered;
+        }
+        phone_secrets::Why::KeptElsewhere => {
+            args.variant = flat::InSecretsWhyVariant::KeptElsewhere;
+        }
+        phone_secrets::Why::NameTaken => {
+            args.variant = flat::InSecretsWhyVariant::NameTaken;
+        }
+        phone_secrets::Why::Unusable(its_value_trouble) => {
+            args.variant = flat::InSecretsWhyVariant::Unusable;
+            args.value_trouble = match its_value_trouble {
+                Some(it) => Some(in_secrets_value_trouble(to, it)),
+                None => None,
+            };
+        }
+        phone_secrets::Why::NoSeveral => {
+            args.variant = flat::InSecretsWhyVariant::NoSeveral;
+        }
+        phone_secrets::Why::NoSignIn => {
+            args.variant = flat::InSecretsWhyVariant::NoSignIn;
+        }
+        phone_secrets::Why::NoSudo => {
+            args.variant = flat::InSecretsWhyVariant::NoSudo;
+        }
+        phone_secrets::Why::Refused => {
+            args.variant = flat::InSecretsWhyVariant::Refused;
+        }
+        phone_secrets::Why::TooLong => {
+            args.variant = flat::InSecretsWhyVariant::TooLong;
+        }
+        phone_secrets::Why::SealNotOpened => {
+            args.variant = flat::InSecretsWhyVariant::SealNotOpened;
+        }
+        phone_secrets::Why::DeletedSince => {
+            args.variant = flat::InSecretsWhyVariant::DeletedSince;
+        }
+        phone_secrets::Why::NoKeyToSeal => {
+            args.variant = flat::InSecretsWhyVariant::NoKeyToSeal;
+        }
+        phone_secrets::Why::NotWritten => {
+            args.variant = flat::InSecretsWhyVariant::NotWritten;
+        }
+        phone_secrets::Why::DifferentVersions => {
+            args.variant = flat::InSecretsWhyVariant::DifferentVersions;
+        }
+        phone_secrets::Why::AlreadyConnected => {
+            args.variant = flat::InSecretsWhyVariant::AlreadyConnected;
+        }
+        phone_secrets::Why::Declined => {
+            args.variant = flat::InSecretsWhyVariant::Declined;
+        }
+        phone_secrets::Why::NotAnswered => {
+            args.variant = flat::InSecretsWhyVariant::NotAnswered;
+        }
+        phone_secrets::Why::SyncOff => {
+            args.variant = flat::InSecretsWhyVariant::SyncOff;
+        }
+        phone_secrets::Why::SyncDisabled {
+            message: its_message,
+        } => {
+            args.variant = flat::InSecretsWhyVariant::SyncDisabled;
+            args.message = match its_message {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+        phone_secrets::Why::ComputerTooOld => {
+            args.variant = flat::InSecretsWhyVariant::ComputerTooOld;
+        }
+        phone_secrets::Why::NeverShared => {
+            args.variant = flat::InSecretsWhyVariant::NeverShared;
+        }
+        phone_secrets::Why::PhoneNotListed => {
+            args.variant = flat::InSecretsWhyVariant::PhoneNotListed;
+        }
+        phone_secrets::Why::KeyExists => {
+            args.variant = flat::InSecretsWhyVariant::KeyExists;
+        }
+        phone_secrets::Why::NoSuchService => {
+            args.variant = flat::InSecretsWhyVariant::NoSuchService;
+        }
+        phone_secrets::Why::Other(its_text) => {
+            args.variant = flat::InSecretsWhyVariant::Other;
+            args.text = match its_text {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+    }
+    flat::InSecretsWhy::create(to, &args)
+}
+
+pub(crate) fn in_secrets_value_trouble<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::ValueTrouble,
+) -> WIPOffset<flat::InSecretsValueTrouble<'a>> {
+    let mut args = flat::InSecretsValueTroubleArgs::default();
+    match from {
+        phone_secrets::ValueTrouble::TooShort { least: its_least } => {
+            args.variant = flat::InSecretsValueTroubleVariant::TooShort;
+            args.least = (*its_least as u64);
+        }
+        phone_secrets::ValueTrouble::TooLong { most: its_most } => {
+            args.variant = flat::InSecretsValueTroubleVariant::TooLong;
+            args.most = (*its_most as u64);
+        }
+        phone_secrets::ValueTrouble::Placeholder => {
+            args.variant = flat::InSecretsValueTroubleVariant::Placeholder;
+        }
+        phone_secrets::ValueTrouble::CantBeSent => {
+            args.variant = flat::InSecretsValueTroubleVariant::CantBeSent;
+        }
+        phone_secrets::ValueTrouble::NotText => {
+            args.variant = flat::InSecretsValueTroubleVariant::NotText;
+        }
+        phone_secrets::ValueTrouble::Link(its_link_trouble) => {
+            args.variant = flat::InSecretsValueTroubleVariant::Link;
+            args.link_trouble = in_secrets_link_trouble(its_link_trouble);
+        }
+    }
+    flat::InSecretsValueTrouble::create(to, &args)
+}
+
+pub(crate) fn in_secrets_link_trouble(
+    from: &phone_secrets::LinkTrouble,
+) -> flat::InSecretsLinkTrouble {
+    match from {
+        phone_secrets::LinkTrouble::NotALink => flat::InSecretsLinkTrouble::NotALink,
+        phone_secrets::LinkTrouble::NotByTime => flat::InSecretsLinkTrouble::NotByTime,
+        phone_secrets::LinkTrouble::Twice => flat::InSecretsLinkTrouble::Twice,
+        phone_secrets::LinkTrouble::UnknownSetting => flat::InSecretsLinkTrouble::UnknownSetting,
+        phone_secrets::LinkTrouble::Seed => flat::InSecretsLinkTrouble::Seed,
+        phone_secrets::LinkTrouble::Algorithm => flat::InSecretsLinkTrouble::Algorithm,
+        phone_secrets::LinkTrouble::Digits => flat::InSecretsLinkTrouble::Digits,
+        phone_secrets::LinkTrouble::Period => flat::InSecretsLinkTrouble::Period,
+    }
+}
+
 pub(crate) fn in_secrets_on_other<'a>(
     to: &mut To<'a>,
     from: &phone_secrets::OnOther,
@@ -29072,6 +30332,26 @@ pub(crate) fn in_secrets_on_other<'a>(
         unreadable: *its_unreadable,
     };
     flat::InSecretsOnOther::create(to, &args)
+}
+
+pub(crate) fn in_secrets_edit_button<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::EditButton,
+) -> WIPOffset<flat::InSecretsEditButton<'a>> {
+    let phone_secrets::EditButton {
+        label: its_label,
+        can: its_can,
+        why: its_why,
+    } = from;
+    let args = flat::InSecretsEditButtonArgs {
+        label: Some(in_sentences_sentence(to, its_label)),
+        can: *its_can,
+        why: match its_why {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InSecretsEditButton::create(to, &args)
 }
 
 pub(crate) fn in_secrets_keeping<'a>(
@@ -29344,6 +30624,154 @@ pub(crate) fn in_signed_synced_version<'a>(
     flat::InSignedSyncedVersion::create(to, &args)
 }
 
+pub(crate) fn in_secrets_reported_by<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::ReportedBy,
+) -> WIPOffset<flat::InSecretsReportedBy<'a>> {
+    let phone_secrets::ReportedBy {
+        computer: its_computer,
+        secrets: its_secrets,
+    } = from;
+    let args = flat::InSecretsReportedByArgs {
+        computer: Some(in_secrets_reported_computer(to, its_computer)),
+        secrets: if its_secrets.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_secrets.iter(), |to, it| {
+                in_secrets_reported_secret(to, it)
+            }))
+        },
+    };
+    flat::InSecretsReportedBy::create(to, &args)
+}
+
+pub(crate) fn in_secrets_reported_computer<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::ReportedComputer,
+) -> WIPOffset<flat::InSecretsReportedComputer<'a>> {
+    let phone_secrets::ReportedComputer {
+        member: its_member,
+        mark: its_mark,
+    } = from;
+    let args = flat::InSecretsReportedComputerArgs {
+        member: Some(member_computer(to, its_member)),
+        mark: match its_mark {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+    };
+    flat::InSecretsReportedComputer::create(to, &args)
+}
+
+pub(crate) fn in_secrets_reported_secret<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::ReportedSecret,
+) -> WIPOffset<flat::InSecretsReportedSecret<'a>> {
+    let phone_secrets::ReportedSecret {
+        name: its_name,
+        rows: its_rows,
+    } = from;
+    let args = flat::InSecretsReportedSecretArgs {
+        name: Some(to.create_string(its_name)),
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                in_secrets_reported_row(to, it)
+            }))
+        },
+    };
+    flat::InSecretsReportedSecret::create(to, &args)
+}
+
+pub(crate) fn in_secrets_reported_row<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::ReportedRow,
+) -> WIPOffset<flat::InSecretsReportedRow<'a>> {
+    let phone_secrets::ReportedRow {
+        key: its_key,
+        holder: its_holder,
+        scope: its_scope,
+        state: its_state,
+        can_revoke: its_can_revoke,
+    } = from;
+    let args = flat::InSecretsReportedRowArgs {
+        key: Some(in_secrets_report_key(to, its_key)),
+        holder: Some(in_secrets_holder(to, its_holder)),
+        scope: Some(in_secrets_reported_scope(to, its_scope)),
+        state: in_secrets_report_state(its_state),
+        can_revoke: *its_can_revoke,
+    };
+    flat::InSecretsReportedRow::create(to, &args)
+}
+
+pub(crate) fn in_secrets_report_key<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::ReportKey,
+) -> WIPOffset<flat::InSecretsReportKey<'a>> {
+    let phone_secrets::ReportKey {
+        vault: its_vault,
+        reading: its_reading,
+        computer: its_computer,
+        id: its_id,
+        digest: its_digest,
+    } = from;
+    let args = flat::InSecretsReportKeyArgs {
+        vault: Some(to.create_string(its_vault.as_str())),
+        reading: *its_reading,
+        computer: Some(to.create_string(its_computer)),
+        id: Some(to.create_string(its_id)),
+        digest: Some(to.create_string(its_digest)),
+    };
+    flat::InSecretsReportKey::create(to, &args)
+}
+
+pub(crate) fn in_secrets_reported_scope<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::ReportedScope,
+) -> WIPOffset<flat::InSecretsReportedScope<'a>> {
+    let phone_secrets::ReportedScope {
+        lasts: its_lasts,
+        ends_at: its_ends_at,
+        methods: its_methods,
+        sign_in: its_sign_in,
+        program: its_program,
+        install: its_install,
+    } = from;
+    let args = flat::InSecretsReportedScopeArgs {
+        lasts: in_secrets_lasts(its_lasts),
+        ends_at: its_ends_at.as_ref().map(|it| *it),
+        methods: if its_methods.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_methods.iter(), |to, it| {
+                to.create_string(it)
+            }))
+        },
+        sign_in: *its_sign_in,
+        program: match its_program {
+            Some(it) => Some(in_secrets_program(to, it)),
+            None => None,
+        },
+        install: match its_install {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+    };
+    flat::InSecretsReportedScope::create(to, &args)
+}
+
+pub(crate) fn in_secrets_report_state(
+    from: &phone_secrets::ReportState,
+) -> flat::InSecretsReportState {
+    match from {
+        phone_secrets::ReportState::Reported => flat::InSecretsReportState::Reported,
+        phone_secrets::ReportState::Asking => flat::InSecretsReportState::Asking,
+        phone_secrets::ReportState::Started => flat::InSecretsReportState::Started,
+        phone_secrets::ReportState::NotKnown => flat::InSecretsReportState::NotKnown,
+    }
+}
+
 pub(crate) fn in_secrets_list_trouble<'a>(
     to: &mut To<'a>,
     from: &phone_secrets::ListTrouble,
@@ -29414,6 +30842,9 @@ pub(crate) fn in_secrets_ended<'a>(
         phone_secrets::Ended::RevokedBefore => {
             args.variant = flat::InSecretsEndedVariant::RevokedBefore;
         }
+        phone_secrets::Ended::RevocationNotStarted => {
+            args.variant = flat::InSecretsEndedVariant::RevocationNotStarted;
+        }
         phone_secrets::Ended::NotSaved => {
             args.variant = flat::InSecretsEndedVariant::NotSaved;
         }
@@ -29423,6 +30854,10 @@ pub(crate) fn in_secrets_ended<'a>(
         phone_secrets::Ended::SavingRefused(its_why) => {
             args.variant = flat::InSecretsEndedVariant::SavingRefused;
             args.why = Some(in_secrets_why(to, its_why));
+        }
+        phone_secrets::Ended::LeftUnclear(its_sentence) => {
+            args.variant = flat::InSecretsEndedVariant::LeftUnclear;
+            args.sentence = Some(in_sentences_sentence(to, its_sentence));
         }
         phone_secrets::Ended::KeptOnOne(its_end) => {
             args.variant = flat::InSecretsEndedVariant::KeptOnOne;
@@ -29493,6 +30928,10 @@ pub(crate) fn in_secrets_sheet<'a>(
             args.variant = flat::InSecretsSheetVariant::Revoke;
             args.revoke_question = Some(in_secrets_revoke_question(to, its_revoke_question));
         }
+        phone_secrets::Sheet::RevokeReported(its_report_question) => {
+            args.variant = flat::InSecretsSheetVariant::RevokeReported;
+            args.report_question = Some(in_secrets_report_question(to, (&**its_report_question)));
+        }
         phone_secrets::Sheet::Delete(its_delete_question) => {
             args.variant = flat::InSecretsSheetVariant::Delete;
             args.delete_question = Some(in_secrets_delete_question(to, its_delete_question));
@@ -29504,6 +30943,10 @@ pub(crate) fn in_secrets_sheet<'a>(
         phone_secrets::Sheet::Add(its_form_page) => {
             args.variant = flat::InSecretsSheetVariant::Add;
             args.form_page = Some(in_secrets_form_page(to, (&**its_form_page)));
+        }
+        phone_secrets::Sheet::Edit(its_edit_page) => {
+            args.variant = flat::InSecretsSheetVariant::Edit;
+            args.edit_page = Some(in_secrets_edit_page(to, (&**its_edit_page)));
         }
         phone_secrets::Sheet::Service(its_service_page) => {
             args.variant = flat::InSecretsSheetVariant::Service;
@@ -29537,6 +30980,34 @@ pub(crate) fn in_secrets_revoke_question<'a>(
         versions: (*its_versions as u64),
     };
     flat::InSecretsRevokeQuestion::create(to, &args)
+}
+
+pub(crate) fn in_secrets_report_question<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::ReportQuestion,
+) -> WIPOffset<flat::InSecretsReportQuestion<'a>> {
+    let phone_secrets::ReportQuestion {
+        id: its_id,
+        name: its_name,
+        holder: its_holder,
+        computer: its_computer,
+        vault: its_vault,
+        has_same_name: its_has_same_name,
+        scope: its_scope,
+    } = from;
+    let args = flat::InSecretsReportQuestionArgs {
+        id: *(&its_id.0),
+        name: Some(to.create_string(its_name)),
+        holder: Some(in_secrets_holder(to, its_holder)),
+        computer: Some(in_secrets_reported_computer(to, its_computer)),
+        vault: Some(in_secrets_at(to, its_vault)),
+        has_same_name: *its_has_same_name,
+        scope: match its_scope {
+            Some(it) => Some(in_secrets_reported_scope(to, it)),
+            None => None,
+        },
+    };
+    flat::InSecretsReportQuestion::create(to, &args)
 }
 
 pub(crate) fn in_secrets_delete_question<'a>(
@@ -29952,11 +31423,396 @@ pub(crate) fn in_secrets_saving<'a>(
             args.variant = flat::InSecretsSavingVariant::Waits;
             args.waits_why = Some(in_secrets_why(to, its_why));
         }
-        phone_secrets::Saving::StartingOver => {
-            args.variant = flat::InSecretsSavingVariant::StartingOver;
-        }
     }
     flat::InSecretsSaving::create(to, &args)
+}
+
+pub(crate) fn in_secrets_edit_page<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::EditPage,
+) -> WIPOffset<flat::InSecretsEditPage<'a>> {
+    let phone_secrets::EditPage {
+        seen: its_seen,
+        computer: its_computer,
+        fields: its_fields,
+        is_filled: its_is_filled,
+        has_typed: its_has_typed,
+        page: its_page,
+    } = from;
+    let args = flat::InSecretsEditPageArgs {
+        seen: Some(in_secrets_seen_edit(to, its_seen)),
+        computer: Some(in_secrets_at(to, its_computer)),
+        fields: if its_fields.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_fields.iter(), |to, it| {
+                in_secrets_website_field(to, it)
+            }))
+        },
+        is_filled: *its_is_filled,
+        has_typed: *its_has_typed,
+        page: Some(in_keyedit_page(to, its_page)),
+    };
+    flat::InSecretsEditPage::create(to, &args)
+}
+
+pub(crate) fn in_secrets_seen_edit<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::SeenEdit,
+) -> WIPOffset<flat::InSecretsSeenEdit<'a>> {
+    let phone_secrets::SeenEdit {
+        sheet: its_sheet,
+        state: its_state,
+    } = from;
+    let args = flat::InSecretsSeenEditArgs {
+        sheet: *(&its_sheet.0),
+        state: *its_state,
+    };
+    flat::InSecretsSeenEdit::create(to, &args)
+}
+
+pub(crate) fn in_secrets_website_field<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::WebsiteField,
+) -> WIPOffset<flat::InSecretsWebsiteField<'a>> {
+    let phone_secrets::WebsiteField {
+        id: its_id,
+        text: its_text,
+        problem: its_problem,
+    } = from;
+    let args = flat::InSecretsWebsiteFieldArgs {
+        id: *(&its_id.0),
+        text: Some(to.create_string(its_text)),
+        problem: match its_problem {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InSecretsWebsiteField::create(to, &args)
+}
+
+pub(crate) fn in_keyedit_page<'a>(
+    to: &mut To<'a>,
+    from: &key_edit::Page,
+) -> WIPOffset<flat::InKeyeditPage<'a>> {
+    let key_edit::Page {
+        kind: its_kind,
+        title: its_title,
+        labels: its_labels,
+        offer_edit: its_offer_edit,
+        offer_replace: its_offer_replace,
+        websites: its_websites,
+        can_add: its_can_add,
+        can_remove: its_can_remove,
+        can_type: its_can_type,
+        current_websites: its_current_websites,
+        website_hints: its_website_hints,
+        save_websites: its_save_websites,
+        replace_open: its_replace_open,
+        new_value: its_new_value,
+        replace_title: its_replace_title,
+        replacement_goes: its_replacement_goes,
+        replacement_keeps: its_replacement_keeps,
+        key_problem: its_key_problem,
+        replace_key: its_replace_key,
+        awaits: its_awaits,
+        behind: its_behind,
+        coverage: its_coverage,
+        missing: its_missing,
+        closed: its_closed,
+    } = from;
+    let args = flat::InKeyeditPageArgs {
+        kind: its_kind.as_ref().map(|it| in_keyedit_kind(it)),
+        title: Some(in_sentences_sentence(to, its_title)),
+        labels: Some(in_keyedit_labels(to, its_labels)),
+        offer_edit: *its_offer_edit,
+        offer_replace: *its_offer_replace,
+        websites: if its_websites.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_websites.iter(), |to, it| {
+                in_keyedit_field(to, it)
+            }))
+        },
+        can_add: *its_can_add,
+        can_remove: *its_can_remove,
+        can_type: *its_can_type,
+        current_websites: match its_current_websites {
+            Some(it) => Some(vector(to, it.iter(), |to, it| to.create_string(it))),
+            None => None,
+        },
+        website_hints: if its_website_hints.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_website_hints.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        save_websites: Some(in_keyedit_button(to, its_save_websites)),
+        replace_open: *its_replace_open,
+        new_value: Some(in_sentences_sentence(to, its_new_value)),
+        replace_title: Some(in_sentences_sentence(to, its_replace_title)),
+        replacement_goes: Some(in_sentences_sentence(to, its_replacement_goes)),
+        replacement_keeps: match its_replacement_keeps {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        key_problem: match its_key_problem {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        replace_key: Some(in_keyedit_button(to, its_replace_key)),
+        awaits: match its_awaits {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        behind: match its_behind {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        coverage: if its_coverage.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_coverage.iter(), |to, it| {
+                in_keyedit_coverage(to, it)
+            }))
+        },
+        missing: match its_missing {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        closed: *its_closed,
+    };
+    flat::InKeyeditPage::create(to, &args)
+}
+
+pub(crate) fn in_keyedit_kind(from: &key_edit::Kind) -> flat::InKeyeditKind {
+    match from {
+        key_edit::Kind::ApiKey => flat::InKeyeditKind::ApiKey,
+        key_edit::Kind::Login => flat::InKeyeditKind::Login,
+    }
+}
+
+pub(crate) fn in_keyedit_labels<'a>(
+    to: &mut To<'a>,
+    from: &key_edit::Labels,
+) -> WIPOffset<flat::InKeyeditLabels<'a>> {
+    let key_edit::Labels {
+        edit: its_edit,
+        websites: its_websites,
+        key: its_key,
+        add: its_add,
+        remove: its_remove,
+        cancel: its_cancel,
+        save_websites: its_save_websites,
+        replace: its_replace,
+        replace_key: its_replace_key,
+        saved: its_saved,
+        never_shown: its_never_shown,
+        current_websites: its_current_websites,
+    } = from;
+    let args = flat::InKeyeditLabelsArgs {
+        edit: Some(in_sentences_sentence(to, its_edit)),
+        websites: Some(in_sentences_sentence(to, its_websites)),
+        key: Some(in_sentences_sentence(to, its_key)),
+        add: Some(in_sentences_sentence(to, its_add)),
+        remove: Some(in_sentences_sentence(to, its_remove)),
+        cancel: Some(in_sentences_sentence(to, its_cancel)),
+        save_websites: Some(in_sentences_sentence(to, its_save_websites)),
+        replace: Some(in_sentences_sentence(to, its_replace)),
+        replace_key: Some(in_sentences_sentence(to, its_replace_key)),
+        saved: Some(in_sentences_sentence(to, its_saved)),
+        never_shown: Some(in_sentences_sentence(to, its_never_shown)),
+        current_websites: Some(in_sentences_sentence(to, its_current_websites)),
+    };
+    flat::InKeyeditLabels::create(to, &args)
+}
+
+pub(crate) fn in_keyedit_field<'a>(
+    to: &mut To<'a>,
+    from: &key_edit::Field,
+) -> WIPOffset<flat::InKeyeditField<'a>> {
+    let key_edit::Field {
+        text: its_text,
+        trouble: its_trouble,
+    } = from;
+    let args = flat::InKeyeditFieldArgs {
+        text: Some(to.create_string(its_text)),
+        trouble: match its_trouble {
+            Some(it) => Some(in_keyedit_field_trouble(to, it)),
+            None => None,
+        },
+    };
+    flat::InKeyeditField::create(to, &args)
+}
+
+pub(crate) fn in_keyedit_field_trouble<'a>(
+    to: &mut To<'a>,
+    from: &key_edit::FieldTrouble,
+) -> WIPOffset<flat::InKeyeditFieldTrouble<'a>> {
+    let mut args = flat::InKeyeditFieldTroubleArgs::default();
+    match from {
+        key_edit::FieldTrouble::Empty => {
+            args.variant = flat::InKeyeditFieldTroubleVariant::Empty;
+        }
+        key_edit::FieldTrouble::Address(its_address_trouble) => {
+            args.variant = flat::InKeyeditFieldTroubleVariant::Address;
+            args.address_trouble = in_keyedit_address_trouble(its_address_trouble);
+        }
+    }
+    flat::InKeyeditFieldTrouble::create(to, &args)
+}
+
+pub(crate) fn in_keyedit_address_trouble(
+    from: &key_edit::AddressTrouble,
+) -> flat::InKeyeditAddressTrouble {
+    match from {
+        key_edit::AddressTrouble::Space => flat::InKeyeditAddressTrouble::Space,
+        key_edit::AddressTrouble::NotSecure => flat::InKeyeditAddressTrouble::NotSecure,
+        key_edit::AddressTrouble::OtherScheme => flat::InKeyeditAddressTrouble::OtherScheme,
+        key_edit::AddressTrouble::UserName => flat::InKeyeditAddressTrouble::UserName,
+        key_edit::AddressTrouble::Question => flat::InKeyeditAddressTrouble::Question,
+        key_edit::AddressTrouble::Fragment => flat::InKeyeditAddressTrouble::Fragment,
+        key_edit::AddressTrouble::NotAName => flat::InKeyeditAddressTrouble::NotAName,
+        key_edit::AddressTrouble::TooLong => flat::InKeyeditAddressTrouble::TooLong,
+        key_edit::AddressTrouble::Star => flat::InKeyeditAddressTrouble::Star,
+        key_edit::AddressTrouble::PublicDomain => flat::InKeyeditAddressTrouble::PublicDomain,
+        key_edit::AddressTrouble::Port => flat::InKeyeditAddressTrouble::Port,
+        key_edit::AddressTrouble::NoPortHere => flat::InKeyeditAddressTrouble::NoPortHere,
+        key_edit::AddressTrouble::NoPortsYet => flat::InKeyeditAddressTrouble::NoPortsYet,
+        key_edit::AddressTrouble::UseTheName => flat::InKeyeditAddressTrouble::UseTheName,
+        key_edit::AddressTrouble::NumberForm => flat::InKeyeditAddressTrouble::NumberForm,
+        key_edit::AddressTrouble::NumberRefused => flat::InKeyeditAddressTrouble::NumberRefused,
+        key_edit::AddressTrouble::Twice => flat::InKeyeditAddressTrouble::Twice,
+    }
+}
+
+pub(crate) fn in_keyedit_button<'a>(
+    to: &mut To<'a>,
+    from: &key_edit::Button,
+) -> WIPOffset<flat::InKeyeditButton<'a>> {
+    let key_edit::Button {
+        blocked: its_blocked,
+        under_way: its_under_way,
+        last_try: its_last_try,
+        why: its_why,
+        lines: its_lines,
+    } = from;
+    let args = flat::InKeyeditButtonArgs {
+        blocked: match its_blocked {
+            Some(it) => Some(in_keyedit_blocked(to, it)),
+            None => None,
+        },
+        under_way: *its_under_way,
+        last_try: in_keyedit_said(its_last_try),
+        why: match its_why {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        lines: if its_lines.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_lines.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::InKeyeditButton::create(to, &args)
+}
+
+pub(crate) fn in_keyedit_blocked<'a>(
+    to: &mut To<'a>,
+    from: &key_edit::Blocked,
+) -> WIPOffset<flat::InKeyeditBlocked<'a>> {
+    let mut args = flat::InKeyeditBlockedArgs::default();
+    match from {
+        key_edit::Blocked::NothingChanged => {
+            args.variant = flat::InKeyeditBlockedVariant::NothingChanged;
+        }
+        key_edit::Blocked::SomethingWrong => {
+            args.variant = flat::InKeyeditBlockedVariant::SomethingWrong;
+        }
+        key_edit::Blocked::TheOtherIsUnderWay => {
+            args.variant = flat::InKeyeditBlockedVariant::TheOtherIsUnderWay;
+        }
+        key_edit::Blocked::UnderWay => {
+            args.variant = flat::InKeyeditBlockedVariant::UnderWay;
+        }
+        key_edit::Blocked::NoConnection => {
+            args.variant = flat::InKeyeditBlockedVariant::NoConnection;
+        }
+        key_edit::Blocked::NoChangesHere(its_no_changes) => {
+            args.variant = flat::InKeyeditBlockedVariant::NoChangesHere;
+            args.no_changes = in_keyedit_no_changes(its_no_changes);
+        }
+        key_edit::Blocked::WaitsForAnotherComputer => {
+            args.variant = flat::InKeyeditBlockedVariant::WaitsForAnotherComputer;
+        }
+        key_edit::Blocked::DifferentVersions => {
+            args.variant = flat::InKeyeditBlockedVariant::DifferentVersions;
+        }
+        key_edit::Blocked::NotEditable => {
+            args.variant = flat::InKeyeditBlockedVariant::NotEditable;
+        }
+        key_edit::Blocked::Gone => {
+            args.variant = flat::InKeyeditBlockedVariant::Gone;
+        }
+        key_edit::Blocked::Reading => {
+            args.variant = flat::InKeyeditBlockedVariant::Reading;
+        }
+        key_edit::Blocked::NotOpen => {
+            args.variant = flat::InKeyeditBlockedVariant::NotOpen;
+        }
+        key_edit::Blocked::Ended => {
+            args.variant = flat::InKeyeditBlockedVariant::Ended;
+        }
+    }
+    flat::InKeyeditBlocked::create(to, &args)
+}
+
+pub(crate) fn in_keyedit_no_changes(from: &key_edit::NoChanges) -> flat::InKeyeditNoChanges {
+    match from {
+        key_edit::NoChanges::Unsupported => flat::InKeyeditNoChanges::Unsupported,
+        key_edit::NoChanges::ReadOnly => flat::InKeyeditNoChanges::ReadOnly,
+        key_edit::NoChanges::Elsewhere => flat::InKeyeditNoChanges::Elsewhere,
+        key_edit::NoChanges::MissingSetup => flat::InKeyeditNoChanges::MissingSetup,
+    }
+}
+
+pub(crate) fn in_keyedit_said(from: &key_edit::Said) -> flat::InKeyeditSaid {
+    match from {
+        key_edit::Said::None => flat::InKeyeditSaid::None,
+        key_edit::Said::Done => flat::InKeyeditSaid::Done,
+        key_edit::Said::Changed => flat::InKeyeditSaid::Changed,
+        key_edit::Said::Missing => flat::InKeyeditSaid::Missing,
+        key_edit::Said::Declined => flat::InKeyeditSaid::Declined,
+        key_edit::Said::NotAnswered => flat::InKeyeditSaid::NotAnswered,
+        key_edit::Said::Refused => flat::InKeyeditSaid::Refused,
+        key_edit::Said::NotReached => flat::InKeyeditSaid::NotReached,
+        key_edit::Said::Unclear => flat::InKeyeditSaid::Unclear,
+        key_edit::Said::LeftUnclear => flat::InKeyeditSaid::LeftUnclear,
+    }
+}
+
+pub(crate) fn in_keyedit_coverage<'a>(
+    to: &mut To<'a>,
+    from: &key_edit::Coverage,
+) -> WIPOffset<flat::InKeyeditCoverage<'a>> {
+    let key_edit::Coverage {
+        permission: its_permission,
+        websites: its_websites,
+    } = from;
+    let args = flat::InKeyeditCoverageArgs {
+        permission: Some(to.create_string(its_permission)),
+        websites: if its_websites.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_websites.iter(), |to, it| {
+                to.create_string(it)
+            }))
+        },
+    };
+    flat::InKeyeditCoverage::create(to, &args)
 }
 
 pub(crate) fn in_secrets_service_page<'a>(
@@ -30482,6 +32338,7 @@ pub(crate) fn in_verify_sheet<'a>(
         scope: its_scope,
         ends_at: its_ends_at,
         stage: its_stage,
+        key_note: its_key_note,
         approve: its_approve,
         decline: its_decline,
         close: its_close,
@@ -30506,6 +32363,10 @@ pub(crate) fn in_verify_sheet<'a>(
         scope: in_verify_scope(its_scope),
         ends_at: its_ends_at.as_ref().map(|it| *it),
         stage: in_verify_stage(its_stage),
+        key_note: match its_key_note {
+            Some(it) => Some(in_approvalwords_heading(to, it)),
+            None => None,
+        },
         approve: Some(in_verify_approve(to, its_approve)),
         decline: in_verify_decline(its_decline),
         close: its_close.as_ref().map(|it| in_verify_close(it)),
@@ -30813,10 +32674,25 @@ pub(crate) fn in_features_folders_page<'a>(
         on: its_on,
         is_starting: its_is_starting,
         its: its_its,
+        words: its_words,
+        trouble: its_trouble,
+        row_troubles: its_row_troubles,
+        tapped_troubles: its_tapped_troubles,
     } = from;
-    let (last_its,) = match last {
-        Some(phone_all::FoldersPage { its: last_its, .. }) => (Some(last_its),),
-        _ => (None,),
+    let (last_its, last_words, last_row_troubles, last_tapped_troubles) = match last {
+        Some(phone_all::FoldersPage {
+            its: last_its,
+            words: last_words,
+            row_troubles: last_row_troubles,
+            tapped_troubles: last_tapped_troubles,
+            ..
+        }) => (
+            Some(last_its),
+            Some(last_words),
+            Some(last_row_troubles),
+            Some(last_tapped_troubles),
+        ),
+        _ => (None, None, None, None),
     };
     let args = flat::InFeaturesFoldersPageArgs {
         on: Some(computer_name(to, (&**its_on))),
@@ -30831,6 +32707,46 @@ pub(crate) fn in_features_folders_page<'a>(
             ))
         },
         its_same: last_its.is_some_and(|last| std::sync::Arc::ptr_eq(its_its, last)),
+        words: if last_words.is_some_and(|last| std::sync::Arc::ptr_eq(its_words, last)) {
+            None
+        } else {
+            Some(in_features_folders_words(to, (&**its_words)))
+        },
+        words_same: last_words.is_some_and(|last| std::sync::Arc::ptr_eq(its_words, last)),
+        trouble: match its_trouble {
+            Some(it) => Some(in_causes_trouble(to, (&**it))),
+            None => None,
+        },
+        row_troubles: if last_row_troubles
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_row_troubles, last))
+        {
+            None
+        } else {
+            if its_row_troubles.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_row_troubles.iter(), |to, it| {
+                    in_features_folder_row_trouble(to, it)
+                }))
+            }
+        },
+        row_troubles_same: last_row_troubles
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_row_troubles, last)),
+        tapped_troubles: if last_tapped_troubles
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_tapped_troubles, last))
+        {
+            None
+        } else {
+            if its_tapped_troubles.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_tapped_troubles.iter(), |to, it| {
+                    in_features_folder_tapped_trouble(to, it)
+                }))
+            }
+        },
+        tapped_troubles_same: last_tapped_troubles
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_tapped_troubles, last)),
     };
     flat::InFeaturesFoldersPage::create(to, &args)
 }
@@ -30851,6 +32767,7 @@ pub(crate) fn in_folders_page<'a>(
         tapped: its_tapped,
         was_changed: its_was_changed,
         sheet: its_sheet,
+        ..
     } = from;
     let (last_sheet,) = match last {
         Some(phone_folders::Page {
@@ -30907,6 +32824,7 @@ pub(crate) fn in_folders_row<'a>(
         path: its_path,
         state: its_state,
         why: its_why,
+        ..
     } = from;
     let args = flat::InFoldersRowArgs {
         key: Some(to.create_string(its_key.as_str())),
@@ -31014,6 +32932,7 @@ pub(crate) fn in_folders_tapped<'a>(
         name: its_name,
         path: its_path,
         state: its_state,
+        ..
     } = from;
     let args = flat::InFoldersTappedArgs {
         kind: in_folders_kind(its_kind),
@@ -31129,6 +33048,134 @@ pub(crate) fn in_folders_sheet_state(
     }
 }
 
+pub(crate) fn in_features_folders_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::FoldersWords,
+) -> WIPOffset<flat::InFeaturesFoldersWords<'a>> {
+    let phone_all::FoldersWords {
+        title: its_title,
+        warning: its_warning,
+        workspaces: its_workspaces,
+        projects: its_projects,
+        notes: its_notes,
+        retry: its_retry,
+        rows: its_rows,
+        tapped: its_tapped,
+        sheet: its_sheet,
+    } = from;
+    let args = flat::InFeaturesFoldersWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        warning: Some(in_sentences_sentence(to, its_warning)),
+        workspaces: Some(in_sentences_sentence(to, its_workspaces)),
+        projects: Some(in_sentences_sentence(to, its_projects)),
+        notes: if its_notes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_notes.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        retry: match its_retry {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                in_features_folder_row_words(to, it)
+            }))
+        },
+        tapped: if its_tapped.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_tapped.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        sheet: match its_sheet {
+            Some(it) => Some(in_features_folder_sheet_words(to, it)),
+            None => None,
+        },
+    };
+    flat::InFeaturesFoldersWords::create(to, &args)
+}
+
+pub(crate) fn in_features_folder_row_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::FolderRowWords,
+) -> WIPOffset<flat::InFeaturesFolderRowWords<'a>> {
+    let phone_all::FolderRowWords {
+        row: its_row,
+        state: its_state,
+        why: its_why,
+    } = from;
+    let args = flat::InFeaturesFolderRowWordsArgs {
+        row: Some(to.create_string(its_row.as_str())),
+        state: match its_state {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        why: match its_why {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InFeaturesFolderRowWords::create(to, &args)
+}
+
+pub(crate) fn in_features_folder_sheet_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::FolderSheetWords,
+) -> WIPOffset<flat::InFeaturesFolderSheetWords<'a>> {
+    let phone_all::FolderSheetWords {
+        title: its_title,
+        warning: its_warning,
+        status: its_status,
+        approve: its_approve,
+    } = from;
+    let args = flat::InFeaturesFolderSheetWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        warning: Some(in_sentences_sentence(to, its_warning)),
+        status: match its_status {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        approve: Some(in_sentences_sentence(to, its_approve)),
+    };
+    flat::InFeaturesFolderSheetWords::create(to, &args)
+}
+
+pub(crate) fn in_features_folder_row_trouble<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::FolderRowTrouble,
+) -> WIPOffset<flat::InFeaturesFolderRowTrouble<'a>> {
+    let phone_all::FolderRowTrouble {
+        row: its_row,
+        trouble: its_trouble,
+    } = from;
+    let args = flat::InFeaturesFolderRowTroubleArgs {
+        row: Some(to.create_string(its_row.as_str())),
+        trouble: Some(in_causes_trouble(to, its_trouble)),
+    };
+    flat::InFeaturesFolderRowTrouble::create(to, &args)
+}
+
+pub(crate) fn in_features_folder_tapped_trouble<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::FolderTappedTrouble,
+) -> WIPOffset<flat::InFeaturesFolderTappedTrouble<'a>> {
+    let phone_all::FolderTappedTrouble {
+        at: its_at,
+        trouble: its_trouble,
+    } = from;
+    let args = flat::InFeaturesFolderTappedTroubleArgs {
+        at: (*its_at as u64),
+        trouble: Some(in_causes_trouble(to, its_trouble)),
+    };
+    flat::InFeaturesFolderTappedTrouble::create(to, &args)
+}
+
 pub(crate) fn in_features_history_page<'a>(
     to: &mut To<'a>,
     from: &phone_all::HistoryPage,
@@ -31136,25 +33183,28 @@ pub(crate) fn in_features_history_page<'a>(
 ) -> WIPOffset<flat::InFeaturesHistoryPage<'a>> {
     let phone_all::HistoryPage {
         its: its_its,
+        words: its_words,
         answer: its_answer,
         question: its_question,
         faces: its_faces,
         troubles: its_troubles,
     } = from;
-    let (last_its, last_answer, last_faces, last_troubles) = match last {
+    let (last_its, last_words, last_answer, last_faces, last_troubles) = match last {
         Some(phone_all::HistoryPage {
             its: last_its,
+            words: last_words,
             answer: last_answer,
             faces: last_faces,
             troubles: last_troubles,
             ..
         }) => (
             Some(last_its),
+            Some(last_words),
             Some(last_answer),
             Some(last_faces),
             Some(last_troubles),
         ),
-        _ => (None, None, None, None),
+        _ => (None, None, None, None, None),
     };
     let args = flat::InFeaturesHistoryPageArgs {
         its: if last_its.is_some_and(|last| std::sync::Arc::ptr_eq(its_its, last)) {
@@ -31167,6 +33217,12 @@ pub(crate) fn in_features_history_page<'a>(
             ))
         },
         its_same: last_its.is_some_and(|last| std::sync::Arc::ptr_eq(its_its, last)),
+        words: if last_words.is_some_and(|last| std::sync::Arc::ptr_eq(its_words, last)) {
+            None
+        } else {
+            Some(in_features_history_words(to, (&**its_words)))
+        },
+        words_same: last_words.is_some_and(|last| std::sync::Arc::ptr_eq(its_words, last)),
         answer: if matches!((its_answer, last_answer), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
         {
             None
@@ -31199,7 +33255,9 @@ pub(crate) fn in_features_history_page<'a>(
             if its_troubles.is_empty() {
                 None
             } else {
-                Some(vector(to, its_troubles.iter(), |to, it| cause_on(to, it)))
+                Some(vector(to, its_troubles.iter(), |to, it| {
+                    in_features_history_trouble(to, it)
+                }))
             }
         },
         troubles_same: last_troubles.is_some_and(|last| std::sync::Arc::ptr_eq(its_troubles, last)),
@@ -31525,7 +33583,7 @@ pub(crate) fn in_history_entry_wording<'a>(
             None
         } else {
             Some(vector(to, its_texts.iter(), |to, it| {
-                pair_of_text_and_maybe_list_named170_in_order(to, (&it.0), (&it.1))
+                pair_of_text_and_maybe_list_named178_in_order(to, (&it.0), (&it.1))
             }))
         },
     };
@@ -31602,7 +33660,7 @@ pub(crate) fn in_history_missing<'a>(
         phone_history::Missing::NeedsUpdate => {
             args.variant = flat::InHistoryMissingVariant::NeedsUpdate;
         }
-        phone_history::Missing::Refused { code: its_code } => {
+        phone_history::Missing::Refused { code: its_code, .. } => {
             args.variant = flat::InHistoryMissingVariant::Refused;
             args.code = match its_code {
                 Some(it) => Some(to.create_string(it)),
@@ -31674,7 +33732,7 @@ pub(crate) fn in_history_deleting<'a>(
         phone_history::Deleting::NotKnown => {
             args.variant = flat::InHistoryDeletingVariant::NotKnown;
         }
-        phone_history::Deleting::Refused { code: its_code } => {
+        phone_history::Deleting::Refused { code: its_code, .. } => {
             args.variant = flat::InHistoryDeletingVariant::Refused;
             args.code = match its_code {
                 Some(it) => Some(to.create_string(it)),
@@ -31685,6 +33743,190 @@ pub(crate) fn in_history_deleting<'a>(
     flat::InHistoryDeleting::create(to, &args)
 }
 
+pub(crate) fn in_features_history_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::HistoryWords,
+) -> WIPOffset<flat::InFeaturesHistoryWords<'a>> {
+    let phone_all::HistoryWords {
+        title: its_title,
+        answered_by: its_answered_by,
+        by: its_by,
+        fonso: its_fonso,
+        all_fonsos: its_all_fonsos,
+        fonsos: its_fonsos,
+        empty: its_empty,
+        show_all: its_show_all,
+        older: its_older,
+        notes: its_notes,
+        pull: its_pull,
+        delete: its_delete,
+        deletions: its_deletions,
+        rows: its_rows,
+        question: its_question,
+    } = from;
+    let args = flat::InFeaturesHistoryWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        answered_by: Some(in_sentences_sentence(to, its_answered_by)),
+        by: if its_by.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_by.iter(), |to, it| {
+                pair_of_in_history_whose_and_in_sentences_sentence(to, (&it.0), (&it.1))
+            }))
+        },
+        fonso: Some(in_sentences_sentence(to, its_fonso)),
+        all_fonsos: Some(in_sentences_sentence(to, its_all_fonsos)),
+        fonsos: if its_fonsos.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_fonsos.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        empty: match its_empty {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        show_all: match its_show_all {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        older: match its_older {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        notes: if its_notes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_notes.iter(), |to, it| {
+                in_features_history_lines(to, it)
+            }))
+        },
+        pull: match its_pull {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        delete: if its_delete.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_delete.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        deletions: if its_deletions.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_deletions.iter(), |to, it| {
+                in_features_history_lines(to, it)
+            }))
+        },
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                in_features_history_row_words(to, (&**it))
+            }))
+        },
+        question: match its_question {
+            Some(it) => Some(in_features_history_question_words(to, it)),
+            None => None,
+        },
+    };
+    flat::InFeaturesHistoryWords::create(to, &args)
+}
+
+pub(crate) fn in_features_history_lines<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::HistoryLines,
+) -> WIPOffset<flat::InFeaturesHistoryLines<'a>> {
+    let phone_all::HistoryLines {
+        title: its_title,
+        text: its_text,
+    } = from;
+    let args = flat::InFeaturesHistoryLinesArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        text: match its_text {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InFeaturesHistoryLines::create(to, &args)
+}
+
+pub(crate) fn in_features_history_row_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::HistoryRowWords,
+) -> WIPOffset<flat::InFeaturesHistoryRowWords<'a>> {
+    let phone_all::HistoryRowWords {
+        title: its_title,
+        asker: its_asker,
+        answer: its_answer,
+        by: its_by,
+    } = from;
+    let args = flat::InFeaturesHistoryRowWordsArgs {
+        title: match its_title {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        asker: if its_asker.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_asker.iter(), |to, it| {
+                in_features_answer_byline(to, it)
+            }))
+        },
+        answer: match its_answer {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        by: Some(in_sentences_sentence(to, its_by)),
+    };
+    flat::InFeaturesHistoryRowWords::create(to, &args)
+}
+
+pub(crate) fn in_features_answer_byline<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::AnswerByline,
+) -> WIPOffset<flat::InFeaturesAnswerByline<'a>> {
+    let mut args = flat::InFeaturesAnswerBylineArgs::default();
+    match from {
+        phone_all::AnswerByline::Words {
+            sentence: its_sentence,
+        } => {
+            args.variant = flat::InFeaturesAnswerBylineVariant::Words;
+            args.sentence = Some(in_sentences_sentence(to, its_sentence));
+        }
+        phone_all::AnswerByline::AsWritten { text: its_text } => {
+            args.variant = flat::InFeaturesAnswerBylineVariant::AsWritten;
+            args.text = Some(to.create_string(its_text));
+        }
+    }
+    flat::InFeaturesAnswerByline::create(to, &args)
+}
+
+pub(crate) fn in_features_history_question_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::HistoryQuestionWords,
+) -> WIPOffset<flat::InFeaturesHistoryQuestionWords<'a>> {
+    let phone_all::HistoryQuestionWords {
+        title: its_title,
+        paragraphs: its_paragraphs,
+        button: its_button,
+    } = from;
+    let args = flat::InFeaturesHistoryQuestionWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        paragraphs: if its_paragraphs.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_paragraphs.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        button: Some(in_sentences_sentence(to, its_button)),
+    };
+    flat::InFeaturesHistoryQuestionWords::create(to, &args)
+}
+
 pub(crate) fn in_features_open_answer<'a>(
     to: &mut To<'a>,
     from: &phone_all::OpenAnswer,
@@ -31692,6 +33934,7 @@ pub(crate) fn in_features_open_answer<'a>(
     let phone_all::OpenAnswer {
         its: its_its,
         face: its_face,
+        words: its_words,
     } = from;
     let args = flat::InFeaturesOpenAnswerArgs {
         its: Some(in_history_answer(to, its_its)),
@@ -31699,6 +33942,7 @@ pub(crate) fn in_features_open_answer<'a>(
             Some(it) => Some(face(to, it)),
             None => None,
         },
+        words: Some(in_features_answer_words(to, its_words)),
     };
     flat::InFeaturesOpenAnswer::create(to, &args)
 }
@@ -31836,6 +34080,89 @@ pub(crate) fn in_history_detail<'a>(
     flat::InHistoryDetail::create(to, &args)
 }
 
+pub(crate) fn in_features_answer_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::AnswerWords,
+) -> WIPOffset<flat::InFeaturesAnswerWords<'a>> {
+    let phone_all::AnswerWords {
+        page: its_page,
+        title: its_title,
+        byline: its_byline,
+        allowed_heading: its_allowed_heading,
+        refused_heading: its_refused_heading,
+        heading: its_heading,
+        answer: its_answer,
+        moment: its_moment,
+        from: its_from,
+        verified: its_verified,
+        notes: its_notes,
+        permissions: its_permissions,
+    } = from;
+    let args = flat::InFeaturesAnswerWordsArgs {
+        page: Some(in_sentences_sentence(to, its_page)),
+        title: match its_title {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        byline: if its_byline.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_byline.iter(), |to, it| {
+                in_features_answer_byline(to, it)
+            }))
+        },
+        allowed_heading: match its_allowed_heading {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        refused_heading: match its_refused_heading {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        heading: Some(in_sentences_sentence(to, its_heading)),
+        answer: match its_answer {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        moment: Some(in_sentences_sentence(to, its_moment)),
+        from: Some(in_features_answer_fact(to, its_from)),
+        verified: match its_verified {
+            Some(it) => Some(in_features_answer_fact(to, it)),
+            None => None,
+        },
+        notes: if its_notes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_notes.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        permissions: if its_permissions.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_permissions.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::InFeaturesAnswerWords::create(to, &args)
+}
+
+pub(crate) fn in_features_answer_fact<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::AnswerFact,
+) -> WIPOffset<flat::InFeaturesAnswerFact<'a>> {
+    let phone_all::AnswerFact {
+        label: its_label,
+        value: its_value,
+    } = from;
+    let args = flat::InFeaturesAnswerFactArgs {
+        label: Some(in_sentences_sentence(to, its_label)),
+        value: Some(in_sentences_sentence(to, its_value)),
+    };
+    flat::InFeaturesAnswerFact::create(to, &args)
+}
+
 pub(crate) fn in_history_question<'a>(
     to: &mut To<'a>,
     from: &phone_history::Question,
@@ -31864,6 +34191,32 @@ pub(crate) fn in_features_face_of<'a>(
         face: Some(face(to, its_face)),
     };
     flat::InFeaturesFaceOf::create(to, &args)
+}
+
+pub(crate) fn in_features_history_trouble<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::HistoryTrouble,
+) -> WIPOffset<flat::InFeaturesHistoryTrouble<'a>> {
+    let phone_all::HistoryTrouble {
+        about: its_about,
+        computer: its_computer,
+        trouble: its_trouble,
+    } = from;
+    let args = flat::InFeaturesHistoryTroubleArgs {
+        about: in_features_about_history(its_about),
+        computer: Some(to.create_string(its_computer.as_str())),
+        trouble: Some(in_causes_trouble(to, its_trouble)),
+    };
+    flat::InFeaturesHistoryTrouble::create(to, &args)
+}
+
+pub(crate) fn in_features_about_history(
+    from: &phone_all::AboutHistory,
+) -> flat::InFeaturesAboutHistory {
+    match from {
+        phone_all::AboutHistory::Note => flat::InFeaturesAboutHistory::Note,
+        phone_all::AboutHistory::Deletion => flat::InFeaturesAboutHistory::Deletion,
+    }
 }
 
 pub(crate) fn in_features_profile_page<'a>(
@@ -33541,6 +35894,7 @@ pub(crate) fn in_features_setup_page<'a>(
         models: its_models,
         models_trouble: its_models_trouble,
         refused: its_refused,
+        stopped_explanation: its_stopped_explanation,
     } = from;
     let (last_its, last_faces, last_models, last_refused) = match last {
         Some(phone_all::SetupPage {
@@ -33622,6 +35976,10 @@ pub(crate) fn in_features_setup_page<'a>(
             }
         },
         refused_same: last_refused.is_some_and(|last| std::sync::Arc::ptr_eq(its_refused, last)),
+        stopped_explanation: match its_stopped_explanation {
+            Some(it) => Some(in_setup_move_explanation(to, it)),
+            None => None,
+        },
     };
     flat::InFeaturesSetupPage::create(to, &args)
 }
@@ -34875,6 +37233,24 @@ pub(crate) fn in_setup_refused(from: &phone_setup::Refused) -> flat::InSetupRefu
     }
 }
 
+pub(crate) fn in_setup_move_explanation<'a>(
+    to: &mut To<'a>,
+    from: &phone_setup::MoveExplanation,
+) -> WIPOffset<flat::InSetupMoveExplanation<'a>> {
+    let phone_setup::MoveExplanation {
+        says: its_says,
+        help: its_help,
+    } = from;
+    let args = flat::InSetupMoveExplanationArgs {
+        says: Some(in_sentences_sentence(to, its_says)),
+        help: match its_help {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InSetupMoveExplanation::create(to, &args)
+}
+
 pub(crate) fn in_features_journey_page<'a>(
     to: &mut To<'a>,
     from: &phone_all::JourneyPage,
@@ -35691,21 +38067,38 @@ pub(crate) fn in_features_automations_page<'a>(
         change_explanations: its_change_explanations,
         longest_search: its_longest_search,
         fonsos: its_fonsos,
+        reviews: its_reviews,
+        held: its_held,
+        held_groups: its_held_groups,
     } = from;
-    let (last_lines, last_facts, last_sheet, last_fonsos) = match last {
+    let (
+        last_lines,
+        last_facts,
+        last_sheet,
+        last_fonsos,
+        last_reviews,
+        last_held,
+        last_held_groups,
+    ) = match last {
         Some(phone_all::AutomationsPage {
             lines: last_lines,
             facts: last_facts,
             sheet: last_sheet,
             fonsos: last_fonsos,
+            reviews: last_reviews,
+            held: last_held,
+            held_groups: last_held_groups,
             ..
         }) => (
             Some(last_lines),
             Some(last_facts),
             Some(last_sheet),
             Some(last_fonsos),
+            Some(last_reviews),
+            Some(last_held),
+            Some(last_held_groups),
         ),
-        _ => (None, None, None, None),
+        _ => (None, None, None, None, None, None, None),
     };
     let args = flat::InFeaturesAutomationsPageArgs {
         view: Some(in_automations_view(to, its_view)),
@@ -35777,6 +38170,45 @@ pub(crate) fn in_features_automations_page<'a>(
             }
         },
         fonsos_same: last_fonsos.is_some_and(|last| std::sync::Arc::ptr_eq(its_fonsos, last)),
+        reviews: if last_reviews.is_some_and(|last| std::sync::Arc::ptr_eq(its_reviews, last)) {
+            None
+        } else {
+            if its_reviews.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_reviews.iter(), |to, it| {
+                    in_features_review_page(to, it)
+                }))
+            }
+        },
+        reviews_same: last_reviews.is_some_and(|last| std::sync::Arc::ptr_eq(its_reviews, last)),
+        held: if last_held.is_some_and(|last| std::sync::Arc::ptr_eq(its_held, last)) {
+            None
+        } else {
+            if its_held.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_held.iter(), |to, it| {
+                    in_features_held_automation(to, it)
+                }))
+            }
+        },
+        held_same: last_held.is_some_and(|last| std::sync::Arc::ptr_eq(its_held, last)),
+        held_groups: if last_held_groups
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_held_groups, last))
+        {
+            None
+        } else {
+            if its_held_groups.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_held_groups.iter(), |to, it| {
+                    in_features_held_group(to, it)
+                }))
+            }
+        },
+        held_groups_same: last_held_groups
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_held_groups, last)),
     };
     flat::InFeaturesAutomationsPage::create(to, &args)
 }
@@ -36848,6 +39280,14 @@ pub(crate) fn in_automations_param_kind<'a>(
             args.variant = flat::InAutomationsParamKindVariant::Moment;
             args.within = its_within.as_ref().map(|it| *it);
         }
+        phone_automations::ParamKind::Duration {
+            min: its_min,
+            max: its_max,
+        } => {
+            args.variant = flat::InAutomationsParamKindVariant::Duration;
+            args.duration_min = Some(in_automations_duration_bound(to, its_min));
+            args.duration_max = Some(in_automations_duration_bound(to, its_max));
+        }
         phone_automations::ParamKind::Other { word: its_word } => {
             args.variant = flat::InAutomationsParamKindVariant::Other;
             args.word = match its_word {
@@ -36857,6 +39297,32 @@ pub(crate) fn in_automations_param_kind<'a>(
         }
     }
     flat::InAutomationsParamKind::create(to, &args)
+}
+
+pub(crate) fn in_automations_duration_bound<'a>(
+    to: &mut To<'a>,
+    from: &phone_automations::DurationBound,
+) -> WIPOffset<flat::InAutomationsDurationBound<'a>> {
+    let phone_automations::DurationBound {
+        count: its_count,
+        unit: its_unit,
+    } = from;
+    let args = flat::InAutomationsDurationBoundArgs {
+        count: *its_count,
+        unit: in_automations_duration_unit(its_unit),
+    };
+    flat::InAutomationsDurationBound::create(to, &args)
+}
+
+pub(crate) fn in_automations_duration_unit(
+    from: &phone_automations::DurationUnit,
+) -> flat::InAutomationsDurationUnit {
+    match from {
+        phone_automations::DurationUnit::Seconds => flat::InAutomationsDurationUnit::Seconds,
+        phone_automations::DurationUnit::Minutes => flat::InAutomationsDurationUnit::Minutes,
+        phone_automations::DurationUnit::Hours => flat::InAutomationsDurationUnit::Hours,
+        phone_automations::DurationUnit::Days => flat::InAutomationsDurationUnit::Days,
+    }
 }
 
 pub(crate) fn in_automations_note<'a>(
@@ -37491,10 +39957,15 @@ pub(crate) fn in_features_automation_refusal<'a>(
     let phone_all::AutomationRefusal {
         key: its_key,
         trouble: its_trouble,
+        approval: its_approval,
     } = from;
     let args = flat::InFeaturesAutomationRefusalArgs {
         key: Some(in_automations_automation_key(to, its_key)),
         trouble: Some(in_causes_trouble(to, its_trouble)),
+        approval: match its_approval {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
     };
     flat::InFeaturesAutomationRefusal::create(to, &args)
 }
@@ -37515,6 +39986,7 @@ pub(crate) fn fonso<'a>(
         project_id: its_project_id,
         leads: its_leads,
         row: its_row,
+        pause: its_pause,
         next_model: its_next_model,
         ..
     } = from;
@@ -37543,6 +40015,10 @@ pub(crate) fn fonso<'a>(
         leads: *its_leads,
         row: match its_row {
             Some(it) => Some(fleet_row(to, (&**it))),
+            None => None,
+        },
+        pause: match its_pause {
+            Some(it) => Some(pause_words(to, it)),
             None => None,
         },
         next_model: match its_next_model {
@@ -37662,6 +40138,7 @@ pub(crate) fn fleet_row<'a>(
         held: its_held,
         last_turn_failed: its_last_turn_failed,
         left_out: its_left_out,
+        ..
     } = from;
     let args = flat::FleetRowArgs {
         agent_id: Some(to.create_string(its_agent_id)),
@@ -38237,12 +40714,17 @@ pub(crate) fn held<'a>(to: &mut To<'a>, from: &phone_wire::Held) -> WIPOffset<fl
         code: its_code,
         text: its_text,
         card_id: its_card_id,
+        admission_reason: its_admission_reason,
     } = from;
     let args = flat::HeldArgs {
         state: Some(held_state(to, its_state)),
         code: Some(to.create_string(its_code)),
         text: Some(to.create_string(its_text)),
         card_id: match its_card_id {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        admission_reason: match its_admission_reason {
             Some(it) => Some(to.create_string(it)),
             None => None,
         },
@@ -38345,6 +40827,283 @@ pub(crate) fn stand_in<'a>(
     flat::StandIn::create(to, &args)
 }
 
+pub(crate) fn in_features_review_page<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::ReviewPage,
+) -> WIPOffset<flat::InFeaturesReviewPage<'a>> {
+    let phone_all::ReviewPage {
+        computer: its_computer,
+        seen: its_seen,
+        notice: its_notice,
+        card: its_card,
+    } = from;
+    let args = flat::InFeaturesReviewPageArgs {
+        computer: Some(to.create_string(its_computer.as_str())),
+        seen: its_seen.as_ref().map(|it| *it),
+        notice: match its_notice {
+            Some(it) => Some(in_features_review_notice(to, it)),
+            None => None,
+        },
+        card: match its_card {
+            Some(it) => Some(in_features_review_card(to, it)),
+            None => None,
+        },
+    };
+    flat::InFeaturesReviewPage::create(to, &args)
+}
+
+pub(crate) fn in_features_review_notice<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::ReviewNotice,
+) -> WIPOffset<flat::InFeaturesReviewNotice<'a>> {
+    let phone_all::ReviewNotice {
+        kind: its_kind,
+        text: its_text,
+        causes: its_causes,
+        check_again: its_check_again,
+    } = from;
+    let args = flat::InFeaturesReviewNoticeArgs {
+        kind: in_features_review_notice_kind(its_kind),
+        text: Some(in_sentences_sentence(to, its_text)),
+        causes: if its_causes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_causes.iter(), |to, it| {
+                in_causes_trouble(to, it)
+            }))
+        },
+        check_again: match its_check_again {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InFeaturesReviewNotice::create(to, &args)
+}
+
+pub(crate) fn in_features_review_notice_kind(
+    from: &phone_all::ReviewNoticeKind,
+) -> flat::InFeaturesReviewNoticeKind {
+    match from {
+        phone_all::ReviewNoticeKind::UnderWay => flat::InFeaturesReviewNoticeKind::UnderWay,
+        phone_all::ReviewNoticeKind::Recorded => flat::InFeaturesReviewNoticeKind::Recorded,
+        phone_all::ReviewNoticeKind::Attention => flat::InFeaturesReviewNoticeKind::Attention,
+    }
+}
+
+pub(crate) fn in_features_review_card<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::ReviewCard,
+) -> WIPOffset<flat::InFeaturesReviewCard<'a>> {
+    let phone_all::ReviewCard {
+        heading: its_heading,
+        intro: its_intro,
+        can_go_on: its_can_go_on,
+        reminders: its_reminders,
+        can_open: its_can_open,
+        buttons: its_buttons,
+        can_press: its_can_press,
+        sending: its_sending,
+        advice: its_advice,
+        detail: its_detail,
+    } = from;
+    let args = flat::InFeaturesReviewCardArgs {
+        heading: Some(in_sentences_sentence(to, its_heading)),
+        intro: match its_intro {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        can_go_on: Some(in_features_review_link(to, its_can_go_on)),
+        reminders: Some(in_features_review_link(to, its_reminders)),
+        can_open: *its_can_open,
+        buttons: if its_buttons.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_buttons.iter(), |to, it| {
+                in_features_review_button(to, it)
+            }))
+        },
+        can_press: *its_can_press,
+        sending: its_sending.as_ref().map(|it| in_features_review_action(it)),
+        advice: match its_advice {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        detail: match its_detail {
+            Some(it) => Some(in_features_review_detail(to, it)),
+            None => None,
+        },
+    };
+    flat::InFeaturesReviewCard::create(to, &args)
+}
+
+pub(crate) fn in_features_review_link<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::ReviewLink,
+) -> WIPOffset<flat::InFeaturesReviewLink<'a>> {
+    let phone_all::ReviewLink {
+        label: its_label,
+        count: its_count,
+    } = from;
+    let args = flat::InFeaturesReviewLinkArgs {
+        label: Some(in_sentences_sentence(to, its_label)),
+        count: *its_count,
+    };
+    flat::InFeaturesReviewLink::create(to, &args)
+}
+
+pub(crate) fn in_features_review_button<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::ReviewButton,
+) -> WIPOffset<flat::InFeaturesReviewButton<'a>> {
+    let phone_all::ReviewButton {
+        label: its_label,
+        action: its_action,
+    } = from;
+    let args = flat::InFeaturesReviewButtonArgs {
+        label: Some(in_sentences_sentence(to, its_label)),
+        action: in_features_review_action(its_action),
+    };
+    flat::InFeaturesReviewButton::create(to, &args)
+}
+
+pub(crate) fn in_features_review_action(
+    from: &phone_all::ReviewAction,
+) -> flat::InFeaturesReviewAction {
+    match from {
+        phone_all::ReviewAction::Refresh => flat::InFeaturesReviewAction::Refresh,
+        phone_all::ReviewAction::Check => flat::InFeaturesReviewAction::Check,
+        phone_all::ReviewAction::CanGoOn => flat::InFeaturesReviewAction::CanGoOn,
+        phone_all::ReviewAction::Reminders => flat::InFeaturesReviewAction::Reminders,
+        phone_all::ReviewAction::MoreReminders => flat::InFeaturesReviewAction::MoreReminders,
+        phone_all::ReviewAction::SwitchBackOn => flat::InFeaturesReviewAction::SwitchBackOn,
+        phone_all::ReviewAction::KeepOff => flat::InFeaturesReviewAction::KeepOff,
+    }
+}
+
+pub(crate) fn in_features_review_detail<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::ReviewDetail,
+) -> WIPOffset<flat::InFeaturesReviewDetail<'a>> {
+    let mut args = flat::InFeaturesReviewDetailArgs::default();
+    match from {
+        phone_all::ReviewDetail::CanGoOn {
+            title: its_title,
+            intro: its_intro,
+            rows: its_rows,
+            incomplete: its_incomplete,
+        } => {
+            args.variant = flat::InFeaturesReviewDetailVariant::CanGoOn;
+            args.title = Some(in_sentences_sentence(to, its_title));
+            args.intro = Some(in_sentences_sentence(to, its_intro));
+            args.rows = if its_rows.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_rows.iter(), |to, it| {
+                    in_automations_card(to, it, None)
+                }))
+            };
+            args.incomplete = match its_incomplete {
+                Some(it) => Some(in_sentences_sentence(to, it)),
+                None => None,
+            };
+        }
+        phone_all::ReviewDetail::Reminders {
+            title: its_title,
+            intro: its_intro,
+            rows: its_rows,
+            is_reading: its_is_reading,
+            can_read_more: its_can_read_more,
+            incomplete: its_incomplete,
+        } => {
+            args.variant = flat::InFeaturesReviewDetailVariant::Reminders;
+            args.title = Some(in_sentences_sentence(to, its_title));
+            args.intro = Some(in_sentences_sentence(to, its_intro));
+            args.reminders_rows = if its_rows.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_rows.iter(), |to, it| {
+                    in_features_review_reminder(to, it)
+                }))
+            };
+            args.is_reading = *its_is_reading;
+            args.can_read_more = *its_can_read_more;
+            args.incomplete = match its_incomplete {
+                Some(it) => Some(in_sentences_sentence(to, it)),
+                None => None,
+            };
+        }
+    }
+    flat::InFeaturesReviewDetail::create(to, &args)
+}
+
+pub(crate) fn in_features_review_reminder<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::ReviewReminder,
+) -> WIPOffset<flat::InFeaturesReviewReminder<'a>> {
+    let phone_all::ReviewReminder {
+        fonso: its_fonso,
+        heading: its_heading,
+        text: its_text,
+        outcome: its_outcome,
+    } = from;
+    let args = flat::InFeaturesReviewReminderArgs {
+        fonso: match its_fonso {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+        heading: match its_heading {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        text: match its_text {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        outcome: Some(in_sentences_sentence(to, its_outcome)),
+    };
+    flat::InFeaturesReviewReminder::create(to, &args)
+}
+
+pub(crate) fn in_features_held_automation<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::HeldAutomation,
+) -> WIPOffset<flat::InFeaturesHeldAutomation<'a>> {
+    let phone_all::HeldAutomation {
+        key: its_key,
+        label: its_label,
+        causes: its_causes,
+        is_on_card: its_is_on_card,
+    } = from;
+    let args = flat::InFeaturesHeldAutomationArgs {
+        key: Some(in_automations_automation_key(to, its_key)),
+        label: Some(in_sentences_sentence(to, its_label)),
+        causes: if its_causes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_causes.iter(), |to, it| {
+                in_causes_trouble(to, it)
+            }))
+        },
+        is_on_card: *its_is_on_card,
+    };
+    flat::InFeaturesHeldAutomation::create(to, &args)
+}
+
+pub(crate) fn in_features_held_group<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::HeldGroup,
+) -> WIPOffset<flat::InFeaturesHeldGroup<'a>> {
+    let phone_all::HeldGroup {
+        key: its_key,
+        label: its_label,
+    } = from;
+    let args = flat::InFeaturesHeldGroupArgs {
+        key: Some(in_automations_group_key(to, its_key)),
+        label: Some(in_sentences_sentence(to, its_label)),
+    };
+    flat::InFeaturesHeldGroup::create(to, &args)
+}
+
 pub(crate) fn in_features_project_page<'a>(
     to: &mut To<'a>,
     from: &phone_all::ProjectPage,
@@ -38354,14 +41113,16 @@ pub(crate) fn in_features_project_page<'a>(
         page: its_page,
         mark: its_mark,
         fonsos: its_fonsos,
+        words: its_words,
     } = from;
-    let (last_page, last_fonsos) = match last {
+    let (last_page, last_fonsos, last_words) = match last {
         Some(phone_all::ProjectPage {
             page: last_page,
             fonsos: last_fonsos,
+            words: last_words,
             ..
-        }) => (Some(last_page), Some(last_fonsos)),
-        _ => (None, None),
+        }) => (Some(last_page), Some(last_fonsos), Some(last_words)),
+        _ => (None, None, None),
     };
     let args = flat::InFeaturesProjectPageArgs {
         page: if last_page.is_some_and(|last| std::sync::Arc::ptr_eq(its_page, last)) {
@@ -38384,6 +41145,12 @@ pub(crate) fn in_features_project_page<'a>(
             }
         },
         fonsos_same: last_fonsos.is_some_and(|last| std::sync::Arc::ptr_eq(its_fonsos, last)),
+        words: if last_words.is_some_and(|last| std::sync::Arc::ptr_eq(its_words, last)) {
+            None
+        } else {
+            Some(in_features_project_words(to, (&**its_words)))
+        },
+        words_same: last_words.is_some_and(|last| std::sync::Arc::ptr_eq(its_words, last)),
     };
     flat::InFeaturesProjectPage::create(to, &args)
 }
@@ -38963,6 +41730,315 @@ pub(crate) fn in_project_refusal(from: &phone_project::Refusal) -> flat::InProje
         phone_project::Refusal::NotAllowed => flat::InProjectRefusal::NotAllowed,
         phone_project::Refusal::Other => flat::InProjectRefusal::Other,
     }
+}
+
+pub(crate) fn in_features_project_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::ProjectWords,
+) -> WIPOffset<flat::InFeaturesProjectWords<'a>> {
+    let phone_all::ProjectWords {
+        page: its_page,
+        kinds: its_kinds,
+        packs: its_packs,
+        sheet: its_sheet,
+        roles: its_roles,
+    } = from;
+    let args = flat::InFeaturesProjectWordsArgs {
+        page: Some(in_packagewords_project_says(to, its_page)),
+        kinds: match its_kinds {
+            Some(it) => Some(in_packagewords_list_says(to, it)),
+            None => None,
+        },
+        packs: match its_packs {
+            Some(it) => Some(in_packagewords_list_says(to, it)),
+            None => None,
+        },
+        sheet: match its_sheet {
+            Some(it) => Some(in_packagewords_sheet_says(to, it)),
+            None => None,
+        },
+        roles: if its_roles.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_roles.iter(), |to, it| {
+                pair_of_fonso_id_and_in_sentences_sentence(to, (&it.0), (&it.1))
+            }))
+        },
+    };
+    flat::InFeaturesProjectWords::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_project_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::project::PageSays,
+) -> WIPOffset<flat::InPackagewordsProjectSays<'a>> {
+    let package_words::project::PageSays {
+        title: its_title,
+        gone: its_gone,
+        kind: its_kind,
+        pack: its_pack,
+        change: its_change,
+        only_there: its_only_there,
+        back: its_back,
+        status: its_status,
+        folders: its_folders,
+        fonsos: its_fonsos,
+    } = from;
+    let args = flat::InPackagewordsProjectSaysArgs {
+        title: Some(in_packagewords_line(to, its_title)),
+        gone: match its_gone {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        kind: Some(in_packagewords_kind_says(to, its_kind)),
+        pack: Some(in_packagewords_pack_says(to, its_pack)),
+        change: Some(in_sentences_sentence(to, its_change)),
+        only_there: match its_only_there {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        back: match its_back {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        status: match its_status {
+            Some(it) => Some(pair_of_in_sentences_sentence_and_in_sentences_sentence(
+                to,
+                (&it.0),
+                (&it.1),
+            )),
+            None => None,
+        },
+        folders: Some(pair_of_in_sentences_sentence_and_maybe_named14(
+            to,
+            (&its_folders.0),
+            (&its_folders.1),
+        )),
+        fonsos: Some(pair_of_in_sentences_sentence_and_maybe_named14(
+            to,
+            (&its_fonsos.0),
+            (&its_fonsos.1),
+        )),
+    };
+    flat::InPackagewordsProjectSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_line<'a>(
+    to: &mut To<'a>,
+    from: &package_words::Line,
+) -> WIPOffset<flat::InPackagewordsLine<'a>> {
+    let mut args = flat::InPackagewordsLineArgs::default();
+    match from {
+        package_words::Line::Ours(its_sentence) => {
+            args.variant = flat::InPackagewordsLineVariant::Ours;
+            args.sentence = Some(in_sentences_sentence(to, its_sentence));
+        }
+        package_words::Line::Own(its_text) => {
+            args.variant = flat::InPackagewordsLineVariant::Own;
+            args.text = Some(to.create_string(its_text));
+        }
+        package_words::Line::Prose(its_prose) => {
+            args.variant = flat::InPackagewordsLineVariant::Prose;
+            args.prose = Some(in_install_prose(to, its_prose));
+        }
+    }
+    flat::InPackagewordsLine::create(to, &args)
+}
+
+pub(crate) fn in_install_prose<'a>(
+    to: &mut To<'a>,
+    from: &phone_install::Prose,
+) -> WIPOffset<flat::InInstallProse<'a>> {
+    let phone_install::Prose {
+        paragraphs: its_paragraphs,
+    } = from;
+    let args = flat::InInstallProseArgs {
+        paragraphs: if its_paragraphs.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_paragraphs.iter(), |to, it| {
+                in_approval_paragraph(to, it)
+            }))
+        },
+    };
+    flat::InInstallProse::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_kind_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::project::KindSays,
+) -> WIPOffset<flat::InPackagewordsKindSays<'a>> {
+    let package_words::project::KindSays {
+        label: its_label,
+        value: its_value,
+        note: its_note,
+    } = from;
+    let args = flat::InPackagewordsKindSaysArgs {
+        label: Some(in_sentences_sentence(to, its_label)),
+        value: Some(in_packagewords_line(to, its_value)),
+        note: match its_note {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsKindSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_pack_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::project::PackSays,
+) -> WIPOffset<flat::InPackagewordsPackSays<'a>> {
+    let package_words::project::PackSays {
+        label: its_label,
+        value: its_value,
+        by: its_by,
+        notes: its_notes,
+    } = from;
+    let args = flat::InPackagewordsPackSaysArgs {
+        label: Some(in_sentences_sentence(to, its_label)),
+        value: Some(in_packagewords_line(to, its_value)),
+        by: match its_by {
+            Some(it) => Some(in_packagewords_by(to, it)),
+            None => None,
+        },
+        notes: if its_notes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_notes.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::InPackagewordsPackSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_by<'a>(
+    to: &mut To<'a>,
+    from: &package_words::By,
+) -> WIPOffset<flat::InPackagewordsBy<'a>> {
+    let package_words::By {
+        name: its_name,
+        certified: its_certified,
+    } = from;
+    let args = flat::InPackagewordsByArgs {
+        name: Some(in_packagewords_line(to, its_name)),
+        certified: match its_certified {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsBy::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_list_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::project::ListSays,
+) -> WIPOffset<flat::InPackagewordsListSays<'a>> {
+    let package_words::project::ListSays {
+        title: its_title,
+        note: its_note,
+        choices: its_choices,
+        cancel: its_cancel,
+    } = from;
+    let args = flat::InPackagewordsListSaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        note: Some(in_sentences_sentence(to, its_note)),
+        choices: if its_choices.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_choices.iter(), |to, it| {
+                in_packagewords_choice_says(to, it)
+            }))
+        },
+        cancel: Some(in_sentences_sentence(to, its_cancel)),
+    };
+    flat::InPackagewordsListSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_choice_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::project::ChoiceSays,
+) -> WIPOffset<flat::InPackagewordsChoiceSays<'a>> {
+    let package_words::project::ChoiceSays {
+        title: its_title,
+        name: its_name,
+        by: its_by,
+        summary: its_summary,
+        notes: its_notes,
+    } = from;
+    let args = flat::InPackagewordsChoiceSaysArgs {
+        title: Some(in_packagewords_line(to, its_title)),
+        name: match its_name {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+        by: match its_by {
+            Some(it) => Some(in_packagewords_by(to, it)),
+            None => None,
+        },
+        summary: match its_summary {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+        notes: if its_notes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_notes.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::InPackagewordsChoiceSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_sheet_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::project::SheetSays,
+) -> WIPOffset<flat::InPackagewordsSheetSays<'a>> {
+    let package_words::project::SheetSays {
+        title: its_title,
+        pack: its_pack,
+        name: its_name,
+        meaning: its_meaning,
+        state: its_state,
+        is_busy: its_is_busy,
+        yes: its_yes,
+        check: its_check,
+        close: its_close,
+    } = from;
+    let args = flat::InPackagewordsSheetSaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        pack: match its_pack {
+            Some(it) => Some(in_packagewords_pack_says(to, it)),
+            None => None,
+        },
+        name: match its_name {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+        meaning: if its_meaning.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_meaning.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        state: match its_state {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        is_busy: *its_is_busy,
+        yes: match its_yes {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        check: match its_check {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        close: Some(in_sentences_sentence(to, its_close)),
+    };
+    flat::InPackagewordsSheetSays::create(to, &args)
 }
 
 pub(crate) fn in_features_makeup_page<'a>(
@@ -41620,6 +44696,7 @@ pub(crate) fn in_notices_page<'a>(
     let phone_notices::Page {
         rows: its_rows,
         first_unread: its_first_unread,
+        read_all: its_read_all,
         more: its_more,
         loading: its_loading,
         muted: its_muted,
@@ -41628,23 +44705,26 @@ pub(crate) fn in_notices_page<'a>(
         open: its_open,
         told: its_told,
     } = from;
-    let (last_rows, last_first_unread, last_muted, last_unread_from, last_open) = match last {
-        Some(phone_notices::Page {
-            rows: last_rows,
-            first_unread: last_first_unread,
-            muted: last_muted,
-            unread_from: last_unread_from,
-            open: last_open,
-            ..
-        }) => (
-            Some(last_rows),
-            Some(last_first_unread),
-            Some(last_muted),
-            Some(last_unread_from),
-            Some(last_open),
-        ),
-        _ => (None, None, None, None, None),
-    };
+    let (last_rows, last_first_unread, last_read_all, last_muted, last_unread_from, last_open) =
+        match last {
+            Some(phone_notices::Page {
+                rows: last_rows,
+                first_unread: last_first_unread,
+                read_all: last_read_all,
+                muted: last_muted,
+                unread_from: last_unread_from,
+                open: last_open,
+                ..
+            }) => (
+                Some(last_rows),
+                Some(last_first_unread),
+                Some(last_read_all),
+                Some(last_muted),
+                Some(last_unread_from),
+                Some(last_open),
+            ),
+            _ => (None, None, None, None, None, None),
+        };
     let args = flat::InNoticesPageArgs {
         rows: if last_rows.is_some_and(|last| std::sync::Arc::ptr_eq(its_rows, last)) {
             None
@@ -41673,6 +44753,18 @@ pub(crate) fn in_notices_page<'a>(
         },
         first_unread_same: last_first_unread
             .is_some_and(|last| std::sync::Arc::ptr_eq(its_first_unread, last)),
+        read_all: if last_read_all.is_some_and(|last| std::sync::Arc::ptr_eq(its_read_all, last)) {
+            None
+        } else {
+            if its_read_all.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_read_all.iter(), |to, it| {
+                    in_notices_read_up_to(to, it)
+                }))
+            }
+        },
+        read_all_same: last_read_all.is_some_and(|last| std::sync::Arc::ptr_eq(its_read_all, last)),
         more: *its_more,
         loading: *its_loading,
         muted: if last_muted.is_some_and(|last| std::sync::Arc::ptr_eq(its_muted, last)) {
@@ -41925,6 +45017,21 @@ pub(crate) fn in_notices_leads_to<'a>(
         }
     }
     flat::InNoticesLeadsTo::create(to, &args)
+}
+
+pub(crate) fn in_notices_read_up_to<'a>(
+    to: &mut To<'a>,
+    from: &phone_notices::ReadUpTo,
+) -> WIPOffset<flat::InNoticesReadUpTo<'a>> {
+    let phone_notices::ReadUpTo {
+        computer: its_computer,
+        through: its_through,
+    } = from;
+    let args = flat::InNoticesReadUpToArgs {
+        computer: Some(to.create_string(its_computer.as_str())),
+        through: *its_through,
+    };
+    flat::InNoticesReadUpTo::create(to, &args)
 }
 
 pub(crate) fn in_notices_muted<'a>(
@@ -43614,29 +46721,40 @@ pub(crate) fn in_features_catalog_page<'a>(
         pictures: its_pictures,
         faces: its_faces,
         computers: its_computers,
+        words: its_words,
     } = from;
-    let (last_list, last_package, last_sheet, last_text, last_pictures, last_faces, last_computers) =
-        match last {
-            Some(phone_all::CatalogPage {
-                list: last_list,
-                package: last_package,
-                sheet: last_sheet,
-                text: last_text,
-                pictures: last_pictures,
-                faces: last_faces,
-                computers: last_computers,
-                ..
-            }) => (
-                Some(last_list),
-                Some(last_package),
-                Some(last_sheet),
-                Some(last_text),
-                Some(last_pictures),
-                Some(last_faces),
-                Some(last_computers),
-            ),
-            _ => (None, None, None, None, None, None, None),
-        };
+    let (
+        last_list,
+        last_package,
+        last_sheet,
+        last_text,
+        last_pictures,
+        last_faces,
+        last_computers,
+        last_words,
+    ) = match last {
+        Some(phone_all::CatalogPage {
+            list: last_list,
+            package: last_package,
+            sheet: last_sheet,
+            text: last_text,
+            pictures: last_pictures,
+            faces: last_faces,
+            computers: last_computers,
+            words: last_words,
+            ..
+        }) => (
+            Some(last_list),
+            Some(last_package),
+            Some(last_sheet),
+            Some(last_text),
+            Some(last_pictures),
+            Some(last_faces),
+            Some(last_computers),
+            Some(last_words),
+        ),
+        _ => (None, None, None, None, None, None, None, None),
+    };
     let args = flat::InFeaturesCatalogPageArgs {
         list: if last_list.is_some_and(|last| std::sync::Arc::ptr_eq(its_list, last)) {
             None
@@ -43722,6 +46840,16 @@ pub(crate) fn in_features_catalog_page<'a>(
         },
         computers_same: last_computers
             .is_some_and(|last| std::sync::Arc::ptr_eq(its_computers, last)),
+        words: if last_words.is_some_and(|last| std::sync::Arc::ptr_eq(its_words, last)) {
+            None
+        } else {
+            Some(in_features_catalog_words(
+                to,
+                (&**its_words),
+                last_words.map(|last| &**last),
+            ))
+        },
+        words_same: last_words.is_some_and(|last| std::sync::Arc::ptr_eq(its_words, last)),
     };
     flat::InFeaturesCatalogPage::create(to, &args)
 }
@@ -43737,6 +46865,7 @@ pub(crate) fn in_catalog_list<'a>(
         notes: its_notes,
         switch: its_switch,
         is_surely_empty: its_is_surely_empty,
+        can_count_plugins: its_can_count_plugins,
     } = from;
     let args = flat::InCatalogListArgs {
         rows: if its_rows.is_empty() {
@@ -43760,6 +46889,7 @@ pub(crate) fn in_catalog_list<'a>(
             None => None,
         },
         is_surely_empty: *its_is_surely_empty,
+        can_count_plugins: *its_can_count_plugins,
     };
     flat::InCatalogList::create(to, &args)
 }
@@ -43772,6 +46902,8 @@ pub(crate) fn in_catalog_row<'a>(
     let phone_catalog::Row {
         id: its_id,
         kind: its_kind,
+        category: its_category,
+        tools_from_server: its_tools_from_server,
         picture: its_picture,
         title: its_title,
         publisher: its_publisher,
@@ -43792,6 +46924,11 @@ pub(crate) fn in_catalog_row<'a>(
     let args = flat::InCatalogRowArgs {
         id: Some(in_catalog_package_id(to, its_id)),
         kind: in_catalog_kind(its_kind),
+        category: match its_category {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        tools_from_server: *its_tools_from_server,
         picture: match its_picture {
             Some(it) => Some(to.create_string(it)),
             None => None,
@@ -45548,25 +48685,6 @@ pub(crate) fn in_install_subject<'a>(
     flat::InInstallSubject::create(to, &args)
 }
 
-pub(crate) fn in_install_prose<'a>(
-    to: &mut To<'a>,
-    from: &phone_install::Prose,
-) -> WIPOffset<flat::InInstallProse<'a>> {
-    let phone_install::Prose {
-        paragraphs: its_paragraphs,
-    } = from;
-    let args = flat::InInstallProseArgs {
-        paragraphs: if its_paragraphs.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_paragraphs.iter(), |to, it| {
-                in_approval_paragraph(to, it)
-            }))
-        },
-    };
-    flat::InInstallProse::create(to, &args)
-}
-
 pub(crate) fn in_install_proposal<'a>(
     to: &mut To<'a>,
     from: &phone_install::Proposal,
@@ -45602,6 +48720,7 @@ pub(crate) fn in_install_package<'a>(
         summary: its_summary,
         skills: its_skills,
         needs_approval_here: its_needs_approval_here,
+        changelog: its_changelog,
     } = from;
     let args = flat::InInstallPackageArgs {
         name: Some(to.create_string(its_name)),
@@ -45623,6 +48742,10 @@ pub(crate) fn in_install_package<'a>(
             Some(vector(to, its_skills.iter(), |to, it| to.create_string(it)))
         },
         needs_approval_here: *its_needs_approval_here,
+        changelog: match its_changelog {
+            Some(it) => Some(in_install_changelog(to, it)),
+            None => None,
+        },
     };
     flat::InInstallPackage::create(to, &args)
 }
@@ -45678,6 +48801,48 @@ pub(crate) fn in_install_from<'a>(
         }
     }
     flat::InInstallFrom::create(to, &args)
+}
+
+pub(crate) fn in_install_changelog<'a>(
+    to: &mut To<'a>,
+    from: &phone_install::Changelog,
+) -> WIPOffset<flat::InInstallChangelog<'a>> {
+    let phone_install::Changelog {
+        entries: its_entries,
+        earlier_are_missing: its_earlier_are_missing,
+    } = from;
+    let args = flat::InInstallChangelogArgs {
+        entries: if its_entries.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_entries.iter(), |to, it| {
+                in_install_changelog_entry(to, it)
+            }))
+        },
+        earlier_are_missing: *its_earlier_are_missing,
+    };
+    flat::InInstallChangelog::create(to, &args)
+}
+
+pub(crate) fn in_install_changelog_entry<'a>(
+    to: &mut To<'a>,
+    from: &phone_install::ChangelogEntry,
+) -> WIPOffset<flat::InInstallChangelogEntry<'a>> {
+    let phone_install::ChangelogEntry {
+        version: its_version,
+        changes: its_changes,
+    } = from;
+    let args = flat::InInstallChangelogEntryArgs {
+        version: Some(to.create_string(its_version)),
+        changes: if its_changes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_changes.iter(), |to, it| {
+                in_install_prose(to, it)
+            }))
+        },
+    };
+    flat::InInstallChangelogEntry::create(to, &args)
 }
 
 pub(crate) fn in_install_section<'a>(
@@ -46444,10 +49609,15 @@ pub(crate) fn in_install_sign_in<'a>(
 ) -> WIPOffset<flat::InInstallSignIn<'a>> {
     let phone_install::SignIn {
         need: its_need,
+        reference: its_reference,
         needed_by: its_needed_by,
     } = from;
     let args = flat::InInstallSignInArgs {
         need: Some(in_install_need(to, its_need)),
+        reference: match its_reference {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
         needed_by: if its_needed_by.is_empty() {
             None
         } else {
@@ -46567,6 +49737,7 @@ pub(crate) fn in_install_update<'a>(
     let phone_install::Update {
         files: its_files,
         used_by: its_used_by,
+        adds_no_access: its_adds_no_access,
     } = from;
     let args = flat::InInstallUpdateArgs {
         files: if its_files.is_empty() {
@@ -46580,6 +49751,7 @@ pub(crate) fn in_install_update<'a>(
             Some(it) => Some(in_install_used_by(to, it)),
             None => None,
         },
+        adds_no_access: *its_adds_no_access,
     };
     flat::InInstallUpdate::create(to, &args)
 }
@@ -47167,6 +50339,1606 @@ pub(crate) fn in_features_package_picture<'a>(
     flat::InFeaturesPackagePicture::create(to, &args)
 }
 
+pub(crate) fn in_features_catalog_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::CatalogWords,
+    last: Option<&phone_all::CatalogWords>,
+) -> WIPOffset<flat::InFeaturesCatalogWords<'a>> {
+    let phone_all::CatalogWords {
+        list: its_list,
+        filters: its_filters,
+        rows: its_rows,
+        topics: its_topics,
+        package: its_package,
+        missing: its_missing,
+        under_way: its_under_way,
+        install: its_install,
+        review: its_review,
+        text: its_text,
+    } = from;
+    let (
+        last_list,
+        last_filters,
+        last_rows,
+        last_topics,
+        last_package,
+        last_install,
+        last_review,
+        last_text,
+    ) = match last {
+        Some(phone_all::CatalogWords {
+            list: last_list,
+            filters: last_filters,
+            rows: last_rows,
+            topics: last_topics,
+            package: last_package,
+            install: last_install,
+            review: last_review,
+            text: last_text,
+            ..
+        }) => (
+            Some(last_list),
+            Some(last_filters),
+            Some(last_rows),
+            Some(last_topics),
+            Some(last_package),
+            Some(last_install),
+            Some(last_review),
+            Some(last_text),
+        ),
+        _ => (None, None, None, None, None, None, None, None),
+    };
+    let args = flat::InFeaturesCatalogWordsArgs {
+        list: if last_list.is_some_and(|last| std::sync::Arc::ptr_eq(its_list, last)) {
+            None
+        } else {
+            Some(in_packagewords_catalog_says(to, (&**its_list)))
+        },
+        list_same: last_list.is_some_and(|last| std::sync::Arc::ptr_eq(its_list, last)),
+        filters: if last_filters.is_some_and(|last| std::sync::Arc::ptr_eq(its_filters, last)) {
+            None
+        } else {
+            if its_filters.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_filters.iter(), |to, it| {
+                    in_sentences_sentence(to, it)
+                }))
+            }
+        },
+        filters_same: last_filters.is_some_and(|last| std::sync::Arc::ptr_eq(its_filters, last)),
+        rows: if last_rows.is_some_and(|last| std::sync::Arc::ptr_eq(its_rows, last)) {
+            None
+        } else {
+            if its_rows.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_rows.iter(), |to, it| {
+                    in_features_row_words(to, it)
+                }))
+            }
+        },
+        rows_same: last_rows.is_some_and(|last| std::sync::Arc::ptr_eq(its_rows, last)),
+        topics: if last_topics.is_some_and(|last| std::sync::Arc::ptr_eq(its_topics, last)) {
+            None
+        } else {
+            if its_topics.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_topics.iter(), |to, it| {
+                    in_features_plugin_topic(to, it)
+                }))
+            }
+        },
+        topics_same: last_topics.is_some_and(|last| std::sync::Arc::ptr_eq(its_topics, last)),
+        package_it: if matches!((its_package, last_package), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_package {
+                Some(it) => Some(in_packagewords_catalog_package_says(to, (&**it))),
+                None => None,
+            }
+        },
+        package_it_same: matches!((its_package, last_package), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        missing: if its_missing.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_missing.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        under_way: if its_under_way.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_under_way.iter(), |to, it| {
+                in_packagewords_under_way_says(to, it)
+            }))
+        },
+        install: if matches!((its_install, last_install), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_install {
+                Some(it) => Some(in_packagewords_install_says(to, (&**it))),
+                None => None,
+            }
+        },
+        install_same: matches!((its_install, last_install), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        review: if matches!((its_review, last_review), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_review {
+                Some(it) => Some(in_packagewords_review_says(to, (&**it))),
+                None => None,
+            }
+        },
+        review_same: matches!((its_review, last_review), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        text: if matches!((its_text, last_text), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_text {
+                Some(it) => Some(in_packagewords_text_says(to, (&**it))),
+                None => None,
+            }
+        },
+        text_same: matches!((its_text, last_text), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+    };
+    flat::InFeaturesCatalogWords::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_catalog_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::catalog::PageSays,
+) -> WIPOffset<flat::InPackagewordsCatalogSays<'a>> {
+    let package_words::catalog::PageSays {
+        title: its_title,
+        search: its_search,
+        in_use: its_in_use,
+        find: its_find,
+        switch: its_switch,
+        empty: its_empty,
+        public: its_public,
+        notes: its_notes,
+        try_again: its_try_again,
+    } = from;
+    let args = flat::InPackagewordsCatalogSaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        search: Some(in_sentences_sentence(to, its_search)),
+        in_use: Some(in_sentences_sentence(to, its_in_use)),
+        find: Some(in_sentences_sentence(to, its_find)),
+        switch_it: match its_switch {
+            Some(it) => Some(in_packagewords_switch_says(to, it)),
+            None => None,
+        },
+        empty: match its_empty {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        public_it: if its_public.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_public.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        notes: if its_notes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_notes.iter(), |to, it| {
+                in_packagewords_note_says(to, it)
+            }))
+        },
+        try_again: match its_try_again {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsCatalogSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_switch_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::catalog::SwitchSays,
+) -> WIPOffset<flat::InPackagewordsSwitchSays<'a>> {
+    let package_words::catalog::SwitchSays {
+        title: its_title,
+        status: its_status,
+        scope: its_scope,
+        access: its_access,
+    } = from;
+    let args = flat::InPackagewordsSwitchSaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        status: match its_status {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        scope: Some(in_sentences_sentence(to, its_scope)),
+        access: Some(in_sentences_sentence(to, its_access)),
+    };
+    flat::InPackagewordsSwitchSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_note_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::catalog::NoteSays,
+) -> WIPOffset<flat::InPackagewordsNoteSays<'a>> {
+    let package_words::catalog::NoteSays {
+        words: its_words,
+        is_checking: its_is_checking,
+    } = from;
+    let args = flat::InPackagewordsNoteSaysArgs {
+        words: Some(in_sentences_sentence(to, its_words)),
+        is_checking: *its_is_checking,
+    };
+    flat::InPackagewordsNoteSays::create(to, &args)
+}
+
+pub(crate) fn in_features_row_words<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::RowWords,
+) -> WIPOffset<flat::InFeaturesRowWords<'a>> {
+    let phone_all::RowWords {
+        row: its_row,
+        in_use: its_in_use,
+        topic: its_topic,
+    } = from;
+    let args = flat::InFeaturesRowWordsArgs {
+        row: Some(in_packagewords_row_says(to, its_row)),
+        in_use: match its_in_use {
+            Some(it) => Some(in_packagewords_row_says(to, it)),
+            None => None,
+        },
+        topic: its_topic.as_ref().map(|it| in_packagewords_category(it)),
+    };
+    flat::InFeaturesRowWords::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_row_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::catalog::RowSays,
+) -> WIPOffset<flat::InPackagewordsRowSays<'a>> {
+    let package_words::catalog::RowSays {
+        title: its_title,
+        by: its_by,
+        summary: its_summary,
+        detail: its_detail,
+        update: its_update,
+    } = from;
+    let args = flat::InPackagewordsRowSaysArgs {
+        title: Some(in_packagewords_line(to, its_title)),
+        by: match its_by {
+            Some(it) => Some(in_packagewords_by(to, it)),
+            None => None,
+        },
+        summary: match its_summary {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+        detail: Some(in_sentences_sentence(to, its_detail)),
+        update: match its_update {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsRowSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_category(
+    from: &package_words::catalog::Category,
+) -> flat::InPackagewordsCategory {
+    match from {
+        package_words::catalog::Category::AiModels => flat::InPackagewordsCategory::AiModels,
+        package_words::catalog::Category::Browser => flat::InPackagewordsCategory::Browser,
+        package_words::catalog::Category::Calendar => flat::InPackagewordsCategory::Calendar,
+        package_words::catalog::Category::Code => flat::InPackagewordsCategory::Code,
+        package_words::catalog::Category::Communication => {
+            flat::InPackagewordsCategory::Communication
+        }
+        package_words::catalog::Category::Data => flat::InPackagewordsCategory::Data,
+        package_words::catalog::Category::Design => flat::InPackagewordsCategory::Design,
+        package_words::catalog::Category::Documents => flat::InPackagewordsCategory::Documents,
+        package_words::catalog::Category::Finance => flat::InPackagewordsCategory::Finance,
+        package_words::catalog::Category::Infrastructure => {
+            flat::InPackagewordsCategory::Infrastructure
+        }
+        package_words::catalog::Category::Lifestyle => flat::InPackagewordsCategory::Lifestyle,
+        package_words::catalog::Category::Media => flat::InPackagewordsCategory::Media,
+        package_words::catalog::Category::Meetings => flat::InPackagewordsCategory::Meetings,
+        package_words::catalog::Category::Observability => {
+            flat::InPackagewordsCategory::Observability
+        }
+        package_words::catalog::Category::Sales => flat::InPackagewordsCategory::Sales,
+        package_words::catalog::Category::Search => flat::InPackagewordsCategory::Search,
+        package_words::catalog::Category::Tasks => flat::InPackagewordsCategory::Tasks,
+        package_words::catalog::Category::Other => flat::InPackagewordsCategory::Other,
+    }
+}
+
+pub(crate) fn in_features_plugin_topic<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::PluginTopic,
+) -> WIPOffset<flat::InFeaturesPluginTopic<'a>> {
+    let phone_all::PluginTopic {
+        category: its_category,
+        code: its_code,
+        label: its_label,
+        examples: its_examples,
+    } = from;
+    let args = flat::InFeaturesPluginTopicArgs {
+        category: in_packagewords_category(its_category),
+        code: Some(to.create_string(its_code)),
+        label: Some(in_sentences_sentence(to, its_label)),
+        examples: match its_examples {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+    };
+    flat::InFeaturesPluginTopic::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_catalog_package_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::catalog::PackageSays,
+) -> WIPOffset<flat::InPackagewordsCatalogPackageSays<'a>> {
+    let package_words::catalog::PackageSays {
+        title: its_title,
+        name: its_name,
+        kind: its_kind,
+        by: its_by,
+        version: its_version,
+        summary: its_summary,
+        outside: its_outside,
+        public: its_public,
+        facts: its_facts,
+        tools: its_tools,
+        button: its_button,
+        on_computers: its_on_computers,
+        computers: its_computers,
+        users: its_users,
+        turn_on: its_turn_on,
+        remove: its_remove,
+    } = from;
+    let args = flat::InPackagewordsCatalogPackageSaysArgs {
+        title: Some(in_packagewords_line(to, its_title)),
+        name: Some(in_packagewords_line(to, its_name)),
+        kind: Some(in_sentences_sentence(to, its_kind)),
+        by: match its_by {
+            Some(it) => Some(in_packagewords_by(to, it)),
+            None => None,
+        },
+        version: match its_version {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        summary: match its_summary {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+        outside: match its_outside {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        public_it: if its_public.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_public.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        facts: if its_facts.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_facts.iter(), |to, it| {
+                in_packagewords_fact(to, it)
+            }))
+        },
+        tools: match its_tools {
+            Some(it) => Some(in_packagewords_tools_says(to, it)),
+            None => None,
+        },
+        button: Some(in_packagewords_button_says(to, its_button)),
+        on_computers: Some(in_sentences_sentence(to, its_on_computers)),
+        computers: if its_computers.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_computers.iter(), |to, it| {
+                in_packagewords_computer_says(to, it)
+            }))
+        },
+        users: match its_users {
+            Some(it) => Some(in_packagewords_users_says(to, it)),
+            None => None,
+        },
+        turn_on: match its_turn_on {
+            Some(it) => Some(pair_of_in_sentences_sentence_and_in_sentences_sentence(
+                to,
+                (&it.0),
+                (&it.1),
+            )),
+            None => None,
+        },
+        remove: match its_remove {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsCatalogPackageSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_fact<'a>(
+    to: &mut To<'a>,
+    from: &package_words::Fact,
+) -> WIPOffset<flat::InPackagewordsFact<'a>> {
+    let package_words::Fact {
+        label: its_label,
+        values: its_values,
+    } = from;
+    let args = flat::InPackagewordsFactArgs {
+        label: Some(in_sentences_sentence(to, its_label)),
+        values: if its_values.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_values.iter(), |to, it| {
+                in_packagewords_line(to, it)
+            }))
+        },
+    };
+    flat::InPackagewordsFact::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_tools_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::catalog::ToolsSays,
+) -> WIPOffset<flat::InPackagewordsToolsSays<'a>> {
+    let package_words::catalog::ToolsSays {
+        title: its_title,
+        facts: its_facts,
+        note: its_note,
+    } = from;
+    let args = flat::InPackagewordsToolsSaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        facts: if its_facts.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_facts.iter(), |to, it| {
+                in_packagewords_fact(to, it)
+            }))
+        },
+        note: match its_note {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsToolsSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_button_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::catalog::ButtonSays,
+) -> WIPOffset<flat::InPackagewordsButtonSays<'a>> {
+    let mut args = flat::InPackagewordsButtonSaysArgs::default();
+    match from {
+        package_words::catalog::ButtonSays::Review(its_label) => {
+            args.variant = flat::InPackagewordsButtonSaysVariant::Review;
+            args.label = Some(in_sentences_sentence(to, its_label));
+        }
+        package_words::catalog::ButtonSays::Checking(its_label) => {
+            args.variant = flat::InPackagewordsButtonSaysVariant::Checking;
+            args.label = Some(in_sentences_sentence(to, its_label));
+        }
+        package_words::catalog::ButtonSays::Not(its_label) => {
+            args.variant = flat::InPackagewordsButtonSaysVariant::Not;
+            args.label = Some(in_sentences_sentence(to, its_label));
+        }
+        package_words::catalog::ButtonSays::Nothing => {
+            args.variant = flat::InPackagewordsButtonSaysVariant::Nothing;
+        }
+    }
+    flat::InPackagewordsButtonSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_computer_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::catalog::ComputerSays,
+) -> WIPOffset<flat::InPackagewordsComputerSays<'a>> {
+    let package_words::catalog::ComputerSays {
+        name: its_name,
+        state: its_state,
+        seen: its_seen,
+        trouble: its_trouble,
+        review: its_review,
+        chosen: its_chosen,
+        versions: its_versions,
+        check: its_check,
+    } = from;
+    let args = flat::InPackagewordsComputerSaysArgs {
+        name: Some(in_sentences_sentence(to, its_name)),
+        state: Some(in_sentences_sentence(to, its_state)),
+        seen: match its_seen {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        trouble: match its_trouble {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        review: match its_review {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        chosen: match its_chosen {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        versions: if its_versions.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_versions.iter(), |to, it| {
+                in_packagewords_version_says(to, it)
+            }))
+        },
+        check: if its_check.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_check.iter(), |to, it| {
+                pair_of_in_sentences_sentence_and_maybe_named1575(to, (&it.0), (&it.1))
+            }))
+        },
+    };
+    flat::InPackagewordsComputerSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_version_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::catalog::VersionSays,
+) -> WIPOffset<flat::InPackagewordsVersionSays<'a>> {
+    let package_words::catalog::VersionSays {
+        version: its_version,
+        title: its_title,
+        by: its_by,
+        selection: its_selection,
+        state: its_state,
+        update: its_update,
+        came_by_itself: its_came_by_itself,
+        needed: its_needed,
+        memory: its_memory,
+        github: its_github,
+        users: its_users,
+    } = from;
+    let args = flat::InPackagewordsVersionSaysArgs {
+        version: Some(in_packagewords_line(to, its_version)),
+        title: match its_title {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+        by: match its_by {
+            Some(it) => Some(in_packagewords_by(to, it)),
+            None => None,
+        },
+        selection: Some(in_sentences_sentence(to, its_selection)),
+        state: Some(in_sentences_sentence(to, its_state)),
+        update: if its_update.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_update.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        came_by_itself: match its_came_by_itself {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        needed: match its_needed {
+            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1575_in_order(
+                to,
+                (&it.0),
+                (&it.1),
+            )),
+            None => None,
+        },
+        memory: if its_memory.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_memory.iter(), |to, it| {
+                in_packagewords_line(to, it)
+            }))
+        },
+        github: if its_github.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_github.iter(), |to, it| {
+                in_packagewords_fact(to, it)
+            }))
+        },
+        users: match its_users {
+            Some(it) => Some(in_packagewords_users_says(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsVersionSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_users_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::catalog::UsersSays,
+) -> WIPOffset<flat::InPackagewordsUsersSays<'a>> {
+    let package_words::catalog::UsersSays {
+        title: its_title,
+        fonsos: its_fonsos,
+        projects: its_projects,
+        computers: its_computers,
+        show_all: its_show_all,
+    } = from;
+    let args = flat::InPackagewordsUsersSaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        fonsos: if its_fonsos.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_fonsos.iter(), |to, it| {
+                in_packagewords_line(to, it)
+            }))
+        },
+        projects: if its_projects.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_projects.iter(), |to, it| {
+                in_packagewords_line(to, it)
+            }))
+        },
+        computers: if its_computers.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_computers.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        show_all: Some(in_sentences_sentence(to, its_show_all)),
+    };
+    flat::InPackagewordsUsersSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_under_way_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::UnderWaySays,
+) -> WIPOffset<flat::InPackagewordsUnderWaySays<'a>> {
+    let package_words::install::UnderWaySays {
+        title: its_title,
+        state: its_state,
+    } = from;
+    let args = flat::InPackagewordsUnderWaySaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        state: Some(in_sentences_sentence(to, its_state)),
+    };
+    flat::InPackagewordsUnderWaySays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_install_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::PageSays,
+) -> WIPOffset<flat::InPackagewordsInstallSays<'a>> {
+    let package_words::install::PageSays {
+        title: its_title,
+        package: its_package,
+        name: its_name,
+        state: its_state,
+        is_busy: its_is_busy,
+        about: its_about,
+        computers: its_computers,
+        news: its_news,
+        changed: its_changed,
+        access: its_access,
+        only_here: its_only_here,
+        ticks: its_ticks,
+        yes: its_yes,
+        end: its_end,
+        check_again: its_check_again,
+        close: its_close,
+    } = from;
+    let args = flat::InPackagewordsInstallSaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        package_it: Some(in_packagewords_line(to, its_package)),
+        name: Some(in_packagewords_line(to, its_name)),
+        state: if its_state.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_state.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        is_busy: *its_is_busy,
+        about: if its_about.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_about.iter(), |to, it| {
+                in_packagewords_line(to, it)
+            }))
+        },
+        computers: if its_computers.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_computers.iter(), |to, it| {
+                pair_of_in_sentences_sentence_and_in_sentences_sentence(to, (&it.0), (&it.1))
+            }))
+        },
+        news: match its_news {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        changed: match its_changed {
+            Some(it) => Some(in_packagewords_changed_says(to, it)),
+            None => None,
+        },
+        access: if its_access.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_access.iter(), |to, it| {
+                in_packagewords_access_says(to, it)
+            }))
+        },
+        only_here: if its_only_here.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_only_here.iter(), |to, it| {
+                in_packagewords_only_here_says(to, it)
+            }))
+        },
+        ticks: match its_ticks {
+            Some(it) => Some(in_packagewords_ticks_says(to, it)),
+            None => None,
+        },
+        yes: match its_yes {
+            Some(it) => Some(in_packagewords_yes_says(to, it)),
+            None => None,
+        },
+        end: match its_end {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        check_again: match its_check_again {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        close: Some(in_sentences_sentence(to, its_close)),
+    };
+    flat::InPackagewordsInstallSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_changed_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::ChangedSays,
+) -> WIPOffset<flat::InPackagewordsChangedSays<'a>> {
+    let package_words::install::ChangedSays {
+        words: its_words,
+        title: its_title,
+        packages: its_packages,
+    } = from;
+    let args = flat::InPackagewordsChangedSaysArgs {
+        words: Some(in_sentences_sentence(to, its_words)),
+        title: Some(in_sentences_sentence(to, its_title)),
+        packages: if its_packages.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_packages.iter(), |to, it| {
+                pair_of_in_packagewords_line_and_list_named14_in_order(to, (&it.0), (&it.1))
+            }))
+        },
+    };
+    flat::InPackagewordsChangedSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_access_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::AccessSays,
+) -> WIPOffset<flat::InPackagewordsAccessSays<'a>> {
+    let package_words::install::AccessSays {
+        package: its_package,
+        title: its_title,
+        rights: its_rights,
+        allow: its_allow,
+    } = from;
+    let args = flat::InPackagewordsAccessSaysArgs {
+        package_it: Some(to.create_string(its_package)),
+        title: Some(in_sentences_sentence(to, its_title)),
+        rights: if its_rights.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rights.iter(), |to, it| {
+                in_packagewords_right_says(to, it)
+            }))
+        },
+        allow: Some(in_sentences_sentence(to, its_allow)),
+    };
+    flat::InPackagewordsAccessSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_right_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::RightSays,
+) -> WIPOffset<flat::InPackagewordsRightSays<'a>> {
+    let package_words::install::RightSays {
+        words: its_words,
+        exact: its_exact,
+    } = from;
+    let args = flat::InPackagewordsRightSaysArgs {
+        words: Some(in_sentences_sentence(to, its_words)),
+        exact: if its_exact.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_exact.iter(), |to, it| to.create_string(it)))
+        },
+    };
+    flat::InPackagewordsRightSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_only_here_says<'a>(
+    to: &mut To<'a>,
+    from: &(String, String, sentences::Sentence),
+) -> WIPOffset<flat::InPackagewordsOnlyHereSays<'a>> {
+    let (its_list, its_choice, its_words) = from;
+    let args = flat::InPackagewordsOnlyHereSaysArgs {
+        list: Some(to.create_string(its_list)),
+        choice: Some(to.create_string(its_choice)),
+        words: Some(in_sentences_sentence(to, its_words)),
+    };
+    flat::InPackagewordsOnlyHereSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_ticks_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::TicksSays,
+) -> WIPOffset<flat::InPackagewordsTicksSays<'a>> {
+    let package_words::install::TicksSays {
+        words: its_words,
+        count: its_count,
+        too_many: its_too_many,
+    } = from;
+    let args = flat::InPackagewordsTicksSaysArgs {
+        words: Some(in_approvalwords_ticks_words(to, its_words)),
+        count: match its_count {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        too_many: if its_too_many.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_too_many.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::InPackagewordsTicksSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_yes_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::YesSays,
+) -> WIPOffset<flat::InPackagewordsYesSays<'a>> {
+    let package_words::install::YesSays {
+        button: its_button,
+        is_verifying: its_is_verifying,
+        why_not: its_why_not,
+        scroll: its_scroll,
+        asks_once_more: its_asks_once_more,
+    } = from;
+    let args = flat::InPackagewordsYesSaysArgs {
+        button: Some(in_sentences_sentence(to, its_button)),
+        is_verifying: *its_is_verifying,
+        why_not: match its_why_not {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        scroll: match its_scroll {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        asks_once_more: match its_asks_once_more {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsYesSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_review_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::ReviewSays,
+) -> WIPOffset<flat::InPackagewordsReviewSays<'a>> {
+    let package_words::install::ReviewSays {
+        tabs: its_tabs,
+        summary: its_summary,
+        notes: its_notes,
+        not_checked: its_not_checked,
+        flaws: its_flaws,
+        outside: its_outside,
+        no_more_access: its_no_more_access,
+        packages: its_packages,
+        sections: its_sections,
+        sign_ins: its_sign_ins,
+        choices: its_choices,
+        no_notes: its_no_notes,
+        used_by: its_used_by,
+    } = from;
+    let args = flat::InPackagewordsReviewSaysArgs {
+        tabs: if its_tabs.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_tabs.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        summary: match its_summary {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+        notes: if its_notes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_notes.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        not_checked: match its_not_checked {
+            Some(it) => Some(in_packagewords_not_checked_says(to, it)),
+            None => None,
+        },
+        flaws: if its_flaws.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_flaws.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        outside: match its_outside {
+            Some(it) => Some(in_packagewords_outside_says(to, it)),
+            None => None,
+        },
+        no_more_access: match its_no_more_access {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        packages: if its_packages.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_packages.iter(), |to, it| {
+                in_packagewords_package_says(to, it)
+            }))
+        },
+        sections: if its_sections.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_sections.iter(), |to, it| {
+                in_packagewords_section_says(to, it)
+            }))
+        },
+        sign_ins: match its_sign_ins {
+            Some(it) => Some(in_packagewords_sign_ins_says(to, it)),
+            None => None,
+        },
+        choices: if its_choices.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_choices.iter(), |to, it| {
+                in_packagewords_choices_says(to, it)
+            }))
+        },
+        no_notes: match its_no_notes {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        used_by: match its_used_by {
+            Some(it) => Some(in_packagewords_used_by_says(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsReviewSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_not_checked_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::NotCheckedSays,
+) -> WIPOffset<flat::InPackagewordsNotCheckedSays<'a>> {
+    let package_words::install::NotCheckedSays {
+        title: its_title,
+        lines: its_lines,
+    } = from;
+    let args = flat::InPackagewordsNotCheckedSaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        lines: if its_lines.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_lines.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::InPackagewordsNotCheckedSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_outside_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::OutsideSays,
+) -> WIPOffset<flat::InPackagewordsOutsideSays<'a>> {
+    let package_words::install::OutsideSays {
+        words: its_words,
+        packages: its_packages,
+    } = from;
+    let args = flat::InPackagewordsOutsideSaysArgs {
+        words: Some(in_sentences_sentence(to, its_words)),
+        packages: if its_packages.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_packages.iter(), |to, it| {
+                in_packagewords_line(to, it)
+            }))
+        },
+    };
+    flat::InPackagewordsOutsideSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_package_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::PackageSays,
+) -> WIPOffset<flat::InPackagewordsPackageSays<'a>> {
+    let package_words::install::PackageSays {
+        title: its_title,
+        name: its_name,
+        kind: its_kind,
+        by: its_by,
+        version: its_version,
+        status: its_status,
+        approval: its_approval,
+        parents: its_parents,
+        summary: its_summary,
+        skills: its_skills,
+        checksum: its_checksum,
+        flow: its_flow,
+        plugin: its_plugin,
+        notes: its_notes,
+        compare: its_compare,
+    } = from;
+    let args = flat::InPackagewordsPackageSaysArgs {
+        title: Some(in_packagewords_line(to, its_title)),
+        name: Some(in_packagewords_line(to, its_name)),
+        kind: Some(in_sentences_sentence(to, its_kind)),
+        by: Some(in_packagewords_by(to, its_by)),
+        version: Some(in_sentences_sentence(to, its_version)),
+        status: Some(in_sentences_sentence(to, its_status)),
+        approval: match its_approval {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        parents: if its_parents.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_parents.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        summary: match its_summary {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+        skills: match its_skills {
+            Some(it) => Some(in_packagewords_fact(to, it)),
+            None => None,
+        },
+        checksum: match its_checksum {
+            Some(it) => Some(in_packagewords_fact(to, it)),
+            None => None,
+        },
+        flow: match its_flow {
+            Some(it) => Some(in_packagewords_flow_says(to, it)),
+            None => None,
+        },
+        plugin: match its_plugin {
+            Some(it) => Some(in_packagewords_plugin_says(to, it)),
+            None => None,
+        },
+        notes: match its_notes {
+            Some(it) => Some(in_packagewords_notes_says(to, it)),
+            None => None,
+        },
+        compare: match its_compare {
+            Some(it) => Some(pair_of_in_sentences_sentence_and_maybe_named14(
+                to,
+                (&it.0),
+                (&it.1),
+            )),
+            None => None,
+        },
+    };
+    flat::InPackagewordsPackageSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_flow_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::FlowSays,
+) -> WIPOffset<flat::InPackagewordsFlowSays<'a>> {
+    let package_words::install::FlowSays {
+        purpose: its_purpose,
+        warnings: its_warnings,
+        can_read: its_can_read,
+        can_change: its_can_change,
+        more: its_more,
+        changes: its_changes,
+        access: its_access,
+        news: its_news,
+        details: its_details,
+        account: its_account,
+        source: its_source,
+    } = from;
+    let args = flat::InPackagewordsFlowSaysArgs {
+        purpose: match its_purpose {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+        warnings: if its_warnings.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_warnings.iter(), |to, it| {
+                in_packagewords_line(to, it)
+            }))
+        },
+        can_read: Some(in_packagewords_fact(to, its_can_read)),
+        can_change: Some(in_packagewords_fact(to, its_can_change)),
+        more: if its_more.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_more.iter(), |to, it| {
+                pair_of_in_packagewords_line_and_in_packagewords_line(to, (&it.0), (&it.1))
+            }))
+        },
+        changes: if its_changes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_changes.iter(), |to, it| {
+                in_packagewords_change_says(to, it)
+            }))
+        },
+        access: if its_access.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_access.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        news: match its_news {
+            Some(it) => Some(in_packagewords_fact(to, it)),
+            None => None,
+        },
+        details: Some(in_sentences_sentence(to, its_details)),
+        account: if its_account.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_account.iter(), |to, it| {
+                in_packagewords_fact(to, it)
+            }))
+        },
+        source: Some(in_sentences_sentence(to, its_source)),
+    };
+    flat::InPackagewordsFlowSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_change_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::ChangeSays,
+) -> WIPOffset<flat::InPackagewordsChangeSays<'a>> {
+    let package_words::install::ChangeSays {
+        title: its_title,
+        name: its_name,
+        mark: its_mark,
+        before: its_before,
+        after: its_after,
+        also: its_also,
+    } = from;
+    let args = flat::InPackagewordsChangeSaysArgs {
+        title: Some(in_packagewords_line(to, its_title)),
+        name: match its_name {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+        mark: Some(in_sentences_sentence(to, its_mark)),
+        before: match its_before {
+            Some(it) => Some(in_packagewords_fact(to, it)),
+            None => None,
+        },
+        after: match its_after {
+            Some(it) => Some(in_packagewords_fact(to, it)),
+            None => None,
+        },
+        also: if its_also.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_also.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::InPackagewordsChangeSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_plugin_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::PluginSays,
+) -> WIPOffset<flat::InPackagewordsPluginSays<'a>> {
+    let package_words::install::PluginSays {
+        warnings: its_warnings,
+        service: its_service,
+        no_service: its_no_service,
+        sign_ins: its_sign_ins,
+        scopes: its_scopes,
+        changes: its_changes,
+        keeps_access: its_keeps_access,
+    } = from;
+    let args = flat::InPackagewordsPluginSaysArgs {
+        warnings: if its_warnings.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_warnings.iter(), |to, it| {
+                in_packagewords_line(to, it)
+            }))
+        },
+        service: match its_service {
+            Some(it) => Some(in_packagewords_service_says(to, it)),
+            None => None,
+        },
+        no_service: match its_no_service {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        sign_ins: match its_sign_ins {
+            Some(it) => Some(in_packagewords_fact(to, it)),
+            None => None,
+        },
+        scopes: match its_scopes {
+            Some(it) => Some(in_packagewords_scopes_says(to, it)),
+            None => None,
+        },
+        changes: match its_changes {
+            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1891_in_order(
+                to,
+                (&it.0),
+                (&it.1),
+            )),
+            None => None,
+        },
+        keeps_access: match its_keeps_access {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsPluginSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_service_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::ServiceSays,
+) -> WIPOffset<flat::InPackagewordsServiceSays<'a>> {
+    let package_words::install::ServiceSays {
+        title: its_title,
+        name: its_name,
+        address: its_address,
+        tools: its_tools,
+        tools_note: its_tools_note,
+    } = from;
+    let args = flat::InPackagewordsServiceSaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        name: Some(in_packagewords_line(to, its_name)),
+        address: Some(in_packagewords_fact(to, its_address)),
+        tools: if its_tools.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_tools.iter(), |to, it| {
+                in_packagewords_fact(to, it)
+            }))
+        },
+        tools_note: match its_tools_note {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsServiceSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_scopes_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::ScopesSays,
+) -> WIPOffset<flat::InPackagewordsScopesSays<'a>> {
+    let package_words::install::ScopesSays {
+        title: its_title,
+        rows: its_rows,
+        note: its_note,
+    } = from;
+    let args = flat::InPackagewordsScopesSaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                in_packagewords_scope_says(to, it)
+            }))
+        },
+        note: Some(in_sentences_sentence(to, its_note)),
+    };
+    flat::InPackagewordsScopesSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_scope_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::ScopeSays,
+) -> WIPOffset<flat::InPackagewordsScopeSays<'a>> {
+    let package_words::install::ScopeSays {
+        title: its_title,
+        scope: its_scope,
+        mark: its_mark,
+    } = from;
+    let args = flat::InPackagewordsScopeSaysArgs {
+        title: Some(in_packagewords_line(to, its_title)),
+        scope: Some(in_packagewords_line(to, its_scope)),
+        mark: match its_mark {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsScopeSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_notes_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::NotesSays,
+) -> WIPOffset<flat::InPackagewordsNotesSays<'a>> {
+    let package_words::install::NotesSays {
+        title: its_title,
+        by: its_by,
+        versions: its_versions,
+        missing: its_missing,
+    } = from;
+    let args = flat::InPackagewordsNotesSaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        by: Some(in_sentences_sentence(to, its_by)),
+        versions: if its_versions.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_versions.iter(), |to, it| {
+                pair_of_in_packagewords_line_and_list_named1576_in_order(to, (&it.0), (&it.1))
+            }))
+        },
+        missing: match its_missing {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsNotesSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_section_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::SectionSays,
+) -> WIPOffset<flat::InPackagewordsSectionSays<'a>> {
+    let package_words::install::SectionSays {
+        title: its_title,
+        packages: its_packages,
+        text: its_text,
+    } = from;
+    let args = flat::InPackagewordsSectionSaysArgs {
+        title: Some(in_packagewords_line(to, its_title)),
+        packages: if its_packages.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_packages.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        text: Some(in_install_prose(to, its_text)),
+    };
+    flat::InPackagewordsSectionSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_sign_ins_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::SignInsSays,
+) -> WIPOffset<flat::InPackagewordsSignInsSays<'a>> {
+    let package_words::install::SignInsSays {
+        title: its_title,
+        rows: its_rows,
+        note: its_note,
+    } = from;
+    let args = flat::InPackagewordsSignInsSaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                pair_of_in_packagewords_line_and_list_named14_in_order(to, (&it.0), (&it.1))
+            }))
+        },
+        note: Some(in_sentences_sentence(to, its_note)),
+    };
+    flat::InPackagewordsSignInsSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_choices_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::ChoicesSays,
+) -> WIPOffset<flat::InPackagewordsChoicesSays<'a>> {
+    let package_words::install::ChoicesSays {
+        key: its_key,
+        title: its_title,
+        packages: its_packages,
+        note: its_note,
+        options: its_options,
+        limit: its_limit,
+    } = from;
+    let args = flat::InPackagewordsChoicesSaysArgs {
+        key: Some(to.create_string(its_key)),
+        title: Some(in_packagewords_line(to, its_title)),
+        packages: if its_packages.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_packages.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        note: match its_note {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+        options: if its_options.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_options.iter(), |to, it| {
+                in_packagewords_option_says(to, it)
+            }))
+        },
+        limit: Some(in_sentences_sentence(to, its_limit)),
+    };
+    flat::InPackagewordsChoicesSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_option_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::OptionSays,
+) -> WIPOffset<flat::InPackagewordsOptionSays<'a>> {
+    let package_words::install::OptionSays {
+        id: its_id,
+        title: its_title,
+        mark: its_mark,
+    } = from;
+    let args = flat::InPackagewordsOptionSaysArgs {
+        id: Some(to.create_string(its_id)),
+        title: Some(in_packagewords_line(to, its_title)),
+        mark: match its_mark {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsOptionSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_used_by_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::UsedBySays,
+) -> WIPOffset<flat::InPackagewordsUsedBySays<'a>> {
+    let package_words::install::UsedBySays {
+        title: its_title,
+        fonsos: its_fonsos,
+        show_all: its_show_all,
+        note: its_note,
+    } = from;
+    let args = flat::InPackagewordsUsedBySaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        fonsos: if its_fonsos.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_fonsos.iter(), |to, it| {
+                pair_of_text_and_in_packagewords_line(to, (&it.0), (&it.1))
+            }))
+        },
+        show_all: Some(in_sentences_sentence(to, its_show_all)),
+        note: match its_note {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsUsedBySays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_text_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::TextSays,
+) -> WIPOffset<flat::InPackagewordsTextSays<'a>> {
+    let package_words::install::TextSays {
+        title: its_title,
+        package: its_package,
+        state: its_state,
+        loaded: its_loaded,
+        try_again: its_try_again,
+        language: its_language,
+        cut: its_cut,
+        files_title: its_files_title,
+        files: its_files,
+        used_by: its_used_by,
+    } = from;
+    let args = flat::InPackagewordsTextSaysArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        package_it: Some(in_packagewords_line(to, its_package)),
+        state: match its_state {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        loaded: match its_loaded {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        try_again: match its_try_again {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        language: match its_language {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+        cut: match its_cut {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        files_title: match its_files_title {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        files: if its_files.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_files.iter(), |to, it| {
+                in_packagewords_file_says(to, it)
+            }))
+        },
+        used_by: match its_used_by {
+            Some(it) => Some(in_packagewords_used_by_says(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsTextSays::create(to, &args)
+}
+
+pub(crate) fn in_packagewords_file_says<'a>(
+    to: &mut To<'a>,
+    from: &package_words::install::FileSays,
+) -> WIPOffset<flat::InPackagewordsFileSays<'a>> {
+    let package_words::install::FileSays {
+        path: its_path,
+        mark: its_mark,
+        before: its_before,
+        after: its_after,
+        lines: its_lines,
+        no_lines: its_no_lines,
+    } = from;
+    let args = flat::InPackagewordsFileSaysArgs {
+        path: Some(in_packagewords_line(to, its_path)),
+        mark: Some(in_sentences_sentence(to, its_mark)),
+        before: match its_before {
+            Some(it) => Some(in_packagewords_fact(to, it)),
+            None => None,
+        },
+        after: match its_after {
+            Some(it) => Some(in_packagewords_fact(to, it)),
+            None => None,
+        },
+        lines: match its_lines {
+            Some(it) => Some(in_install_prose(to, it)),
+            None => None,
+        },
+        no_lines: match its_no_lines {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InPackagewordsFileSays::create(to, &args)
+}
+
 pub(crate) fn in_features_connections_page<'a>(
     to: &mut To<'a>,
     from: &phone_all::ConnectionsPage,
@@ -47182,33 +51954,47 @@ pub(crate) fn in_features_connections_page<'a>(
         tools: its_tools,
         history: its_history,
         draft: its_draft,
+        only_here: its_only_here,
+        rule_sheet: its_rule_sheet,
+        cannot_sign: its_cannot_sign,
+        sharing: its_sharing,
         one_use: its_one_use,
         is_changing: its_is_changing,
         is_adding: its_is_adding,
         faces: its_faces,
     } = from;
-    let (last_list, last_one, last_tools, last_history, last_draft, last_one_use, last_faces) =
-        match last {
-            Some(phone_all::ConnectionsPage {
-                list: last_list,
-                one: last_one,
-                tools: last_tools,
-                history: last_history,
-                draft: last_draft,
-                one_use: last_one_use,
-                faces: last_faces,
-                ..
-            }) => (
-                Some(last_list),
-                Some(last_one),
-                Some(last_tools),
-                Some(last_history),
-                Some(last_draft),
-                Some(last_one_use),
-                Some(last_faces),
-            ),
-            _ => (None, None, None, None, None, None, None),
-        };
+    let (
+        last_list,
+        last_one,
+        last_tools,
+        last_history,
+        last_draft,
+        last_rule_sheet,
+        last_one_use,
+        last_faces,
+    ) = match last {
+        Some(phone_all::ConnectionsPage {
+            list: last_list,
+            one: last_one,
+            tools: last_tools,
+            history: last_history,
+            draft: last_draft,
+            rule_sheet: last_rule_sheet,
+            one_use: last_one_use,
+            faces: last_faces,
+            ..
+        }) => (
+            Some(last_list),
+            Some(last_one),
+            Some(last_tools),
+            Some(last_history),
+            Some(last_draft),
+            Some(last_rule_sheet),
+            Some(last_one_use),
+            Some(last_faces),
+        ),
+        _ => (None, None, None, None, None, None, None, None),
+    };
     let args = flat::InFeaturesConnectionsPageArgs {
         at: Some(in_features_connections_at(to, its_at)),
         list: if last_list.is_some_and(|last| std::sync::Arc::ptr_eq(its_list, last)) {
@@ -47269,6 +52055,28 @@ pub(crate) fn in_features_connections_page<'a>(
             }
         },
         draft_same: matches!((its_draft, last_draft), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        only_here: match its_only_here {
+            Some(it) => Some(in_connections_only_here(to, it)),
+            None => None,
+        },
+        rule_sheet: if matches!((its_rule_sheet, last_rule_sheet), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_rule_sheet {
+                Some(it) => Some(in_connections_rule_sheet(to, (&**it))),
+                None => None,
+            }
+        },
+        rule_sheet_same: matches!((its_rule_sheet, last_rule_sheet), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        cannot_sign: match its_cannot_sign {
+            Some(it) => Some(in_approval_not_here(to, it)),
+            None => None,
+        },
+        sharing: match its_sharing {
+            Some(it) => Some(in_connections_rule_sharing(to, it)),
+            None => None,
+        },
         one_use: if matches!((its_one_use, last_one_use), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
         {
             None
@@ -47482,17 +52290,28 @@ pub(crate) fn in_connections_note<'a>(
 ) -> WIPOffset<flat::InConnectionsNote<'a>> {
     let mut args = flat::InConnectionsNoteArgs::default();
     match from {
+        phone_connections::Note::GithubEnded {
+            computer: its_computer,
+            explanation: its_explanation,
+        } => {
+            args.variant = flat::InConnectionsNoteVariant::GithubEnded;
+            args.computer = match its_computer {
+                Some(it) => Some(in_connections_computer_name(to, (&**it))),
+                None => None,
+            };
+            args.explanation = Some(in_sentences_sentence(to, its_explanation));
+        }
         phone_connections::Note::NotAnswering {
             computer: its_computer,
         } => {
             args.variant = flat::InConnectionsNoteVariant::NotAnswering;
-            args.computer = Some(in_connections_computer_name(to, (&**its_computer)));
+            args.not_answering_computer = Some(in_connections_computer_name(to, (&**its_computer)));
         }
         phone_connections::Note::CantRead {
             computer: its_computer,
         } => {
             args.variant = flat::InConnectionsNoteVariant::CantRead;
-            args.computer = Some(in_connections_computer_name(to, (&**its_computer)));
+            args.cant_read_computer = Some(in_connections_computer_name(to, (&**its_computer)));
         }
     }
     flat::InConnectionsNote::create(to, &args)
@@ -48858,6 +53677,79 @@ pub(crate) fn in_connections_rule_sentence<'a>(
         reach: Some(in_connections_reach(to, its_reach)),
     };
     flat::InConnectionsRuleSentence::create(to, &args)
+}
+
+pub(crate) fn in_connections_only_here<'a>(
+    to: &mut To<'a>,
+    from: &phone_connections::OnlyHere,
+) -> WIPOffset<flat::InConnectionsOnlyHere<'a>> {
+    let phone_connections::OnlyHere {
+        from_ms: its_from_ms,
+        was_shared: its_was_shared,
+    } = from;
+    let args = flat::InConnectionsOnlyHereArgs {
+        from_ms: its_from_ms.as_ref().map(|it| *it),
+        was_shared: *its_was_shared,
+    };
+    flat::InConnectionsOnlyHere::create(to, &args)
+}
+
+pub(crate) fn in_connections_rule_sheet<'a>(
+    to: &mut To<'a>,
+    from: &phone_connections::RuleSheet,
+) -> WIPOffset<flat::InConnectionsRuleSheet<'a>> {
+    let phone_connections::RuleSheet {
+        sheet: its_sheet,
+        has_changed: its_has_changed,
+        takes_a_tap: its_takes_a_tap,
+    } = from;
+    let args = flat::InConnectionsRuleSheetArgs {
+        sheet: Some(in_permissions_sheet(to, its_sheet)),
+        has_changed: *its_has_changed,
+        takes_a_tap: *its_takes_a_tap,
+    };
+    flat::InConnectionsRuleSheet::create(to, &args)
+}
+
+pub(crate) fn in_connections_rule_sharing<'a>(
+    to: &mut To<'a>,
+    from: &phone_connections::RuleSharing,
+) -> WIPOffset<flat::InConnectionsRuleSharing<'a>> {
+    let mut args = flat::InConnectionsRuleSharingArgs::default();
+    match from {
+        phone_connections::RuleSharing::Outdated => {
+            args.variant = flat::InConnectionsRuleSharingVariant::Outdated;
+        }
+        phone_connections::RuleSharing::CantConfirm => {
+            args.variant = flat::InConnectionsRuleSharingVariant::CantConfirm;
+        }
+        phone_connections::RuleSharing::Adding => {
+            args.variant = flat::InConnectionsRuleSharingVariant::Adding;
+        }
+        phone_connections::RuleSharing::AddNotKnown => {
+            args.variant = flat::InConnectionsRuleSharingVariant::AddNotKnown;
+        }
+        phone_connections::RuleSharing::Publishing => {
+            args.variant = flat::InConnectionsRuleSharingVariant::Publishing;
+        }
+        phone_connections::RuleSharing::Published => {
+            args.variant = flat::InConnectionsRuleSharingVariant::Published;
+        }
+        phone_connections::RuleSharing::NotPublished { code: its_code } => {
+            args.variant = flat::InConnectionsRuleSharingVariant::NotPublished;
+            args.code = match its_code {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+        phone_connections::RuleSharing::PublishNotSent => {
+            args.variant = flat::InConnectionsRuleSharingVariant::PublishNotSent;
+        }
+        phone_connections::RuleSharing::PublishNotKnown => {
+            args.variant = flat::InConnectionsRuleSharingVariant::PublishNotKnown;
+        }
+    }
+    flat::InConnectionsRuleSharing::create(to, &args)
 }
 
 pub(crate) fn in_connections_use_page<'a>(
@@ -50728,233 +55620,793 @@ pub(crate) fn in_features_restore_page<'a>(
 ) -> WIPOffset<flat::InFeaturesRestorePage<'a>> {
     let phone_all::RestorePage {
         computer: its_computer,
-        card: its_card,
+        run: its_run,
+        checklist: its_checklist,
         notice: its_notice,
-        trouble: its_trouble,
     } = from;
-    let (last_card, last_trouble) = match last {
+    let (last_run, last_checklist, last_notice) = match last {
         Some(phone_all::RestorePage {
-            card: last_card,
-            trouble: last_trouble,
+            run: last_run,
+            checklist: last_checklist,
+            notice: last_notice,
             ..
-        }) => (Some(last_card), Some(last_trouble)),
-        _ => (None, None),
+        }) => (Some(last_run), Some(last_checklist), Some(last_notice)),
+        _ => (None, None, None),
     };
     let args = flat::InFeaturesRestorePageArgs {
         computer: Some(to.create_string(its_computer.as_str())),
-        card: if matches!((its_card, last_card), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        run: if matches!((its_run, last_run), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
         {
             None
         } else {
-            match its_card {
-                Some(it) => Some(in_restore_card(to, (&**it))),
+            match its_run {
+                Some(it) => Some(in_features_restore_run(to, (&**it))),
                 None => None,
             }
         },
-        card_same: matches!((its_card, last_card), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
-        notice: its_notice.as_ref().map(|it| in_restore_notice(it)),
-        trouble: if matches!((its_trouble, last_trouble), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        run_same: matches!((its_run, last_run), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        checklist: if matches!((its_checklist, last_checklist), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
         {
             None
         } else {
-            match its_trouble {
-                Some(it) => Some(in_causes_trouble(to, (&**it))),
+            match its_checklist {
+                Some(it) => Some(in_features_restore_checklist(to, (&**it))),
                 None => None,
             }
         },
-        trouble_same: matches!((its_trouble, last_trouble), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        checklist_same: matches!((its_checklist, last_checklist), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        notice: if matches!((its_notice, last_notice), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_notice {
+                Some(it) => Some(in_features_restore_notice(to, (&**it))),
+                None => None,
+            }
+        },
+        notice_same: matches!((its_notice, last_notice), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
     };
     flat::InFeaturesRestorePage::create(to, &args)
 }
 
-pub(crate) fn in_restore_card<'a>(
+pub(crate) fn in_features_restore_run<'a>(
     to: &mut To<'a>,
-    from: &phone_restore::Card,
-) -> WIPOffset<flat::InRestoreCard<'a>> {
-    let phone_restore::Card {
-        run: its_run,
-        todo: its_todo,
+    from: &phone_all::RestoreRun,
+) -> WIPOffset<flat::InFeaturesRestoreRun<'a>> {
+    let phone_all::RestoreRun {
+        id: its_id,
+        heading: its_heading,
+        phase: its_phase,
+        progress: its_progress,
+        causes: its_causes,
+        unchanged: its_unchanged,
+        lost_removed: its_lost_removed,
+        continuation: its_continuation,
+        is_unfinished: its_is_unfinished,
+        chats: its_chats,
+        parts: its_parts,
     } = from;
-    let args = flat::InRestoreCardArgs {
-        run: match its_run {
-            Some(it) => Some(in_restore_run(to, it)),
+    let args = flat::InFeaturesRestoreRunArgs {
+        id: match its_id {
+            Some(it) => Some(to.create_string(it)),
             None => None,
         },
-        todo: if its_todo.is_empty() {
+        heading: Some(in_sentences_sentence(to, its_heading)),
+        phase: match its_phase {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        progress: match its_progress {
+            Some(it) => Some(in_features_restore_progress(to, it)),
+            None => None,
+        },
+        causes: if its_causes.is_empty() {
             None
         } else {
-            Some(vector(to, its_todo.iter(), |to, it| {
-                in_restore_task(to, it)
+            Some(vector(to, its_causes.iter(), |to, it| {
+                in_features_restore_cause(to, it)
             }))
         },
-    };
-    flat::InRestoreCard::create(to, &args)
-}
-
-pub(crate) fn in_restore_run<'a>(
-    to: &mut To<'a>,
-    from: &phone_restore::Run,
-) -> WIPOffset<flat::InRestoreRun<'a>> {
-    let phone_restore::Run {
-        state: its_state,
-        phase: its_phase,
-        step_part: its_step_part,
-        undoing: its_undoing,
-        bytes: its_bytes,
-        alive: its_alive,
-        changed: its_changed,
-        lost_removed: its_lost_removed,
-        lost_name: its_lost_name,
-        lost_this_computer: its_lost_this_computer,
-        parts: its_parts,
-        trouble: its_trouble,
-    } = from;
-    let args = flat::InRestoreRunArgs {
-        state: its_state.as_ref().map(|it| in_restore_state(it)),
-        phase: its_phase.as_ref().map(|it| in_restore_phase(it)),
-        step_part: match its_step_part {
-            Some(it) => Some(to.create_string(it)),
+        unchanged: match its_unchanged {
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
-        undoing: its_undoing.as_ref().map(|it| *it),
-        bytes: match its_bytes {
-            Some(it) => Some(in_restore_bytes(to, it)),
+        lost_removed: match its_lost_removed {
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
-        alive: its_alive.as_ref().map(|it| *it),
-        changed: its_changed.as_ref().map(|it| *it),
-        lost_removed: its_lost_removed.as_ref().map(|it| *it),
-        lost_name: match its_lost_name {
-            Some(it) => Some(to.create_string(it)),
+        continuation: match its_continuation {
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
-        lost_this_computer: its_lost_this_computer.as_ref().map(|it| *it),
+        is_unfinished: *its_is_unfinished,
+        chats: match its_chats {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
         parts: if its_parts.is_empty() {
             None
         } else {
             Some(vector(to, its_parts.iter(), |to, it| {
-                in_restore_part(to, it)
+                in_features_restore_part(to, it)
             }))
         },
-        trouble: match its_trouble {
-            Some(it) => Some(in_causes_trouble(to, it)),
-            None => None,
-        },
     };
-    flat::InRestoreRun::create(to, &args)
+    flat::InFeaturesRestoreRun::create(to, &args)
 }
 
-pub(crate) fn in_restore_state(from: &phone_restore::State) -> flat::InRestoreState {
-    match from {
-        phone_restore::State::Running => flat::InRestoreState::Running,
-        phone_restore::State::Stopped => flat::InRestoreState::Stopped,
-        phone_restore::State::Partial => flat::InRestoreState::Partial,
-        phone_restore::State::Done => flat::InRestoreState::Done,
-        phone_restore::State::Undone => flat::InRestoreState::Undone,
-        phone_restore::State::Expired => flat::InRestoreState::Expired,
-        phone_restore::State::Other => flat::InRestoreState::Other,
-    }
-}
-
-pub(crate) fn in_restore_phase(from: &phone_restore::Phase) -> flat::InRestorePhase {
-    match from {
-        phone_restore::Phase::Here => flat::InRestorePhase::Here,
-        phone_restore::Phase::Prepare => flat::InRestorePhase::Prepare,
-        phone_restore::Phase::Check => flat::InRestorePhase::Check,
-        phone_restore::Phase::Place => flat::InRestorePhase::Place,
-        phone_restore::Phase::Start => flat::InRestorePhase::Start,
-        phone_restore::Phase::Undo => flat::InRestorePhase::Undo,
-        phone_restore::Phase::Other => flat::InRestorePhase::Other,
-    }
-}
-
-pub(crate) fn in_restore_bytes<'a>(
+pub(crate) fn in_features_restore_progress<'a>(
     to: &mut To<'a>,
-    from: &phone_restore::Bytes,
-) -> WIPOffset<flat::InRestoreBytes<'a>> {
-    let phone_restore::Bytes {
+    from: &phone_all::RestoreProgress,
+) -> WIPOffset<flat::InFeaturesRestoreProgress<'a>> {
+    let phone_all::RestoreProgress {
+        text: its_text,
         done: its_done,
         total: its_total,
     } = from;
-    let args = flat::InRestoreBytesArgs {
+    let args = flat::InFeaturesRestoreProgressArgs {
+        text: Some(in_sentences_sentence(to, its_text)),
         done: *its_done,
         total: *its_total,
     };
-    flat::InRestoreBytes::create(to, &args)
+    flat::InFeaturesRestoreProgress::create(to, &args)
 }
 
-pub(crate) fn in_restore_part<'a>(
+pub(crate) fn in_features_restore_cause<'a>(
     to: &mut To<'a>,
-    from: &phone_restore::Part,
-) -> WIPOffset<flat::InRestorePart<'a>> {
-    let phone_restore::Part {
-        id: its_id,
+    from: &phone_all::RestoreCause,
+) -> WIPOffset<flat::InFeaturesRestoreCause<'a>> {
+    let phone_all::RestoreCause {
+        text: its_text,
+        advice: its_advice,
+        step: its_step,
+    } = from;
+    let args = flat::InFeaturesRestoreCauseArgs {
+        text: Some(in_sentences_sentence(to, its_text)),
+        advice: match its_advice {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        step: match its_step {
+            Some(it) => Some(in_causes_leads(to, it)),
+            None => None,
+        },
+    };
+    flat::InFeaturesRestoreCause::create(to, &args)
+}
+
+pub(crate) fn in_features_restore_part<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::RestorePart,
+) -> WIPOffset<flat::InFeaturesRestorePart<'a>> {
+    let phone_all::RestorePart {
         name: its_name,
         state: its_state,
-        trouble: its_trouble,
+        is_back: its_is_back,
+        progress: its_progress,
+        causes: its_causes,
     } = from;
-    let args = flat::InRestorePartArgs {
+    let args = flat::InFeaturesRestorePartArgs {
+        name: Some(in_sentences_sentence(to, its_name)),
+        state: match its_state {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        is_back: *its_is_back,
+        progress: match its_progress {
+            Some(it) => Some(in_features_restore_progress(to, it)),
+            None => None,
+        },
+        causes: if its_causes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_causes.iter(), |to, it| {
+                in_features_restore_cause(to, it)
+            }))
+        },
+    };
+    flat::InFeaturesRestorePart::create(to, &args)
+}
+
+pub(crate) fn in_features_restore_checklist<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::RestoreChecklist,
+) -> WIPOffset<flat::InFeaturesRestoreChecklist<'a>> {
+    let phone_all::RestoreChecklist {
+        run: its_run,
+        heading: its_heading,
+        rows: its_rows,
+    } = from;
+    let args = flat::InFeaturesRestoreChecklistArgs {
+        run: match its_run {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        heading: Some(in_sentences_sentence(to, its_heading)),
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                in_features_restore_task(to, it)
+            }))
+        },
+    };
+    flat::InFeaturesRestoreChecklist::create(to, &args)
+}
+
+pub(crate) fn in_features_restore_task<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::RestoreTask,
+) -> WIPOffset<flat::InFeaturesRestoreTask<'a>> {
+    let phone_all::RestoreTask {
+        id: its_id,
+        can_tick: its_can_tick,
+        done: its_done,
+        pending: its_pending,
+        causes: its_causes,
+    } = from;
+    let args = flat::InFeaturesRestoreTaskArgs {
         id: match its_id {
             Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        can_tick: *its_can_tick,
+        done: its_done.as_ref().map(|it| *it),
+        pending: *its_pending,
+        causes: if its_causes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_causes.iter(), |to, it| {
+                in_features_restore_cause(to, it)
+            }))
+        },
+    };
+    flat::InFeaturesRestoreTask::create(to, &args)
+}
+
+pub(crate) fn in_features_restore_notice<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::RestoreNotice,
+) -> WIPOffset<flat::InFeaturesRestoreNotice<'a>> {
+    let phone_all::RestoreNotice {
+        text: its_text,
+        causes: its_causes,
+    } = from;
+    let args = flat::InFeaturesRestoreNoticeArgs {
+        text: Some(in_sentences_sentence(to, its_text)),
+        causes: if its_causes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_causes.iter(), |to, it| {
+                in_features_restore_cause(to, it)
+            }))
+        },
+    };
+    flat::InFeaturesRestoreNotice::create(to, &args)
+}
+
+pub(crate) fn in_features_computer_devices_page<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::ComputerDevicesPage,
+    last: Option<&phone_all::ComputerDevicesPage>,
+) -> WIPOffset<flat::InFeaturesComputerDevicesPage<'a>> {
+    let phone_all::ComputerDevicesPage {
+        computer: its_computer,
+        status: its_status,
+        section: its_section,
+        approval_key: its_approval_key,
+        busy: its_busy,
+        confirmation: its_confirmation,
+        outcome: its_outcome,
+    } = from;
+    let (last_section, last_approval_key) = match last {
+        Some(phone_all::ComputerDevicesPage {
+            section: last_section,
+            approval_key: last_approval_key,
+            ..
+        }) => (Some(last_section), Some(last_approval_key)),
+        _ => (None, None),
+    };
+    let args = flat::InFeaturesComputerDevicesPageArgs {
+        computer: Some(to.create_string(its_computer.as_str())),
+        status: Some(in_features_devices_status(to, its_status)),
+        section: if matches!((its_section, last_section), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_section {
+                Some(it) => Some(in_features_devices_section(to, (&**it))),
+                None => None,
+            }
+        },
+        section_same: matches!((its_section, last_section), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        approval_key: if matches!((its_approval_key, last_approval_key), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_approval_key {
+                Some(it) => Some(in_features_approval_key_card(to, (&**it))),
+                None => None,
+            }
+        },
+        approval_key_same: matches!((its_approval_key, last_approval_key), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        busy: *its_busy,
+        confirmation: match its_confirmation {
+            Some(it) => Some(in_features_devices_confirmation(to, it)),
+            None => None,
+        },
+        outcome: match its_outcome {
+            Some(it) => Some(in_features_devices_outcome(to, it)),
+            None => None,
+        },
+    };
+    flat::InFeaturesComputerDevicesPage::create(to, &args)
+}
+
+pub(crate) fn in_features_devices_status<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::DevicesStatus,
+) -> WIPOffset<flat::InFeaturesDevicesStatus<'a>> {
+    let mut args = flat::InFeaturesDevicesStatusArgs::default();
+    match from {
+        phone_all::DevicesStatus::Waiting(its_devices_blocked) => {
+            args.variant = flat::InFeaturesDevicesStatusVariant::Waiting;
+            args.devices_blocked = Some(in_features_devices_blocked(to, its_devices_blocked));
+        }
+        phone_all::DevicesStatus::Unsupported => {
+            args.variant = flat::InFeaturesDevicesStatusVariant::Unsupported;
+        }
+        phone_all::DevicesStatus::Current => {
+            args.variant = flat::InFeaturesDevicesStatusVariant::Current;
+        }
+    }
+    flat::InFeaturesDevicesStatus::create(to, &args)
+}
+
+pub(crate) fn in_features_devices_blocked<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::DevicesBlocked,
+) -> WIPOffset<flat::InFeaturesDevicesBlocked<'a>> {
+    let mut args = flat::InFeaturesDevicesBlockedArgs::default();
+    match from {
+        phone_all::DevicesBlocked::Offline => {
+            args.variant = flat::InFeaturesDevicesBlockedVariant::Offline;
+        }
+        phone_all::DevicesBlocked::NoPhoneProof => {
+            args.variant = flat::InFeaturesDevicesBlockedVariant::NoPhoneProof;
+        }
+        phone_all::DevicesBlocked::Identity => {
+            args.variant = flat::InFeaturesDevicesBlockedVariant::Identity;
+        }
+        phone_all::DevicesBlocked::NoReading => {
+            args.variant = flat::InFeaturesDevicesBlockedVariant::NoReading;
+        }
+        phone_all::DevicesBlocked::MissingOperation => {
+            args.variant = flat::InFeaturesDevicesBlockedVariant::MissingOperation;
+        }
+        phone_all::DevicesBlocked::Offer(its_devices_offer) => {
+            args.variant = flat::InFeaturesDevicesBlockedVariant::Offer;
+            args.devices_offer = in_features_devices_offer(its_devices_offer);
+        }
+        phone_all::DevicesBlocked::NoApprovalKey => {
+            args.variant = flat::InFeaturesDevicesBlockedVariant::NoApprovalKey;
+        }
+        phone_all::DevicesBlocked::Busy => {
+            args.variant = flat::InFeaturesDevicesBlockedVariant::Busy;
+        }
+        phone_all::DevicesBlocked::RefreshNeedsCheck => {
+            args.variant = flat::InFeaturesDevicesBlockedVariant::RefreshNeedsCheck;
+        }
+        phone_all::DevicesBlocked::Unsettled => {
+            args.variant = flat::InFeaturesDevicesBlockedVariant::Unsettled;
+        }
+    }
+    flat::InFeaturesDevicesBlocked::create(to, &args)
+}
+
+pub(crate) fn in_features_devices_offer(
+    from: &phone_all::DevicesOffer,
+) -> flat::InFeaturesDevicesOffer {
+    match from {
+        phone_all::DevicesOffer::Yes => flat::InFeaturesDevicesOffer::Yes,
+        phone_all::DevicesOffer::Check => flat::InFeaturesDevicesOffer::Check,
+        phone_all::DevicesOffer::ThisPhone => flat::InFeaturesDevicesOffer::ThisPhone,
+        phone_all::DevicesOffer::NotSignedIn => flat::InFeaturesDevicesOffer::NotSignedIn,
+        phone_all::DevicesOffer::Unavailable => flat::InFeaturesDevicesOffer::Unavailable,
+        phone_all::DevicesOffer::Unknown => flat::InFeaturesDevicesOffer::Unknown,
+    }
+}
+
+pub(crate) fn in_features_devices_section<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::DevicesSection,
+) -> WIPOffset<flat::InFeaturesDevicesSection<'a>> {
+    let phone_all::DevicesSection {
+        title: its_title,
+        rename: its_rename,
+        rows: its_rows,
+        links: its_links,
+        lines: its_lines,
+    } = from;
+    let args = flat::InFeaturesDevicesSectionArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        rename: match its_rename {
+            Some(it) => Some(in_features_devices_rename(to, it)),
+            None => None,
+        },
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                in_features_devices_row(to, it)
+            }))
+        },
+        links: if its_links.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_links.iter(), |to, it| {
+                in_features_devices_link(to, it)
+            }))
+        },
+        lines: if its_lines.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_lines.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::InFeaturesDevicesSection::create(to, &args)
+}
+
+pub(crate) fn in_features_devices_rename<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::DevicesRename,
+) -> WIPOffset<flat::InFeaturesDevicesRename<'a>> {
+    let phone_all::DevicesRename {
+        label: its_label,
+        main: its_main,
+        name: its_name,
+        no_name: its_no_name,
+        button: its_button,
+        why: its_why,
+        blocked: its_blocked,
+        ask: its_ask,
+        text: its_text,
+        save: its_save,
+        cancel: its_cancel,
+    } = from;
+    let args = flat::InFeaturesDevicesRenameArgs {
+        label: Some(in_sentences_sentence(to, its_label)),
+        main: match its_main {
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
         name: match its_name {
             Some(it) => Some(to.create_string(it)),
             None => None,
         },
-        state: its_state.as_ref().map(|it| in_restore_part_state(it)),
-        trouble: match its_trouble {
-            Some(it) => Some(in_causes_trouble(to, it)),
+        no_name: Some(in_sentences_sentence(to, its_no_name)),
+        button: match its_button {
+            Some(it) => Some(in_features_devices_button(to, it)),
+            None => None,
+        },
+        why: match its_why {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        blocked: match its_blocked {
+            Some(it) => Some(in_features_devices_blocked(to, it)),
+            None => None,
+        },
+        ask: Some(in_sentences_sentence(to, its_ask)),
+        text: Some(in_sentences_sentence(to, its_text)),
+        save: Some(in_sentences_sentence(to, its_save)),
+        cancel: Some(in_sentences_sentence(to, its_cancel)),
+    };
+    flat::InFeaturesDevicesRename::create(to, &args)
+}
+
+pub(crate) fn in_features_devices_button<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::DevicesButton,
+) -> WIPOffset<flat::InFeaturesDevicesButton<'a>> {
+    let phone_all::DevicesButton {
+        label: its_label,
+        handle: its_handle,
+    } = from;
+    let args = flat::InFeaturesDevicesButtonArgs {
+        label: Some(in_sentences_sentence(to, its_label)),
+        handle: its_handle.as_ref().map(|it| *it),
+    };
+    flat::InFeaturesDevicesButton::create(to, &args)
+}
+
+pub(crate) fn in_features_devices_row<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::DevicesRow,
+) -> WIPOffset<flat::InFeaturesDevicesRow<'a>> {
+    let phone_all::DevicesRow {
+        fingerprint: its_fingerprint,
+        duplicate_name: its_duplicate_name,
+        icon: its_icon,
+        name: its_name,
+        details: its_details,
+        button: its_button,
+        why: its_why,
+        blocked: its_blocked,
+    } = from;
+    let args = flat::InFeaturesDevicesRowArgs {
+        fingerprint: Some(to.create_string(its_fingerprint)),
+        duplicate_name: *its_duplicate_name,
+        icon: in_features_devices_icon(its_icon),
+        name: Some(in_sentences_sentence(to, its_name)),
+        details: if its_details.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_details.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        button: match its_button {
+            Some(it) => Some(in_features_devices_button(to, it)),
+            None => None,
+        },
+        why: match its_why {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        blocked: match its_blocked {
+            Some(it) => Some(in_features_devices_blocked(to, it)),
             None => None,
         },
     };
-    flat::InRestorePart::create(to, &args)
+    flat::InFeaturesDevicesRow::create(to, &args)
 }
 
-pub(crate) fn in_restore_part_state(from: &phone_restore::PartState) -> flat::InRestorePartState {
+pub(crate) fn in_features_devices_icon(
+    from: &phone_all::DevicesIcon,
+) -> flat::InFeaturesDevicesIcon {
     match from {
-        phone_restore::PartState::Waiting => flat::InRestorePartState::Waiting,
-        phone_restore::PartState::Held => flat::InRestorePartState::Held,
-        phone_restore::PartState::Preparing => flat::InRestorePartState::Preparing,
-        phone_restore::PartState::Prepared => flat::InRestorePartState::Prepared,
-        phone_restore::PartState::Placing => flat::InRestorePartState::Placing,
-        phone_restore::PartState::Back => flat::InRestorePartState::Back,
-        phone_restore::PartState::LeftOut => flat::InRestorePartState::LeftOut,
-        phone_restore::PartState::AsBefore => flat::InRestorePartState::AsBefore,
-        phone_restore::PartState::Other => flat::InRestorePartState::Other,
+        phone_all::DevicesIcon::Computer => flat::InFeaturesDevicesIcon::Computer,
+        phone_all::DevicesIcon::Phone => flat::InFeaturesDevicesIcon::Phone,
+        phone_all::DevicesIcon::Unknown => flat::InFeaturesDevicesIcon::Unknown,
     }
 }
 
-pub(crate) fn in_restore_task<'a>(
+pub(crate) fn in_features_devices_link<'a>(
     to: &mut To<'a>,
-    from: &phone_restore::Task,
-) -> WIPOffset<flat::InRestoreTask<'a>> {
-    let phone_restore::Task {
-        id: its_id,
-        done: its_done,
-        pending: its_pending,
-        cause: its_cause,
+    from: &phone_all::DevicesLink,
+) -> WIPOffset<flat::InFeaturesDevicesLink<'a>> {
+    let phone_all::DevicesLink {
+        left: its_left,
+        right: its_right,
+        text: its_text,
+        button: its_button,
+        why: its_why,
+        blocked: its_blocked,
     } = from;
-    let args = flat::InRestoreTaskArgs {
-        id: match its_id {
-            Some(it) => Some(to.create_string(it)),
+    let args = flat::InFeaturesDevicesLinkArgs {
+        left: Some(to.create_string(its_left)),
+        right: Some(to.create_string(its_right)),
+        text: Some(in_sentences_sentence(to, its_text)),
+        button: match its_button {
+            Some(it) => Some(in_features_devices_button(to, it)),
             None => None,
         },
-        done: its_done.as_ref().map(|it| *it),
-        pending: *its_pending,
-        cause: match its_cause {
-            Some(it) => Some(in_causes_trouble(to, it)),
+        why: match its_why {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        blocked: match its_blocked {
+            Some(it) => Some(in_features_devices_blocked(to, it)),
             None => None,
         },
     };
-    flat::InRestoreTask::create(to, &args)
+    flat::InFeaturesDevicesLink::create(to, &args)
 }
 
-pub(crate) fn in_restore_notice(from: &phone_restore::Notice) -> flat::InRestoreNotice {
+pub(crate) fn in_features_approval_key_card<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::ApprovalKeyCard,
+) -> WIPOffset<flat::InFeaturesApprovalKeyCard<'a>> {
+    let phone_all::ApprovalKeyCard {
+        can_press: its_can_press,
+        is_under_way: its_is_under_way,
+        words: its_words,
+    } = from;
+    let args = flat::InFeaturesApprovalKeyCardArgs {
+        can_press: *its_can_press,
+        is_under_way: *its_is_under_way,
+        words: Some(in_approvalwords_ask_again_words(to, its_words)),
+    };
+    flat::InFeaturesApprovalKeyCard::create(to, &args)
+}
+
+pub(crate) fn in_approvalwords_ask_again_words<'a>(
+    to: &mut To<'a>,
+    from: &approval_words::standing::AskAgainWords,
+) -> WIPOffset<flat::InApprovalwordsAskAgainWords<'a>> {
+    let approval_words::standing::AskAgainWords {
+        note: its_note,
+        ask_again: its_ask_again,
+        failed: its_failed,
+    } = from;
+    let args = flat::InApprovalwordsAskAgainWordsArgs {
+        note: Some(in_approvalwords_heading(to, its_note)),
+        ask_again: Some(in_sentences_sentence(to, its_ask_again)),
+        failed: match its_failed {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InApprovalwordsAskAgainWords::create(to, &args)
+}
+
+pub(crate) fn in_features_devices_confirmation<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::DevicesConfirmation,
+) -> WIPOffset<flat::InFeaturesDevicesConfirmation<'a>> {
+    let phone_all::DevicesConfirmation {
+        handle: its_handle,
+        computer: its_computer,
+        target: its_target,
+        check: its_check,
+        title: its_title,
+        texts: its_texts,
+        yes: its_yes,
+        no: its_no,
+    } = from;
+    let args = flat::InFeaturesDevicesConfirmationArgs {
+        handle: *its_handle,
+        computer: Some(in_features_devices_peer(to, its_computer)),
+        target: Some(in_features_devices_peer(to, its_target)),
+        check: *its_check,
+        title: Some(in_sentences_sentence(to, its_title)),
+        texts: if its_texts.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_texts.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        yes: Some(in_sentences_sentence(to, its_yes)),
+        no: Some(in_sentences_sentence(to, its_no)),
+    };
+    flat::InFeaturesDevicesConfirmation::create(to, &args)
+}
+
+pub(crate) fn in_features_devices_peer<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::DevicesPeer,
+) -> WIPOffset<flat::InFeaturesDevicesPeer<'a>> {
+    let phone_all::DevicesPeer {
+        fingerprint: its_fingerprint,
+        name: its_name,
+        duplicate_name: its_duplicate_name,
+    } = from;
+    let args = flat::InFeaturesDevicesPeerArgs {
+        fingerprint: Some(to.create_string(its_fingerprint)),
+        name: match its_name {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        duplicate_name: *its_duplicate_name,
+    };
+    flat::InFeaturesDevicesPeer::create(to, &args)
+}
+
+pub(crate) fn in_features_devices_outcome<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::DevicesOutcome,
+) -> WIPOffset<flat::InFeaturesDevicesOutcome<'a>> {
+    let phone_all::DevicesOutcome {
+        computer: its_computer,
+        action: its_action,
+        name: its_name,
+        result: its_result,
+        text: its_text,
+    } = from;
+    let args = flat::InFeaturesDevicesOutcomeArgs {
+        computer: Some(in_features_devices_peer(to, its_computer)),
+        action: Some(in_features_devices_action(to, its_action)),
+        name: match its_name {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        result: Some(in_features_devices_result(to, its_result)),
+        text: match its_text {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InFeaturesDevicesOutcome::create(to, &args)
+}
+
+pub(crate) fn in_features_devices_action<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::DevicesAction,
+) -> WIPOffset<flat::InFeaturesDevicesAction<'a>> {
+    let mut args = flat::InFeaturesDevicesActionArgs::default();
     match from {
-        phone_restore::Notice::NotSent => flat::InRestoreNotice::NotSent,
-        phone_restore::Notice::Refused => flat::InRestoreNotice::Refused,
-        phone_restore::Notice::MayHaveRun => flat::InRestoreNotice::MayHaveRun,
+        phone_all::DevicesAction::Rename => {
+            args.variant = flat::InFeaturesDevicesActionVariant::Rename;
+        }
+        phone_all::DevicesAction::Unpair {
+            target: its_target,
+            check: its_check,
+        } => {
+            args.variant = flat::InFeaturesDevicesActionVariant::Unpair;
+            args.target = Some(in_features_devices_peer(to, its_target));
+            args.check = *its_check;
+        }
+        phone_all::DevicesAction::Introduce {
+            left: its_left,
+            right: its_right,
+        } => {
+            args.variant = flat::InFeaturesDevicesActionVariant::Introduce;
+            args.left = Some(in_features_devices_peer(to, its_left));
+            args.right = Some(in_features_devices_peer(to, its_right));
+        }
+    }
+    flat::InFeaturesDevicesAction::create(to, &args)
+}
+
+pub(crate) fn in_features_devices_result<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::DevicesResult,
+) -> WIPOffset<flat::InFeaturesDevicesResult<'a>> {
+    let mut args = flat::InFeaturesDevicesResultArgs::default();
+    match from {
+        phone_all::DevicesResult::Confirmed => {
+            args.variant = flat::InFeaturesDevicesResultVariant::Confirmed;
+        }
+        phone_all::DevicesResult::Cancelled => {
+            args.variant = flat::InFeaturesDevicesResultVariant::Cancelled;
+        }
+        phone_all::DevicesResult::NotSent(its_devices_not_sent) => {
+            args.variant = flat::InFeaturesDevicesResultVariant::NotSent;
+            args.devices_not_sent = in_features_devices_not_sent(its_devices_not_sent);
+        }
+        phone_all::DevicesResult::Refused(its_devices_refusal) => {
+            args.variant = flat::InFeaturesDevicesResultVariant::Refused;
+            args.devices_refusal = in_features_devices_refusal(its_devices_refusal);
+        }
+        phone_all::DevicesResult::Unknown => {
+            args.variant = flat::InFeaturesDevicesResultVariant::Unknown;
+        }
+    }
+    flat::InFeaturesDevicesResult::create(to, &args)
+}
+
+pub(crate) fn in_features_devices_not_sent(
+    from: &phone_all::DevicesNotSent,
+) -> flat::InFeaturesDevicesNotSent {
+    match from {
+        phone_all::DevicesNotSent::Superseded => flat::InFeaturesDevicesNotSent::Superseded,
+        phone_all::DevicesNotSent::InvalidName => flat::InFeaturesDevicesNotSent::InvalidName,
+        phone_all::DevicesNotSent::Clock => flat::InFeaturesDevicesNotSent::Clock,
+        phone_all::DevicesNotSent::Signature => flat::InFeaturesDevicesNotSent::Signature,
+        phone_all::DevicesNotSent::SigningFailed => flat::InFeaturesDevicesNotSent::SigningFailed,
+        phone_all::DevicesNotSent::Transport => flat::InFeaturesDevicesNotSent::Transport,
+        phone_all::DevicesNotSent::Unsettled => flat::InFeaturesDevicesNotSent::Unsettled,
+    }
+}
+
+pub(crate) fn in_features_devices_refusal(
+    from: &phone_all::DevicesRefusal,
+) -> flat::InFeaturesDevicesRefusal {
+    match from {
+        phone_all::DevicesRefusal::ApprovalRequired => {
+            flat::InFeaturesDevicesRefusal::ApprovalRequired
+        }
+        phone_all::DevicesRefusal::InvalidApproval => {
+            flat::InFeaturesDevicesRefusal::InvalidApproval
+        }
+        phone_all::DevicesRefusal::Unavailable => flat::InFeaturesDevicesRefusal::Unavailable,
+        phone_all::DevicesRefusal::NotExposed => flat::InFeaturesDevicesRefusal::NotExposed,
+        phone_all::DevicesRefusal::BadRequest => flat::InFeaturesDevicesRefusal::BadRequest,
+        phone_all::DevicesRefusal::PairingChanged => flat::InFeaturesDevicesRefusal::PairingChanged,
     }
 }
 
@@ -51083,6 +56535,13 @@ pub(crate) fn in_features_open<'a>(
         phone_all::Open::Restore(its_open_restore) => {
             args.variant = flat::InFeaturesOpenVariant::Restore;
             args.open_restore = Some(in_features_open_restore(to, its_open_restore));
+        }
+        phone_all::Open::ComputerDevices(its_open_computer_devices) => {
+            args.variant = flat::InFeaturesOpenVariant::ComputerDevices;
+            args.open_computer_devices = Some(in_features_open_computer_devices(
+                to,
+                its_open_computer_devices,
+            ));
         }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
@@ -51639,6 +57098,19 @@ pub(crate) fn in_features_open_restore<'a>(
     flat::InFeaturesOpenRestore::create(to, &args)
 }
 
+pub(crate) fn in_features_open_computer_devices<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::OpenComputerDevices,
+) -> WIPOffset<flat::InFeaturesOpenComputerDevices<'a>> {
+    let phone_all::OpenComputerDevices {
+        computer: its_computer,
+    } = from;
+    let args = flat::InFeaturesOpenComputerDevicesArgs {
+        computer: Some(to.create_string(its_computer.as_str())),
+    };
+    flat::InFeaturesOpenComputerDevices::create(to, &args)
+}
+
 pub(crate) fn alert_says<'a>(
     to: &mut To<'a>,
     from: &crate::AlertSays,
@@ -51790,6 +57262,18 @@ fn pair_of_fonso_id_and_in_hiring_exists<'a>(
     flat::PairOfFonsoIdAndInHiringExists::create(to, &args)
 }
 
+fn pair_of_fonso_id_and_in_sentences_sentence<'a>(
+    to: &mut To<'a>,
+    first: &phone_merge::FonsoId,
+    second: &sentences::Sentence,
+) -> WIPOffset<flat::PairOfFonsoIdAndInSentencesSentence<'a>> {
+    let args = flat::PairOfFonsoIdAndInSentencesSentenceArgs {
+        first: Some(to.create_string(first.as_str())),
+        second: Some(in_sentences_sentence(to, second)),
+    };
+    flat::PairOfFonsoIdAndInSentencesSentence::create(to, &args)
+}
+
 fn pair_of_fonso_id_and_text<'a>(
     to: &mut To<'a>,
     first: &phone_merge::FonsoId,
@@ -51824,6 +57308,18 @@ fn pair_of_in_approvalwords_setting_value_and_in_approvalwords_setting_value<'a>
         second: Some(in_approvalwords_setting_value(to, second)),
     };
     flat::PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue::create(to, &args)
+}
+
+fn pair_of_in_history_whose_and_in_sentences_sentence<'a>(
+    to: &mut To<'a>,
+    first: &phone_history::Whose,
+    second: &sentences::Sentence,
+) -> WIPOffset<flat::PairOfInHistoryWhoseAndInSentencesSentence<'a>> {
+    let args = flat::PairOfInHistoryWhoseAndInSentencesSentenceArgs {
+        first: in_history_whose(first),
+        second: Some(in_sentences_sentence(to, second)),
+    };
+    flat::PairOfInHistoryWhoseAndInSentencesSentence::create(to, &args)
 }
 
 fn pair_of_in_install_computer_and_in_install_here<'a>(
@@ -51862,6 +57358,64 @@ fn pair_of_in_notes_draft_id_and_in_notes_note_key<'a>(
     flat::PairOfInNotesDraftIdAndInNotesNoteKey::create(to, &args)
 }
 
+fn pair_of_in_outbox_command_and_in_sentences_sentence<'a>(
+    to: &mut To<'a>,
+    first: &chat_outbox::Command,
+    second: &sentences::Sentence,
+) -> WIPOffset<flat::PairOfInOutboxCommandAndInSentencesSentence<'a>> {
+    let args = flat::PairOfInOutboxCommandAndInSentencesSentenceArgs {
+        first: in_outbox_command(first),
+        second: Some(in_sentences_sentence(to, second)),
+    };
+    flat::PairOfInOutboxCommandAndInSentencesSentence::create(to, &args)
+}
+
+fn pair_of_in_packagewords_line_and_in_packagewords_line<'a>(
+    to: &mut To<'a>,
+    first: &package_words::Line,
+    second: &package_words::Line,
+) -> WIPOffset<flat::PairOfInPackagewordsLineAndInPackagewordsLine<'a>> {
+    let args = flat::PairOfInPackagewordsLineAndInPackagewordsLineArgs {
+        first: Some(in_packagewords_line(to, first)),
+        second: Some(in_packagewords_line(to, second)),
+    };
+    flat::PairOfInPackagewordsLineAndInPackagewordsLine::create(to, &args)
+}
+
+fn pair_of_in_packagewords_line_and_list_named14_in_order<'a>(
+    to: &mut To<'a>,
+    first: &package_words::Line,
+    second: &Vec<sentences::Sentence>,
+) -> WIPOffset<flat::PairOfInPackagewordsLineAndListNamed14InOrder<'a>> {
+    let args = flat::PairOfInPackagewordsLineAndListNamed14InOrderArgs {
+        first: Some(in_packagewords_line(to, first)),
+        second: if second.is_empty() {
+            None
+        } else {
+            Some(vector(to, second.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::PairOfInPackagewordsLineAndListNamed14InOrder::create(to, &args)
+}
+
+fn pair_of_in_packagewords_line_and_list_named1576_in_order<'a>(
+    to: &mut To<'a>,
+    first: &package_words::Line,
+    second: &Vec<phone_install::Prose>,
+) -> WIPOffset<flat::PairOfInPackagewordsLineAndListNamed1576InOrder<'a>> {
+    let args = flat::PairOfInPackagewordsLineAndListNamed1576InOrderArgs {
+        first: Some(in_packagewords_line(to, first)),
+        second: if second.is_empty() {
+            None
+        } else {
+            Some(vector(to, second.iter(), |to, it| in_install_prose(to, it)))
+        },
+    };
+    flat::PairOfInPackagewordsLineAndListNamed1576InOrder::create(to, &args)
+}
+
 fn pair_of_in_sentences_sentence_and_in_sentences_sentence<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
@@ -51892,6 +57446,72 @@ fn pair_of_in_sentences_sentence_and_list_named14_in_order<'a>(
     flat::PairOfInSentencesSentenceAndListNamed14InOrder::create(to, &args)
 }
 
+fn pair_of_in_sentences_sentence_and_list_named1575_in_order<'a>(
+    to: &mut To<'a>,
+    first: &sentences::Sentence,
+    second: &Vec<package_words::Line>,
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1575InOrder<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndListNamed1575InOrderArgs {
+        first: Some(in_sentences_sentence(to, first)),
+        second: if second.is_empty() {
+            None
+        } else {
+            Some(vector(to, second.iter(), |to, it| {
+                in_packagewords_line(to, it)
+            }))
+        },
+    };
+    flat::PairOfInSentencesSentenceAndListNamed1575InOrder::create(to, &args)
+}
+
+fn pair_of_in_sentences_sentence_and_list_named1891_in_order<'a>(
+    to: &mut To<'a>,
+    first: &sentences::Sentence,
+    second: &Vec<package_words::install::ChangeSays>,
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1891InOrder<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndListNamed1891InOrderArgs {
+        first: Some(in_sentences_sentence(to, first)),
+        second: if second.is_empty() {
+            None
+        } else {
+            Some(vector(to, second.iter(), |to, it| {
+                in_packagewords_change_says(to, it)
+            }))
+        },
+    };
+    flat::PairOfInSentencesSentenceAndListNamed1891InOrder::create(to, &args)
+}
+
+fn pair_of_in_sentences_sentence_and_maybe_named14<'a>(
+    to: &mut To<'a>,
+    first: &sentences::Sentence,
+    second: &Option<sentences::Sentence>,
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndMaybeNamed14<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndMaybeNamed14Args {
+        first: Some(in_sentences_sentence(to, first)),
+        second: match second {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::PairOfInSentencesSentenceAndMaybeNamed14::create(to, &args)
+}
+
+fn pair_of_in_sentences_sentence_and_maybe_named1575<'a>(
+    to: &mut To<'a>,
+    first: &sentences::Sentence,
+    second: &Option<package_words::Line>,
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndMaybeNamed1575<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndMaybeNamed1575Args {
+        first: Some(in_sentences_sentence(to, first)),
+        second: match second {
+            Some(it) => Some(in_packagewords_line(to, it)),
+            None => None,
+        },
+    };
+    flat::PairOfInSentencesSentenceAndMaybeNamed1575::create(to, &args)
+}
+
 fn pair_of_in_setup_model_and_in_setup_model<'a>(
     to: &mut To<'a>,
     first: &phone_setup::Model,
@@ -51916,12 +57536,12 @@ fn pair_of_in_words_target_and_in_documents_opens<'a>(
     flat::PairOfInWordsTargetAndInDocumentsOpens::create(to, &args)
 }
 
-fn pair_of_list_named535_in_order_and_list_named535_in_order<'a>(
+fn pair_of_list_named545_in_order_and_list_named545_in_order<'a>(
     to: &mut To<'a>,
     first: &Vec<approval_words::SettingValue>,
     second: &Vec<approval_words::SettingValue>,
-) -> WIPOffset<flat::PairOfListNamed535InOrderAndListNamed535InOrder<'a>> {
-    let args = flat::PairOfListNamed535InOrderAndListNamed535InOrderArgs {
+) -> WIPOffset<flat::PairOfListNamed545InOrderAndListNamed545InOrder<'a>> {
+    let args = flat::PairOfListNamed545InOrderAndListNamed545InOrderArgs {
         first: if first.is_empty() {
             None
         } else {
@@ -51937,7 +57557,7 @@ fn pair_of_list_named535_in_order_and_list_named535_in_order<'a>(
             }))
         },
     };
-    flat::PairOfListNamed535InOrderAndListNamed535InOrder::create(to, &args)
+    flat::PairOfListNamed545InOrderAndListNamed545InOrder::create(to, &args)
 }
 
 fn pair_of_maybe_text_plain_and_text<'a>(
@@ -51991,6 +57611,18 @@ fn pair_of_text_and_in_approvalwords_glance_words<'a>(
     flat::PairOfTextAndInApprovalwordsGlanceWords::create(to, &args)
 }
 
+fn pair_of_text_and_in_packagewords_line<'a>(
+    to: &mut To<'a>,
+    first: &str,
+    second: &package_words::Line,
+) -> WIPOffset<flat::PairOfTextAndInPackagewordsLine<'a>> {
+    let args = flat::PairOfTextAndInPackagewordsLineArgs {
+        first: Some(to.create_string(first)),
+        second: Some(in_packagewords_line(to, second)),
+    };
+    flat::PairOfTextAndInPackagewordsLine::create(to, &args)
+}
+
 fn pair_of_text_and_in_signed_value<'a>(
     to: &mut To<'a>,
     first: &str,
@@ -52003,19 +57635,19 @@ fn pair_of_text_and_in_signed_value<'a>(
     flat::PairOfTextAndInSignedValue::create(to, &args)
 }
 
-fn pair_of_text_and_maybe_list_named170_in_order<'a>(
+fn pair_of_text_and_maybe_list_named178_in_order<'a>(
     to: &mut To<'a>,
     first: &str,
-    second: &Option<Vec<phone_causes::filed::Paragraph>>,
-) -> WIPOffset<flat::PairOfTextAndMaybeListNamed170InOrder<'a>> {
-    let args = flat::PairOfTextAndMaybeListNamed170InOrderArgs {
+    second: &Option<Vec<card_words::filed::Paragraph>>,
+) -> WIPOffset<flat::PairOfTextAndMaybeListNamed178InOrder<'a>> {
+    let args = flat::PairOfTextAndMaybeListNamed178InOrderArgs {
         first: Some(to.create_string(first)),
         second: match second {
             Some(it) => Some(vector(to, it.iter(), |to, it| in_causes_paragraph(to, it))),
             None => None,
         },
     };
-    flat::PairOfTextAndMaybeListNamed170InOrder::create(to, &args)
+    flat::PairOfTextAndMaybeListNamed178InOrder::create(to, &args)
 }
 
 fn pair_of_text_and_text<'a>(

@@ -33,6 +33,8 @@ import io.cortexkit.alfonso.bridge.flat.InPermissionsNote as FlatInPermissionsNo
 import io.cortexkit.alfonso.bridge.flat.InPermissionsNoteVariant as FlatInPermissionsNoteVariant
 import io.cortexkit.alfonso.bridge.flat.InPermissionsOtherRow as FlatInPermissionsOtherRow
 import io.cortexkit.alfonso.bridge.flat.InPermissionsPage as FlatInPermissionsPage
+import io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionIdentity as FlatInPermissionsPermissionIdentity
+import io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionIdentityVariant as FlatInPermissionsPermissionIdentityVariant
 import io.cortexkit.alfonso.bridge.flat.InPermissionsPermissionText as FlatInPermissionsPermissionText
 import io.cortexkit.alfonso.bridge.flat.InPermissionsPlace as FlatInPermissionsPlace
 import io.cortexkit.alfonso.bridge.flat.InPermissionsPlaceState as FlatInPermissionsPlaceState
@@ -75,6 +77,7 @@ import io.cortexkit.alfonso.bridge.permissions.NotSigned as NotSignedOfPermissio
 import io.cortexkit.alfonso.bridge.permissions.Note as NoteOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.OtherRow as OtherRowOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.Page as PageOfPermissions
+import io.cortexkit.alfonso.bridge.permissions.PermissionIdentity as PermissionIdentityOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.PermissionText as PermissionTextOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.Place as PlaceOfPermissions
 import io.cortexkit.alfonso.bridge.permissions.PlaceState as PlaceStateOfPermissions
@@ -276,11 +279,13 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
 
     fun inPermissionsSaid(from: SaidOfPermissions): Int {
         val computer = inPermissionsComputerName(from.computer)
+        val module = inPermissionsModule(from.module)
         val subject = text(from.subject.text)
         val message = text(from.message.text)
         FlatInPermissionsSaid.startInPermissionsSaid(to)
         FlatInPermissionsSaid.addId(to, from.id)
         FlatInPermissionsSaid.addComputer(to, computer)
+        FlatInPermissionsSaid.addModule(to, module)
         FlatInPermissionsSaid.addSubject(to, subject)
         FlatInPermissionsSaid.addMessage(to, message)
         return FlatInPermissionsSaid.endInPermissionsSaid(to)
@@ -315,6 +320,7 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
 
     fun inPermissionsRow(from: RowOfPermissions): Int {
         val key = text(from.key.text)
+        val parent = from.parent?.let { text(it.text) } ?: 0
         val holder = inPermissionsHolderKey(from.holder)
         val heldBy = from.heldBy?.let { text(it.text) } ?: 0
         val subject = text(from.subject.text)
@@ -322,6 +328,7 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
         val line = from.line?.let { text(it.text) } ?: 0
         val read = from.read?.let { inPermissionsPermissionText(it) } ?: 0
         val module = inPermissionsModule(from.module)
+        val identity = from.identity?.let { inPermissionsPermissionIdentity(it) } ?: 0
         val methods = places(from.methods) { text(it) }
         val mail = from.mail?.let { inPermissionsMail(it) } ?: 0
         val ends = inPermissionsEnds(from.ends)
@@ -330,6 +337,7 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
         val elsewhere = places(from.elsewhere) { inPermissionsElsewhere(it) }
         FlatInPermissionsRow.startInPermissionsRow(to)
         FlatInPermissionsRow.addKey(to, key)
+        FlatInPermissionsRow.addParent(to, parent)
         FlatInPermissionsRow.addHolder(to, holder)
         FlatInPermissionsRow.addHeldBy(to, heldBy)
         FlatInPermissionsRow.addThroughWorker(to, from.throughWorker)
@@ -338,6 +346,7 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
         FlatInPermissionsRow.addLine(to, line)
         FlatInPermissionsRow.addRead(to, read)
         FlatInPermissionsRow.addModule(to, module)
+        FlatInPermissionsRow.addIdentity(to, identity)
         FlatInPermissionsRow.addBroad(to, from.broad)
         FlatInPermissionsRow.addEffect(to, from.effect.ordinal)
         FlatInPermissionsRow.addEverywhere(to, from.everywhere)
@@ -364,6 +373,21 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
         FlatInPermissionsPermissionText.addLine(to, line)
         FlatInPermissionsPermissionText.addRemovalNote(to, removalNote)
         return FlatInPermissionsPermissionText.endInPermissionsPermissionText(to)
+    }
+
+    fun inPermissionsPermissionIdentity(from: PermissionIdentityOfPermissions): Int = when (from) {
+        PermissionIdentityOfPermissions.GitHub -> {
+            FlatInPermissionsPermissionIdentity.startInPermissionsPermissionIdentity(to)
+            FlatInPermissionsPermissionIdentity.addVariant(to, FlatInPermissionsPermissionIdentityVariant.GitHub)
+            FlatInPermissionsPermissionIdentity.endInPermissionsPermissionIdentity(to)
+        }
+        is PermissionIdentityOfPermissions.Plugin -> {
+            val id = text(from.id)
+            FlatInPermissionsPermissionIdentity.startInPermissionsPermissionIdentity(to)
+            FlatInPermissionsPermissionIdentity.addVariant(to, FlatInPermissionsPermissionIdentityVariant.Plugin)
+            FlatInPermissionsPermissionIdentity.addId(to, id)
+            FlatInPermissionsPermissionIdentity.endInPermissionsPermissionIdentity(to)
+        }
     }
 
     fun inPermissionsMail(from: MailOfPermissions): Int = when (from) {
@@ -695,9 +719,11 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
             FlatInPermissionsAsking.addList(to, list)
             FlatInPermissionsAsking.endInPermissionsAsking(to)
         }
-        AskingOfPermissions.CantSign -> {
+        is AskingOfPermissions.CantSign -> {
+            val computer = inPermissionsComputerName(from.computer)
             FlatInPermissionsAsking.startInPermissionsAsking(to)
             FlatInPermissionsAsking.addVariant(to, FlatInPermissionsAskingVariant.CantSign)
+            FlatInPermissionsAsking.addComputer(to, computer)
             FlatInPermissionsAsking.endInPermissionsAsking(to)
         }
         AskingOfPermissions.Over -> {
@@ -746,6 +772,7 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
         val removalNote = from.removalNote?.let { text(it.text) } ?: 0
         val countsAgain = places(from.countsAgain) { inPermissionsOtherRow(it) }
         val choices = places(from.choices) { inPermissionsChoice(it) }
+        val fleetTargets = places(from.fleetTargets) { inPermissionsWhichComputer(it) }
         val silent = places(from.silent) { inPermissionsComputerName(it) }
         val elsewhere = places(from.elsewhere) { inPermissionsElsewhere(it) }
         FlatInPermissionsQuestion.startInPermissionsQuestion(to)
@@ -763,6 +790,7 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
         FlatInPermissionsQuestion.addAsksAgain(to, from.asksAgain)
         FlatInPermissionsQuestion.addCountsAgain(to, countsAgain)
         FlatInPermissionsQuestion.addChoices(to, choices)
+        FlatInPermissionsQuestion.addFleetTargets(to, fleetTargets)
         FlatInPermissionsQuestion.addSilent(to, silent)
         FlatInPermissionsQuestion.addElsewhere(to, elsewhere)
         return FlatInPermissionsQuestion.endInPermissionsQuestion(to)
@@ -796,8 +824,8 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
         val holderName = from.holderName?.let { text(it) } ?: 0
         val parts = places(from.parts) { inPermissionsSheetPart(it) }
         val leftOut = places(from.leftOut) { inPermissionsLeftOut(it) }
-        val removalNote = from.removalNote?.let { text(it.text) } ?: 0
         val countsAgain = places(from.countsAgain) { inPermissionsOtherRow(it) }
+        val notKnown = places(from.notKnown) { inPermissionsNote(it) }
         val state = inPermissionsSheetState(from.state)
         FlatInPermissionsSheet.startInPermissionsSheet(to)
         FlatInPermissionsSheet.addId(to, from.id.number)
@@ -810,9 +838,9 @@ internal class PermissionsDownWriter(private val all: DownWriter, to: FlatBuffer
         FlatInPermissionsSheet.addBelongsTogether(to, from.belongsTogether)
         from.waiting?.let { present { FlatInPermissionsSheet.addWaiting(to, it) } }
         FlatInPermissionsSheet.addLeftOut(to, leftOut)
-        FlatInPermissionsSheet.addRemovalNote(to, removalNote)
         FlatInPermissionsSheet.addAsksAgain(to, from.asksAgain)
         FlatInPermissionsSheet.addCountsAgain(to, countsAgain)
+        FlatInPermissionsSheet.addNotKnown(to, notKnown)
         FlatInPermissionsSheet.addState(to, state)
         return FlatInPermissionsSheet.endInPermissionsSheet(to)
     }

@@ -47,6 +47,8 @@ pub enum Event {
     /// [`SessionUp`](Self::SessionUp) and whenever it changes. A yes here goes to the computer itself and never to a vault, so the
     /// vault's part of a registration doesn't count.
     Key(String, SigningHere),
+    /// What this computer says about whether approvals from the phone count.
+    Standing(String, approval_standing::Standing),
     /// By how much the clock of this computer is ahead of [`Now::steady`](phone_approval::Now::steady). It stays known without
     /// a session.
     Clock(String, Millis),

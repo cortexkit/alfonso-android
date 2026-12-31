@@ -4,8 +4,9 @@ use phone_changes::{
     Action, AgainQuestion, AgreeToPost, AnswerQuestion, Answers, ApplyPlan, Approve, Call, Clarify,
     ClearDnd, Command, CommandId, ComputerId, CreateRoom, Dismiss, Done, End, EndRoom, Event,
     Given, Invite, Keep, KeepForLater, Kind, Leave, Member, Model, Notes, OfAFeature, Order,
-    Outcome, Refused, Remove, Revoke, RunCommand, RunState, Runs, SavedReset, SetDnd, StartMove,
-    Stop, StopMove, StorageTrouble, Tap, Unmute, UseSavedReset, When, Whom, Why, WhyNot,
+    Outcome, PublishPermission, Refused, Remove, Revoke, RunCommand, RunState, Runs, SavedReset,
+    SetDnd, StartMove, Stop, StopMove, StorageTrouble, Tap, Unmute, UseSavedReset, When, Whom, Why,
+    WhyNot,
 };
 use serde_json::json;
 
@@ -185,6 +186,7 @@ pub fn each() -> Vec<(Tap, &'static str)> {
             STOPPING,
         ),
         (of_a_feature("feature.tap", None), r#"["whatever it says"]"#),
+        (publish_permission(), r#"{"result":{"records":[]}}"#),
         (
             Tap::OpenAgain(AgainQuestion {
                 question: question(),
@@ -235,6 +237,17 @@ fn revoke() -> Tap {
     })
 }
 
+const PUBLISH_PARAMS: &str =
+    r#"{ "containers_b64url": ["YQ-_"], "subject_names": {"tool": "S\u00f8me tool"} }"#;
+
+fn publish_permission() -> Tap {
+    Tap::PublishPermission(PublishPermission {
+        params: serde_json::value::RawValue::from_string(PUBLISH_PARAMS.to_owned())
+            .expect("publish parameters")
+            .into(),
+    })
+}
+
 fn of_a_feature(operation: &'static str, check: Option<i64>) -> Tap {
     Tap::OfAFeature(OfAFeature {
         call: Call {
@@ -244,6 +257,7 @@ fn of_a_feature(operation: &'static str, check: Option<i64>) -> Tap {
         },
         order: Order::feature("small", "one"),
         check,
+        once: false,
     })
 }
 
@@ -299,6 +313,10 @@ fn each_kind_can_be_refused() {
 #[test]
 fn each_kind_that_surely_didnt_run_goes_again_and_is_not_sent_in_the_end() {
     for (tap, good) in each() {
+        // A permission publish gets one attempt. Connections or Fonso setup interprets its outcome.
+        if tap.kind() == Kind::PublishPermission {
+            continue;
+        }
         // It works in the end.
         let mut phone = Phone::connected();
         phone.tap(tap.clone());
@@ -757,10 +775,46 @@ fn a_revoke_goes_once_whatever_becomes_of_it() {
     }
 }
 
-/// The computer can ask who is there, for minutes. Nothing else waits for that, but a second revoke does, and here: in the library
-/// the wait would take something from its own five minutes.
 #[test]
-fn a_revoke_holds_up_nothing_but_the_next_one() {
+fn a_permission_publish_goes_once_whatever_becomes_of_it() {
+    for (outcome, end) in [
+        (LOST, MAYBE),
+        (DID_NOT_RUN, End::NotSent),
+        (
+            refused_for("busy", SECOND),
+            End::Refused(Refused::with_code("busy")),
+        ),
+        (ran(r#"{"result":{"records":[]}}"#), End::Done(Done::Plain)),
+    ] {
+        let mut phone = Phone::connected();
+        let tap = publish_permission();
+        assert_eq!(
+            format!("{tap:?}"),
+            "PublishPermission(PublishPermission(..))"
+        );
+        let id = phone.tap(tap);
+        let (change, call, time) = phone.sent();
+        assert_eq!(
+            (call.service, call.operation),
+            ("cingulate", "fleet.record_publish")
+        );
+        assert_eq!(call.params, PUBLISH_PARAMS);
+        assert_eq!(time, 20 * SECOND);
+        assert_eq!(crate::support::orders(&phone.said), [Order::PERMISSIONS]);
+        assert_eq!(
+            phone.ends(change, outcome),
+            [Action::Reply(phone_changes::Reply { id, end })]
+        );
+        assert_eq!(phone.event(Event::SessionDown(MAC)), []);
+        assert_eq!(phone.event(Event::SessionUp(MAC)), []);
+        assert_eq!(phone.wait(10 * MINUTE), []);
+    }
+}
+
+/// A pending revoke can wait minutes for identity confirmation. Other permission changes wait
+/// here so that time in the connection library's queue cannot shorten their response window.
+#[test]
+fn a_revoke_holds_up_the_next_one_but_not_a_room_change() {
     let mut phone = Phone::connected();
     phone.tap(revoke());
     let (first, ..) = phone.sent();
@@ -818,6 +872,22 @@ fn a_change_of_a_feature_goes_once_and_as_it_is() {
         assert_eq!(phone.replied(), end);
         assert_eq!(phone.wait(10 * MINUTE), []);
     }
+}
+
+#[test]
+fn a_cancelled_dispatch_ends_immediately_and_releases_the_next_tap() {
+    let mut phone = Phone::connected();
+    phone.tap(of_a_feature("old", None));
+    let (first, ..) = phone.sent();
+    phone.tap(of_a_feature("new", None));
+    assert!(sends(&phone.said).is_empty());
+    phone.ends(first, Outcome::DidNotRun(WhyNot::NotDispatched));
+    assert_eq!(phone.replied(), End::NotSent);
+    let (second, call, _) = phone.sent();
+    assert_eq!(call.operation, "new");
+    phone.ends(second, ran("{}"));
+    assert_eq!(phone.replied(), End::Done(Done::Plain));
+    assert!(phone.wait(10 * MINUTE).is_empty());
 }
 
 /// The feature says how long the computer waits for its owner, but nobody waits for more than five minutes.

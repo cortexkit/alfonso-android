@@ -171,7 +171,7 @@ pub enum AlertText {
     /// Phrases read in the app's language, with the original where a phrase did not replace it.
     Read {
         /// The rendered service phrases.
-        text: phone_causes::filed::NoticeText,
+        text: card_words::filed::NoticeText,
         /// The title to use if the reader did not replace it.
         written_title: String,
         /// The body to use if the reader did not replace it.

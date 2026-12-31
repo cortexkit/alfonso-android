@@ -5,6 +5,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::io;
+use std::time::Duration;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -47,6 +48,10 @@ pub(super) const NONCE: [u8; 32] = [7; 32];
 pub enum Instead {
     /// It says this and does nothing: the HTTP code, headers, and the body.
     Says(u16, Vec<(String, String)>, String),
+    /// It answers normally with these extra headers, preserving repeated names.
+    WithHeaders(Vec<(String, String)>),
+    /// It waits before answering normally.
+    After(Duration),
     /// It does what it was asked for, and the connection dies before the answer.
     IsLost,
     /// The connection dies before the request has reached it.
@@ -299,10 +304,12 @@ impl Inside {
             return Ok(());
         };
         let (instead, date) = {
-            let accounts = &mut lock(&self.state).accounts;
+            let state = &mut *lock(&self.state);
+            let accounts = &mut state.accounts;
             if accounts.is_away {
                 return Ok(());
             }
+            state.leaving.sees(&asked);
             if matches!(
                 asked.route.as_str(),
                 "device/enroll" | "device/enrollments/collect"
@@ -333,7 +340,16 @@ impl Inside {
                 self.does(&asked);
                 return Ok(());
             }
-            None => {
+            other => {
+                let headers = match other {
+                    Some(Instead::WithHeaders(headers)) => headers,
+                    Some(Instead::After(delay)) => {
+                        tokio::time::sleep(delay).await;
+                        Vec::new()
+                    }
+                    None => Vec::new(),
+                    _ => unreachable!(),
+                };
                 let (status, body) = self.does(&asked);
                 let body = if status == 200
                     && asked.account_key_proof
@@ -345,7 +361,7 @@ impl Inside {
                 } else {
                     body
                 };
-                (status, Vec::new(), body)
+                (status, headers, body)
             }
         };
         let mut answer = format!(

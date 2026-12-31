@@ -1,0 +1,22 @@
+sheet “Note”  0,64 360x756
+button “Discard”  16,92 102x44
+    34,101 66x26 Discard
+button “Done”  263.3,92 80.7x44
+    281.3,101 44.7x26 Done
+heading “Note”  131,99 48x30
+    131,99 48x30 Note
+text “A ramp of 8 m with a rail leads down to the landing stage”  30,173 300x119
+    30,173 300x119 in 3 lines A ramp of 8 m with a rail leads down to the landing stage
+one of several “Comment”, not chosen  16,315 148.3x50.7
+    29,322 122.3x36.7 Comment
+one of several “Ask”, not chosen  171.3,315 70x50.7
+    184.3,322 44x36.7 Ask
+one of several “Suggest change”, chosen  16,365.7 222x50.7
+    29,372.7 196x36.7 Suggest change
+field “New wording, An 8 m ramp with a handrail on each side leads down to the landing stage”  16,462 274x172
+    16,462 246x148 in 4 lines An 8 m ramp with a handrail on each side leads down to the landing stage
+button “Dictate text in this field”  298,588 44x44
+text “Leave it empty to suggest deleting the passage.”  22,640 316x69.3
+    22,640 316x69.3 in 2 lines Leave it empty to suggest deleting the passage.
+field “Why (optional), People asked which side to hold.”  16,761 274x25
+    16,761 246x74 in 2 lines People asked which side to hold.

@@ -20,6 +20,7 @@ import io.cortexkit.alfonso.bridge.features.OnArtifacts as OnArtifactsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnAutomations as OnAutomationsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnBudgets as OnBudgetsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnCatalog as OnCatalogOfFeatures
+import io.cortexkit.alfonso.bridge.features.OnComputerDevices as OnComputerDevicesOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnConnections as OnConnectionsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnContext as OnContextOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnFolders as OnFoldersOfFeatures
@@ -45,6 +46,7 @@ import io.cortexkit.alfonso.bridge.features.OnWorker as OnWorkerOfFeatures
 import io.cortexkit.alfonso.bridge.features.Open as OpenOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenArtifacts as OpenArtifactsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenCatalog as OpenCatalogOfFeatures
+import io.cortexkit.alfonso.bridge.features.OpenComputerDevices as OpenComputerDevicesOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenConnection as OpenConnectionOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenContext as OpenContextOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenHiring as OpenHiringOfFeatures
@@ -71,6 +73,7 @@ import io.cortexkit.alfonso.bridge.features.OpenWorker as OpenWorkerOfFeatures
 import io.cortexkit.alfonso.bridge.features.Part as PartOfFeatures
 import io.cortexkit.alfonso.bridge.features.ReachAt as ReachAtOfFeatures
 import io.cortexkit.alfonso.bridge.features.RefusedMessage as RefusedMessageOfFeatures
+import io.cortexkit.alfonso.bridge.features.ReviewAction as ReviewActionOfFeatures
 import io.cortexkit.alfonso.bridge.features.SignInsAt as SignInsAtOfFeatures
 import io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey as FlatInAutomationsAutomationKey
 import io.cortexkit.alfonso.bridge.flat.InAutomationsView as FlatInAutomationsView
@@ -93,6 +96,8 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOnBudgets as FlatInFeaturesOnB
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnBudgetsVariant as FlatInFeaturesOnBudgetsVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnCatalog as FlatInFeaturesOnCatalog
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnCatalogVariant as FlatInFeaturesOnCatalogVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOnComputerDevices as FlatInFeaturesOnComputerDevices
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOnComputerDevicesVariant as FlatInFeaturesOnComputerDevicesVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnConnections as FlatInFeaturesOnConnections
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnConnectionsVariant as FlatInFeaturesOnConnectionsVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnFolders as FlatInFeaturesOnFolders
@@ -138,6 +143,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOnWorkerVariant as FlatInFeatu
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpen as FlatInFeaturesOpen
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenArtifacts as FlatInFeaturesOpenArtifacts
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenCatalog as FlatInFeaturesOpenCatalog
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenComputerDevices as FlatInFeaturesOpenComputerDevices
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenConnection as FlatInFeaturesOpenConnection
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenContext as FlatInFeaturesOpenContext
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenHiring as FlatInFeaturesOpenHiring
@@ -192,7 +198,10 @@ import io.cortexkit.alfonso.bridge.flat.InSecretsCardKey as FlatInSecretsCardKey
 import io.cortexkit.alfonso.bridge.flat.InSecretsEdit as FlatInSecretsEdit
 import io.cortexkit.alfonso.bridge.flat.InSecretsElsewhereKey as FlatInSecretsElsewhereKey
 import io.cortexkit.alfonso.bridge.flat.InSecretsField as FlatInSecretsField
+import io.cortexkit.alfonso.bridge.flat.InSecretsOnEdit as FlatInSecretsOnEdit
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportKey as FlatInSecretsReportKey
 import io.cortexkit.alfonso.bridge.flat.InSecretsRowKey as FlatInSecretsRowKey
+import io.cortexkit.alfonso.bridge.flat.InSecretsSeenEdit as FlatInSecretsSeenEdit
 import io.cortexkit.alfonso.bridge.flat.InSetupModel as FlatInSetupModel
 import io.cortexkit.alfonso.bridge.flat.InSetupZone as FlatInSetupZone
 import io.cortexkit.alfonso.bridge.flat.InSigninsAction as FlatInSigninsAction
@@ -232,6 +241,7 @@ internal class FeaturesUpReader(private val all: UpReader) {
     private val inFeaturesInputAutomationsOnAutomations = FlatInFeaturesOnAutomations()
     private val inFeaturesInputBudgetsOnBudgets = FlatInFeaturesOnBudgets()
     private val inFeaturesInputCatalogOnCatalog = FlatInFeaturesOnCatalog()
+    private val inFeaturesInputComputerDevicesOnComputerDevices = FlatInFeaturesOnComputerDevices()
     private val inFeaturesInputConnectionsOnConnections = FlatInFeaturesOnConnections()
     private val inFeaturesInputFoldersOnFolders = FlatInFeaturesOnFolders()
     private val inFeaturesInputHiringOnHiring = FlatInFeaturesOnHiring()
@@ -281,9 +291,13 @@ internal class FeaturesUpReader(private val all: UpReader) {
     private val inFeaturesOnReachGoToReachAt = FlatInFeaturesReachAt()
     private val inFeaturesOnSecretsDeleteCard = FlatInSecretsCardKey()
     private val inFeaturesOnSecretsDeleteElsewhereKey = FlatInSecretsElsewhereKey()
+    private val inFeaturesOnSecretsEditCard = FlatInSecretsCardKey()
     private val inFeaturesOnSecretsEditsEdit = FlatInSecretsEdit()
     private val inFeaturesOnSecretsKeepCard = FlatInSecretsCardKey()
     private val inFeaturesOnSecretsKeepOnCard = FlatInSecretsCardKey()
+    private val inFeaturesOnSecretsOnEditOnEdit = FlatInSecretsOnEdit()
+    private val inFeaturesOnSecretsOnEditSeenEdit = FlatInSecretsSeenEdit()
+    private val inFeaturesOnSecretsRevokeReportedReport = FlatInSecretsReportKey()
     private val inFeaturesOnSecretsRevokeRow = FlatInSecretsRowKey()
     private val inFeaturesOnSecretsShareCard = FlatInSecretsCardKey()
     private val inFeaturesOnSecretsTypesField = FlatInSecretsField()
@@ -304,6 +318,7 @@ internal class FeaturesUpReader(private val all: UpReader) {
     private val inFeaturesOpenCatalogPackageIt = FlatInCatalogPackageId()
     private val inFeaturesOpenCatalogSheet = FlatInInstallAsked()
     private val inFeaturesOpenCatalogView = FlatInCatalogView()
+    private val inFeaturesOpenComputerDevicesOpenComputerDevices = FlatInFeaturesOpenComputerDevices()
     private val inFeaturesOpenConnectionKey = FlatInConnectionsConnectionKey()
     private val inFeaturesOpenConnectionsConnectionsAt = FlatInFeaturesConnectionsAt()
     private val inFeaturesOpenContextOpenContext = FlatInFeaturesOpenContext()
@@ -378,6 +393,8 @@ internal class FeaturesUpReader(private val all: UpReader) {
         FlatInFeaturesReachAtVariant.Group -> ReachAtOfFeatures.Group(service = from.service(), group = from.group())
         else -> throw BadBytes("ReachAtOfFeatures $variant")
     }
+
+    fun inFeaturesReviewAction(number: Int): ReviewActionOfFeatures = ReviewActionOfFeatures.entries[number]
 
     fun inFeaturesConnectionsAt(from: FlatInFeaturesConnectionsAt): ConnectionsAtOfFeatures = when (val variant = from.variant()) {
         FlatInFeaturesConnectionsAtVariant.List -> ConnectionsAtOfFeatures.List
@@ -494,6 +511,9 @@ internal class FeaturesUpReader(private val all: UpReader) {
         )
         FlatInFeaturesOpenVariant.Restore -> OpenOfFeatures.Restore(
             openRestore = inFeaturesOpenRestore(from.openRestore(inFeaturesOpenRestoreOpenRestore)),
+        )
+        FlatInFeaturesOpenVariant.ComputerDevices -> OpenOfFeatures.ComputerDevices(
+            openComputerDevices = inFeaturesOpenComputerDevices(from.openComputerDevices(inFeaturesOpenComputerDevicesOpenComputerDevices)),
         )
         else -> throw BadBytes("OpenOfFeatures $variant")
     }
@@ -641,6 +661,10 @@ internal class FeaturesUpReader(private val all: UpReader) {
         computer = ComputerKey(from.computer()),
     )
 
+    fun inFeaturesOpenComputerDevices(from: FlatInFeaturesOpenComputerDevices): OpenComputerDevicesOfFeatures = OpenComputerDevicesOfFeatures(
+        computer = ComputerKey(from.computer()),
+    )
+
     fun inFeaturesInput(from: FlatInFeaturesInput): InputOfFeatures = when (val variant = from.variant()) {
         FlatInFeaturesInputVariant.Programs -> InputOfFeatures.Programs(
             onPrograms = inFeaturesOnPrograms(from.onPrograms(inFeaturesInputProgramsOnPrograms)),
@@ -726,6 +750,9 @@ internal class FeaturesUpReader(private val all: UpReader) {
         FlatInFeaturesInputVariant.Restore -> InputOfFeatures.Restore(
             onRestore = inFeaturesOnRestore(from.onRestore(inFeaturesInputRestoreOnRestore)),
         )
+        FlatInFeaturesInputVariant.ComputerDevices -> InputOfFeatures.ComputerDevices(
+            onComputerDevices = inFeaturesOnComputerDevices(from.onComputerDevices(inFeaturesInputComputerDevicesOnComputerDevices)),
+        )
         else -> throw BadBytes("InputOfFeatures $variant")
     }
 
@@ -808,6 +835,9 @@ internal class FeaturesUpReader(private val all: UpReader) {
         FlatInFeaturesOnSecretsVariant.Revoke -> OnSecretsOfFeatures.Revoke(
             row = all.secrets.inSecretsRowKey(from.row(inFeaturesOnSecretsRevokeRow)),
         )
+        FlatInFeaturesOnSecretsVariant.RevokeReported -> OnSecretsOfFeatures.RevokeReported(
+            report = all.secrets.inSecretsReportKey(from.report(inFeaturesOnSecretsRevokeReportedReport)),
+        )
         FlatInFeaturesOnSecretsVariant.Delete -> OnSecretsOfFeatures.Delete(
             card = all.secrets.inSecretsCardKey(from.card(inFeaturesOnSecretsDeleteCard)),
         )
@@ -831,6 +861,13 @@ internal class FeaturesUpReader(private val all: UpReader) {
         )
         FlatInFeaturesOnSecretsVariant.Share -> OnSecretsOfFeatures.Share(
             card = all.secrets.inSecretsCardKey(from.card(inFeaturesOnSecretsShareCard)),
+        )
+        FlatInFeaturesOnSecretsVariant.Edit -> OnSecretsOfFeatures.Edit(
+            card = all.secrets.inSecretsCardKey(from.card(inFeaturesOnSecretsEditCard)),
+        )
+        FlatInFeaturesOnSecretsVariant.OnEdit -> OnSecretsOfFeatures.OnEdit(
+            seenEdit = all.secrets.inSecretsSeenEdit(from.seenEdit(inFeaturesOnSecretsOnEditSeenEdit)),
+            onEdit = all.secrets.inSecretsOnEdit(from.onEdit(inFeaturesOnSecretsOnEditOnEdit)),
         )
         FlatInFeaturesOnSecretsVariant.Add -> OnSecretsOfFeatures.Add
         FlatInFeaturesOnSecretsVariant.Confirm -> OnSecretsOfFeatures.Confirm(sheet = SheetIdOfSecrets(from.sheet()))
@@ -979,6 +1016,11 @@ internal class FeaturesUpReader(private val all: UpReader) {
     }
 
     fun inFeaturesOnAutomations(from: FlatInFeaturesOnAutomations): OnAutomationsOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesOnAutomationsVariant.Review -> OnAutomationsOfFeatures.Review(
+            computer = ComputerKey(from.computer()),
+            seen = from.seen(),
+            action = inFeaturesReviewAction(from.action()),
+        )
         FlatInFeaturesOnAutomationsVariant.Look -> OnAutomationsOfFeatures.Look(
             view = all.automations.inAutomationsView(from.view(inFeaturesOnAutomationsLookView)),
         )
@@ -990,7 +1032,7 @@ internal class FeaturesUpReader(private val all: UpReader) {
         FlatInFeaturesOnAutomationsVariant.ReadAgain -> OnAutomationsOfFeatures.ReadAgain
         FlatInFeaturesOnAutomationsVariant.Press -> OnAutomationsOfFeatures.Press(
             automation = all.automations.inAutomationsAutomationKey(from.automation(inFeaturesOnAutomationsPressAutomation)),
-            action = all.automations.inAutomationsAction(from.action()),
+            action = all.automations.inAutomationsAction(from.pressAction()),
         )
         FlatInFeaturesOnAutomationsVariant.Confirm -> OnAutomationsOfFeatures.Confirm(question = QuestionIdOfAutomations(from.question()))
         FlatInFeaturesOnAutomationsVariant.Dismiss -> OnAutomationsOfFeatures.Dismiss
@@ -1119,6 +1161,8 @@ internal class FeaturesUpReader(private val all: UpReader) {
         )
         FlatInFeaturesOnConnectionsVariant.AddRule -> OnConnectionsOfFeatures.AddRule(stamp = StampOfConnections(from.stamp()))
         FlatInFeaturesOnConnectionsVariant.EndRule -> OnConnectionsOfFeatures.EndRule
+        FlatInFeaturesOnConnectionsVariant.Signs -> OnConnectionsOfFeatures.Signs(question = QuestionIdOfPermissions(from.question()))
+        FlatInFeaturesOnConnectionsVariant.ClosesSheet -> OnConnectionsOfFeatures.ClosesSheet(question = QuestionIdOfPermissions(from.question()))
         FlatInFeaturesOnConnectionsVariant.Choose -> OnConnectionsOfFeatures.Choose(
             tool = all.connections.inConnectionsToolKey(from.tool(inFeaturesOnConnectionsChooseTool)),
             on = from.on(),
@@ -1163,8 +1207,20 @@ internal class FeaturesUpReader(private val all: UpReader) {
     }
 
     fun inFeaturesOnRestore(from: FlatInFeaturesOnRestore): OnRestoreOfFeatures = when (val variant = from.variant()) {
-        FlatInFeaturesOnRestoreVariant.SetDone -> OnRestoreOfFeatures.SetDone(id = from.id(), done = from.done())
+        FlatInFeaturesOnRestoreVariant.SetDone -> OnRestoreOfFeatures.SetDone(run = from.run(), id = from.id(), done = from.done())
         else -> throw BadBytes("OnRestoreOfFeatures $variant")
+    }
+
+    fun inFeaturesOnComputerDevices(from: FlatInFeaturesOnComputerDevices): OnComputerDevicesOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesOnComputerDevicesVariant.Save -> OnComputerDevicesOfFeatures.Save(handle = from.handle(), name = from.name())
+        FlatInFeaturesOnComputerDevicesVariant.Unpair -> OnComputerDevicesOfFeatures.Unpair(handle = from.handle())
+        FlatInFeaturesOnComputerDevicesVariant.Confirm -> OnComputerDevicesOfFeatures.Confirm(handle = from.handle())
+        FlatInFeaturesOnComputerDevicesVariant.Cancel -> OnComputerDevicesOfFeatures.Cancel(handle = from.handle())
+        FlatInFeaturesOnComputerDevicesVariant.PairThem -> OnComputerDevicesOfFeatures.PairThem(handle = from.handle())
+        FlatInFeaturesOnComputerDevicesVariant.Refresh -> OnComputerDevicesOfFeatures.Refresh
+        FlatInFeaturesOnComputerDevicesVariant.Visible -> OnComputerDevicesOfFeatures.Visible(visible = from.visible())
+        FlatInFeaturesOnComputerDevicesVariant.AskAgain -> OnComputerDevicesOfFeatures.AskAgain
+        else -> throw BadBytes("OnComputerDevicesOfFeatures $variant")
     }
 
     private fun pairOfComputerKeyAndInProgramsProgram(from: FlatPairOfComputerKeyAndInProgramsProgram) = Pair(ComputerKey(from.first()), all.programs.inProgramsProgram(from.second(pairOfComputerKeyAndInProgramsProgramSecond)))

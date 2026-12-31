@@ -1910,7 +1910,7 @@ fn after_signing_out_alerts_work_for_the_next_account() {
     world.alert(0, About::Card("one".to_owned()));
     world.command(Kind::Leave(OnLeaving::Ask));
     world.settle();
-    world.command(Kind::Leave(OnLeaving::Yes));
+    world.remove_phone();
     world.alerting.is_unpaired(0);
     world.run(MINUTE);
     assert_eq!(world.started_over, 1);

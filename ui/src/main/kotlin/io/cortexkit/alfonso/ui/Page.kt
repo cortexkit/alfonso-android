@@ -437,11 +437,12 @@ internal class OnPage(private val list: LazyListScope, private val texts: Texts)
  * @param foot the buttons. They stay at the lower edge.
  * @param action a round button above the title, kept in view without taking room from the title's line.
  * @param beforeTitle content that scrolls with the title but needs to be read before it.
+ * @param compact use smaller gaps when a code needs to stay above the buttons at large text sizes.
  */
 @Composable
 fun FullPage(
     title: Words?, foot: (@Composable ColumnScope.() -> Unit)? = null, action: (@Composable () -> Unit)? = null,
-    beforeTitle: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
+    beforeTitle: (@Composable ColumnScope.() -> Unit)? = null, compact: Boolean = false, content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
     Frame(
@@ -450,10 +451,10 @@ fun FullPage(
         fades = { Fades(minOf(1f, scroll.value / FADE.toPx()), if (scroll.canScrollForward) 1f else 0f) },
         onDrawn = null,
     ) { bottom ->
-        val top = if (action == null) 36.dp else 12.dp
+        val top = if (compact) 8.dp else if (action == null) 36.dp else 12.dp
         Column(Modifier.fillMaxSize().verticalScroll(scroll).wrapContentWidth().widthIn(max = WIDEST).fillMaxWidth().padding(top = top, bottom = bottom)) {
             beforeTitle?.invoke(this)
-            if (title != null) Text(title, TextLook.fullTitle, colors.ink, Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp).semantics { heading() })
+            if (title != null) Text(title, TextLook.fullTitle, colors.ink, Modifier.padding(start = 22.dp, end = 22.dp, bottom = if (compact) 8.dp else 14.dp).semantics { heading() })
             content()
         }
     }
@@ -461,8 +462,8 @@ fun FullPage(
 
 /** A paragraph of a [FullPage]. */
 @Composable
-fun FullWords(words: Words, marks: List<Mark> = emptyList()) =
-    Text(words, marks, TextLook.body, colors.ink, Modifier.padding(start = 22.dp, end = 22.dp, bottom = 16.dp))
+fun FullWords(words: Words, marks: List<Mark> = emptyList(), compact: Boolean = false) =
+    Text(words, marks, TextLook.body, colors.ink, Modifier.padding(start = 22.dp, end = 22.dp, bottom = if (compact) 8.dp else 16.dp))
 
 /**
  * The heading of a part of a page. On a [Page] it's [PageScope.section].
@@ -520,8 +521,11 @@ fun FormLabel(words: Words) {
 
 /** Small words below a card, about that card. On a [Page] it's [PageScope.note]. */
 @Composable
-fun Note(words: Words, marks: List<Mark> = emptyList()) =
-    Text(words, marks, TextLook.toolDetail, colors.soft, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 14.dp))
+fun Note(words: Words, marks: List<Mark> = emptyList()) {
+    // At double text size, narrower notes split the last option of the command for pairing a phone.
+    val inset = if (marks.any { it.isCode } && LocalDensity.current.fontScale > 1.3f) 16.dp else 24.dp
+    Text(words, marks, TextLook.toolDetail, colors.soft, Modifier.padding(start = inset, end = inset, bottom = 14.dp))
+}
 
 @Composable
 internal fun Bar(

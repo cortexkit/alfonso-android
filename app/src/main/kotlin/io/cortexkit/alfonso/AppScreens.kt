@@ -26,11 +26,13 @@ import androidx.lifecycle.compose.currentStateAsState
 import io.cortexkit.alfonso.asks.rememberBellPlace
 import io.cortexkit.alfonso.bridge.AccountTrouble
 import io.cortexkit.alfonso.bridge.AppFacts
+import io.cortexkit.alfonso.bridge.AppPage
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.Leaves
+import io.cortexkit.alfonso.bridge.LeavingStep
 import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.OnLeaving
@@ -84,11 +86,12 @@ internal fun AppScreens(core: Core, navigator: Navigator, open: OpenPages, says:
     val restart by core.offersRestart.collectAsStateWithLifecycle()
     val sheets by core.sheets.collectAsStateWithLifecycle()
     val account by core.leftAccounts.collectAsStateWithLifecycle()
+    val shown = app
     val accountPage by core.pages.account.collectAsStateWithLifecycle()
     val verify by core.pages.verify.collectAsStateWithLifecycle()
     val where by navigator.where.collectAsStateWithLifecycle()
     val life by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val facts = app?.facts
+    val facts = shown?.facts
     val application = LocalContext.current.applicationContext as AlfonsoApplication
     val activity = LocalActivity.current
     val deletion = accountPage?.facts?.deletion?.stands
@@ -116,8 +119,9 @@ internal fun AppScreens(core: Core, navigator: Navigator, open: OpenPages, says:
             }
         }
         if (offer != null) OfferOver(offer) { core.command(Kind.Joining(it)) }
-        if (facts?.leaving != null) Leaves(core, facts)
+        if (shown?.facts?.leaving != null) key(shown.core) { Leaves(core, shown) }
         VerifyPlace(core, says)
+        ReportOver(application.reports)
         LinksInTextsOver(application)
     } }
 }
@@ -126,7 +130,7 @@ internal fun AppScreens(core: Core, navigator: Navigator, open: OpenPages, says:
 internal fun AppFacts?.isTooOld() = (this?.accountTrouble as? AccountTrouble.NoCommonVersion)?.older == Older.ThisApp
 
 /** Google Play opens it, and a browser on a phone without it. */
-private const val STORE = "https://play.google.com/store/apps/details?id=io.cortexkit.alfonso"
+internal const val STORE = "https://play.google.com/store/apps/details?id=io.cortexkit.alfonso"
 
 @Composable
 private fun Joins(
@@ -191,13 +195,18 @@ private fun Activity.shares(address: String) =
     (application as AlfonsoApplication).exchange.givingOut.share(address, INSTALL) { if (it is GivingOut.Result.Opens) opensAndroidPage(it.page, overSetup = true) }
 
 @Composable
-private fun Leaves(core: Core, facts: AppFacts) {
+private fun Leaves(core: Core, shown: AppPage) {
+    val facts = shown.facts
     val leaving = facts.leaving ?: return
     val home by core.pages.home.collectAsStateWithLifecycle()
     val computer: (ComputerKey) -> ComputerName? = remember(facts.computers) { { facts.computers.nameOf(it) } }
     LeavingSheet(leaving, computer, { fonso -> home?.rows?.find { it.fonso == fonso }?.name }) { does ->
         when (val what = leaving.what) {
-            Leaves.Phone -> core.command(Kind.Leave(does))
+            Leaves.Phone -> {
+                val step = leaving.step
+                if (step is LeavingStep.Reviewed && does == OnLeaving.Yes) core.command(Kind.RemovePhone(step.review), seen = shown)
+                else core.command(Kind.Leave(does))
+            }
             is Leaves.Computer -> core.command(Kind.Unpair(does), computer = what.computer)
         }
     }
@@ -305,7 +314,7 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
         }
     }
     if (isHiringSheet && where.sheet == null) HiringPlace(hiring, isTop = true, asSheet = true, core, navigator, open)
-    if (last is Destination.Removal && where.sheet == null) AtRemoval(core, navigator, permissions, says.means)
+    if (last is Destination.Removal && where.sheet == null) AtRemoval(core, navigator, permissions)
     AboveStep(where, core, navigator, home)
     if (where.sheet == Sheet.Bell) OpenBell(core, navigator, open, where.notices, bell)
     if (where.sheet == Sheet.Filter) OpenFilter(core, navigator, home)

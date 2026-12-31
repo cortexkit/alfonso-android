@@ -82,6 +82,10 @@ impl DemoKeys {
 pub(crate) fn is_about_the_account(kind: &Kind) -> bool {
     matches!(
         kind,
-        Kind::Joining(_) | Kind::Leave(_) | Kind::Unpair(_) | Kind::Account(_)
+        Kind::Joining(_)
+            | Kind::Leave(_)
+            | Kind::RemovePhone(_)
+            | Kind::Unpair(_)
+            | Kind::Account(_)
     )
 }

@@ -18,7 +18,12 @@ import io.cortexkit.alfonso.bridge.View
 import io.cortexkit.alfonso.bridge.chat.Aim
 import io.cortexkit.alfonso.bridge.details.WorkKey
 import io.cortexkit.alfonso.bridge.details.WorkKind
+import io.cortexkit.alfonso.bridge.features.ComputerDevicesPage
+import io.cortexkit.alfonso.bridge.features.DevicesStatus
+import io.cortexkit.alfonso.bridge.features.Input
+import io.cortexkit.alfonso.bridge.features.OnComputerDevices
 import io.cortexkit.alfonso.bridge.features.Open
+import io.cortexkit.alfonso.bridge.features.OpenComputerDevices
 import io.cortexkit.alfonso.bridge.features.OpenHiring
 import io.cortexkit.alfonso.bridge.features.OpenNotices
 import io.cortexkit.alfonso.bridge.features.OpenQuotas
@@ -37,18 +42,29 @@ import io.cortexkit.alfonso.navigation.AtNotices
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.FlowKey
 import io.cortexkit.alfonso.navigation.Pane
+import io.cortexkit.alfonso.bridge.chat.AdmissionPage
 import io.cortexkit.alfonso.navigation.SettingsPage
 import io.cortexkit.alfonso.navigation.Sheet
 import io.cortexkit.alfonso.navigation.Where
+import io.cortexkit.alfonso.settings.NameEditor
+import io.cortexkit.alfonso.settings.OnComputer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Pages of the app stand here for made-up needs, because the rules are the same for all of them. */
 class OpenPagesTest {
+    @Test
+    fun `a restore opens the original folder list or all computers, never the replacement by name`() {
+        assertEquals(Destination.Folders(ComputerKey("a")), admissionDestination(AdmissionPage.Folders("a")))
+        assertEquals(Destination.Computers, admissionDestination(AdmissionPage.Computers))
+    }
+
     private val sent = ArrayList<Kind>()
     private var number = 0L
     private val pages = OpenPages({ sent += it; ++number }, ::chat, ::needsAtHomeHere, ::needsHere)
@@ -107,6 +123,75 @@ class OpenPagesTest {
 
     /** The home page is open, and the core knows it. */
     private fun begins() = assertEquals(listOf(View.Fonso(juniper)), goes())
+
+    @Test
+    fun `only the open computer gets a restore reader and Programs stays in front`() {
+        val open = OpenPages({ sent += it; ++number }, ::chat, ::needsAtHomeHere, ::needs)
+        fun visit(vararg pages: Destination) = open.follows(Where(above = pages.toList()), juniper)
+        val list = Destination.Computers
+        val first = Destination.Computer(ComputerKey("garden"))
+        val second = Destination.Computer(ComputerKey("orchard"))
+        visit(list)
+        assertNull(open.openingOf(restoreOn(first)))
+        visit(list, first)
+        val reader = checkNotNull(open.openingOf(restoreOn(first)))
+        val programs = checkNotNull(open.openingOf(programsOn(first)))
+        assertEquals(programs, sent.filterIsInstance<Kind.Feature>().mapNotNull { it.what as? OnFeature.OnTop }.last().page)
+        assertEquals(Open.Restore(io.cortexkit.alfonso.bridge.features.OpenRestore(first.key)), open.formOf(restoreOn(first)))
+        visit(list, first)
+        assertEquals(reader, open.openingOf(restoreOn(first)))
+        visit(list, first, second)
+        assertNull(open.openingOf(restoreOn(first)))
+        assertTrue(checkNotNull(open.openingOf(restoreOn(second))) > reader)
+        visit(list)
+        assertNull(open.openingOf(restoreOn(second)))
+    }
+
+    @Test
+    fun `only the open computer has its devices read, and an unsaved name goes with its page`() {
+        val open = OpenPages({ sent += it; ++number }, ::chat, ::needsAtHomeHere, ::needs)
+        fun visit(vararg pages: Destination) = open.follows(Where(above = pages.toList()), juniper)
+        val list = Destination.Computers
+        val first = Destination.Computer(ComputerKey("garden"))
+        val second = Destination.Computer(ComputerKey("orchard"))
+        fun editorOn(page: Destination.Computer) = open.keptWith(devicesOn(page), ::NameEditor)
+        visit(list)
+        assertNull(open.openingOf(devicesOn(first)))
+        visit(list, first)
+        val reader = checkNotNull(open.openingOf(devicesOn(first)))
+        val programs = checkNotNull(open.openingOf(programsOn(first)))
+        assertEquals(programs, sent.filterIsInstance<Kind.Feature>().mapNotNull { it.what as? OnFeature.OnTop }.last().page)
+        assertEquals(Open.ComputerDevices(OpenComputerDevices(first.key)), open.formOf(devicesOn(first)))
+        val editor = checkNotNull(editorOn(first))
+        visit(list, first, Destination.Reach(first.key))
+        visit(list, first)
+        assertEquals(reader, open.openingOf(devicesOn(first)))
+        assertSame(editor, editorOn(first))
+        sent.clear()
+        visit(list, first, second)
+        assertTrue(Kind.Feature(OnFeature.Close(reader)) in sent)
+        assertNull(editorOn(first))
+        assertEquals(Open.ComputerDevices(OpenComputerDevices(second.key)), open.formOf(devicesOn(second)))
+        val last = checkNotNull(open.openingOf(devicesOn(second)))
+        visit(list, first)
+        assertTrue(checkNotNull(open.openingOf(devicesOn(first))) > last)
+        assertNotSame(editor, editorOn(first))
+        visit(list)
+        assertNull(open.openingOf(devicesOn(first)))
+        assertNull(editorOn(first))
+    }
+
+    @Test
+    fun `a tap in the list of devices reaches only the page of the same computer`() {
+        val here = ComputerKey("garden")
+        val other = ComputerKey("orchard")
+        val tap = OnComputerDevices.Unpair(7)
+        fun page(of: ComputerKey) = ComputerDevicesPage(of, DevicesStatus.Current, section = null, approvalKey = null, busy = false, confirmation = null, outcome = null)
+        assertEquals(Input.ComputerDevices(tap), devicesInput(OnComputer.Devices(here, tap), here, page(here)))
+        assertNull(devicesInput(OnComputer.Devices(other, tap), here, page(here)))
+        assertNull(devicesInput(OnComputer.Devices(here, tap), here, page(other)))
+        assertNull(devicesInput(OnComputer.Devices(here, tap), here, null))
+    }
 
     @Test
     fun `the page of a Fonso's makeup closes only for a page that lies below it`() {

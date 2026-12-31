@@ -11,7 +11,10 @@ What Automations, the service `basal`, answers to a phone. On the wire an automa
 | `flows-phone-v1-moved` | recorded: the folder of the same name there, at the tag `flows-phone-v1.14` | automations that came with their Fonso from another computer, and one whose time is up |
 | `flows-phone-v1-instance-titles-pretag` | recorded: given out by the service on 26 December 2026, before its tag | a reminder is called by the first words of its note, and a watch by what it watches |
 | `flows-overview-watch-v2` | recorded: the folder of the same name there, at the tag of the same name | three frames of one watch with `changes`, a page of `only_removed`, and refusals |
-| `flows-causes-v1-pretag2` | recorded: given out by the service on 27 December 2026, before its tag | the same kinds of answers with `causes`, and twelve of them as they were before. The app doesn't read the causes yet |
+| `flows-causes-v1-pretag3` | recorded by Automations before release | service explanations and their earlier replies, including distinct reasons for pausing after a computer replacement or a Fonso move |
+| `flows-phone-v1.15-pretag` | `templates.json` from the Automations preview (manifest SHA-256 prefix `326700e8`) | three templates with a choice, an integer, a timestamp and a duration |
+| `restore-resume-v1-pretag` | recorded by Automations before release (manifest SHA-256 prefix `558379e3`) | ten paused automations with their details, a repeated approval request and an ordinary Resume |
+| `restore-rows-v1-pretag` | recorded by Automations before release (manifest SHA-256 prefix `6329490a`) | the list and the details of an automation that waits for the review after a restore |
 | `made-up` | **made up here** after the description in the README of `flows-overview-watch-v2` | a `hint`, with the list that is read after it |
 
 The recorded ones are unchanged copies. The service has made them with its real handlers, and all names and ids in them are

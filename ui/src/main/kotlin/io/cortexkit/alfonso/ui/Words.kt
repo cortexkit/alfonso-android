@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso.ui
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -16,8 +17,10 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextGeometricTransform
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
@@ -77,7 +80,24 @@ fun own(text: String): Words = Words(text, text, isOwn = true)
  * What a computer has written without spaces: a path, an address, an id, a command. A line may break behind `/`, `@`, `.`, `-` and `_`, but not
  * behind the `/` with which a path begins, and nothing of it is ever cut off.
  */
-fun exact(text: String): Words = Words(text.replace(BREAKS) { it.value + BREAK_HERE }.withWholePaths(), text)
+fun exact(text: String): Words {
+    val shown = text.replace(BREAKS) { it.value + BREAK_HERE }.withWholePaths()
+    val mixed = text.any { it.code > 127 } && Bidi.requiresBidi(text.toCharArray(), 0, text.length)
+    return Words(if (mixed) shown.inWrittenOrder() else shown, text)
+}
+
+/** A slash between two Hebrew names otherwise joins them into one right-to-left run.
+ * Anchor the separators, not the letters: a direction override would reverse each name.
+ * Only the drawing gets the marks. Copying and TalkBack use the original value. */
+private fun String.inWrittenOrder(): String = buildString {
+    append(LEFT_TO_RIGHT)
+    for (c in this@inWrittenOrder) {
+        if (c in "/\\@.:=-_" && last() != LEFT_TO_RIGHT) append(LEFT_TO_RIGHT)
+        append(c)
+    }
+}
+
+private const val LEFT_TO_RIGHT = '\u200E'
 
 /** File paths with escapes and lookalikes marked, even where an invisible break lets a path wrap. */
 fun exact(lines: List<Revealed>): Words {
@@ -124,7 +144,12 @@ fun Words.below(next: Words) = joined(listOf(this, next), "\n")
 private fun joined(all: List<Words>, between: String): Words {
     val areOwn = all.all { it.isOwn }
     val parts = if (areOwn) all else all.map {
-        if (it.isOwn && Bidi.requiresBidi(it.shown.toCharArray(), 0, it.shown.length)) Words(isolated(it.shown), isolated(it.said)) else it
+        when {
+            it.isOwn && Bidi.requiresBidi(it.shown.toCharArray(), 0, it.shown.length) -> Words(isolated(it.shown), isolated(it.said))
+            // Behind a path that ends with a Hebrew name a number would otherwise go into the path.
+            it.shown.startsWith(LEFT_TO_RIGHT) -> it.copy(shown = it.shown + LEFT_TO_RIGHT)
+            else -> it
+        }
     }
     var start = 0
     val languages = parts.flatMap { part ->
@@ -280,11 +305,29 @@ private const val TAB = "\t"
 internal fun Text(words: Words, marks: List<Mark>, look: TextLook, color: Color, modifier: Modifier = Modifier, align: TextAlign = TextAlign.Unspecified) {
     if (marks.isEmpty()) return Text(words, look, color, modifier, align)
     val all = colors
-    val marked = remember(words, marks, all) { marked(words, marks, all.ink, all.brick) }
-    BasicText(marked, if (marks.any { it.isCode }) modifier.semantics { contentDescription = words.said } else modifier, LocalLook.current.style(look).merge(color = color, textAlign = align, textDirection = words.direction))
+    val style = LocalLook.current.style(look).merge(color = color, textAlign = align, textDirection = words.direction)
+    if (marks.none { it.isCode }) {
+        val marked = remember(words, marks, all) { marked(words, marks, all.ink, all.brick) }
+        return BasicText(marked, modifier, style)
+    }
+    BoxWithConstraints(modifier) {
+        // Android can split even a nonbreaking command inside an option. On narrow screens
+        // fit just the command to the available line, keeping the chosen letter height.
+        val width = constraints.maxWidth
+        val measurer = rememberTextMeasurer()
+        val marked = remember(words, marks, all, style, width, measurer) {
+            marked(words, marks, all.ink, all.brick) { command ->
+                val needed = measurer.measure(command, style.copy(fontFamily = FontFamily.Monospace), softWrap = false).size.width
+                if (needed <= width) null else TextGeometricTransform(scaleX = ((width - 1f) / needed).coerceAtLeast(.85f))
+            }
+        }
+        BasicText(marked, Modifier.semantics { contentDescription = words.said }, style)
+    }
 }
 
-private fun marked(words: Words, marks: List<Mark>, ink: Color, brick: Color): AnnotatedString = buildAnnotatedString {
+private fun marked(
+    words: Words, marks: List<Mark>, ink: Color, brick: Color, fit: (String) -> TextGeometricTransform? = { null },
+): AnnotatedString = buildAnnotatedString {
     // A command stands in one line. Broken into two it looks like two of them.
     var text = words.shown
     for (mark in marks) if (mark.isCode) text = text.replace(mark.words.shown, whole(mark.words.shown))
@@ -296,7 +339,7 @@ private fun marked(words: Words, marks: List<Mark>, ink: Color, brick: Color): A
         if (from < 0) continue
         val look = when (mark.look) {
             MarkLook.Strong -> SpanStyle(color = ink, fontWeight = strong)
-            MarkLook.Code -> SpanStyle(color = ink, fontFamily = FontFamily.Monospace)
+            MarkLook.Code -> SpanStyle(color = ink, fontFamily = FontFamily.Monospace, textGeometricTransform = fit(its))
             MarkLook.Ink -> SpanStyle(color = ink)
             MarkLook.Wrong -> SpanStyle(color = brick, fontWeight = strong)
         }

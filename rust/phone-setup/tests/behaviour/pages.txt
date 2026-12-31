@@ -938,6 +938,16 @@ Moves to Some("Claude Code"), stop true, try again false
   SetUp NotYet None
   Start NotYet None
 
+== harness-switch-spend-limit-v1/status-aborted-spend-limit.json
+Stopped { by_person: false, during: Some(Summarize), says: None } to Some("Claude Code"), stop false, try again false
+  Pause Done None
+  Summarize Failed None
+  Translate NotYet None
+  Check NotYet None
+  MoveMemory NotYet None
+  SetUp NotYet None
+  Start NotYet None
+
 == harness-switch-targets-v1/targets-agent-moving.json
 the row is there: true
 opencode2 Some("OpenCode 2") by thalamus-harness: No(FonsoMoves)

@@ -9,25 +9,28 @@ public final class InFeaturesOnSecretsVariant {
   public static final int Search = 1;
   public static final int PutAway = 2;
   public static final int Revoke = 3;
-  public static final int Delete = 4;
-  public static final int DeleteElsewhere = 5;
-  public static final int Keep = 6;
-  public static final int KeepOn = 7;
-  public static final int Pick = 8;
-  public static final int KeepPicked = 9;
-  public static final int Share = 10;
-  public static final int Add = 11;
-  public static final int Confirm = 12;
-  public static final int Dismiss = 13;
-  public static final int Edits = 14;
-  public static final int Types = 15;
-  public static final int Save = 16;
-  public static final int TryAgain = 17;
-  public static final int StartOver = 18;
-  public static final int AskAgain = 19;
-  public static final int GetKey = 20;
+  public static final int RevokeReported = 4;
+  public static final int Delete = 5;
+  public static final int DeleteElsewhere = 6;
+  public static final int Keep = 7;
+  public static final int KeepOn = 8;
+  public static final int Pick = 9;
+  public static final int KeepPicked = 10;
+  public static final int Share = 11;
+  public static final int Edit = 12;
+  public static final int OnEdit = 13;
+  public static final int Add = 14;
+  public static final int Confirm = 15;
+  public static final int Dismiss = 16;
+  public static final int Edits = 17;
+  public static final int Types = 18;
+  public static final int Save = 19;
+  public static final int TryAgain = 20;
+  public static final int StartOver = 21;
+  public static final int AskAgain = 22;
+  public static final int GetKey = 23;
 
-  public static final String[] names = { "Read", "Search", "PutAway", "Revoke", "Delete", "DeleteElsewhere", "Keep", "KeepOn", "Pick", "KeepPicked", "Share", "Add", "Confirm", "Dismiss", "Edits", "Types", "Save", "TryAgain", "StartOver", "AskAgain", "GetKey", };
+  public static final String[] names = { "Read", "Search", "PutAway", "Revoke", "RevokeReported", "Delete", "DeleteElsewhere", "Keep", "KeepOn", "Pick", "KeepPicked", "Share", "Edit", "OnEdit", "Add", "Confirm", "Dismiss", "Edits", "Types", "Save", "TryAgain", "StartOver", "AskAgain", "GetKey", };
 
   public static String name(int e) { return names[e]; }
 }

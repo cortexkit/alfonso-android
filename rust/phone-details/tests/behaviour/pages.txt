@@ -690,6 +690,31 @@ older asks: Nothing, unreadable 0
 EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
 older events: Nothing, unreadable 0
 
+== agent-details-v1/waiting-launch.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(3)), (Sidekick, Some(1)), (Campaign, Some(1))]
+active Some(5), waiting Some(1)
+RUNNING Sidekick [sk_c_running] Some("Find every caller of the store module."): Running, since 340
+    asked: Nothing
+RUNNING Mason [wi_bg_c_asking] Some("Rename the retry helper"): Running, since 310
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING Mason [wi_bg_c_running] Some("Port the cursor tests"): Running, since 300
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING Campaign [ct_c_spec] Some("Split the store into smaller modules."): Running, since 200
+    asked: Nothing
+WAITING Mason [wi_bg_c_queued] Some("Split the store module"): Waiting, like that since 1700000099000
+    says: Waits for your decision about a pay-per-use key.
+    next try at 1700000999000
+    asked: Nothing
+OTHERS Mason [wi_c_s1v] Some("Verify slice one"): Waiting, no time, in "Split the store into smaller modules.", day 200
+    asked: Nothing
+OTHERS Mason [wi_c_s1] Some("Slice one"): Waiting, no time, in "Split the store into smaller modules.", day 200
+    asked: Nothing
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
 == agent-details-v1/workspace-head.json
 runs Some(0), running Some(0), paused Some(0), kinds []
 older work: Nothing, unreadable 0
@@ -860,6 +885,16 @@ older work: Nothing, unreadable 0
 CLOSED [ask_foreign] "Which design?": Answered Some("Secret"), at Some(900)
 older asks: Nothing, unreadable 0
 older events: Nothing, unreadable 0
+
+== work-row-program-cause-0110/worker-failed-effort-unavailable.json
+asked for with {"id":"wi_bg_f_silent"}
+Mason [wi_bg_f_silent] Some("Rename the module"): Ended(Failed), took 50, cause: The model’s work on this task ended with an error.
+    says: The model’s work on this task ended with an error.
+    reason: OpenCode 2 could not use xhigh with claude-opus-5-6 on Anthropic Platform.
+    help: Choose another effort.
+    asked: Nothing
+    by "Claude Opus 5.6" of Some("Anthropic-platform"), effort Some("xhigh")
+    session None, None, None: no way in
 
 == work-row-v1/athena-consult.json
 asked for with {"id":"ct_athena"}

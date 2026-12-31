@@ -1,0 +1,35 @@
+button “Back”  14,38 44x44
+heading “Automations”  131,50 98x19.7
+    131,50 98x19.7 Automations
+tab “Automations”, chosen  16,94 164x44
+    57.3,108 81.3x16.3 Automations
+tab “Templates”, not chosen  180,94 164x44
+    228.7,108 67x16.3 Templates
+field “Search, ”  16,140 157.3x48
+    16,140 113.3x21 
+    60,152.7 49x23 Search
+DropdownList “All automations”  181.3,142 162.7x44
+    215.3,156 99.7x16.3 All automations
+text “Couldn’t confirm which choice was recorded.”  58,210 272x32.7
+    58,210 272x32.7 in 2 lines Couldn’t confirm which choice was recorded.
+button “Check again”  58,254.7 104x34
+    71,263.7 78x16.3 Check again
+button “Tidy this Fonso’s board, Keeps each board’s forgotten work and dates in order., Alfonso persona, 3 Fonsos, Off since studio was brought back”  16,319.7 328x149
+    61,332.7 244x21 Tidy this Fonso’s board
+    30,359.7 300x40 in 2 lines Keeps each board’s forgotten work and dates in order.
+    39,410.7 97.7x18 Alfonso persona
+    153.7,410.7 51x18 3 Fonsos
+    46,437.7 198.3x18 Off since studio was brought back
+button “GitHub watches, Each wakes one Fonso when a pull request, an issue or a run changes., Template, 5, 1 failed”  16,478.7 328x125
+    61,491.7 244x21 GitHub watches
+    30,518.7 300x40 in 2 lines Each wakes one Fonso when a pull request, an issue or a run changes.
+    39,569.7 56.3x18 Template
+    112.3,570.7 7x16 5
+    136.3,569.7 42x18 1 failed
+button “The sign shop’s issues, Wakes Moss when an issue is opened in sign-shop., Off since studio was brought back”  16,613.7 328x117
+    61,626.7 269x21 The sign shop’s issues
+    30,653.7 300x40 in 2 lines Wakes Moss when an issue is opened in sign-shop.
+    46,699.7 198.3x18 Off since studio was brought back
+button “Tide table every morning, Fetches the tides for the harbour walk and tells Harbour when they change., Installed by Harbour”  16,740.7 328x79.3
+    61,753.7 269x21 Tide table every morning
+    30,780.7 300x40 in 2 lines Fetches the tides for the harbour walk and tells Harbour when they change.

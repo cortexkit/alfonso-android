@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.flows
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.click
@@ -15,6 +16,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import io.cortexkit.alfonso.bridge.automations.DurationBound
+import io.cortexkit.alfonso.bridge.automations.DurationUnit
 import io.cortexkit.alfonso.bridge.automations.Empty
 import io.cortexkit.alfonso.bridge.automations.GroupKey
 import io.cortexkit.alfonso.bridge.automations.Head
@@ -23,6 +26,7 @@ import io.cortexkit.alfonso.bridge.automations.Heading
 import io.cortexkit.alfonso.bridge.automations.LastRun
 import io.cortexkit.alfonso.bridge.automations.Line
 import io.cortexkit.alfonso.bridge.automations.LineKey
+import io.cortexkit.alfonso.bridge.automations.Makers
 import io.cortexkit.alfonso.bridge.automations.Marks
 import io.cortexkit.alfonso.bridge.automations.More
 import io.cortexkit.alfonso.bridge.automations.Note
@@ -38,6 +42,7 @@ import io.cortexkit.alfonso.bridge.automations.View
 import io.cortexkit.alfonso.bridge.automations.Which
 import io.cortexkit.alfonso.bridge.features.AutomationsPage
 import io.cortexkit.alfonso.bridge.features.OnAutomations
+import io.cortexkit.alfonso.ui.Moments
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import org.junit.Assert.assertEquals
@@ -53,6 +58,28 @@ class FlowsTest : ScreenTest() {
 
     @Test
     fun `what runs in your name`() = looks("groups", Display.all) { Area(groups) }
+
+    @Test
+    fun `the checked age ignores changes to the phone date`() {
+        val day = 24 * HOUR
+        val shown = page(allFlows, listOf(line(atSix)), checkedAt = steady)
+        var date by mutableLongStateOf(now)
+        var elapsed by mutableLongStateOf(steady)
+        screen({ Area(shown) }, moments = Moments({ date }, { elapsed })) {
+            for (shift in listOf(day, -day)) {
+                runOnUiThread {
+                    date = now + shift + MINUTE - 1
+                    elapsed = steady + MINUTE - 1
+                }
+                onNodeWithText("Checked ", substring = true).assertDoesNotExist()
+                runOnUiThread {
+                    date++
+                    elapsed++
+                }
+                onNodeWithText("Checked 1 min ago").assertExists()
+            }
+        }
+    }
 
     @Test
     fun `a group`() = looks("group", Display.all) { Area(oneGroup) }
@@ -97,6 +124,20 @@ class FlowsTest : ScreenTest() {
     }
 
     @Test
+    fun `a template with duration ranges`() {
+        val card = templates[0].copy(key = "synthetic-self", title = their("Synthetic flow"), icon = null, does = their("A test flow."), makers = Makers.EveryFonso, made = 0, version = 1)
+        val asks = listOf(
+            asks("Check every", ParamKind.Duration(DurationBound(5, DurationUnit.Minutes), DurationBound(1, DurationUnit.Days))),
+            asks("Limit", ParamKind.Duration(DurationBound(61, DurationUnit.Seconds), DurationBound(999_999_999, DurationUnit.Days))),
+        )
+        val one = page(View.Template(card.key), emptyList(), Head.Template(TemplatePage(card, asks, emptyList())))
+        looks("template-duration", listOf(Display.Light, Display.Small, Display.Large), before = {
+            onNode(hasText("Check every") and hasText("5 minutes to 1 day")).assertExists()
+            onNode(hasText("Limit") and hasText("61 seconds to 999999999 days")).assertExists()
+        }) { Area(one) }
+    }
+
+    @Test
     fun `what was removed`() {
         fun gone(at: Int) = line(flow("gone_$at", named("Watch the tide office $at"), Standing.Removed, "Harbour", version = null))
         fun on(more: More, here: Long, computer: io.cortexkit.alfonso.bridge.automations.ComputerName = onPc) = Line(LineKey.Computer(computer.key), Shows.Removed(RemovedOn(computer, 369, here, more)))
@@ -109,7 +150,7 @@ class FlowsTest : ScreenTest() {
         val notes = listOf(
             Note.Silent(onStudio, AT - 3 * HOUR), Note.NotYetRead(onPc), Note.NotAllowed(onStudio, Refusal.NotPermitted), Note.NotOffered(onStudio), Note.Unreadable(onPc, 1), Note.MayReach(3),
         )
-        looks("notes") { Area(page(View.Groups("", filter(fonso = "Juniper")), listOf(line(atSix)), Head.Groups(369), notes, checkedAt = AT - 3 * MINUTE)) }
+        looks("notes") { Area(page(View.Groups("", filter(fonso = "Juniper")), listOf(line(atSix)), Head.Groups(369), notes, checkedAt = steady - 3 * MINUTE)) }
         looks("notes-templates") { Area(page(View.Templates(""), listOf(line(templates[0])), Head.Templates, listOf(Note.NoTemplates(onStudio), Note.TemplatesUnreadable(onPc, 2)))) }
     }
 

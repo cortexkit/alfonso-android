@@ -14,10 +14,10 @@ text “Only models Model Runner can run are listed.”  24,473.3 312x69.3
     24,473.3 312x69.3 in 2 lines Only models Model Runner can run are listed.
 heading “Avatar”  22,556.7 73x34.7
     22,556.7 73x34.7 Avatar
-button “Another”  16,596.3 328x47
+button “Another”  16,596.3 328x37
     236.7,609.7 91.3x35.3 Another
-button “Cancel”  16,645.3 328x48
-    138.7,651.3 82.7x36 Cancel
+button “Cancel”  16,635.3 328x48
+    138.7,641.3 82.7x36 Cancel
 button “Hire Harbour-letters”, can't be pressed  16,693.3 328x48
     57.7,699.3 245x36 Hire Harbour-letters
 text “Choose a model first.”  22,747.3 237.7x34.7

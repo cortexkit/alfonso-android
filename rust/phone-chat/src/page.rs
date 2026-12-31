@@ -8,12 +8,11 @@ use std::sync::Arc;
 
 use alfonso_chat::chat_levels::Kind;
 use alfonso_chat::list::follow::{Screen, Sees, Target};
-use alfonso_chat::list::now::Now as Stands;
 use alfonso_chat::list::screens::{Drawn, Draws, Part, Reading};
 use alfonso_chat::list::shared::{Held, View as Entries};
 use alfonso_chat::list::shown::Shown;
 use alfonso_chat::rows::steps::{ChangeSet, Part as Part_, View, ViewChange};
-use alfonso_chat::transcript::{Key as ChatKey, NoFacts, moving_words};
+use alfonso_chat::transcript::Key as ChatKey;
 
 use crate::cards::{Near, Seen};
 use crate::events::{
@@ -411,11 +410,11 @@ impl Page {
         }
     }
 
-    /// Takes what the page says beside its rows.
+    /// Takes what the page says beside its rows. `doing` is what the line at the chat's end says of the Fonso.
     pub fn set_facts(
         &mut self,
         facts: Facts,
-        stands: Option<&Stands>,
+        doing: Option<String>,
         draft: Option<Draft>,
         now: Now,
     ) {
@@ -426,18 +425,12 @@ impl Page {
             self.works = works;
             self.change(ViewChange::Working(works), draft, now);
         }
-        let doing = stands.map(|stands| {
-            moving_words(
-                stands.running(),
-                &stands.call_facts(&NoFacts),
-                self.language,
-            )
-        });
         self.list.set_doing(doing.unwrap_or_default());
         self.facts = Facts {
             whose: self.facts.whose.clone(),
             level: self.facts.level,
             fonsos: self.facts.fonsos.clone(),
+            admission: self.facts.admission.clone(),
             ..facts
         };
     }

@@ -63,16 +63,21 @@ public final class InPermissionsQuestion extends Table {
   public int choicesLength() { int o = __offset(30); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsChoice.Vector choicesVector() { return choicesVector(new io.cortexkit.alfonso.bridge.flat.InPermissionsChoice.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsChoice.Vector choicesVector(io.cortexkit.alfonso.bridge.flat.InPermissionsChoice.Vector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsWhichComputer fleetTargets(int j) { return fleetTargets(new io.cortexkit.alfonso.bridge.flat.InPermissionsWhichComputer(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsWhichComputer fleetTargets(io.cortexkit.alfonso.bridge.flat.InPermissionsWhichComputer obj, int j) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int fleetTargetsLength() { int o = __offset(32); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsWhichComputer.Vector fleetTargetsVector() { return fleetTargetsVector(new io.cortexkit.alfonso.bridge.flat.InPermissionsWhichComputer.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsWhichComputer.Vector fleetTargetsVector(io.cortexkit.alfonso.bridge.flat.InPermissionsWhichComputer.Vector obj) { int o = __offset(32); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName silent(int j) { return silent(new io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName silent(io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName obj, int j) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int silentLength() { int o = __offset(32); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName silent(io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName obj, int j) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int silentLength() { int o = __offset(34); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName.Vector silentVector() { return silentVector(new io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName.Vector silentVector(io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName.Vector obj) { int o = __offset(32); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName.Vector silentVector(io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName.Vector obj) { int o = __offset(34); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere elsewhere(int j) { return elsewhere(new io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere elsewhere(io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere obj, int j) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int elsewhereLength() { int o = __offset(34); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere elsewhere(io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere obj, int j) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int elsewhereLength() { int o = __offset(36); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector elsewhereVector() { return elsewhereVector(new io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector elsewhereVector(io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector obj) { int o = __offset(34); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector elsewhereVector(io.cortexkit.alfonso.bridge.flat.InPermissionsElsewhere.Vector obj) { int o = __offset(36); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInPermissionsQuestion(FlatBufferBuilder builder,
       long id,
@@ -89,12 +94,14 @@ public final class InPermissionsQuestion extends Table {
       boolean asksAgain,
       int countsAgainOffset,
       int choicesOffset,
+      int fleetTargetsOffset,
       int silentOffset,
       int elsewhereOffset) {
-    builder.startTable(16);
+    builder.startTable(17);
     InPermissionsQuestion.addId(builder, id);
     InPermissionsQuestion.addElsewhere(builder, elsewhereOffset);
     InPermissionsQuestion.addSilent(builder, silentOffset);
+    InPermissionsQuestion.addFleetTargets(builder, fleetTargetsOffset);
     InPermissionsQuestion.addChoices(builder, choicesOffset);
     InPermissionsQuestion.addCountsAgain(builder, countsAgainOffset);
     InPermissionsQuestion.addRemovalNote(builder, removalNoteOffset);
@@ -111,7 +118,7 @@ public final class InPermissionsQuestion extends Table {
     return InPermissionsQuestion.endInPermissionsQuestion(builder);
   }
 
-  public static void startInPermissionsQuestion(FlatBufferBuilder builder) { builder.startTable(16); }
+  public static void startInPermissionsQuestion(FlatBufferBuilder builder) { builder.startTable(17); }
   public static void addId(FlatBufferBuilder builder, long id) { builder.addLong(0, id, 0L); }
   public static void addChange(FlatBufferBuilder builder, int change) { builder.addByte(1, (byte) change, (byte) 0); }
   public static void addRow(FlatBufferBuilder builder, int rowOffset) { builder.addOffset(2, rowOffset, 0); }
@@ -130,10 +137,13 @@ public final class InPermissionsQuestion extends Table {
   public static void addChoices(FlatBufferBuilder builder, int choicesOffset) { builder.addOffset(13, choicesOffset, 0); }
   public static int createChoicesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startChoicesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addSilent(FlatBufferBuilder builder, int silentOffset) { builder.addOffset(14, silentOffset, 0); }
+  public static void addFleetTargets(FlatBufferBuilder builder, int fleetTargetsOffset) { builder.addOffset(14, fleetTargetsOffset, 0); }
+  public static int createFleetTargetsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startFleetTargetsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addSilent(FlatBufferBuilder builder, int silentOffset) { builder.addOffset(15, silentOffset, 0); }
   public static int createSilentVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSilentVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addElsewhere(FlatBufferBuilder builder, int elsewhereOffset) { builder.addOffset(15, elsewhereOffset, 0); }
+  public static void addElsewhere(FlatBufferBuilder builder, int elsewhereOffset) { builder.addOffset(16, elsewhereOffset, 0); }
   public static int createElsewhereVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startElsewhereVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInPermissionsQuestion(FlatBufferBuilder builder) {

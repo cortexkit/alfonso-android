@@ -97,7 +97,9 @@ pub use files::{
 pub use hires::KeptHire;
 pub use identity::{Counter, Identity};
 pub use library::{
-    Clock, LibraryStore, Membership, ProofKey, SavedComputer, Seals, SeenNotice, SigningKeyStore,
+    Clock, DepartureCleanup, DepartureOutcome, DepartureOwner, DepartureReservation,
+    DepartureState, DepartureView, ExactPairing, ExplicitRemoval, LibraryStore, ListedDeparture,
+    Membership, PairingBinding, ProofKey, SavedComputer, Seals, SeenNotice, SigningKeyStore,
     Standing, TapKey, computer_key, public_key,
 };
 pub use notes::KeptNotes;
