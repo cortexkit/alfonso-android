@@ -201,6 +201,7 @@ impl Feature for Small {
             | Event::Android(..)
             | Event::Registered(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Locked => {
                 return orders;

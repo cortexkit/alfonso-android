@@ -163,7 +163,7 @@ internal fun OpenRoom(core: Core, navigator: Navigator, open: OpenPages, place: 
         val changes = remember(send) { { did: Did -> send(Input.Members(did)) } }
         WithMessageBar(
             core, app.screens.writings, app.exchange, written,
-            goes = { to -> if (to is ToWriting.Approval) its?.computer?.let { navigator.open(Destination.Approval(it, ApprovalId(to.id))) } },
+            goes = { to -> if (to is ToWriting.Approval) (to.computer ?: its?.computer)?.let { navigator.open(Destination.Approval(it, ApprovalId(to.id))) } },
             troubleActions = rememberCauseActions(navigator),
         ) { covered -> RoomScreen(room, remember(page) { page?.shown() }, known(facts, home), offered, remark, covered, members?.page, hears, changes, goes, looksFor = post, outboxActions = outboxActions) }
         if (isTop) members?.page?.let { MembersSheet(it, changes) }

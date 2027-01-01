@@ -1182,7 +1182,8 @@ impl Feature for Catalog {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
-            | Event::DepositKey(..) => {}
+            | Event::DepositKey(..)
+            | Event::Said(..) => {}
         }
         self.opens_the_sheet(facts, now, orders);
         self.shows(facts, now, orders);

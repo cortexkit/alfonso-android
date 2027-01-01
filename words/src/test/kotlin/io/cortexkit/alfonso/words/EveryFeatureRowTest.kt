@@ -8,15 +8,18 @@ import io.cortexkit.alfonso.bridge.automations.Action
 import io.cortexkit.alfonso.bridge.automations.AsksFor
 import io.cortexkit.alfonso.bridge.automations.Card
 import io.cortexkit.alfonso.bridge.automations.Details
+import io.cortexkit.alfonso.bridge.automations.Fires
+import io.cortexkit.alfonso.bridge.automations.FiresOn
 import io.cortexkit.alfonso.bridge.automations.Head
+import io.cortexkit.alfonso.bridge.automations.LastRuns
 import io.cortexkit.alfonso.bridge.automations.NamePart
+import io.cortexkit.alfonso.bridge.automations.Need
 import io.cortexkit.alfonso.bridge.automations.ParamKind
 import io.cortexkit.alfonso.bridge.automations.Sheet as FlowSheet
 import io.cortexkit.alfonso.bridge.automations.Shows as FlowShows
 import io.cortexkit.alfonso.bridge.automations.TemplateCard
 import io.cortexkit.alfonso.bridge.automations.TheirWords
 import io.cortexkit.alfonso.bridge.automations.View
-import io.cortexkit.alfonso.bridge.automations.Which
 import io.cortexkit.alfonso.bridge.budgets.CheckState
 import io.cortexkit.alfonso.bridge.budgets.Section
 import io.cortexkit.alfonso.bridge.budgets.What
@@ -138,6 +141,8 @@ class EveryFeatureRowTest {
                 val whenToRun = AsksFor(TheirWords("When"), ParamKind.Moment(seconds), true)
                 ours(words.asksFor(whenToRun).label)
             }
+            // Hardly any random number is a round span.
+            for (seconds in listOf(180L, 7_200L, 172_800L)) ours { words.fires(Fires(FiresOn.Every(seconds), null), it) }
         }
 
         override fun automations(page: AutomationsPage) {
@@ -146,16 +151,14 @@ class EveryFeatureRowTest {
                 ours(words.action(it))
                 ours(words.note(it))
             }
-            Which.entries.forEach { ours(words.which(it)) }
-            (page.view as? View.Groups)?.let { ours(words.filter(it.filter)) }
+            ours(words.removes)
+            ours(words.filter(page.fonsos.map { it.name }, page.workspaces.map { it.name }))
             for (line in page.lines) when (val shows = line.shows) {
-                is FlowShows.Group -> {
-                    ours(words.kind(shows.groupCard))
-                    ours(words.count(shows.groupCard))
-                    ours(words.failed(shows.groupCard))
+                is FlowShows.Kind, is FlowShows.Heading -> {}
+                is FlowShows.Automation -> {
+                    card(shows.card, words)
+                    Need.entries.forEach { need -> ours { words.need(shows.card, need, it) } }
                 }
-                is FlowShows.Heading -> (page.view as? View.Groups)?.let { ours(words.found(shows.heading, it.filter)) }
-                is FlowShows.Automation -> card(shows.card, words)
                 is FlowShows.Template -> template(shows.templateCard, words)
                 is FlowShows.Removed -> {
                     ours(words.removed(shows.removedOn))
@@ -163,7 +166,6 @@ class EveryFeatureRowTest {
                 }
             }
             when (val head = page.facts.head) {
-                is Head.Groups -> ours(words.removedRow(head.removed))
                 is Head.Template -> head.templatePage?.let { its ->
                     template(its.card, words)
                     for (asks in its.asksFor) {
@@ -171,14 +173,14 @@ class EveryFeatureRowTest {
                         ours(words.optional(asks))
                     }
                 }
-                is Head.Group, Head.Templates, Head.Removed -> {}
+                is Head.All, is Head.Kind, is Head.Paused, is Head.Templates, is Head.Removed -> {}
             }
             page.facts.checkedAt?.let { at -> ours { words.checked(at, it) } }
-            for (filter in listOf(page.fonsos.firstOrNull()?.id, null)) page.facts.notes.forEach { note -> headed { words.note(note, filter, it) } }
+            page.facts.notes.forEach { note -> headed { words.note(note, it) } }
             page.facts.empty?.let { empty ->
                 ours(words.empty(empty, page.view))
-                // One among many examples has nothing but a Fonso in its filter.
-                (page.view as? View.Groups)?.let { ours(words.empty(empty, it.copy(search = "", filter = it.filter.copy(which = Which.All)))) }
+                // Few examples have nothing typed.
+                (page.view as? View.All)?.let { ours(words.empty(empty, it.copy(search = ""))) }
             }
             page.sheet?.let { sheet(it, words) }
         }
@@ -190,7 +192,12 @@ class EveryFeatureRowTest {
             ours(words.installedBy(card))
             ours(words.reaches(card.reaches))
             card.version?.let { ours(words.version(it)) }
-            card.update?.let { ours(words.update(it)) }
+            ours { words.inShort(card, it) }
+            ours(words.whyDecision(card))
+            card.update?.let {
+                ours(words.update(it))
+                ours(words.updateInShort(it))
+            }
             card.hold?.let { hold -> headed { words.hold(hold, card.key.computer, it) } }
             card.tapped?.let { ours(words.tapped(it, card.key.computer)) }
         }
@@ -204,7 +211,9 @@ class EveryFeatureRowTest {
             card(sheet.card, words)
             ours(words.moved(sheet))
             ours { words.cameFrom(sheet, it) }
-            ours(words.firesLabel(sheet.fires))
+            ours(words.reachesLabel(sheet.card.reaches))
+            ours(words.setUpBy(sheet)?.name)
+            (sheet.runs?.says as? LastRuns.Ran)?.lastFailure?.let { at -> ours { words.lastFailure(at, it) } }
             ours { words.fires(sheet.fires, it) }
             for (stop in words.stops(sheet, moment()).indices) ours { words.stops(sheet, it).getOrNull(stop) }
             ours(words.keptBy(sheet))
@@ -218,7 +227,6 @@ class EveryFeatureRowTest {
                 headed { words.question(question, it) }
             }
             val full = (sheet.details as? Details.Here)?.full ?: return
-            ours(words.noRuns(full))
             ours(words.unreadable(full))
             for (run in full.runs) {
                 ours(words.outcome(run))
@@ -237,14 +245,15 @@ class EveryFeatureRowTest {
     fun `flows`() = read(
         "flows", FlowsRead(), setOf("flows_", "flow_", "template_"),
         labels = setOf(
-            "flows_title", "flows_templates", "flows_search", "flows_search_templates", "flow_came_from", "flow_reaches", "flow_stops", "flow_computer",
-            "flow_current_version", "flow_version_label", "flow_what_changed", "flow_what_it_does", "flow_recent_runs", "flow_installs", "flow_manifest",
-            "flow_key_needed", "template_asks_for", "template_newest",
+            "flows_title", "flows_search", "flow_came_from", "flow_stops", "flow_computer",
+            "flow_current_version", "flow_version_label", "flow_what_changed", "flow_what_it_does", "flow_when", "flow_set_up_by", "flow_last_failure", "flow_all_runs", "flow_more", "flow_needs_you", "flow_installs", "flow_manifest",
+            "flow_key_needed", "flow_template", "template_asks_for", "template_newest",
+            // The moments of the examples lie far from now. FeatureWordsTest has one of today.
+            "flow_failed_at",
             // Texts writes this separator before Android 13; WordsTest exercises that list formatter directly.
             "flow_or",
-            // The examples have no names of services and events that exist, no zones and few round spans. FeatureWordsTest has these.
-            "flow_on_feedback", "flow_on_proposal", "flow_on_review", "flow_daily", "flow_weekdays", "flow_weekly", "flow_in_zone", "flow_every_minutes",
-            "flow_every_hours", "flow_every_days",
+            // The examples have no names of services and events that exist, and no zones. FeatureWordsTest has these.
+            "flow_on_feedback", "flow_on_proposal", "flow_on_review", "flow_daily", "flow_weekdays", "flow_weekly", "flow_in_zone",
             // Its Fonso has a name in no example of a moved flow. FeatureWordsTest has it.
             "flow_moved_here",
         ),
@@ -303,7 +312,7 @@ class EveryFeatureRowTest {
         /** The one of the example, and those that hardly any example has. */
         private fun outcomes(outcome: ResetOutcome): List<ResetOutcome> = when (outcome) {
             is ResetOutcome.ProviderRefused -> ProviderRefusal.entries.map { outcome.copy(why = it) } + outcome.copy(why = ProviderRefusal.Plain, said = "No.")
-            is ResetOutcome.RecentlyReset -> listOf(outcome, outcome.copy(cooldownUntil = null), outcome.copy(lastResetAt = null, cooldownUntil = null))
+            is ResetOutcome.RecentlyReset -> listOf(outcome, outcome.copy(cooldownUntil = null), outcome.copy(lastResetAt = null, cooldownUntil = null), outcome.copy(cooldownUntil = null, againAt = null))
             else -> listOf(outcome)
         }
 

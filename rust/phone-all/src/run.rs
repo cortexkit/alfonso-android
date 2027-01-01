@@ -358,6 +358,7 @@ impl Feature for Run {
             | Event::Android(..)
             | Event::Registered(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Locked => None,
         };

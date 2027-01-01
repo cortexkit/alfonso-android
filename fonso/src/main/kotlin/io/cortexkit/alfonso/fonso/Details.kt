@@ -377,7 +377,8 @@ private fun OneWork(
             }
             val controlState = worker?.controls?.state
             if (controlState == null || controlState == WorkerState.Paused || controlState == WorkerState.Unknown) {
-                (row.doing as? Doing.Paused)?.reason?.let { Row(own(it.text), tone = Tone.Soft) }
+                // Somebody's own words. Without a label nobody could tell what they are about.
+                (row.doing as? Doing.Paused)?.reason?.let { Line(say(R.string.quotas_why), own(it.text), tone = Tone.Ink) }
             }
             if (took != null) timed { now -> DetailsWords.tookFromTo(took, now, clock) }?.let { Line(say(R.string.work_took), it, tone = Tone.Ink) }
             DetailsWords.model(row.model, card.effort)?.let { Line(say(R.string.model_label), say(it), tone = Tone.Ink) }

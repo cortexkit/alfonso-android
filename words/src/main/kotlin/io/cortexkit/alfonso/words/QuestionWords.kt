@@ -295,10 +295,18 @@ object QuestionWords {
         }
     }
 
-    /** Why the person's own words can't be sent now, whether an option is chosen or not. Null when they can. */
+    /**
+     * Why the person's own words can't be sent now, whether an option is chosen or not. Null when they can.
+     *
+     * The button beside the text field sends only what is typed there. So when an option is chosen already, this asks for words and not for another
+     * choice.
+     */
     fun cantSendWords(page: Page): Sentence? = when (val allowed = page.can.sendWords) {
         Allowed.Yes -> null
-        is Allowed.No -> notYet(allowed.why, What.Answer, page)
+        is Allowed.No -> {
+            val hasChosen = (page.answering as? Answering.Plain)?.options.orEmpty().any { it.isChosen }
+            if (allowed.why == NotYet.Nothing && hasChosen) say(R.string.cant_nothing_typed) else notYet(allowed.why, What.Answer, page)
+        }
     }
 
     private fun notYet(why: NotYet, what: What, page: Page): Sentence? = when (why) {

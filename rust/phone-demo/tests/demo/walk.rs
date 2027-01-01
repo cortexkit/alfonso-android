@@ -259,7 +259,7 @@ impl Walk {
                     );
                     continue;
                 }
-                Flows => Open::Automations(phone_automations::View::Groups {
+                Flows => Open::Automations(phone_automations::View::All {
                     search: String::new(),
                     filter: Default::default(),
                 }),
@@ -696,7 +696,7 @@ impl Walk {
                 computer: computer.clone(),
                 at: all::ReachAt::Services,
             }),
-            Open::Hiring(all::OpenHiring::Places(None)),
+            Open::Hiring(all::OpenHiring::New(None)),
             Open::Setup(all::OpenSetup {
                 fonso: juniper.clone(),
                 place: phone_setup::Place::Setup,
@@ -708,7 +708,7 @@ impl Walk {
             Open::Journey(all::OpenJourney {
                 fonso: juniper.clone(),
             }),
-            Open::Automations(phone_automations::View::Groups {
+            Open::Automations(phone_automations::View::All {
                 search: String::new(),
                 filter: Default::default(),
             }),
@@ -850,12 +850,10 @@ impl Walk {
             Open::Connections(all::ConnectionsAt::One(calendar.clone())),
             Open::Connections(all::ConnectionsAt::Tools(calendar.clone())),
             Open::Connections(all::ConnectionsAt::History(calendar)),
-            Open::Automations(phone_automations::View::Group(
-                phone_automations::GroupKey::Single(phone_automations::AutomationKey {
-                    computer: computer.clone(),
-                    id: "morning-note".into(),
-                }),
-            )),
+            Open::Automations(phone_automations::View::Kind {
+                id: "morning-note".into(),
+                filter: Default::default(),
+            }),
             Open::Automations(phone_automations::View::Templates {
                 search: String::new(),
             }),

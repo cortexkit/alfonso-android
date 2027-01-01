@@ -223,11 +223,7 @@ internal fun DockBar(state: DockState, rows: List<HomeRow>, chosen: FonsoId?) {
         // While a new mood is read, the creature keeps its old one.
         val picture = pictures[at]?.value?.asAndroidBitmap()?.also { seen[row.fonso] = it } ?: seen[row.fonso].takeIf { row.face.file != null }
         val color = row.face.color
-        val circle = when {
-            row.face.file != null -> 0
-            color != null -> color.number or (0x40 shl 24)
-            else -> colors.chosen.toArgb()
-        }
+        val circle = if (color != null) color.number or (0x40 shl 24) else colors.chosen.toArgb()
         val number = row.badge.waiting.let { if (it == 0L) null else if (it > 99) "99+" else it.toString() }
         val dot = if (row.standing is Standing.Failed) DockDot.Failed else if (row.unsent == Unsent.Stopped) DockDot.Decide else null
         DockCreature(row.fonso, picture, circle, number, row.badge.stopping > 0, dot, row.quiet == Quiet.Asleep || row.quiet == Quiet.AsleepForRestart)

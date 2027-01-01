@@ -7,7 +7,6 @@ import io.cortexkit.alfonso.bridge.automations.Standing
 import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.features.AutomationsPage
 import io.cortexkit.alfonso.bridge.features.HeldAutomation
-import io.cortexkit.alfonso.bridge.features.HeldGroup
 import io.cortexkit.alfonso.bridge.features.ReviewAction
 import io.cortexkit.alfonso.bridge.features.ReviewButton
 import io.cortexkit.alfonso.bridge.features.ReviewCard
@@ -83,6 +82,6 @@ internal fun toCheck(rows: List<ReviewReminder> = due, isReading: Boolean = fals
 
 internal fun held(card: Card, isOnCard: Boolean = true, causes: List<Trouble> = emptyList()) = HeldAutomation(card.key, offSince, causes, isOnCard)
 
-/** The list after studio was brought back. */
-internal fun broughtBack(card: ReviewCard? = waiting(), notice: ReviewNotice? = null, on: AutomationsPage = groups.copy(lines = listOf(line(board.copy(fonsos = 3, copies = 3)), line(github), line(offIssues), line(tides)))) =
-    on.copy(reviews = listOf(ReviewPage(studio, SEEN, notice, card)), held = canGoOn.map { held(it) }, heldGroups = listOf(HeldGroup(board.key, offSince)))
+/** The page after studio was brought back. The ones that wait are in no row, because the card speaks of them. */
+internal fun broughtBack(card: ReviewCard? = waiting(), notice: ReviewNotice? = null, on: AutomationsPage = few) =
+    on.copy(reviews = listOf(ReviewPage(studio, SEEN, notice, card)), held = canGoOn.map { held(it) })

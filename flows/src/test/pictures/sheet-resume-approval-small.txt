@@ -2,20 +2,24 @@ sheet “harbour-walk #14”  0,64 320x576
 heading “harbour-walk #14”  22,100 230x25
     22,100 230x25 harbour-walk #14
 button “Close”  262,92 44x44
-text “check_run, Failed, 2h ago”  16,138 288x59
-    32,145 43.7x21 Failed
-    32,166 66x19 check_run
-    245.3,155.3 42.7x19 2h ago
-button “Manifest”  16,209 288x50
-    32,223.7 64x21 Manifest
-text “This automation needs your approval. / Review the approval request.”  58,283 232x64
-    58,283 232x40 in 2 lines This automation needs your approval.
-    58,327 178x20 Review the approval request.
-button “Open approval”  58,366 91.3x20
-    58,366 91.3x20 Open approval
-button “Resume”  16,424 288x52
-    130.7,439.7 59x21 Resume
-text “After Resume, it goes on from its next time.”  24,486 272x18
-    24,486 272x18 After Resume, it goes on from its next time.
-button “Uninstall”  16,516 288x52
-    128,531.7 64x21 Uninstall
+text “Last 20 runs, 1 failed”  16,138 288x23
+    32,126.7 77.3x20 Last 20 runs
+    234,125.3 54x21 1 failed
+text “Last failure, Today at 12:06 PM”  16,161 288x50
+    32,176.7 69.7x20 Last failure
+    152.7,175.3 135.3x21 Today at 12:06 PM
+button “All runs”  16,211 288x50
+    32,225.7 55.7x21 All runs
+text “This automation needs your approval. / Review the approval request.”  58,285 232x64
+    58,285 232x40 in 2 lines This automation needs your approval.
+    58,329 178x20 Review the approval request.
+button “Open approval”  58,368 91.3x20
+    58,368 91.3x20 Open approval
+button “Resume”  16,428 139x44
+    58.3,440 54.7x20 Resume
+button “Remove…”  165,428 139x44
+    201.7,440 65.7x20 Remove…
+text “After Resume, it goes on from its next time.”  24,482 272x18
+    24,482 272x18 After Resume, it goes on from its next time.
+button “Details”  24,526 43.7x20
+    24,526 43.7x20 Details

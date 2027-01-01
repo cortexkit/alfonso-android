@@ -2,33 +2,6 @@
 package io.cortexkit.alfonso.bridge.hiring
 
 import io.cortexkit.alfonso.bridge.Asker
-import io.cortexkit.alfonso.bridge.ComputerKey
-import io.cortexkit.alfonso.bridge.ComputerName
-
-/** A row of the list. */
-data class PlaceRow(
-    /** The place. */
-    val place: Place,
-    /** The computer that would hire. */
-    val computer: ComputerKey,
-    /** Its name. */
-    val computerName: ComputerName,
-    /**
-     * Whether it can be chosen. If not, it's a workspace without an allowed folder: "Set this workspace's folder on its
-     * computer first."
-     */
-    val canBeChosen: Boolean,
-    /** "Also on attic (away)". None of these can be chosen here. */
-    val alsoOn: List<AlsoOn>,
-)
-
-/** Another computer that has the place. */
-data class AlsoOn(
-    /** Its name. `null` if it has none: "Unnamed computer". */
-    val name: String?,
-    /** It's paired and doesn't answer. */
-    val isAway: Boolean,
-)
 
 /** Where a new Fonso belongs. */
 data class Place(
@@ -36,25 +9,49 @@ data class Place(
     val kind: PlaceKind,
     /** Its name. */
     val name: String,
+    /** The workspace that a project belongs to, or the workspace itself. */
+    val workspace: InWorkspace,
     /** The folders that the new Fonso works in, only to look at. */
     val folders: List<String>,
+    /** The project surely has no folder, so the computer gives the new Fonso one of its own. */
+    val hasOwnFolder: Boolean,
 )
 
 /** What a place is. */
 sealed interface PlaceKind {
-    /** "Into Harbour walk · reports to Juniper" */
+    /** A project. */
     data class Project(
         /** The project's id. */
         val id: String,
-        /** Its head. */
-        val head: Asker,
+        /**
+         * Its head, to whom the new Fonso reports. `null`: nobody leads it yet. The new Fonso becomes its head and
+         * reports to the person.
+         */
+        val head: Asker?,
     ) : PlaceKind
 
-    /** "A workspace head for the Harbour workspace" */
+    /** At the head of a workspace. */
     data class Workspace(
         /** The workspace's id. */
         val id: String,
         /** The heads that it has already, by their names. */
         val heads: List<Asker>,
     ) : PlaceKind
+}
+
+/** The workspace of a project. */
+sealed interface InWorkspace {
+    /** Nobody has said it. */
+    data object Unknown : InWorkspace
+
+    /** It belongs to none. */
+    data object Nowhere : InWorkspace
+
+    /** This one. */
+    data class In(
+        /** Its id. */
+        val id: String,
+        /** Its name. */
+        val name: String,
+    ) : InWorkspace
 }

@@ -10,7 +10,7 @@ use phone_views::{Asker, ComputerName};
 use zeroize::Zeroizing;
 
 use crate::hire::{HireFacts, HireNow, HirePage, HireRequest};
-use crate::places::Place;
+use crate::places::{InWorkspace, Place};
 use crate::proposal::{Change, Proposal};
 use crate::wire::{From, PersonaChoice};
 use crate::words::Words;
@@ -21,7 +21,30 @@ pub struct Opening {
     /// 32 new random bytes, which this form keeps for its whole life, also in Android's saved state. The keys of its hires are made out of
     /// them.
     pub id: [u8; 32],
-    /// The computer that hires. It was chosen with the place, or it's the one that has the proposal.
+    /// Where the new Fonso belongs, if that is known already.
+    pub at: Where,
+    /// The first creature.
+    pub creature: Creature,
+    /// "Change first…": the question, and what it proposes. Its place can't be changed.
+    pub proposal: Option<(QuestionId, Proposal)>,
+}
+
+/// Where the new Fonso will belong, as far as the person has picked it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub enum Where {
+    /// Nothing is picked.
+    #[default]
+    Nowhere,
+    /// Only a workspace, or that it shall be a project of none. Nobody can be hired before a project is picked, too.
+    Workspace(InWorkspace),
+    /// A project, or the head of a workspace, at one computer.
+    Here(Box<Chosen>),
+}
+
+/// A place, and what there is at the computer that hires into it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Chosen {
+    /// The computer that hires.
     pub computer: ComputerKey,
     /// Its name.
     pub computer_name: Arc<ComputerName>,
@@ -29,14 +52,10 @@ pub struct Opening {
     pub place: Place,
     /// The Fonso that a new workspace head reports to, when the person has begun at that one: "Hire under Tally…".
     pub reports_to: Option<FonsoId>,
-    /// The names that are taken in the workspace.
+    /// The names that are taken there.
     pub taken_names: Vec<Arc<str>>,
     /// The runners that can be chosen. The first one is chosen at the beginning.
     pub runners: Vec<Runner>,
-    /// The first creature.
-    pub creature: Creature,
-    /// "Change first…": the question, and what it proposes.
-    pub proposal: Option<(QuestionId, Proposal)>,
 }
 
 /// A runner that can be chosen.
@@ -86,6 +105,9 @@ pub struct PersonaPreview {
 /// Something that has happened.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Event {
+    /// The person has picked another place, or the place that they came from is known by now. Nothing happens while a hire is under way, or
+    /// when a proposal says where it is.
+    Place(Where),
     /// The text in a field has changed.
     Typed {
         /// The field.
@@ -125,10 +147,17 @@ pub enum Event {
     /// The page has shown how the hire has ended.
     Seen,
 
-    /// The answer to [`Action::ReadPersonas`]: the body, or `None` without one.
-    Personas(Option<Vec<u8>>),
+    /// The answer to [`Action::ReadPersonas`].
+    Personas {
+        /// The computer that has answered.
+        computer: ComputerKey,
+        /// The body, or `None` without one.
+        body: Option<Vec<u8>>,
+    },
     /// The answer to [`Action::ReadModels`]. `None` if there's none.
     Models {
+        /// The computer that has answered.
+        computer: ComputerKey,
         /// The runner that was asked for.
         harness: Arc<str>,
         /// Its models.
@@ -138,6 +167,8 @@ pub enum Event {
     },
     /// The answer to [`Action::ReadMadeOf`]. `None` if there's none.
     MadeOf {
+        /// The computer that has answered.
+        computer: ComputerKey,
         /// The persona that was asked for.
         persona: String,
         /// How much it's made of.
@@ -155,6 +186,8 @@ pub enum Event {
     Hired {
         /// Its key.
         key: String,
+        /// The computer that hires.
+        computer: ComputerKey,
         /// What it's about.
         facts: Arc<HireFacts>,
         /// How it stands.
@@ -170,15 +203,22 @@ pub enum Event {
 /// Something to be done, in the order given.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
-    /// Read `agent.persona_choices` from the computer of the hire.
-    ReadPersonas,
+    /// Read `agent.persona_choices`.
+    ReadPersonas {
+        /// The computer to ask.
+        computer: ComputerKey,
+    },
     /// Read the models that this runner can run there.
     ReadModels {
+        /// The computer to ask.
+        computer: ComputerKey,
         /// The runner.
         harness: Arc<str>,
     },
     /// Read how much this persona is made of, by `agent.configuration` with its `personaId`.
     ReadMadeOf {
+        /// The computer to ask.
+        computer: ComputerKey,
         /// The persona.
         persona: String,
     },
@@ -206,13 +246,15 @@ pub enum Field {
 pub struct FormPage {
     /// It goes up each time the page has changed. "Hire" names it.
     pub number: u64,
-    /// Where the new Fonso belongs.
-    pub place: Place,
-    /// "On studio".
-    pub computer: Arc<ComputerName>,
-    /// "In charge of".
+    /// Where the new Fonso belongs. `None` as long as no project and no head of a workspace is picked.
+    pub place: Option<Place>,
+    /// The workspace, which can be picked before the project. `None` while nothing is picked.
+    pub workspace: Option<InWorkspace>,
+    /// The computer that hires. It comes and goes with the place.
+    pub computer: Option<Arc<ComputerName>>,
+    /// "What is it in charge of?"
     pub purpose: TextField,
-    /// It has to be there. Not for a workspace head.
+    /// It has to be there: for everybody who reports to the head of a project. A head finds out itself.
     pub needs_purpose: bool,
     /// "Name".
     pub name: TextField,
@@ -232,7 +274,7 @@ pub struct FormPage {
     pub changes: Vec<Change>,
     /// Whom a workspace head reports to. `None` for a project.
     pub reports_to: Option<ReportsTo>,
-    /// The runners.
+    /// The runners. None without a place.
     pub runners: Vec<RunnerRow>,
     /// The models of the runner. Empty until they're known.
     pub models: Vec<ModelRow>,
@@ -317,6 +359,8 @@ pub struct ModelRow {
 /// Why "Hire" doesn't work yet.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NotYet {
+    /// No project and no head of a workspace is picked.
+    PlaceMissing,
     /// It has no name.
     NameMissing,
     /// The name has more than 24 characters.
@@ -333,6 +377,8 @@ pub enum NotYet {
     Checking,
     /// A hire of this form is on its way, or its end is on the page.
     Hiring,
+    /// What it is in charge of is longer than the service accepts.
+    PurposeTooLong,
 }
 
 /// The form as Android keeps it when it ends the app. It holds the person's words, so it's wiped from memory when it's dropped.

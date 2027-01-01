@@ -29,25 +29,35 @@ impl Work {
             return;
         }
         self.features.are_held(self.is_leaving());
+        let mut replayed = self.replays_feature_speech();
         if let Some(facts) = self.facts_for_features(now) {
             self.features.knows(facts);
         }
         if self.features.need_nothing() {
+            self.sweeps_feature_speech(now);
+            self.flush_feature_speech(now);
             return;
         }
         loop {
             let does = self.features.go_on(self.has_driver(), now.now());
+            self.sweeps_feature_speech(now);
+            if replayed {
+                self.limits_feature_speech(now);
+            }
             let before = self.approval_keys.views();
             self.look_at_approval_keys(now);
             let keys_changed = !Arc::ptr_eq(&before, &self.approval_keys.views());
             let rules_of = self.features.wants_rules_of();
             let is_news = (self.meeting.as_mut())
                 .is_some_and(|its| its.rules_are_for_a_feature(rules_of, now.now()));
-            if does.is_empty() && !is_news && !keys_changed {
-                break;
-            }
+            let is_quiet = does.is_empty() && !is_news && !keys_changed;
             for what in does {
                 self.does_for_a_feature(what, now);
+            }
+            let changed_voice = self.flush_feature_speech(now);
+            replayed = self.replays_feature_speech();
+            if is_quiet && !replayed && !changed_voice {
+                break;
             }
             // A tap goes on from here, and its end can be there already. A page that was closed may have lain on top.
             self.carry(now);
@@ -72,6 +82,7 @@ impl Work {
     }
 
     fn facts_for_features(&mut self, now: Time) -> Option<Facts> {
+        let speaking_fields = self.speaking_fields();
         let (in_front, has_network) = (self.counts_as_front(), self.has_network());
         let open_review = self
             .doing
@@ -161,6 +172,7 @@ impl Work {
             },
             saved: doing.map_or_else(|| known.saved.clone(), Doing::saved_labels),
             lasting_offset: Some(now.lasting_offset()),
+            time_changes: self.time_changes,
             owed,
             not_owed,
             portraits: match portraits[..] == known.portraits[..] {
@@ -200,6 +212,7 @@ impl Work {
             in_front,
             on_top: self.features.on_top(),
             has_network,
+            speaking_fields,
         })
     }
 
@@ -337,6 +350,7 @@ impl Work {
             Does::Calls(feature, what) => self.shared.calls(feature, what),
             Does::Note(feature, line) => self.note(Note::Feature(feature, line)),
             Does::ForgetPage(feature) => self.shared.forget(&View::Feature(feature)),
+            Does::DropSpeech(fields) => self.drops_feature_speech(fields, now),
         }
     }
 
@@ -371,6 +385,12 @@ impl Work {
             }
             OnFeature::OnTop(page) => {
                 self.features.is_on_top(page);
+                End::Done
+            }
+            OnFeature::Restored => {
+                if !again {
+                    self.features.forms_restored = true;
+                }
                 End::Done
             }
         };

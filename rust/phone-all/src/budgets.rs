@@ -496,6 +496,7 @@ impl Feature for Budgets {
             | Event::Android(..)
             | Event::Registered(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Locked => None,
         };

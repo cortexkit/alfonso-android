@@ -6,16 +6,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.test.AndroidComposeUiTest
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.ApprovalId
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -33,21 +35,23 @@ import io.cortexkit.alfonso.bridge.automations.Install
 import io.cortexkit.alfonso.bridge.automations.InstallState
 import io.cortexkit.alfonso.bridge.automations.KeptBy
 import io.cortexkit.alfonso.bridge.automations.KeyNeeded
+import io.cortexkit.alfonso.bridge.automations.LastRun
 import io.cortexkit.alfonso.bridge.automations.Maker
 import io.cortexkit.alfonso.bridge.automations.Offer
 import io.cortexkit.alfonso.bridge.automations.Outcome
 import io.cortexkit.alfonso.bridge.automations.PersonaName
 import io.cortexkit.alfonso.bridge.automations.Refusal
 import io.cortexkit.alfonso.bridge.automations.Run
+import io.cortexkit.alfonso.bridge.automations.RunsInShort
 import io.cortexkit.alfonso.bridge.automations.Sheet
 import io.cortexkit.alfonso.bridge.automations.Standing
 import io.cortexkit.alfonso.bridge.automations.Tapped
 import io.cortexkit.alfonso.bridge.automations.Update
 import io.cortexkit.alfonso.bridge.automations.Weekday
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.features.AutomationRefusal
 import io.cortexkit.alfonso.bridge.features.OnAutomations
 import io.cortexkit.alfonso.bridge.features.RunExplanation
-import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.sentences.Language
 import io.cortexkit.alfonso.bridge.sentences.Piece
 import io.cortexkit.alfonso.bridge.sentences.Sentence
@@ -59,7 +63,7 @@ import io.cortexkit.alfonso.words.R
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** One flow: its sheet while it runs, paused, and in every other state, and the question before it's uninstalled. */
+/** One flow: its sheet while it runs, paused, and in every other state, and the question before it's removed. */
 class FlowSheetTest : ScreenTest() {
     private val runs = listOf(
         Run("r2", Began.Event(their("pull_request")), AT - 5 * MINUTE, AT - 4 * MINUTE, Outcome.Succeeded, null), Run("r1", Began.Event(their("check_run")), AT - 2 * HOUR, AT - 2 * HOUR, Outcome.Failed, null),
@@ -68,10 +72,10 @@ class FlowSheetTest : ScreenTest() {
 
     private fun sheet(card: Card = walk, details: Details = Details.Here(plain), change: Sheet.() -> Sheet = { this }) = Sheet(
         card, onPc, CameFrom.Template("github-watch", their("GitHub watches"), Maker.Fonso(FonsoId("Juniper"))), Fires(FiresOn.Event("plexus", "pull_request_review"), null), false, null,
-        emptyList(), null, details, null,
+        emptyList(), lastRuns(20, 1, AT - 2 * HOUR).takeIf { details is Details.Here }, null, details, null,
     ).change()
 
-    private fun on(sheet: Sheet?) = groups.copy(sheet = sheet)
+    private fun on(sheet: Sheet?) = much.copy(sheet = sheet)
     private val paused = walk.copy(standing = Standing.Paused(null), offer = Offer(pause = false, resume = true, uninstall = true))
 
     private fun AndroidComposeUiTest<ComponentActivity>.to(words: String) {
@@ -79,7 +83,49 @@ class FlowSheetTest : ScreenTest() {
         onNode(hasScrollToNodeAction()).performScrollToNode(hasText(words, substring = true))
     }
 
+    /** Presses a row or a link that leads further inside of the sheet. */
+    private fun AndroidComposeUiTest<ComponentActivity>.opens(words: String) {
+        to(words)
+        onNodeWithText(words).performTouchInput { click() }
+        waitForIdle()
+        mainClock.advanceTimeBy(500)
+    }
+
     // How it looks
+
+    @Test
+    fun `how it can stand`() {
+        fun one(standing: Standing, runs: RunsInShort? = lastRuns(20), change: Card.() -> Card = { this }) =
+            on(sheet(walk.copy(standing = standing, lastRun = LastRun(AT - 2 * MINUTE, Outcome.Succeeded)).change()) { copy(runs = runs) })
+        looks("sheet-fine", listOf(Display.Light, Display.Dark, Display.Small, Display.Large)) { Area(one(Standing.Running)) }
+        looks("sheet-failed", listOf(Display.Light, Display.Large)) { Area(one(Standing.LastRunFailed, lastRuns(20, 3, AT - 2 * MINUTE)).copy(standingExplanation = cause("The program isn’t running."))) }
+        looks("sheet-decision") { Area(one(Standing.NeedsReconciling)) }
+        looks("sheet-never") { Area(one(Standing.Waiting, lastRuns(0)) { copy(lastRun = null) }) }
+        looks("sheet-turned-off") { Area(one(Standing.TurnedOff(FonsoId("Juniper"))) { copy(offer = Offer(false, false, false)) }) }
+        looks("sheet-waits-approval") { Area(one(Standing.WaitsForApproval, null) { copy(lastRun = null, offer = Offer(false, false, true)) }) }
+        looks("sheet-update") { Area(one(Standing.Running) { copy(update = Update.WaitsForApproval(4)) }) }
+        looks("sheet-unknown") { Area(one(Standing.Other("asleep"))) }
+    }
+
+    /** What only somebody wants to know who looks into it is one page further, and "back" leads to the sheet and not to the list. */
+    @Test
+    fun `ids and versions stand only on the details`() {
+        val heard = ArrayList<OnAutomations>()
+        screen({ Area(on(sheet()), { heard += it }) }) {
+            mainClock.advanceTimeBy(500)
+            heard.clear()
+            onNodeWithContentDescription(walk.key.id).assertDoesNotExist()
+            onNodeWithText("Current version").assertDoesNotExist()
+            opens("Details")
+            onNodeWithContentDescription(walk.key.id).assertExists()
+            onNodeWithText("Current version").assertExists()
+            onAllNodesWithContentDescription("Back").onLast().performTouchInput { click() }
+            waitForIdle()
+            onNodeWithContentDescription(walk.key.id).assertDoesNotExist()
+            to("Pause")
+            assertEquals(emptyList<OnAutomations>(), heard)
+        }
+    }
 
     @Test
     fun `one that runs`() = looks("sheet", Display.all) { Area(on(sheet())) }
@@ -122,7 +168,7 @@ class FlowSheetTest : ScreenTest() {
         val detail = "could not find the rehearsal document"
         val run = runs.last().copy(error = their(detail))
         val why = cause("The run failed. Some steps may have finished.")
-        looks("sheet-cause-run-failed", before = { to(detail) }) {
+        looks("sheet-cause-run-failed", before = { opens("All runs"); to(detail) }) {
             Area(on(sheet(details = Details.Here(plain.copy(runs = listOf(run))))).copy(runExplanations = listOf(RunExplanation(run.id, why))))
         }
     }
@@ -159,15 +205,15 @@ class FlowSheetTest : ScreenTest() {
     }
 
     @Test
-    fun `its end`() = looks("sheet-end", Display.all, { to("Uninstall") }) { Area(on(sheet())) }
+    fun `its end`() = looks("sheet-end", Display.all, { to("Remove…") }) { Area(on(sheet())) }
 
     @Test
-    fun `one that is paused`() = looks("sheet-paused", before = { to("Uninstall") }) { Area(on(sheet(paused))) }
+    fun `one that is paused`() = looks("sheet-paused", before = { to("Remove…") }) { Area(on(sheet(paused))) }
 
     @Test
-    fun uninstalling() {
-        looks("asks", Display.all) { Area(oneGroup.copy(sheet = sheet(atSix) { copy(asking = question(atSix)) })) }
-        looks("asks-every") { Area(oneGroup.copy(sheet = sheet(atSix) { copy(asking = question(atSix, isForAll = true)) })) }
+    fun removing() {
+        looks("asks", Display.all) { Area(byDay.copy(sheet = sheet(atSix) { copy(asking = question(atSix)) })) }
+        looks("asks-every") { Area(byDay.copy(sheet = sheet(atSix) { copy(asking = question(atSix, isForAll = true)) })) }
     }
 
     @Test
@@ -187,8 +233,10 @@ class FlowSheetTest : ScreenTest() {
             )
         }
         looks("sheet-all") { Area(on(whole)) }
-        looks("sheet-all-middle", before = { to("One message for each comment") }) { Area(on(whole)) }
-        looks("sheet-all-end", before = { to("Uninstall") }) { Area(on(whole)) }
+        looks("sheet-all-runs", listOf(Display.Light, Display.Dark, Display.Large), before = { opens("All runs") }) { Area(on(whole)) }
+        looks("sheet-details", Display.all, before = { opens("Details") }) { Area(on(whole)) }
+        looks("sheet-details-end", before = { opens("Details"); to("Manifest") }) { Area(on(whole)) }
+        looks("sheet-all-end", before = { to("Remove…") }) { Area(on(whole)) }
     }
 
     private val waits = sheet(walk.copy(standing = Standing.WaitsForKey, version = null), Details.NotYet) {
@@ -227,17 +275,15 @@ class FlowSheetTest : ScreenTest() {
     fun `what became of a tap`() {
         val none = Offer(pause = false, resume = false, uninstall = false)
         looks("sheet-pausing", before = { to("Pausing") }) { Area(on(sheet(walk.copy(offer = none, tapped = Tapped.UnderWay(Action.Pause))))) }
-        looks("sheet-not-known", before = { to("Uninstall") }) { Area(on(sheet(walk.copy(tapped = Tapped.NotKnown(Action.Pause))))) }
-        looks("sheet-not-reached", before = { to("Uninstall") }) { Area(on(sheet(walk.copy(tapped = Tapped.NotReached(Action.Pause))))) }
-        looks("sheet-refused", before = { to("Uninstall") }) { Area(on(sheet(walk.copy(tapped = Tapped.Refused(Action.Uninstall, Refusal.ManagedByCore))))) }
+        looks("sheet-not-known", before = { to("Remove…") }) { Area(on(sheet(walk.copy(tapped = Tapped.NotKnown(Action.Pause))))) }
+        looks("sheet-not-reached", before = { to("Remove…") }) { Area(on(sheet(walk.copy(tapped = Tapped.NotReached(Action.Pause))))) }
+        looks("sheet-refused", before = { to("Remove…") }) { Area(on(sheet(walk.copy(tapped = Tapped.Refused(Action.Uninstall, Refusal.ManagedByCore))))) }
     }
 
     @Test
     fun `its manifest unfolds`() = looks("sheet-manifest", before = {
-        to("Manifest")
-        onNodeWithText("Manifest").performTouchInput { click() }
-        waitForIdle()
-        to("Uninstall")
+        opens("Details")
+        opens("Manifest")
     }) { Area(on(sheet())) }
 
     // What a tap does
@@ -312,7 +358,7 @@ class FlowSheetTest : ScreenTest() {
     fun `each button gives its order`() {
         assertEquals(listOf(OnAutomations.Press(walk.key, Action.Pause)), does(sheet()) { press("Pause") })
         assertEquals(listOf(OnAutomations.Press(walk.key, Action.Resume)), does(sheet(paused)) { press("Resume") })
-        assertEquals(listOf(OnAutomations.Press(walk.key, Action.Uninstall)), does(sheet()) { press("Uninstall") })
+        assertEquals(listOf(OnAutomations.Press(walk.key, Action.Uninstall)), does(sheet()) { press("Remove…") })
         assertEquals(listOf(OnAutomations.CloseSheet), does(sheet()) { onNodeWithContentDescription("Close").performTouchInput { click() } })
         assertEquals(listOf(OnAutomations.ReadAgain), does(sheet(details = Details.NotRead)) { onNodeWithContentDescription("Try again", substring = true).performTouchInput { click() } })
     }
@@ -320,7 +366,7 @@ class FlowSheetTest : ScreenTest() {
     @Test
     fun `the question is answered`() {
         val asks = sheet { copy(asking = question(walk)) }
-        assertEquals(listOf(OnAutomations.Confirm(asks.asking!!.id)), does(asks) { onNodeWithText("Uninstall").performTouchInput { click() } })
+        assertEquals(listOf(OnAutomations.Confirm(asks.asking!!.id)), does(asks) { onNodeWithText("Remove").performTouchInput { click() } })
         assertEquals(listOf(OnAutomations.Dismiss), does(asks) { onNodeWithText("Cancel").performTouchInput { click() } })
     }
 
@@ -334,14 +380,14 @@ class FlowSheetTest : ScreenTest() {
     fun `after a no to the question the sheet is where it was`() {
         var now by mutableStateOf(on(sheet()))
         screen({ Area(now) }) {
-            to("Uninstall")
+            to("Remove…")
             now = on(sheet { copy(asking = question(walk)) })
             waitForIdle()
             mainClock.advanceTimeBy(500)
             now = on(sheet())
             waitForIdle()
             mainClock.advanceTimeBy(500)
-            onNodeWithText("Uninstall").assertExists()
+            onNodeWithText("Remove…").assertExists()
             onNodeWithText("Resume").assertDoesNotExist()
         }
     }

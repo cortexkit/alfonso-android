@@ -51,10 +51,10 @@ internal class BudgetSamples(now: Long, steady: Long) {
         Kind(Media.Transcription, Decides.Unreadable, emptyList(), 0),
         Kind(Media.Music, Decides.Nothing, emptyList(), 0),
     ))
-    val faces = mapOf(juniper to Face("juniper.png", null), wren to Face("wren.png", null))
+    private val owl = FonsoId("owl")
+    val faces = mapOf(juniper to Face("juniper.png", null), wren to Face("wren.png", null), owl to Face("owl.png", null))
     private val computers = mapOf(studio to PairedName("studio", null), homePc to PairedName("home-pc", null))
     private val openRouter = SignInName("openrouter", "OpenRouter", null)
-    private val owl = FonsoId("owl")
     val overall = Amounts(Amount(14_200_000_000, 25_000_000_000, false, Bar(568, Tone.Green)), Amount(212_400_000_000, null, false, null), null)
     val shown = Shown(on, now, steady, now - 240_000, true, listOf(
         row("about", Section.About, What.About("Europe/Madrid", false, listOf(WhichComputer(home, null)))),

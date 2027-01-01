@@ -19,7 +19,6 @@ import io.cortexkit.alfonso.bridge.OnDetails
 import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.automations.Filter
 import io.cortexkit.alfonso.bridge.automations.View
-import io.cortexkit.alfonso.bridge.automations.Which
 import io.cortexkit.alfonso.bridge.features.ContextView
 import io.cortexkit.alfonso.bridge.features.Input
 import io.cortexkit.alfonso.bridge.features.OnJourney
@@ -110,7 +109,7 @@ internal fun BehindChatOf(
                             is ToBehind.Fonso -> navigator.open(Destination.Behind(it.fonso, Place.Team))
                             is ToBehind.Project -> navigator.open(Destination.Project(it.computer, it.project))
                             ToBehind.MadeOf -> navigator.open(Destination.MadeOf(page.fonso, Tab.Tools))
-                            ToBehind.Hire -> navigator.open(Destination.Hiring(OpenHiring.Places(page.fonso)))
+                            ToBehind.Hire -> navigator.open(Destination.Hiring(OpenHiring.New(page.fonso)))
                             ToBehind.AddComputer -> navigator.open(Destination.AddComputer)
                         }
                     },
@@ -164,7 +163,7 @@ internal fun MadeOf(page: Destination.MadeOf, core: Core, navigator: Navigator, 
                 ToMakeup.Back -> navigator.back()
                 is ToMakeup.OpenThere -> navigator.turnsInto(page.copy(visit = page.visit + 1))
                 // One flow is a sheet over the list of them, and only that page opens it. So this leads to all flows of this Fonso.
-                is ToMakeup.Flow -> navigator.open(Destination.Flows(View.Groups("", Filter(Which.All, page.fonso))))
+                is ToMakeup.Flow -> navigator.open(Destination.Flows(View.All("", Filter(listOf(page.fonso), emptyList()))))
             }
         }
     }

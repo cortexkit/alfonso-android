@@ -50,6 +50,7 @@ private inline fun String.isolatedOr(write: (String) -> Filling): Filling =
 fun Piece.Time.words(clock: Clock, now: Long, isAlone: Boolean): Timed = when (form) {
     TimeForm.Moment -> clock.moment(at, now)
     TimeForm.Day -> if (isAlone) clock.dayName(at, now) else clock.date(at, now).let { Timed(say(R.string.name_alone, Filling.Time(it.text)), it.changesAt) }
+    TimeForm.Clock -> say(R.string.name_alone, Filling.Time(clock.time(at))).always()
     TimeForm.Left -> countdownWords(at, now)
 }
 

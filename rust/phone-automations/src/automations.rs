@@ -7,14 +7,16 @@ use std::{
 
 use phone_merge::{ComputerKey, FonsoId, Millis};
 use phone_wire::services::BASAL;
+use sentences::Language;
 use serde_json::json;
 
 use crate::{
     answer::{Frame, read_details, read_frame, read_overview, read_templates},
+    arrange::Arranged,
     json::Unexpected,
     lane::{Clock, Lane, Next, Trouble, Watch},
     limits,
-    page::{Cards, Screen},
+    page::{Cards, Reader, Screen},
     rows::{AutomationKey, ComputerName, Details, News, Sheet, View},
     sheet::OpenSheet,
     taps::{Evidence, Press, Tap, refusal},
@@ -231,6 +233,11 @@ pub struct Automations {
     wake_at: Option<Millis>,
     pub(crate) screen: Screen,
     pub(crate) cards: Cards,
+    pub(crate) arranged: Option<Arranged>,
+    /// The computers of which the page has the card of a restore review.
+    pub(crate) review_cards: Vec<ComputerKey>,
+    /// How often something that a card can depend on was another one.
+    changes: u64,
     pub(crate) work: Counter,
 }
 
@@ -408,6 +415,7 @@ impl Automations {
         let close = |id| Order::CloseWatch(id);
         let mut orders: Vec<Order> = self.closed.drain(..).map(close).collect();
         self.wake_at = None;
+        self.screen.time_is(now);
         if !self.is_shown {
             return orders;
         }
@@ -432,8 +440,12 @@ impl Automations {
 
     /// When [`orders`](Self::orders) has something new although nothing has happened, on the steady clock. It's right after
     /// each call of `orders`. `None` if there's nothing to wait for.
+    ///
+    /// The page can become another one by itself, too: a reminder is over, or a day begins. The moment of that is in here from the last
+    /// [`take`](Self::take) on.
     pub fn wake_at(&self) -> Option<Millis> {
-        self.wake_at
+        let turn = self.screen.turns_at.filter(|_| self.is_shown);
+        self.wake_at.into_iter().chain(turn).min()
     }
 
     /// The watch and the readings of the list.
@@ -745,13 +757,32 @@ impl Automations {
     }
 
     /// What has changed on the page since the last time. `None` if nothing has.
-    pub fn take(&mut self) -> Option<News> {
-        self.make_news()
+    pub fn take(&mut self, reader: Reader) -> Option<News> {
+        self.make_news(reader)
     }
 
     /// The open sheet as it is now, `None` if there's none.
-    pub fn sheet(&mut self) -> Option<Sheet> {
-        self.make_sheet()
+    pub fn sheet(&mut self, language: Language) -> Option<Sheet> {
+        self.make_sheet(language)
+    }
+
+    /// The computers of which the page shows the card of a restore review. What waits there is off, and the card says so, so it isn't among
+    /// what needs the person. Without its card nothing else would say it.
+    pub fn set_review_cards(&mut self, computers: Vec<ComputerKey>) {
+        if self.review_cards != computers {
+            self.review_cards = computers;
+            self.changed();
+        }
+    }
+
+    /// The phone's clock or its time zone is another one, and with it what is today.
+    pub fn time_changed(&mut self) {
+        self.screen.changed();
+    }
+
+    /// Another number as soon as something that a card can depend on is another one, for whoever doesn't take the page.
+    pub fn changes(&self) -> u64 {
+        self.changes
     }
 
     /// The next [`take`](Self::take) brings all lines.
@@ -774,6 +805,7 @@ impl Automations {
 
     /// Something that a card or a question may depend on is another one.
     pub(crate) fn changed(&mut self) {
+        self.changes += 1;
         self.screen.changed();
         self.look_at_sheet();
         self.look_at_press();
@@ -798,7 +830,10 @@ impl Automations {
 
     #[doc(hidden)]
     pub fn work(&self) -> Work {
-        self.work.total()
+        Work {
+            folded: (self.arranged.as_ref()).map_or(0, |arranged| arranged.all.work().folded),
+            ..self.work.total()
+        }
     }
 }
 

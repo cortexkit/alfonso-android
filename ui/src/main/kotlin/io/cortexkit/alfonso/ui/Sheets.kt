@@ -77,6 +77,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -264,11 +265,14 @@ private fun TitleAndButtons(title: Words, lines: Int, start: (@Composable () -> 
         // A title that would break inside of a word stands below the buttons.
         val isBelow = words.minIntrinsicWidth(constraints.maxHeight) > room
         val middle = words.measure(loose.copy(maxWidth = if (isBelow) constraints.maxWidth else room))
-        val high = maxOf(one.height, other.height, if (isBelow) 0 else middle.height)
+        val besides = if (isBelow) listOf(one, other) else listOf(one, other, middle)
+        val line = besides.maxOf { it.twiceInLine }
+        fun top(one: Placeable) = (line - one.twiceInLine) / 2
+        val high = besides.maxOf { top(it) + it.height }
         layout(constraints.maxWidth, if (isBelow) high + middle.height else high) {
-            one.placeRelative(0, (high - one.height) / 2)
-            other.placeRelative(constraints.maxWidth - other.width, (high - other.height) / 2)
-            middle.placeRelative(if (isBelow) 0 else from, if (isBelow) high else (high - middle.height) / 2)
+            one.placeRelative(0, top(one))
+            other.placeRelative(constraints.maxWidth - other.width, top(other))
+            middle.placeRelative(if (isBelow) 0 else from, if (isBelow) high else top(middle))
         }
     }
 }
@@ -289,10 +293,10 @@ fun FullSheet(
     val isLow = LocalSheetRoom.current.isLow
     val buttons = @Composable {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-            Box(Modifier.roomForFinger().pressed(if (isHeld) Press.UnderWay else Press.Yes, 12.dp, onPress = close).padding(horizontal = 6.dp), Alignment.Center) {
+            Box(Modifier.alignBy { it.twiceInLine / 2 }.roomForFinger().pressed(if (isHeld) Press.UnderWay else Press.Yes, 12.dp, onPress = close).padding(horizontal = 6.dp), Alignment.Center) {
                 Text(start, TextLook.lineName, colors.ink)
             }
-            end()
+            Box(Modifier.alignBy { it.twiceInLine / 2 }) { end() }
         }
     }
     if (!isLow) buttons()

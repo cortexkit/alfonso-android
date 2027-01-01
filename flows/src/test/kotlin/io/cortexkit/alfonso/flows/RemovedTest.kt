@@ -1,11 +1,11 @@
 package io.cortexkit.alfonso.flows
 
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsDisplayed
 import io.cortexkit.alfonso.bridge.automations.CameFrom
 import io.cortexkit.alfonso.bridge.automations.Card
 import io.cortexkit.alfonso.bridge.automations.ComputerName
@@ -13,7 +13,6 @@ import io.cortexkit.alfonso.bridge.automations.Details
 import io.cortexkit.alfonso.bridge.automations.Fires
 import io.cortexkit.alfonso.bridge.automations.FiresOn
 import io.cortexkit.alfonso.bridge.automations.Full
-import io.cortexkit.alfonso.bridge.automations.Head
 import io.cortexkit.alfonso.bridge.automations.Line
 import io.cortexkit.alfonso.bridge.automations.LineKey
 import io.cortexkit.alfonso.bridge.automations.More
@@ -24,7 +23,7 @@ import io.cortexkit.alfonso.bridge.automations.Shows
 import io.cortexkit.alfonso.bridge.automations.Standing
 import io.cortexkit.alfonso.bridge.automations.View
 import io.cortexkit.alfonso.bridge.causes.Trouble
-import io.cortexkit.alfonso.bridge.features.RemovedExplanation
+import io.cortexkit.alfonso.bridge.features.RowExplanation
 import io.cortexkit.alfonso.bridge.sentences.Language
 import io.cortexkit.alfonso.bridge.sentences.Piece
 import io.cortexkit.alfonso.bridge.sentences.Sentence
@@ -52,33 +51,32 @@ class RemovedTest : ScreenTest() {
 
     @Test
     fun `a reminder that was not sent again on the removed list`() {
-        val list = page(View.Removed, listOf(heading(onPc, 1), line(reminder)), Head.Removed)
-            .copy(removedExplanations = listOf(RemovedExplanation(reminder.key, cause(reminderText))))
+        val list = page(View.Removed, listOf(heading(onPc, 1), line(reminder)), headOfRemoved)
+            .copy(rowExplanations = listOf(RowExplanation(reminder.key, cause(reminderText))))
         looks("removed-undo-reminder", listOf(Display.Light, Display.Large)) { Area(list) }
     }
 
     @Test
     fun `the removed list puts each reason on its own row`() {
-        val list = page(View.Removed, listOf(heading(onPc, 2), line(reminder), line(ordinary), heading(onStudio, 2), line(automation), line(unknown)), Head.Removed)
-            .copy(removedExplanations = listOf(
-                RemovedExplanation(reminder.key, cause(reminderText)), RemovedExplanation(automation.key, cause(automationText)), RemovedExplanation(unknown.key, cause(fallbackText)),
+        val list = page(View.Removed, listOf(heading(onPc, 2), line(reminder), line(ordinary), heading(onStudio, 2), line(automation), line(unknown)), headOfRemoved)
+            .copy(rowExplanations = listOf(
+                RowExplanation(reminder.key, cause(reminderText)), RowExplanation(automation.key, cause(automationText)), RowExplanation(unknown.key, cause(fallbackText)),
             ))
         screen({ Area(list) }, display = Display.Long) {
-            val removed = hasText("Removed", substring = true)
-            onNode(hasText("One-time reminder") and removed and hasText(reminderText)).assertIsDisplayed()
-            onNode(hasText("One-time automation") and removed and hasText(automationText)).assertIsDisplayed()
-            onNode(hasText("Future automation") and removed and hasText(fallbackText)).assertIsDisplayed()
-            onNode(hasText("Ordinary removal") and removed).assertIsDisplayed()
+            onNode(hasText("One-time reminder") and hasText(reminderText)).assertIsDisplayed()
+            onNode(hasText("One-time automation") and hasText(automationText)).assertIsDisplayed()
+            onNode(hasText("Future automation") and hasText(fallbackText)).assertIsDisplayed()
+            onNode(hasText("Ordinary removal")).assertIsDisplayed()
             for (reason in listOf(reminderText, automationText, fallbackText)) onAllNodesWithText(reason).assertCountEquals(1)
         }
     }
 
     private fun details(card: Card, reason: String?) = page(
-        View.Removed, listOf(line(card)), Head.Removed,
+        View.Removed, listOf(line(card)), headOfRemoved,
         sheet = Sheet(
             card, if (card.key.computer == pc) onPc else onStudio,
             CameFrom.Template("undo-once", null, null), Fires(FiresOn.Once(1_777_595_400_000L), null), false, null,
-            emptyList(), null, Details.Here(Full(null, null, emptyList(), emptyList(), 0, null)), null,
+            emptyList(), lastRuns(0), null, Details.Here(Full(null, null, emptyList(), emptyList(), 0, null)), null,
         ),
     ).copy(standingExplanation = reason?.let(::cause))
 

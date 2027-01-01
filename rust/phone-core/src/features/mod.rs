@@ -39,6 +39,7 @@ mod kept;
 mod places;
 mod said;
 mod seals;
+mod speech;
 mod web;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -50,7 +51,7 @@ use phone_feature::{
     AllTold, AndroidEnd, AndroidKind, AskAndroid, Boxed, Call as Its, Change, CheckFor, ComputerId,
     DepositSecret, Event, Facts, Failure, Fetched, Found, GoTo, HireRequest, Key, MessageWords,
     Number, Offer, Order, Owed, PageNumber, Parcel, Place, Portrait, RoomId, SavedReset,
-    SawNotices, Sentence, Session, Tap, TapEnd, TapGrant, Waits, may_be_ordered,
+    SawNotices, Sentence, Session, SpokenField, Tap, TapEnd, TapGrant, Waits, may_be_ordered,
 };
 use phone_store::{KeptOfFeature, SealedOfFeature, Zeroizing};
 use phone_views::{ApprovalKey, ComputerKey, Millis, Now, WaitsKey};
@@ -115,6 +116,7 @@ pub(super) enum Does {
     Note(&'static str, String),
     /// What waits of this feature's page isn't needed any more.
     ForgetPage(&'static str),
+    DropSpeech(Vec<crate::voicing::Place>),
 }
 
 fn ordered(order: crate::chatting::ChatOrder) -> Does {
@@ -160,6 +162,7 @@ struct Page {
     newest: Option<Parcel>,
     /// The pictures that it shows.
     portraits: Vec<Portrait>,
+    speech: Vec<SpokenField>,
     /// It shows how far the rules of this computer are.
     rules_of: Option<ComputerKey>,
     approval_key_front: Option<(ComputerKey, approval_standing::Front)>,
@@ -214,6 +217,7 @@ pub(crate) struct Features {
     outbox_facts: Option<Arc<Facts>>,
     outbox_words: phone_feature::causes::outbox::Words,
     on_top: Option<PageNumber>,
+    forms_restored: bool,
     /// What the open pages show, the uppermost one first.
     portraits: Vec<Portrait>,
     /// What the computers let the phone do, by their sessions.
@@ -254,6 +258,7 @@ impl Features {
             outbox_facts: None,
             outbox_words: Default::default(),
             on_top: None,
+            forms_restored: false,
             portraits: Vec::new(),
             offers: BTreeMap::new(),
             wakes_sleeping: BTreeSet::new(),
@@ -345,6 +350,7 @@ impl Features {
             one.page = page.map(|page| Page {
                 newest: None,
                 portraits: Vec::new(),
+                speech: Vec::new(),
                 rules_of: None,
                 is_over: true,
                 is_news: true,
@@ -588,6 +594,7 @@ impl Features {
             number,
             newest: None,
             portraits: Vec::new(),
+            speech: Vec::new(),
             rules_of: None,
             approval_key_front: None,
             is_over: false,
@@ -627,6 +634,7 @@ impl Features {
         let page = one.page.take();
         self.shows_other_portraits();
         if let Some(page) = page.filter(|page| !page.is_over) {
+            self.drops_speech(at, page.speech);
             self.has_left(at, page.number);
         }
     }
@@ -1031,6 +1039,7 @@ impl Features {
                     self.shows_other_portraits();
                 }
             }
+            Order::Dictates(number, fields) => self.dictates(at, number, fields),
             Order::Ends(number, last) => {
                 let page = self.all[at].page.as_mut();
                 let page = page.filter(|page| page.number == number && !page.is_over);
@@ -1039,6 +1048,8 @@ impl Features {
                     // The last word can still show them, and what is drawn already stays in its file.
                     page.portraits.clear();
                     (page.is_over, page.is_news) = (true, true);
+                    let speech = std::mem::take(&mut page.speech);
+                    self.drops_speech(at, speech);
                     self.shows_other_portraits();
                     self.has_left(at, number);
                 }

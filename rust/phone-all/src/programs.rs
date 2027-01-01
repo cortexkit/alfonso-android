@@ -494,6 +494,7 @@ impl Feature for Programs {
             | Event::Android(..)
             | Event::Registered(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Locked => Vec::new(),
         });

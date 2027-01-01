@@ -312,10 +312,9 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     }
     val permissions = rememberPermissions(core, where.above)
     val bell = rememberBellPlace()
-    val hiring = hiringSheet(core, open, where)
     val keys = keysToChange(core, facts, where)
-    val stack = remember(where.above, hiring, keys != null) {
-        listOf<OnStack>(OnStack.Home) + where.above.filter { it.isStackPage(hiring) && it !is Destination.Removal && it !is Destination.Step }.map(OnStack::Above) +
+    val stack = remember(where.above, keys != null) {
+        listOf<OnStack>(OnStack.Home) + where.above.filter { it !is Destination.Removal && it !is Destination.Step }.map(OnStack::Above) +
             if (keys == null) emptyList() else listOf(OnStack.KeysToChange)
     }
     // It's still seen while it moves away, and the core has forgotten it by then.
@@ -326,7 +325,6 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
         if (close != null) core.removing(OnRemoval.List(close)) else navigator.back()
     }
     val last = where.above.lastOrNull()
-    val isHiringSheet = hiring != null && hiring == last
     val unconfirmed = facts?.computers?.singleOrNull()?.proof is Proof.NotAccepted && home?.rows?.isNotEmpty() != true
     // A pairing can finish while Settings is open. Leave its width alone until the person goes back to the home page.
     var settingsBeforePairing by rememberSaveable { mutableStateOf(false) }
@@ -352,7 +350,7 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     val screens = (LocalContext.current.applicationContext as AlfonsoApplication).screens
     val makeupExit = screens.leavingMakeupAtDesk
     if (desk != null) DeskInput()
-    UnderSheets(isCovered = where.isCovered || isHiringSheet || last is Destination.Removal || last is Destination.Step || makeupExit != null) {
+    UnderSheets(isCovered = where.isCovered || last is Destination.Removal || last is Destination.Step || makeupExit != null) {
         BackHandler(enabled = desk != null && where.above.isEmpty() && !where.isAll) { navigator.back() }
         DeskFrame(desk, rail = { AtDeskRail(core, navigator, open, home, where) }) {
             PageStack(stack, OnStack::name, back) { page ->
@@ -375,7 +373,6 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
             }
         }
     }
-    if (isHiringSheet && where.sheet == null) HiringPlace(hiring, isTop = true, asSheet = true, core, navigator, open)
     if (last is Destination.Removal && where.sheet == null) AtRemoval(core, navigator, permissions, says)
     AboveStep(where, core, navigator, home)
     if (where.sheet == Sheet.Bell) OpenBell(core, navigator, open, where.notices, bell)

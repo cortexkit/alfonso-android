@@ -544,6 +544,7 @@ impl Feature for Projects {
             | Event::Android(..)
             | Event::Registered(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Found(..) => {}
         }

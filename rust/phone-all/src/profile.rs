@@ -424,6 +424,7 @@ impl Feature for Profile {
             | Event::Android(..)
             | Event::Registered(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..) => {}
         }
         self.tells_the_level(&mut orders);

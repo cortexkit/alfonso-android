@@ -2,37 +2,36 @@ sheet “harbour-walk #14”  0,64 360x756
 heading “harbour-walk #14”  22,100 270x25
     22,100 270x25 harbour-walk #14
 button “Close”  302,92 44x44
-text “Came from, Made from GitHub watches by Juniper”  32,149 296x44
-    32,151 64.7x18 Came from
-    142,149 186x44 in 2 lines Made from GitHub watches by Juniper
-text “Reaches, Juniper”  32,200 296x22
-    32,202 49.3x18 Reaches
-    142,200 50x22 Juniper
-text “Runs on, A pull request gets feedback”  32,229 296x44
-    32,231 47.3x18 Runs on
-    142,229 186x44 in 2 lines A pull request gets feedback
-text “Computer, home-pc”  32,280 296x22
-    32,282 57.3x18 Computer
-    142,280 58.3x22 home-pc
-text “Current version, 3”  32,309 296x22
-    32,311 88.3x18 Current version
-    142,309 8.3x22 3
-heading “Recent runs, RECENT RUNS”  22,373 96.7x18
-    22,373 96.7x18 RECENT RUNS
-text “pull_request, Succeeded, 4m ago”  16,399 328x64
-    32,411 79.7x21 Succeeded
-    32,432 88x19 pull_request
-    280.7,421.3 47.3x19 4m ago
-text “check_run, Failed, 2h ago”  16,463 328x64
-    32,475 43.7x21 Failed
-    32,496 66x19 check_run
-    285.3,485.3 42.7x19 2h ago
-button “Manifest”  16,539 328x50
-    32,553.7 64x21 Manifest
-text “This automation needs your approval. / Review the approval request.”  58,613 233.7x44
-    58,613 233.7x20 This automation needs your approval.
-    58,637 178x20 Review the approval request.
-button “Open approval”  58,676 91.3x20
-    58,676 91.3x20 Open approval
-button “Resume”  16,734 328x52
-    150.7,749.7 59x21 Resume
+text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,138 316x39
+    22,137 316x40 in 2 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+text “Wakes, Juniper”  16,191 328x50
+    32,207 41.3x20 Wakes
+    273,205.7 55x21 Juniper
+text “When, A pull request gets feedback”  16,241 328x50
+    32,256.7 35x20 When
+    122,255.3 206x21 A pull request gets feedback
+text “Set up by, Juniper”  16,291 328x50
+    32,307 57.3x20 Set up by
+    273,305.7 55x21 Juniper
+text “Computer, home-pc”  16,341 328x50
+    32,356.7 61.7x20 Computer
+    263.7,355.3 64.3x21 home-pc
+heading “RUNS”  22,419 37.7x18
+    22,419 37.7x18 RUNS
+text “Last 20 runs, 1 failed”  16,445 328x50
+    32,460.7 77.3x20 Last 20 runs
+    274,459.3 54x21 1 failed
+text “Last failure, Today at 12:06 PM”  16,495 328x50
+    32,510.7 69.7x20 Last failure
+    192.7,509.3 135.3x21 Today at 12:06 PM
+button “All runs”  16,545 328x50
+    32,559.7 55.7x21 All runs
+text “This automation needs your approval. / Review the approval request.”  58,619 233.7x44
+    58,619 233.7x20 This automation needs your approval.
+    58,643 178x20 Review the approval request.
+button “Open approval”  58,682 91.3x20
+    58,682 91.3x20 Open approval
+button “Resume”  16,742 159x44
+    68.3,754 54.7x20 Resume
+button “Remove…”  185,742 159x44
+    231.7,754 65.7x20 Remove…

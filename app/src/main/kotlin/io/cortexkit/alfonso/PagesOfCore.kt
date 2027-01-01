@@ -20,7 +20,6 @@ import io.cortexkit.alfonso.bridge.features.OpenArtifacts
 import io.cortexkit.alfonso.bridge.features.OpenCatalog
 import io.cortexkit.alfonso.bridge.features.OpenComputerDevices
 import io.cortexkit.alfonso.bridge.features.OpenConnection
-import io.cortexkit.alfonso.bridge.features.OpenHiring
 import io.cortexkit.alfonso.bridge.features.OpenHistory
 import io.cortexkit.alfonso.bridge.features.OpenNotices
 import io.cortexkit.alfonso.bridge.features.OpenProfile
@@ -143,7 +142,7 @@ internal fun recoveryOf(page: Destination.Recovery) = Needs.OfFeature(page, Open
 
 internal const val HIRING_PAGE = "hiring"
 
-internal fun hiringOf(page: Destination.Hiring) = Needs.OfFeature(page.opens as? OpenHiring.Hire ?: HIRING_PAGE, Open.Hiring(page.opens))
+internal fun hiringOf(page: Destination.Hiring) = Needs.OfFeature(HIRING_PAGE, Open.Hiring(page.opens))
 internal val budgetsNeed = Needs.OfFeature(Destination.Budgets, Open.Budgets)
 internal val quotasNeed = Needs.OfFeature(Destination.Quotas, Open.Quotas(OpenQuotas(null)))
 /** The programs that can be installed on a computer: the sheet about one of them opens on the computer's page. */

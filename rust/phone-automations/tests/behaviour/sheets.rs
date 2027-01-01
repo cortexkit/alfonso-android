@@ -212,7 +212,7 @@ fn the_sheet_waits_for_its_computer() {
     phone.answers(0, DETAILS, "", &details(flow("a")));
     full(&phone);
     assert!(!phone.all.open(&key(0, "unknown")));
-    assert_eq!(phone.all.sheet(), None);
+    assert_eq!(phone.all.sheet(Language::English), None);
 }
 
 /// Somebody removes it right after a resume, and the list without it comes before the answer to the resume. The answer is older.

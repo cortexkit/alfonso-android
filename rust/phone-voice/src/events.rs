@@ -75,6 +75,17 @@ pub enum Event {
         /// Spelling clues for the exact field being recorded into, used only in this process.
         hints: Option<Context>,
     },
+    /// Begin on a form whose snapshot can be older than the recording. Keep the finished text for replay and keep the original home.
+    BeginRetained {
+        /// The new recording.
+        id: RecordingId,
+        /// The field that owns it until the form ends.
+        field: Field,
+        /// The Fonso whose word list helps to understand it.
+        fonso: FonsoId,
+        /// Where the recording began and whose settings it follows.
+        computer: ComputerId,
+    },
     /// The microphone couldn't begin, and there is nothing in the file.
     NoMicrophone(RecordingId),
     /// The finger has let go on the button, or the person has tapped "Stop". Also after ten minutes, while the finger is on the button.
@@ -115,6 +126,10 @@ pub enum Event {
     Sent(Field),
     /// There is no such field any more, for example because the question was answered on another device.
     FieldGone(Field),
+    /// Delete all recordings of these fields together when their form ends.
+    FieldsGone(Vec<Field>),
+    /// Limit a form's replay history after the feature has been given these transcripts.
+    ForgetRetained(Vec<RecordingId>),
 
     /// A chat was opened, or another page with such a field. Its Fonso's word list is read then.
     Opened {

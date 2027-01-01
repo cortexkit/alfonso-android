@@ -1,6 +1,8 @@
 //! Voice messages all the way: from the held button through the recorder, the storage and the computer into the field, whatever happens
 //! in between.
 
+mod form;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Mutex;
 

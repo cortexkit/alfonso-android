@@ -81,14 +81,8 @@ fn overview_names_the_installer_without_opening_the_flow() {
     let frame = json!({"frame": "snapshot", "digest": "d", "body": recording});
     phone.is_told(0, &bytes(&frame));
     let card = |phone: &Phone| {
-        phone
-            .page(home())
-            .0
-            .into_iter()
-            .find_map(|line| match line.shows {
-                Shows::Automation(card, _) => Some(card),
-                _ => None,
-            })
+        (phone.cards().into_iter())
+            .find(|card| card.installed_by.is_some())
             .expect("standalone flow")
     };
     assert_eq!(
@@ -106,14 +100,7 @@ fn overview_names_the_installer_without_opening_the_flow() {
     let recording = read("flows-phone-v1", "overview.json");
     let frame = json!({"frame": "snapshot", "digest": "another", "body": recording});
     phone.is_told(0, &bytes(&frame));
-    let (lines, _) = phone.page(home());
-    let global = lines
-        .iter()
-        .find_map(|line| match &line.shows {
-            Shows::Automation(card, _) if card.key.id.as_ref() == "flow-phone-global" => Some(card),
-            _ => None,
-        })
-        .expect("global flow");
+    let global = phone.card(0, "flow-phone-global");
     assert_eq!(
         (&global.installed_by, &global.installer_name),
         (&None, &None)
@@ -133,6 +120,7 @@ fn every_recorded_answer_shows_its_page() {
         "flows-phone-v1-connect-needed-pretag",
         "flows-phone-v1-moved",
         "flows-phone-v1-instance-titles-pretag",
+        "flows-phone-v1-kind-summary-pretag",
         WATCH,
         "made-up",
     ] {
@@ -153,7 +141,7 @@ fn every_recorded_answer_shows_its_page() {
             pages.push('\n');
         }
     }
-    assert!(count >= 133, "{count}");
+    assert!(count >= 136, "{count}");
     let path = root().join("tests/behaviour/pages.txt");
     if std::env::var("PHONE_AUTOMATIONS_PAGES").is_ok_and(|what| what == "write") {
         fs::write(&path, &pages).expect("it can be written");
@@ -1019,23 +1007,30 @@ fn write_page(to: &mut String, phone: &Phone) {
     for note in facts.notes.iter() {
         writeln!(to, "NOTE {note:?}").unwrap();
     }
-    for line in &lines {
-        match &line.shows {
-            Shows::Group(group) => {
-                write!(to, "[{}] {} copies", group.title.as_str(), group.copies).unwrap();
-                write!(to, " for {} Fonsos, {} failed", group.fonsos, group.failed).unwrap();
-                if let GroupKey::Persona { id, .. } = &group.key {
-                    let title = group.persona.as_ref().map(TheirWords::as_str);
-                    write!(to, ", persona {id} {title:?}").unwrap();
-                }
-                write_does(to, group.icon.as_deref(), group.does.as_ref());
-                for line in phone.page(View::Group(group.key.clone())).0 {
-                    write_card(to, card_of(&line));
-                }
+    for (line, told) in lines.iter().zip(told(&lines)) {
+        writeln!(to, "{told}").unwrap();
+        if let Shows::Kind(card) = &line.shows {
+            for told in told_all(phone, &card.id) {
+                writeln!(to, "    {told}").unwrap();
             }
-            _ => write_card(to, card_of(line)),
         }
     }
+    if let Head::All { links: Some(links) } = &facts.head {
+        let removed = links.removed.is_some();
+        writeln!(
+            to,
+            "paused {:?}, removed: {removed}",
+            links.paused.as_ref().map(|one| one.count)
+        )
+        .unwrap();
+    }
+    for card in phone.cards() {
+        write_card(to, &card);
+    }
+}
+
+fn told_all(phone: &Phone, id: &str) -> Vec<String> {
+    told(&phone.page(kind(id)).0)
 }
 
 fn write_does(to: &mut String, icon: Option<&str>, does: Option<&TheirWords>) {
@@ -1071,6 +1066,21 @@ fn write_sheet(to: &mut String, sheet: &Sheet) {
     writeln!(to, "SHEET").unwrap();
     write_card(to, &sheet.card);
     writeln!(to, "    came from {:?}", sheet.came_from).unwrap();
+    if let Some(LastRuns::Ran {
+        label,
+        result,
+        last_failure,
+        ..
+    }) = sheet.runs.as_ref().map(|runs| &runs.says)
+    {
+        writeln!(
+            to,
+            "    {}: {}, last failure {last_failure:?}",
+            said(label),
+            said(result)
+        )
+        .unwrap();
+    }
     let line = sheet.fires.line.as_ref().map(TheirWords::as_str);
     writeln!(to, "    runs {:?}, {line:?}", sheet.fires.on).unwrap();
     if sheet.ends_with_first_match || sheet.ends_at.is_some() {

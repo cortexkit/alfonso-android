@@ -889,6 +889,7 @@ impl Feature for Setup {
             | Event::Registered(..)
             | Event::DepositKey(..)
             | Event::Found(..)
+            | Event::Said(..)
             | Event::Fetched(..) => None,
         };
         // The facts can be newer than the last word about them, so the rules hear of them before everything else.

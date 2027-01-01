@@ -456,6 +456,7 @@ impl Feature for Shells {
             | Event::Android(..)
             | Event::Registered(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Locked => {
                 return orders;

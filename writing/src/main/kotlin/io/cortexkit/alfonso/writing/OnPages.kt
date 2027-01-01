@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.FieldFacts
@@ -82,7 +83,7 @@ private class IntoField(
 
     override fun takesLetters(number: Long) = !stands && speaking.state !is HoldState.Recording && (facts?.edition ?: 0) <= number
 
-    private val does: (OnBar.OnStrip) -> Unit = { speaking.does(it, context, goes) }
+    private val does: (OnBar.OnStrip) -> Unit = { speaking.does(it, context, goes, facts?.recordingOn) }
 
     @Composable
     override fun Instead() {
@@ -122,17 +123,17 @@ internal fun spokenPage(speaking: Speaking, facts: FieldFacts?, computer: Comput
             (facts?.strip as? Strip.Recording)?.id.let { it != null && it == speaking.recording } -> Held(letGoCancels = false, hasButtons = false)
             else -> null
         },
-        computer = computer,
+        computer = if (facts?.recordingOn == null) computer else facts.recordingComputer,
     )
 }
 
 /** What the person does on the strip in the place of a field. */
-internal fun Speaking.does(what: OnBar.OnStrip, context: Context, goes: (ToWriting) -> Unit) = when (what) {
+internal fun Speaking.does(what: OnBar.OnStrip, context: Context, goes: (ToWriting) -> Unit, recordingOn: ComputerKey?) = when (what) {
     is OnBar.StopsSpeaking -> stops(what.recording)
     is OnBar.CancelsSpeaking -> cancels(what.recording)
     is OnBar.UsesRecording -> uses(what.recording)
     is OnBar.DiscardsRecording -> discards(what.recording)
-    is OnBar.OpensApproval -> goes(ToWriting.Approval(what.card))
+    is OnBar.OpensApproval -> goes(ToWriting.Approval(what.card, recordingOn))
     OnBar.OpensSettings -> {
         microphoneIs(isOff = false)
         context.startActivity(MicrophonePermission.settings(context))

@@ -4,7 +4,7 @@ mod reviews;
 mod shown;
 pub use reviews::ReviewAction;
 pub use shown::{
-    HeldAutomation, HeldGroup, ReviewButton, ReviewCard, ReviewDetail, ReviewLink, ReviewNotice,
+    HeldAutomation, ReviewButton, ReviewCard, ReviewDetail, ReviewLink, ReviewNotice,
     ReviewNoticeKind, ReviewPage, ReviewReminder,
 };
 
@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 use phone_automations::{
     self as rules, Action, AskId, AutomationKey, CallId, Came, End, InWorkspace, Line, LineKey,
-    ListChange, QuestionId, Sheet, View, WatchEnd, WatchId,
+    ListChange, QuestionId, Reader, Sheet, Shows, View, WatchEnd, WatchId, Zone,
 };
 use phone_feature::causes::{KnownNames, Trouble};
 use phone_feature::{
@@ -32,6 +32,23 @@ pub(crate) fn workspace_of(fonso: &phone_feature::Fonso) -> InWorkspace {
         },
         None => InWorkspace::NotKnown,
     }
+}
+
+/// The workspaces of all Fonsos, by name. Two can have the same name on two computers, and stay two.
+fn workspaces(facts: &Facts) -> Arc<[InFilter]> {
+    let rows = facts.fonsos.iter().filter_map(|its| its.row.as_deref());
+    let all: BTreeMap<&str, &str> = rows
+        .filter_map(|row| row.workspace.as_ref())
+        .filter_map(|workspace| Some((workspace.id.as_str(), workspace.name.as_deref()?)))
+        .collect();
+    let mut all: Vec<InFilter> = (all.into_iter())
+        .map(|(id, name)| InFilter {
+            id: id.into(),
+            name: name.into(),
+        })
+        .collect();
+    all.sort_by_cached_key(|its| (its.name.to_lowercase(), its.id.clone()));
+    all.into()
 }
 
 /// What the core has to do: for a page that is opened with what is to be looked at, and that looks like this.
@@ -61,7 +78,7 @@ pub enum OnAutomations {
         /// The control the person pressed.
         action: ReviewAction,
     },
-    /// They look at something else: a group, a template, what was removed, or the same list with another letter in the search.
+    /// They look at something else: a kind, a template, what is paused or was removed, or the same list with another letter in the search.
     Look(View),
     /// They want the next ones that were removed on this computer, or another try to read them.
     MoreRemoved(ComputerKey),
@@ -102,20 +119,29 @@ pub struct AutomationsPage {
     pub longest_search: u32,
     /// All Fonsos, with their names and faces. The lines and the sheet have only ids, and the filter has a choice of them.
     pub fonsos: Arc<[Fonso]>,
+    /// The workspaces that these Fonsos are in, by name. The filter has a choice of them, too.
+    pub workspaces: Arc<[InFilter]>,
     /// The restore reviews, in the order of pairing. No search and no filter hides them.
     pub reviews: Arc<[ReviewPage]>,
     /// Every automation that waits for a review, whatever is looked at.
     pub held: Arc<[HeldAutomation]>,
-    /// The groups that wait as a whole.
-    pub held_groups: Arc<[HeldGroup]>,
-    /// Why the removed automations that have an explanation ended.
-    pub removed_explanations: Vec<RemovedExplanation>,
+    /// Why the automations of these lines need the person or ended, as far as their computers have said it.
+    pub row_explanations: Vec<RowExplanation>,
 }
 
-/// Why one automation in the list of removed ones ended.
+/// A workspace that the list can be narrowed to.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct RemovedExplanation {
-    /// The automation, on the computer that removed it.
+pub struct InFilter {
+    /// Its id, for the filter.
+    pub id: Arc<str>,
+    /// Its name.
+    pub name: Arc<str>,
+}
+
+/// Why one automation in a list needs the person or ended.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RowExplanation {
+    /// The automation.
     pub key: AutomationKey,
     /// The explanation, without an action to take.
     pub trouble: Trouble,
@@ -150,6 +176,7 @@ pub struct Automations {
     numbers: Numbers<Ordered>,
     /// The facts that the rules were told of last.
     facts: Arc<Facts>,
+    workspaces: Arc<[InFilter]>,
     /// For each computer the session that the rules know, and what it offers there.
     told: BTreeMap<ComputerKey, (Session, rules::Offers)>,
     /// The questions that are out.
@@ -188,6 +215,9 @@ impl Automations {
             let reach = self.reach(computer);
             self.rules.set_reach(&computer.key, reach, now);
         }
+        // What is today can be another day now.
+        self.rules.time_changed();
+        self.workspaces = workspaces(facts);
     }
 
     /// How a computer stands for the rules. They call one that offers no list too old, so it counts as there only from the moment at
@@ -398,19 +428,26 @@ impl Automations {
     }
 
     /// The lines and the facts if they are others. The screen gets whole pages, so steps from the last one are of no use to it.
-    fn news(&mut self) -> Option<rules::News> {
-        let news = self.rules.take()?;
+    fn news(&mut self, reader: Reader) -> Option<rules::News> {
+        let news = self.rules.take(reader)?;
         if let ListChange::Fresh(_) = news.lines {
             return Some(news);
         }
         self.rules.start_over();
-        self.rules.take()
+        self.rules.take(reader)
     }
 
     /// The page, if it's another one than the screen has.
-    fn shows(&mut self) -> Option<Order<View, AutomationsPage>> {
+    fn shows(&mut self, now: rules::Now) -> Option<Order<View, AutomationsPage>> {
         let (number, view) = self.page.clone()?;
-        let (lines, facts) = match self.news() {
+        // First of all, because an automation has a row of its own when no card of a review speaks of it.
+        self.rules.set_review_cards(self.reviews.with_card());
+        let reader = Reader {
+            now,
+            zone: Zone::Local,
+            language: self.facts.language,
+        };
+        let (lines, facts) = match self.news(reader) {
             Some(news) => {
                 let (ListChange::Fresh(lines), facts) = (news.lines, news.facts) else {
                     return None;
@@ -424,7 +461,7 @@ impl Automations {
         };
         self.review_part
             .update(&self.facts, &self.rules, &mut self.reviews);
-        let sheet = self.rules.sheet();
+        let sheet = self.rules.sheet(self.facts.language);
         let names = sheet
             .as_ref()
             .map(|sheet| KnownNames::new(&self.facts, &sheet.card.key.computer));
@@ -435,15 +472,30 @@ impl Automations {
             }
             (sheet, view)
         });
-        let mut removed_explanations = Vec::new();
+        let mut row_explanations = Vec::new();
         for line in lines.iter() {
-            if let LineKey::Computer(computer) = &line.key {
-                let names = KnownNames::new(&self.facts, computer);
-                removed_explanations.extend(
-                    self.rules
-                        .removed_explanations(computer, &names.view(BASAL))
-                        .map(|(key, trouble)| RemovedExplanation { key, trouble }),
-                );
+            match (&line.key, &line.shows) {
+                (LineKey::Computer(computer), _) => {
+                    let names = KnownNames::new(&self.facts, computer);
+                    row_explanations.extend(
+                        self.rules
+                            .removed_explanations(computer, &names.view(BASAL))
+                            .map(|(key, trouble)| RowExplanation { key, trouble }),
+                    );
+                }
+                (LineKey::AutomationInNeed(key), Shows::Automation(card, _)) => {
+                    let names = KnownNames::new(&self.facts, &key.computer);
+                    let mut view = names.view(BASAL);
+                    if let rules::Reaches::Fonso(fonso) = &card.reaches {
+                        view.fonso = Some(fonso.as_str());
+                    }
+                    let trouble = self.rules.need_explanation(card, &view);
+                    row_explanations.extend(trouble.map(|trouble| RowExplanation {
+                        key: key.clone(),
+                        trouble,
+                    }));
+                }
+                _ => {}
             }
         }
         let page = AutomationsPage {
@@ -484,10 +536,10 @@ impl Automations {
             sheet: sheet.map(Arc::new),
             longest_search: rules::LONGEST_SEARCH,
             fonsos: self.facts.fonsos.clone(),
+            workspaces: self.workspaces.clone(),
             reviews: self.review_part.reviews.clone(),
             held: self.review_part.held.clone(),
-            held_groups: self.review_part.held_groups.clone(),
-            removed_explanations,
+            row_explanations,
         };
         if self.shown.as_ref() == Some(&page) {
             return None;
@@ -578,6 +630,7 @@ impl Feature for Automations {
             | Event::Android(..)
             | Event::Registered(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Found(..)
             | Event::Locked => {}
@@ -588,7 +641,7 @@ impl Feature for Automations {
         for order in self.rules.orders(at) {
             orders.extend(self.order(order, now.steady));
         }
-        orders.extend(self.shows());
+        orders.extend(self.shows(at));
         orders
     }
 

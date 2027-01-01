@@ -14,6 +14,7 @@ phone-pictures = { path = "../phone-pictures" }
 phone-signed.workspace = true
 # For the types that a screen shows on more than one page.
 phone-views = { path = "../phone-views" }
+phone-voice = { path = "../phone-voice" }
 phone-wire = { path = "../phone-wire" }
 phone-programs = { path = "../phone-programs" }
 phone-words = { path = "../phone-words" }

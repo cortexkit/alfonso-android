@@ -9,10 +9,8 @@ import io.cortexkit.alfonso.bridge.Fonso
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.features.AutomationsPage
 import io.cortexkit.alfonso.bridge.automations.AutomationKey
-import io.cortexkit.alfonso.bridge.automations.GroupKey
 import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.features.HeldAutomation
-import io.cortexkit.alfonso.bridge.features.HeldGroup
 import io.cortexkit.alfonso.bridge.features.AutomationRefusal
 import io.cortexkit.alfonso.ui.FaceOf
 import io.cortexkit.alfonso.ui.clock
@@ -23,9 +21,10 @@ import io.cortexkit.alfonso.words.FlowWords
 @Immutable
 internal class Names(
     val words: FlowWords, private val all: Map<FonsoId, Fonso>, val changeExplanations: Map<AutomationKey, AutomationRefusal>,
-    /** What waits for a restore review, by itself or as a whole group. */
-    val held: Map<AutomationKey, HeldAutomation>, val heldGroups: Map<GroupKey, HeldGroup>,
-    val removedExplanations: Map<AutomationKey, Trouble>,
+    /** What waits for a restore review. */
+    val held: Map<AutomationKey, HeldAutomation>,
+    /** Why a flow in a list needs the person, or why it ended. */
+    val rowExplanations: Map<AutomationKey, Trouble>,
 ) {
     fun face(of: FonsoId): FaceOf = all[of]?.face?.shown() ?: FaceOf(null)
 }
@@ -36,10 +35,9 @@ internal fun rememberNames(page: AutomationsPage?, computers: (ComputerKey) -> C
     val fonsos = page?.fonsos.orEmpty()
     val refusals = page?.changeExplanations.orEmpty()
     val held = page?.held.orEmpty()
-    val groups = page?.heldGroups.orEmpty()
-    val removed = page?.removedExplanations.orEmpty()
-    return remember(fonsos, computers, clock, refusals, held, groups, removed) {
+    val rows = page?.rowExplanations.orEmpty()
+    return remember(fonsos, computers, clock, refusals, held, rows) {
         val all = fonsos.associateBy { it.id }
-        Names(FlowWords({ all[it]?.name }, computers, clock), all, refusals.associateBy { it.key }, held.associateBy { it.key }, groups.associateBy { it.key }, removed.associate { it.key to it.trouble })
+        Names(FlowWords({ all[it]?.name }, computers, clock), all, refusals.associateBy { it.key }, held.associateBy { it.key }, rows.associate { it.key to it.trouble })
     }
 }

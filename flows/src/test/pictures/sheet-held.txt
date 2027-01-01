@@ -2,27 +2,24 @@ sheet “The sign shop’s issues”  0,64 360x756
 heading “The sign shop’s issues”  22,100 270x25
     22,100 270x25 The sign shop’s issues
 button “Close”  302,92 44x44
-text “github-watch_2”  22,142 102.7x19
-    22,142 102.7x19 github-watch_2
-text “Off”  22,169 35x18
-    38,169 19x18 Off
-text “Wakes Moss when an issue is opened in sign-shop.”  22,195 316x40
-    22,195 316x40 in 2 lines Wakes Moss when an issue is opened in sign-shop.
-text “Reaches, Moss”  32,263 296x22
-    32,265 49.3x18 Reaches
-    142,263 37x22 Moss
-text “Runs on, On an event of Service Connections”  32,292 296x44
-    32,294 47.3x18 Runs on
-    142,292 186x44 in 2 lines On an event of Service Connections
-text “Current version, 1”  32,343 296x22
-    32,345 88.3x18 Current version
-    142,343 8.3x22 1
-text “Its runs show here once it’s installed.”  24,391 212.7x18
-    24,391 212.7x18 Its runs show here once it’s installed.
-text “A permission is missing. / Allow it on the computer.”  58,435 154x44
-    58,435 152x20 A permission is missing.
-    58,459 154x20 Allow it on the computer.
-button “Off since studio was brought back”  16,503 328x50
-    32,517.7 245.7x21 Off since studio was brought back
-button “Uninstall”  16,565 328x52
-    148,580.7 64x21 Uninstall
+text “Off”  22,142 35x18
+    38,142 19x18 Off
+text “Wakes Moss when an issue is opened in sign-shop.”  22,168 316x40
+    22,168 316x40 in 2 lines Wakes Moss when an issue is opened in sign-shop.
+text “Wakes, Moss”  16,222 328x50
+    32,238 41.3x20 Wakes
+    288.3,236.7 39.7x21 Moss
+text “When, On an event of Service Connections”  16,272 328x66
+    32,285.3 35x20 When
+    79,284 249x42 in 2 lines On an event of Service Connections
+text “Its runs show here once it’s installed.”  24,350 212.7x18
+    24,350 212.7x18 Its runs show here once it’s installed.
+text “A permission is missing. / Allow it on the computer.”  58,394 154x44
+    58,394 152x20 A permission is missing.
+    58,418 154x20 Allow it on the computer.
+button “Off since studio was brought back”  16,462 328x50
+    32,476.7 245.7x21 Off since studio was brought back
+button “Remove…”  16,524 328x52
+    144.7,539.7 70.7x21 Remove…
+button “Details”  24,600 43.7x20
+    24,600 43.7x20 Details

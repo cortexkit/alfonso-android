@@ -14,6 +14,8 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
+import io.cortexkit.alfonso.bridge.Face
+import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.OnChat
 import io.cortexkit.alfonso.bridge.OnMessage
 import io.cortexkit.alfonso.bridge.PictureShows
@@ -88,9 +90,9 @@ class RowsTest : ScreenTest() {
     fun beginsAnew() = LastChat.forget()
 
     private fun looks(
-        name: String, rows: List<Row>, on: List<Display> = listOf(Display.Light), works: Boolean = false, pictures: Map<String, List<PictureShows>> = emptyMap(),
+        name: String, rows: List<Row>, on: List<Display> = listOf(Display.Light), works: Boolean = false, pictures: Map<String, List<PictureShows>> = emptyMap(), faces: Map<FonsoId, Face> = emptyMap(),
         before: AndroidComposeUiTest<ComponentActivity>.() -> Unit = {},
-    ) = looks(name, on, before) { Chat(Shown(rows, facts.copy(works = works), pictures = pictures)) }
+    ) = looks(name, on, before) { Chat(Shown(rows, facts.copy(works = works), pictures = pictures, faces = faces)) }
 
     // ---- Work ----
 
@@ -214,6 +216,7 @@ class RowsTest : ScreenTest() {
             between, row("a2", Says.Arrivals(null, listOf(letter(Who.Other("Notice", null), "The price for the wider sign has arrived.")))),
         ),
         listOf(Display.Light, Display.Dark),
+        faces = listOf("juniper", "moss").associate { FonsoId(it) to Face("$it.png", null) },
     )
 
     @Test
@@ -280,7 +283,7 @@ class RowsTest : ScreenTest() {
                 "m1", "This is where the ramp begins.", files = listOf(File("ramp.jpg", "image/jpeg", 900_000, 1_600L to 1_200L, null, null, null, null), File("rules.pdf", "application/pdf", 1_200_000, null, null, null, null, null)),
             ),
             row("p1", Says.Pictures(listOf(image("The lookout", 1_500L to 1_000L)))),
-            row("p2", Says.Pictures(listOf(image("1", 800L to 800L), image("2", 800L to 800L, "video"), image("3", 800L to 800L), image("4", 800L to 800L)))),
+            row("p2", Says.Pictures(listOf(image("The pier", 800L to 800L), image("The tide", 800L to 800L, "video"), image("The rail", 800L to 800L), image("The bridge", 800L to 800L)))),
             row("p3", Says.Pictures(listOf(Picture("link", "Tide tables", null, null, null, null, "https://tides.example/week", null, null, null), image("handout.pdf", null, "file")))),
         ),
         pictures = mapOf(

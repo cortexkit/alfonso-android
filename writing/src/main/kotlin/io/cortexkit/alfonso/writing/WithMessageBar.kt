@@ -47,7 +47,7 @@ import io.cortexkit.alfonso.voice.HoldState
 /** Where something in the bar leads. The bar knows no other page. */
 sealed interface ToWriting {
     /** To the approval with this id, which lifts a spending limit. */
-    data class Approval(val id: String) : ToWriting
+    data class Approval(val id: String, val computer: ComputerKey?) : ToWriting
 
     /** To what a command has made. */
     data class Made(val what: Opens) : ToWriting
@@ -265,7 +265,7 @@ fun WithMessageBar(
                             is Above.NotSpoken -> speaking.hasRead()
                         }
                         OnBar.Speaks -> speaking.starts()
-                        is OnBar.OnStrip -> speaking.does(what, context, goes)
+                        is OnBar.OnStrip -> speaking.does(what, context, goes, facts?.recordingOn)
                         OnBar.DropsCommand -> does(OnCommands.Drop)
                         is OnBar.Runs -> does(OnCommands.Press(what.seen, what.wasHeld))
                     }

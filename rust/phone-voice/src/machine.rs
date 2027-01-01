@@ -242,6 +242,9 @@ impl Voice {
         let age = now.real - kept.began;
         let mut its = Recording::new(kept, now.steady.saturating_sub(age));
         its.is_changed = is_changed;
+        if matches!(its.kept.step, Step::Retained(_)) {
+            return its;
+        }
         let file = found.files.iter().find(|(file, _)| file == id);
         let Some((_, bytes)) = file else {
             // Its file goes only when nobody needs the recording any more. So the app has ended between that and the last write.
@@ -273,7 +276,11 @@ impl Voice {
                 let why = *why;
                 drop_it(&mut its, why, false);
             }
-            Step::Working | Step::Text(_) | Step::Stopped(_) | Step::Failed(_) => {}
+            Step::Working
+            | Step::Text(_)
+            | Step::Retained(_)
+            | Step::Stopped(_)
+            | Step::Failed(_) => {}
         }
         its
     }
@@ -297,7 +304,15 @@ impl Voice {
                 fonso,
                 computer,
                 hints,
-            } => self.begin(id, field, fonso, computer, hints),
+            } => self.begin(id, field, fonso, computer, hints, false),
+            Event::BeginRetained {
+                id,
+                field,
+                fonso,
+                computer,
+            } => {
+                self.begin(id, field, fonso, computer, None, true);
+            }
             Event::NoMicrophone(id) => {
                 if self.step(&id) == Some(&Step::Recording) {
                     self.drop(&id, Gone::NothingRecorded);
@@ -309,7 +324,9 @@ impl Voice {
                 // Words that stand in the field, or are just put there, are the person's own by now. A tap that comes too late says
                 // nothing about them.
                 let its = self.recordings.get(&id);
-                if its.is_some_and(|its| its.kept.step != Step::InField && !its.is_inserting) {
+                if its.is_some_and(|its| {
+                    !matches!(its.kept.step, Step::InField | Step::Retained(_)) && !its.is_inserting
+                }) {
                     self.drop(&id, Gone::Discarded);
                 }
             }
@@ -346,6 +363,24 @@ impl Voice {
                     self.drop(&id, Gone::FieldGone);
                 }
             }
+            Event::FieldsGone(fields) => {
+                let ids: Vec<_> = self
+                    .recordings
+                    .iter()
+                    .filter(|(_, its)| fields.contains(&its.kept.field))
+                    .map(|(id, _)| id.clone())
+                    .collect();
+                for id in ids {
+                    self.drop(&id, Gone::FieldGone);
+                }
+            }
+            Event::ForgetRetained(ids) => {
+                for id in ids {
+                    if self.recordings.get(&id).and_then(retained).is_some() {
+                        self.drop(&id, Gone::Deleted);
+                    }
+                }
+            }
             Event::Opened { fonso, computer } => self.lists.read_again((computer, fonso)),
             Event::Lives { fonso, computer } => self.lives(&fonso, &computer),
             Event::Computer(computer, standing) => self.computer(computer, standing),
@@ -379,6 +414,17 @@ impl Voice {
         self.shown.get(field).cloned()
     }
 
+    /// The home of the recording shown in this field, not the home of its next recording.
+    pub fn home_of(&self, strip: &Strip) -> Option<&ComputerId> {
+        let id = match strip {
+            Strip::Recording { id, .. }
+            | Strip::Working(id)
+            | Strip::Stopped { id, .. }
+            | Strip::Failed { id, .. } => id,
+        };
+        self.recordings.get(id).map(|its| &its.kept.home)
+    }
+
     /// Every recording that somebody still needs.
     pub fn recordings(&self) -> impl Iterator<Item = Recorded<'_>> {
         let needed = self.recordings.iter().filter(|(_, its)| its.gone.is_none());
@@ -387,7 +433,15 @@ impl Voice {
             field: &its.kept.field,
             fonso: &its.kept.fonso,
             home: &its.kept.home,
-            is_in_field: its.kept.step == Step::InField,
+            is_in_field: its.kept.step == Step::InField || retained(its).is_some(),
+        })
+    }
+
+    /// Finished words that are already durable. A form can get them again without first writing another copy to storage.
+    pub fn retained_words(&self) -> impl Iterator<Item = (u64, &RecordingId, &Field, &str)> {
+        self.recordings.iter().filter_map(|(id, its)| {
+            let words = retained(its)?;
+            Some((its.kept.replay?, id, &its.kept.field, words))
         })
     }
 
@@ -421,6 +475,7 @@ impl Voice {
         fonso: FonsoId,
         computer: ComputerId,
         hints: Option<Context>,
+        retains_text: bool,
     ) {
         let is_there = |its: &&Recording| its.gone.is_none();
         let mut all = self.recordings.iter().filter(|(_, its)| is_there(its));
@@ -448,6 +503,14 @@ impl Voice {
             fonso,
             home: computer,
             began: self.clock.now.real,
+            replay: retains_text.then(|| {
+                let last = self
+                    .recordings
+                    .values()
+                    .filter_map(|its| its.kept.replay)
+                    .max();
+                last.map_or(0, |last| last.saturating_add(1))
+            }),
             step: Step::Recording,
             sound: None,
             policy: None,
@@ -620,7 +683,11 @@ impl Voice {
     fn lives(&mut self, fonso: &FonsoId, computer: &ComputerId) {
         for its in self.recordings.values_mut() {
             let kept = &mut its.kept;
-            if kept.fonso == *fonso && kept.home != *computer && its.gone.is_none() {
+            if kept.fonso == *fonso
+                && kept.home != *computer
+                && kept.replay.is_none()
+                && its.gone.is_none()
+            {
                 kept.home = computer.clone();
                 // A job stays where it is. Everything before it begins on the new computer.
                 its.is_changed = true;
@@ -861,7 +928,9 @@ impl Voice {
                     its.is_over = true;
                     its.is_changed = true;
                 }
-            } else if self.clock.has_come(its.began.saturating_add(KEPT)) {
+            } else if !matches!(its.kept.step, Step::Retained(_))
+                && self.clock.has_come(its.began.saturating_add(KEPT))
+            {
                 self.drop(&id, Gone::TooOld);
             } else if is_recording && self.clock.has_come(its.began.saturating_add(LONGEST)) {
                 self.has_ended(&id, Step::Stopped(Stopped::CutOff));
@@ -880,7 +949,11 @@ impl Voice {
             return;
         }
         match its.kept.step {
-            Step::Recording | Step::Stopped(_) | Step::Failed(_) | Step::InField => {}
+            Step::Recording
+            | Step::Stopped(_)
+            | Step::Failed(_)
+            | Step::InField
+            | Step::Retained(_) => {}
             Step::Dropped(_) => self.ends_the_job(id),
             Step::Text(_) => self.inserts(id),
             Step::Working => self.gets_the_text(id),
@@ -1402,6 +1475,18 @@ impl Voice {
     }
 }
 
+fn retained(its: &Recording) -> Option<&str> {
+    if its.gone.is_none()
+        && !its.is_changed
+        && its.writing.is_none()
+        && let Step::Retained(words) = &its.kept.step
+    {
+        Some(words)
+    } else {
+        None
+    }
+}
+
 /// What stands in for a line that can't be read, until it's gone.
 fn nothing() -> Kept {
     Kept {
@@ -1409,6 +1494,7 @@ fn nothing() -> Kept {
         fonso: FonsoId::new(""),
         home: ComputerId::new(""),
         began: 0,
+        replay: None,
         step: Step::Dropped(Gone::Unknown),
         sound: None,
         policy: None,
@@ -1837,7 +1923,11 @@ fn about_the_job(
             if is_result {
                 match wire::read_result(body) {
                     Ok(Some(words)) => {
-                        its.kept.step = Step::Text(words);
+                        its.kept.step = if its.kept.replay.is_some() {
+                            Step::Retained(words)
+                        } else {
+                            Step::Text(words)
+                        };
                         its.kept.job = None;
                         its.hints = None;
                         its.is_changed = true;

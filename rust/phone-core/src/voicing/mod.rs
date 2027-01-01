@@ -173,6 +173,9 @@ pub(crate) struct Voicing {
     to_measure: BTreeMap<RecordingId, Millis>,
     /// Whose word lists were asked for because a field for them is on the screen.
     opened: BTreeSet<(FonsoId, ComputerId)>,
+    /// Durable transcripts already handed to a feature in this core. No acknowledgment is made about Android's snapshot.
+    delivered: BTreeSet<RecordingId>,
+    swept_forms: bool,
     list: VecDeque<ToDo>,
     now: Time,
 }
@@ -214,6 +217,8 @@ impl Voicing {
             recorder: BTreeMap::new(),
             to_measure: BTreeMap::new(),
             opened: BTreeSet::new(),
+            delivered: BTreeSet::new(),
+            swept_forms: false,
             list: VecDeque::new(),
             now,
         }
@@ -263,16 +268,29 @@ impl Voicing {
         hints: Option<HintContext>,
     ) {
         self.begins.insert(id.clone(), command);
-        if let (Some(cursor), Place::Question(..) | Place::Note(..)) = (cursor, place) {
+        if let (Some(cursor), Place::Question(..) | Place::Note(..) | Place::Feature { .. }) =
+            (cursor, place)
+        {
             self.cursors.insert(id.clone(), cursor);
         }
-        self.tell(Event::Begin {
-            id,
-            field: place.name(),
-            fonso,
-            computer,
-            hints,
-        });
+        let field = place.name();
+        let event = if matches!(place, Place::Feature { .. }) {
+            Event::BeginRetained {
+                id,
+                field,
+                fonso,
+                computer,
+            }
+        } else {
+            Event::Begin {
+                id,
+                field,
+                fonso,
+                computer,
+                hints,
+            }
+        };
+        self.tell(event);
     }
 
     fn is_off(&mut self, id: RecordingId) {
@@ -345,7 +363,10 @@ impl Voicing {
         for computer in gone {
             // Its Fonsos have gone with it, and so has what was said to them. The person has read that before.
             let theirs = self.voice.recordings();
-            let theirs = theirs.filter(|its| *its.home == computer);
+            let theirs = theirs.filter(|its| {
+                *its.home == computer
+                    && !matches!(Place::read(its.field), Some(Place::Feature { .. }))
+            });
             let fields: BTreeSet<Name> = theirs.map(|its| its.field.clone()).collect();
             for field in fields {
                 self.tell(Event::FieldGone(field));
@@ -452,6 +473,7 @@ impl Voicing {
                 }
                 Action::Delete { id, .. } => {
                     self.cursors.remove(&id);
+                    self.delivered.remove(&id);
                     self.to_measure.remove(&id);
                     self.list.push_back(ToDo::Job(VoiceJob::Delete(id)));
                 }

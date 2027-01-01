@@ -370,6 +370,7 @@ impl Feature for Notices {
             | Event::Android(..)
             | Event::Registered(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Found(..) => {}
         }

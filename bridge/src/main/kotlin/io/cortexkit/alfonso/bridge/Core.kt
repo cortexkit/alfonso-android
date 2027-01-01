@@ -597,10 +597,15 @@ class Core internal constructor(
         if (inFront != now) {
             inFront = now
             moves++
+            if (now && handle != 0L) tellsRestoredForms()
             // In the back, Android may end the app without a word, and then only the note knows where the person was.
             noteJob = if (!now) NoteJob.Write else if (noted.isEmpty()) NoteJob.Delete else null
         }
         lock.notifyAll()
+    }
+
+    private fun tellsRestoredForms() {
+        if (features.formsAreRestored) give(Sent(Command(newId(), again = false, null, null, Kind.Feature(OnFeature.Restored))) {})
     }
 
     private fun give(sent: Sent) {
@@ -804,6 +809,7 @@ class Core internal constructor(
             // Before the pages, because it decides which of them are up to date together.
             for (kind in listOfNotNull(layout, phoneSpeech) + atOpening.commandsAfterTheFirst()) give(Sent(Command(newId(), again = false, null, null, kind)) {})
             for ((id, what) in features.forTheNextCore(::newId)) give(Sent(Command(id, again = false, null, null, Kind.Feature(what))) {})
+            if (inFront) tellsRestoredForms()
             val toldAnew = kept.endWhatIsToldAnew()
             val refused = if (core > 1) kept.endWithTheirCore() else emptyList()
             kept.unanswered.forEach(::give)

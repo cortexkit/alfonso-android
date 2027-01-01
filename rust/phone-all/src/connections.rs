@@ -1101,6 +1101,7 @@ impl Connections {
             | Event::Registered(..)
             | Event::DepositKey(..)
             | Event::Android(..)
+            | Event::Said(..)
             | Event::Fetched(..) => {}
         }
     }

@@ -14,10 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
@@ -73,7 +75,9 @@ import io.cortexkit.alfonso.bridge.join.ProxyTrouble
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.words.Target as LinkTarget
 import io.cortexkit.alfonso.navigation.Pane
+import io.cortexkit.alfonso.ui.AlfonsoLook
 import io.cortexkit.alfonso.ui.Card
+import io.cortexkit.alfonso.ui.Faces
 import io.cortexkit.alfonso.ui.ListOfFonso
 import io.cortexkit.alfonso.ui.Moments
 import io.cortexkit.alfonso.ui.Page
@@ -270,6 +274,21 @@ class HomeTest : ScreenTest() {
         val proxy = AccountTrouble.Proxy(ProxyTrouble.Refuses)
         looks("reading-proxy") { Shown(homeOf(emptyList(), null, namesRead = false), trouble = proxy) }
         looks("proxy-with-fonsos", Display.all) { Shown(homeOf(chosen = moss), board(moss, signs), trouble = proxy) }
+    }
+
+    @Test
+    fun `a creature in the dock that is still being read has the same circle as a Fonso without a picture`() {
+        fun inTheMiddle(file: String?): Int {
+            val row = fonso("Juniper", file = file)
+            var color = 0
+            screen({
+                val its = faces
+                val reading = remember(its) { object : Faces by its { override fun picture(file: String) = mutableStateOf<ImageBitmap?>(null) } }
+                AlfonsoLook(Moments({ now }, { steady }), reading) { Shown(homeOf(listOf(row), row)) }
+            }) { color = colorAt(180, 766) }
+            return color
+        }
+        assertEquals(inTheMiddle(file = null), inTheMiddle(file = "juniper.png"))
     }
 
     @Test

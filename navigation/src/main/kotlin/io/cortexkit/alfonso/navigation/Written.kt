@@ -8,11 +8,8 @@ import io.cortexkit.alfonso.bridge.OpenDocument
 import io.cortexkit.alfonso.bridge.OpenNotes
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.RoomId
-import io.cortexkit.alfonso.bridge.automations.AutomationKey
 import io.cortexkit.alfonso.bridge.automations.Filter
-import io.cortexkit.alfonso.bridge.automations.GroupKey
 import io.cortexkit.alfonso.bridge.automations.View
-import io.cortexkit.alfonso.bridge.automations.Which
 import io.cortexkit.alfonso.bridge.catalog.PackageId
 import io.cortexkit.alfonso.bridge.connections.ConnectionKey
 import io.cortexkit.alfonso.bridge.devices.CardId
@@ -24,7 +21,6 @@ import io.cortexkit.alfonso.bridge.documents.Source
 import io.cortexkit.alfonso.bridge.documents.Within
 import io.cortexkit.alfonso.bridge.features.ConnectionsAt
 import io.cortexkit.alfonso.bridge.features.OpenConnection
-import io.cortexkit.alfonso.bridge.features.OpenHiring
 import io.cortexkit.alfonso.bridge.features.OpenRecovery
 import io.cortexkit.alfonso.bridge.features.OpenThread
 import io.cortexkit.alfonso.bridge.features.SignInsAt
@@ -119,7 +115,7 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             Destination.AddComputer -> listOf("add")
             is Destination.Connections -> listOf("connections") + parts(page.at)
             is Destination.Project -> listOf("project", page.computer.text, page.project)
-            is Destination.Hiring -> (page.opens as? OpenHiring.Hire)?.let { listOf("hire-result", it.key) } ?: listOf("hiring")
+            is Destination.Hiring -> listOf("hiring")
             Destination.Budgets -> listOf("budgets")
             Destination.Quotas -> listOf("quotas")
             Destination.Rooms -> listOf("rooms")
@@ -147,22 +143,27 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
         }
 
         private fun parts(view: View): List<String?> = when (view) {
-            is View.Groups -> listOf("all", view.search, view.filter.which.name, view.filter.fonso?.text)
-            is View.Group -> when (val group = view.group) {
-                is GroupKey.Persona -> listOf("persona", group.id, group.`package`)
-                is GroupKey.Template -> listOf("copies", group.template)
-                is GroupKey.Single -> listOf("single", group.automation.computer.text, group.automation.id)
-            }
+            is View.All -> listOf("all", view.search) + parts(view.filter)
+            is View.Kind -> listOf("kind", view.id) + parts(view.filter)
+            is View.Paused -> listOf("paused") + parts(view.filter)
             is View.Templates -> listOf("templates", view.search)
             is View.Template -> listOf("template", view.text)
             View.Removed -> listOf("removed")
         }
 
+        /** How many Fonsos there are, because the workspaces stand behind them. */
+        private fun parts(filter: Filter): List<String> = listOf(filter.fonsos.size.toString()) + filter.fonsos.map { it.text } + filter.workspaces
+
+        private fun filter(parts: List<String?>): Filter {
+            val fonsos = parts[0]!!.toInt()
+            val ids = parts.drop(1).map { it!! }
+            return Filter(ids.take(fonsos).map(::FonsoId), ids.drop(fonsos))
+        }
+
         private fun flows(parts: List<String?>): View = when (parts[0]) {
-            "all" -> View.Groups(parts[1]!!, Filter(Which.valueOf(parts[2]!!), parts[3]?.let(::FonsoId)))
-            "persona" -> View.Group(GroupKey.Persona(parts[1]!!, parts[2]!!))
-            "copies" -> View.Group(GroupKey.Template(parts[1]!!))
-            "single" -> View.Group(GroupKey.Single(AutomationKey(ComputerKey(parts[1]!!), parts[2]!!)))
+            "all" -> View.All(parts[1]!!, filter(parts.drop(2)))
+            "kind" -> View.Kind(parts[1]!!, filter(parts.drop(2)))
+            "paused" -> View.Paused(filter(parts.drop(1)))
             "templates" -> View.Templates(parts[1]!!)
             "template" -> View.Template(parts[1]!!)
             "removed" -> View.Removed
@@ -250,7 +251,6 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             "connections" -> Destination.Connections(connections(parts.drop(1)))
             "project" -> Destination.Project(ComputerKey(parts[1]!!), parts[2]!!)
             "hiring" -> Destination.Hiring()
-            "hire-result" -> Destination.Hiring(OpenHiring.Hire(parts[1]!!))
             "budgets" -> Destination.Budgets
             "quotas" -> Destination.Quotas
             "rooms" -> Destination.Rooms

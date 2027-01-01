@@ -90,6 +90,9 @@ sealed interface End {
     data class Tick(val on: Boolean) : One
     data class Dot(val stands: Stands) : One
 
+    /** Who is behind the thing, such as the head of a project. **The words of the row have to say it, too,** because nobody hears a picture. */
+    data class AFace(val face: FaceOf) : One
+
     /** What has become of something that was sent to whoever the row is about. The second line of the row says it in words, or else TalkBack gets [says]. */
     data class HowItCame(val came: Came, val says: Words? = null) : One
     @ConsistentCopyVisibility
@@ -412,6 +415,7 @@ private fun Signed(end: End.One) = when (end) {
     is End.Check -> CheckBox(end.on, paleTick = end.paleTick)
     is End.Tick -> TickMark(end.on)
     is End.Dot -> Dot(end.stands)
+    is End.AFace -> Face(end.face, FaceSize.Choice)
     is End.HowItCame -> CameSign(end.came, 28.dp)
     is End.Value -> Unit
 }

@@ -236,7 +236,7 @@ class MakeupTest : ScreenTest() {
         heading(Group.Available(Starts.OnDemand), 3), flow("print", "Print a page", true, isChanged = true),
     )
     private fun running(id: String, name: List<NamePart>, last: Long) = Card(
-        AutomationKey(ComputerKey("studio"), id), null, Name(name), null, null, emptyList(), Reaches.Fonso(FonsoId("juniper")), null, null, Standing.Waiting, false, 1, LastRun(last, Outcome.Succeeded), null, null, Offer(false, false, false), null,
+        AutomationKey(ComputerKey("studio"), id), null, Name(name), null, null, emptyList(), Reaches.Fonso(FonsoId("juniper")), FonsoId("juniper"), null, null, Standing.Waiting, 1, LastRun(last, Outcome.Succeeded), null, null, Offer(false, false, false), null,
     )
 
     @Test

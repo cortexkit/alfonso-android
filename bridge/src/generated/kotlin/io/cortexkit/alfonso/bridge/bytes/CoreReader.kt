@@ -545,6 +545,7 @@ internal class CoreReader(private val all: DownReader) {
     private val fieldFactsField = FlatWritingField()
     private val fieldFactsInRoom = FlatFieldInRoom()
     private val fieldFactsOffers = FlatInVoiceOffers()
+    private val fieldFactsRecordingComputer = FlatComputerName()
     private val fieldFactsStrip = FlatInVoiceStrip()
     private val fieldFactsTrouble = FlatInCausesTrouble()
     private val fieldsFactsFields = FlatFieldFacts()
@@ -1743,6 +1744,8 @@ internal class CoreReader(private val all: DownReader) {
         inRoom = from.inRoom(fieldFactsInRoom)?.let { fieldInRoom(it) },
         left = if (from.hasLeft()) from.left() else null,
         tooManyBytes = if (from.hasTooManyBytes()) from.tooManyBytes() else null,
+        recordingOn = from.recordingOn()?.let { ComputerKey(it) },
+        recordingComputer = from.recordingComputer(fieldFactsRecordingComputer)?.let { all.views.computerName(it) },
     )
 
     fun writingField(from: FlatWritingField): WritingField = when (val variant = from.variant()) {
@@ -1755,6 +1758,7 @@ internal class CoreReader(private val all: DownReader) {
             document = all.notes.inNotesDocument(from.document(writingFieldNoteDocument)),
             field = all.notes.inNotesField(from.noteField(writingFieldNoteNoteField)),
         )
+        FlatWritingFieldVariant.Feature -> WritingField.Feature(feature = from.feature(), form = from.form(), name = from.name())
         else -> throw BadBytes("WritingField $variant")
     }
 

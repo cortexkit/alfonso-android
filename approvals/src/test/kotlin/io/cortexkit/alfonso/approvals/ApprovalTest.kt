@@ -64,7 +64,7 @@ import org.junit.Test
 
 @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
 class ApprovalTest : AllowingTest() {
-    private val faces = { id: String -> Face("$id.png", null).takeIf { id != "agent_ember" } }
+    private val faces = { id: String -> Face("$id.png", null) }
 
     @androidx.compose.runtime.Composable
     private fun Shown(page: Page, text: OpenedText? = null, does: (OnApproval) -> Unit = {}, goes: (ToApproval) -> Unit = {}) =

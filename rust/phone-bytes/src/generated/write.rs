@@ -579,6 +579,7 @@ pub(crate) fn in_sentences_time_form(from: &sentences::TimeForm) -> flat::InSent
     match from {
         sentences::TimeForm::Moment => flat::InSentencesTimeForm::Moment,
         sentences::TimeForm::Day => flat::InSentencesTimeForm::Day,
+        sentences::TimeForm::Clock => flat::InSentencesTimeForm::Clock,
         sentences::TimeForm::Left => flat::InSentencesTimeForm::Left,
     }
 }
@@ -24902,6 +24903,8 @@ pub(crate) fn field_facts<'a>(
         in_room: its_in_room,
         left: its_left,
         too_many_bytes: its_too_many_bytes,
+        recording_on: its_recording_on,
+        recording_computer: its_recording_computer,
     } = from;
     let args = flat::FieldFactsArgs {
         field: Some(writing_field(to, its_field)),
@@ -24925,6 +24928,14 @@ pub(crate) fn field_facts<'a>(
         },
         left: its_left.as_ref().map(|it| i64::from(*it)),
         too_many_bytes: its_too_many_bytes.as_ref().map(|it| (*it as u64)),
+        recording_on: match its_recording_on {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+        recording_computer: match its_recording_computer {
+            Some(it) => Some(computer_name(to, (&**it))),
+            None => None,
+        },
     };
     flat::FieldFacts::create(to, &args)
 }
@@ -24948,6 +24959,16 @@ pub(crate) fn writing_field<'a>(
             args.variant = flat::WritingFieldVariant::Note;
             args.document = Some(in_notes_document(to, its_document));
             args.note_field = Some(in_notes_field(to, its_field));
+        }
+        phone_core::WritingField::Feature {
+            feature: its_feature,
+            form: its_form,
+            name: its_name,
+        } => {
+            args.variant = flat::WritingFieldVariant::Feature;
+            args.feature = Some(to.create_string(its_feature));
+            args.form = Some(to.create_string(its_form));
+            args.name = Some(to.create_string(its_name));
         }
     }
     flat::WritingField::create(to, &args)
@@ -35646,30 +35667,15 @@ pub(crate) fn in_features_hiring_at<'a>(
 ) -> WIPOffset<flat::InFeaturesHiringAt<'a>> {
     let mut args = flat::InFeaturesHiringAtArgs::default();
     match from {
-        phone_all::HiringAt::Places(its_places_page) => {
-            args.variant = flat::InFeaturesHiringAtVariant::Places;
-            let (last_places_page,) = match last {
-                Some(phone_all::HiringAt::Places(last_places_page, ..)) => {
-                    (Some(last_places_page),)
-                }
-                _ => (None,),
-            };
-            args.places_page = if last_places_page
-                .is_some_and(|last| std::sync::Arc::ptr_eq(its_places_page, last))
-            {
-                None
-            } else {
-                Some(in_features_places_page(to, (&**its_places_page)))
-            };
-            args.places_page_same =
-                last_places_page.is_some_and(|last| std::sync::Arc::ptr_eq(its_places_page, last));
-        }
         phone_all::HiringAt::Proposal(its_proposal) => {
             args.variant = flat::InFeaturesHiringAtVariant::Proposal;
             args.proposal = Some(in_features_proposal_now(to, its_proposal));
         }
         phone_all::HiringAt::Form {
             form: its_form,
+            purpose_form: its_purpose_form,
+            place: its_place,
+            picker: its_picker,
             creature: its_creature,
             models: its_models,
             models_trouble: its_models_trouble,
@@ -35677,11 +35683,13 @@ pub(crate) fn in_features_hiring_at<'a>(
             saved: its_saved,
         } => {
             args.variant = flat::InFeaturesHiringAtVariant::Form;
-            let (last_form,) = match last {
+            let (last_form, last_picker) = match last {
                 Some(phone_all::HiringAt::Form {
-                    form: last_form, ..
-                }) => (Some(last_form),),
-                _ => (None,),
+                    form: last_form,
+                    picker: last_picker,
+                    ..
+                }) => (Some(last_form), Some(last_picker)),
+                _ => (None, None),
             };
             args.form = if last_form.is_some_and(|last| std::sync::Arc::ptr_eq(its_form, last)) {
                 None
@@ -35689,181 +35697,35 @@ pub(crate) fn in_features_hiring_at<'a>(
                 Some(in_hiring_form_page(to, (&**its_form)))
             };
             args.form_same = last_form.is_some_and(|last| std::sync::Arc::ptr_eq(its_form, last));
+            args.purpose_form = Some(to.create_string(its_purpose_form));
+            args.place = Some(in_features_place_rows(to, its_place));
+            args.picker = if matches!((its_picker, last_picker), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+            {
+                None
+            } else {
+                match its_picker {
+                    Some(it) => Some(in_features_picker_page(to, (&**it))),
+                    None => None,
+                }
+            };
+            args.picker_same = matches!((its_picker, last_picker), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other));
             args.creature = Some(face(to, its_creature));
             args.models = in_features_read_now(its_models);
             args.models_trouble = match its_models_trouble {
                 Some(it) => Some(in_causes_trouble(to, (&**it))),
                 None => None,
             };
-            args.computer = Some(to.create_string(its_computer.as_str()));
+            args.computer = match its_computer {
+                Some(it) => Some(to.create_string(it.as_str())),
+                None => None,
+            };
             args.saved = {
                 let crossing = crate::shown::saved_form(its_saved);
                 Some(to.create_vector(&(&(&crossing).0)[..]))
             };
         }
-        phone_all::HiringAt::Hire(its_hire) => {
-            args.variant = flat::InFeaturesHiringAtVariant::Hire;
-            args.hire = match its_hire {
-                Some(it) => Some(in_features_hire_of(to, it)),
-                None => None,
-            };
-        }
     }
     flat::InFeaturesHiringAt::create(to, &args)
-}
-
-pub(crate) fn in_features_places_page<'a>(
-    to: &mut To<'a>,
-    from: &phone_all::PlacesPage,
-) -> WIPOffset<flat::InFeaturesPlacesPage<'a>> {
-    let phone_all::PlacesPage {
-        rows: its_rows,
-        computers: its_computers,
-    } = from;
-    let args = flat::InFeaturesPlacesPageArgs {
-        rows: if its_rows.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_rows.iter(), |to, it| {
-                in_hiring_place_row(to, it)
-            }))
-        },
-        computers: if its_computers.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_computers.iter(), |to, it| {
-                in_features_computer_of_places(to, it)
-            }))
-        },
-    };
-    flat::InFeaturesPlacesPage::create(to, &args)
-}
-
-pub(crate) fn in_hiring_place_row<'a>(
-    to: &mut To<'a>,
-    from: &phone_hiring::PlaceRow,
-) -> WIPOffset<flat::InHiringPlaceRow<'a>> {
-    let phone_hiring::PlaceRow {
-        place: its_place,
-        computer: its_computer,
-        computer_name: its_computer_name,
-        can_be_chosen: its_can_be_chosen,
-        also_on: its_also_on,
-    } = from;
-    let args = flat::InHiringPlaceRowArgs {
-        place: Some(in_hiring_place(to, its_place)),
-        computer: Some(to.create_string(its_computer.as_str())),
-        computer_name: Some(computer_name(to, (&**its_computer_name))),
-        can_be_chosen: *its_can_be_chosen,
-        also_on: if its_also_on.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_also_on.iter(), |to, it| {
-                in_hiring_also_on(to, it)
-            }))
-        },
-    };
-    flat::InHiringPlaceRow::create(to, &args)
-}
-
-pub(crate) fn in_hiring_place<'a>(
-    to: &mut To<'a>,
-    from: &phone_hiring::Place,
-) -> WIPOffset<flat::InHiringPlace<'a>> {
-    let phone_hiring::Place {
-        kind: its_kind,
-        name: its_name,
-        folders: its_folders,
-    } = from;
-    let args = flat::InHiringPlaceArgs {
-        kind: Some(in_hiring_place_kind(to, its_kind)),
-        name: Some(to.create_string(its_name)),
-        folders: if its_folders.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_folders.iter(), |to, it| {
-                to.create_string(it)
-            }))
-        },
-    };
-    flat::InHiringPlace::create(to, &args)
-}
-
-pub(crate) fn in_hiring_place_kind<'a>(
-    to: &mut To<'a>,
-    from: &phone_hiring::PlaceKind,
-) -> WIPOffset<flat::InHiringPlaceKind<'a>> {
-    let mut args = flat::InHiringPlaceKindArgs::default();
-    match from {
-        phone_hiring::PlaceKind::Project {
-            id: its_id,
-            head: its_head,
-        } => {
-            args.variant = flat::InHiringPlaceKindVariant::Project;
-            args.id = Some(to.create_string(its_id));
-            args.head = Some(asker(to, its_head));
-        }
-        phone_hiring::PlaceKind::Workspace {
-            id: its_id,
-            heads: its_heads,
-        } => {
-            args.variant = flat::InHiringPlaceKindVariant::Workspace;
-            args.id = Some(to.create_string(its_id));
-            args.heads = if its_heads.is_empty() {
-                None
-            } else {
-                Some(vector(to, its_heads.iter(), |to, it| asker(to, it)))
-            };
-        }
-    }
-    flat::InHiringPlaceKind::create(to, &args)
-}
-
-pub(crate) fn in_hiring_also_on<'a>(
-    to: &mut To<'a>,
-    from: &phone_hiring::AlsoOn,
-) -> WIPOffset<flat::InHiringAlsoOn<'a>> {
-    let phone_hiring::AlsoOn {
-        name: its_name,
-        is_away: its_is_away,
-    } = from;
-    let args = flat::InHiringAlsoOnArgs {
-        name: match its_name {
-            Some(it) => Some(to.create_string(it)),
-            None => None,
-        },
-        is_away: *its_is_away,
-    };
-    flat::InHiringAlsoOn::create(to, &args)
-}
-
-pub(crate) fn in_features_computer_of_places<'a>(
-    to: &mut To<'a>,
-    from: &phone_all::ComputerOfPlaces,
-) -> WIPOffset<flat::InFeaturesComputerOfPlaces<'a>> {
-    let phone_all::ComputerOfPlaces {
-        key: its_key,
-        name: its_name,
-        read: its_read,
-        cannot_hire: its_cannot_hire,
-    } = from;
-    let args = flat::InFeaturesComputerOfPlacesArgs {
-        key: Some(to.create_string(its_key.as_str())),
-        name: Some(computer_name(to, (&**its_name))),
-        read: in_features_read_now(its_read),
-        cannot_hire: *its_cannot_hire,
-    };
-    flat::InFeaturesComputerOfPlaces::create(to, &args)
-}
-
-pub(crate) fn in_features_read_now(from: &phone_all::ReadNow) -> flat::InFeaturesReadNow {
-    match from {
-        phone_all::ReadNow::Yes => flat::InFeaturesReadNow::Yes,
-        phone_all::ReadNow::NotYet => flat::InFeaturesReadNow::NotYet,
-        phone_all::ReadNow::NotRead => flat::InFeaturesReadNow::NotRead,
-        phone_all::ReadNow::NotOffered => flat::InFeaturesReadNow::NotOffered,
-        phone_all::ReadNow::Away => flat::InFeaturesReadNow::Away,
-    }
 }
 
 pub(crate) fn in_features_proposal_now<'a>(
@@ -35891,6 +35753,16 @@ pub(crate) fn in_features_proposal_now<'a>(
     flat::InFeaturesProposalNow::create(to, &args)
 }
 
+pub(crate) fn in_features_read_now(from: &phone_all::ReadNow) -> flat::InFeaturesReadNow {
+    match from {
+        phone_all::ReadNow::Yes => flat::InFeaturesReadNow::Yes,
+        phone_all::ReadNow::NotYet => flat::InFeaturesReadNow::NotYet,
+        phone_all::ReadNow::NotRead => flat::InFeaturesReadNow::NotRead,
+        phone_all::ReadNow::NotOffered => flat::InFeaturesReadNow::NotOffered,
+        phone_all::ReadNow::Away => flat::InFeaturesReadNow::Away,
+    }
+}
+
 pub(crate) fn in_hiring_form_page<'a>(
     to: &mut To<'a>,
     from: &phone_hiring::FormPage,
@@ -35898,6 +35770,7 @@ pub(crate) fn in_hiring_form_page<'a>(
     let phone_hiring::FormPage {
         number: its_number,
         place: its_place,
+        workspace: its_workspace,
         computer: its_computer,
         purpose: its_purpose,
         needs_purpose: its_needs_purpose,
@@ -35923,8 +35796,18 @@ pub(crate) fn in_hiring_form_page<'a>(
     } = from;
     let args = flat::InHiringFormPageArgs {
         number: *its_number,
-        place: Some(in_hiring_place(to, its_place)),
-        computer: Some(computer_name(to, (&**its_computer))),
+        place: match its_place {
+            Some(it) => Some(in_hiring_place(to, it)),
+            None => None,
+        },
+        workspace: match its_workspace {
+            Some(it) => Some(in_hiring_in_workspace(to, it)),
+            None => None,
+        },
+        computer: match its_computer {
+            Some(it) => Some(computer_name(to, (&**it))),
+            None => None,
+        },
         purpose: Some(in_hiring_text_field(to, its_purpose)),
         needs_purpose: *its_needs_purpose,
         name: Some(in_hiring_text_field(to, its_name)),
@@ -36002,6 +35885,90 @@ pub(crate) fn in_hiring_form_page<'a>(
         },
     };
     flat::InHiringFormPage::create(to, &args)
+}
+
+pub(crate) fn in_hiring_place<'a>(
+    to: &mut To<'a>,
+    from: &phone_hiring::Place,
+) -> WIPOffset<flat::InHiringPlace<'a>> {
+    let phone_hiring::Place {
+        kind: its_kind,
+        name: its_name,
+        workspace: its_workspace,
+        folders: its_folders,
+        has_own_folder: its_has_own_folder,
+    } = from;
+    let args = flat::InHiringPlaceArgs {
+        kind: Some(in_hiring_place_kind(to, its_kind)),
+        name: Some(to.create_string(its_name)),
+        workspace: Some(in_hiring_in_workspace(to, its_workspace)),
+        folders: if its_folders.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_folders.iter(), |to, it| {
+                to.create_string(it)
+            }))
+        },
+        has_own_folder: *its_has_own_folder,
+    };
+    flat::InHiringPlace::create(to, &args)
+}
+
+pub(crate) fn in_hiring_place_kind<'a>(
+    to: &mut To<'a>,
+    from: &phone_hiring::PlaceKind,
+) -> WIPOffset<flat::InHiringPlaceKind<'a>> {
+    let mut args = flat::InHiringPlaceKindArgs::default();
+    match from {
+        phone_hiring::PlaceKind::Project {
+            id: its_id,
+            head: its_head,
+        } => {
+            args.variant = flat::InHiringPlaceKindVariant::Project;
+            args.id = Some(to.create_string(its_id));
+            args.head = match its_head {
+                Some(it) => Some(asker(to, it)),
+                None => None,
+            };
+        }
+        phone_hiring::PlaceKind::Workspace {
+            id: its_id,
+            heads: its_heads,
+        } => {
+            args.variant = flat::InHiringPlaceKindVariant::Workspace;
+            args.id = Some(to.create_string(its_id));
+            args.heads = if its_heads.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_heads.iter(), |to, it| asker(to, it)))
+            };
+        }
+    }
+    flat::InHiringPlaceKind::create(to, &args)
+}
+
+pub(crate) fn in_hiring_in_workspace<'a>(
+    to: &mut To<'a>,
+    from: &phone_hiring::InWorkspace,
+) -> WIPOffset<flat::InHiringInWorkspace<'a>> {
+    let mut args = flat::InHiringInWorkspaceArgs::default();
+    match from {
+        phone_hiring::InWorkspace::Unknown => {
+            args.variant = flat::InHiringInWorkspaceVariant::Unknown;
+        }
+        phone_hiring::InWorkspace::Nowhere => {
+            args.variant = flat::InHiringInWorkspaceVariant::Nowhere;
+        }
+        phone_hiring::InWorkspace::In {
+            id: its_id,
+            name: its_name,
+        } => {
+            args.variant = flat::InHiringInWorkspaceVariant::In;
+            args.id = Some(to.create_string(its_id));
+            args.name = Some(to.create_string(its_name));
+        }
+    }
+    flat::InHiringInWorkspace::create(to, &args)
 }
 
 pub(crate) fn in_hiring_text_field<'a>(
@@ -36309,6 +36276,7 @@ pub(crate) fn in_programs_models_why<'a>(
 
 pub(crate) fn in_hiring_not_yet(from: &phone_hiring::NotYet) -> flat::InHiringNotYet {
     match from {
+        phone_hiring::NotYet::PlaceMissing => flat::InHiringNotYet::PlaceMissing,
         phone_hiring::NotYet::NameMissing => flat::InHiringNotYet::NameMissing,
         phone_hiring::NotYet::NameTooLong => flat::InHiringNotYet::NameTooLong,
         phone_hiring::NotYet::PurposeMissing => flat::InHiringNotYet::PurposeMissing,
@@ -36317,6 +36285,7 @@ pub(crate) fn in_hiring_not_yet(from: &phone_hiring::NotYet) -> flat::InHiringNo
         phone_hiring::NotYet::ProposalMissing => flat::InHiringNotYet::ProposalMissing,
         phone_hiring::NotYet::Checking => flat::InHiringNotYet::Checking,
         phone_hiring::NotYet::Hiring => flat::InHiringNotYet::Hiring,
+        phone_hiring::NotYet::PurposeTooLong => flat::InHiringNotYet::PurposeTooLong,
     }
 }
 
@@ -36436,6 +36405,193 @@ pub(crate) fn in_hiring_offers<'a>(
         },
     };
     flat::InHiringOffers::create(to, &args)
+}
+
+pub(crate) fn in_features_place_rows<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::PlaceRows,
+) -> WIPOffset<flat::InFeaturesPlaceRows<'a>> {
+    let phone_all::PlaceRows {
+        can_change: its_can_change,
+        workspace: its_workspace,
+        shows_computer: its_shows_computer,
+        computers: its_computers,
+    } = from;
+    let args = flat::InFeaturesPlaceRowsArgs {
+        can_change: *its_can_change,
+        workspace: match its_workspace {
+            Some(it) => Some(in_hiring_in_workspace(to, it)),
+            None => None,
+        },
+        shows_computer: *its_shows_computer,
+        computers: if its_computers.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_computers.iter(), |to, it| {
+                in_features_computer_to_pick(to, it)
+            }))
+        },
+    };
+    flat::InFeaturesPlaceRows::create(to, &args)
+}
+
+pub(crate) fn in_features_computer_to_pick<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::ComputerToPick,
+) -> WIPOffset<flat::InFeaturesComputerToPick<'a>> {
+    let phone_all::ComputerToPick {
+        key: its_key,
+        name: its_name,
+        is_chosen: its_is_chosen,
+    } = from;
+    let args = flat::InFeaturesComputerToPickArgs {
+        key: Some(to.create_string(its_key.as_str())),
+        name: Some(computer_name(to, (&**its_name))),
+        is_chosen: *its_is_chosen,
+    };
+    flat::InFeaturesComputerToPick::create(to, &args)
+}
+
+pub(crate) fn in_features_picker_page<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::PickerPage,
+) -> WIPOffset<flat::InFeaturesPickerPage<'a>> {
+    let phone_all::PickerPage {
+        picker: its_picker,
+        typed: its_typed,
+        hint: its_hint,
+        line: its_line,
+        sections: its_sections,
+        computers: its_computers,
+    } = from;
+    let args = flat::InFeaturesPickerPageArgs {
+        picker: in_features_picker(its_picker),
+        typed: Some(to.create_string(its_typed)),
+        hint: Some(in_sentences_sentence(to, its_hint)),
+        line: match its_line {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        sections: if its_sections.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_sections.iter(), |to, it| {
+                in_features_picker_section(to, it)
+            }))
+        },
+        computers: if its_computers.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_computers.iter(), |to, it| {
+                in_features_computer_of_places(to, it)
+            }))
+        },
+    };
+    flat::InFeaturesPickerPage::create(to, &args)
+}
+
+pub(crate) fn in_features_picker(from: &phone_all::Picker) -> flat::InFeaturesPicker {
+    match from {
+        phone_all::Picker::Project => flat::InFeaturesPicker::Project,
+        phone_all::Picker::Workspace => flat::InFeaturesPicker::Workspace,
+    }
+}
+
+pub(crate) fn in_features_picker_section<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::PickerSection,
+) -> WIPOffset<flat::InFeaturesPickerSection<'a>> {
+    let phone_all::PickerSection {
+        title: its_title,
+        rows: its_rows,
+    } = from;
+    let args = flat::InFeaturesPickerSectionArgs {
+        title: match its_title {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                in_features_picker_row(to, it)
+            }))
+        },
+    };
+    flat::InFeaturesPickerSection::create(to, &args)
+}
+
+pub(crate) fn in_features_picker_row<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::PickerRow,
+) -> WIPOffset<flat::InFeaturesPickerRow<'a>> {
+    let phone_all::PickerRow {
+        title: its_title,
+        detail: its_detail,
+        shows_detail: its_shows_detail,
+        is_chosen: its_is_chosen,
+        picks: its_picks,
+        head: its_head,
+    } = from;
+    let args = flat::InFeaturesPickerRowArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        detail: match its_detail {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        shows_detail: *its_shows_detail,
+        is_chosen: *its_is_chosen,
+        picks: Some(in_features_picks(to, its_picks)),
+        head: match its_head {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+    };
+    flat::InFeaturesPickerRow::create(to, &args)
+}
+
+pub(crate) fn in_features_picks<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::Picks,
+) -> WIPOffset<flat::InFeaturesPicks<'a>> {
+    let mut args = flat::InFeaturesPicksArgs::default();
+    match from {
+        phone_all::Picks::Project { id: its_id } => {
+            args.variant = flat::InFeaturesPicksVariant::Project;
+            args.id = Some(to.create_string(its_id));
+        }
+        phone_all::Picks::Workspace { id: its_id } => {
+            args.variant = flat::InFeaturesPicksVariant::Workspace;
+            args.workspace_id = match its_id {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+        phone_all::Picks::WorkspaceHead { id: its_id } => {
+            args.variant = flat::InFeaturesPicksVariant::WorkspaceHead;
+            args.id = Some(to.create_string(its_id));
+        }
+    }
+    flat::InFeaturesPicks::create(to, &args)
+}
+
+pub(crate) fn in_features_computer_of_places<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::ComputerOfPlaces,
+) -> WIPOffset<flat::InFeaturesComputerOfPlaces<'a>> {
+    let phone_all::ComputerOfPlaces {
+        key: its_key,
+        name: its_name,
+        read: its_read,
+        cannot_hire: its_cannot_hire,
+    } = from;
+    let args = flat::InFeaturesComputerOfPlacesArgs {
+        key: Some(to.create_string(its_key.as_str())),
+        name: Some(computer_name(to, (&**its_name))),
+        read: in_features_read_now(its_read),
+        cannot_hire: *its_cannot_hire,
+    };
+    flat::InFeaturesComputerOfPlaces::create(to, &args)
 }
 
 pub(crate) fn in_features_hire_of<'a>(
@@ -38644,40 +38800,33 @@ pub(crate) fn in_features_automations_page<'a>(
         change_explanations: its_change_explanations,
         longest_search: its_longest_search,
         fonsos: its_fonsos,
+        workspaces: its_workspaces,
         reviews: its_reviews,
         held: its_held,
-        held_groups: its_held_groups,
-        removed_explanations: its_removed_explanations,
+        row_explanations: its_row_explanations,
     } = from;
-    let (
-        last_lines,
-        last_facts,
-        last_sheet,
-        last_fonsos,
-        last_reviews,
-        last_held,
-        last_held_groups,
-    ) = match last {
-        Some(phone_all::AutomationsPage {
-            lines: last_lines,
-            facts: last_facts,
-            sheet: last_sheet,
-            fonsos: last_fonsos,
-            reviews: last_reviews,
-            held: last_held,
-            held_groups: last_held_groups,
-            ..
-        }) => (
-            Some(last_lines),
-            Some(last_facts),
-            Some(last_sheet),
-            Some(last_fonsos),
-            Some(last_reviews),
-            Some(last_held),
-            Some(last_held_groups),
-        ),
-        _ => (None, None, None, None, None, None, None),
-    };
+    let (last_lines, last_facts, last_sheet, last_fonsos, last_workspaces, last_reviews, last_held) =
+        match last {
+            Some(phone_all::AutomationsPage {
+                lines: last_lines,
+                facts: last_facts,
+                sheet: last_sheet,
+                fonsos: last_fonsos,
+                workspaces: last_workspaces,
+                reviews: last_reviews,
+                held: last_held,
+                ..
+            }) => (
+                Some(last_lines),
+                Some(last_facts),
+                Some(last_sheet),
+                Some(last_fonsos),
+                Some(last_workspaces),
+                Some(last_reviews),
+                Some(last_held),
+            ),
+            _ => (None, None, None, None, None, None, None),
+        };
     let args = flat::InFeaturesAutomationsPageArgs {
         view: Some(in_automations_view(to, its_view)),
         lines: if last_lines.is_some_and(|last| std::sync::Arc::ptr_eq(its_lines, last)) {
@@ -38748,6 +38897,21 @@ pub(crate) fn in_features_automations_page<'a>(
             }
         },
         fonsos_same: last_fonsos.is_some_and(|last| std::sync::Arc::ptr_eq(its_fonsos, last)),
+        workspaces: if last_workspaces
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_workspaces, last))
+        {
+            None
+        } else {
+            if its_workspaces.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_workspaces.iter(), |to, it| {
+                    in_features_in_filter(to, it)
+                }))
+            }
+        },
+        workspaces_same: last_workspaces
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_workspaces, last)),
         reviews: if last_reviews.is_some_and(|last| std::sync::Arc::ptr_eq(its_reviews, last)) {
             None
         } else {
@@ -38772,26 +38936,11 @@ pub(crate) fn in_features_automations_page<'a>(
             }
         },
         held_same: last_held.is_some_and(|last| std::sync::Arc::ptr_eq(its_held, last)),
-        held_groups: if last_held_groups
-            .is_some_and(|last| std::sync::Arc::ptr_eq(its_held_groups, last))
-        {
+        row_explanations: if its_row_explanations.is_empty() {
             None
         } else {
-            if its_held_groups.is_empty() {
-                None
-            } else {
-                Some(vector(to, its_held_groups.iter(), |to, it| {
-                    in_features_held_group(to, it)
-                }))
-            }
-        },
-        held_groups_same: last_held_groups
-            .is_some_and(|last| std::sync::Arc::ptr_eq(its_held_groups, last)),
-        removed_explanations: if its_removed_explanations.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_removed_explanations.iter(), |to, it| {
-                in_features_removed_explanation(to, it)
+            Some(vector(to, its_row_explanations.iter(), |to, it| {
+                in_features_row_explanation(to, it)
             }))
         },
     };
@@ -38804,17 +38953,25 @@ pub(crate) fn in_automations_view<'a>(
 ) -> WIPOffset<flat::InAutomationsView<'a>> {
     let mut args = flat::InAutomationsViewArgs::default();
     match from {
-        phone_automations::View::Groups {
+        phone_automations::View::All {
             search: its_search,
             filter: its_filter,
         } => {
-            args.variant = flat::InAutomationsViewVariant::Groups;
+            args.variant = flat::InAutomationsViewVariant::All;
             args.search = Some(to.create_string(its_search));
             args.filter = Some(in_automations_filter(to, its_filter));
         }
-        phone_automations::View::Group(its_group) => {
-            args.variant = flat::InAutomationsViewVariant::Group;
-            args.group = Some(in_automations_group_key(to, its_group));
+        phone_automations::View::Kind {
+            id: its_id,
+            filter: its_filter,
+        } => {
+            args.variant = flat::InAutomationsViewVariant::Kind;
+            args.id = Some(to.create_string(its_id));
+            args.filter = Some(in_automations_filter(to, its_filter));
+        }
+        phone_automations::View::Paused { filter: its_filter } => {
+            args.variant = flat::InAutomationsViewVariant::Paused;
+            args.filter = Some(in_automations_filter(to, its_filter));
         }
         phone_automations::View::Templates { search: its_search } => {
             args.variant = flat::InAutomationsViewVariant::Templates;
@@ -38836,67 +38993,26 @@ pub(crate) fn in_automations_filter<'a>(
     from: &phone_automations::Filter,
 ) -> WIPOffset<flat::InAutomationsFilter<'a>> {
     let phone_automations::Filter {
-        which: its_which,
-        fonso: its_fonso,
+        fonsos: its_fonsos,
+        workspaces: its_workspaces,
     } = from;
     let args = flat::InAutomationsFilterArgs {
-        which: in_automations_which(its_which),
-        fonso: match its_fonso {
-            Some(it) => Some(to.create_string(it.as_str())),
-            None => None,
+        fonsos: if its_fonsos.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_fonsos.iter(), |to, it| {
+                to.create_string(it.as_str())
+            }))
+        },
+        workspaces: if its_workspaces.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_workspaces.iter(), |to, it| {
+                to.create_string(it)
+            }))
         },
     };
     flat::InAutomationsFilter::create(to, &args)
-}
-
-pub(crate) fn in_automations_which(from: &phone_automations::Which) -> flat::InAutomationsWhich {
-    match from {
-        phone_automations::Which::All => flat::InAutomationsWhich::All,
-        phone_automations::Which::Running => flat::InAutomationsWhich::Running,
-        phone_automations::Which::Paused => flat::InAutomationsWhich::Paused,
-        phone_automations::Which::Failed => flat::InAutomationsWhich::Failed,
-    }
-}
-
-pub(crate) fn in_automations_group_key<'a>(
-    to: &mut To<'a>,
-    from: &phone_automations::GroupKey,
-) -> WIPOffset<flat::InAutomationsGroupKey<'a>> {
-    let mut args = flat::InAutomationsGroupKeyArgs::default();
-    match from {
-        phone_automations::GroupKey::Persona {
-            id: its_id,
-            package: its_package,
-        } => {
-            args.variant = flat::InAutomationsGroupKeyVariant::Persona;
-            args.id = Some(to.create_string(its_id));
-            args.package_it = Some(to.create_string(its_package));
-        }
-        phone_automations::GroupKey::Template(its_template) => {
-            args.variant = flat::InAutomationsGroupKeyVariant::Template;
-            args.template = Some(to.create_string(its_template));
-        }
-        phone_automations::GroupKey::Single(its_automation) => {
-            args.variant = flat::InAutomationsGroupKeyVariant::Single;
-            args.automation = Some(in_automations_automation_key(to, its_automation));
-        }
-    }
-    flat::InAutomationsGroupKey::create(to, &args)
-}
-
-pub(crate) fn in_automations_automation_key<'a>(
-    to: &mut To<'a>,
-    from: &phone_automations::AutomationKey,
-) -> WIPOffset<flat::InAutomationsAutomationKey<'a>> {
-    let phone_automations::AutomationKey {
-        computer: its_computer,
-        id: its_id,
-    } = from;
-    let args = flat::InAutomationsAutomationKeyArgs {
-        computer: Some(to.create_string(its_computer.as_str())),
-        id: Some(to.create_string(its_id)),
-    };
-    flat::InAutomationsAutomationKey::create(to, &args)
 }
 
 pub(crate) fn in_automations_line<'a>(
@@ -38920,12 +39036,28 @@ pub(crate) fn in_automations_line_key<'a>(
 ) -> WIPOffset<flat::InAutomationsLineKey<'a>> {
     let mut args = flat::InAutomationsLineKeyArgs::default();
     match from {
-        phone_automations::LineKey::Group(its_group) => {
-            args.variant = flat::InAutomationsLineKeyVariant::Group;
-            args.group = Some(in_automations_group_key(to, its_group));
+        phone_automations::LineKey::Heading(its_heading) => {
+            args.variant = flat::InAutomationsLineKeyVariant::Heading;
+            args.heading = in_automations_heading(its_heading);
+        }
+        phone_automations::LineKey::Kind(its_text) => {
+            args.variant = flat::InAutomationsLineKeyVariant::Kind;
+            args.text = Some(to.create_string(its_text));
+        }
+        phone_automations::LineKey::KindInNeed {
+            id: its_id,
+            need: its_need,
+        } => {
+            args.variant = flat::InAutomationsLineKeyVariant::KindInNeed;
+            args.id = Some(to.create_string(its_id));
+            args.need = in_automations_need(its_need);
         }
         phone_automations::LineKey::Automation(its_automation) => {
             args.variant = flat::InAutomationsLineKeyVariant::Automation;
+            args.automation = Some(in_automations_automation_key(to, its_automation));
+        }
+        phone_automations::LineKey::AutomationInNeed(its_automation) => {
+            args.variant = flat::InAutomationsLineKeyVariant::AutomationInNeed;
             args.automation = Some(in_automations_automation_key(to, its_automation));
         }
         phone_automations::LineKey::Template(its_text) => {
@@ -38940,24 +39072,64 @@ pub(crate) fn in_automations_line_key<'a>(
     flat::InAutomationsLineKey::create(to, &args)
 }
 
+pub(crate) fn in_automations_heading(
+    from: &phone_automations::Heading,
+) -> flat::InAutomationsHeading {
+    match from {
+        phone_automations::Heading::NeedsYou => flat::InAutomationsHeading::NeedsYou,
+        phone_automations::Heading::Running => flat::InAutomationsHeading::Running,
+        phone_automations::Heading::Today => flat::InAutomationsHeading::Today,
+        phone_automations::Heading::Tomorrow => flat::InAutomationsHeading::Tomorrow,
+        phone_automations::Heading::Later => flat::InAutomationsHeading::Later,
+        phone_automations::Heading::Paused => flat::InAutomationsHeading::Paused,
+    }
+}
+
+pub(crate) fn in_automations_need(from: &phone_automations::Need) -> flat::InAutomationsNeed {
+    match from {
+        phone_automations::Need::Approval => flat::InAutomationsNeed::Approval,
+        phone_automations::Need::UpdateApproval => flat::InAutomationsNeed::UpdateApproval,
+        phone_automations::Need::Key => flat::InAutomationsNeed::Key,
+        phone_automations::Need::RunFailed => flat::InAutomationsNeed::RunFailed,
+        phone_automations::Need::Decision => flat::InAutomationsNeed::Decision,
+        phone_automations::Need::StoppedByComputer => flat::InAutomationsNeed::StoppedByComputer,
+        phone_automations::Need::StoppedByMove => flat::InAutomationsNeed::StoppedByMove,
+    }
+}
+
+pub(crate) fn in_automations_automation_key<'a>(
+    to: &mut To<'a>,
+    from: &phone_automations::AutomationKey,
+) -> WIPOffset<flat::InAutomationsAutomationKey<'a>> {
+    let phone_automations::AutomationKey {
+        computer: its_computer,
+        id: its_id,
+    } = from;
+    let args = flat::InAutomationsAutomationKeyArgs {
+        computer: Some(to.create_string(its_computer.as_str())),
+        id: Some(to.create_string(its_id)),
+    };
+    flat::InAutomationsAutomationKey::create(to, &args)
+}
+
 pub(crate) fn in_automations_shows<'a>(
     to: &mut To<'a>,
     from: &phone_automations::Shows,
 ) -> WIPOffset<flat::InAutomationsShows<'a>> {
     let mut args = flat::InAutomationsShowsArgs::default();
     match from {
-        phone_automations::Shows::Group(its_group_card) => {
-            args.variant = flat::InAutomationsShowsVariant::Group;
-            args.group_card = Some(in_automations_group_card(to, (&**its_group_card)));
-        }
-        phone_automations::Shows::Heading(its_heading) => {
+        phone_automations::Shows::Heading(its_sentence) => {
             args.variant = flat::InAutomationsShowsVariant::Heading;
-            args.heading = Some(in_automations_heading(to, (&**its_heading)));
+            args.sentence = Some(in_sentences_sentence(to, its_sentence));
         }
-        phone_automations::Shows::Automation(its_card, its_marks) => {
+        phone_automations::Shows::Kind(its_kind_card) => {
+            args.variant = flat::InAutomationsShowsVariant::Kind;
+            args.kind_card = Some(in_automations_kind_card(to, (&**its_kind_card)));
+        }
+        phone_automations::Shows::Automation(its_card, its_beside) => {
             args.variant = flat::InAutomationsShowsVariant::Automation;
             args.card = Some(in_automations_card(to, (&**its_card), None));
-            args.marks = Some(in_automations_marks(to, (&**its_marks)));
+            args.beside = Some(in_automations_beside(to, (&**its_beside)));
         }
         phone_automations::Shows::Template(its_template_card, its_marks) => {
             args.variant = flat::InAutomationsShowsVariant::Template;
@@ -38976,84 +39148,51 @@ pub(crate) fn in_automations_shows<'a>(
     flat::InAutomationsShows::create(to, &args)
 }
 
-pub(crate) fn in_automations_group_card<'a>(
+pub(crate) fn in_automations_kind_card<'a>(
     to: &mut To<'a>,
-    from: &phone_automations::GroupCard,
-) -> WIPOffset<flat::InAutomationsGroupCard<'a>> {
-    let phone_automations::GroupCard {
-        key: its_key,
+    from: &phone_automations::KindCard,
+) -> WIPOffset<flat::InAutomationsKindCard<'a>> {
+    let phone_automations::KindCard {
+        id: its_id,
         title: its_title,
-        persona: its_persona,
         icon: its_icon,
-        does: its_does,
-        fonsos: its_fonsos,
-        copies: its_copies,
-        failed: its_failed,
-        computer: its_computer,
+        below: its_below,
+        count: its_count,
+        need: its_need,
     } = from;
-    let args = flat::InAutomationsGroupCardArgs {
-        key: Some(in_automations_group_key(to, its_key)),
+    let args = flat::InAutomationsKindCardArgs {
+        id: Some(to.create_string(its_id)),
         title: Some(to.create_string((&its_title.0))),
-        persona: match its_persona {
-            Some(it) => Some(to.create_string((&it.0))),
-            None => None,
-        },
         icon: match its_icon {
             Some(it) => Some(to.create_string(it)),
             None => None,
         },
-        does: match its_does {
-            Some(it) => Some(to.create_string((&it.0))),
+        below: match its_below {
+            Some(it) => Some(in_automations_below(to, it)),
             None => None,
         },
-        fonsos: *its_fonsos,
-        copies: *its_copies,
-        failed: *its_failed,
-        computer: match its_computer {
-            Some(it) => Some(in_automations_computer_name(to, (&**it))),
-            None => None,
-        },
+        count: its_count.as_ref().map(|it| *it),
+        need: its_need.as_ref().map(|it| in_automations_need(it)),
     };
-    flat::InAutomationsGroupCard::create(to, &args)
+    flat::InAutomationsKindCard::create(to, &args)
 }
 
-pub(crate) fn in_automations_computer_name<'a>(
+pub(crate) fn in_automations_below<'a>(
     to: &mut To<'a>,
-    from: &phone_automations::ComputerName,
-) -> WIPOffset<flat::InAutomationsComputerName<'a>> {
-    let phone_automations::ComputerName {
-        key: its_key,
-        name: its_name,
-        mark: its_mark,
-    } = from;
-    let args = flat::InAutomationsComputerNameArgs {
-        key: Some(to.create_string(its_key.as_str())),
-        name: Some(to.create_string(its_name)),
-        mark: match its_mark {
-            Some(it) => Some(to.create_string(it)),
-            None => None,
-        },
-    };
-    flat::InAutomationsComputerName::create(to, &args)
-}
-
-pub(crate) fn in_automations_heading<'a>(
-    to: &mut To<'a>,
-    from: &phone_automations::Heading,
-) -> WIPOffset<flat::InAutomationsHeading<'a>> {
-    let phone_automations::Heading {
-        group: its_group,
-        title: its_title,
-        found: its_found,
-        copies: its_copies,
-    } = from;
-    let args = flat::InAutomationsHeadingArgs {
-        group: Some(in_automations_group_key(to, its_group)),
-        title: Some(to.create_string((&its_title.0))),
-        found: *its_found,
-        copies: *its_copies,
-    };
-    flat::InAutomationsHeading::create(to, &args)
+    from: &phone_automations::Below,
+) -> WIPOffset<flat::InAutomationsBelow<'a>> {
+    let mut args = flat::InAutomationsBelowArgs::default();
+    match from {
+        phone_automations::Below::Theirs(its_their_words) => {
+            args.variant = flat::InAutomationsBelowVariant::Theirs;
+            args.their_words = Some(to.create_string((&its_their_words.0)));
+        }
+        phone_automations::Below::Ours(its_sentence) => {
+            args.variant = flat::InAutomationsBelowVariant::Ours;
+            args.sentence = Some(in_sentences_sentence(to, its_sentence));
+        }
+    }
+    flat::InAutomationsBelow::create(to, &args)
 }
 
 pub(crate) fn in_automations_card<'a>(
@@ -39069,10 +39208,10 @@ pub(crate) fn in_automations_card<'a>(
         does: its_does,
         words: its_words,
         reaches: its_reaches,
+        fonso: its_fonso,
         installed_by: its_installed_by,
         installer_name: its_installer_name,
         standing: its_standing,
-        has_failed: its_has_failed,
         version: its_version,
         last_run: its_last_run,
         update: its_update,
@@ -39116,6 +39255,10 @@ pub(crate) fn in_automations_card<'a>(
         },
         words_same: last_words.is_some_and(|last| std::sync::Arc::ptr_eq(its_words, last)),
         reaches: Some(in_automations_reaches(to, its_reaches)),
+        fonso: match its_fonso {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
         installed_by: match its_installed_by {
             Some(it) => Some(to.create_string(it.as_str())),
             None => None,
@@ -39125,7 +39268,6 @@ pub(crate) fn in_automations_card<'a>(
             None => None,
         },
         standing: Some(in_automations_standing(to, its_standing)),
-        has_failed: *its_has_failed,
         version: its_version.as_ref().map(|it| *it),
         last_run: match its_last_run {
             Some(it) => Some(in_automations_last_run(to, it)),
@@ -39146,6 +39288,26 @@ pub(crate) fn in_automations_card<'a>(
         },
     };
     flat::InAutomationsCard::create(to, &args)
+}
+
+pub(crate) fn in_automations_computer_name<'a>(
+    to: &mut To<'a>,
+    from: &phone_automations::ComputerName,
+) -> WIPOffset<flat::InAutomationsComputerName<'a>> {
+    let phone_automations::ComputerName {
+        key: its_key,
+        name: its_name,
+        mark: its_mark,
+    } = from;
+    let args = flat::InAutomationsComputerNameArgs {
+        key: Some(to.create_string(its_key.as_str())),
+        name: Some(to.create_string(its_name)),
+        mark: match its_mark {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+    };
+    flat::InAutomationsComputerName::create(to, &args)
 }
 
 pub(crate) fn in_automations_name<'a>(
@@ -39495,56 +39657,45 @@ pub(crate) fn in_automations_refusal<'a>(
     flat::InAutomationsRefusal::create(to, &args)
 }
 
-pub(crate) fn in_automations_marks<'a>(
+pub(crate) fn in_automations_beside<'a>(
     to: &mut To<'a>,
-    from: &phone_automations::Marks,
-) -> WIPOffset<flat::InAutomationsMarks<'a>> {
-    let phone_automations::Marks {
-        name: its_name,
-        does: its_does,
-        words: its_words,
+    from: &phone_automations::Beside,
+) -> WIPOffset<flat::InAutomationsBeside<'a>> {
+    let phone_automations::Beside {
+        need: its_need,
+        below: its_below,
+        end: its_end,
     } = from;
-    let args = flat::InAutomationsMarksArgs {
-        name: if its_name.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_name.iter(), |to, it| {
-                in_automations_mark(to, it)
-            }))
+    let args = flat::InAutomationsBesideArgs {
+        need: its_need.as_ref().map(|it| in_automations_need(it)),
+        below: match its_below {
+            Some(it) => Some(to.create_string((&it.0))),
+            None => None,
         },
-        does: if its_does.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_does.iter(), |to, it| {
-                in_automations_mark(to, it)
-            }))
-        },
-        words: if its_words.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_words.iter(), |to, it| {
-                in_automations_mark(to, it)
-            }))
+        end: match its_end {
+            Some(it) => Some(in_automations_at_end(to, it)),
+            None => None,
         },
     };
-    flat::InAutomationsMarks::create(to, &args)
+    flat::InAutomationsBeside::create(to, &args)
 }
 
-pub(crate) fn in_automations_mark<'a>(
+pub(crate) fn in_automations_at_end<'a>(
     to: &mut To<'a>,
-    from: &phone_automations::Mark,
-) -> WIPOffset<flat::InAutomationsMark<'a>> {
-    let phone_automations::Mark {
-        text: its_text,
-        from: its_from,
-        to: its_to,
-    } = from;
-    let args = flat::InAutomationsMarkArgs {
-        text: *its_text,
-        from: *its_from,
-        to: *its_to,
-    };
-    flat::InAutomationsMark::create(to, &args)
+    from: &phone_automations::AtEnd,
+) -> WIPOffset<flat::InAutomationsAtEnd<'a>> {
+    let mut args = flat::InAutomationsAtEndArgs::default();
+    match from {
+        phone_automations::AtEnd::Ran { at: its_at } => {
+            args.variant = flat::InAutomationsAtEndVariant::Ran;
+            args.at = *its_at;
+        }
+        phone_automations::AtEnd::Says(its_sentence) => {
+            args.variant = flat::InAutomationsAtEndVariant::Says;
+            args.sentence = Some(in_sentences_sentence(to, its_sentence));
+        }
+    }
+    flat::InAutomationsAtEnd::create(to, &args)
 }
 
 pub(crate) fn in_automations_template_card<'a>(
@@ -39645,6 +39796,48 @@ pub(crate) fn in_automations_persona_name<'a>(
     flat::InAutomationsPersonaName::create(to, &args)
 }
 
+pub(crate) fn in_automations_marks<'a>(
+    to: &mut To<'a>,
+    from: &phone_automations::Marks,
+) -> WIPOffset<flat::InAutomationsMarks<'a>> {
+    let phone_automations::Marks {
+        name: its_name,
+        does: its_does,
+    } = from;
+    let args = flat::InAutomationsMarksArgs {
+        name: if its_name.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_name.iter(), |to, it| {
+                in_automations_mark(to, it)
+            }))
+        },
+        does: if its_does.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_does.iter(), |to, it| {
+                in_automations_mark(to, it)
+            }))
+        },
+    };
+    flat::InAutomationsMarks::create(to, &args)
+}
+
+pub(crate) fn in_automations_mark<'a>(
+    to: &mut To<'a>,
+    from: &phone_automations::Mark,
+) -> WIPOffset<flat::InAutomationsMark<'a>> {
+    let phone_automations::Mark {
+        from: its_from,
+        to: its_to,
+    } = from;
+    let args = flat::InAutomationsMarkArgs {
+        from: *its_from,
+        to: *its_to,
+    };
+    flat::InAutomationsMark::create(to, &args)
+}
+
 pub(crate) fn in_automations_removed_on<'a>(
     to: &mut To<'a>,
     from: &phone_automations::RemovedOn,
@@ -39707,7 +39900,10 @@ pub(crate) fn in_automations_facts<'a>(
             }
         },
         notes_same: last_notes.is_some_and(|last| std::sync::Arc::ptr_eq(its_notes, last)),
-        empty: its_empty.as_ref().map(|it| in_automations_empty(it)),
+        empty: match its_empty {
+            Some(it) => Some(in_automations_empty(to, it)),
+            None => None,
+        },
     };
     flat::InAutomationsFacts::create(to, &args)
 }
@@ -39719,21 +39915,27 @@ pub(crate) fn in_automations_head<'a>(
 ) -> WIPOffset<flat::InAutomationsHead<'a>> {
     let mut args = flat::InAutomationsHeadArgs::default();
     match from {
-        phone_automations::Head::Groups {
-            removed: its_removed,
-        } => {
-            args.variant = flat::InAutomationsHeadVariant::Groups;
-            args.removed = *its_removed;
-        }
-        phone_automations::Head::Group(its_group_card) => {
-            args.variant = flat::InAutomationsHeadVariant::Group;
-            args.group_card = match its_group_card {
-                Some(it) => Some(in_automations_group_card(to, (&**it))),
+        phone_automations::Head::All { links: its_links } => {
+            args.variant = flat::InAutomationsHeadVariant::All;
+            args.links = match its_links {
+                Some(it) => Some(in_automations_links(to, it)),
                 None => None,
             };
         }
-        phone_automations::Head::Templates => {
+        phone_automations::Head::Kind(its_kind_head) => {
+            args.variant = flat::InAutomationsHeadVariant::Kind;
+            args.kind_head = match its_kind_head {
+                Some(it) => Some(in_automations_kind_head(to, (&**it))),
+                None => None,
+            };
+        }
+        phone_automations::Head::Paused { title: its_title } => {
+            args.variant = flat::InAutomationsHeadVariant::Paused;
+            args.title = Some(in_sentences_sentence(to, its_title));
+        }
+        phone_automations::Head::Templates { title: its_title } => {
             args.variant = flat::InAutomationsHeadVariant::Templates;
+            args.title = Some(in_sentences_sentence(to, its_title));
         }
         phone_automations::Head::Template(its_template_page) => {
             args.variant = flat::InAutomationsHeadVariant::Template;
@@ -39761,11 +39963,70 @@ pub(crate) fn in_automations_head<'a>(
             };
             args.template_page_same = matches!((its_template_page, last_template_page), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other));
         }
-        phone_automations::Head::Removed => {
+        phone_automations::Head::Removed { title: its_title } => {
             args.variant = flat::InAutomationsHeadVariant::Removed;
+            args.title = Some(in_sentences_sentence(to, its_title));
         }
     }
     flat::InAutomationsHead::create(to, &args)
+}
+
+pub(crate) fn in_automations_links<'a>(
+    to: &mut To<'a>,
+    from: &phone_automations::Links,
+) -> WIPOffset<flat::InAutomationsLinks<'a>> {
+    let phone_automations::Links {
+        paused: its_paused,
+        removed: its_removed,
+        can_set_up: its_can_set_up,
+    } = from;
+    let args = flat::InAutomationsLinksArgs {
+        paused: match its_paused {
+            Some(it) => Some(in_automations_paused_link(to, it)),
+            None => None,
+        },
+        removed: match its_removed {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        can_set_up: Some(in_sentences_sentence(to, its_can_set_up)),
+    };
+    flat::InAutomationsLinks::create(to, &args)
+}
+
+pub(crate) fn in_automations_paused_link<'a>(
+    to: &mut To<'a>,
+    from: &phone_automations::PausedLink,
+) -> WIPOffset<flat::InAutomationsPausedLink<'a>> {
+    let phone_automations::PausedLink {
+        label: its_label,
+        count: its_count,
+    } = from;
+    let args = flat::InAutomationsPausedLinkArgs {
+        label: Some(in_sentences_sentence(to, its_label)),
+        count: *its_count,
+    };
+    flat::InAutomationsPausedLink::create(to, &args)
+}
+
+pub(crate) fn in_automations_kind_head<'a>(
+    to: &mut To<'a>,
+    from: &phone_automations::KindHead,
+) -> WIPOffset<flat::InAutomationsKindHead<'a>> {
+    let phone_automations::KindHead {
+        title: its_title,
+        does: its_does,
+        is_whole: its_is_whole,
+    } = from;
+    let args = flat::InAutomationsKindHeadArgs {
+        title: Some(to.create_string((&its_title.0))),
+        does: match its_does {
+            Some(it) => Some(to.create_string((&it.0))),
+            None => None,
+        },
+        is_whole: *its_is_whole,
+    };
+    flat::InAutomationsKindHead::create(to, &args)
 }
 
 pub(crate) fn in_automations_template_page<'a>(
@@ -39776,7 +40037,7 @@ pub(crate) fn in_automations_template_page<'a>(
     let phone_automations::TemplatePage {
         card: its_card,
         asks_for: its_asks_for,
-        groups: its_groups,
+        kind: its_kind,
     } = from;
     let (last_card, last_asks_for) = match last {
         Some(phone_automations::TemplatePage {
@@ -39809,12 +40070,9 @@ pub(crate) fn in_automations_template_page<'a>(
             }
         },
         asks_for_same: last_asks_for.is_some_and(|last| std::sync::Arc::ptr_eq(its_asks_for, last)),
-        groups: if its_groups.is_empty() {
-            None
-        } else {
-            Some(vector(to, its_groups.iter(), |to, it| {
-                in_automations_group_key(to, it)
-            }))
+        kind: match its_kind {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
         },
     };
     flat::InAutomationsTemplatePage::create(to, &args)
@@ -39966,21 +40224,37 @@ pub(crate) fn in_automations_note<'a>(
             args.computer = Some(in_automations_computer_name(to, (&**its_computer)));
             args.count = *its_count;
         }
-        phone_automations::Note::MayReach { count: its_count } => {
-            args.variant = flat::InAutomationsNoteVariant::MayReach;
-            args.count = *its_count;
-        }
     }
     flat::InAutomationsNote::create(to, &args)
 }
 
-pub(crate) fn in_automations_empty(from: &phone_automations::Empty) -> flat::InAutomationsEmpty {
+pub(crate) fn in_automations_empty<'a>(
+    to: &mut To<'a>,
+    from: &phone_automations::Empty,
+) -> WIPOffset<flat::InAutomationsEmpty<'a>> {
+    let mut args = flat::InAutomationsEmptyArgs::default();
     match from {
-        phone_automations::Empty::Reading => flat::InAutomationsEmpty::Reading,
-        phone_automations::Empty::Nothing => flat::InAutomationsEmpty::Nothing,
-        phone_automations::Empty::NoHits => flat::InAutomationsEmpty::NoHits,
-        phone_automations::Empty::NotKnown => flat::InAutomationsEmpty::NotKnown,
+        phone_automations::Empty::Reading => {
+            args.variant = flat::InAutomationsEmptyVariant::Reading;
+        }
+        phone_automations::Empty::Nothing => {
+            args.variant = flat::InAutomationsEmptyVariant::Nothing;
+        }
+        phone_automations::Empty::NothingYet(its_sentence) => {
+            args.variant = flat::InAutomationsEmptyVariant::NothingYet;
+            args.sentence = Some(in_sentences_sentence(to, its_sentence));
+        }
+        phone_automations::Empty::NoHits => {
+            args.variant = flat::InAutomationsEmptyVariant::NoHits;
+        }
+        phone_automations::Empty::Hidden => {
+            args.variant = flat::InAutomationsEmptyVariant::Hidden;
+        }
+        phone_automations::Empty::NotKnown => {
+            args.variant = flat::InAutomationsEmptyVariant::NotKnown;
+        }
     }
+    flat::InAutomationsEmpty::create(to, &args)
 }
 
 pub(crate) fn in_automations_sheet<'a>(
@@ -39996,6 +40270,7 @@ pub(crate) fn in_automations_sheet<'a>(
         ends_with_first_match: its_ends_with_first_match,
         ends_at: its_ends_at,
         keys: its_keys,
+        runs: its_runs,
         kept_by: its_kept_by,
         details: its_details,
         asking: its_asking,
@@ -40043,6 +40318,10 @@ pub(crate) fn in_automations_sheet<'a>(
             }
         },
         keys_same: last_keys.is_some_and(|last| std::sync::Arc::ptr_eq(its_keys, last)),
+        runs: match its_runs {
+            Some(it) => Some(in_automations_runs_in_short(to, it)),
+            None => None,
+        },
         kept_by: match its_kept_by {
             Some(it) => Some(in_automations_kept_by(to, it)),
             None => None,
@@ -40219,6 +40498,47 @@ pub(crate) fn in_automations_key_needed<'a>(
         until: its_until.as_ref().map(|it| *it),
     };
     flat::InAutomationsKeyNeeded::create(to, &args)
+}
+
+pub(crate) fn in_automations_runs_in_short<'a>(
+    to: &mut To<'a>,
+    from: &phone_automations::RunsInShort,
+) -> WIPOffset<flat::InAutomationsRunsInShort<'a>> {
+    let phone_automations::RunsInShort {
+        heading: its_heading,
+        says: its_says,
+    } = from;
+    let args = flat::InAutomationsRunsInShortArgs {
+        heading: Some(in_sentences_sentence(to, its_heading)),
+        says: Some(in_automations_last_runs(to, its_says)),
+    };
+    flat::InAutomationsRunsInShort::create(to, &args)
+}
+
+pub(crate) fn in_automations_last_runs<'a>(
+    to: &mut To<'a>,
+    from: &phone_automations::LastRuns,
+) -> WIPOffset<flat::InAutomationsLastRuns<'a>> {
+    let mut args = flat::InAutomationsLastRunsArgs::default();
+    match from {
+        phone_automations::LastRuns::Never(its_sentence) => {
+            args.variant = flat::InAutomationsLastRunsVariant::Never;
+            args.sentence = Some(in_sentences_sentence(to, its_sentence));
+        }
+        phone_automations::LastRuns::Ran {
+            label: its_label,
+            result: its_result,
+            has_failed: its_has_failed,
+            last_failure: its_last_failure,
+        } => {
+            args.variant = flat::InAutomationsLastRunsVariant::Ran;
+            args.label = Some(in_sentences_sentence(to, its_label));
+            args.result = Some(in_sentences_sentence(to, its_result));
+            args.has_failed = *its_has_failed;
+            args.last_failure = its_last_failure.as_ref().map(|it| *it);
+        }
+    }
+    flat::InAutomationsLastRuns::create(to, &args)
 }
 
 pub(crate) fn in_automations_kept_by<'a>(
@@ -41412,6 +41732,21 @@ pub(crate) fn stand_in<'a>(
     flat::StandIn::create(to, &args)
 }
 
+pub(crate) fn in_features_in_filter<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::InFilter,
+) -> WIPOffset<flat::InFeaturesInFilter<'a>> {
+    let phone_all::InFilter {
+        id: its_id,
+        name: its_name,
+    } = from;
+    let args = flat::InFeaturesInFilterArgs {
+        id: Some(to.create_string(its_id)),
+        name: Some(to.create_string(its_name)),
+    };
+    flat::InFeaturesInFilter::create(to, &args)
+}
+
 pub(crate) fn in_features_review_page<'a>(
     to: &mut To<'a>,
     from: &phone_all::ReviewPage,
@@ -41674,34 +42009,19 @@ pub(crate) fn in_features_held_automation<'a>(
     flat::InFeaturesHeldAutomation::create(to, &args)
 }
 
-pub(crate) fn in_features_held_group<'a>(
+pub(crate) fn in_features_row_explanation<'a>(
     to: &mut To<'a>,
-    from: &phone_all::HeldGroup,
-) -> WIPOffset<flat::InFeaturesHeldGroup<'a>> {
-    let phone_all::HeldGroup {
-        key: its_key,
-        label: its_label,
-    } = from;
-    let args = flat::InFeaturesHeldGroupArgs {
-        key: Some(in_automations_group_key(to, its_key)),
-        label: Some(in_sentences_sentence(to, its_label)),
-    };
-    flat::InFeaturesHeldGroup::create(to, &args)
-}
-
-pub(crate) fn in_features_removed_explanation<'a>(
-    to: &mut To<'a>,
-    from: &phone_all::RemovedExplanation,
-) -> WIPOffset<flat::InFeaturesRemovedExplanation<'a>> {
-    let phone_all::RemovedExplanation {
+    from: &phone_all::RowExplanation,
+) -> WIPOffset<flat::InFeaturesRowExplanation<'a>> {
+    let phone_all::RowExplanation {
         key: its_key,
         trouble: its_trouble,
     } = from;
-    let args = flat::InFeaturesRemovedExplanationArgs {
+    let args = flat::InFeaturesRowExplanationArgs {
         key: Some(in_automations_automation_key(to, its_key)),
         trouble: Some(in_causes_trouble(to, its_trouble)),
     };
-    flat::InFeaturesRemovedExplanation::create(to, &args)
+    flat::InFeaturesRowExplanation::create(to, &args)
 }
 
 pub(crate) fn in_features_project_page<'a>(
@@ -51496,7 +51816,7 @@ pub(crate) fn in_packagewords_computer_says<'a>(
             None
         } else {
             Some(vector(to, its_check.iter(), |to, it| {
-                pair_of_in_sentences_sentence_and_maybe_named1597(to, (&it.0), (&it.1))
+                pair_of_in_sentences_sentence_and_maybe_named1609(to, (&it.0), (&it.1))
             }))
         },
     };
@@ -51544,7 +51864,7 @@ pub(crate) fn in_packagewords_version_says<'a>(
             None => None,
         },
         needed: match its_needed {
-            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1597_in_order(
+            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1609_in_order(
                 to,
                 (&it.0),
                 (&it.1),
@@ -52210,7 +52530,7 @@ pub(crate) fn in_packagewords_plugin_says<'a>(
             None => None,
         },
         changes: match its_changes {
-            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1913_in_order(
+            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1925_in_order(
                 to,
                 (&it.0),
                 (&it.1),
@@ -52315,7 +52635,7 @@ pub(crate) fn in_packagewords_notes_says<'a>(
             None
         } else {
             Some(vector(to, its_versions.iter(), |to, it| {
-                pair_of_in_packagewords_line_and_list_named1598_in_order(to, (&it.0), (&it.1))
+                pair_of_in_packagewords_line_and_list_named1610_in_order(to, (&it.0), (&it.1))
             }))
         },
         missing: match its_missing {
@@ -57370,8 +57690,8 @@ pub(crate) fn in_features_open_hiring<'a>(
 ) -> WIPOffset<flat::InFeaturesOpenHiring<'a>> {
     let mut args = flat::InFeaturesOpenHiringArgs::default();
     match from {
-        phone_all::OpenHiring::Places(its_fonso) => {
-            args.variant = flat::InFeaturesOpenHiringVariant::Places;
+        phone_all::OpenHiring::New(its_fonso) => {
+            args.variant = flat::InFeaturesOpenHiringVariant::New;
             args.fonso = match its_fonso {
                 Some(it) => Some(to.create_string(it.as_str())),
                 None => None,
@@ -57385,16 +57705,8 @@ pub(crate) fn in_features_open_hiring<'a>(
             args.computer = Some(to.create_string(its_computer.as_str()));
             args.question = Some(to.create_string(its_question.as_str()));
         }
-        phone_all::OpenHiring::Hire { key: its_key } => {
-            args.variant = flat::InFeaturesOpenHiringVariant::Hire;
-            args.key = Some(to.create_string(its_key));
-        }
-        phone_all::OpenHiring::Again {
-            computer: its_computer,
-            saved: its_saved,
-        } => {
+        phone_all::OpenHiring::Again { saved: its_saved } => {
             args.variant = flat::InFeaturesOpenHiringVariant::Again;
-            args.computer = Some(to.create_string(its_computer.as_str()));
             args.saved = {
                 let crossing = crate::shown::saved_form(its_saved);
                 Some(to.create_vector(&(&(&crossing).0)[..]))
@@ -58012,12 +58324,12 @@ fn pair_of_in_packagewords_line_and_list_named14_in_order<'a>(
     flat::PairOfInPackagewordsLineAndListNamed14InOrder::create(to, &args)
 }
 
-fn pair_of_in_packagewords_line_and_list_named1598_in_order<'a>(
+fn pair_of_in_packagewords_line_and_list_named1610_in_order<'a>(
     to: &mut To<'a>,
     first: &package_words::Line,
     second: &Vec<phone_install::Prose>,
-) -> WIPOffset<flat::PairOfInPackagewordsLineAndListNamed1598InOrder<'a>> {
-    let args = flat::PairOfInPackagewordsLineAndListNamed1598InOrderArgs {
+) -> WIPOffset<flat::PairOfInPackagewordsLineAndListNamed1610InOrder<'a>> {
+    let args = flat::PairOfInPackagewordsLineAndListNamed1610InOrderArgs {
         first: Some(in_packagewords_line(to, first)),
         second: if second.is_empty() {
             None
@@ -58025,7 +58337,7 @@ fn pair_of_in_packagewords_line_and_list_named1598_in_order<'a>(
             Some(vector(to, second.iter(), |to, it| in_install_prose(to, it)))
         },
     };
-    flat::PairOfInPackagewordsLineAndListNamed1598InOrder::create(to, &args)
+    flat::PairOfInPackagewordsLineAndListNamed1610InOrder::create(to, &args)
 }
 
 fn pair_of_in_sentences_sentence_and_in_sentences_sentence<'a>(
@@ -58058,12 +58370,12 @@ fn pair_of_in_sentences_sentence_and_list_named14_in_order<'a>(
     flat::PairOfInSentencesSentenceAndListNamed14InOrder::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_list_named1597_in_order<'a>(
+fn pair_of_in_sentences_sentence_and_list_named1609_in_order<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Vec<package_words::Line>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1597InOrder<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndListNamed1597InOrderArgs {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1609InOrder<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndListNamed1609InOrderArgs {
         first: Some(in_sentences_sentence(to, first)),
         second: if second.is_empty() {
             None
@@ -58073,15 +58385,15 @@ fn pair_of_in_sentences_sentence_and_list_named1597_in_order<'a>(
             }))
         },
     };
-    flat::PairOfInSentencesSentenceAndListNamed1597InOrder::create(to, &args)
+    flat::PairOfInSentencesSentenceAndListNamed1609InOrder::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_list_named1913_in_order<'a>(
+fn pair_of_in_sentences_sentence_and_list_named1925_in_order<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Vec<package_words::install::ChangeSays>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1913InOrder<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndListNamed1913InOrderArgs {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1925InOrder<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndListNamed1925InOrderArgs {
         first: Some(in_sentences_sentence(to, first)),
         second: if second.is_empty() {
             None
@@ -58091,7 +58403,7 @@ fn pair_of_in_sentences_sentence_and_list_named1913_in_order<'a>(
             }))
         },
     };
-    flat::PairOfInSentencesSentenceAndListNamed1913InOrder::create(to, &args)
+    flat::PairOfInSentencesSentenceAndListNamed1925InOrder::create(to, &args)
 }
 
 fn pair_of_in_sentences_sentence_and_maybe_named14<'a>(
@@ -58109,19 +58421,19 @@ fn pair_of_in_sentences_sentence_and_maybe_named14<'a>(
     flat::PairOfInSentencesSentenceAndMaybeNamed14::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_maybe_named1597<'a>(
+fn pair_of_in_sentences_sentence_and_maybe_named1609<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Option<package_words::Line>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndMaybeNamed1597<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndMaybeNamed1597Args {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndMaybeNamed1609<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndMaybeNamed1609Args {
         first: Some(in_sentences_sentence(to, first)),
         second: match second {
             Some(it) => Some(in_packagewords_line(to, it)),
             None => None,
         },
     };
-    flat::PairOfInSentencesSentenceAndMaybeNamed1597::create(to, &args)
+    flat::PairOfInSentencesSentenceAndMaybeNamed1609::create(to, &args)
 }
 
 fn pair_of_in_setup_model_and_in_setup_model<'a>(

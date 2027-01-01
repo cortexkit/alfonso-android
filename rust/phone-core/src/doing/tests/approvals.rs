@@ -152,10 +152,13 @@ fn approval_phone_speech_changes_only_the_wording() {
     assert!(bench.doing.has_news(&View::Approval));
     let (after, named) = shown(&mut bench);
     assert_eq!(before, after);
-    assert_eq!(
-        neutral, named,
-        "a card that checks but doesn't sign has no device-specific option wording"
-    );
+    // Once the phone's check is known, its sign stands on the button, and the line that asks for the check goes. Nothing else changes.
+    assert!(neutral.options.iter().any(|option| option.hint.is_some()));
+    let mut without = neutral.clone();
+    for option in &mut without.options {
+        option.hint = None;
+    }
+    assert_eq!(without, named);
     assert!(
         bench
             .doing

@@ -45,7 +45,7 @@ import kotlin.math.roundToInt
 /**
  * The picture of a Fonso.
  *
- * @property file the name of its finished picture, without a folder. Without one there's a quiet circle.
+ * @property file the name of its finished picture, without a folder. Without one, and until it was read, there's a quiet circle.
  * @property color the Fonso's color as 0xffrrggbb, if it's known.
  */
 @Immutable
@@ -199,10 +199,8 @@ internal fun FaceIn(of: FaceOf, modifier: Modifier, whose: String?, meanwhile: F
             // Read while drawing: a picture that arrives draws its own place anew and nothing else.
             val image = picture?.value ?: before.image.takeIf { of.file != null } ?: smaller?.value
             before.image = image
-            if (image == null) {
-                if (of.file == null) drawCircle(of.color?.let { Color(it).copy(alpha = 0.25f) } ?: quiet)
-                return@drawBehind
-            }
+            // Also while the picture is read, and when it can't be: an empty place looks as if something were missing on the page.
+            if (image == null) return@drawBehind drawCircle(of.color?.let { Color(it).copy(alpha = 0.25f) } ?: quiet)
             // As high or as wide as the place, and never torn out of its shape.
             val scale = minOf(this.size.width / image.width, this.size.height / image.height)
             val wide = (image.width * scale).roundToInt()

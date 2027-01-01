@@ -42,6 +42,17 @@ pub(super) struct Reviews {
     has_lost_one: bool,
 }
 
+impl Reviews {
+    /// The computers whose review has a card on the page.
+    pub(super) fn with_card(&self) -> Vec<ComputerKey> {
+        let is_there = |one: &One| matches!(one.rules.page().status, Status::Pending(_));
+        (self.by_computer.iter())
+            .filter(|(_, one)| is_there(one))
+            .map(|(key, _)| key.clone())
+            .collect()
+    }
+}
+
 #[derive(Debug)]
 pub(super) struct One {
     computer: ComputerId,

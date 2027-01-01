@@ -40,6 +40,8 @@ pub enum Event<O, I> {
     Opened(PageNumber, O),
     /// The person has done something on the open page.
     Input(PageNumber, I),
+    /// A durable transcript for this form. It can be replayed after Android restores an older snapshot; insert each recording only once.
+    Said(PageNumber, String, Said),
     /// The page was closed: by the person, by another one of this feature, or by [`Order::Ends`]. What was asked for it is still under
     /// way, and it's up to the feature to [forget](Order::Forget) it.
     Closed(PageNumber),
@@ -77,6 +79,36 @@ pub enum Event<O, I> {
     Locked,
     /// The moment has come that [`wake_at`](crate::Feature::wake_at) has named.
     Wakes,
+}
+
+/// Spoken words, without their audio. A restored form receives no cursor and inserts at the end of the field.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Said {
+    /// The stable recording ID, for remembering which words are already in the snapshot.
+    pub recording: String,
+    /// The transcript.
+    pub words: String,
+    /// A position in UTF-16 units, only in the core that recorded it.
+    pub cursor: Option<usize>,
+}
+
+impl fmt::Debug for Said {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Said").finish_non_exhaustive()
+    }
+}
+
+/// One field owned by a form, even when there is no computer yet to take its speech.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SpokenField {
+    /// A name chosen by the feature that stays the same across app versions.
+    pub name: String,
+    /// The random ID of the form, the same in every snapshot of it.
+    pub form: String,
+    /// The computer and Fonso for a new recording. Existing recordings keep their original computer.
+    pub speaker: Option<(ComputerKey, FonsoId)>,
+    /// The field's text number, not its cursor or selection.
+    pub edition: u32,
 }
 
 /// What was kept under a key.
@@ -390,6 +422,9 @@ pub enum Order<O, P> {
     /// in this order, before those of the pages below, and come in the facts, see [`Facts::face`](crate::Facts::face). So give the list again when the
     /// page shows others, and not with each page.
     Portraits(PageNumber, Vec<Portrait>),
+    /// The whole list of dictation fields on this page. Removing one (or ending the page) deletes its recordings.
+    /// Declare the fields when a restored form opens, even if no computer is known yet. The core will then know which recordings to keep.
+    Dictates(PageNumber, Vec<SpokenField>),
     /// The page is over, for a reason that lies in the thing itself. It can have a last word for the screen, as a page. When the person
     /// can still read something on it, don't end it: they close it.
     Ends(PageNumber, Option<P>),

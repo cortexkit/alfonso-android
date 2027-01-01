@@ -19,6 +19,7 @@ import io.cortexkit.alfonso.bridge.automations.LastRun
 import io.cortexkit.alfonso.bridge.automations.Makers
 import io.cortexkit.alfonso.bridge.automations.Name
 import io.cortexkit.alfonso.bridge.automations.NamePart
+import io.cortexkit.alfonso.bridge.automations.Need
 import io.cortexkit.alfonso.bridge.automations.Offer
 import io.cortexkit.alfonso.bridge.automations.Outcome as FlowOutcome
 import io.cortexkit.alfonso.bridge.automations.ParamKind
@@ -28,6 +29,7 @@ import io.cortexkit.alfonso.bridge.automations.Reaches
 import io.cortexkit.alfonso.bridge.automations.Sheet as OneFlowSheet
 import io.cortexkit.alfonso.bridge.automations.Standing as FlowStanding
 import io.cortexkit.alfonso.bridge.automations.TheirWords
+import io.cortexkit.alfonso.bridge.automations.Update
 import io.cortexkit.alfonso.bridge.budgets.Amount as Spent
 import io.cortexkit.alfonso.bridge.budgets.Amounts
 import io.cortexkit.alfonso.bridge.budgets.AtLimit
@@ -157,7 +159,7 @@ class FeatureWordsTest {
     private fun name(before: String, moment: String) = Name(listOf(NamePart.Text(TheirWords(before)), NamePart.At(at(moment))))
 
     private fun card(standing: FlowStanding, reaches: Reaches = Reaches.Fonso(FonsoId("j")), lastRun: LastRun? = null) = FlowCard(
-        AutomationKey(ComputerKey("k"), "f"), null, name("Remind Juniper at ", "2026-12-24T18:00:00Z"), null, null, emptyList(), reaches, installedBy = null, installerName = null, standing, false, 3,
+        AutomationKey(ComputerKey("k"), "f"), null, name("Remind Juniper at ", "2026-12-24T18:00:00Z"), null, null, emptyList(), reaches, fonso = null, installedBy = null, installerName = null, standing, 3,
         lastRun, null, null, Offer(false, false, false), null,
     )
 
@@ -171,7 +173,7 @@ class FeatureWordsTest {
         assertEquals("Remind Juniper at 09:00 on 27 Dec", called("2026-12-27T09:00:00Z"))
         assertEquals("An automation", Finished.text(flows.name(Name(listOf(NamePart.Text(TheirWords(" \n")))), now)))
         val question = examples.flowQuestion!!.copy(name = name("Remind Juniper at ", "2026-12-24T18:00:00Z"), computer = home, forEveryFonso = false)
-        assertEquals("Uninstall “Remind Juniper at 18:00”? | It stops running on home-pc. Its history stays.", Finished.text(flows.question(question, now)))
+        assertEquals("Remove “Remind Juniper at 18:00”? | It stops running on home-pc. Its history stays.", Finished.text(flows.question(question, now)))
     }
 
     @Test
@@ -191,9 +193,40 @@ class FeatureWordsTest {
     }
 
     @Test
+    fun `why a flow needs the person, with the time only where it helps`() {
+        fun need(need: Need, card: FlowCard) = flows.need(card, need, now)
+        fun failed(ago: Long) = need(Need.RunFailed, card(FlowStanding.LastRunFailed, lastRun = LastRun(now - ago, FlowOutcome.Failed)))
+        assertEquals("Failed 3 min ago.", Finished.text(failed(3 * MINUTE)))
+        assertEquals("Failed at 12:06.", Finished.text(failed(2 * HOUR)))
+        assertEquals("Failed 3 d ago.", Finished.text(failed(3 * DAY)))
+        // The words change by themselves, so a screen has to know when.
+        assertTrue(failed(3 * MINUTE).changesAt!! <= now + MINUTE)
+        val runs = card(FlowStanding.Running)
+        assertEquals("An update is waiting for approval.", Finished.text(need(Need.UpdateApproval, runs.copy(update = Update.WaitsForApproval(3)))))
+        assertEquals("An update needs a key from the vault.", Finished.text(need(Need.Key, runs.copy(update = Update.NeedsKey(3)))))
+        assertEquals("Waiting for key access", Finished.text(need(Need.Key, card(FlowStanding.WaitsForKey))))
+        assertEquals("Needs your decision", Finished.text(need(Need.Decision, card(FlowStanding.NeedsReconciling))))
+        assertEquals("Turned off", Finished.text(need(Need.StoppedByComputer, card(FlowStanding.Paused(null)))))
+    }
+
+    @Test
+    fun `the state and the last run of a flow stand in one line`() {
+        fun line(standing: FlowStanding, ago: Long) = Finished.text(flows.inShort(card(standing, lastRun = LastRun(now - ago, FlowOutcome.Failed)), now))
+        assertEquals("Running · last run 2 min ago", line(FlowStanding.Running, 2 * MINUTE))
+        assertEquals("Last run failed · 2 min ago", line(FlowStanding.LastRunFailed, 2 * MINUTE))
+        assertEquals("Paused", Finished.text(flows.inShort(card(FlowStanding.Paused(null)), now)))
+    }
+
+    @Test
+    fun `how old the list is stands there only when it is old`() {
+        assertNull(flows.checked(now - 10 * MINUTE + 1, now))
+        assertEquals("Checked 10 min ago", Finished.text(flows.checked(now - 10 * MINUTE, now)!!))
+    }
+
+    @Test
     fun `after a move a flow says how it stands and why`() {
         fun sheet(standing: FlowStanding) = OneFlowSheet(
-            card(standing), home, CameFrom.NotKnown, Fires(FiresOn.AsItSays, null), false, null, emptyList(), null, FlowDetails.NotYet, null,
+            card(standing), home, CameFrom.NotKnown, Fires(FiresOn.AsItSays, null), false, null, emptyList(), null, null, FlowDetails.NotYet, null,
         )
         val says = TheirWords("Its key is not kept on this computer yet. Allow it on Studio to let it run.")
         for (standing in listOf(FlowStanding.AfterMove(says), FlowStanding.Paused(by = null))) {
@@ -460,8 +493,8 @@ class FeatureWordsTest {
     @Test
     fun `short words are short`() {
         val most = mapOf(
-            "flow_pause" to 12, "flow_resume" to 12, "flow_uninstall" to 12, "flow_uninstalling" to 14, "flows_title" to 12, "flows_templates" to 10,
-            "flows_filter_failed" to 12, "budget_mark_refuses" to 14, "budget_mark_asks" to 14, "open_card" to 14, "budget_today" to 12,
+            "flow_pause" to 12, "flow_resume" to 12, "flow_remove" to 12, "flow_remove_yes" to 12, "flow_removing" to 14, "flows_title" to 12,
+            "budget_mark_refuses" to 14, "budget_mark_asks" to 14, "open_card" to 14, "budget_today" to 12,
             "budget_this_month" to 12, "budget_month" to 9, "secret_kind_key" to 12, "secret_kind_login" to 12,
             "secret_kind_sudo" to 18, "secret_save" to 10, "sign_in_save" to 10, "quota_hold" to 24, "quota_hold_again" to 24, "verify_approve" to 10,
             "verify_scroll" to 30, "verify_close_without" to 30, "history_allowed_now" to 14, "history_title" to 14, "history_all_fonsos" to 14,

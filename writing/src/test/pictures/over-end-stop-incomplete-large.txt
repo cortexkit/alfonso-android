@@ -1,6 +1,7 @@
-sheet “Stop everything”  14,170 332x535.7
-heading “Stop everything  Agent Coordination”  30,184 300x74
-    30,184 300x74 in 2 lines Stop everything  Agent Coordination
+sheet “Stop everything”  14,172.3 332x533.3
+heading “Stop everything, Agent Coordination”  30,186.3 215x71.7
+    30,186.3 197.7x37 Stop everything
+    30,223.3 215x34.7 Agent Coordination
 text “Stopped, but something may still be running.”, is said when it changes  30,267 300x136
     68,278 250x114 in 3 lines Stopped, but something may still be running.
 text “Stopped, 3”  30,415 143x72.7

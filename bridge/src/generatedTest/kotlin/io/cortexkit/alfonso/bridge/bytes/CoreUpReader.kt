@@ -414,6 +414,7 @@ internal class CoreUpReader(private val all: UpReader) {
             document = all.notes.inNotesDocument(from.document(writingFieldNoteDocument)),
             field = all.notes.inNotesField(from.noteField(writingFieldNoteNoteField)),
         )
+        FlatWritingFieldVariant.Feature -> WritingField.Feature(feature = from.feature(), form = from.form(), name = from.name())
         else -> throw BadBytes("WritingField $variant")
     }
 

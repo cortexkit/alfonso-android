@@ -128,6 +128,8 @@
 # restore-words  the app's words for that
 # key-edit      changing the websites of a saved key, or the key itself: the draft, what is sent, how it ends and the words, without
 #               connection, clock, thread or file, and without the key
+# new-fonso     what stands in the lists in which a person picks the project and the workspace of a new Fonso, with the search, without
+#               connection or state
 # link-words    whether a link's words name another site than the web page its address leads to, without state, connection or file
 #
 # All but phone-jni are ordinary Rust. They build and are tested on any computer, without Android.
@@ -163,47 +165,49 @@ jni = "=0.22.5"
 libc = "0.2"
 # The rules that the three apps share have a repository of their own. All crates from there name one commit: with two, one type would
 # be two. scripts/rules-from-disk.sh tries a change before it's there.
-alfonso-chat = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-computer-devices = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-devices-page = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-review-news = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-model-change = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-approval-standing = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-approval-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-automation-review = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-card-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-cause-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-chat-files = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-chat-files-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-chat-outbox = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-chat-own = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-chat-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-key-edit = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-link-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-outbox-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-package-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-permission-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-phone-approval = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-phone-approval-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-phone-catalog = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-phone-folders = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-phone-history = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-phone-install = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-phone-restore = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-phone-merge = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-phone-permissions = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-phone-project = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-phone-worker = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-remove-computer = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-restore-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-service-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-sentences = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-signed-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-speech-hints = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-tick-list = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
-upload-pieces = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "85169459ed8b9e6725af077db97b5e86a8d52b28" }
+alfonso-chat = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+approval-standing = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+approval-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+automation-review = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+automations-page = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+card-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+cause-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+chat-files = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+chat-files-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+chat-outbox = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+chat-own = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+chat-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+computer-devices = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+devices-page = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+key-edit = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+link-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+model-change = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+new-fonso = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+outbox-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+package-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+permission-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+phone-approval = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+phone-approval-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+phone-catalog = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+phone-folders = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+phone-history = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+phone-install = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+phone-merge = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+phone-permissions = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+phone-project = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+phone-restore = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+phone-signed = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+phone-signed-fakes = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+phone-worker = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+remove-computer = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+restore-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+review-news = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+sentences = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+service-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+signed-answers = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+speech-hints = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+tick-list = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
+upload-pieces = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "5fffb1b2b4c1dc73d6c6b5c96e8f48107f5716d2" }
 # Reads code in 80 languages. It's no crate on crates.io. The commit is the one that the diagrams are drawn with, too
 # (diagram/rust/Cargo.toml), so that nobody has to look after two.
 rune-highlights = { git = "https://github.com/cortexkit/rune.git", rev = "dd427b5145a846a42d254faba550c169150fe6b4" }

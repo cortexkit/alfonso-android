@@ -119,6 +119,13 @@ class QuestionTest : ScreenTest() {
     }
 
     @Test
+    fun `where an answer is chosen, the button for the own words doesn't ask to choose one`() =
+        screen({ Shown(page(Answering.Plain(options.map { it.copy(isChosen = it == options[0]) }, field()))) }) {
+            to("Type an answer first.")
+            onNodeWithText("Choose an answer first.").assertDoesNotExist()
+        }
+
+    @Test
     fun `everything that can stand above the answer`() = looks("question-marks") {
         val attachments = listOf(
             Attachment("Map of the walk", AttachmentKind.Artifact, null, null, null, Opens.Artifact("m"), null), Attachment("ramp.jpg", AttachmentKind.File, "image/jpeg", 90_000, 800L to 600L, Opens.Inline(1), null),

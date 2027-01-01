@@ -108,6 +108,7 @@ pub(crate) fn in_sentences_time_form(
     Ok(match from {
         flat::InSentencesTimeForm::Moment => sentences::TimeForm::Moment,
         flat::InSentencesTimeForm::Day => sentences::TimeForm::Day,
+        flat::InSentencesTimeForm::Clock => sentences::TimeForm::Clock,
         flat::InSentencesTimeForm::Left => sentences::TimeForm::Left,
         _ => return Err(Malformed),
     })
@@ -954,6 +955,11 @@ pub(crate) fn writing_field(
             in_notes_document(from.document().ok_or(Malformed)?)?,
             in_notes_field(from.note_field().ok_or(Malformed)?)?,
         ),
+        flat::WritingFieldVariant::Feature => phone_core::WritingField::Feature {
+            feature: from.feature().ok_or(Malformed)?.into(),
+            form: from.form().ok_or(Malformed)?.into(),
+            name: from.name().ok_or(Malformed)?.into(),
+        },
         _ => return Err(Malformed),
     })
 }
@@ -1396,6 +1402,16 @@ pub(crate) fn in_hiring_persona_preview(
     })
 }
 
+pub(crate) fn in_features_picker(
+    from: flat::InFeaturesPicker,
+) -> Result<phone_all::Picker, Malformed> {
+    Ok(match from {
+        flat::InFeaturesPicker::Project => phone_all::Picker::Project,
+        flat::InFeaturesPicker::Workspace => phone_all::Picker::Workspace,
+        _ => return Err(Malformed),
+    })
+}
+
 pub(crate) fn in_setup_place(from: flat::InSetupPlace) -> Result<phone_setup::Place, Malformed> {
     Ok(match from {
         flat::InSetupPlace::Team => phone_setup::Place::Team,
@@ -1458,13 +1474,17 @@ pub(crate) fn in_automations_view(
     from: flat::InAutomationsView<'_>,
 ) -> Result<phone_automations::View, Malformed> {
     Ok(match from.variant() {
-        flat::InAutomationsViewVariant::Groups => phone_automations::View::Groups {
+        flat::InAutomationsViewVariant::All => phone_automations::View::All {
             search: from.search().ok_or(Malformed)?.into(),
             filter: in_automations_filter(from.filter().ok_or(Malformed)?)?,
         },
-        flat::InAutomationsViewVariant::Group => phone_automations::View::Group(
-            in_automations_group_key(from.group().ok_or(Malformed)?)?,
-        ),
+        flat::InAutomationsViewVariant::Kind => phone_automations::View::Kind {
+            id: from.id().ok_or(Malformed)?.into(),
+            filter: in_automations_filter(from.filter().ok_or(Malformed)?)?,
+        },
+        flat::InAutomationsViewVariant::Paused => phone_automations::View::Paused {
+            filter: in_automations_filter(from.filter().ok_or(Malformed)?)?,
+        },
         flat::InAutomationsViewVariant::Templates => phone_automations::View::Templates {
             search: from.search().ok_or(Malformed)?.into(),
         },
@@ -1480,41 +1500,20 @@ pub(crate) fn in_automations_filter(
     from: flat::InAutomationsFilter<'_>,
 ) -> Result<phone_automations::Filter, Malformed> {
     Ok(phone_automations::Filter {
-        which: in_automations_which(from.which())?,
-        fonso: match from.fonso() {
-            Some(it) => Some(it.into()),
-            None => None,
+        fonsos: match from.fonsos() {
+            Some(it) => it
+                .iter()
+                .map(|it| Ok(it.into()))
+                .collect::<Result<_, Malformed>>()?,
+            None => Default::default(),
         },
-    })
-}
-
-pub(crate) fn in_automations_which(
-    from: flat::InAutomationsWhich,
-) -> Result<phone_automations::Which, Malformed> {
-    Ok(match from {
-        flat::InAutomationsWhich::All => phone_automations::Which::All,
-        flat::InAutomationsWhich::Running => phone_automations::Which::Running,
-        flat::InAutomationsWhich::Paused => phone_automations::Which::Paused,
-        flat::InAutomationsWhich::Failed => phone_automations::Which::Failed,
-        _ => return Err(Malformed),
-    })
-}
-
-pub(crate) fn in_automations_group_key(
-    from: flat::InAutomationsGroupKey<'_>,
-) -> Result<phone_automations::GroupKey, Malformed> {
-    Ok(match from.variant() {
-        flat::InAutomationsGroupKeyVariant::Persona => phone_automations::GroupKey::Persona {
-            id: from.id().ok_or(Malformed)?.into(),
-            package: from.package_it().ok_or(Malformed)?.into(),
+        workspaces: match from.workspaces() {
+            Some(it) => it
+                .iter()
+                .map(|it| Ok(it.into()))
+                .collect::<Result<_, Malformed>>()?,
+            None => Default::default(),
         },
-        flat::InAutomationsGroupKeyVariant::Template => {
-            phone_automations::GroupKey::Template(from.template().ok_or(Malformed)?.into())
-        }
-        flat::InAutomationsGroupKeyVariant::Single => phone_automations::GroupKey::Single(
-            in_automations_automation_key(from.automation().ok_or(Malformed)?)?,
-        ),
-        _ => return Err(Malformed),
     })
 }
 
@@ -2226,21 +2225,15 @@ pub(crate) fn in_features_open_hiring(
     from: flat::InFeaturesOpenHiring<'_>,
 ) -> Result<phone_all::OpenHiring, Malformed> {
     Ok(match from.variant() {
-        flat::InFeaturesOpenHiringVariant::Places => {
-            phone_all::OpenHiring::Places(match from.fonso() {
-                Some(it) => Some(it.into()),
-                None => None,
-            })
-        }
+        flat::InFeaturesOpenHiringVariant::New => phone_all::OpenHiring::New(match from.fonso() {
+            Some(it) => Some(it.into()),
+            None => None,
+        }),
         flat::InFeaturesOpenHiringVariant::ChangeFirst => phone_all::OpenHiring::ChangeFirst {
             computer: from.computer().ok_or(Malformed)?.into(),
             question: from.question().ok_or(Malformed)?.into(),
         },
-        flat::InFeaturesOpenHiringVariant::Hire => phone_all::OpenHiring::Hire {
-            key: from.key().ok_or(Malformed)?.into(),
-        },
         flat::InFeaturesOpenHiringVariant::Again => phone_all::OpenHiring::Again {
-            computer: from.computer().ok_or(Malformed)?.into(),
             saved: crate::shown::form_again(crate::SavedForm(phone_core::Zeroizing::new(
                 from.saved().ok_or(Malformed)?.bytes().to_vec(),
             ))),
@@ -4275,6 +4268,7 @@ pub(crate) fn on_feature(from: flat::OnFeature<'_>) -> Result<crate::OnFeature, 
             Some(it) => Some(it),
             None => None,
         }),
+        flat::OnFeatureVariant::Restored => crate::OnFeature::Restored,
         _ => return Err(Malformed),
     })
 }
@@ -4822,13 +4816,28 @@ pub(crate) fn in_features_on_hiring(
     from: flat::InFeaturesOnHiring<'_>,
 ) -> Result<phone_all::OnHiring, Malformed> {
     Ok(match from.variant() {
-        flat::InFeaturesOnHiringVariant::Look => phone_all::OnHiring::Look,
-        flat::InFeaturesOnHiringVariant::Choose => phone_all::OnHiring::Choose {
-            computer: from.computer().ok_or(Malformed)?.into(),
-            is_workspace: from.is_workspace(),
-            place: from.place().ok_or(Malformed)?.into(),
+        flat::InFeaturesOnHiringVariant::Look => phone_all::OnHiring::Look(match from.picker() {
+            Some(it) => Some(in_features_picker(it)?),
+            None => None,
+        }),
+        flat::InFeaturesOnHiringVariant::Search => phone_all::OnHiring::Search {
+            text: from.text().ok_or(Malformed)?.into(),
         },
-        flat::InFeaturesOnHiringVariant::ToPlaces => phone_all::OnHiring::ToPlaces,
+        flat::InFeaturesOnHiringVariant::Project => phone_all::OnHiring::Project {
+            id: from.id().ok_or(Malformed)?.into(),
+        },
+        flat::InFeaturesOnHiringVariant::Workspace => phone_all::OnHiring::Workspace {
+            id: match from.workspace_id() {
+                Some(it) => Some(it.into()),
+                None => None,
+            },
+        },
+        flat::InFeaturesOnHiringVariant::WorkspaceHead => phone_all::OnHiring::WorkspaceHead {
+            id: from.id().ok_or(Malformed)?.into(),
+        },
+        flat::InFeaturesOnHiringVariant::Computer => phone_all::OnHiring::Computer {
+            key: from.key().ok_or(Malformed)?.into(),
+        },
         flat::InFeaturesOnHiringVariant::Typed => phone_all::OnHiring::Typed {
             field: in_hiring_field(from.field())?,
             number: from.number(),
@@ -4856,6 +4865,12 @@ pub(crate) fn in_features_on_hiring(
         flat::InFeaturesOnHiringVariant::TryAgain => phone_all::OnHiring::TryAgain,
         flat::InFeaturesOnHiringVariant::Back => phone_all::OnHiring::Back,
         flat::InFeaturesOnHiringVariant::Seen => phone_all::OnHiring::Seen,
+        flat::InFeaturesOnHiringVariant::TryAgainOf => phone_all::OnHiring::TryAgainOf {
+            key: from.key().ok_or(Malformed)?.into(),
+        },
+        flat::InFeaturesOnHiringVariant::SeenOf => phone_all::OnHiring::SeenOf {
+            key: from.key().ok_or(Malformed)?.into(),
+        },
         _ => return Err(Malformed),
     })
 }

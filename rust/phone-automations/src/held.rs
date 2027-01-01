@@ -31,6 +31,10 @@ pub(crate) struct Held {
     /// `None` also if it only repeats the id.
     pub title: Option<TheirWords>,
     pub purpose: Option<TheirWords>,
+    /// The purpose in a few words. An older computer doesn't send it.
+    pub summary: Option<TheirWords>,
+    /// What several automations have in common. An older computer doesn't send it.
+    pub kind: Option<Kind>,
     pub icon: Option<Arc<str>>,
     pub version: Option<i64>,
     pub owner: Option<FonsoId>,
@@ -40,6 +44,8 @@ pub(crate) struct Held {
     pub fires: Fires,
     /// It runs once, at a fixed moment. `Some(None)` if that moment can't be read.
     pub once: Option<Option<Millis>>,
+    /// When it runs, if it does so a single time. One that starts again and again has none, whatever its computer says about its next run.
+    pub runs_once_at: Option<Millis>,
     pub ends_with_first_match: bool,
     pub ends_at: Option<Millis>,
     pub template: Option<Arc<str>>,
@@ -61,6 +67,14 @@ pub(crate) struct Held {
     /// What the computer says can be done. `None` for one of an older version, which doesn't say it.
     pub allowed: Option<Offer>,
     pub restore: Option<Row>,
+}
+
+/// What several automations are, such as "Reminders", in the words of whoever made it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Kind {
+    pub id: Arc<str>,
+    pub title: Option<TheirWords>,
+    pub summary: Option<TheirWords>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -93,9 +107,13 @@ pub(crate) enum Off {
     Moved,
     /// The move has turned it off for another reason. The computer says why, and what helps.
     AfterMove { says: TheirWords },
+    /// It has come to a computer that takes the place of another one, and waits for somebody to resume it there.
+    Replaced,
     /// Its owner has paused it.
     ByOwner,
-    /// Anything else.
+    /// The computer has turned it off by itself, for example because it ran too often.
+    ByComputer,
+    /// The person has paused it, or nobody says who did.
     Other,
 }
 
@@ -103,6 +121,9 @@ pub(crate) enum Off {
 pub(crate) enum Resume {
     Card,
     Key,
+    /// The person has said no.
+    Declined,
+    /// It came to nothing without a word of the person.
     Ended,
 }
 
@@ -111,7 +132,8 @@ fn resume(row: &Members<'_>) -> Option<(Off, Reasons)> {
     let status = match causes[0]["code"].as_str()? {
         "waiting_for_card" => Resume::Card,
         "waiting_for_key" => Resume::Key,
-        "approval_declined" | "approval_expired" | "key_not_granted" => Resume::Ended,
+        "approval_declined" => Resume::Declined,
+        "approval_expired" | "key_not_granted" => Resume::Ended,
         _ => return None,
     };
     Some((Off::Resume(status), Reasons::in_list(&causes)?))
@@ -186,6 +208,7 @@ pub(crate) fn read_members(row: &Members<'_>, id: &Arc<str>) -> Option<Held> {
     let template = row.id("template");
     let (said, written, reminder_note) = params(row, template.as_deref() == Some("remind-at"));
     let (fires, once) = fires(row);
+    let runs_once = (row.object("when")).is_some_and(|when| when.is_false("repeats"));
     let title = words("title", limits::NAME).filter(|title| *title.0 != **id);
     let (off, off_reasons) = if state == State::Disabled
         && let Some((why, causes)) = resume(row)
@@ -209,6 +232,14 @@ pub(crate) fn read_members(row: &Members<'_>, id: &Arc<str>) -> Option<Held> {
         name: row.object("name").and_then(|name| read_name(&name)),
         title,
         purpose: words("purpose", limits::TEXT),
+        summary: words("summary", limits::TEXT),
+        kind: row.object("kind").and_then(|kind| {
+            Some(Kind {
+                id: kind.id("id")?,
+                title: line(&kind, "title", limits::NAME),
+                summary: line(&kind, "summary", limits::TEXT),
+            })
+        }),
         icon: icon(row),
         version: row.number("version"),
         reaches: reaches(row, owner.as_ref()),
@@ -222,6 +253,7 @@ pub(crate) fn read_members(row: &Members<'_>, id: &Arc<str>) -> Option<Held> {
         last_run_reasons: last_run.as_ref().and_then(Members::reasons),
         fires,
         once,
+        runs_once_at: (moment(row, "next_run_at_ms").or(once.flatten())).filter(|_| runs_once),
         ends_with_first_match: is(row, "ends", "first_match"),
         ends_at: moment(row, "expires_at_ms"),
         template,
@@ -270,6 +302,11 @@ impl Held {
             Reaches::Fonso(id) => Some(id),
             _ => None,
         }
+    }
+
+    /// The Fonso that it belongs to: the one that it wakes, and else the one that has it.
+    pub(crate) fn belongs_to(&self) -> Option<&FonsoId> {
+        self.fonso().or(self.owner.as_ref())
     }
 
     /// What an older computer would do, by the rule that the iPhone has for it.
@@ -340,11 +377,21 @@ fn off(row: &Members<'_>) -> Off {
     }
     match why.text("by").as_deref() {
         Some("move") => {
-            line(&why, "reason", limits::TEXT).map_or(Off::Other, |says| Off::AfterMove { says })
+            line(&why, "reason", limits::TEXT).map_or(Off::Replaced, |says| Off::AfterMove { says })
         }
         Some("owner") => Off::ByOwner,
-        _ => Off::Other,
+        // On a replacement computer, `operator` names who may resume the automation, not who paused it.
+        Some("operator") if first_cause(&why).as_deref() == Some("computer_replaced") => {
+            Off::Replaced
+        }
+        Some("operator" | "persona") | None => Off::Other,
+        Some(_) => Off::ByComputer,
     }
+}
+
+fn first_cause(from: &Members<'_>) -> Option<String> {
+    let causes: Value = from.read("causes")?;
+    Some(causes[0]["code"].as_str()?.to_owned())
 }
 
 fn off_reasons(row: &Members<'_>, off: &Off) -> Option<Reasons> {
@@ -352,25 +399,21 @@ fn off_reasons(row: &Members<'_>, off: &Off) -> Option<Reasons> {
     if matches!(off, Off::AfterMove { .. }) {
         return disabled.reasons();
     }
-    if *off != Off::Other {
-        return None;
-    }
     let causes: Value = disabled.read("causes")?;
-    // On replacement, `operator` names who may resume the automation, not who paused it.
-    // Other operator pauses can have the person's own reason, which we must not replace.
-    match disabled.text("by").as_deref() {
-        Some("operator") if causes[0]["code"] == "computer_replaced" => {
-            return Reasons::in_list(&causes);
-        }
-        Some("operator" | "persona") => return None,
-        _ => {}
-    }
-    matches!(
-        causes[0]["code"].as_str(),
-        Some("rate_paused" | "permission_lost" | "approval_expired" | "agent_retired")
-    )
-    .then(|| Reasons::in_list(&causes))
-    .flatten()
+    let is_known = match off {
+        Off::Replaced => causes[0]["code"] == "computer_replaced",
+        // A pause of the person can have their own reason, which we must not replace.
+        Off::ByComputer | Off::Other if !is_by_the_person(&disabled) => matches!(
+            causes[0]["code"].as_str(),
+            Some("rate_paused" | "permission_lost" | "approval_expired" | "agent_retired")
+        ),
+        _ => false,
+    };
+    is_known.then(|| Reasons::in_list(&causes)).flatten()
+}
+
+fn is_by_the_person(disabled: &Members<'_>) -> bool {
+    matches!(disabled.text("by").as_deref(), Some("operator" | "persona"))
 }
 
 fn maker(by: &Members<'_>) -> Option<Maker> {

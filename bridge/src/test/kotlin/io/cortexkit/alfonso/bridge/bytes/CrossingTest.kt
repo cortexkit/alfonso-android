@@ -301,7 +301,7 @@ class CrossingTest {
         assertTrue("$more times more, $anew times anew", more > 30 && anew > 30)
     }
 
-    /** A page of a hire that has no form is opened again as it was opened first. */
+    /** A proposal whose form can't open yet is opened again as it was opened first. */
     @Test
     fun `the form of a hire is opened again with what was filled in`() {
         TestHooks.begin(15)
@@ -309,7 +309,7 @@ class CrossingTest {
             .mapNotNull { (it.feature as? OfFeature.Page)?.page as? FeaturesPage.Hiring }.first { wanted(it.hiringPage.at) }
         val withForm = page { it is HiringAt.Form }
         val without = page { it !is HiringAt.Form }
-        val first = Open.Hiring(OpenHiring.Hire("a hire"))
+        val first = Open.Hiring(OpenHiring.New(null))
         fun nextOpens(page: FeaturesPage): Open {
             val open = OpenFeatures()
             open.forCore(1, OnFeature.Open(first)) {}
@@ -317,7 +317,7 @@ class CrossingTest {
             return (open.forTheNextCore { 2 }.single().second as OnFeature.Open).page
         }
         val form = withForm.hiringPage.at as HiringAt.Form
-        assertEquals(Open.Hiring(OpenHiring.Again(form.computer, form.saved)), nextOpens(withForm))
+        assertEquals(Open.Hiring(OpenHiring.Again(form.saved)), nextOpens(withForm))
         assertEquals(first, nextOpens(without))
     }
 

@@ -161,6 +161,8 @@ pub(crate) struct Work {
     /// What the phone is called: what the person has typed, or else what Android says.
     pub(crate) phone_name: String,
     pub(crate) app_language: phone_feature::causes::Language,
+    /// How often Android has said that the clock or the time zone of the phone is another one.
+    pub(crate) time_changes: u32,
     /// What the app says of its version.
     pub(crate) app_version: String,
     files_folder: PathBuf,
@@ -296,6 +298,7 @@ impl Work {
             decimal_mark: config.decimal_mark,
             phone_name: config.phone.name(),
             app_language: Default::default(),
+            time_changes: 0,
             app_version: config.app_version,
             files_folder: config.files_folder,
             // The store says it.
@@ -524,6 +527,7 @@ impl Work {
         self.look_at_alerts(has_joined, now);
         self.features.begins_a_moment();
         self.look_at_features(now);
+        self.shows_voice_fields();
         let outbox_words = self
             .features
             .outbox_words(self.app_language, !self.has_network());
@@ -2154,6 +2158,7 @@ impl Work {
                 }
             }
             Signal::TimeChanged => {
+                self.time_changes = self.time_changes.wrapping_add(1);
                 self.chatting(|chatting| chatting.time_changed(now));
                 self.input(Input::Tick, now);
                 if let Some(meeting) = &mut self.meeting {

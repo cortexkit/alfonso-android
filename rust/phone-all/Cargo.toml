@@ -10,6 +10,8 @@ publish.workspace = true
 small = ["dep:phone-small"]
 
 [dependencies]
+# For a folder on the page with the person's home folder as `~`, as the chats write it.
+alfonso-chat.workspace = true
 approval-standing.workspace = true
 approval-words.workspace = true
 computer-devices.workspace = true
@@ -21,6 +23,8 @@ cause-words.workspace = true
 # For what kind of key gets a new value.
 key-edit.workspace = true
 model-change.workspace = true
+# For the lists in which the place of a new Fonso is picked.
+new-fonso.workspace = true
 package-words.workspace = true
 permission-words.workspace = true
 phone-artifacts = { path = "../phone-artifacts" }

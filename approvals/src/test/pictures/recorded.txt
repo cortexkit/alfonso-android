@@ -22,7 +22,7 @@ text “Allow interaction with this app?”
 text “Expires in 1 s”
 text “If you don’t answer: “Not now””
 text “TextEdit”
-button “Allow once, with your fingerprint, Allow once, Verify it’s you to approve”
+button “Allow once, with your fingerprint, Allow once”
 button “Not now”
 
 == phone-approval answer-uptime-v1 expired-answer-reply 0
@@ -67,7 +67,7 @@ text “host-flow”
 text “Provider, plexus”
 text “Grant, Read GitHub for cortexkit/basal”
 text “Refused at, 2026-05-01 02:00 CEST”
-button “Check now, with your fingerprint, Check now, Verify it’s you to approve”
+button “Check now, with your fingerprint, Check now”
 button “Keep disabled”
 
 == phone-approval automation-cards-v1-0.99.0 cards 2
@@ -230,9 +230,9 @@ text “host-flow”
 text “Run, 2026-05-01 02:00 CEST”
 text “Call in doubt, mock.post, attempt 1”
 text “Why unknown, The connection closed before a reply came.”
-button “Send the call again, with your fingerprint, Send the call again, Verify it’s you to approve”
-button “Continue as applied, with your fingerprint, Continue as applied, Verify it’s you to approve”
-button “Cancel the run, with your fingerprint, Cancel the run, Verify it’s you to approve”
+button “Send the call again, with your fingerprint, Send the call again”
+button “Continue as applied, with your fingerprint, Continue as applied”
+button “Cancel the run, with your fingerprint, Cancel the run”
 button “Leave it unresolved”
 
 == phone-approval automation-cards-v1-0.99.0 cards 18
@@ -246,9 +246,9 @@ text “host-flow”
 text “Run, 2026-05-01 02:00 CEST”
 text “Call in doubt, mock.post, attempt 1”
 text “Why unknown, The connection closed before a reply came.”
-button “Send the call again, with your fingerprint, Send the call again, Verify it’s you to approve”
-button “Continue as applied, with your fingerprint, Continue as applied, Verify it’s you to approve”
-button “Cancel the run, with your fingerprint, Cancel the run, Verify it’s you to approve”
+button “Send the call again, with your fingerprint, Send the call again”
+button “Continue as applied, with your fingerprint, Continue as applied”
+button “Cancel the run, with your fingerprint, Cancel the run”
 button “Leave it unresolved”
 
 == phone-approval automation-cards-v1-0.99.0 cards 20
@@ -261,7 +261,7 @@ text “If you don’t answer: “Keep disabled””
 text “host-flow”
 text “Disabled at, 2026-05-01 02:00 CEST”
 text “Why disabled, It hit its limit of 1 call per 60-second window in 1 window in a row.”
-button “Re-enable the automation, with your fingerprint, Re-enable the automation, Verify it’s you to approve”
+button “Re-enable the automation, with your fingerprint, Re-enable the automation”
 button “Keep disabled”
 
 == phone-approval automation-cards-v1-0.99.0 cards 22
@@ -279,7 +279,7 @@ text “Text, BUILD FAILED”
 text “Check every, 15 minutes”
 text “Ends, 2026-05-31 02:00 CEST”
 text “Note for the Fonso, Check the build.”
-button “Resume, with your fingerprint, Resume, Verify it’s you to approve”
+button “Resume, with your fingerprint, Resume”
 button “Keep it off”
 
 == phone-approval automation-cards-v1-0.99.0 cards 24
@@ -297,7 +297,7 @@ text “Text, BUILD RUNNING”
 text “Check every, 15 minutes”
 text “Ends, 2026-05-31 02:00 CEST”
 text “Note for the Fonso, Check the build.”
-button “Resume, with your fingerprint, Resume, Verify it’s you to approve”
+button “Resume, with your fingerprint, Resume”
 button “Keep it off”
 
 == phone-approval automation-cards-v1-0.99.0 cards 26
@@ -316,7 +316,7 @@ text “Commit subject contains, Release”
 text “Check every, 1 hour”
 text “Ends, Until stopped”
 text “Note for the Fonso, Tell Ayşe. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter. All settings matter.!!!!!!!!!!!”
-button “Resume, with your fingerprint, Resume, Verify it’s you to approve”
+button “Resume, with your fingerprint, Resume”
 button “Keep it off”
 
 == phone-approval automation-cards-v1-0.99.0 cards 28
@@ -334,7 +334,7 @@ text “Number, 412”
 text “Wake when, merged”
 text “Ends, Until stopped”
 text “Note for the Fonso, Tag the release.”
-button “Resume, with your fingerprint, Resume, Verify it’s you to approve”
+button “Resume, with your fingerprint, Resume”
 button “Keep it off”
 
 == phone-approval automation-cards-v1 cards 6
@@ -2197,7 +2197,7 @@ text “/example/bin/sh”
 text “Shell command”
 text “Why, in ALF’s words”
 text “Show the inventory of the example folder.”
-button “Run once, with your fingerprint, Run once, Verify it’s you to approve”
+button “Run once, with your fingerprint, Run once”
 button “Don't run”
 
 == phone-approval card-check-setting-v1-0.98.0 phone 7
@@ -2230,7 +2230,7 @@ text “Expires in 9 min”
 text “If you don’t answer: “Don't allow””
 text “garden.example”
 text “From Browser and Computer Use”
-button “Allow, with your fingerprint, Allow, Verify it’s you to approve”
+button “Allow, with your fingerprint, Allow”
 button “Don't allow”
 
 == phone-approval card-check-setting-v1 phone 0
@@ -2275,7 +2275,7 @@ text “/example/bin/sh”
 text “Shell command”
 text “Why, in ALF’s words”
 text “Show the inventory of the example folder.”
-button “Run once, with your fingerprint, Run once, Verify it’s you to approve”
+button “Run once, with your fingerprint, Run once”
 button “Don't run”
 
 == phone-approval cerebellum-agent-permission-v1 head-app-control-phone-get 0
@@ -3387,7 +3387,7 @@ heading “Chats for Sky Example, CHATS FOR SKY EXAMPLE”
 box “Garden Club”, off
 text “Choose up to 1”
 text “From Fonsos and Projects”
-button “Approve, with your fingerprint, Approve, Verify it’s you to approve”, Choose at least one calendar first., can't be pressed
+button “Approve, with your fingerprint, Approve”, Choose at least one calendar first., can't be pressed
 button “Decline”
 
 == phone-approval consent-card-picks-v2 cases 9
@@ -3423,7 +3423,7 @@ heading “Chats for Sky Example, CHATS FOR SKY EXAMPLE”
 box “Garden Club”, off
 text “Choose up to 1”
 text “From Fonsos and Projects”
-button “Approve, with your fingerprint, Approve, Verify it’s you to approve”, Choose at least one calendar first., can't be pressed
+button “Approve, with your fingerprint, Approve”, Choose at least one calendar first., can't be pressed
 button “Decline”
 
 == phone-approval consent-card-picks-v2 cases 13
@@ -3782,7 +3782,7 @@ text “Spending Tracker”
 text “$1.00, Daily limit”
 text “$0.00, Spent today”
 text “$2.00, This needs about”
-button “Allow once, with your fingerprint, Allow once, Verify it’s you to approve”
+button “Allow once, with your fingerprint, Allow once”
 button “Don't allow”
 
 == phone-approval consent-requester-astrocyte-card-wait-v1 search-phone-get-withdrawn-reply 0
@@ -3808,7 +3808,7 @@ text “Spending Tracker”
 text “$1.00, Daily limit”
 text “$0.00, Spent today”
 text “$2.00, This needs about”
-button “Allow once, with your fingerprint, Allow once, Verify it’s you to approve”
+button “Allow once, with your fingerprint, Allow once”
 button “Don't allow”
 
 == phone-approval consent-requester-astrocyte-media-v1.3 allowance-exhausted-phone-answer-reply 0
@@ -3843,7 +3843,7 @@ text “Harbour · All generated media, $3.00 a month · $1.12 left”
 text “All Fonsos · Spending limit, $2.00 a day · $0.12 left”
 text “From Spending Tracker”
 text “The provider may charge more than the reserved amount.”
-button “Approve once, with your fingerprint, Approve once, Verify it’s you to approve”
+button “Approve once, with your fingerprint, Approve once”
 button “Decline”
 text “Approve once covers this request only.”
 
@@ -3876,7 +3876,7 @@ text “Why you’re asked, Spending limit”
 text “This request exceeds a spending limit.”
 text “All Fonsos · Spending limit, $1.00 a day · $1.00 left”
 text “From Spending Tracker”
-button “Approve once, with your fingerprint, Approve once, Verify it’s you to approve”
+button “Approve once, with your fingerprint, Approve once”
 button “Decline”
 text “Approve once covers this request only.”
 
@@ -3921,7 +3921,7 @@ text “Why you’re asked, Spending limit”
 text “This request exceeds a spending limit.”
 text “Harbour · Spending limit, $1.00 a day · $1.00 left”
 text “From Spending Tracker”
-button “Approve once, with your fingerprint, Approve once, Verify it’s you to approve”
+button “Approve once, with your fingerprint, Approve once”
 button “Decline”
 text “Approve once covers this request only.”
 
@@ -3953,7 +3953,7 @@ text “$1.80, Reserved”
 text “$0.00, Estimated, price pending”
 text “$8.00, Estimated step cost”
 text “$5.80, Extra for this step only”
-button “Allow once, with your fingerprint, Allow once, Verify it’s you to approve”
+button “Allow once, with your fingerprint, Allow once”
 button “Don't allow”
 
 == phone-approval consent-requester-astrocyte-run-v1 over-phone-answer-reply 0
@@ -3984,7 +3984,7 @@ text “$6.00, Reserved”
 text “$0.00, Estimated, price pending”
 text “$0.08, Estimated step cost”
 text “$1.00, Extra for this run only”
-button “Allow up to $1.00 extra, with your fingerprint, Allow up to $1.00 extra, Verify it’s you to approve”
+button “Allow up to $1.00 extra, with your fingerprint, Allow up to $1.00 extra”
 button “Don't allow”
 
 == phone-approval consent-requester-astrocyte-run-v1 phone-list-reply 2
@@ -4001,7 +4001,7 @@ text “$1.80, Reserved”
 text “$0.00, Estimated, price pending”
 text “$4.00, Estimated step cost”
 text “$5.00, Extra for this run only”
-button “Allow up to $5.00 extra, with your fingerprint, Allow up to $5.00 extra, Verify it’s you to approve”
+button “Allow up to $5.00 extra, with your fingerprint, Allow up to $5.00 extra”
 button “Don't allow”
 
 == phone-approval consent-requester-astrocyte-run-v1 remaining-phone-answer-reply 0
@@ -4062,7 +4062,7 @@ text “Studio”
 text “This computer, Studio, back in your account since 26 December”
 text “Couldn't reach, Laptop, Server”
 text “What can happen, What you took away on another computer meanwhile is allowed on Studio again until that computer is on”
-button “Use them now, with your fingerprint, Use them now, Fonsos on Studio stop asking for what you allowed on all your computers, Verify it’s you to approve”
+button “Use them now, with your fingerprint, Use them now, Fonsos on Studio stop asking for what you allowed on all your computers”
 button “Wait for the others, Fonsos on Studio ask you each time until then”
 
 == phone-approval consent-requester-callosum-v1 yes 3
@@ -4109,7 +4109,7 @@ text “Laptop”
 text “Computer, Laptop”
 text “What it can read, Everything in all your backups, from all your computers”
 text “This computer, Studio keeps backing up as before”
-button “Let it use my backups, with your fingerprint, Let it use my backups, Laptop starts backing up too, and your storage limit then counts for both, Verify it’s you to approve”
+button “Let it use my backups, with your fingerprint, Let it use my backups, Laptop starts backing up too, and your storage limit then counts for both”
 button “Don't allow”
 
 == phone-approval consent-requester-prefrontal-v1-0.98.0 desktop-approval-desktop-answer-reply 0
@@ -4137,7 +4137,7 @@ text “/Users/zoe/modules/key-guard/bin/key-guard, Program”
 text “Your messages, Can read them and change them before the model sees them”
 text “Tool calls, Can stop a tool call before it runs (only bash)”
 text “If it isn't running, Your messages wait”
-button “Allow, with your fingerprint, Allow, Verify it’s you to approve”
+button “Allow, with your fingerprint, Allow”
 button “Don't allow”
 
 == phone-approval consent-requester-prefrontal-v1-0.98.0 replace-phone-list-reply 0
@@ -4152,7 +4152,7 @@ text “/Users/zoe/modules/key-guard/bin/key-guard, Program”
 text “Your messages, Can read them and change them before the model sees them”
 text “Tool calls, Can stop a tool call before it runs (all tools)”
 text “If it isn't running, Your messages wait”
-button “Allow, with your fingerprint, Allow, Verify it’s you to approve”
+button “Allow, with your fingerprint, Allow”
 button “Don't allow”
 
 == phone-approval consent-requester-prefrontal-v1 decline-phone-answer-reply 0
@@ -4872,7 +4872,7 @@ heading “Email · Shown only here, EMAIL · SHOWN ONLY HERE”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, t”
 text “From Service Connections”
 button “Send”
-button “Always allow emails to zoe@example.com, with your fingerprint, Always allow emails to zoe@example.com, Verify it’s you to approve”
+button “Always allow emails to zoe@example.com, with your fingerprint, Always allow emails to zoe@example.com”
 button “Don't send”
 
 == phone-approval gmail-send-card-served-v2 always-allow-phone-answer 0
@@ -5133,7 +5133,7 @@ heading “Email · Shown only here, EMAIL · SHOWN ONLY HERE”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear ”
 text “From Service Connections”
 button “Send”
-button “Always allow emails to zoe@example.com, with your fingerprint, Always allow emails to zoe@example.com, Verify it’s you to approve”
+button “Always allow emails to zoe@example.com, with your fingerprint, Always allow emails to zoe@example.com”
 button “Don't send”
 
 == phone-approval option-presence-v1 phone 4
@@ -5193,7 +5193,7 @@ text “If you don’t answer: “Don't allow””
 text “Cedar Browser”
 text “orchard.example, Site”
 text “From Browser and Computer Use”
-button “Allow once, with your fingerprint, Allow once, Verify it’s you to approve”
+button “Allow once, with your fingerprint, Allow once”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1-0.98.0 consent 6
@@ -5495,7 +5495,7 @@ text “/example/bin/sh”
 text “Shell command”
 text “Why, in Cedar’s words”
 text “List the orchard folder outside the sandbox”
-button “Run once, with your fingerprint, Run once, Verify it’s you to approve”
+button “Run once, with your fingerprint, Run once”
 button “Don't run”
 
 == phone-approval phone-ordinary-cards-v1-0.98.0 sandbox-escape 11
@@ -5704,8 +5704,8 @@ text “If you don’t answer: “Don't allow””
 text “/example/orchard, Folder”
 text “Reason, Change the irrigation configuration”
 text “From Agent Foundational Toolkit”
-button “Allow once, with your fingerprint, Allow once, Verify it’s you to approve”
-button “Always allow changes to /example/orchard/irrigation.conf, with your fingerprint, Always allow changes to /example/orchard/irrigation.conf, Verify it’s you to approve”
+button “Allow once, with your fingerprint, Allow once”
+button “Always allow changes to /example/orchard/irrigation.conf, with your fingerprint, Always allow changes to /example/orchard/irrigation.conf”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1-0.98.0 tool-permission 16
@@ -5891,8 +5891,8 @@ text “Action, Changes files”
 text “/example/orchard/irrigation.conf, Files and folders”
 text “Reason, Change the irrigation configuration”
 text “From Agent Foundational Toolkit”
-button “Allow once, with your fingerprint, Allow once, Verify it’s you to approve”
-button “Always allow changes to irrigation.conf, with your fingerprint, Always allow changes to irrigation.conf, Verify it’s you to approve”
+button “Allow once, with your fingerprint, Allow once”
+button “Always allow changes to irrigation.conf, with your fingerprint, Always allow changes to irrigation.conf”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1.7 tool-permission 16
@@ -6012,7 +6012,7 @@ text “/example/bin/sh”
 text “Shell command”
 text “Why, in Cedar’s words”
 text “List the orchard folder outside the sandbox”
-button “Run once, with your fingerprint, Run once, Verify it’s you to approve”
+button “Run once, with your fingerprint, Run once”
 button “Don't run”
 
 == phone-approval phone-ordinary-cards-v1 sandbox-escape 11
@@ -6201,8 +6201,8 @@ text “Action, Changes files”
 text “/example/orchard/irrigation.conf, Paths”
 text “Reason, Change the irrigation configuration”
 text “From Agent Foundational Toolkit”
-button “Allow once, with your fingerprint, Allow once, Verify it’s you to approve”
-button “Allow for this task, with your fingerprint, Allow for this task, Verify it’s you to approve”
+button “Allow once, with your fingerprint, Allow once”
+button “Allow for this task, with your fingerprint, Allow for this task”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 16
@@ -6319,7 +6319,7 @@ text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
-button “Run once, with your fingerprint, Run once, Verify it’s you to approve”
+button “Run once, with your fingerprint, Run once”
 button “Don't run”
 
 == phone-approval sandbox-escape-v1-0.98.0 cases 2
@@ -6368,7 +6368,7 @@ text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
-button “Run once, with your fingerprint, Run once, Verify it’s you to approve”
+button “Run once, with your fingerprint, Run once”
 button “Don't run”
 
 == phone-approval sandbox-escape-v1-0.98.0 partly-read 1
@@ -6403,7 +6403,7 @@ text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
-button “Run once, with your fingerprint, Run once, Verify it’s you to approve”
+button “Run once, with your fingerprint, Run once”
 button “Don't run”
 
 == phone-approval sandbox-escape-v1.6 development 1
@@ -6523,7 +6523,7 @@ text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
-button “Run once, with your fingerprint, Run once, Verify it’s you to approve”
+button “Run once, with your fingerprint, Run once”
 button “Don't run”
 
 == phone-approval sandbox-escape-v1 cases 2
@@ -6572,7 +6572,7 @@ text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
-button “Run once, with your fingerprint, Run once, Verify it’s you to approve”
+button “Run once, with your fingerprint, Run once”
 button “Don't run”
 
 == phone-approval sandbox-escape-v1 partly-read 1
@@ -6802,7 +6802,7 @@ text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in the Fonso’s words”
 text “Show the inventory report in the example folder.”
-button “Run once, with your fingerprint, Run once, Verify it’s you to approve”
+button “Run once, with your fingerprint, Run once”
 button “Don't run”
 
 == phone-approval session-cards-v1-0.98.0 sandbox-answer-lasting-reply 0
@@ -7485,9 +7485,8 @@ text “Project, C:\Users\zoe\garden”
 text “C:\Program Files\Git\usr\bin\make.exe, Programs”
 box “C:\Users\zoe\garden-spring / \\server\share\garden, Also in this project’s other worktrees”, off
 button “Always allow these programs for this project, with your fingerprint, Always allow these programs for this project”
-text “Verify it’s you to approve”
 text “The Fonso can make these programs run any code, through their options or the project’s build files, with your full access.”
-button “Run once, with your fingerprint, Run once, Verify it’s you to approve”
+button “Run once, with your fingerprint, Run once”
 button “Don't run”
 
 == phone-approval windows-paths-v1-0.98.0 sandbox-escape 2
@@ -7634,9 +7633,8 @@ text “Project, C:\Users\zoe\garden”
 text “C:\Program Files\Git\usr\bin\make.exe, Programs”
 box “C:\Users\zoe\garden-spring / \\server\share\garden, Also in this project’s other worktrees”, off
 button “Always allow these programs for this project, with your fingerprint, Always allow these programs for this project”
-text “Verify it’s you to approve”
 text “The Fonso can make these programs run any code, through their options or the project’s build files, with your full access.”
-button “Run once, with your fingerprint, Run once, Verify it’s you to approve”
+button “Run once, with your fingerprint, Run once”
 button “Don't run”
 
 == phone-approval windows-paths-v1 sandbox-escape 2
@@ -12687,7 +12685,7 @@ text “If you don’t answer: “Don't send””
 text “Gmail”
 text “From Service Connections”
 button “Send”
-button “Always allow, with your fingerprint, @example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send an email with Mail., On Studio · 10000000 and Laptop · 20000000, Verify it’s you to approve”
+button “Always allow, with your fingerprint, @example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send an email with Mail., On Studio · 10000000 and Laptop · 20000000”
 button “Don't send”
 
 == phone-signed option-grant-v1 local-desktop 2
@@ -12700,7 +12698,7 @@ text “If you don’t answer: “Don't send””
 text “Gmail”
 text “From Service Connections”
 button “Send”
-button “Always allow, with your fingerprint, @example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send an email with Gmail., On Studio · 10000000 and Laptop · 20000000, Verify it’s you to approve”
+button “Always allow, with your fingerprint, @example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send an email with Gmail., On Studio · 10000000 and Laptop · 20000000”
 button “Don't send”
 
 == phone-signed option-grant-v1 local-desktop 3
@@ -12867,7 +12865,7 @@ text “If you don’t answer: “Don't send””
 text “Gmail”
 text “From Service Connections”
 button “Send”
-button “Always allow, with your fingerprint, @example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send an email with Gmail., Replaces an earlier permission, On Studio · 10000000 and Laptop · 20000000, Verify it’s you to approve”
+button “Always allow, with your fingerprint, @example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send an email with Gmail., Replaces an earlier permission, On Studio · 10000000 and Laptop · 20000000”
 button “Don't send”
 
 == phone-signed option-grant-v1 local-desktop 22
@@ -12893,7 +12891,7 @@ text “If you don’t answer: “Don't send””
 text “Gmail”
 text “From Service Connections”
 button “Send”
-button “Always allow, with your fingerprint, @example/site-a, @example/site-b, Always allow, Cedar ‹agent-cedar› may send an email with example.com., Cedar ‹agent-cedar› may send an email with example.org., On Studio · 10000000 and Laptop · 20000000, Verify it’s you to approve”
+button “Always allow, with your fingerprint, @example/site-a, @example/site-b, Always allow, Cedar ‹agent-cedar› may send an email with example.com., Cedar ‹agent-cedar› may send an email with example.org., On Studio · 10000000 and Laptop · 20000000”
 button “Don't send”
 
 == phone-signed option-grant-v1 local-desktop 25
@@ -13012,8 +13010,8 @@ text “Expires in 9 min”
 text “If you don’t answer: “Don't send””
 text “Gmail”
 text “From Service Connections”
-button “Send, with your fingerprint, Send, Verify it’s you to approve”
-button “Always allow, with your fingerprint, @example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send an email with Gmail., On Studio · 10000000 and Laptop · 20000000, Verify it’s you to approve”
+button “Send, with your fingerprint, Send”
+button “Always allow, with your fingerprint, @example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send an email with Gmail., On Studio · 10000000 and Laptop · 20000000”
 button “Don't send”
 
 == phone-signed option-grant-v1 tap 10
@@ -14172,5 +14170,5 @@ text “If you don’t answer: “Don't send it””
 text “Recipe box”
 text “Pages, 212”
 text “Copies, 3”
-button “Send it, with your fingerprint, Send it, Verify it’s you to approve”
+button “Send it, with your fingerprint, Send it”
 button “Don't send it”

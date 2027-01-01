@@ -37,7 +37,7 @@ import io.cortexkit.alfonso.words.Line as WordsLine
 import io.cortexkit.alfonso.words.nameOf
 import io.cortexkit.alfonso.words.textsOf
 
-/** The list of the flows, a group, a template, or what was removed: whichever [place] says, and over it the place for a key that a flow waits for. */
+/** The list of the flows, a kind, a template, what is paused or what was removed: whichever [place] says, and over it the place for a key that a flow waits for. */
 @Composable
 internal fun AtFlows(core: Core, navigator: Navigator, open: OpenPages, facts: AppFacts?, place: Destination.Flows, isTop: Boolean) {
     val computers: (ComputerKey) -> ComputerName? = remember(facts?.computers) { { facts?.computers.orEmpty().nameOf(it) } }

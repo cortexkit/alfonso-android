@@ -5,6 +5,7 @@
 use std::time::Duration;
 
 use phone_core::{DepartureNumber, Order, ProofAnswer, Report};
+use phone_net::Line;
 use phone_net::fakes::{FakeComputer, Offer, Reply, Seen};
 use phone_store::DepartureState;
 use serde_json::Value;
@@ -101,8 +102,10 @@ fn each_answer_of_a_computer_has_its_end() {
         let is_over = |report: &&Report| **report == Report::ProofKeysAreOver;
         let retired = told.iter().filter(is_over).count();
         assert_eq!(retired, usize::from(state.is_none()), "{name}");
-        // Nobody has opened a connection to the account for it.
-        assert_eq!(scene.service.log(), []);
+        // The driver has opened no connection to the account for it. The service itself can have seen something: when the computer doesn't
+        // answer within half a second, as on a machine with a lot to do, the client library also asks for a way over the relay.
+        let of_the_account = |line: &Line| matches!(line, Line::Account(_));
+        assert!(!scene.record().iter().any(of_the_account), "{name}");
     }
 }
 

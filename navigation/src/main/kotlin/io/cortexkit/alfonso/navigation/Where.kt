@@ -126,9 +126,9 @@ sealed interface Destination {
 
     /** @property project its id on this computer. */
     data class Project(val computer: ComputerKey, val project: String) : Destination
-    /** A new hire's places and form are the same navigation entry. An older hire is a sheet above the places. */
-    data class Hiring(val opens: OpenHiring = OpenHiring.Places(null)) : Destination {
-        override val name get() = if (opens is OpenHiring.Hire) "hire-result" else "hiring"
+    /** The form for a new Fonso. */
+    data class Hiring(val opens: OpenHiring = OpenHiring.New(null)) : Destination {
+        override val name get() = "hiring"
     }
     data object Budgets : Destination
     data object Quotas : Destination
@@ -236,7 +236,7 @@ sealed interface Destination {
     }
 
     /**
-     * The flows, which the core calls automations: all of them, those of one group, the templates, one of them, or what was removed.
+     * The flows, which the core calls automations: all of them, those of one kind, what is paused or was removed, the templates, or one of them.
      *
      * @property key the place for this key lies over it. The core knows that place as a page of the secrets.
      */

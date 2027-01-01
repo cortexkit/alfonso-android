@@ -3,7 +3,6 @@ package io.cortexkit.alfonso.hiring
 import androidx.compose.runtime.Composable
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FonsoId
-import io.cortexkit.alfonso.bridge.features.HireOf
 import io.cortexkit.alfonso.bridge.features.OnHiring
 import io.cortexkit.alfonso.bridge.features.ProposalNow
 import io.cortexkit.alfonso.bridge.features.ReadNow
@@ -75,19 +74,11 @@ private fun Mark.sign() = when (this) {
     Mark.Failed -> StepMark.Failed
 }
 
-/** A hire from the list has no form behind it, and can be missing from the computer's last answer. */
-@Composable
-fun HiringResultOf(hire: HireOf?, does: (OnHiring) -> Unit, openChat: (FonsoId) -> Unit, closes: () -> Unit) {
-    if (hire == null) {
-        Sheet(closes, say(HiringWords.titleOf(null)), foot = { MainButton(say(R.string.page_close), closes, look = ButtonLook.Plain) })
-    } else HiringResult(hire.page, hire.on, does, openChat, closes)
-}
-
 /** Until a proposal can be opened as a form, its own state is all that can be shown here. */
 @Composable
 fun HiringProposal(proposal: ProposalNow, closes: () -> Unit) {
     val reading = proposal is ProposalNow.Reading && proposal.now == ReadNow.NotYet
-    Page(say(R.string.hire_a_fonso_title), closes, say(R.string.page_back), hasCome = !reading) {
+    Page(say(R.string.hire_new_title), closes, say(R.string.page_back), hasCome = !reading) {
         note(say(HiringWords.proposalNow(proposal)))
     }
 }

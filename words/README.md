@@ -9,7 +9,7 @@ Every sentence of the app, in `src/main/res/values/strings.xml` (those around a 
 | `ArtifactWords`, `FilterWords` | what a Fonso has made and what has notes on it, the filter of the dock |
 | `BellWords`, `QuestionWords` | what waits for the person, and a question |
 | `NoticeWords` | the notices in the bell, and muting them |
-| `HiringWords` | a proposal to hire or retire a Fonso, and hiring from this phone: the places, the form, and what became of a hire |
+| `HiringWords` | a proposal to hire or retire a Fonso, and hiring from this phone: the form, where the new Fonso works, and what became of a hire |
 | `ApprovalWords`, `SignedWords`, `SettingsWords` | an approval; one whose yes is a signature; one that changes settings |
 | `PromptWords` | Android's own page when it checks the person: before a yes, before a command, and when this phone signs something |
 | `DeviceWords` | new devices of the account, removals, and a deletion of the account that somebody has asked for |

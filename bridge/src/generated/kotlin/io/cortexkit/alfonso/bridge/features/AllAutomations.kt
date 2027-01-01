@@ -26,8 +26,8 @@ sealed interface OnAutomations {
     ) : OnAutomations
 
     /**
-     * They look at something else: a group, a template, what was removed, or the same list with another letter in the
-     * search.
+     * They look at something else: a kind, a template, what is paused or was removed, or the same list with another
+     * letter in the search.
      */
     data class Look(val view: View) : OnAutomations
 
@@ -82,19 +82,27 @@ data class AutomationsPage(
      * them.
      */
     val fonsos: List<Fonso>,
+    /** The workspaces that these Fonsos are in, by name. The filter has a choice of them, too. */
+    val workspaces: List<InFilter>,
     /** The restore reviews, in the order of pairing. No search and no filter hides them. */
     val reviews: List<ReviewPage>,
     /** Every automation that waits for a review, whatever is looked at. */
     val held: List<HeldAutomation>,
-    /** The groups that wait as a whole. */
-    val heldGroups: List<HeldGroup>,
-    /** Why the removed automations that have an explanation ended. */
-    val removedExplanations: List<RemovedExplanation>,
+    /** Why the automations of these lines need the person or ended, as far as their computers have said it. */
+    val rowExplanations: List<RowExplanation>,
 )
 
-/** Why one automation in the list of removed ones ended. */
-data class RemovedExplanation(
-    /** The automation, on the computer that removed it. */
+/** A workspace that the list can be narrowed to. */
+data class InFilter(
+    /** Its id, for the filter. */
+    val id: String,
+    /** Its name. */
+    val name: String,
+)
+
+/** Why one automation in a list needs the person or ended. */
+data class RowExplanation(
+    /** The automation. */
     val key: AutomationKey,
     /** The explanation, without an action to take. */
     val trouble: Trouble,

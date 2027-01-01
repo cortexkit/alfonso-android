@@ -31,7 +31,7 @@ internal class DockCreature(
     val id: Any,
     /** Null until the picture was read. Its place stays empty then. */
     val picture: Bitmap?,
-    /** The color of the quiet circle for a Fonso that has no picture at all. 0 when it has one. */
+    /** The color of the quiet circle that stands there as long as there's no [picture]: none was made yet, or it's still being read. */
     val circle: Int,
     /** How many wait for the person, as it's written. */
     val number: String?,
@@ -602,7 +602,6 @@ internal class Dock(private val look: DockLook, private val hears: DockHears) {
     private fun face(canvas: Canvas, one: DockCreature, part: Float) {
         val picture = one.picture
         if (picture == null) {
-            if (one.circle == 0) return
             plain.color = one.circle
             plain.alpha = (plain.alpha * itsStrength).roundToInt()
             // In a row the circle fills its place, and here there's a little room around it.

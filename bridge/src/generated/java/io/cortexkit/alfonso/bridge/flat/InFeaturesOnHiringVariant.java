@@ -6,21 +6,26 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class InFeaturesOnHiringVariant {
   private InFeaturesOnHiringVariant() { }
   public static final int Look = 0;
-  public static final int Choose = 1;
-  public static final int ToPlaces = 2;
-  public static final int Typed = 3;
-  public static final int Persona = 4;
-  public static final int ProposedPersona = 5;
-  public static final int ReportsTo = 6;
-  public static final int Runner = 7;
-  public static final int Model = 8;
-  public static final int Another = 9;
-  public static final int Hire = 10;
-  public static final int TryAgain = 11;
-  public static final int Back = 12;
-  public static final int Seen = 13;
+  public static final int Search = 1;
+  public static final int Project = 2;
+  public static final int Workspace = 3;
+  public static final int WorkspaceHead = 4;
+  public static final int Computer = 5;
+  public static final int Typed = 6;
+  public static final int Persona = 7;
+  public static final int ProposedPersona = 8;
+  public static final int ReportsTo = 9;
+  public static final int Runner = 10;
+  public static final int Model = 11;
+  public static final int Another = 12;
+  public static final int Hire = 13;
+  public static final int TryAgain = 14;
+  public static final int Back = 15;
+  public static final int Seen = 16;
+  public static final int TryAgainOf = 17;
+  public static final int SeenOf = 18;
 
-  public static final String[] names = { "Look", "Choose", "ToPlaces", "Typed", "Persona", "ProposedPersona", "ReportsTo", "Runner", "Model", "Another", "Hire", "TryAgain", "Back", "Seen", };
+  public static final String[] names = { "Look", "Search", "Project", "Workspace", "WorkspaceHead", "Computer", "Typed", "Persona", "ProposedPersona", "ReportsTo", "Runner", "Model", "Another", "Hire", "TryAgain", "Back", "Seen", "TryAgainOf", "SeenOf", };
 
   public static String name(int e) { return names[e]; }
 }

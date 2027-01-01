@@ -1,12 +1,15 @@
-//! Hiring a Fonso in the toy world: the places of three computers, the form with everything that it reads, a changed proposal, and hires
-//! whose answers get lost. **At the end there's never a second Fonso for the same words.**
+//! Hiring a Fonso in the toy world: the form with everything that it reads, the lists in which its place is picked and changed at any moment, a
+//! changed proposal, and hires whose answers get lost, at three computers. **A hire names the place that was on the pressed page.** **At the end there's never a second Fonso for the same words.**
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use phone_all::{Hiring, HiringAt, HiringPage, OnHiring, OpenHiring, ProposalNow, ReadNow};
+use phone_all::{
+    Hiring, HiringAt, HiringPage, OnHiring, OpenHiring, Picker, PickerPage, PickerRow, Picks,
+    PlaceRows, ProposalNow, ReadNow,
+};
 use phone_feature::world::{Dice, Said, Toy, computer, fonso, run};
 use phone_feature::{
     Call, Computer, ComputerId, ComputerKey, Event, Face, Facts, Feature, FonsoId, Heard,
@@ -15,8 +18,8 @@ use phone_feature::{
 };
 use phone_hiring::ModelsWhy;
 use phone_hiring::{
-    Around, ComputerThere, Field, FormPage, Mark, Member, NotYet, PlaceKind, PlaceRow, Saved,
-    places, read_elsewhere, read_inventory,
+    Around, ComputerThere, Field, FormPage, InWorkspace, Mark, Member, NotYet, Place, PlaceKind,
+    Saved, places, read_elsewhere, read_inventory,
 };
 use phone_views::Asker;
 use phone_wire::FleetRow;
@@ -85,9 +88,9 @@ struct Computers {
     keys: BTreeMap<(ComputerKey, String), Kept>,
     hired: usize,
     /// The newest state of a form that Android would have kept.
-    saved: RefCell<Option<(ComputerKey, Saved)>>,
-    /// The keys of hires that a page has named.
-    seen: RefCell<BTreeSet<Arc<str>>>,
+    saved: RefCell<Option<Saved>>,
+    /// The places of the pages on which somebody has pressed "Hire", each with its computer.
+    pressed: Vec<(ComputerKey, Value)>,
     dice: Dice,
     wrong: Option<String>,
     reached: Reached,
@@ -148,7 +151,7 @@ impl Computers {
             keys: BTreeMap::new(),
             hired: 0,
             saved: RefCell::new(None),
-            seen: RefCell::new(BTreeSet::new()),
+            pressed: Vec::new(),
             dice: Dice::new(dice.number()),
             wrong: None,
             reached: reached.clone(),
@@ -207,10 +210,15 @@ impl Computers {
             });
             row
         });
-        let projects = (0..2).map(|number| {
+        // Nobody leads the last two, and every computer has them. The last one has no folder anywhere.
+        let projects = (0..4).map(|number| {
             let mut row = project.clone();
             row["projectId"] = json!(format!("project-{number}"));
             row["name"] = json!(format!("Garden {number}"));
+            row["workspaceId"] = json!(["workspace-0", "workspace-1", "workspace-0", ""][number]);
+            if number == 3 {
+                row["roots"] = json!([]);
+            }
             row
         });
         list["result"]["workspaces"] = workspaces.collect();
@@ -252,8 +260,15 @@ impl Computers {
         {
             self.wrong = Some(format!("{key} came with other words"));
         }
+        if !self
+            .pressed
+            .contains(&(computer.clone(), words["placement"].clone()))
+        {
+            self.wrong = Some(format!("no page had {} there", words["placement"]));
+        }
         let is_there = |its: &Kept| its.words == words && its.fonso.is_some();
-        let others = self.keys.iter().filter(|(its, _)| **its != at);
+        // At another computer the same words are another hire: the person has changed the computer in between.
+        let others = (self.keys.iter()).filter(|(its, _)| **its != at && its.0 == at.0);
         if others.clone().any(|(_, its)| is_there(its)) {
             self.wrong = Some(format!("{key} hires the same Fonso a second time"));
         }
@@ -316,48 +331,51 @@ impl Toy for Computers {
                 let question: QuestionId = (*dice.one_of(&question)?).into();
                 OpenHiring::ChangeFirst { computer, question }
             }
-            2 | 3 => {
-                let seen: Vec<_> = self.seen.borrow().iter().cloned().collect();
-                OpenHiring::Hire {
-                    key: dice.one_of(&seen)?.clone(),
-                }
+            2..=5 => {
+                let saved = self.saved.borrow().clone()?;
+                OpenHiring::Again { saved }
             }
-            4 | 5 => {
-                let (computer, saved) = self.saved.borrow().clone()?;
-                OpenHiring::Again { computer, saved }
+            _ => {
+                let begun_at = format!("fonso-{}", dice.below(4));
+                OpenHiring::New(dice.once_in(2).then(|| begun_at.as_str().into()))
             }
-            _ => OpenHiring::Places(dice.once_in(2).then(|| "fonso-3".into())),
         })
     }
 
     fn does(&mut self, page: &HiringPage, dice: &mut Dice) -> Option<OnHiring> {
         match &page.at {
-            HiringAt::Places(places) => {
-                let can = |row: &&PlaceRow| row.can_be_chosen;
-                let rows: Vec<_> = places.rows.iter().filter(can).collect();
-                let Some(row) = dice.one_of(&rows).filter(|_| !dice.once_in(9)) else {
-                    return Some(OnHiring::Look);
-                };
-                let (is_workspace, place) = match &row.place.kind {
-                    PlaceKind::Project { id, .. } => (false, id.as_str().into()),
-                    PlaceKind::Workspace { id, .. } => (true, id.as_str().into()),
-                };
-                let computer = row.computer.clone();
-                Some(OnHiring::Choose {
-                    computer,
-                    is_workspace,
-                    place,
-                })
-            }
             HiringAt::Proposal(_) => None,
-            HiringAt::Hire(its) => {
-                let page = &its.as_ref()?.page;
-                match page.offers.try_again && !dice.once_in(4) {
-                    true => Some(OnHiring::TryAgain),
-                    false => page.rests.then_some(OnHiring::Seen),
+            HiringAt::Form {
+                form,
+                place,
+                picker,
+                computer,
+                ..
+            } => {
+                if form.hire.is_none()
+                    && dice.once_in(4)
+                    && let Some(hire) = dice.one_of(&page.hires)
+                {
+                    // It came from another form, and has a row here.
+                    let key = hire.key.clone();
+                    self.reaches("a hire of another form");
+                    return Some(match hire.page.offers.try_again && !dice.once_in(4) {
+                        true => OnHiring::TryAgainOf { key },
+                        false => OnHiring::SeenOf { key },
+                    });
                 }
+                let did = match picker {
+                    Some(picker) if form.hire.is_none() => picks(picker, dice),
+                    _ => self.fills_in(form, place, dice),
+                };
+                if let (Some(OnHiring::Hire { .. }), Some(computer), Some(place)) =
+                    (&did, computer, &form.place)
+                {
+                    self.pressed
+                        .push((computer.clone(), placement(place, form)));
+                }
+                did
             }
-            HiringAt::Form { form, .. } => self.fills_in(form, dice),
         }
     }
 
@@ -441,9 +459,6 @@ impl Toy for Computers {
         let Some(page) = page else {
             return Ok(());
         };
-        self.seen
-            .borrow_mut()
-            .extend(page.hires.iter().map(|its| its.key.clone()));
         if let HiringAt::Form {
             form,
             computer,
@@ -451,18 +466,28 @@ impl Toy for Computers {
             ..
         } = &page.at
         {
+            let there = [
+                form.place.is_some(),
+                form.computer.is_some(),
+                computer.is_some(),
+            ];
+            if there != [form.place.is_some(); 3] {
+                return Err(format!("a place without a computer: {form:?}"));
+            }
+            if form.place.is_none() && (form.can.is_ok() || !form.models.is_empty()) {
+                return Err(format!("a form without a place has {form:?}"));
+            }
             if saved.bytes().is_empty() || saved.bytes().len() > 4_096 {
                 return Err(format!("a form of {} bytes is kept", saved.bytes().len()));
             }
-            *self.saved.borrow_mut() = Some((computer.clone(), saved.clone()));
+            *self.saved.borrow_mut() = Some(saved.clone());
             if form.can == Err(NotYet::Checking) {
                 self.reaches("a form that came back is checked");
             }
         }
         let shown = match &page.at {
             HiringAt::Form { form, .. } => form.hire.as_ref(),
-            HiringAt::Hire(its) => its.as_ref().map(|its| &its.page),
-            _ => None,
+            HiringAt::Proposal(_) => None,
         };
         // "It exists" is only said of somebody who does.
         for its in page.hires.iter().map(|its| &its.page).chain(shown) {
@@ -501,8 +526,7 @@ impl Toy for Computers {
         // Behind each "Try again" there's a hire that can go once more.
         let hire = match &page.at {
             HiringAt::Form { form, .. } => form.hire.as_ref(),
-            HiringAt::Hire(its) => its.as_ref().map(|its| &its.page),
-            _ => None,
+            HiringAt::Proposal(_) => None,
         };
         if let Some(hire) = hire.filter(|its| its.offers.try_again)
             && !(page.hires.iter())
@@ -510,21 +534,10 @@ impl Toy for Computers {
         {
             return Err(format!("nothing can be tried again: {hire:?}"));
         }
+        for its in page.hires.iter() {
+            self.is_hire_right(&its.key, &its.page)?;
+        }
         match &page.at {
-            HiringAt::Places(shown) => {
-                let expected = places(&self.around(facts));
-                if shown.rows != expected {
-                    return Err(differences(&shown.rows, &expected));
-                }
-                let read = |its: &phone_all::ComputerOfPlaces| (its.read, its.cannot_hire);
-                let all: Vec<_> = shown.computers.iter().map(read).collect();
-                if all != vec![(ReadNow::Yes, false); facts.computers.len()] {
-                    return Err(format!("the computers are {all:?}"));
-                }
-                self.reaches("right places");
-                self.reaches(format!("right with {} places", expected.len().min(3)));
-                Ok(())
-            }
             HiringAt::Proposal(now) => {
                 self.reaches(format!("right proposal {}", word(now)));
                 match now {
@@ -538,8 +551,16 @@ impl Toy for Computers {
                 form,
                 models,
                 computer,
+                picker,
                 ..
             } => {
+                if let Some(picker) = picker {
+                    self.is_picker_right(picker, form, facts)?;
+                }
+                let Some(computer) = computer else {
+                    self.reaches("right form without a place");
+                    return Ok(());
+                };
                 self.is_form_right(form, *models, facts)?;
                 if facts.computer_with_key(computer).is_none() {
                     return Err("nobody can hire there".to_owned());
@@ -547,8 +568,6 @@ impl Toy for Computers {
                 self.reaches("right form");
                 Ok(())
             }
-            HiringAt::Hire(None) => Ok(()),
-            HiringAt::Hire(Some(its)) => self.is_hire_right(&its.key, &its.page),
         }
     }
 }
@@ -563,6 +582,44 @@ fn word(now: &ProposalNow) -> String {
     word.split('(').next().unwrap_or_default().to_owned()
 }
 
+/// What a hire into this place says.
+fn placement(place: &Place, form: &FormPage) -> Value {
+    match &place.kind {
+        // A proposal names its head, too, and goes back as it came.
+        PlaceKind::Project { id, head: Some(_) } => json!({"project_id": id, "hire": true}),
+        PlaceKind::Project { id, head: None } => json!({"project_id": id}),
+        PlaceKind::Workspace { id, .. } => {
+            let mut placement = json!({"role": "workspace_head", "workspace_id": id});
+            if let Some(head) = form.reports_to.as_ref().and_then(|its| its.now.as_ref()) {
+                placement["reports_to"] = json!(head.as_str());
+            }
+            placement
+        }
+    }
+}
+
+/// Picks something in the open list, types above it, or closes it.
+fn picks(picker: &PickerPage, dice: &mut Dice) -> Option<OnHiring> {
+    let rows: Vec<&PickerRow> = picker.sections.iter().flat_map(|its| &its.rows).collect();
+    if dice.once_in(5) {
+        let text = *dice.one_of(&["", "garden", "2", "harbour", "nothing"])?;
+        return Some(OnHiring::Search { text: text.into() });
+    }
+    // The list is closed with the pick, as the screen does it, or a moment later.
+    match dice.one_of(&rows).filter(|_| !dice.once_in(3)) {
+        Some(row) => Some(tapped(row)),
+        None => Some(OnHiring::Look(None)),
+    }
+}
+
+fn tapped(row: &PickerRow) -> OnHiring {
+    match row.picks.clone() {
+        Picks::Project { id } => OnHiring::Project { id },
+        Picks::Workspace { id } => OnHiring::Workspace { id },
+        Picks::WorkspaceHead { id } => OnHiring::WorkspaceHead { id },
+    }
+}
+
 fn portrait(fonso: &FonsoId) -> Portrait {
     Portrait {
         of: Whose::Fonso(fonso.clone()),
@@ -571,7 +628,7 @@ fn portrait(fonso: &FonsoId) -> Portrait {
 }
 
 impl Computers {
-    fn fills_in(&self, form: &FormPage, dice: &mut Dice) -> Option<OnHiring> {
+    fn fills_in(&self, form: &FormPage, place: &PlaceRows, dice: &mut Dice) -> Option<OnHiring> {
         if let Some(hire) = &form.hire {
             return if hire.offers.try_again && !dice.once_in(5) {
                 Some(OnHiring::TryAgain)
@@ -586,6 +643,16 @@ impl Computers {
             number,
             text: text.into(),
         };
+        if place.can_change && (form.place.is_none() || dice.once_in(6)) {
+            let computer = dice.one_of(&place.computers).filter(|_| dice.once_in(2));
+            return Some(match computer {
+                Some(computer) => OnHiring::Computer {
+                    key: computer.key.clone(),
+                },
+                None if dice.once_in(4) => OnHiring::Look(Some(Picker::Workspace)),
+                None => OnHiring::Look(Some(Picker::Project)),
+            });
+        }
         if dice.once_in(6) {
             let runner = &dice.one_of(&form.runners)?.runner;
             let model = dice.one_of(&form.models).map(|row| &row.model);
@@ -602,8 +669,7 @@ impl Computers {
                     form.name.number,
                     format!("Otter {}", dice.below(3)),
                 ),
-                (3, _) => OnHiring::ReportsTo(None),
-                _ => OnHiring::ToPlaces,
+                _ => OnHiring::ReportsTo(None),
             });
         }
         match form.can {
@@ -652,7 +718,68 @@ impl Computers {
                 .iter()
                 .map(|its| (its.id.clone(), asker(its)))
                 .collect(),
+            led: ["project-0".into(), "project-1".into()].into(),
         }
+    }
+
+    fn is_picker_right(
+        &self,
+        picker: &PickerPage,
+        form: &FormPage,
+        facts: &Facts,
+    ) -> Result<(), String> {
+        let read = |its: &phone_all::ComputerOfPlaces| (its.read, its.cannot_hire);
+        let all: Vec<_> = picker.computers.iter().map(read).collect();
+        if all != vec![(ReadNow::Yes, false); facts.computers.len()] {
+            return Err(format!("the computers are {all:?}"));
+        }
+        let expected = places(&self.around(facts));
+        let mut shown = BTreeSet::new();
+        for row in picker.sections.iter().flat_map(|its| &its.rows) {
+            let (id, is_there) = match &row.picks {
+                Picks::Project { id } => (format!("{id}"), expected.project(id).is_some()),
+                Picks::Workspace { id: None } => ("none".to_owned(), true),
+                Picks::Workspace { id: Some(id) } => {
+                    (format!("{id}"), expected.workspace(id).is_some())
+                }
+                Picks::WorkspaceHead { id } => {
+                    let its = expected.workspace(id);
+                    let can = its.is_some_and(|its| !its.offers.is_empty());
+                    (format!("head of {id}"), can)
+                }
+            };
+            if !is_there {
+                return Err(format!("nobody can be hired at {id}"));
+            }
+            if !shown.insert(id.clone()) {
+                return Err(format!("{id} is there twice"));
+            }
+        }
+        if picker.typed.is_empty() {
+            let of = |id: &String| id.starts_with("project-");
+            let all: BTreeSet<String> = match picker.picker {
+                Picker::Project => expected.projects.iter().map(|its| its.id.clone()).collect(),
+                Picker::Workspace => expected
+                    .workspaces
+                    .iter()
+                    .map(|its| its.id.clone())
+                    .collect(),
+            };
+            let is_projects = picker.picker == Picker::Project;
+            shown.retain(|id| of(id) || (!is_projects && id.starts_with("workspace-")));
+            if shown != all {
+                return Err(format!("it shows {shown:?} and not {all:?}"));
+            }
+            self.reaches(format!("right list with {}", all.len().min(3)));
+        } else {
+            self.reaches("right search");
+        }
+        let chosen = picker.sections.iter().flat_map(|its| &its.rows);
+        let chosen = chosen.filter(|row| row.is_chosen).count();
+        if chosen > 1 || (chosen == 1 && form.place.is_none() && form.workspace.is_none()) {
+            return Err(format!("{chosen} rows are chosen"));
+        }
+        Ok(())
     }
 
     fn is_form_right(&self, form: &FormPage, models: ReadNow, facts: &Facts) -> Result<(), String> {
@@ -697,8 +824,8 @@ impl Computers {
                 "{personas} personas, and one is made of {made_of:?}"
             ));
         }
-        let heads = match &form.place.kind {
-            PlaceKind::Project { head, .. } => std::slice::from_ref(head),
+        let heads = match &form.place.as_ref().ok_or("no place")?.kind {
+            PlaceKind::Project { head, .. } => head.as_slice(),
             PlaceKind::Workspace { heads, .. } => heads,
         };
         for head in heads {
@@ -734,10 +861,12 @@ impl Computers {
 fn check(reached: &Reached) {
     let reached = reached.borrow();
     let expected = [
-        ("right places", 100),
-        ("right with 3 places", 20),
+        ("right list with 3", 20),
+        ("right search", 10),
+        ("right form without a place", 20),
         ("right form", 50),
         ("right hire", 5),
+        ("a hire of another form", 5),
         ("right proposal NotAHire", 5),
         ("right proposal Over", 1),
         ("hired", 100),
@@ -783,6 +912,14 @@ fn hiring_does_so_in_many_lives() {
 fn serves(phone: &mut Phone<Hiring>, orders: Vec<Order<OpenHiring, HiringPage>>) {
     let samples = Rc::new(Samples::new());
     let mut toy = Computers::new(&samples, &mut Dice::new(1), &Reached::default());
+    serves_with(phone, orders, &mut toy);
+}
+
+fn serves_with(
+    phone: &mut Phone<Hiring>,
+    orders: Vec<Order<OpenHiring, HiringPage>>,
+    toy: &mut Computers,
+) {
     let studio = phone.facts.computers[0].key.clone();
     let mut orders = VecDeque::from(orders);
     while let Some(order) = orders.pop_front() {
@@ -813,6 +950,11 @@ fn serves(phone: &mut Phone<Hiring>, orders: Vec<Order<OpenHiring, HiringPage>>)
             Order::Forget(number) => {
                 let is_it = |its: &Order<_, _>| matches!(its, Order::Ask { number: one, .. } if *one == number);
                 orders.retain(|its| !is_it(its));
+            }
+            Order::Dictates(page, fields) => {
+                assert_eq!(page, PAGE);
+                assert!(fields.len() <= 1);
+                assert!(fields.iter().all(|field| field.name == "purpose"));
             }
             other => panic!("it only reads: {other:?}"),
         }
@@ -846,12 +988,10 @@ fn filled(hires: Option<Arc<[OpenHire]>>) -> Phone<Hiring> {
         ..facts(std::slice::from_ref(&studio))
     };
     let mut phone = Phone::new(Hiring::new(Random::system()), facts);
-    let orders = phone.hears(Event::Opened(PAGE, OpenHiring::Places(None)));
+    let orders = phone.hears(Event::Opened(PAGE, OpenHiring::New(None)));
     serves(&mut phone, orders);
-    let choose = OnHiring::Choose {
-        computer: studio.key,
-        is_workspace: false,
-        place: "project-0".into(),
+    let choose = OnHiring::Project {
+        id: "project-0".into(),
     };
     let orders = phone.hears(Event::Input(PAGE, choose));
     serves(&mut phone, orders);
@@ -869,6 +1009,61 @@ fn form(phone: &Phone<Hiring>) -> &FormPage {
         HiringAt::Form { form, .. } => form,
         other => panic!("no form: {other:?}"),
     }
+}
+
+#[test]
+fn the_purpose_stays_the_same_field_while_its_microphone_is_unavailable() {
+    let mut phone = filled(Some(Arc::new([])));
+    let field_of = |orders: Vec<Order<OpenHiring, HiringPage>>| {
+        orders
+            .into_iter()
+            .find_map(|order| match order {
+                Order::Dictates(PAGE, mut fields) => fields.pop(),
+                _ => None,
+            })
+            .expect("the purpose still belongs to this form")
+    };
+    let available = field_of(phone.hears(Event::Said(
+        PAGE,
+        "purpose".into(),
+        phone_feature::Said {
+            recording: "short".into(),
+            words: "Look again.".into(),
+            cursor: None,
+        },
+    )));
+    assert_eq!(
+        available.speaker,
+        Some((phone.facts.computers[0].key.clone(), "fonso-0".into()))
+    );
+
+    let waiting = Facts {
+        speaking_fields: Arc::new([(available.form.clone(), available.name.clone())]),
+        ..(*phone.facts).clone()
+    };
+    phone.learns(waiting);
+    assert_eq!(form(&phone).can, Err(NotYet::Checking));
+    let ready = Facts {
+        speaking_fields: Arc::new([]),
+        ..(*phone.facts).clone()
+    };
+    phone.learns(ready);
+    let unavailable = field_of(phone.hears(Event::Said(
+        PAGE,
+        available.name.clone(),
+        phone_feature::Said {
+            recording: "one".into(),
+            words: "Look again. ".repeat(50),
+            cursor: None,
+        },
+    )));
+    assert_eq!(form(&phone).can, Err(NotYet::PurposeTooLong));
+    assert_eq!(
+        (unavailable.form, unavailable.name),
+        (available.form, available.name)
+    );
+    assert!(unavailable.edition > available.edition);
+    assert_eq!(unavailable.speaker, None);
 }
 
 fn presses(phone: &mut Phone<Hiring>) -> Vec<HireRequest> {
@@ -978,9 +1173,8 @@ fn a_crash_after_a_hire_leads_to_no_second_fonso() {
         portraits: Arc::new([]),
         ..with(&phone, Vec::new())
     };
-    let computer = first.computer.clone();
     let mut later = Phone::new(Hiring::new(Random::system()), forgotten);
-    let orders = later.hears(Event::Opened(PAGE, OpenHiring::Again { computer, saved }));
+    let orders = later.hears(Event::Opened(PAGE, OpenHiring::Again { saved }));
     serves(&mut later, orders);
     assert_eq!(form(&later).can, Ok(()));
     let again = presses(&mut later).remove(0);
@@ -1237,7 +1431,10 @@ fn hiring_says_why_the_four_recorded_lists_are_empty() {
         assert_eq!(form(&phone).models_empty, expected, "{name}");
         assert!(form(&phone).models.is_empty(), "{name}");
         assert_eq!(models_progress(&phone), ReadNow::Yes, "{name}");
-        assert_eq!(form(&phone).computer.name.as_ref(), "studio");
+        assert_eq!(
+            &*form(&phone).computer.as_ref().expect("a computer").name,
+            "studio"
+        );
         let chosen = form(&phone)
             .runners
             .iter()
@@ -1491,9 +1688,8 @@ fn hiring_paused_while_the_hires_status_lies_over_the_form() {
         HiringAt::Form { saved, .. } => saved.clone(),
         other => panic!("no form: {other:?}"),
     };
-    let computer = phone.facts.computers[0].key.clone();
     phone.hears(Event::Closed(PAGE));
-    let orders = phone.hears(Event::Opened(PAGE, OpenHiring::Again { computer, saved }));
+    let orders = phone.hears(Event::Opened(PAGE, OpenHiring::Again { saved }));
     assert!(
         form(&phone).hire.is_some(),
         "the hire's status stands in front"
@@ -1540,7 +1736,7 @@ fn hiring_counts_no_old_answer_when_chosen_left_and_chosen_again() {
     assert_eq!(form(&phone).models_empty, Some(ModelsWhy::Pending));
 
     // Leaving the form also stops its model timer.
-    let orders = phone.hears(Event::Input(PAGE, OnHiring::ToPlaces));
+    let orders = phone.hears(Event::Closed(PAGE));
     assert!(model_asks(&orders).is_empty());
     advance(&mut phone, 60_000);
     let orders = phone.hears(Event::Wakes);
@@ -1556,20 +1752,18 @@ fn hiring_reads_a_starting_program_even_without_a_name_for_it() {
         name: Some("Juniper".into()),
         face: Face::default(),
     };
-    let opening = phone_hiring::Opening {
-        id: [9; 32],
+    let there = phone_hiring::Chosen {
         computer: studio.key.clone(),
-        computer_name: Arc::new(phone_views::ComputerName {
-            name: "studio".into(),
-            mark: None,
-        }),
-        place: phone_hiring::Place {
+        computer_name: studio.name.clone(),
+        place: Place {
             kind: PlaceKind::Project {
                 id: "project-0".into(),
-                head: juniper,
+                head: Some(juniper),
             },
             name: "garden".into(),
+            workspace: InWorkspace::Nowhere,
             folders: vec!["/work/garden".into()],
+            has_own_folder: false,
         },
         reports_to: None,
         taken_names: Vec::new(),
@@ -1577,6 +1771,10 @@ fn hiring_reads_a_starting_program_even_without_a_name_for_it() {
             harness: "mystery".into(),
             name: "".into(),
         }],
+    };
+    let opening = phone_hiring::Opening {
+        id: [5; 32],
+        at: phone_hiring::Where::Here(Box::new(there)),
         creature: phone_hiring::Creature {
             kind: "creature.wild".into(),
             version: 1,
@@ -1591,13 +1789,7 @@ fn hiring_reads_a_starting_program_even_without_a_name_for_it() {
         Hiring::new(Random::system()),
         facts(std::slice::from_ref(&studio)),
     );
-    let orders = phone.hears(Event::Opened(
-        PAGE,
-        OpenHiring::Again {
-            computer: studio.key.clone(),
-            saved,
-        },
-    ));
+    let orders = phone.hears(Event::Opened(PAGE, OpenHiring::Again { saved }));
     let asks = model_asks(&orders);
     assert_eq!(asks.len(), 1, "{orders:?}");
     let t0 = phone.now.steady;
@@ -1630,4 +1822,314 @@ fn hiring_closed_while_a_repeat_is_out_forgets_it_and_ignores_its_answer() {
     assert!(orders.is_empty(), "{orders:?}");
     assert!(form(&phone).models.is_empty());
     assert_eq!(phone.feature.wake_at(), None);
+}
+
+// The lists in which the place is picked
+
+/// Two computers with the four projects of the toy world. Juniper leads the first one, at the studio.
+fn two_computers() -> Phone<Hiring> {
+    let studio = without_program_status();
+    let mut attic = computer(2, "attic", Some(6));
+    attic.offers = studio.offers.clone();
+    let juniper = phone_feature::Fonso {
+        row: Some(row(0)),
+        ..fonso("fonso-0", "Juniper", Some(ComputerId(1)))
+    };
+    let facts = Facts {
+        fonsos: Arc::new([juniper]),
+        hires: Some(Arc::new([])),
+        ..facts(&[studio, attic])
+    };
+    Phone::new(Hiring::new(Random::system()), facts)
+}
+
+fn says(phone: &mut Phone<Hiring>, what: OnHiring) {
+    let orders = phone.hears(Event::Input(PAGE, what));
+    serves(phone, orders);
+}
+
+fn picker(phone: &Phone<Hiring>) -> &PickerPage {
+    match &phone.page().at {
+        HiringAt::Form {
+            picker: Some(picker),
+            ..
+        } => picker,
+        other => panic!("no list: {other:?}"),
+    }
+}
+
+/// The rows in short, each section with its title in front.
+fn list(phone: &Phone<Hiring>) -> Vec<String> {
+    let mut all = Vec::new();
+    for section in &picker(phone).sections {
+        if let Some(title) = &section.title {
+            all.push(format!("# {}", sentences::text(title)));
+        }
+        for row in &section.rows {
+            let mark = if row.is_chosen { "* " } else { "" };
+            all.push(format!("{mark}{}", sentences::text(&row.title)));
+        }
+    }
+    all
+}
+
+fn place_rows(phone: &Phone<Hiring>) -> &PlaceRows {
+    match &phone.page().at {
+        HiringAt::Form { place, .. } => place,
+        other => panic!("no form: {other:?}"),
+    }
+}
+
+#[test]
+fn the_form_is_open_at_once_and_hires_nobody_without_a_place() {
+    let mut phone = two_computers();
+    // The phone knows no Fonso yet, or its project would stand there already.
+    let nobody = Facts {
+        fonsos: Arc::new([]),
+        ..(*phone.facts).clone()
+    };
+    phone.learns(nobody);
+    let orders = phone.hears(Event::Opened(PAGE, OpenHiring::New(None)));
+    // Nobody has answered yet, and the form stands there.
+    assert_eq!(form(&phone).can, Err(NotYet::PlaceMissing));
+    assert!(!place_rows(&phone).shows_computer);
+    phone.hears(Event::Input(PAGE, OnHiring::Look(Some(Picker::Project))));
+    let line = picker(&phone).line.as_ref().map(sentences::text);
+    assert_eq!(line.as_deref(), Some("Reading the projects…"));
+    serves(&mut phone, orders);
+    assert_eq!(picker(&phone).line, None);
+    assert_eq!(presses(&mut phone), []);
+    // What wasn't in any list can't be picked.
+    let unknown = OnHiring::Project {
+        id: "project-9".into(),
+    };
+    says(&mut phone, unknown);
+    assert_eq!(form(&phone).place, None);
+}
+
+#[test]
+fn a_project_decides_its_workspace_and_its_computer() {
+    let mut phone = two_computers();
+    let orders = phone.hears(Event::Opened(PAGE, OpenHiring::New(None)));
+    serves(&mut phone, orders);
+    says(&mut phone, OnHiring::Look(Some(Picker::Project)));
+    assert_eq!(
+        list(&phone),
+        ["# Projects", "Garden 0", "Garden 1", "Garden 2", "Garden 3"]
+    );
+    let heads: Vec<_> = picker(&phone).sections[0]
+        .rows
+        .iter()
+        .map(|row| row.head.clone())
+        .collect();
+    assert_eq!(heads, [Some("fonso-0".into()), None, None, None]);
+    let first = tapped(&picker(&phone).sections[0].rows[0]);
+    says(&mut phone, first);
+    says(&mut phone, OnHiring::Look(None));
+    let on = |phone: &Phone<Hiring>| {
+        form(phone)
+            .computer
+            .as_ref()
+            .map(|its| its.name.to_string())
+    };
+    assert_eq!(on(&phone).as_deref(), Some("studio"));
+    // Only the computer of its head can hire there.
+    assert_eq!(place_rows(&phone).computers.len(), 1);
+    assert!(place_rows(&phone).shows_computer);
+    assert_eq!(form(&phone).name.text.as_str(), "Juniper-2");
+
+    // Nobody leads this one, and both have it. The first by its name is chosen, and the person can take the other.
+    says(
+        &mut phone,
+        OnHiring::Project {
+            id: "project-2".into(),
+        },
+    );
+    assert_eq!(on(&phone).as_deref(), Some("attic"));
+    let studio = phone.facts.computers[0].key.clone();
+    says(
+        &mut phone,
+        OnHiring::Computer {
+            key: studio.clone(),
+        },
+    );
+    assert_eq!(on(&phone).as_deref(), Some("studio"));
+    let typed = OnHiring::Typed {
+        field: Field::Name,
+        number: form(&phone).name.number,
+        text: "Kestrel".into(),
+    };
+    says(&mut phone, typed);
+    let request = presses(&mut phone).remove(0);
+    let (_, words) = words(&request.params);
+    assert_eq!(request.computer, studio);
+    assert_eq!(words["placement"], json!({"project_id": "project-2"}));
+}
+
+#[test]
+fn a_search_finds_and_can_find_nothing() {
+    let mut phone = two_computers();
+    let orders = phone.hears(Event::Opened(PAGE, OpenHiring::New(None)));
+    serves(&mut phone, orders);
+    // Before a list is open there's nothing to search in.
+    says(&mut phone, OnHiring::Search { text: "2".into() });
+    says(&mut phone, OnHiring::Look(Some(Picker::Project)));
+    assert_eq!(&*picker(&phone).typed, "");
+    says(&mut phone, OnHiring::Search { text: "n 2".into() });
+    assert_eq!(list(&phone), ["# Projects", "Garden 2"]);
+    says(
+        &mut phone,
+        OnHiring::Search {
+            text: "boat".into(),
+        },
+    );
+    let page = picker(&phone);
+    assert_eq!((page.sections.len(), &page.line), (0, &None));
+    // The next time it begins without the old words.
+    says(&mut phone, OnHiring::Look(None));
+    says(&mut phone, OnHiring::Look(Some(Picker::Project)));
+    assert_eq!(&*picker(&phone).typed, "");
+}
+
+#[test]
+fn another_workspace_moves_no_project_and_the_same_one_changes_nothing() {
+    let mut phone = with_workspaces();
+    let orders = phone.hears(Event::Opened(PAGE, OpenHiring::New(None)));
+    phone_with_workspaces_serves(&mut phone, orders);
+    let does = |phone: &mut Phone<Hiring>, what| {
+        let orders = phone.hears(Event::Input(PAGE, what));
+        phone_with_workspaces_serves(phone, orders);
+    };
+    let project = |id: &str| OnHiring::Project { id: id.into() };
+    does(&mut phone, project("project-0"));
+    let before = form(&phone).clone();
+    let workspace = |id: &str| OnHiring::Workspace {
+        id: Some(id.into()),
+    };
+    does(&mut phone, workspace("workspace-0"));
+    assert_eq!(form(&phone), &before);
+    does(&mut phone, workspace("workspace-1"));
+    assert_eq!(form(&phone).place, None);
+    assert_eq!(form(&phone).can, Err(NotYet::PlaceMissing));
+    does(&mut phone, OnHiring::Look(Some(Picker::Project)));
+    // Its projects come first.
+    assert_eq!(
+        list(&phone)[..3],
+        ["# Harbour 1", "Garden 1", "# Other projects"]
+    );
+    does(&mut phone, OnHiring::Look(Some(Picker::Workspace)));
+    assert_eq!(
+        list(&phone),
+        [
+            "Harbour 0",
+            "* Harbour 1",
+            "No workspace",
+            "Head of Harbour 1"
+        ]
+    );
+    let head = picker(&phone).sections[1].rows[0].clone();
+    does(&mut phone, tapped(&head));
+    let place = form(&phone).place.clone().expect("a place");
+    assert!(place.is_workspace());
+    assert_eq!(
+        list(&phone)[1..],
+        ["Harbour 1", "No workspace", "* Head of Harbour 1"]
+    );
+    // From the head they can still go to the projects of the same workspace.
+    does(&mut phone, workspace("workspace-1"));
+    assert_eq!(form(&phone).place, None);
+}
+
+/// One computer with two workspaces whose folders are allowed.
+fn with_workspaces() -> Phone<Hiring> {
+    let mut phone = two_computers();
+    let facts = Facts {
+        computers: phone.facts.computers[..1].into(),
+        ..(*phone.facts).clone()
+    };
+    phone.learns(facts);
+    phone
+}
+
+fn phone_with_workspaces_serves(
+    phone: &mut Phone<Hiring>,
+    orders: Vec<Order<OpenHiring, HiringPage>>,
+) {
+    let samples = Rc::new(Samples::new());
+    let mut toy = Computers::new(&samples, &mut Dice::new(1), &Reached::default());
+    let studio = phone.facts.computers[0].key.clone();
+    let both = (0..2).map(|number| Workspace {
+        number,
+        is_approved: true,
+    });
+    toy.workspaces.insert(studio.clone(), both.collect());
+    serves_with(phone, orders, &mut toy);
+}
+
+/// The person comes from a Fonso, and its place is chosen as soon as it's known. Whatever they have picked by then counts.
+#[test]
+fn a_form_begins_at_the_place_of_the_fonso_it_was_opened_from() {
+    let mut phone = two_computers();
+    let begun = || Event::Opened(PAGE, OpenHiring::New(Some("fonso-0".into())));
+    let orders = phone.hears(begun());
+    // The list of the Fonsos is there already, and it knows the project.
+    let id = |phone: &Phone<Hiring>| match form(phone).place.as_ref().map(|its| its.kind.clone()) {
+        Some(PlaceKind::Project { id, .. }) => Some(id),
+        _ => None,
+    };
+    assert_eq!(id(&phone).as_deref(), Some("project-0"));
+    serves(&mut phone, orders);
+    // By now a computer has said the project's name and its workspace.
+    assert_eq!(
+        &*form(&phone).place.as_ref().expect("a place").name,
+        "Garden 0"
+    );
+
+    says(
+        &mut phone,
+        OnHiring::Project {
+            id: "project-3".into(),
+        },
+    );
+    assert_eq!(id(&phone).as_deref(), Some("project-3"));
+    phone.learns((*phone.facts).clone());
+    assert_eq!(id(&phone).as_deref(), Some("project-3"));
+}
+
+/// What the first computer has goes on standing there while the second is read, and one that is off has a line.
+#[test]
+fn one_computer_waits_for_no_other() {
+    let mut phone = two_computers();
+    let orders = phone.hears(Event::Opened(PAGE, OpenHiring::New(None)));
+    let studio = phone.facts.computers[0].key.clone();
+    let session = phone.facts.computers[0].session;
+    let (here, _): (Vec<_>, Vec<_>) = (orders.into_iter()).partition(
+        |order| matches!(order, Order::Ask { session: its, .. } if Some(*its) == session),
+    );
+    assert!(!here.is_empty());
+    phone.hears(Event::Input(PAGE, OnHiring::Look(Some(Picker::Project))));
+    serves(&mut phone, here);
+    let read = |phone: &Phone<Hiring>| -> Vec<ReadNow> {
+        picker(phone).computers.iter().map(|its| its.read).collect()
+    };
+    assert_eq!(read(&phone), [ReadNow::Yes, ReadNow::NotYet]);
+    assert_eq!(list(&phone).len(), 5);
+    let mut computers = phone.facts.computers.to_vec();
+    computers[1].session = None;
+    computers[1].reach = phone_feature::Reach::Connecting { last_answer: None };
+    let facts = Facts {
+        computers: computers.into(),
+        ..(*phone.facts).clone()
+    };
+    phone.learns(facts);
+    assert_eq!(read(&phone), [ReadNow::Yes, ReadNow::Away]);
+    // It's asked nothing, and nobody is hired there.
+    says(
+        &mut phone,
+        OnHiring::Project {
+            id: "project-2".into(),
+        },
+    );
+    assert_eq!(place_rows(&phone).computers.len(), 1);
+    assert_eq!(place_rows(&phone).computers[0].key, studio);
 }

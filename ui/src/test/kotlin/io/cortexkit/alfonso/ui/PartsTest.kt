@@ -41,7 +41,7 @@ class PartsTest : ScreenTest() {
             item("fonsos") {
                 RowsCard {
                     Row(juniper, own("4 permissions"), End.Arrow, {})
-                    Row(Named.Fonso(name("Tally"), FaceOf(null, 0xff7f8fb5.toInt()), "f_8a31c2"), end = End.Arrow, onTap = {})
+                    Row(Named.Fonso(name("Tally"), FaceOf("tally.png", 0xff7f8fb5.toInt()), "f_8a31c2"), end = End.Arrow, onTap = {})
                     Row(own("Any Fonso"), own("2 permissions"), Start.ASign(Sign.People, Tone.Soft, isAsWideAsFace = true), End.Value(own("1")) + End.Arrow, {})
                     Row(own("Delete account"), start = Start.ASign(Sign.Bin, Tone.Brick, isAsWideAsFace = true), onTap = {}, tone = Tone.Brick)
                 }
@@ -135,7 +135,7 @@ class PartsTest : ScreenTest() {
     fun changing() = looks("changing", displays) {
         Page(
             own("What Juniper is made of"), {}, say(R.string.page_back),
-            above = { Tabs(listOf("Tools", "Flows", "Skills", "Workers", "Plugins").map(::own), 0, {}) },
+            above = { Tabs(listOf("Tools", "Automations", "Skills", "Workers", "Plugins").map(::own), 0, {}) },
             foot = { SaveButtons(own("2 changes"), own("Cancel"), {}, own("Save"), {}) },
         ) {
             item("rows") {
@@ -237,7 +237,7 @@ class PartsTest : ScreenTest() {
                     InLine {
                         SmallButton(own("Try again"), {}, sign = Sign.Again)
                         SmallButton(own("Revoke"), {}, look = ButtonLook.DangerPlain)
-                        SmallButton(own("Flow"), {}, Press.UnderWay)
+                        SmallButton(own("Automation"), {}, Press.UnderWay)
                     }
                     TextLink(own("cortexkit.io/install"), {}, isAddress = true)
                 }
@@ -431,9 +431,9 @@ class PartsTest : ScreenTest() {
     fun choices() = looks("choices", displays) {
         Page(own("What Juniper is made of"), {}, say(R.string.page_back)) {
             item("tabs") { Tabs(listOf(own("Sign-ins & keys"), own("Secrets")), 0, {}) }
-            item("more") { Tabs(listOf("Tools", "Flows", "Skills", "Workers", "Plugins", "Abilities").map(::own), 4, {}) }
+            item("more") { Tabs(listOf("Tools", "Automations", "Skills", "Workers", "Plugins", "Abilities").map(::own), 4, {}) }
             item("chips") { Chips(listOf("Once", "For an hour", "For a day", "Until you revoke it").map(::own), setOf(1), {}) }
-            item("filters") { Chips(listOf("All", "Plugins", "Skills", "Flows", "Personas", "Models").map(::own), setOf(0), {}, isFilter = true) }
+            item("filters") { Chips(listOf("All", "Plugins", "Skills", "Automations", "Personas", "Models").map(::own), setOf(0), {}, isFilter = true) }
             item("steps") {
                 Card {
                     Paragraph(own("Release notes"), Letters.Title)
@@ -504,9 +504,9 @@ class PartsTest : ScreenTest() {
 
     @Test
     fun empty() = looks("empty", displays) {
-        Page(own("Flows"), {}, say(R.string.page_back)) {
+        Page(own("Automations"), {}, say(R.string.page_back)) {
             item("empty") {
-                Empty(own("No flows yet"), Sign.Flow, own("A flow does something again and again, or when something happens."), { SmallButton(own("Look at the templates"), {}) })
+                Empty(own("No automations yet"), Sign.Flow, own("An automation does something again and again, or when something happens."), { SmallButton(own("Look at the templates"), {}) })
             }
         }
     }
@@ -533,6 +533,19 @@ class PartsTest : ScreenTest() {
         FullSheet({}, own("Add a secret"), say(R.string.cancel), { Button44(own("Save"), {}, look = ButtonLook.Dark) }) {
             Chips(listOf("API key", "Site login", "Password for sudo").map(::own), setOf(0), {})
             Field(own("Name"), "", {})
+        }
+    }
+
+    @Test
+    fun `the buttons of a sheet stay in one line when words stand below one of them`() {
+        val save = @Composable { Button44(own("Save"), {}, Press.Not(own("Something is still missing.")), ButtonLook.Dark, isAtEnd = true) }
+        for (sheet in listOf<@Composable () -> Unit>(
+            { FullSheet({}, own("Add a secret"), own("Cancel"), save) {} },
+            { Sheet({}, own("Add a secret"), top = { SheetTop(own("Add a secret"), { Button44(own("Cancel"), {}) }, save) }) {} },
+        )) screen(sheet) {
+            onNodeWithText("Something is still missing.").assertExists()
+            val (start, end) = listOf("Cancel", "Save").map { onNode(hasText(it) and hasClickAction()).fetchSemanticsNode().boundsInRoot.center.y }
+            assertEquals(start, end, 1f)
         }
     }
 
@@ -738,8 +751,8 @@ class PartsTest : ScreenTest() {
                 }
             },
             picture = { OwnPicture(isComing = false, own("Turn to the front camera"), {}) { Box(Modifier.background(Color(0xff8fa79a))) } },
+            said = SaidOnCall(own("Juniper"), own("I see the sign at the fork. The upper path is the one to the right.")),
         ) {
-            SaidOnCall(own("Juniper"), own("I see the sign at the fork. The upper path is the one to the right."))
             CallStands(own("Looking it up"), 0xff4f9c8a.toInt())
             CallStands(own("Muted"), sign = Sign.MicrophoneOff)
         }

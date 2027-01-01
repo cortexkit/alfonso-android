@@ -86,9 +86,9 @@ features! {
 
 pub use artifacts::{ArtifactOpens, Artifacts, ArtifactsPage, OnArtifacts, OpenArtifacts};
 pub use automations::{
-    AutomationRefusal, Automations, AutomationsPage, HeldAutomation, HeldGroup, OnAutomations,
-    RemovedExplanation, ReviewAction, ReviewButton, ReviewCard, ReviewDetail, ReviewLink,
-    ReviewNotice, ReviewNoticeKind, ReviewPage, ReviewReminder, RunExplanation,
+    AutomationRefusal, Automations, AutomationsPage, HeldAutomation, InFilter, OnAutomations,
+    ReviewAction, ReviewButton, ReviewCard, ReviewDetail, ReviewLink, ReviewNotice,
+    ReviewNoticeKind, ReviewPage, ReviewReminder, RowExplanation, RunExplanation,
 };
 pub use budgets::{Budgets, BudgetsPage, OnBudgets};
 pub use catalog::{
@@ -114,8 +114,8 @@ pub use folders::{
     FoldersWords, OnFolders,
 };
 pub use hiring::{
-    ComputerOfPlaces, HireOf, Hiring, HiringAt, HiringPage, OnHiring, OpenHiring, PlacesPage,
-    ProposalNow, ReadNow,
+    ComputerOfPlaces, ComputerToPick, HireOf, Hiring, HiringAt, HiringPage, OnHiring, OpenHiring,
+    Picker, PickerPage, PickerRow, PickerSection, Picks, PlaceRows, ProposalNow, ReadNow,
 };
 pub use history::{
     AboutHistory, AnswerByline, AnswerFact, AnswerWords, History, HistoryLines, HistoryPage,

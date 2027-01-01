@@ -622,6 +622,7 @@ impl Feature for Verify {
             }
             Event::Checked(..)
             | Event::Android(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Tapped(..)
             | Event::Registered(..)

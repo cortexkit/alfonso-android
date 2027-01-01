@@ -628,6 +628,7 @@ impl Feature for Panel {
             | Event::Registered(..)
             | Event::DepositKey(..)
             | Event::Found(..)
+            | Event::Said(..)
             | Event::Fetched(..) => {}
         }
         orders.extend(self.tells_names(facts, now));

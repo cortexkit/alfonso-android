@@ -98,7 +98,7 @@ impl Tap {
             && match self.resume_seen {
                 None => false,
                 Some(Resume::Card) => self.approval.is_none(),
-                Some(Resume::Key | Resume::Ended) => true,
+                Some(Resume::Key | Resume::Declined | Resume::Ended) => true,
             }
     }
 

@@ -23,6 +23,6 @@ internal fun <F> rememberSpokenFields(
     core: Core, writings: Writings, navigator: Navigator, computer: ComputerName?, key: ComputerKey?, named: (F) -> WritingField?,
 ): SpokenFields<F> = rememberSpokenFields(
     core, writings, computer,
-    goes = { to -> if (to is ToWriting.Approval && key != null) navigator.open(Destination.Approval(key, ApprovalId(to.id))) },
+    goes = { to -> if (to is ToWriting.Approval) (to.computer ?: key)?.let { navigator.open(Destination.Approval(it, ApprovalId(to.id))) } },
     rememberCauseActions(navigator), named,
 )

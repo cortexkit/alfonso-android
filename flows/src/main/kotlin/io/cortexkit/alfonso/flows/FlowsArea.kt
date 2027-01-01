@@ -13,10 +13,11 @@ import io.cortexkit.alfonso.bridge.ApprovalId
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.automations.Empty
 import io.cortexkit.alfonso.bridge.automations.Filter
+import io.cortexkit.alfonso.bridge.automations.Head
 import io.cortexkit.alfonso.bridge.automations.KeyNeeded
 import io.cortexkit.alfonso.bridge.automations.View
-import io.cortexkit.alfonso.bridge.automations.Which
 import io.cortexkit.alfonso.bridge.features.AutomationsPage
 import io.cortexkit.alfonso.bridge.features.OnAutomations
 import io.cortexkit.alfonso.bridge.features.ReviewAction
@@ -27,7 +28,7 @@ import io.cortexkit.alfonso.ui.things.TroubleActions
 sealed interface ToFlows {
     data object Back : ToFlows
 
-    /** A group, a template, or what was removed: a page on top of this one. */
+    /** A kind, what is paused or was removed, or what can be set up: a page on top of this one. */
     data class Deeper(val view: View) : ToFlows
 
     /** The place for a key that a flow on this computer waits for. It lies over the sheet of the flow. */
@@ -37,8 +38,11 @@ sealed interface ToFlows {
     data class Approval(val computer: ComputerKey, val id: ApprovalId) : ToFlows
 }
 
+/** Nothing is hidden. */
+internal val noFilter = Filter(emptyList(), emptyList())
+
 /** The list with nothing narrowed. The whole area begins here. */
-val allFlows = View.Groups("", Filter(Which.All, null))
+val allFlows = View.All("", noFilter)
 
 /**
  * What each of the open pages has shown last. The core has only one page of the flows and makes it for the one on top. So the page below shows
@@ -61,9 +65,9 @@ class LastFlows {
 
     /** Another search is the same page, and what was found for the last letter stays until the next one is answered. */
     private fun sortOf(view: View): Any = when (view) {
-        is View.Groups -> "all"
+        is View.All -> "all"
         is View.Templates -> "templates"
-        is View.Group, is View.Template, View.Removed -> view
+        is View.Kind, is View.Paused, is View.Template, View.Removed -> view
     }
 }
 
@@ -87,28 +91,33 @@ fun FlowsArea(
     // Kept here, so that the list is where it was after a page of a review has lain over it.
     val list = rememberPage()
     var open by rememberSaveable(stateSaver = OpenReviewSaver) { mutableStateOf(null) }
-    val detail = if (wanted is View.Groups) open?.on(shown) else null
+    val detail = if (wanted is View.All) open?.on(shown) else null
     var hasOpened by remember(open) { mutableStateOf(false) }
     // The core has closed it, because the review is another one or over. It must not come back by itself later.
     LaunchedEffect(open, detail == null) { if (detail != null) hasOpened = true else if (hasOpened) open = null }
     val leadsTo = last.leadsTo
     LaunchedEffect(leadsTo, isOnTop) {
         if (leadsTo == null || !isOnTop) return@LaunchedEffect
-        // The person may have come up here from the templates.
-        if (wanted is View.Templates) wanted = allFlows
-        if (wanted !is View.Groups) return@LaunchedEffect
+        if (wanted !is View.All) return@LaunchedEffect
         open = null
         val place = shown?.placeOfReview(leadsTo) ?: 0
         if (place == 0) list.beginsAnew() else list.holds(ABOVE_REVIEWS + place, 0)
         last.leadsTo = null
     }
     when (val view = wanted) {
-        is View.Groups, is View.Templates -> {
+        is View.All -> {
             val review = shown?.reviews?.find { it.computer == open?.computer }
             if (detail == null || review == null) FlowsScreen(view, shown, names, list, actions, { wanted = it }, { open = it }, does, goes)
             else ReviewDetailScreen(checkNotNull(open), detail, names, does, { review.presses(it, does) }) { open = null }
         }
-        is View.Group -> GroupScreen(shown, names, does, goes)
+        is View.Kind -> {
+            KindScreen(shown, names, does, goes)
+            // The last one is gone, or waits in a review now, whose card stands on the first page. As long as a computer hasn't said it, nobody knows.
+            val isGone = shown != null && shown.facts.head is Head.Kind && shown.facts.empty == Empty.Nothing && shown.sheet == null
+            LaunchedEffect(isGone, isOnTop) { if (isGone && isOnTop) goes(ToFlows.Back) }
+        }
+        is View.Paused -> PausedScreen(shown, names, does, goes)
+        is View.Templates -> TemplatesScreen(view, shown, names, { wanted = it }, does, goes)
         is View.Template -> TemplateScreen(shown, names, does, goes)
         View.Removed -> RemovedScreen(shown, names, does, goes)
     }
@@ -119,26 +128,30 @@ fun FlowsArea(
         val computer = held.key.computer
         if (!held.isOnCard) shown.reviews.find { it.computer == computer }?.presses(ReviewAction.Refresh, does)
         last.leadsTo = computer
-        if (wanted !is View.Groups) goes(ToFlows.Deeper(allFlows))
+        if (wanted !is View.All) goes(ToFlows.Deeper(allFlows))
     }
 }
 
-/** The switch between the lists and the search. */
-private const val ABOVE_REVIEWS = 2
+/** The search. */
+private const val ABOVE_REVIEWS = 1
 
-/** Only the list itself changes what it's about. The others are what they were opened with. */
+/** Only what is typed and what the filter lets through changes on a page. Everything else is what it was opened with. */
 internal val ViewSaver = listSaver<View, Any?>(
-    save = {
-        when (it) {
-            is View.Groups -> listOf(it.search, it.filter.which.name, it.filter.fonso?.text)
-            is View.Templates -> listOf(it.search)
-            is View.Group, is View.Template, View.Removed -> emptyList()
+    save = { view ->
+        when (view) {
+            is View.All -> listOf("all", view.search, view.filter.fonsos.size) + view.filter.fonsos.map { it.text } + view.filter.workspaces
+            is View.Templates -> listOf("templates", view.search)
+            is View.Kind, is View.Paused, is View.Template, View.Removed -> emptyList()
         }
     },
     restore = {
-        when (it.size) {
-            3 -> View.Groups(it[0] as String, Filter(Which.valueOf(it[1] as String), (it[2] as String?)?.let(::FonsoId)))
-            1 -> View.Templates(it[0] as String)
+        when (it.firstOrNull()) {
+            "all" -> {
+                val ids = it.drop(3).map { id -> id as String }
+                val fonsos = it[2] as Int
+                View.All(it[1] as String, Filter(ids.take(fonsos).map(::FonsoId), ids.drop(fonsos)))
+            }
+            "templates" -> View.Templates(it[1] as String)
             else -> null
         }
     },

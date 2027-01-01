@@ -2582,6 +2582,8 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         val offers = from.offers?.let { all.voice.inVoiceOffers(it) } ?: 0
         val trouble = from.trouble?.let { all.causes.inCausesTrouble(it) } ?: 0
         val inRoom = from.inRoom?.let { fieldInRoom(it) } ?: 0
+        val recordingOn = from.recordingOn?.let { text(it.text) } ?: 0
+        val recordingComputer = from.recordingComputer?.let { all.views.computerName(it) } ?: 0
         FlatFieldFacts.startFieldFacts(to)
         FlatFieldFacts.addField(to, field)
         FlatFieldFacts.addEdition(to, from.edition)
@@ -2592,6 +2594,8 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatFieldFacts.addInRoom(to, inRoom)
         from.left?.let { present { FlatFieldFacts.addLeft(to, it) } }
         from.tooManyBytes?.let { present { FlatFieldFacts.addTooManyBytes(to, it) } }
+        FlatFieldFacts.addRecordingOn(to, recordingOn)
+        FlatFieldFacts.addRecordingComputer(to, recordingComputer)
         return FlatFieldFacts.endFieldFacts(to)
     }
 
@@ -2619,6 +2623,17 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatWritingField.addVariant(to, FlatWritingFieldVariant.Note)
             FlatWritingField.addDocument(to, document)
             FlatWritingField.addNoteField(to, noteField)
+            FlatWritingField.endWritingField(to)
+        }
+        is WritingField.Feature -> {
+            val feature = text(from.feature)
+            val form = text(from.form)
+            val name = text(from.name)
+            FlatWritingField.startWritingField(to)
+            FlatWritingField.addVariant(to, FlatWritingFieldVariant.Feature)
+            FlatWritingField.addFeature(to, feature)
+            FlatWritingField.addForm(to, form)
+            FlatWritingField.addName(to, name)
             FlatWritingField.endWritingField(to)
         }
     }

@@ -359,6 +359,17 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatWritingField.addNoteField(to, noteField)
             FlatWritingField.endWritingField(to)
         }
+        is WritingField.Feature -> {
+            val feature = text(from.feature)
+            val form = text(from.form)
+            val name = text(from.name)
+            FlatWritingField.startWritingField(to)
+            FlatWritingField.addVariant(to, FlatWritingFieldVariant.Feature)
+            FlatWritingField.addFeature(to, feature)
+            FlatWritingField.addForm(to, form)
+            FlatWritingField.addName(to, name)
+            FlatWritingField.endWritingField(to)
+        }
     }
 
     fun callNumber(from: CallNumber): Int {

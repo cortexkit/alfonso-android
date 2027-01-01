@@ -380,7 +380,7 @@ class JoiningTest : ScreenTest() {
             onNode(hasSetTextAction()).assertIsFocused().performTextInput("40719385")
             waitForIdle()
             tap("Sign in")
-            onNodeWithContentDescription("Send a new code, No email yet?").performTouchInput { click() }
+            onNodeWithContentDescription("Ask for a new code, No email yet?").performTouchInput { click() }
             onNodeWithContentDescription("Change it, Wrong address?").performTouchInput { click() }
             assertEquals(listOf(OnJoining.EnterCode(Secret("40719385")), OnJoining.SendAgain, OnJoining.Close), heard)
             page = signIn.copy(address = ada)
@@ -491,7 +491,7 @@ class JoiningTest : ScreenTest() {
         val trouble = signIn.copy(address = ada, trouble = Trouble.TooManyTries)
         var isOpen by mutableStateOf(true)
         screen({ SignInPage(trouble, null, null, isOpen, { isOpen = it }, {}, {}) }) {
-            val words = "That was wrong too often, so this code no longer works. Send a new code."
+            val words = "That was wrong too often, so this code no longer works. Ask for a new one."
             onAllNodesWithText(words).assertCountEquals(1)
             isOpen = false
             waitForIdle()

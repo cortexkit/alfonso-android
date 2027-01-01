@@ -1115,6 +1115,7 @@ impl Feature for Recovery {
             | Event::WatchStands(_)
             | Event::Frame(..)
             | Event::WatchEnded(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Checked(..)
             | Event::DepositKey(..) => {}

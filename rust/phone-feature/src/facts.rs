@@ -38,6 +38,8 @@ pub struct Facts {
     pub app_version: Arc<str>,
     /// What is added to steady time to age records kept across starts of the app.
     pub lasting_offset: Option<Millis>,
+    /// Another number as soon as Android has said that the phone's clock or its time zone is another one. What is today depends on both.
+    pub time_changes: u32,
     /// The paired computers, in the order of pairing.
     pub computers: Arc<[Computer]>,
     /// What each paired computer says about this phone's approval key.
@@ -106,6 +108,8 @@ pub struct Facts {
     pub room_trouble: Option<BoardTrouble>,
     /// The work whose card is open in a Fonso's details. A feature over the card leaves it open and sees the same readings.
     pub open_work: Option<Arc<OpenWork>>,
+    /// Form fields whose recordings still have no durable words. See [`Self::speaking`].
+    pub speaking_fields: Arc<[(String, String)]>,
 }
 
 impl Default for Facts {
@@ -116,6 +120,7 @@ impl Default for Facts {
             check_by: approval_words::CheckBy::ThenVerify,
             app_version: "".into(),
             lasting_offset: None,
+            time_changes: 0,
             computers: Arc::new([]),
             approval_keys: Arc::default(),
             account_members: Arc::new([]),
@@ -143,11 +148,19 @@ impl Default for Facts {
             open_room: None,
             room_trouble: None,
             open_work: None,
+            speaking_fields: Arc::new([]),
         }
     }
 }
 
 impl Facts {
+    /// Whether a field is recording or still waiting for its words.
+    pub fn speaking(&self, form: &str, name: &str) -> bool {
+        self.speaking_fields
+            .iter()
+            .any(|(its, field)| its == form && field == name)
+    }
+
     /// The age clock at the time of this event. Before the store has opened, it follows the date.
     pub fn lasting(&self, now: crate::Now) -> Millis {
         self.lasting_offset

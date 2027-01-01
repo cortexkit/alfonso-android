@@ -19,11 +19,8 @@ import io.cortexkit.alfonso.bridge.SetupRequest
 import io.cortexkit.alfonso.bridge.Stage
 import io.cortexkit.alfonso.bridge.WouldBeLost
 import io.cortexkit.alfonso.bridge.alerts.Ticket
-import io.cortexkit.alfonso.bridge.automations.AutomationKey
 import io.cortexkit.alfonso.bridge.automations.Filter
-import io.cortexkit.alfonso.bridge.automations.GroupKey
 import io.cortexkit.alfonso.bridge.automations.View
-import io.cortexkit.alfonso.bridge.automations.Which
 import io.cortexkit.alfonso.bridge.catalog.PackageId
 import io.cortexkit.alfonso.bridge.chat.FileKey
 import io.cortexkit.alfonso.bridge.chat.FileOpens
@@ -698,17 +695,15 @@ class NavigatorTest {
             Destination.ScanCode,
             Destination.Settings(SettingsPage.entries.random(random)),
             Destination.Hiring(),
-            Destination.Hiring(OpenHiring.Hire(id)),
             Destination.Budgets,
             Destination.Quotas,
             Destination.Run(ComputerKey(id), id, null),
             Destination.Run(ComputerKey(id), id, FonsoId(id)),
-            Destination.Flows(View.Groups(id, Filter(Which.entries.random(random), null))),
-            Destination.Flows(View.Groups("", Filter(Which.All, FonsoId(id)))),
+            Destination.Flows(View.All(id, Filter(emptyList(), emptyList()))),
+            Destination.Flows(View.All("", Filter(listOf(FonsoId(id), FonsoId("f")), listOf(id)))),
             Destination.Flows(View.Templates(id)),
-            Destination.Flows(View.Group(GroupKey.Persona(id, "p"))),
-            Destination.Flows(View.Group(GroupKey.Template(id))),
-            Destination.Flows(View.Group(GroupKey.Single(AutomationKey(ComputerKey(id), "f")))),
+            Destination.Flows(View.Kind(id, Filter(emptyList(), listOf(id)))),
+            Destination.Flows(View.Paused(Filter(listOf(FonsoId(id)), emptyList()))),
             Destination.Flows(View.Template(id)),
             Destination.Flows(View.Removed),
             Destination.Flows(View.Removed, FlowKey(ComputerKey(id), id, id)),

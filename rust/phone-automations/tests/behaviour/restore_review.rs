@@ -51,40 +51,17 @@ fn overview_keeps_only_held_rows_for_the_review_on_one_computer() {
 }
 
 #[test]
-fn a_group_waits_only_when_every_copy_waits_for_the_same_review() {
-    let copy = |row: Value| with(row, json!({"template": "tides"}));
-    let groups = |rows: &[Value], elsewhere: &[Value]| {
-        let mut phone = Phone::new(2);
-        phone.is_told(0, &snapshot("one", rows));
-        phone.is_told(1, &snapshot("other", elsewhere));
-        // The search finds neither of them, and they wait all the same.
-        phone.looks(search("no matching name", Filter::default()));
-        let held = phone.all.held_for_review();
-        assert_eq!(held.rows.len(), rows.len() - usize::from(rows.len() > 2));
-        held.groups
+fn what_waits_for_the_review_is_named_whatever_is_looked_at() {
+    let mut phone = Phone::new(2);
+    phone.is_told(0, &snapshot("one", &[held("a", "first"), paused("b")]));
+    phone.is_told(1, &snapshot("other", &[paused("a")]));
+    phone.looks(search("no matching name", Filter::default()));
+    let held = phone.all.held_for_review();
+    let [(key_of_it, row)] = &held[..] else {
+        panic!("one: {held:?}")
     };
-    let whole = [copy(held("a", "first")), copy(held("b", "first"))];
-    let found = groups(&whole, &[]);
-    let [(group, first, row)] = &found[..] else {
-        panic!("one group: {found:?}")
-    };
-    assert_eq!(*group, GroupKey::Template("tides".into()));
-    assert_eq!(first.computer, computer(0));
+    assert_eq!(*key_of_it, key(0, "a"));
     assert_eq!(row.review_id.as_deref(), Some("first"));
-
-    let [a, b] = whole.clone();
-    assert!(groups(&[a.clone(), b, copy(paused("c"))], &[]).is_empty());
-    assert!(groups(&whole, &[copy(paused("d"))]).is_empty());
-    let two_reviews = [a, copy(held("b", "second"))];
-    assert!(groups(&two_reviews, &[]).is_empty());
-    let alone = [held("a", "first"), held("b", "first")];
-    assert!(groups(&alone, &[]).is_empty(), "each stands for itself");
-
-    let mut unreadable = Phone::new(1);
-    let rows = [whole[0].clone(), whole[1].clone(), json!({"flow_id": "c"})];
-    unreadable.is_told(0, &snapshot("one", &rows));
-    let held = unreadable.all.held_for_review();
-    assert_eq!((held.rows.len(), held.groups.len()), (2, 0));
 }
 
 fn restore_row(phone: &Phone, on: usize, id: &str) -> automation_review::Row {

@@ -55,7 +55,7 @@ internal val Kind.keep: Keep
             // A tap in the bell.
             is OnFeature.Waits -> Keep.Always
             // [OpenFeatures] knows it.
-            is OnFeature.Open, is OnFeature.Close, is OnFeature.OnTop -> Keep.ToldAnew
+            is OnFeature.Open, is OnFeature.Close, is OnFeature.OnTop, OnFeature.Restored -> Keep.ToldAnew
         }
         // The page is the answer to an input, and the core saves it by itself. A question dies with its core.
         is Kind.OnPage, is Kind.Answer, Kind.Malformed -> Keep.Never

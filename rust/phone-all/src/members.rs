@@ -313,6 +313,7 @@ impl Feature for Members {
             | Event::Android(..)
             | Event::Registered(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..) => {}
         }
         self.with_the_page(orders, facts)

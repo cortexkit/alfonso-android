@@ -474,7 +474,7 @@ class OpenPagesTest {
         val common = OpenPages({ sent += it; ++number }, ::chat, ::needsAtHomeHere, ::needs)
         val entry = Destination.Hiring()
         val where = Where(above = listOf(entry))
-        val reopen = Open.Hiring(OpenHiring.Again(ComputerKey("studio"), SavedForm(Bytes(byteArrayOf(91, 4, 17)))))
+        val reopen = Open.Hiring(OpenHiring.Again(SavedForm(Bytes(byteArrayOf(91, 4, 17)))))
         common.follows(where, null)
         assertEquals(1L, common.openingOf(hiringOf(entry)))
         sent.clear()
@@ -485,7 +485,7 @@ class OpenPagesTest {
         sent.clear()
 
         common.follows(where, null)
-        assertEquals(OnFeature.Open(Open.Hiring(OpenHiring.Places(null))), (sent.first() as Kind.Feature).what)
+        assertEquals(OnFeature.Open(Open.Hiring(OpenHiring.New(null))), (sent.first() as Kind.Feature).what)
     }
 
     @Test

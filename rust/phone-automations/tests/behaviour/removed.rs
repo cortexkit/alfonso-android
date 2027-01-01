@@ -38,7 +38,10 @@ fn they_are_read_only_on_their_page_and_page_by_page() {
     let mut phone = Phone::new(2);
     with_removed(&mut phone, 0, 3);
     with_removed(&mut phone, 1, 0);
-    assert_eq!(phone.page(home()).1.head, Head::Groups { removed: 3 });
+    let Head::All { links: Some(links) } = phone.page(home()).1.head else {
+        panic!("the first page");
+    };
+    assert_eq!(said(&links.removed.expect("a way there")), "Removed");
     assert!(phone.asked(0, OVERVIEW, "").is_empty());
     phone.looks(View::Removed);
     assert!(phone.asked(1, OVERVIEW, "").is_empty(), "there is nothing");
@@ -106,7 +109,7 @@ fn an_older_computer_sends_the_others_with_them() {
         .insert(0, flow("live"));
     phone.hears(ask, Came::Answer(&bytes(&answer)));
     assert_eq!(shown(&phone), ["studio: 1 of Some(2), Yes", "Title of a"]);
-    assert_eq!(told(&phone.page(home()).0), ["Title of live"]);
+    assert_eq!(names(&phone.page(home()).0), ["Title of live"]);
     phone.all.more_removed(&computer(0));
     phone.goes_on();
     assert_eq!(

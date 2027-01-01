@@ -2,7 +2,7 @@
 
 mod broken;
 mod costs;
-mod groups;
+mod first_page;
 mod random;
 mod reading;
 mod recorded;
@@ -12,4 +12,5 @@ mod searching;
 mod sheets;
 mod support;
 mod tapping;
+mod templates;
 mod watching;

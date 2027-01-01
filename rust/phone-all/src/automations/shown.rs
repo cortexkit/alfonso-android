@@ -6,7 +6,7 @@ use super::ReviewAction;
 use super::reviews::{One, Reviews};
 use automation_review::{Card as Pending, Choice, Detail, Notice, Status};
 use cause_words::Step;
-use phone_automations::{self as rules, AutomationKey, Card, GroupKey};
+use phone_automations::{self as rules, AutomationKey, Card};
 use phone_feature::causes::{KnownNames, Language, Leads, Trouble};
 use phone_feature::{ComputerKey, Facts, FonsoId};
 use restore_words::{
@@ -153,24 +153,14 @@ pub struct HeldAutomation {
     pub is_on_card: bool,
 }
 
-/// A group of which every copy is held by the review on its computer's card.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct HeldGroup {
-    /// Which one.
-    pub key: GroupKey,
-    /// Why all of them are off.
-    pub label: Sentence,
-}
-
 /// Cache review pages together with their inputs. An open list of eligible automations
 /// also follows changes to the ordinary overview, independently of the review.
 #[derive(Debug, Default)]
 pub(super) struct Shown {
     facts: Arc<Facts>,
-    from: rules::Held,
+    from: Vec<(AutomationKey, automation_review::Row)>,
     pub(super) reviews: Arc<[ReviewPage]>,
     pub(super) held: Arc<[HeldAutomation]>,
-    pub(super) held_groups: Arc<[HeldGroup]>,
 }
 
 impl Shown {
@@ -191,12 +181,12 @@ impl Shown {
         let pages = facts.computers.iter().filter_map(|computer| {
             let one = reviews.by_computer.get(&computer.key)?;
             let on = On::new(facts, &computer.key, &computer.name.name);
-            let holds = (from.rows.iter()).any(|(key, _)| key.computer == computer.key);
+            let holds = (from.iter()).any(|(key, _)| key.computer == computer.key);
             on.page(one, rules, holds)
         });
         self.reviews = pages.collect();
         let name = |key: &ComputerKey| Some(facts.computer_with_key(key)?.name.name.clone());
-        self.held = (from.rows.iter())
+        self.held = (from.iter())
             .filter_map(|(key, row)| {
                 let name = name(&key.computer)?;
                 let on = On::new(facts, &key.computer, &name);
@@ -207,18 +197,6 @@ impl Shown {
                     label: words.label?,
                     causes: on.causes(words.causes),
                     is_on_card: one.is_some_and(|one| one.rules.belongs(row)),
-                })
-            })
-            .collect();
-        self.held_groups = (from.groups.iter())
-            .filter(|(_, key, row)| {
-                (reviews.by_computer.get(&key.computer)).is_some_and(|one| one.rules.belongs(row))
-            })
-            .filter_map(|(group, key, _)| {
-                let held = self.held.iter().find(|held| held.key == *key)?;
-                Some(HeldGroup {
-                    key: group.clone(),
-                    label: held.label.clone(),
                 })
             })
             .collect();

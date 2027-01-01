@@ -23,6 +23,7 @@ import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.TextRange
 import io.cortexkit.alfonso.bridge.End
+import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FieldFacts
 import io.cortexkit.alfonso.bridge.FieldsFacts
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -36,9 +37,12 @@ import io.cortexkit.alfonso.bridge.notes.NoteKey
 import io.cortexkit.alfonso.bridge.notes.Field as InNote
 import io.cortexkit.alfonso.bridge.question.Field as InQuestion
 import io.cortexkit.alfonso.bridge.voice.NotBegun
+import io.cortexkit.alfonso.bridge.voice.Failure
+import io.cortexkit.alfonso.bridge.voice.Offers
 import io.cortexkit.alfonso.bridge.voice.RecordingId
 import io.cortexkit.alfonso.bridge.voice.Stopped
 import io.cortexkit.alfonso.bridge.voice.Strip
+import io.cortexkit.alfonso.bridge.voice.Why as VoiceFailure
 import io.cortexkit.alfonso.ui.AnswerField
 import io.cortexkit.alfonso.ui.Field
 import io.cortexkit.alfonso.ui.FromCore
@@ -80,7 +84,7 @@ class OnPagesTest : ScreenTest() {
     private fun voices() = core.all.map { (it.kind as Kind.Voice).what }
 
     private fun facts(field: WritingField, edition: Long = 1, strip: Strip? = null, hasButton: Boolean = true) =
-        FieldFacts(field, edition, strip, null, trouble = null, hasButton, inRoom = null, left = null, tooManyBytes = null)
+        FieldFacts(field, edition, strip, null, trouble = null, hasButton, inRoom = null, left = null, tooManyBytes = null, recordingOn = null, recordingComputer = null)
 
     private var facts by mutableStateOf(FieldsFacts(listOf(facts(answer), facts(back))))
     private var text by mutableStateOf(FromCore(1, 1, ""))
@@ -117,6 +121,17 @@ class OnPagesTest : ScreenTest() {
     private fun Screen.speaksByName() = onNodeWithContentDescription(BUTTON).performSemanticsAction(SemanticsActions.OnClick)
 
     private fun begun() = voices().last { it is OnVoice.Begin } as OnVoice.Begin
+
+    @Test
+    fun `the approval belongs to the recording computer not the page computer`() {
+        val origin = ComputerKey("recording-computer")
+        val failed = Strip.Failed(RecordingId("voice-one"), Failure(VoiceFailure.SpendingLimit("limit"), null))
+        facts = FieldsFacts(listOf(facts(answer, strip = failed, hasButton = false).copy(offers = Offers(true, "limit"), recordingOn = origin)))
+        screen({ Card() }) {
+            onNodeWithText("Open approval").performClick()
+            assertEquals(listOf(ToWriting.Approval("limit", origin)), heard)
+        }
+    }
 
     @Test
     fun `a separate send button sees the hold before the core reports it`() {

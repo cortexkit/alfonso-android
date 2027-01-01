@@ -5,7 +5,6 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.automations.AutomationKey
 import io.cortexkit.alfonso.bridge.automations.Card
-import io.cortexkit.alfonso.bridge.automations.GroupKey
 import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.sentences.Sentence
 
@@ -144,12 +143,4 @@ data class HeldAutomation(
     val causes: List<Trouble>,
     /** The card of its computer is about the same review. Otherwise the review has to be read first. */
     val isOnCard: Boolean,
-)
-
-/** A group of which every copy is held by the review on its computer's card. */
-data class HeldGroup(
-    /** Which one. */
-    val key: GroupKey,
-    /** Why all of them are off. */
-    val label: Sentence,
 )

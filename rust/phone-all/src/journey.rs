@@ -439,6 +439,7 @@ impl Feature for Journey {
             | Event::Android(..)
             | Event::Registered(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..) => None,
         };
         orders.extend(self.looks_around(facts, now));

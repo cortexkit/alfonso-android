@@ -6,7 +6,7 @@ use phone_all::{
     Automations, AutomationsPage, OnAutomations, ReviewAction, ReviewCard, ReviewDetail,
     ReviewNoticeKind, ReviewPage,
 };
-use phone_automations::{Action, Filter, GroupKey, View};
+use phone_automations::{Action, Filter, View};
 use phone_feature::{Change, Computer, Event, Failure, Number, Offers, Order, TapEnd};
 use phone_wire::services::BASAL;
 use sentences::Sentence;
@@ -29,7 +29,7 @@ fn named(number: u32, name: &str, session: u64, operations: &[&'static str]) -> 
 }
 
 fn looks_for(search: &str) -> View {
-    View::Groups {
+    View::All {
         search: search.to_owned(),
         filter: Filter::default(),
     }
@@ -151,11 +151,6 @@ fn row(id: &str, more: Value) -> Value {
 fn held(id: &str, review: &str, resumes: bool) -> Value {
     let restore = json!({"run": "spring", "review_id": review, "would_resume": resumes});
     row(id, json!({"restore": restore}))
-}
-
-fn copy(mut row: Value, template: &str) -> Value {
-    row["template"] = template.into();
-    row
 }
 
 fn snapshot(digest: &str, rows: &[Value]) -> Vec<u8> {
@@ -386,25 +381,24 @@ fn a_search_hides_neither_the_card_nor_what_is_behind_it() {
     assert!(phone.hears(Event::Input(PAGE, tap)).is_empty());
 }
 
+/// Without the card of a review nothing else on the page would say that something waits for it.
 #[test]
-fn a_group_is_called_off_only_when_all_of_it_waits_for_the_review_on_the_card() {
+fn what_a_review_holds_has_a_row_of_its_own_until_its_card_is_there() {
     let (mut phone, orders) = open(&[named(1, "studio", 1, &[STATUS, RESUME])]);
-    answers(&mut phone, asked(&orders).0, &pending("one", 2, 0));
-    let rows = [
-        copy(held("a", "one", true), "whole"),
-        copy(held("b", "one", false), "whole"),
-        copy(held("c", "one", true), "mixed"),
-        copy(row("d", json!({})), "mixed"),
-        copy(held("e", "one", true), "between"),
-        copy(held("f", "two", true), "between"),
-        copy(held("g", "two", true), "other"),
-    ];
+    let rows = [held("a", "one", true)];
     phone.hears(Event::Frame(list_of(&orders), snapshot("a", &rows)));
-    let groups: Vec<_> = (phone.page().held_groups.iter())
-        .map(|its| (its.key.clone(), text(&its.label)))
-        .collect();
-    let label = "Off since studio was brought back".to_owned();
-    assert_eq!(groups, [(GroupKey::Template("whole".into()), label)]);
+    let has_row = |phone: &Phone<Automations>| {
+        let mut lines = phone.page().lines.iter();
+        let is_it = |line: &phone_automations::Line| {
+            matches!(line.shows, phone_automations::Shows::Automation(..))
+        };
+        let paused = matches!(&phone.page().facts.head, phone_automations::Head::All { links: Some(links) } if links.paused.is_some());
+        lines.any(is_it) || paused
+    };
+    assert!(has_row(&phone));
+    answers(&mut phone, asked(&orders).0, &pending("one", 1, 0));
+    assert!(phone.page().reviews[0].card.is_some());
+    assert_eq!(phone.page().held.len(), 1);
 }
 
 #[test]

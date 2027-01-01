@@ -2,19 +2,23 @@ sheet “harbour-walk #14”  0,64 360x756
 heading “harbour-walk #14”  22,100 270x42.3
     22,100 270x42.3 harbour-walk #14
 button “Close”  302,92 44x44
-text “github-watch_1d40e2f9a7b3”  22,150.3 316x74.7
-    22,150.3 316x74.7 in 2 lines github-watch_1d40e2f9a7b3
-text “Doesn’t run here”  22,233 210.7x35.3
-    38,233 194.7x35.3 Doesn’t run here
-text “The approval request ended without an answer. / Ask the Fonso to install the automation again to get a new request.”  22,276.3 316x190.7
-    22,276.3 316x74.7 in 2 lines The approval request ended without an answer.
-    22,355 316x112 in 3 lines Ask the Fonso to install the automation again to get a new request.
-text “Came from, Made from GitHub watches by Juniper”  32,495 296x114
-    32,495 125x34.7 Came from
-    32,529.7 296x79.3 in 2 lines Made from GitHub watches by Juniper
-text “Reaches, Juniper”  32,616 296x74.3
-    32,616 95.3x34.7 Reaches
-    32,650.7 90x39.7 Juniper
-text “Runs on, A pull request gets feedback”  32,697.3 296x88.7
-    32,697.3 90x34.7 Runs on
-    32,732 296x79.3 in 2 lines A pull request gets feedback
+text “Doesn’t run here”  22,150.3 210.7x35.3
+    38,150.3 194.7x35.3 Doesn’t run here
+text “The approval request ended without an answer. / Ask the Fonso to install the automation again to get a new request.”  22,193.7 316x190.7
+    22,193.7 316x74.7 in 2 lines The approval request ended without an answer.
+    22,272.3 316x112 in 3 lines Ask the Fonso to install the automation again to get a new request.
+text “Wakes, Juniper”  16,398.3 328x62
+    32,411 76.7x37.3 Wakes
+    232.7,410.3 95.3x37 Juniper
+text “When, A pull request gets feedback”  16,460.3 328x98
+    32,473 65.3x37.3 When
+    109.3,472.3 218.7x74 in 2 lines A pull request gets feedback
+text “Set up by, Juniper”  16,558.3 328x62
+    32,571 106.3x37.3 Set up by
+    232.7,570.3 95.3x37 Juniper
+text “Computer, home-pc”  16,620.3 328x62
+    32,633 114.3x37.3 Computer
+    215.7,632.3 112.3x37 home-pc
+text “Its runs show here once it’s installed.”  24,694.3 312x69.3
+    24,694.3 312x69.3 in 2 lines Its runs show here once it’s installed.
+button “Remove…”  16,777.7 328x8.3

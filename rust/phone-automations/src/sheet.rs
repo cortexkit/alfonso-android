@@ -2,8 +2,10 @@
 
 use std::sync::Arc;
 
+use automations_page::words as shared;
 use phone_causes::{Piece, Reasons, Sentence, Trouble, View};
 use phone_merge::{ComputerKey, Millis};
+use sentences::Language;
 
 use crate::{
     answer::ReadDetails,
@@ -13,8 +15,8 @@ use crate::{
     limits,
     page::is_silent,
     rows::{
-        Approval, AutomationKey, CameFrom, Details, Full, InstallState, KeptBy, LastRun, Offer,
-        Outcome, Sheet, Standing,
+        Approval, AutomationKey, CameFrom, Card, Details, Full, InstallState, KeptBy, LastRun,
+        LastRuns, Offer, Outcome, Run, RunsInShort, Sheet, Standing,
     },
 };
 
@@ -175,6 +177,60 @@ impl Over {
     }
 }
 
+/// How the runs went that the computer has told of. Nobody can say that all is fine of runs that can't be read.
+fn in_short(full: &Full, language: Language) -> Option<RunsInShort> {
+    let runs = &full.runs;
+    let says = if runs.is_empty() {
+        if full.unreadable > 0 {
+            return None;
+        }
+        LastRuns::Never(shared::never_ran(language))
+    } else {
+        // Of one that needs a decision nobody knows how it ended, and that isn't fine either.
+        let is_wrong = |run: &&Run| {
+            matches!(
+                run.outcome,
+                Some(Outcome::Failed | Outcome::NeedsReconciling)
+            )
+        };
+        let count = |number: usize| u64::try_from(number).unwrap_or(u64::MAX);
+        let failed = runs.iter().filter(is_wrong).count();
+        LastRuns::Ran {
+            label: shared::last_runs(language, count(runs.len())),
+            result: match failed {
+                0 => shared::all_fine(language),
+                _ => shared::runs_failed(language, count(failed)),
+            },
+            has_failed: failed > 0,
+            last_failure: runs
+                .iter()
+                .find(is_wrong)
+                .and_then(|run| run.ended_at.or(run.at)),
+        }
+    };
+    Some(RunsInShort {
+        heading: shared::runs_heading(language),
+        says,
+    })
+}
+
+/// Why an automation is off, or why its last run failed, if its computer has said so.
+fn explanation(row: &Held, standing: &Standing, view: &View<'_>) -> Option<Trouble> {
+    match standing {
+        Standing::AfterMove { says } => row
+            .off_reasons
+            .as_ref()?
+            .show_explanation(view, Some(says.as_str())),
+        Standing::Paused { by: None } if row.state == State::Disabled => {
+            row.off_reasons.as_ref()?.show_explanation(view, None)
+        }
+        Standing::LastRunFailed if row.last_run.as_ref()?.outcome == Outcome::Failed => {
+            row.last_run_reasons.as_ref()?.show_explanation(view, None)
+        }
+        _ => None,
+    }
+}
+
 impl Automations {
     /// Why an automation stopped, is off, or failed on its last run, as it stands on the sheet.
     pub fn standing_explanation(&self, sheet: &Sheet, view: &View<'_>) -> Option<Trouble> {
@@ -195,19 +251,12 @@ impl Automations {
         {
             return None;
         }
-        match &sheet.card.standing {
-            Standing::AfterMove { says } => row
-                .off_reasons
-                .as_ref()?
-                .show_explanation(view, Some(says.as_str())),
-            Standing::Paused { by: None } if row.state == State::Disabled => {
-                row.off_reasons.as_ref()?.show_explanation(view, None)
-            }
-            Standing::LastRunFailed if row.last_run.as_ref()?.outcome == Outcome::Failed => {
-                row.last_run_reasons.as_ref()?.show_explanation(view, None)
-            }
-            _ => None,
-        }
+        explanation(row, &sheet.card.standing, view)
+    }
+
+    /// Why an automation stands among those that need the person, for its row in the list.
+    pub fn need_explanation(&self, card: &Card, view: &View<'_>) -> Option<Trouble> {
+        explanation(self.row(&card.key)?, &card.standing, view)
     }
 
     /// The explanations for removed rows already read from this computer, in list order.
@@ -285,7 +334,7 @@ impl Automations {
         }
     }
 
-    pub(crate) fn make_sheet(&mut self) -> Option<Sheet> {
+    pub(crate) fn make_sheet(&mut self, language: Language) -> Option<Sheet> {
         let sheet = self.sheet.as_ref()?;
         let (key, row) = (sheet.key.clone(), sheet.row.clone());
         let details = match &sheet.details {
@@ -322,6 +371,7 @@ impl Automations {
             fires: row.fires.clone(),
             ends_with_first_match: row.ends_with_first_match,
             ends_at: row.ends_at,
+            runs: full.and_then(|full| in_short(full, language)),
             keys: row.keys.clone(),
             kept_by,
             asking: (self.press.as_ref())

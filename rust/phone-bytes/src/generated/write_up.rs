@@ -2873,6 +2873,9 @@ pub(crate) fn on_feature<'a>(
             args.variant = flat::OnFeatureVariant::OnTop;
             args.on_top_page = its_page.as_ref().map(|it| *it);
         }
+        crate::OnFeature::Restored => {
+            args.variant = flat::OnFeatureVariant::Restored;
+        }
     }
     flat::OnFeature::create(to, &args)
 }
@@ -3630,21 +3633,32 @@ pub(crate) fn in_features_on_hiring<'a>(
 ) -> WIPOffset<flat::InFeaturesOnHiring<'a>> {
     let mut args = flat::InFeaturesOnHiringArgs::default();
     match from {
-        phone_all::OnHiring::Look => {
+        phone_all::OnHiring::Look(its_picker) => {
             args.variant = flat::InFeaturesOnHiringVariant::Look;
+            args.picker = its_picker.as_ref().map(|it| in_features_picker(it));
         }
-        phone_all::OnHiring::Choose {
-            computer: its_computer,
-            is_workspace: its_is_workspace,
-            place: its_place,
-        } => {
-            args.variant = flat::InFeaturesOnHiringVariant::Choose;
-            args.computer = Some(to.create_string(its_computer.as_str()));
-            args.is_workspace = *its_is_workspace;
-            args.place = Some(to.create_string(its_place));
+        phone_all::OnHiring::Search { text: its_text } => {
+            args.variant = flat::InFeaturesOnHiringVariant::Search;
+            args.text = Some(to.create_string(its_text));
         }
-        phone_all::OnHiring::ToPlaces => {
-            args.variant = flat::InFeaturesOnHiringVariant::ToPlaces;
+        phone_all::OnHiring::Project { id: its_id } => {
+            args.variant = flat::InFeaturesOnHiringVariant::Project;
+            args.id = Some(to.create_string(its_id));
+        }
+        phone_all::OnHiring::Workspace { id: its_id } => {
+            args.variant = flat::InFeaturesOnHiringVariant::Workspace;
+            args.workspace_id = match its_id {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+        phone_all::OnHiring::WorkspaceHead { id: its_id } => {
+            args.variant = flat::InFeaturesOnHiringVariant::WorkspaceHead;
+            args.id = Some(to.create_string(its_id));
+        }
+        phone_all::OnHiring::Computer { key: its_key } => {
+            args.variant = flat::InFeaturesOnHiringVariant::Computer;
+            args.key = Some(to.create_string(its_key.as_str()));
         }
         phone_all::OnHiring::Typed {
             field: its_field,
@@ -3697,6 +3711,14 @@ pub(crate) fn in_features_on_hiring<'a>(
         }
         phone_all::OnHiring::Seen => {
             args.variant = flat::InFeaturesOnHiringVariant::Seen;
+        }
+        phone_all::OnHiring::TryAgainOf { key: its_key } => {
+            args.variant = flat::InFeaturesOnHiringVariant::TryAgainOf;
+            args.key = Some(to.create_string(its_key));
+        }
+        phone_all::OnHiring::SeenOf { key: its_key } => {
+            args.variant = flat::InFeaturesOnHiringVariant::SeenOf;
+            args.key = Some(to.create_string(its_key));
         }
     }
     flat::InFeaturesOnHiring::create(to, &args)

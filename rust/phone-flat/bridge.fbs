@@ -115,6 +115,7 @@ enum InSentencesOf : ubyte {
 enum InSentencesTimeForm : ubyte {
   Moment,
   Day,
+  Clock,
   Left,
 }
 
@@ -3501,6 +3502,7 @@ enum WritingFieldVariant : ubyte {
   Message,
   Question,
   Note,
+  Feature,
 }
 
 enum InQuestionFieldVariant : ubyte {
@@ -5049,15 +5051,15 @@ enum InReachBecauseVariant : ubyte {
 }
 
 enum InFeaturesHiringAtVariant : ubyte {
-  Places,
   Proposal,
   Form,
-  Hire,
 }
 
-enum InHiringPlaceKindVariant : ubyte {
-  Project,
-  Workspace,
+enum InFeaturesProposalNowVariant : ubyte {
+  Reading,
+  Over,
+  Cannot,
+  NotAHire,
 }
 
 enum InFeaturesReadNow : ubyte {
@@ -5068,11 +5070,15 @@ enum InFeaturesReadNow : ubyte {
   Away,
 }
 
-enum InFeaturesProposalNowVariant : ubyte {
-  Reading,
-  Over,
-  Cannot,
-  NotAHire,
+enum InHiringPlaceKindVariant : ubyte {
+  Project,
+  Workspace,
+}
+
+enum InHiringInWorkspaceVariant : ubyte {
+  Unknown,
+  Nowhere,
+  In,
 }
 
 enum InHiringFromVariant : ubyte {
@@ -5095,6 +5101,7 @@ enum InProgramsModelsWhyVariant : ubyte {
 }
 
 enum InHiringNotYet : ubyte {
+  PlaceMissing,
   NameMissing,
   NameTooLong,
   PurposeMissing,
@@ -5103,6 +5110,7 @@ enum InHiringNotYet : ubyte {
   ProposalMissing,
   Checking,
   Hiring,
+  PurposeTooLong,
 }
 
 enum InHiringMark : ubyte {
@@ -5118,6 +5126,17 @@ enum InHiringSaidVariant : ubyte {
   Lost,
   Unreadable,
   NotStored,
+}
+
+enum InFeaturesPicker : ubyte {
+  Project,
+  Workspace,
+}
+
+enum InFeaturesPicksVariant : ubyte {
+  Project,
+  Workspace,
+  WorkspaceHead,
 }
 
 enum InSetupPlace : ubyte {
@@ -5467,39 +5486,54 @@ enum InJourneyServiceSaid : ubyte {
 }
 
 enum InAutomationsViewVariant : ubyte {
-  Groups,
-  Group,
+  All,
+  Kind,
+  Paused,
   Templates,
   Template,
   Removed,
 }
 
-enum InAutomationsWhich : ubyte {
-  All,
-  Running,
-  Paused,
-  Failed,
-}
-
-enum InAutomationsGroupKeyVariant : ubyte {
-  Persona,
-  Template,
-  Single,
-}
-
 enum InAutomationsLineKeyVariant : ubyte {
-  Group,
+  Heading,
+  Kind,
+  KindInNeed,
   Automation,
+  AutomationInNeed,
   Template,
   Computer,
 }
 
+enum InAutomationsHeading : ubyte {
+  NeedsYou,
+  Running,
+  Today,
+  Tomorrow,
+  Later,
+  Paused,
+}
+
+enum InAutomationsNeed : ubyte {
+  Approval,
+  UpdateApproval,
+  Key,
+  RunFailed,
+  Decision,
+  StoppedByComputer,
+  StoppedByMove,
+}
+
 enum InAutomationsShowsVariant : ubyte {
-  Group,
   Heading,
+  Kind,
   Automation,
   Template,
   Removed,
+}
+
+enum InAutomationsBelowVariant : ubyte {
+  Theirs,
+  Ours,
 }
 
 enum InAutomationsNamePartVariant : ubyte {
@@ -5578,6 +5612,11 @@ enum InAutomationsRefusalVariant : ubyte {
   Other,
 }
 
+enum InAutomationsAtEndVariant : ubyte {
+  Ran,
+  Says,
+}
+
 enum InAutomationsMakersVariant : ubyte {
   EveryFonso,
   Personas,
@@ -5592,8 +5631,9 @@ enum InAutomationsMore : ubyte {
 }
 
 enum InAutomationsHeadVariant : ubyte {
-  Groups,
-  Group,
+  All,
+  Kind,
+  Paused,
   Templates,
   Template,
   Removed,
@@ -5622,13 +5662,14 @@ enum InAutomationsNoteVariant : ubyte {
   Unreadable,
   NoTemplates,
   TemplatesUnreadable,
-  MayReach,
 }
 
-enum InAutomationsEmpty : ubyte {
+enum InAutomationsEmptyVariant : ubyte {
   Reading,
   Nothing,
+  NothingYet,
   NoHits,
+  Hidden,
   NotKnown,
 }
 
@@ -5661,6 +5702,11 @@ enum InAutomationsWeekday : ubyte {
   Friday,
   Saturday,
   Sunday,
+}
+
+enum InAutomationsLastRunsVariant : ubyte {
+  Never,
+  Ran,
 }
 
 enum InAutomationsKeptByVariant : ubyte {
@@ -7598,9 +7644,8 @@ enum InFeaturesOpenVerifyVariant : ubyte {
 }
 
 enum InFeaturesOpenHiringVariant : ubyte {
-  Places,
+  New,
   ChangeFirst,
-  Hire,
   Again,
 }
 
@@ -8145,6 +8190,7 @@ enum OnFeatureVariant : ubyte {
   Input,
   Close,
   OnTop,
+  Restored,
 }
 
 enum InFeaturesInputVariant : ubyte {
@@ -8341,8 +8387,11 @@ enum InFeaturesOnReachVariant : ubyte {
 
 enum InFeaturesOnHiringVariant : ubyte {
   Look,
-  Choose,
-  ToPlaces,
+  Search,
+  Project,
+  Workspace,
+  WorkspaceHead,
+  Computer,
   Typed,
   Persona,
   ProposedPersona,
@@ -8354,6 +8403,8 @@ enum InFeaturesOnHiringVariant : ubyte {
   TryAgain,
   Back,
   Seen,
+  TryAgainOf,
+  SeenOf,
 }
 
 enum InHiringField : ubyte {
@@ -14477,6 +14528,8 @@ table FieldFacts {
   in_room: FieldInRoom;
   left: long = null;
   too_many_bytes: ulong = null;
+  recording_on: string;
+  recording_computer: ComputerName;
 }
 
 table WritingField {
@@ -14486,6 +14539,9 @@ table WritingField {
   question_field: InQuestionField;
   document: InNotesDocument;
   note_field: InNotesField;
+  feature: string;
+  form: string;
+  name: string;
 }
 
 table InQuestionField {
@@ -16765,55 +16821,18 @@ table InFeaturesHiringPage {
 
 table InFeaturesHiringAt {
   variant: InFeaturesHiringAtVariant;
-  places_page: InFeaturesPlacesPage;
-  places_page_same: bool;
   proposal: InFeaturesProposalNow;
   form: InHiringFormPage;
   form_same: bool;
+  purpose_form: string;
+  place: InFeaturesPlaceRows;
+  picker: InFeaturesPickerPage;
+  picker_same: bool;
   creature: Face;
   models: InFeaturesReadNow;
   models_trouble: InCausesTrouble;
   computer: string;
   saved: [ubyte];
-  hire: InFeaturesHireOf;
-}
-
-table InFeaturesPlacesPage {
-  rows: [InHiringPlaceRow];
-  computers: [InFeaturesComputerOfPlaces];
-}
-
-table InHiringPlaceRow {
-  place: InHiringPlace (required);
-  computer: string (required);
-  computer_name: ComputerName (required);
-  can_be_chosen: bool;
-  also_on: [InHiringAlsoOn];
-}
-
-table InHiringPlace {
-  kind: InHiringPlaceKind (required);
-  name: string (required);
-  folders: [string];
-}
-
-table InHiringPlaceKind {
-  variant: InHiringPlaceKindVariant;
-  id: string;
-  head: Asker;
-  heads: [Asker];
-}
-
-table InHiringAlsoOn {
-  name: string;
-  is_away: bool;
-}
-
-table InFeaturesComputerOfPlaces {
-  key: string (required);
-  name: ComputerName (required);
-  read: InFeaturesReadNow;
-  cannot_hire: bool;
 }
 
 table InFeaturesProposalNow {
@@ -16825,8 +16844,9 @@ table InFeaturesProposalNow {
 
 table InHiringFormPage {
   number: ulong;
-  place: InHiringPlace (required);
-  computer: ComputerName (required);
+  place: InHiringPlace;
+  workspace: InHiringInWorkspace;
+  computer: ComputerName;
   purpose: InHiringTextField (required);
   needs_purpose: bool;
   name: InHiringTextField (required);
@@ -16848,6 +16868,27 @@ table InHiringFormPage {
   is_proposed: bool;
   can: InHiringNotYet = null;
   hire: InHiringHirePage;
+}
+
+table InHiringPlace {
+  kind: InHiringPlaceKind (required);
+  name: string (required);
+  workspace: InHiringInWorkspace (required);
+  folders: [string];
+  has_own_folder: bool;
+}
+
+table InHiringPlaceKind {
+  variant: InHiringPlaceKindVariant;
+  id: string;
+  head: Asker;
+  heads: [Asker];
+}
+
+table InHiringInWorkspace {
+  variant: InHiringInWorkspaceVariant;
+  id: string;
+  name: string;
 }
 
 table InHiringTextField {
@@ -16965,6 +17006,55 @@ table InHiringOffers {
   try_again: bool;
   back: bool;
   open: string;
+}
+
+table InFeaturesPlaceRows {
+  can_change: bool;
+  workspace: InHiringInWorkspace;
+  shows_computer: bool;
+  computers: [InFeaturesComputerToPick];
+}
+
+table InFeaturesComputerToPick {
+  key: string (required);
+  name: ComputerName (required);
+  is_chosen: bool;
+}
+
+table InFeaturesPickerPage {
+  picker: InFeaturesPicker;
+  typed: string (required);
+  hint: InSentencesSentence (required);
+  line: InSentencesSentence;
+  sections: [InFeaturesPickerSection];
+  computers: [InFeaturesComputerOfPlaces];
+}
+
+table InFeaturesPickerSection {
+  title: InSentencesSentence;
+  rows: [InFeaturesPickerRow];
+}
+
+table InFeaturesPickerRow {
+  title: InSentencesSentence (required);
+  detail: InSentencesSentence;
+  shows_detail: bool;
+  is_chosen: bool;
+  picks: InFeaturesPicks (required);
+  head: string;
+}
+
+table InFeaturesPicks {
+  variant: InFeaturesPicksVariant;
+  id: string;
+  workspace_id: string;
+}
+
+table InFeaturesComputerOfPlaces {
+  key: string (required);
+  name: ComputerName (required);
+  read: InFeaturesReadNow;
+  cannot_hire: bool;
 }
 
 table InFeaturesHireOf {
@@ -17425,39 +17515,26 @@ table InFeaturesAutomationsPage {
   longest_search: uint;
   fonsos: [Fonso];
   fonsos_same: bool;
+  workspaces: [InFeaturesInFilter];
+  workspaces_same: bool;
   reviews: [InFeaturesReviewPage];
   reviews_same: bool;
   held: [InFeaturesHeldAutomation];
   held_same: bool;
-  held_groups: [InFeaturesHeldGroup];
-  held_groups_same: bool;
-  removed_explanations: [InFeaturesRemovedExplanation];
+  row_explanations: [InFeaturesRowExplanation];
 }
 
 table InAutomationsView {
   variant: InAutomationsViewVariant;
   search: string;
   filter: InAutomationsFilter;
-  group: InAutomationsGroupKey;
+  id: string;
   text: string;
 }
 
 table InAutomationsFilter {
-  which: InAutomationsWhich;
-  fonso: string;
-}
-
-table InAutomationsGroupKey {
-  variant: InAutomationsGroupKeyVariant;
-  id: string;
-  package_it: string;
-  template: string;
-  automation: InAutomationsAutomationKey;
-}
-
-table InAutomationsAutomationKey {
-  computer: string (required);
-  id: string (required);
+  fonsos: [string];
+  workspaces: [string];
 }
 
 table InAutomationsLine {
@@ -17467,45 +17544,43 @@ table InAutomationsLine {
 
 table InAutomationsLineKey {
   variant: InAutomationsLineKeyVariant;
-  group: InAutomationsGroupKey;
-  automation: InAutomationsAutomationKey;
+  heading: InAutomationsHeading;
   text: string;
+  id: string;
+  need: InAutomationsNeed;
+  automation: InAutomationsAutomationKey;
   computer: string;
+}
+
+table InAutomationsAutomationKey {
+  computer: string (required);
+  id: string (required);
 }
 
 table InAutomationsShows {
   variant: InAutomationsShowsVariant;
-  group_card: InAutomationsGroupCard;
-  heading: InAutomationsHeading;
+  sentence: InSentencesSentence;
+  kind_card: InAutomationsKindCard;
   card: InAutomationsCard;
-  marks: InAutomationsMarks;
+  beside: InAutomationsBeside;
   template_card: InAutomationsTemplateCard;
+  marks: InAutomationsMarks;
   removed_on: InAutomationsRemovedOn;
 }
 
-table InAutomationsGroupCard {
-  key: InAutomationsGroupKey (required);
+table InAutomationsKindCard {
+  id: string (required);
   title: string (required);
-  persona: string;
   icon: string;
-  does: string;
-  fonsos: uint;
-  copies: uint;
-  failed: uint;
-  computer: InAutomationsComputerName;
+  below: InAutomationsBelow;
+  count: uint = null;
+  need: InAutomationsNeed = null;
 }
 
-table InAutomationsComputerName {
-  key: string (required);
-  name: string (required);
-  mark: string;
-}
-
-table InAutomationsHeading {
-  group: InAutomationsGroupKey (required);
-  title: string (required);
-  found: uint;
-  copies: uint;
+table InAutomationsBelow {
+  variant: InAutomationsBelowVariant;
+  their_words: string;
+  sentence: InSentencesSentence;
 }
 
 table InAutomationsCard {
@@ -17517,16 +17592,22 @@ table InAutomationsCard {
   words: [string];
   words_same: bool;
   reaches: InAutomationsReaches (required);
+  fonso: string;
   installed_by: string;
   installer_name: string;
   standing: InAutomationsStanding (required);
-  has_failed: bool;
   version: long = null;
   last_run: InAutomationsLastRun;
   update: InAutomationsUpdate;
   hold: InAutomationsHold;
   offer: InAutomationsOffer (required);
   tapped: InAutomationsTapped;
+}
+
+table InAutomationsComputerName {
+  key: string (required);
+  name: string (required);
+  mark: string;
 }
 
 table InAutomationsName {
@@ -17594,16 +17675,16 @@ table InAutomationsRefusal {
   code: string;
 }
 
-table InAutomationsMarks {
-  name: [InAutomationsMark];
-  does: [InAutomationsMark];
-  words: [InAutomationsMark];
+table InAutomationsBeside {
+  need: InAutomationsNeed = null;
+  below: string;
+  end: InAutomationsAtEnd;
 }
 
-table InAutomationsMark {
-  text: uint;
-  from: uint;
-  to: uint;
+table InAutomationsAtEnd {
+  variant: InAutomationsAtEndVariant;
+  at: long;
+  sentence: InSentencesSentence;
 }
 
 table InAutomationsTemplateCard {
@@ -17628,6 +17709,16 @@ table InAutomationsPersonaName {
   title: string;
 }
 
+table InAutomationsMarks {
+  name: [InAutomationsMark];
+  does: [InAutomationsMark];
+}
+
+table InAutomationsMark {
+  from: uint;
+  to: uint;
+}
+
 table InAutomationsRemovedOn {
   computer: InAutomationsComputerName (required);
   total: uint = null;
@@ -17640,15 +17731,33 @@ table InAutomationsFacts {
   checked_at: long = null;
   notes: [InAutomationsNote];
   notes_same: bool;
-  empty: InAutomationsEmpty = null;
+  empty: InAutomationsEmpty;
 }
 
 table InAutomationsHead {
   variant: InAutomationsHeadVariant;
-  removed: uint;
-  group_card: InAutomationsGroupCard;
+  links: InAutomationsLinks;
+  kind_head: InAutomationsKindHead;
+  title: InSentencesSentence;
   template_page: InAutomationsTemplatePage;
   template_page_same: bool;
+}
+
+table InAutomationsLinks {
+  paused: InAutomationsPausedLink;
+  removed: InSentencesSentence;
+  can_set_up: InSentencesSentence (required);
+}
+
+table InAutomationsPausedLink {
+  label: InSentencesSentence (required);
+  count: uint;
+}
+
+table InAutomationsKindHead {
+  title: string (required);
+  does: string;
+  is_whole: bool;
 }
 
 table InAutomationsTemplatePage {
@@ -17656,7 +17765,7 @@ table InAutomationsTemplatePage {
   card_same: bool;
   asks_for: [InAutomationsAsksFor];
   asks_for_same: bool;
-  groups: [InAutomationsGroupKey];
+  kind: string;
 }
 
 table InAutomationsAsksFor {
@@ -17689,6 +17798,11 @@ table InAutomationsNote {
   count: uint;
 }
 
+table InAutomationsEmpty {
+  variant: InAutomationsEmptyVariant;
+  sentence: InSentencesSentence;
+}
+
 table InAutomationsSheet {
   card: InAutomationsCard;
   card_same: bool;
@@ -17699,6 +17813,7 @@ table InAutomationsSheet {
   ends_at: long = null;
   keys: [InAutomationsKeyNeeded];
   keys_same: bool;
+  runs: InAutomationsRunsInShort;
   kept_by: InAutomationsKeptBy;
   details: InAutomationsDetails (required);
   asking: InAutomationsQuestion;
@@ -17741,6 +17856,20 @@ table InAutomationsKeyNeeded {
   provider: string (required);
   connection: string (required);
   until: long = null;
+}
+
+table InAutomationsRunsInShort {
+  heading: InSentencesSentence (required);
+  says: InAutomationsLastRuns (required);
+}
+
+table InAutomationsLastRuns {
+  variant: InAutomationsLastRunsVariant;
+  sentence: InSentencesSentence;
+  label: InSentencesSentence;
+  result: InSentencesSentence;
+  has_failed: bool;
+  last_failure: long = null;
 }
 
 table InAutomationsKeptBy {
@@ -18048,6 +18177,11 @@ table StandIn {
   answered: string (required);
 }
 
+table InFeaturesInFilter {
+  id: string (required);
+  name: string (required);
+}
+
 table InFeaturesReviewPage {
   computer: string (required);
   seen: ulong = null;
@@ -18110,12 +18244,7 @@ table InFeaturesHeldAutomation {
   is_on_card: bool;
 }
 
-table InFeaturesHeldGroup {
-  key: InAutomationsGroupKey (required);
-  label: InSentencesSentence (required);
-}
-
-table InFeaturesRemovedExplanation {
+table InFeaturesRowExplanation {
   key: InAutomationsAutomationKey (required);
   trouble: InCausesTrouble (required);
 }
@@ -20284,7 +20413,7 @@ table InPackagewordsComputerSays {
   review: InSentencesSentence;
   chosen: InSentencesSentence;
   versions: [InPackagewordsVersionSays];
-  check: [PairOfInSentencesSentenceAndMaybeNamed1597];
+  check: [PairOfInSentencesSentenceAndMaybeNamed1609];
 }
 
 table InPackagewordsVersionSays {
@@ -20295,7 +20424,7 @@ table InPackagewordsVersionSays {
   state: InSentencesSentence (required);
   update: [InSentencesSentence];
   came_by_itself: InSentencesSentence;
-  needed: PairOfInSentencesSentenceAndListNamed1597InOrder;
+  needed: PairOfInSentencesSentenceAndListNamed1609InOrder;
   memory: [InPackagewordsLine];
   github: [InPackagewordsFact];
   users: InPackagewordsUsersSays;
@@ -20444,7 +20573,7 @@ table InPackagewordsPluginSays {
   no_service: InSentencesSentence;
   sign_ins: InPackagewordsFact;
   scopes: InPackagewordsScopesSays;
-  changes: PairOfInSentencesSentenceAndListNamed1913InOrder;
+  changes: PairOfInSentencesSentenceAndListNamed1925InOrder;
   keeps_access: InSentencesSentence;
 }
 
@@ -20471,7 +20600,7 @@ table InPackagewordsScopeSays {
 table InPackagewordsNotesSays {
   title: InSentencesSentence (required);
   by: InSentencesSentence (required);
-  versions: [PairOfInPackagewordsLineAndListNamed1598InOrder];
+  versions: [PairOfInPackagewordsLineAndListNamed1610InOrder];
   missing: InSentencesSentence;
 }
 
@@ -21612,7 +21741,6 @@ table InFeaturesOpenHiring {
   fonso: string;
   computer: string;
   question: string;
-  key: string;
   saved: [ubyte];
 }
 
@@ -22570,13 +22698,13 @@ table InFeaturesOnReach {
 
 table InFeaturesOnHiring {
   variant: InFeaturesOnHiringVariant;
-  computer: string;
-  is_workspace: bool;
-  place: string;
-  field: InHiringField;
-  number: uint;
+  picker: InFeaturesPicker = null;
   text: string;
   id: string;
+  workspace_id: string;
+  key: string;
+  field: InHiringField;
+  number: uint;
   fonso: string;
   provider: string;
   model: string;
@@ -22987,7 +23115,7 @@ table PairOfInPackagewordsLineAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInPackagewordsLineAndListNamed1598InOrder {
+table PairOfInPackagewordsLineAndListNamed1610InOrder {
   first: InPackagewordsLine (required);
   second: [InInstallProse];
 }
@@ -23002,12 +23130,12 @@ table PairOfInSentencesSentenceAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInSentencesSentenceAndListNamed1597InOrder {
+table PairOfInSentencesSentenceAndListNamed1609InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsLine];
 }
 
-table PairOfInSentencesSentenceAndListNamed1913InOrder {
+table PairOfInSentencesSentenceAndListNamed1925InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsChangeSays];
 }
@@ -23017,7 +23145,7 @@ table PairOfInSentencesSentenceAndMaybeNamed14 {
   second: InSentencesSentence;
 }
 
-table PairOfInSentencesSentenceAndMaybeNamed1597 {
+table PairOfInSentencesSentenceAndMaybeNamed1609 {
   first: InSentencesSentence (required);
   second: InPackagewordsLine;
 }

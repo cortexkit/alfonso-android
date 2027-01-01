@@ -23,6 +23,9 @@ pub(crate) struct Kept {
     pub home: ComputerId,
     /// When it began, as the time of day.
     pub began: Millis,
+    /// Sequence for replay, independent of changes to the wall clock. Also pins the recording to its original home.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replay: Option<u64>,
     pub step: Step,
     pub sound: Option<Sound>,
     /// Where speech might go when it was recorded. A setting that is loosened later doesn't count for it.
@@ -84,6 +87,8 @@ pub(crate) enum Step {
     Working,
     /// The words are there, and they have to go into the field.
     Text(String),
+    /// The feature may need these words again if Android restores an older snapshot of the form.
+    Retained(String),
     /// The words stand in the field.
     InField,
     /// The person doesn't want it any more, and only its job has to be ended.
@@ -415,12 +420,13 @@ impl Recording {
             },
             // Until the words stand in the field, the field isn't free.
             Step::Working | Step::Text(_) => Strip::Working(id),
+            Step::Retained(_) if self.is_changed || self.writing.is_some() => Strip::Working(id),
             Step::Stopped(why) => Strip::Stopped { id, why: *why },
             Step::Failed(failure) => Strip::Failed {
                 id,
                 failure: failure.clone(),
             },
-            Step::InField | Step::Dropped(_) => return None,
+            Step::InField | Step::Retained(_) | Step::Dropped(_) => return None,
         })
     }
 

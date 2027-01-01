@@ -1023,6 +1023,7 @@ impl Feature for History {
             | Event::Found(..)
             | Event::Registered(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..) => {}
         }
         orders.extend(self.does_what_they_want(facts, now));

@@ -38,7 +38,7 @@ internal fun KeysPlace(page: Destination.SignIns, core: Core, navigator: Navigat
                         ToKeys.Back -> navigator.back()
                         is ToKeys.List -> navigator.turnsInto(page.copy(isSecrets = to.isSecrets, hasLooked = page.hasLooked || to.isSecrets))
                         is ToKeys.Web -> (activity?.application as? AlfonsoApplication)?.let { it.exchange.follow(it, to.address) }
-                        // To all of them: the core opens a single flow only by its group, and a secret names nothing but the flow's id.
+                        // To all of them: the core opens a single flow only from its list, and a secret names nothing but the flow's id.
                         is ToKeys.Flow -> navigator.open(Destination.Flows(allFlows))
                         ToKeys.Connections -> navigator.open(Destination.Connections(ConnectionsAt.List))
                         // KeysPages goes there itself.

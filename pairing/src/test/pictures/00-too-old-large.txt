@@ -14,8 +14,8 @@ text “8 digits are missing.”  24,586.3 224x34.7
     24,586.3 224x34.7 8 digits are missing.
 text “No email yet?”  32,635 161.7x59
     32,647 161.7x35 No email yet?
-button “Send a new code, No email yet?, Send a new code”  32,694.7 223x46.3
-    45,702.7 197x30.3 Send a new code
+button “Ask for a new code, No email yet?, Ask for a new code”  32,694.7 248.3x46.3
+    45,702.7 222.3x30.3 Ask for a new code
 text “Wrong address?”  32,742 191.7x59
     32,754 191.7x35 Wrong address?
 button “Change it, Wrong address?, Change it”  32,801.7 137.3x18.3

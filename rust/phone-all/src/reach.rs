@@ -334,6 +334,7 @@ impl Feature for Reach {
             | Event::Android(..)
             | Event::Registered(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..) => {}
         }
         orders.extend(self.watches(facts, now));

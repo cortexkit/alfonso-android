@@ -243,6 +243,8 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                     val app = core.pages.app.filterNotNull().first { it.facts.stage != Stage.Starting && it.facts.stage !is Stage.CantOpen }
                     navigator.goesOn(page, core.timeOfDay(), before.endedItself, stage = app.facts.stage)
                 }
+                // A background core has no window layout and never reaches the restoration marker.
+                var formsAreRestored = false
                 val over = snapshotFlow { liesOverPages }
                 val attentionAtChat = combine(chatAttention, over) { attention, covered -> attention to covered }
                 combine(layout.filterNotNull(), navigator.where, core.pages.home, nearsChat, attentionAtChat) { room, where, home, nears, (attention, covered) ->
@@ -255,6 +257,10 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                     // The initial desk can open All Fonsos before the first page is sent to the core.
                     val here = navigator.where.value.takeIf { it != beforeLayout } ?: where
                     open.followsWindow(here, fonso, desk)
+                    if (!formsAreRestored) {
+                        formsAreRestored = true
+                        core.command(Kind.Feature(OnFeature.Restored))
+                    }
                 }
             }
             launch {

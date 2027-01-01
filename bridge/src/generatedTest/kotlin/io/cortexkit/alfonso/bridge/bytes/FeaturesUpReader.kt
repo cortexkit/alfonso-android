@@ -71,6 +71,7 @@ import io.cortexkit.alfonso.bridge.features.OpenThread as OpenThreadOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenVerify as OpenVerifyOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenWorker as OpenWorkerOfFeatures
 import io.cortexkit.alfonso.bridge.features.Part as PartOfFeatures
+import io.cortexkit.alfonso.bridge.features.Picker as PickerOfFeatures
 import io.cortexkit.alfonso.bridge.features.ReachAt as ReachAtOfFeatures
 import io.cortexkit.alfonso.bridge.features.RefusedMessage as RefusedMessageOfFeatures
 import io.cortexkit.alfonso.bridge.features.ReviewAction as ReviewActionOfFeatures
@@ -394,6 +395,8 @@ internal class FeaturesUpReader(private val all: UpReader) {
         else -> throw BadBytes("ReachAtOfFeatures $variant")
     }
 
+    fun inFeaturesPicker(number: Int): PickerOfFeatures = PickerOfFeatures.entries[number]
+
     fun inFeaturesReviewAction(number: Int): ReviewActionOfFeatures = ReviewActionOfFeatures.entries[number]
 
     fun inFeaturesConnectionsAt(from: FlatInFeaturesConnectionsAt): ConnectionsAtOfFeatures = when (val variant = from.variant()) {
@@ -577,16 +580,12 @@ internal class FeaturesUpReader(private val all: UpReader) {
     )
 
     fun inFeaturesOpenHiring(from: FlatInFeaturesOpenHiring): OpenHiringOfFeatures = when (val variant = from.variant()) {
-        FlatInFeaturesOpenHiringVariant.Places -> OpenHiringOfFeatures.Places(fonso = from.fonso()?.let { FonsoId(it) })
+        FlatInFeaturesOpenHiringVariant.New -> OpenHiringOfFeatures.New(fonso = from.fonso()?.let { FonsoId(it) })
         FlatInFeaturesOpenHiringVariant.ChangeFirst -> OpenHiringOfFeatures.ChangeFirst(
             computer = ComputerKey(from.computer()),
             question = QuestionId(from.question()),
         )
-        FlatInFeaturesOpenHiringVariant.Hire -> OpenHiringOfFeatures.Hire(key = from.key())
-        FlatInFeaturesOpenHiringVariant.Again -> OpenHiringOfFeatures.Again(
-            computer = ComputerKey(from.computer()),
-            saved = SavedForm(bytes(from.savedAsByteBuffer())),
-        )
+        FlatInFeaturesOpenHiringVariant.Again -> OpenHiringOfFeatures.Again(saved = SavedForm(bytes(from.savedAsByteBuffer())))
         else -> throw BadBytes("OpenHiringOfFeatures $variant")
     }
 
@@ -950,13 +949,14 @@ internal class FeaturesUpReader(private val all: UpReader) {
     }
 
     fun inFeaturesOnHiring(from: FlatInFeaturesOnHiring): OnHiringOfFeatures = when (val variant = from.variant()) {
-        FlatInFeaturesOnHiringVariant.Look -> OnHiringOfFeatures.Look
-        FlatInFeaturesOnHiringVariant.Choose -> OnHiringOfFeatures.Choose(
-            computer = ComputerKey(from.computer()),
-            isWorkspace = from.isWorkspace(),
-            place = from.place(),
+        FlatInFeaturesOnHiringVariant.Look -> OnHiringOfFeatures.Look(
+            picker = if (from.hasPicker()) inFeaturesPicker(from.picker()) else null,
         )
-        FlatInFeaturesOnHiringVariant.ToPlaces -> OnHiringOfFeatures.ToPlaces
+        FlatInFeaturesOnHiringVariant.Search -> OnHiringOfFeatures.Search(text = from.text())
+        FlatInFeaturesOnHiringVariant.Project -> OnHiringOfFeatures.Project(id = from.id())
+        FlatInFeaturesOnHiringVariant.Workspace -> OnHiringOfFeatures.Workspace(id = from.workspaceId())
+        FlatInFeaturesOnHiringVariant.WorkspaceHead -> OnHiringOfFeatures.WorkspaceHead(id = from.id())
+        FlatInFeaturesOnHiringVariant.Computer -> OnHiringOfFeatures.Computer(key = ComputerKey(from.key()))
         FlatInFeaturesOnHiringVariant.Typed -> OnHiringOfFeatures.Typed(
             field = all.hiring.inHiringField(from.field()),
             number = from.number(),
@@ -972,6 +972,8 @@ internal class FeaturesUpReader(private val all: UpReader) {
         FlatInFeaturesOnHiringVariant.TryAgain -> OnHiringOfFeatures.TryAgain
         FlatInFeaturesOnHiringVariant.Back -> OnHiringOfFeatures.Back
         FlatInFeaturesOnHiringVariant.Seen -> OnHiringOfFeatures.Seen
+        FlatInFeaturesOnHiringVariant.TryAgainOf -> OnHiringOfFeatures.TryAgainOf(key = from.key())
+        FlatInFeaturesOnHiringVariant.SeenOf -> OnHiringOfFeatures.SeenOf(key = from.key())
         else -> throw BadBytes("OnHiringOfFeatures $variant")
     }
 

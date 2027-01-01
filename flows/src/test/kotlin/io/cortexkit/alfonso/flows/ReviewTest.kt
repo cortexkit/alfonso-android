@@ -116,7 +116,7 @@ class ReviewTest : ScreenTest() {
         opened("reminders-unread", listOf(Display.Light), "Reminders to check", toCheck(emptyList(), canReadMore = true, isWhole = false))
     }
 
-    private fun sheet(card: Card) = Sheet(card, onStudio, CameFrom.NotKnown, Fires(FiresOn.Event("plexus", "issues"), null), false, null, emptyList(), null, Details.NotYet, null)
+    private fun sheet(card: Card) = Sheet(card, onStudio, CameFrom.NotKnown, Fires(FiresOn.Event("plexus", "issues"), null), false, null, emptyList(), null, null, Details.NotYet, null)
 
     private fun withSheet(isOnCard: Boolean, page: AutomationsPage = broughtBack()) =
         page.copy(sheet = sheet(offIssues), held = listOf(held(offIssues, isOnCard, listOf(cause("A permission is missing.", "Allow it on the computer.")))))
@@ -180,7 +180,7 @@ class ReviewTest : ScreenTest() {
     @Test
     fun `each computer has a card of its own, also when nothing is found`() {
         val two = listOf(ReviewPage(studio, SEEN, null, waiting()), ReviewPage(pc, 7, null, waiting(2, 0).copy(heading = line("home-pc was brought back"))))
-        val none = page(View.Groups("lighthouse", filter()), emptyList(), empty = Empty.NoHits).copy(reviews = two)
+        val none = page(View.All("lighthouse", noFilter), emptyList(), Head.All(null), empty = Empty.NoHits).copy(reviews = two)
         assertEquals(
             listOf(OnAutomations.Review(pc, 7, ReviewAction.SwitchBackOn)),
             does(none) {
@@ -199,7 +199,7 @@ class ReviewTest : ScreenTest() {
         var now by mutableStateOf(broughtBack())
         screen({ FlowsArea(allFlows, now, LastFlows(), true, 1, ::computers, { heard += it }, goes = { left += it }) }) {
             onNode(hasSetTextAction()).performTextInput("board")
-            now = broughtBack(on = now.copy(view = View.Groups("board", filter())))
+            now = broughtBack(on = now.copy(view = View.All("board", noFilter)))
             waitForIdle()
             press("Automations that can go on")
             onNodeWithText("Can go on").assertDoesNotExist()
@@ -268,14 +268,14 @@ class ReviewTest : ScreenTest() {
         val unread = broughtBack(card = null)
         assertEquals(listOf(OnAutomations.CloseSheet) + on(ReviewAction.Refresh), does(withSheet(false, unread)) { pressesHeldRow() })
         val goes = ArrayList<ToFlows>()
-        val group = broughtBack(on = page(View.Group(github.key), listOf(line(offIssues)), Head.Group(github)))
+        val group = broughtBack(on = page(View.Kind("github-watch", noFilter), listOf(line(offIssues)), Head.Kind(null)))
         assertEquals(listOf(OnAutomations.CloseSheet), does(withSheet(true, group), goes) { pressesHeldRow() })
         assertEquals(listOf(ToFlows.Deeper(allFlows)), goes)
     }
 
     /** The one on the sheet. The card below it says the same. */
     private fun AndroidComposeUiTest<ComponentActivity>.pressesHeldRow() {
-        to("Uninstall")
+        to("Remove…")
         val nodes = onAllNodesWithText("Off since studio was brought back")
         nodes[nodes.fetchSemanticsNodes().size - 1].performTouchInput { click() }
         waitForIdle()

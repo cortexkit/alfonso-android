@@ -33,7 +33,7 @@ impl Doing {
     /// [`VoiceNews::Placed`].
     pub fn says(&mut self, say: &Say, now: Now) -> bool {
         match &say.place {
-            Place::Message(_) => false,
+            Place::Message(_) | Place::Feature { .. } => false,
             Place::Question(question, into) => {
                 if self.questions.is_opening(question) {
                     // What it reads from the storage just now doesn't have these words.
@@ -135,7 +135,7 @@ impl Doing {
     pub fn waits_for_words(&mut self, waits: &[Place], now: Now) {
         for place in waits {
             let is_gone = match place {
-                Place::Message(_) => false,
+                Place::Message(_) | Place::Feature { .. } => false,
                 Place::Question(question, _) => (self.questions.machine_of(question))
                     .is_some_and(phone_question::Question::is_settled),
                 Place::Note(document, field) => {

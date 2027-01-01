@@ -26,7 +26,7 @@ internal fun Above(
     is Destination.Behind -> BehindChatOf(page, isTop, core, navigator, open)
     is Destination.MadeOf -> MadeOf(page, core, navigator, open, says)
     is Destination.Persona -> PersonaOf(page, core, navigator, open)
-    is Destination.Hiring -> HiringPlace(page, isTop, asSheet = false, core, navigator, open)
+    is Destination.Hiring -> HiringPlace(page, isTop, core, navigator, open)
     Destination.Budgets -> AtBudgets(core, navigator, open)
     Destination.Quotas -> AtQuotas(core, navigator, open)
     is Destination.SignIns -> KeysPlace(page, core, navigator, open, says, facts, isTop)

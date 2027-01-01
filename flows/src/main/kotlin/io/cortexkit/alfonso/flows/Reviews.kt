@@ -16,7 +16,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.automations.Card
-import io.cortexkit.alfonso.bridge.automations.Marks
 import io.cortexkit.alfonso.bridge.automations.More
 import io.cortexkit.alfonso.bridge.features.AutomationsPage
 import io.cortexkit.alfonso.bridge.features.HeldAutomation
@@ -90,7 +89,7 @@ internal fun ReviewPage.presses(action: ReviewAction, does: (OnAutomations) -> U
 
 private val ReviewPage.isDrawn get() = card != null || notice != null
 
-/** The place of a computer's card in the list, below the switch and the search. Null when it has none. */
+/** The place of a computer's card in the list, below the search. Null when it has none. */
 internal fun AutomationsPage.placeOfReview(of: ComputerKey): Int? = reviews.filter { it.isDrawn }.indexOfFirst { it.computer == of }.takeIf { it >= 0 }
 
 /** One card for each computer. It stands there whatever is searched for. */
@@ -162,7 +161,7 @@ internal fun ReviewDetailScreen(open: OpenReview, detail: ReviewDetail, names: N
         is ReviewDetail.CanGoOn -> Page(say(detail.title), onBack, say(R.string.page_back), state = state) {
             intro(detail.intro)
             for (card in detail.rows) item("flow ${card.key.id}", "flow") {
-                OneFlow(card, noMarks, names, isAlone = false, offSince = off(card, names)) { does(OnAutomations.OpenSheet(card.key)) }
+                OneFlow(card, names, off(card, names)) { does(OnAutomations.OpenSheet(card.key)) }
             }
             detail.incomplete?.let { item("incomplete") { Note(say(it)) } }
         }
@@ -200,8 +199,6 @@ private fun OneReminder(reminder: ReviewReminder, names: Names) {
 private fun off(card: Card, names: Names): Words = say(off.then(names.words.reachesLine(card.reaches)))
 
 internal val off = OurSentence(R.string.set_off, null, emptyList())
-
-private val noMarks = Marks(emptyList(), emptyList(), emptyList())
 
 /** Link to the review instead of Resume. A separate reason can keep this automation off even after the review. */
 @Composable

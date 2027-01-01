@@ -640,10 +640,10 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
     }
 
     fun inFeaturesOpenHiring(from: OpenHiringOfFeatures): Int = when (from) {
-        is OpenHiringOfFeatures.Places -> {
+        is OpenHiringOfFeatures.New -> {
             val fonso = from.fonso?.let { text(it.text) } ?: 0
             FlatInFeaturesOpenHiring.startInFeaturesOpenHiring(to)
-            FlatInFeaturesOpenHiring.addVariant(to, FlatInFeaturesOpenHiringVariant.Places)
+            FlatInFeaturesOpenHiring.addVariant(to, FlatInFeaturesOpenHiringVariant.New)
             FlatInFeaturesOpenHiring.addFonso(to, fonso)
             FlatInFeaturesOpenHiring.endInFeaturesOpenHiring(to)
         }
@@ -656,19 +656,10 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesOpenHiring.addQuestion(to, question)
             FlatInFeaturesOpenHiring.endInFeaturesOpenHiring(to)
         }
-        is OpenHiringOfFeatures.Hire -> {
-            val key = text(from.key)
-            FlatInFeaturesOpenHiring.startInFeaturesOpenHiring(to)
-            FlatInFeaturesOpenHiring.addVariant(to, FlatInFeaturesOpenHiringVariant.Hire)
-            FlatInFeaturesOpenHiring.addKey(to, key)
-            FlatInFeaturesOpenHiring.endInFeaturesOpenHiring(to)
-        }
         is OpenHiringOfFeatures.Again -> {
-            val computer = text(from.computer.text)
             val saved = bytes(from.saved.bytes)
             FlatInFeaturesOpenHiring.startInFeaturesOpenHiring(to)
             FlatInFeaturesOpenHiring.addVariant(to, FlatInFeaturesOpenHiringVariant.Again)
-            FlatInFeaturesOpenHiring.addComputer(to, computer)
             FlatInFeaturesOpenHiring.addSaved(to, saved)
             FlatInFeaturesOpenHiring.endInFeaturesOpenHiring(to)
         }
@@ -1584,24 +1575,45 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
     }
 
     fun inFeaturesOnHiring(from: OnHiringOfFeatures): Int = when (from) {
-        OnHiringOfFeatures.Look -> {
+        is OnHiringOfFeatures.Look -> {
             FlatInFeaturesOnHiring.startInFeaturesOnHiring(to)
             FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.Look)
+            from.picker?.let { present { FlatInFeaturesOnHiring.addPicker(to, it.ordinal) } }
             FlatInFeaturesOnHiring.endInFeaturesOnHiring(to)
         }
-        is OnHiringOfFeatures.Choose -> {
-            val computer = text(from.computer.text)
-            val place = text(from.place)
+        is OnHiringOfFeatures.Search -> {
+            val text = text(from.text)
             FlatInFeaturesOnHiring.startInFeaturesOnHiring(to)
-            FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.Choose)
-            FlatInFeaturesOnHiring.addComputer(to, computer)
-            FlatInFeaturesOnHiring.addIsWorkspace(to, from.isWorkspace)
-            FlatInFeaturesOnHiring.addPlace(to, place)
+            FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.Search)
+            FlatInFeaturesOnHiring.addText(to, text)
             FlatInFeaturesOnHiring.endInFeaturesOnHiring(to)
         }
-        OnHiringOfFeatures.ToPlaces -> {
+        is OnHiringOfFeatures.Project -> {
+            val id = text(from.id)
             FlatInFeaturesOnHiring.startInFeaturesOnHiring(to)
-            FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.ToPlaces)
+            FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.Project)
+            FlatInFeaturesOnHiring.addId(to, id)
+            FlatInFeaturesOnHiring.endInFeaturesOnHiring(to)
+        }
+        is OnHiringOfFeatures.Workspace -> {
+            val workspaceId = from.id?.let { text(it) } ?: 0
+            FlatInFeaturesOnHiring.startInFeaturesOnHiring(to)
+            FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.Workspace)
+            FlatInFeaturesOnHiring.addWorkspaceId(to, workspaceId)
+            FlatInFeaturesOnHiring.endInFeaturesOnHiring(to)
+        }
+        is OnHiringOfFeatures.WorkspaceHead -> {
+            val id = text(from.id)
+            FlatInFeaturesOnHiring.startInFeaturesOnHiring(to)
+            FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.WorkspaceHead)
+            FlatInFeaturesOnHiring.addId(to, id)
+            FlatInFeaturesOnHiring.endInFeaturesOnHiring(to)
+        }
+        is OnHiringOfFeatures.Computer -> {
+            val key = text(from.key.text)
+            FlatInFeaturesOnHiring.startInFeaturesOnHiring(to)
+            FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.Computer)
+            FlatInFeaturesOnHiring.addKey(to, key)
             FlatInFeaturesOnHiring.endInFeaturesOnHiring(to)
         }
         is OnHiringOfFeatures.Typed -> {
@@ -1672,6 +1684,20 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
         OnHiringOfFeatures.Seen -> {
             FlatInFeaturesOnHiring.startInFeaturesOnHiring(to)
             FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.Seen)
+            FlatInFeaturesOnHiring.endInFeaturesOnHiring(to)
+        }
+        is OnHiringOfFeatures.TryAgainOf -> {
+            val key = text(from.key)
+            FlatInFeaturesOnHiring.startInFeaturesOnHiring(to)
+            FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.TryAgainOf)
+            FlatInFeaturesOnHiring.addKey(to, key)
+            FlatInFeaturesOnHiring.endInFeaturesOnHiring(to)
+        }
+        is OnHiringOfFeatures.SeenOf -> {
+            val key = text(from.key)
+            FlatInFeaturesOnHiring.startInFeaturesOnHiring(to)
+            FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.SeenOf)
+            FlatInFeaturesOnHiring.addKey(to, key)
             FlatInFeaturesOnHiring.endInFeaturesOnHiring(to)
         }
     }

@@ -807,6 +807,7 @@ impl<T: Toy> World<T> {
             check_by: approval_words::CheckBy::ThenVerify,
             app_version: "0.1.0".into(),
             lasting_offset: Some(self.lasting_offset),
+            time_changes: 0,
             computers: computers.collect(),
             approval_keys: Arc::default(),
             account_members: Default::default(),
@@ -834,6 +835,7 @@ impl<T: Toy> World<T> {
             open_room: self.toy.open_room(),
             room_trouble: None,
             open_work: self.toy.open_work(),
+            speaking_fields: Arc::default(),
         }
     }
 
@@ -1292,6 +1294,11 @@ impl<T: Toy> World<T> {
                     return Err(Promise::ThePageIsTheOpenOne);
                 }
                 self.shows_portraits(portraits);
+            }
+            Order::Dictates(number, _) => {
+                if self.page.as_ref().is_none_or(|page| page.number != number) {
+                    return Err(Promise::ThePageIsTheOpenOne);
+                }
             }
             Order::Sign { number, bytes, .. } => {
                 self.notes(format!("wants a signature {number:?}"));
