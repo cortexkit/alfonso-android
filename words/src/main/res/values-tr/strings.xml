@@ -636,6 +636,7 @@
     <string name="refusal_other">Bu istek hesabınızda reddedildi. Hiçbir şey değişmedi.</string>
     <string name="no_computer_title">Bilgisayarınızı hazırlayın</string>
     <string name="no_computer_text">Alfonso, macOS, Windows veya Linux yüklü kendi bilgisayarınızda çalışır. Bilgisayarınızda cortexkit.io/install adresinden CortexKit yazılımını yükleyin. Burada hangi yöntemle oturum açtıysanız orada da aynı yöntemi kullanın.</string>
+    <string name="no_computer_text_code">Alfonso, macOS, Windows veya Linux yüklü kendi bilgisayarınızda çalışır. Bilgisayarınızda cortexkit.io/install adresinden CortexKit yazılımını yükleyin.</string>
     <string name="no_computer_share">Bağlantıyı paylaş</string>
     <string name="no_computer_copy">Bağlantıyı kopyala</string>
     <string name="no_computer_waiting">Bilgisayarınız bekleniyor</string>

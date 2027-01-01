@@ -457,7 +457,7 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
                         val covered = last != null || facts.leaving != null || facts.removal.page != null || facts.adding.page != null || keys != null
                         val adds = rememberAdds(core, facts)
                         UnderSheets(isCovered = covered) {
-                            val actions = NoComputerActions(settings, account?.facts?.deletion, covered || pendingSetupInputs != 0, navigator::setupWaits, setupCanAct, adds) {
+                            val actions = NoComputerActions(settings, account?.facts?.deletion, covered || pendingSetupInputs != 0, navigator::setupWaits, setupCanAct, adds, facts.adding.before.takeIf { adds != null }) {
                                 if (setupCanAct()) core.command(Kind.Account(it))
                             }
                             Joins(core, facts, says, putOff, actions, removalOf(core, facts, isInFront = last == null && keys == null), sendSetup)

@@ -81,7 +81,7 @@ class NavigatorTest {
     private val approval = Destination.Approval(ComputerKey("k"), ApprovalId("el_1"))
 
     private fun app(stage: Stage = Stage.Ready, joining: JoinPage? = null, leaving: LeavingFacts? = null) = AppFacts(
-        stage, computers = emptyList(), storageFull = false, lost = null, joining = joining, offersDemo = false, leaving = leaving, removal = noRemoval, adding = AddingFacts(false, null, null, emptyList(), emptyList(), null),
+        stage, computers = emptyList(), storageFull = false, lost = null, joining = joining, offersDemo = false, leaving = leaving, removal = noRemoval, adding = AddingFacts(false, null, null, emptyList(), emptyList(), null, before = null),
         accountTrouble = null,
         signedOut = null, alertsCantReach = false, untold = emptyList(), waits = null, departureWork = null, settled = emptyList(), done = emptyList(),
         told = AllTold(technical = null, asks = emptyList(), personas = emptyList()), ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = emptyList(),
@@ -220,7 +220,7 @@ class NavigatorTest {
         val notYet = listOf(
             null, app(Stage.Starting), app(Stage.CantOpen(Closed.Keys, leaves = null)), app(Stage.SignedOut), app(Stage.NoComputer),
             app(joining = JoinPage.NoComputer(afterAll = false)), app(leaving = LeavingFacts(Leaves.Phone, lost, LeavingStep.Asks, anyway = null)),
-            app().copy(removal = noRemoval.copy(page = aRemoval())), app().copy(adding = AddingFacts(true, addsComputer, null, emptyList(), emptyList(), null)),
+            app().copy(removal = noRemoval.copy(page = aRemoval())), app().copy(adding = AddingFacts(true, addsComputer, null, emptyList(), emptyList(), null, before = null)),
         )
         navigator.fromOutside("1", Target.Page(question))
         for (facts in notYet) {

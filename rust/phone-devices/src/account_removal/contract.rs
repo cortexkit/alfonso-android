@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use remove_computer::{Decision, Entry, Preview, Refusal, offered};
+use remove_computer::{Decision, Entry, Preview, Refusal, Why, offered};
 use sentences::Language;
 
 use crate::checklist::{
@@ -216,6 +216,38 @@ pub struct OpenSheet {
     pub local: LocalFacts,
     /// The language of the shared removal page.
     pub language: Language,
+    /// What brought the person here. The page's first sentence speaks to them.
+    pub from: CameFrom,
+}
+
+/// What brought the person to the page that removes a computer from the account.
+#[derive(Clone, PartialEq, Eq)]
+pub enum CameFrom {
+    /// They have opened it themselves, for a computer that they don't have any more.
+    ThePerson,
+    /// They have pressed “That wasn’t me: remove it” about a computer that another device has added.
+    TheNotice {
+        /// The name of the device on which somebody allowed it.
+        by: Option<String>,
+    },
+}
+
+impl CameFrom {
+    pub(super) fn why(&self) -> Why<'_> {
+        match self {
+            Self::ThePerson => Why::Gone,
+            Self::TheNotice { by } => Why::NotMine { by: by.as_deref() },
+        }
+    }
+}
+
+impl fmt::Debug for CameFrom {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::ThePerson => "ThePerson",
+            Self::TheNotice { .. } => "TheNotice",
+        })
+    }
 }
 
 /// Where a displayed action was offered.

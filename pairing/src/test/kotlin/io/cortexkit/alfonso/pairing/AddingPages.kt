@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.pairing
 import io.cortexkit.alfonso.bridge.AddingButton
 import io.cortexkit.alfonso.bridge.AddingMark
 import io.cortexkit.alfonso.bridge.AddingPage
+import io.cortexkit.alfonso.bridge.BeforeAdding
 import io.cortexkit.alfonso.bridge.addcomputerpage.Field
 import io.cortexkit.alfonso.bridge.addcomputerpage.Ground
 import io.cortexkit.alfonso.bridge.addcomputerpage.Look
@@ -40,6 +41,13 @@ internal object AddingPages {
 
     /** What the states are called, in the order in which a person comes to them. */
     val states: List<String> = read.getValue("en").keys.toList()
+
+    /** What stands on the setup page above the button for the sheet, in `before-<language>.txt`: the sentences, the two names in them, and the button. */
+    fun before(language: String): BeforeAdding {
+        val lines = checkNotNull(javaClass.getResource("/adding/before-$language.txt")).readText().trim().lines()
+        val (text, computers, addPhone, button) = lines.map { Sentence(languages.getValue(language), listOf(Piece.Words(it))) }
+        return BeforeAdding(text, computers, addPhone, button)
+    }
 
     private fun read(language: String): Map<String, State> {
         val text = checkNotNull(javaClass.getResource("/adding/$language.txt")).readText()

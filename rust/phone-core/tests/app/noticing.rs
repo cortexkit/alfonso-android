@@ -336,7 +336,14 @@ fn a_computer_that_has_joined_meanwhile_opens_its_removal_from_the_account() {
     world.adding.noticed.view(FIRST).state = AddState::Joined;
     world.presses_on_the_card(add::Press::NotMe);
     let removal = &world.screens.app.as_ref().unwrap().removal;
-    assert!(removal.page.is_some(), "the page that removes it is open");
+    let page = removal
+        .page
+        .as_ref()
+        .expect("the page that removes it is open");
+    assert_eq!(
+        sentences::text(page.rendered.page.text.as_ref().unwrap()),
+        "It was added to your account, allowed on Juniper phone."
+    );
     assert!(world.card().is_none() && world.wanted().is_empty());
     assert!(world.screens.prompts.is_empty());
 }

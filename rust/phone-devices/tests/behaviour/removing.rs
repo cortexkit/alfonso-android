@@ -45,6 +45,7 @@ fn reading(revision: u64, rows: &[RosterDevice]) -> AccountRoster {
 fn say(language: Language) -> Say<'static> {
     Say {
         name: "Not the account name",
+        why: remove_computer::Why::Gone,
         language,
         fonsos: &[],
         loses: false,

@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.unit.dp
@@ -201,6 +202,12 @@ class JoiningTest : ScreenTest() {
         val displays = Display.all + listOf(Display.LargeDark, Display.Side, Display.Tablet)
         val actions = NoComputerActions({}, null) {}
         looks("04-no-computer", displays) { Joining(noComputer, account = nonePaired, actions = actions) }
+        val withCode: @Composable () -> Unit = {
+            val before = AddingPages.before(LocalConfiguration.current.locales[0].language.takeIf { it in AddingPages.languages } ?: "en")
+            Joining(noComputer, account = nonePaired, actions = actions.copy(adds = {}, before = before))
+        }
+        looks("04-with-a-code", displays, content = withCode)
+        looksInLanguage("04-with-a-code", "tr", listOf(Display.Light, Display.Small, Display.Large), withCode)
         looks("04-after-all") { Joining(Page.NoComputer(true), actions = actions) }
         looks("04-no-pairing-yet") { Joining(noComputer, account = aComputer, actions = actions) }
         looks("04-deletion-waits", displays) { Joining(noComputer, account = nonePaired, actions = actions.copy(deletion = deletion)) }
@@ -217,9 +224,9 @@ class JoiningTest : ScreenTest() {
     fun `with one code the sheet lies over the page, and without it the page changes as before`() {
         val heard = ArrayList<Any>()
         for (page in listOf(noComputer, Page.NoComputer(true))) {
-            val actions = NoComputerActions(null, null, adds = { heard += "sheet" }) {}
+            val actions = NoComputerActions(null, null, adds = { heard += "sheet" }, before = AddingPages.before("en")) {}
             screen({ Joining(page, account = nonePaired, heard = heard, actions = actions) }) {
-                onNodeWithText("Add a computer").performScrollTo().performTouchInput { click() }
+                onNodeWithText(if (page == noComputer) "Scan or type its code" else "Add a computer").performScrollTo().performTouchInput { click() }
                 waitForIdle()
                 assertEquals(listOf<Any>("sheet"), heard)
                 onNodeWithText("Scan the code").assertDoesNotExist()

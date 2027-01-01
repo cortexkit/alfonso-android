@@ -613,6 +613,7 @@
   {"key": "refusal_other", "file": "Alfonso/DeviceApproval/DeviceApprovalCardPresentation.swift", "iphone": "Your account refused this. Nothing changed.", "same": true},
   {"key": "no_computer_title", "file": null, "iphone": null, "same": false, "why": "from our approved picture 4 of the first run"},
   {"key": "no_computer_text", "file": null, "iphone": null, "same": false, "why": "from our approved picture 4 of the first run"},
+  {"key": "no_computer_text_code", "file": null, "iphone": null, "same": false, "why": "the same without its last sentence, for accounts that add a computer by a code"},
   {"key": "no_computer_share", "file": null, "iphone": null, "same": false, "why": "from our approved picture 4 of the first run"},
   {"key": "no_computer_copy", "file": null, "iphone": null, "same": false, "why": "from our approved picture 4 of the first run"},
   {"key": "no_computer_waiting", "file": null, "iphone": null, "same": false, "why": "from our approved picture 4 of the first run"},

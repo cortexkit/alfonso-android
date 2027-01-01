@@ -265,6 +265,7 @@ fn page_uses_only_rendered_facts_even_when_managed_state_holds_driver_handles() 
     let say = Say {
         language: Language::English,
         name: "",
+        why: remove_computer::Why::Gone,
         fonsos: &[],
         loses: false,
         keys: None,

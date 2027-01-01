@@ -179,7 +179,11 @@ pub fn joined() -> Report {
 }
 
 fn at_of(code: &str) -> Option<At> {
-    code.strip_prefix("toy:")?.split(':').next()?.parse().ok()
+    code.strip_prefix("ckpair:toy:")?
+        .split(':')
+        .next()?
+        .parse()
+        .ok()
 }
 
 fn digest_of(code: &str) -> CodeDigest {
@@ -222,7 +226,7 @@ impl World {
     /// The text of a code that this computer shows now. Each is another one.
     pub fn shows_code(&mut self, at: At) -> String {
         self.entrance.codes += 1;
-        format!("toy:{at}:{}", self.entrance.codes)
+        format!("ckpair:toy:{at}:{}", self.entrance.codes)
     }
 
     /// The person types these words on the computer.

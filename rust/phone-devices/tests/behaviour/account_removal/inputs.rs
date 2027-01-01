@@ -100,6 +100,7 @@ pub(super) fn open(sheet: Sheet, row: &RosterDevice, local: LocalFacts) -> Event
         target: Private(row.identity.clone()),
         local,
         language: Language::English,
+        from: CameFrom::ThePerson,
     })
 }
 

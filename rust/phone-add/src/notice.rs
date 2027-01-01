@@ -188,6 +188,7 @@ impl Card {
 /// The page for removing the computer from the account couldn't be opened yet.
 struct Opening {
     device_id: String,
+    by: Option<String>,
     at: Option<u64>,
     tries: u8,
 }
@@ -997,13 +998,14 @@ impl Notices {
         let Some(its) = self.additions.get_mut(&request) else {
             return;
         };
-        let device_id = match (&its.view, &its.kept) {
-            (Some(view), _) => view.device_id.clone(),
-            (None, Some(kept)) => kept.about.device_id.clone(),
+        let (device_id, by) = match (&its.view, &its.kept) {
+            (Some(view), _) => (view.device_id.clone(), Some(view.approver_name.clone())),
+            (None, Some(kept)) => (kept.about.device_id.clone(), kept.about.by.clone()),
             (None, None) => return,
         };
         let opening = its.opening.get_or_insert(Opening {
             device_id,
+            by,
             at: None,
             tries: 0,
         });
@@ -1011,6 +1013,7 @@ impl Notices {
         opening.tries += 1;
         let work = Work::OpenRemoval {
             device_id: opening.device_id.clone(),
+            by: opening.by.clone(),
         };
         self.order(work, Some(Wait::Opened(request)));
     }

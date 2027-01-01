@@ -245,7 +245,8 @@ impl Phone {
                 self.log.push(format!("end pairing {request}"));
                 return None;
             }
-            Work::OpenRemoval { device_id } => {
+            Work::OpenRemoval { device_id, by } => {
+                assert_eq!(by.as_deref(), Some("Juniper phone"));
                 self.log.push(format!("removal {}", &device_id[..1]));
                 Answer::Opened(self.opens)
             }

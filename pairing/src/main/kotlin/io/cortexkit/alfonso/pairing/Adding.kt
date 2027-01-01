@@ -128,9 +128,9 @@ fun AddingSheet(
                     Field.Scanner -> Apart { camera({ does(OnAdding.Scanned(page.life, it)) }, { does(OnAdding.Camera(page.life, allowed = false)) }) }
                     Field.Digits -> if (digits != null) Apart {
                         DigitsField(say(words.texts.firstOrNull() ?: words.title), DIGITS, "", {}, onDone = handsIn, isFirst = true, field = digits.field, onLastTyped = handsIn, isWhole = true) { pasted ->
-                            // The code of a computer that has Alfonso already. The core goes on with it as if the camera had read it.
+                            // The code of a computer that has Alfonso already. The core goes on with the pairing, which needs no look at it here.
                             val isOther = pasted.trim().startsWith(PAIRING)
-                            if (isOther) tap.takes { does(OnAdding.Scanned(now.life, Secret(pasted.trim()))) }
+                            if (isOther) tap.takes { does(OnAdding.Typed(now.life, Secret(pasted.trim()))) }
                             isOther
                         }
                     }

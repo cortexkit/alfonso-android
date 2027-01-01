@@ -84,6 +84,7 @@ impl ActiveSheet {
             &Say {
                 language: self.language,
                 name: "", // The visit supplies the captured signed name and mark.
+                why: self.from.why(),
                 fonsos: &fonsos,
                 loses,
                 keys: None,
@@ -143,6 +144,7 @@ impl ActiveSheet {
         let (page, number) = self.managed.page(&Say {
             language: self.language,
             name: "",
+            why: self.from.why(),
             fonsos: &fonsos,
             loses,
             keys: None,

@@ -27,6 +27,20 @@ data class AddingFacts(
     val pressContinue: List<ComputerKey>,
     /** The subtitle for a computer in `press_continue`, in this app's language. */
     val pressContinueWords: io.cortexkit.alfonso.bridge.sentences.Sentence?,
+    /** How a computer shows its code, for the page from which the sheet opens. Only while `offered` is true. */
+    val before: BeforeAdding?,
+)
+
+/** What the setup page says above the button that opens the sheet. */
+data class BeforeAdding(
+    /** Where the code comes from. */
+    val text: io.cortexkit.alfonso.bridge.sentences.Sentence,
+    /** The page on the other computer, as `text` names it. */
+    val computers: io.cortexkit.alfonso.bridge.sentences.Sentence,
+    /** The button on that page, as `text` names it. */
+    val addPhone: io.cortexkit.alfonso.bridge.sentences.Sentence,
+    /** The button that opens the sheet. */
+    val button: io.cortexkit.alfonso.bridge.sentences.Sentence,
 )
 
 /**

@@ -110,7 +110,7 @@ mod work_loop;
 
 pub use adding::{
     AddingButton, AddingFacts, AddingMark, AddingOnce, AddingOrder, AddingPage, AddingPrompt,
-    AddingReport, AddingScope, AddingTicket, Country, OnAdding, PendingAddRemoval,
+    AddingReport, AddingScope, AddingTicket, BeforeAdding, Country, OnAdding, PendingAddRemoval,
 };
 pub use alerts::AlertsNote;
 pub use app::{

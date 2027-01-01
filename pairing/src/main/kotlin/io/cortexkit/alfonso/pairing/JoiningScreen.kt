@@ -8,6 +8,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.cortexkit.alfonso.bridge.AccountComputers
 import io.cortexkit.alfonso.bridge.AccountTrouble
+import io.cortexkit.alfonso.bridge.BeforeAdding
 import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.Reason
@@ -28,10 +29,12 @@ data class ThisPhone(val network: NetworkRight)
  *
  * @property adds opens the sheet on which a computer is added with one code. Null as long as the account doesn't offer it, and then the page leads to the
  *   pairing by six digits.
+ * @property before what stands above the button for that sheet. It comes from the core together with the offer.
  */
 data class NoComputerActions(
     val settings: (() -> Unit)?, val deletion: Deletion?, val isCovered: Boolean = false,
-    val waits: (Boolean) -> Unit = {}, val canAct: () -> Boolean = { true }, val adds: (() -> Unit)? = null, val does: (OnAccount) -> Unit,
+    val waits: (Boolean) -> Unit = {}, val canAct: () -> Boolean = { true }, val adds: (() -> Unit)? = null, val before: BeforeAdding? = null,
+    val does: (OnAccount) -> Unit,
 )
 
 /** Android 17 asks the person before an app may reach the other devices in a network. Older ones don't. */

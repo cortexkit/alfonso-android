@@ -357,6 +357,7 @@ impl AccountRemoval {
             self.key?.registration,
             now,
         );
+        active.from = open.from;
         let request = active.take_prepare(now)?;
         self.active = Some(active);
         Some(request)
@@ -536,6 +537,7 @@ impl ActiveSheet {
                 .and_then(|local| KnownPairing::read(&local.pairing)),
             local,
             language,
+            from: CameFrom::ThePerson,
             visit,
             managed,
             registration,
@@ -649,6 +651,7 @@ mod tests {
                         pairing: LocalPairing::None,
                     },
                     language: Language::English,
+                    from: CameFrom::ThePerson,
                 },
                 now,
             ) else {

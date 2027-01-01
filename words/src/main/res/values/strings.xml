@@ -1109,6 +1109,8 @@
     <!-- [pairing] Pairing: linking this phone with one of the person’s computers by a code that the computer shows. -->
     <string name="no_computer_title">Set up your computer</string>
     <string name="no_computer_text">Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit. Sign in there the same way you did here.</string>
+    <!-- The same for accounts that add a computer by a code: nobody signs in there, and another paragraph says where the code comes from. -->
+    <string name="no_computer_text_code">Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit.</string>
     <!-- Button that sends the web address to somebody, by any app. -->
     <string name="no_computer_share">Share the link</string>
     <!-- Button that puts the web address on the clipboard. -->

@@ -54,6 +54,7 @@ struct ActiveSheet {
     local: Option<LocalFacts>,
     known_pairing: Option<KnownPairing>,
     language: Language,
+    from: CameFrom,
     visit: RemovalVisit,
     managed: Managed<u64, u64>,
     registration: RegistrationRevision,

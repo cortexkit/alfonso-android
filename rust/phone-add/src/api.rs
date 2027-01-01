@@ -1,6 +1,6 @@
 use std::fmt;
 
-use add_computer_page::Find;
+use add_computer_page::{Find, PairingCode};
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use cortexkit_add_computer::{
     AboutNewComputer, Account, Approval, ApprovingDevice, PairedComputer,
@@ -596,8 +596,12 @@ pub enum Work {
     },
     OpenRemoval {
         device_id: String,
+        /// The name of the device on which somebody allowed it, for a computer that another device has added.
+        by: Option<String>,
     },
     SignIn,
+    /// Close the page and hand this to the pairing, as if it had been read there: it's the code of a computer that has Alfonso already.
+    PairInstead(PairingCode),
     /// Keep this about an addition, or forget it.
     Remember {
         request: String,

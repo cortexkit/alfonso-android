@@ -5690,6 +5690,7 @@ pub(crate) fn make_adding_facts(random: &mut Random) -> phone_core::AddingFacts 
         wanted_removals: random.some(|random| make_pending_add_removal(random)),
         press_continue: random.some(|random| make_computer_key(random)),
         press_continue_words: random.maybe(|random| make_in_sentences_sentence(random)),
+        before: random.maybe(|random| make_before_adding(random)),
     }
 }
 
@@ -5701,6 +5702,7 @@ pub(crate) fn text_adding_facts(out: &mut String, from: &phone_core::AddingFacts
         wanted_removals: its_wanted_removals,
         press_continue: its_press_continue,
         press_continue_words: its_press_continue_words,
+        before: its_before,
     } = from;
     out.push_str("AddingFacts(");
     out.push_str("offered=");
@@ -5731,6 +5733,13 @@ pub(crate) fn text_adding_facts(out: &mut String, from: &phone_core::AddingFacts
     match its_press_continue_words {
         Some(it) => {
             text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", before=");
+    match its_before {
+        Some(it) => {
+            text_before_adding(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -6170,6 +6179,34 @@ pub(crate) fn text_pending_add_removal(out: &mut String, from: &phone_core::Pend
         reopen_on_entry: its_reopen_on_entry,
     } = from;
     out.push_str("PendingAddRemoval(..)");
+}
+
+pub(crate) fn make_before_adding(random: &mut Random) -> phone_core::BeforeAdding {
+    phone_core::BeforeAdding {
+        text: make_in_sentences_sentence(random),
+        computers: make_in_sentences_sentence(random),
+        add_phone: make_in_sentences_sentence(random),
+        button: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_before_adding(out: &mut String, from: &phone_core::BeforeAdding) {
+    let phone_core::BeforeAdding {
+        text: its_text,
+        computers: its_computers,
+        add_phone: its_add_phone,
+        button: its_button,
+    } = from;
+    out.push_str("BeforeAdding(");
+    out.push_str("text=");
+    text_in_sentences_sentence(out, its_text);
+    out.push_str(", computers=");
+    text_in_sentences_sentence(out, its_computers);
+    out.push_str(", addPhone=");
+    text_in_sentences_sentence(out, its_add_phone);
+    out.push_str(", button=");
+    text_in_sentences_sentence(out, its_button);
+    out.push(')');
 }
 
 pub(crate) fn make_account_trouble(random: &mut Random) -> phone_core::AccountTrouble {

@@ -182,6 +182,19 @@ fn ready() -> World {
     world
 }
 
+/// The setup page says how a computer shows its code, in the app's language, and only while there's such a way.
+#[test]
+fn adding_says_where_the_code_comes_from_while_it_is_offered() {
+    let world = ready();
+    let adding = &world.screens.app.as_ref().unwrap().adding;
+    assert!(adding.offered);
+    let before = adding.before.as_ref().unwrap();
+    let text = sentences::text(&before.text);
+    for name in [&before.computers, &before.add_phone] {
+        assert!(text.contains(&sentences::text(name)));
+    }
+}
+
 #[test]
 fn adding_requires_both_offers_before_a_code_leaves() {
     for (enabled, offered) in [(false, true), (true, false)] {
@@ -197,6 +210,7 @@ fn adding_requires_both_offers_before_a_code_leaves() {
         world.settle();
         let adding = &world.screens.app.as_ref().unwrap().adding;
         assert!(!adding.offered);
+        assert!(adding.before.is_none());
         assert!(adding.page.is_none());
         assert!(world.adding.orders.is_empty());
     }
@@ -234,32 +248,35 @@ fn adding_close_hides_the_sheet_and_refuses_a_late_digit_submission() {
 /// A computer that has Alfonso already shows another code. It was held before the camera or pasted into the field for the digits.
 #[test]
 fn adding_hands_the_code_of_a_pairing_to_the_pairing() {
-    let mut world = ready();
-    world.command(Kind::Adding(OnAdding::Open {
-        camera: false,
-        countries: Vec::new(),
-    }));
-    world.settle();
-    let app = world.screens.app.as_ref().unwrap();
-    assert!(app.joining.is_none());
-    let life = app.adding.page.as_ref().unwrap().life;
-    let code = world.shows_code(0);
-    world.command(Kind::Adding(OnAdding::Scanned {
-        life,
-        text: phone_core::phone_join::Secret::new(code),
-    }));
-    world.settle();
-    let app = world.screens.app.as_ref().unwrap();
-    assert!(app.adding.page.is_none());
-    assert!(
-        matches!(
-            app.joining,
-            Some(phone_core::phone_join::Page::Pairing { .. })
-        ),
-        "{:?}",
-        app.joining
-    );
-    assert!(world.adding.orders.is_empty());
+    for camera in [true, false] {
+        let mut world = ready();
+        world.command(Kind::Adding(OnAdding::Open {
+            camera,
+            countries: Vec::new(),
+        }));
+        world.settle();
+        let app = world.screens.app.as_ref().unwrap();
+        assert!(app.joining.is_none());
+        let life = app.adding.page.as_ref().unwrap().life;
+        let text = phone_core::phone_join::Secret::new(world.shows_code(0));
+        world.command(Kind::Adding(if camera {
+            OnAdding::Scanned { life, text }
+        } else {
+            OnAdding::Typed { life, text }
+        }));
+        world.settle();
+        let app = world.screens.app.as_ref().unwrap();
+        assert!(app.adding.page.is_none());
+        assert!(
+            matches!(
+                app.joining,
+                Some(phone_core::phone_join::Page::Pairing { .. })
+            ),
+            "{:?}",
+            app.joining
+        );
+        assert!(world.adding.orders.is_empty(), "nothing was asked for it");
+    }
 }
 
 #[test]

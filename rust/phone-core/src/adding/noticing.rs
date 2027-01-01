@@ -8,6 +8,7 @@
 use std::collections::BTreeMap;
 
 use phone_add::{self as add, Heard, NoticeRow, Notices, Work as AddWork};
+use phone_devices::account_removal::CameFrom;
 use phone_devices::{AdditionRow, Event as DevicesEvent, Row};
 use phone_views::{ComputerKey, Millis};
 use sentences::{Piece, Sentence};
@@ -371,8 +372,9 @@ impl Work {
                 self.job(Job::Adding(scope, ticket, order));
             }
             work @ AddWork::Sign { .. } => self.checks_for_a_card(ticket, work, now),
-            AddWork::OpenRemoval { device_id } => {
-                let is_open = self.opens_removal_for_addition(&device_id, now);
+            AddWork::OpenRemoval { device_id, by } => {
+                let is_open =
+                    self.opens_removal_for_addition(&device_id, CameFrom::TheNotice { by }, now);
                 self.notices_answer(number, add::Answer::Opened(is_open), now);
             }
             AddWork::OpenComputers => {

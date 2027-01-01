@@ -35,9 +35,9 @@ import io.cortexkit.alfonso.ui.Mark
 import io.cortexkit.alfonso.ui.MarkLook
 import io.cortexkit.alfonso.ui.Note
 import io.cortexkit.alfonso.ui.NumberedWords
+import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Row
 import io.cortexkit.alfonso.ui.RowsCard
-import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Section
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.Stands
@@ -48,6 +48,7 @@ import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.DeletionCard
 import io.cortexkit.alfonso.ui.things.named
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.words.AppWords
 import io.cortexkit.alfonso.words.JoinWords
 import io.cortexkit.alfonso.words.R
@@ -112,11 +113,17 @@ private fun InstallPage(
 ) {
     FirstComputerPage(say(R.string.no_computer_title), actions, foot = { SignOut(goes) }) {
         AllUnfinished(unfinished) { does(OnJoining.LookAgain(it)) }
-        FullWords(say(R.string.no_computer_text), listOf(Mark(own(INSTALL))))
+        // With one code nobody signs in on the computer: it's added by the code that it shows.
+        val before = actions?.before
+        FullWords(say(if (before == null) R.string.no_computer_text else R.string.no_computer_text_code), listOf(Mark(own(INSTALL))))
         MainButton(say(R.string.no_computer_share), { goes(ToJoining.ShareLink) })
         MainButton(say(R.string.no_computer_copy), { goes(ToJoining.CopyLink) }, look = ButtonLook.Plain)
         // Also while the list is empty: it can be late, and the computer may show its code already.
-        MainButton(say(R.string.scan_title), adds, look = ButtonLook.Plain)
+        if (before != null) {
+            Spacer(Modifier.height(8.dp))
+            FullWords(say(before.text), listOf(Mark(say(before.computers)), Mark(say(before.addPhone))))
+        }
+        MainButton(before?.let { say(it.button) } ?: say(R.string.scan_title), adds, look = ButtonLook.Plain)
         // Before the list has come, nobody knows whether there's a computer.
         if (hasCome) RowsCard { Row(say(R.string.no_computer_waiting), say(R.string.no_computer_moves_on), Start.AWheel) }
         NoWayOut(trouble)

@@ -41,7 +41,7 @@ mod vault;
 use std::collections::{BTreeMap, VecDeque};
 
 use phone_devices::account_removal::{
-    Account, AccountLifetime, AccountRemoval, ApprovalKey, ConfirmGate, Correlation,
+    Account, AccountLifetime, AccountRemoval, ApprovalKey, CameFrom, ConfirmGate, Correlation,
     DecisionResult, DeviceRecordRead, DeviceRecordReadId, Dismissal, DisplayedActions,
     DriverRequest, Effect, ElapsedMillis, Event, GateRequest, Input, KeyStatus, LocalFacts,
     LocalPairing, LocalRead, LocalReadResult, LossRead, LossRevision, OpenSheet, Page,
@@ -104,7 +104,8 @@ pub(crate) struct Removing {
     last_record_read: u64,
 
     /// The sheet that the person has asked for, until the storage has said what would be lost.
-    opening: Option<u64>,
+    /// The sheet that opens once the storage has answered, and what brought the person there.
+    opening: Option<(u64, CameFrom)>,
     sheet: Option<OpenedSheet>,
     /// What is known of the pairing with the computer of the sheet, with the number of this state.
     known: Option<Known>,
@@ -731,9 +732,9 @@ impl Work {
     ) {
         match (why, found) {
             (Why::ToOpen(sheet), found) => {
-                if self.removing.opening.take_if(|its| *its == sheet).is_none() {
+                let Some((_, from)) = self.removing.opening.take_if(|its| its.0 == sheet) else {
                     return;
-                }
+                };
                 let Some(account) = &self.removing.account else {
                     return;
                 };
@@ -750,6 +751,7 @@ impl Work {
                     target: identity,
                     local,
                     language: self.app_language,
+                    from,
                 };
                 self.tell_removal(Event::Open(open), now);
             }
@@ -934,7 +936,7 @@ impl Work {
                 self.asks_for_the_offer(now);
                 return Ok(());
             }
-            OnRemoval::Open(number) => return self.opens_removal(number, now),
+            OnRemoval::Open(number) => return self.opens_removal(number, CameFrom::ThePerson, now),
             OnRemoval::Dismiss(sheet) => {
                 self.is_open_sheet(sheet)?;
                 Event::Tap(Tap::Dismiss(sheet))
@@ -982,7 +984,7 @@ impl Work {
             .ok_or(Refused::Changed)
     }
 
-    fn opens_removal(&mut self, number: u64, now: Time) -> Result<(), Refused> {
+    fn opens_removal(&mut self, number: u64, from: CameFrom, now: Time) -> Result<(), Refused> {
         if self.leaving.is_some() || self.is_leaving() || self.removing.has_a_sheet() {
             return Err(Refused::NotNow);
         }
@@ -990,19 +992,24 @@ impl Work {
         let target = offers.iter().find(|(its, _)| *its == number);
         let target = target.ok_or(Refused::Changed)?.1.clone();
         let sheet = self.removing.ids.next();
-        self.removing.opening = Some(sheet);
+        self.removing.opening = Some((sheet, from));
         self.looks_what_is_lost(Why::ToOpen(sheet), target, now);
         Ok(())
     }
 
-    pub(crate) fn opens_removal_for_addition(&mut self, device_id: &str, now: Time) -> bool {
+    pub(crate) fn opens_removal_for_addition(
+        &mut self,
+        device_id: &str,
+        from: CameFrom,
+        now: Time,
+    ) -> bool {
         if let Some((number, _)) = self
             .removing
             .offers
             .iter()
             .find(|(_, target)| key_of(target).as_str() == device_id)
         {
-            self.opens_removal(*number, now).is_ok()
+            self.opens_removal(*number, from, now).is_ok()
         } else {
             false
         }

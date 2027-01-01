@@ -43,6 +43,8 @@ public final class AddingFacts extends Table {
   public StringVector pressContinueVector(StringVector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence pressContinueWords() { return pressContinueWords(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence pressContinueWords(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.BeforeAdding before() { return before(new io.cortexkit.alfonso.bridge.flat.BeforeAdding()); }
+  public io.cortexkit.alfonso.bridge.flat.BeforeAdding before(io.cortexkit.alfonso.bridge.flat.BeforeAdding obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createAddingFacts(FlatBufferBuilder builder,
       boolean offered,
@@ -50,8 +52,10 @@ public final class AddingFacts extends Table {
       int pendingRemovalOffset,
       int wantedRemovalsOffset,
       int pressContinueOffset,
-      int pressContinueWordsOffset) {
-    builder.startTable(6);
+      int pressContinueWordsOffset,
+      int beforeOffset) {
+    builder.startTable(7);
+    AddingFacts.addBefore(builder, beforeOffset);
     AddingFacts.addPressContinueWords(builder, pressContinueWordsOffset);
     AddingFacts.addPressContinue(builder, pressContinueOffset);
     AddingFacts.addWantedRemovals(builder, wantedRemovalsOffset);
@@ -61,7 +65,7 @@ public final class AddingFacts extends Table {
     return AddingFacts.endAddingFacts(builder);
   }
 
-  public static void startAddingFacts(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startAddingFacts(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addOffered(FlatBufferBuilder builder, boolean offered) { builder.addBoolean(0, offered, false); }
   public static void addPage(FlatBufferBuilder builder, int pageOffset) { builder.addOffset(1, pageOffset, 0); }
   public static void addPendingRemoval(FlatBufferBuilder builder, int pendingRemovalOffset) { builder.addOffset(2, pendingRemovalOffset, 0); }
@@ -72,6 +76,7 @@ public final class AddingFacts extends Table {
   public static int createPressContinueVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startPressContinueVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addPressContinueWords(FlatBufferBuilder builder, int pressContinueWordsOffset) { builder.addOffset(5, pressContinueWordsOffset, 0); }
+  public static void addBefore(FlatBufferBuilder builder, int beforeOffset) { builder.addOffset(6, beforeOffset, 0); }
   public static int endAddingFacts(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -20,6 +20,7 @@ import io.cortexkit.alfonso.bridge.Ask
 import io.cortexkit.alfonso.bridge.AskingWords
 import io.cortexkit.alfonso.bridge.Batch
 import io.cortexkit.alfonso.bridge.Became
+import io.cortexkit.alfonso.bridge.BeforeAdding
 import io.cortexkit.alfonso.bridge.Beginning
 import io.cortexkit.alfonso.bridge.CallConsent
 import io.cortexkit.alfonso.bridge.CallNumber
@@ -175,6 +176,7 @@ import io.cortexkit.alfonso.bridge.flat.AskingWordsVariant as FlatAskingWordsVar
 import io.cortexkit.alfonso.bridge.flat.Batch as FlatBatch
 import io.cortexkit.alfonso.bridge.flat.Became as FlatBecame
 import io.cortexkit.alfonso.bridge.flat.BecameVariant as FlatBecameVariant
+import io.cortexkit.alfonso.bridge.flat.BeforeAdding as FlatBeforeAdding
 import io.cortexkit.alfonso.bridge.flat.BellFacts as FlatBellFacts
 import io.cortexkit.alfonso.bridge.flat.CallConsent as FlatCallConsent
 import io.cortexkit.alfonso.bridge.flat.CallNumber as FlatCallNumber
@@ -442,6 +444,7 @@ internal class CoreReader(private val all: DownReader) {
     private val accountFactsSection = FlatInDevicesSection()
     private val accountFactsSetupRequest = FlatSetupRequest()
     private val accountRowName = FlatComputerName()
+    private val addingFactsBefore = FlatBeforeAdding()
     private val addingFactsPage = FlatAddingPage()
     private val addingFactsPendingRemoval = FlatPendingAddRemoval()
     private val addingFactsPressContinueWords = FlatInSentencesSentence()
@@ -493,6 +496,10 @@ internal class CoreReader(private val all: DownReader) {
     private val batchView = FlatView()
     private val becameLaterComputer = FlatComputerName()
     private val becameRefusedWhy = FlatInSentencesSentence()
+    private val beforeAddingAddPhone = FlatInSentencesSentence()
+    private val beforeAddingButton = FlatInSentencesSentence()
+    private val beforeAddingComputers = FlatInSentencesSentence()
+    private val beforeAddingText = FlatInSentencesSentence()
     private val callConsentCall = FlatCallNumber()
     private val callOrderActivateActivateCall = FlatCallNumber()
     private val callOrderCloseCloseCall = FlatCallNumber()
@@ -1255,6 +1262,7 @@ internal class CoreReader(private val all: DownReader) {
         wantedRemovals = list(from.wantedRemovalsLength()) { pendingAddRemoval(from.wantedRemovals(addingFactsWantedRemovals, it)) },
         pressContinue = list(from.pressContinueLength()) { ComputerKey(from.pressContinue(it)) },
         pressContinueWords = from.pressContinueWords(addingFactsPressContinueWords)?.let { all.sentences.inSentencesSentence(it) },
+        before = from.before(addingFactsBefore)?.let { beforeAdding(it) },
     )
 
     fun addingPage(from: FlatAddingPage): AddingPage = AddingPage(
@@ -1289,6 +1297,13 @@ internal class CoreReader(private val all: DownReader) {
         name = from.name(),
         words = all.sentences.inSentencesSentence(from.words(pendingAddRemovalWords)),
         reopenOnEntry = from.reopenOnEntry(),
+    )
+
+    fun beforeAdding(from: FlatBeforeAdding): BeforeAdding = BeforeAdding(
+        text = all.sentences.inSentencesSentence(from.text(beforeAddingText)),
+        computers = all.sentences.inSentencesSentence(from.computers(beforeAddingComputers)),
+        addPhone = all.sentences.inSentencesSentence(from.addPhone(beforeAddingAddPhone)),
+        button = all.sentences.inSentencesSentence(from.button(beforeAddingButton)),
     )
 
     fun accountTrouble(from: FlatAccountTrouble): AccountTrouble = when (val variant = from.variant()) {

@@ -669,6 +669,7 @@
     <string name="refusal_other">Tu cuenta rechazó la solicitud. No cambió nada.</string>
     <string name="no_computer_title">Configura tu equipo</string>
     <string name="no_computer_text">Alfonso funciona en tu propio equipo, con macOS, Windows o Linux. En ese equipo, ve a cortexkit.io/install e instala CortexKit. Inicia sesión allí de la misma forma que aquí.</string>
+    <string name="no_computer_text_code">Alfonso funciona en tu propio equipo, con macOS, Windows o Linux. En ese equipo, ve a cortexkit.io/install e instala CortexKit.</string>
     <string name="no_computer_share">Compartir el enlace</string>
     <string name="no_computer_copy">Copiar el enlace</string>
     <string name="no_computer_waiting">Esperando a tu equipo</string>

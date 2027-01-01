@@ -636,6 +636,7 @@
     <string name="refusal_other">Dein Konto hat das abgelehnt. Es hat sich nichts geändert.</string>
     <string name="no_computer_title">Richte deinen Computer ein</string>
     <string name="no_computer_text">Alfonso läuft auf deinem eigenen Computer mit macOS, Windows oder Linux. Öffne auf diesem Computer cortexkit.io/install und installiere CortexKit. Melde dich dort genauso an wie hier.</string>
+    <string name="no_computer_text_code">Alfonso läuft auf deinem eigenen Computer mit macOS, Windows oder Linux. Öffne auf diesem Computer cortexkit.io/install und installiere CortexKit.</string>
     <string name="no_computer_share">Link teilen</string>
     <string name="no_computer_copy">Link kopieren</string>
     <string name="no_computer_waiting">Wartet auf deinen Computer</string>

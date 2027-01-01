@@ -21,6 +21,7 @@ import io.cortexkit.alfonso.bridge.Ask
 import io.cortexkit.alfonso.bridge.AskingWords
 import io.cortexkit.alfonso.bridge.Batch
 import io.cortexkit.alfonso.bridge.Became
+import io.cortexkit.alfonso.bridge.BeforeAdding
 import io.cortexkit.alfonso.bridge.CallConsent
 import io.cortexkit.alfonso.bridge.CallNumber
 import io.cortexkit.alfonso.bridge.CallOrder
@@ -164,6 +165,7 @@ import io.cortexkit.alfonso.bridge.flat.AskingWordsVariant as FlatAskingWordsVar
 import io.cortexkit.alfonso.bridge.flat.Batch as FlatBatch
 import io.cortexkit.alfonso.bridge.flat.Became as FlatBecame
 import io.cortexkit.alfonso.bridge.flat.BecameVariant as FlatBecameVariant
+import io.cortexkit.alfonso.bridge.flat.BeforeAdding as FlatBeforeAdding
 import io.cortexkit.alfonso.bridge.flat.CallConsent as FlatCallConsent
 import io.cortexkit.alfonso.bridge.flat.CallNumber as FlatCallNumber
 import io.cortexkit.alfonso.bridge.flat.CallOrder as FlatCallOrder
@@ -1573,6 +1575,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         val wantedRemovals = places(from.wantedRemovals) { pendingAddRemoval(it) }
         val pressContinue = places(from.pressContinue) { text(it.text) }
         val pressContinueWords = from.pressContinueWords?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val before = from.before?.let { beforeAdding(it) } ?: 0
         FlatAddingFacts.startAddingFacts(to)
         FlatAddingFacts.addOffered(to, from.offered)
         FlatAddingFacts.addPage(to, page)
@@ -1580,6 +1583,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatAddingFacts.addWantedRemovals(to, wantedRemovals)
         FlatAddingFacts.addPressContinue(to, pressContinue)
         FlatAddingFacts.addPressContinueWords(to, pressContinueWords)
+        FlatAddingFacts.addBefore(to, before)
         return FlatAddingFacts.endAddingFacts(to)
     }
 
@@ -1633,6 +1637,19 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatPendingAddRemoval.addWords(to, words)
         FlatPendingAddRemoval.addReopenOnEntry(to, from.reopenOnEntry)
         return FlatPendingAddRemoval.endPendingAddRemoval(to)
+    }
+
+    fun beforeAdding(from: BeforeAdding): Int {
+        val text = all.sentences.inSentencesSentence(from.text)
+        val computers = all.sentences.inSentencesSentence(from.computers)
+        val addPhone = all.sentences.inSentencesSentence(from.addPhone)
+        val button = all.sentences.inSentencesSentence(from.button)
+        FlatBeforeAdding.startBeforeAdding(to)
+        FlatBeforeAdding.addText(to, text)
+        FlatBeforeAdding.addComputers(to, computers)
+        FlatBeforeAdding.addAddPhone(to, addPhone)
+        FlatBeforeAdding.addButton(to, button)
+        return FlatBeforeAdding.endBeforeAdding(to)
     }
 
     fun accountTrouble(from: AccountTrouble): Int = when (from) {

@@ -63,6 +63,7 @@ pub fn page(which: &str, language: &str) -> Vec<u8> {
         let say = Say {
             language,
             name: NAME,
+            why: remove_computer::Why::Gone,
             fonsos: &["Cedar", "Mae"],
             loses: true,
             keys: Some(&keys),

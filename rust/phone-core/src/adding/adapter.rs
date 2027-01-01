@@ -8,6 +8,7 @@ use std::{
 };
 
 use phone_add::{self as add, Adder, ButtonKey, Event, Heard, Work as AddWork};
+use phone_devices::account_removal::CameFrom;
 use phone_join::Secret;
 use phone_views::ComputerKey;
 use phone_views::Millis;
@@ -15,8 +16,8 @@ use phone_views::Millis;
 use super::noticing::Noticing;
 use super::said::PendingAddRemoval;
 use super::{
-    AddingButton, AddingFacts, AddingMark, AddingPage, AddingPrompt, Country, OnAdding, StoreOrder,
-    StoreReport,
+    AddingButton, AddingFacts, AddingMark, AddingPage, AddingPrompt, BeforeAdding, Country,
+    OnAdding, StoreOrder, StoreReport,
 };
 use crate::clock::Time;
 use crate::doing::Ids;
@@ -749,14 +750,7 @@ impl Work {
             OnAdding::Camera { allowed: true, .. } => Event::CameraAllowed,
             OnAdding::Camera { allowed: false, .. } => Event::CameraForbidden,
             OnAdding::Typed { text, .. } => Event::Typed(text.expose().into()),
-            OnAdding::Scanned { text, .. } => {
-                if !add::is_add_scan(text.expose()) {
-                    self.adding_input(Event::Closed, now);
-                    self.tell_joining(phone_join::Event::Scanned(text), now);
-                    return Ok(());
-                }
-                Event::Scanned(text.expose().into())
-            }
+            OnAdding::Scanned { text, .. } => Event::Scanned(text.expose().into()),
         };
         self.adding_input(event, now);
         Ok(())
@@ -1005,8 +999,8 @@ impl Work {
                         });
                     self.shared.adding_place(scope.life, Some(destination));
                 }
-                AddWork::OpenRemoval { device_id } => {
-                    if self.opens_removal_for_addition(&device_id, now)
+                AddWork::OpenRemoval { device_id, .. } => {
+                    if self.opens_removal_for_addition(&device_id, CameFrom::ThePerson, now)
                         && let Some(active) = &mut self.adding.active
                     {
                         active.hide();
@@ -1014,6 +1008,12 @@ impl Work {
                 }
                 AddWork::SignIn => {
                     active.hide();
+                }
+                AddWork::PairInstead(code) => {
+                    active.hide();
+                    self.shared.adding_place(scope.life, None);
+                    let code = phone_join::Secret::new(code.into_pairing().as_str());
+                    self.tell_joining(phone_join::Event::Scanned(code), now);
                 }
                 work => self.order(Order::Adding(AddingOrder::Do(
                     scope,
@@ -1194,6 +1194,16 @@ impl Work {
             press_continue_words: (!press_continue.is_empty())
                 .then(|| add::words::press_continue_there(self.app_language)),
             press_continue,
+            before: offered.then(|| {
+                let words = add::words::before(self.app_language);
+                let [computers, add_phone] = words.names;
+                BeforeAdding {
+                    text: words.text,
+                    computers,
+                    add_phone,
+                    button: words.button,
+                }
+            }),
         };
         if self.page.facts().adding != next {
             self.page.change().adding = next;

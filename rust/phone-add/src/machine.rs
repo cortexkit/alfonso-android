@@ -403,9 +403,13 @@ impl Adder {
                 let Some(device_id) = self.added_device(&request) else {
                     return;
                 };
-                Work::OpenRemoval { device_id }
+                Work::OpenRemoval {
+                    device_id,
+                    by: None,
+                }
             }
             Do::SignIn => Work::SignIn,
+            Do::PairInstead(code) => Work::PairInstead(code),
         };
         self.order(ui, None);
     }

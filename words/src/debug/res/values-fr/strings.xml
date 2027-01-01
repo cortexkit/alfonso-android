@@ -669,6 +669,7 @@
     <string name="refusal_other">Votre compte a refusé cette demande. Rien n’a changé.</string>
     <string name="no_computer_title">Configurez votre ordinateur</string>
     <string name="no_computer_text">Alfonso fonctionne sur votre propre ordinateur, avec macOS, Windows ou Linux. Sur cet ordinateur, allez sur cortexkit.io/install et installez CortexKit. Connectez-vous-y de la même façon qu’ici.</string>
+    <string name="no_computer_text_code">Alfonso fonctionne sur votre propre ordinateur, avec macOS, Windows ou Linux. Sur cet ordinateur, allez sur cortexkit.io/install et installez CortexKit.</string>
     <string name="no_computer_share">Partager le lien</string>
     <string name="no_computer_copy">Copier le lien</string>
     <string name="no_computer_waiting">En attente de votre ordinateur</string>

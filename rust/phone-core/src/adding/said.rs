@@ -22,6 +22,21 @@ pub struct AddingFacts {
     pub press_continue: Vec<phone_views::ComputerKey>,
     /// The subtitle for a computer in `press_continue`, in this app's language.
     pub press_continue_words: Option<sentences::Sentence>,
+    /// How a computer shows its code, for the page from which the sheet opens. Only while `offered` is true.
+    pub before: Option<BeforeAdding>,
+}
+
+/// What the setup page says above the button that opens the sheet.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BeforeAdding {
+    /// Where the code comes from.
+    pub text: Sentence,
+    /// The page on the other computer, as `text` names it.
+    pub computers: Sentence,
+    /// The button on that page, as `text` names it.
+    pub add_phone: Sentence,
+    /// The button that opens the sheet.
+    pub button: Sentence,
 }
 
 /// A separate entry from the paired computers, for reopening a removal in progress.

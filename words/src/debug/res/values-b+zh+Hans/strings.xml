@@ -603,6 +603,7 @@
     <string name="refusal_other">你的账户拒绝了这个请求。没有任何更改。</string>
     <string name="no_computer_title">设置你的电脑</string>
     <string name="no_computer_text">Alfonso 在你自己的电脑上运行，支持 macOS、Windows 和 Linux。请在那台电脑上打开 cortexkit.io/install，安装 CortexKit，然后用与这里相同的方式登录。</string>
+    <string name="no_computer_text_code">Alfonso 在你自己的电脑上运行，支持 macOS、Windows 和 Linux。请在那台电脑上打开 cortexkit.io/install，安装 CortexKit。</string>
     <string name="no_computer_share">分享链接</string>
     <string name="no_computer_copy">复制链接</string>
     <string name="no_computer_waiting">正在等待你的电脑</string>

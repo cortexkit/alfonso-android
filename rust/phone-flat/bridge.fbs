@@ -9657,6 +9657,7 @@ table AddingFacts {
   wanted_removals: [PendingAddRemoval];
   press_continue: [string];
   press_continue_words: InSentencesSentence;
+  before: BeforeAdding;
 }
 
 table AddingPage {
@@ -9719,6 +9720,13 @@ table PendingAddRemoval {
   name: string (required);
   words: InSentencesSentence (required);
   reopen_on_entry: bool;
+}
+
+table BeforeAdding {
+  text: InSentencesSentence (required);
+  computers: InSentencesSentence (required);
+  add_phone: InSentencesSentence (required);
+  button: InSentencesSentence (required);
 }
 
 table AccountTrouble {
@@ -12415,7 +12423,7 @@ table InApprovalwordsEntryWords {
 table InApprovalwordsStartWords {
   title: InSentencesSentence (required);
   note: InSentencesSentence;
-  programs: [PairOfListNamed581InOrderAndListNamed581InOrder];
+  programs: [PairOfListNamed582InOrderAndListNamed582InOrder];
 }
 
 table InApprovalwordsRollbackWords {
@@ -16674,7 +16682,7 @@ table InHistoryDevice {
 
 table InHistoryEntryWording {
   language: string (required);
-  texts: [PairOfTextAndMaybeListNamed214InOrder];
+  texts: [PairOfTextAndMaybeListNamed215InOrder];
 }
 
 table InHistoryChoices {
@@ -20605,7 +20613,7 @@ table InPackagewordsComputerSays {
   review: InSentencesSentence;
   chosen: InSentencesSentence;
   versions: [InPackagewordsVersionSays];
-  check: [PairOfInSentencesSentenceAndMaybeNamed1626];
+  check: [PairOfInSentencesSentenceAndMaybeNamed1627];
 }
 
 table InPackagewordsVersionSays {
@@ -20616,7 +20624,7 @@ table InPackagewordsVersionSays {
   state: InSentencesSentence (required);
   update: [InSentencesSentence];
   came_by_itself: InSentencesSentence;
-  needed: PairOfInSentencesSentenceAndListNamed1626InOrder;
+  needed: PairOfInSentencesSentenceAndListNamed1627InOrder;
   memory: [InPackagewordsLine];
   github: [InPackagewordsFact];
   users: InPackagewordsUsersSays;
@@ -20765,7 +20773,7 @@ table InPackagewordsPluginSays {
   no_service: InSentencesSentence;
   sign_ins: InPackagewordsFact;
   scopes: InPackagewordsScopesSays;
-  changes: PairOfInSentencesSentenceAndListNamed1942InOrder;
+  changes: PairOfInSentencesSentenceAndListNamed1943InOrder;
   keeps_access: InSentencesSentence;
 }
 
@@ -20792,7 +20800,7 @@ table InPackagewordsScopeSays {
 table InPackagewordsNotesSays {
   title: InSentencesSentence (required);
   by: InSentencesSentence (required);
-  versions: [PairOfInPackagewordsLineAndListNamed1627InOrder];
+  versions: [PairOfInPackagewordsLineAndListNamed1628InOrder];
   missing: InSentencesSentence;
 }
 
@@ -23324,7 +23332,7 @@ table PairOfInPackagewordsLineAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInPackagewordsLineAndListNamed1627InOrder {
+table PairOfInPackagewordsLineAndListNamed1628InOrder {
   first: InPackagewordsLine (required);
   second: [InInstallProse];
 }
@@ -23339,12 +23347,12 @@ table PairOfInSentencesSentenceAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInSentencesSentenceAndListNamed1626InOrder {
+table PairOfInSentencesSentenceAndListNamed1627InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsLine];
 }
 
-table PairOfInSentencesSentenceAndListNamed1942InOrder {
+table PairOfInSentencesSentenceAndListNamed1943InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsChangeSays];
 }
@@ -23354,7 +23362,7 @@ table PairOfInSentencesSentenceAndMaybeNamed14 {
   second: InSentencesSentence;
 }
 
-table PairOfInSentencesSentenceAndMaybeNamed1626 {
+table PairOfInSentencesSentenceAndMaybeNamed1627 {
   first: InSentencesSentence (required);
   second: InPackagewordsLine;
 }
@@ -23369,7 +23377,7 @@ table PairOfInWordsTargetAndInDocumentsOpens {
   second: InDocumentsOpens (required);
 }
 
-table PairOfListNamed581InOrderAndListNamed581InOrder {
+table PairOfListNamed582InOrderAndListNamed582InOrder {
   first: [InApprovalwordsSettingValue];
   second: [InApprovalwordsSettingValue];
 }
@@ -23409,7 +23417,7 @@ table PairOfTextAndInSignedValue {
   second: InSignedValue (required);
 }
 
-table PairOfTextAndMaybeListNamed214InOrder {
+table PairOfTextAndMaybeListNamed215InOrder {
   first: string (required);
   second: [InCausesParagraph];
 }

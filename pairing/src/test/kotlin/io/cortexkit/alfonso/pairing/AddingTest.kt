@@ -298,7 +298,7 @@ class AddingTest : ScreenTest() {
             field().performTextInput("4711")
             field().performTextInput(" ckpair:AAQx4711-8302-5519_12\n")
             waitForIdle()
-            assertEquals(listOf<Any>(OnAdding.Scanned(7, Secret("ckpair:AAQx4711-8302-5519_12"))), heard)
+            assertEquals(listOf<Any>(OnAdding.Typed(7, Secret("ckpair:AAQx4711-8302-5519_12"))), heard)
             assertEquals("4711", typed())
         }
     }
