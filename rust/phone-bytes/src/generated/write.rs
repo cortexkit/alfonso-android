@@ -50173,10 +50173,10 @@ pub(crate) fn in_install_more<'a>(
             args.variant = flat::InInstallMoreVariant::EventTrigger;
             args.source = Some(to.create_string(its_source));
         }
-        phone_install::More::TemplateSettingsChanged => {
+        phone_install::More::TemplateSettingsChanged(..) => {
             args.variant = flat::InInstallMoreVariant::TemplateSettingsChanged;
         }
-        phone_install::More::TemplateChanged => {
+        phone_install::More::TemplateChanged(..) => {
             args.variant = flat::InInstallMoreVariant::TemplateChanged;
         }
     }

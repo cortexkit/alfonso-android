@@ -197,6 +197,8 @@ fn setting_of(
             // The page of a transcript has an id that means nothing to anybody else.
             id: is_of_a_fonso.then(|| page.id.to_string()),
         },
+        // The phone has no quick sessions, whose chats belong to nobody.
+        whose: alfonso_chat::transcript::Whose::Fonso,
         waits_for: speaker.clone(),
         // This is about the messages of other devices. Those of this phone say what its outbox says.
         takes_back: is_of_a_fonso,

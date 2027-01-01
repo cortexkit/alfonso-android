@@ -76521,8 +76521,8 @@ pub(crate) fn make_in_install_more(random: &mut Random) -> phone_install::More {
         38 => phone_install::More::EventTrigger {
             source: random.text(),
         },
-        39 => phone_install::More::TemplateSettingsChanged,
-        _ => phone_install::More::TemplateChanged,
+        39 => phone_install::More::TemplateSettingsChanged(phone_install::TemplateSays::default()),
+        _ => phone_install::More::TemplateChanged(phone_install::TemplateSays::default()),
     }
 }
 
@@ -76713,10 +76713,10 @@ pub(crate) fn text_in_install_more(out: &mut String, from: &phone_install::More)
             out.push_str(its_source);
             out.push(')');
         }
-        phone_install::More::TemplateSettingsChanged => {
+        phone_install::More::TemplateSettingsChanged(..) => {
             out.push_str("TemplateSettingsChanged");
         }
-        phone_install::More::TemplateChanged => {
+        phone_install::More::TemplateChanged(..) => {
             out.push_str("TemplateChanged");
         }
     }

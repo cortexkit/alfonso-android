@@ -177,7 +177,7 @@ pub const THE_SAME: &[(&str, &str)] = &[("chat_outbox::ComputerId", "phone_merge
 /// Crates whose types hold private words almost everywhere. In Rust, only the type of the whole page keeps them out of its `Debug`, and
 /// the type of a single row shows them. A screen in Kotlin works with single rows, so there no type of these crates shows in its
 /// `toString` what it holds.
-pub const PRIVATE: &[&str] = &["phone_permissions"];
+pub const PRIVATE: &[&str] = &["add_computer_page", "phone_permissions"];
 
 /// Pages that come in steps of their own sort. Their classes are written by hand in `Merged.kt` in `bridge/`, with the function that
 /// puts a step into its place.
@@ -608,6 +608,17 @@ const LEFT_OUT: &[(&str, Option<&str>, Option<&str>)] = &[
     ),
     ("phone_voice::Failure::causes", None, Some("None")),
     ("phone_voice::Failure::answered_on", None, Some("None")),
+    // The catalog already renders these phrases in the installation page's words.
+    (
+        "phone_install::More::TemplateSettingsChanged::0",
+        None,
+        Some("phone_install::TemplateSays::default()"),
+    ),
+    (
+        "phone_install::More::TemplateChanged::0",
+        None,
+        Some("phone_install::TemplateSays::default()"),
+    ),
     (
         "phone_chat::Own::state",
         None,

@@ -1535,6 +1535,25 @@ impl Hiring {
                 },
             });
         }
+        // What tells two workspaces with the same name apart: who works there, or what is in there when nobody does.
+        let known_by = |id: &str| {
+            let here = || {
+                projects
+                    .iter()
+                    .filter(|one| one.workspace.as_deref() == Some(id))
+            };
+            let heads: Vec<String> = here()
+                .filter_map(|one| match &one.head {
+                    Head::Named(name) if !name.is_empty() => Some(name.clone()),
+                    _ => None,
+                })
+                .collect();
+            if heads.is_empty() {
+                here().map(|one| one.name.clone()).collect()
+            } else {
+                heads
+            }
+        };
         // While a computer is still read, there can be more of them.
         let count = |id: Option<String>| {
             (!is_reading).then(|| counts.get(&id).copied().unwrap_or_default())
@@ -1544,12 +1563,14 @@ impl Hiring {
             name: its.name.to_string(),
             projects: count(Some(its.id.clone())),
             fonsos: None,
+            known_by: known_by(&its.id),
         });
         let unassigned = Workspace {
             id: None,
             name: String::new(),
             projects: count(None),
             fonsos: None,
+            known_by: Vec::new(),
         };
         let workspaces = listed.chain([unassigned]).collect();
         Lists {

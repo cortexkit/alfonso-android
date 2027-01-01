@@ -325,6 +325,8 @@ class RecordedTest : AllowingTest() {
             "signed.OnlyNo\$Contradiction.about", "signed.OnlyNo\$Unreadable.part", "signed.OnlyNo\$UnknownWord.member", "signed.Settings.unverified", "signed.Wants\$Sudo.user", "signed.ModuleStart.moduleId",
             "signed.ModuleEffect.moduleId", "signed.RollbackProgram.moduleId", "signed.Policy\$Declaration.moduleId", "signed.Policy\$ReviewedProgram.moduleId", "signed.Policy\$LayerFile.moduleId",
             "signed.Policy\$LayerFile.layer", "signed.File.moduleId",
+            // The service's own sentence for developers, in English. The lines above it say the same in the person's language.
+            "signed.ModuleEffect.explanation",
             // The page names the computer in words, by the phone's own name for it.
             "approval.VaultPlace.id", "signed.Vault.id", "signed.Vault.name", "signed.Reach\$OnlyVault.vault", "signed.RunsOn\$Member.computer", "signed.VaultAccess.vault", "signed.Use.askedFrom",
             // Digests, ids and versions that are signed and say nothing to a person.

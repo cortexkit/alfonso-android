@@ -2513,10 +2513,9 @@ text “Changed by a Fonso, agent_11111111111111111111111111111111”
 text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 text “Allowed, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
 
 == phone-approval config-plan-filed-v1 own-file-with-decline-does 1
@@ -2530,10 +2529,9 @@ text “Changed by a Fonso, agent_11111111111111111111111111111111”
 text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 text “Declined, Jan 1, 12:00 AM”
 
 == phone-approval config-plan-filed-v1 own-file-with-decline-does 4
@@ -2547,10 +2545,9 @@ text “Changed by a Fonso, agent_11111111111111111111111111111111”
 text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 text “Allowed on another device, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
 
 == phone-approval config-plan-filed-v1 own-file-with-decline-does 5
@@ -2564,10 +2561,9 @@ text “Changed by a Fonso, agent_11111111111111111111111111111111”
 text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 text “Declined on another device, Jan 1, 12:00 AM”
 
 == phone-approval config-plan-filed-v1 own-file-with-decline-does 6
@@ -2582,10 +2578,9 @@ text “Changed by a Fonso, agent_11111111111111111111111111111111”
 text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 button “Approve, with your fingerprint, Approve”
 button “Undo the change”
 
@@ -2600,10 +2595,9 @@ text “Changed by a Fonso, agent_11111111111111111111111111111111”
 text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 text “Allowed, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
 
 == phone-approval config-plan-filed-v1 own-file 1
@@ -2617,10 +2611,9 @@ text “Changed by a Fonso, agent_11111111111111111111111111111111”
 text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 text “Declined, Jan 1, 12:00 AM”
 
 == phone-approval config-plan-filed-v1 own-file 4
@@ -2634,10 +2627,9 @@ text “Changed by a Fonso, agent_11111111111111111111111111111111”
 text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 text “Allowed on another device, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
 
 == phone-approval config-plan-filed-v1 own-file 5
@@ -2651,10 +2643,9 @@ text “Changed by a Fonso, agent_11111111111111111111111111111111”
 text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 text “Declined on another device, Jan 1, 12:00 AM”
 
 == phone-approval config-plan-filed-v1 own-file 6
@@ -2669,10 +2660,9 @@ text “Changed by a Fonso, agent_11111111111111111111111111111111”
 text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 button “Approve, with your fingerprint, Approve”
 button “Don’t use the new settings”
 
@@ -2685,10 +2675,9 @@ text “Lines”
 text “Before: 100. After: 200.”
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 text “Allowed, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
 
 == phone-approval config-plan-filed-v1 program-before-write 1
@@ -2700,10 +2689,9 @@ text “Lines”
 text “Before: 100. After: 200.”
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 text “Declined, Jan 1, 12:00 AM”
 
 == phone-approval config-plan-filed-v1 program-before-write 4
@@ -2715,10 +2703,9 @@ text “Lines”
 text “Before: 100. After: 200.”
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 text “Allowed on another device, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
 
 == phone-approval config-plan-filed-v1 program-before-write 5
@@ -2730,10 +2717,9 @@ text “Lines”
 text “Before: 100. After: 200.”
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 text “Declined on another device, Jan 1, 12:00 AM”
 
 == phone-approval config-plan-filed-v1 program-before-write 6
@@ -2746,10 +2732,9 @@ text “Lines”
 text “Before: 100. After: 200.”
 button “Exact values”
 heading “When it takes effect, WHEN IT TAKES EFFECT”
-text “Unnamed service”
+text “a”
 text “Applies right away”
-text “All new settings of Unnamed service take effect together.”
-text “The complete generation activates only after every required transition and readiness check finishes.”
+text “All new settings of “a” take effect together.”
 button “Approve, with your fingerprint, Approve”
 button “Don’t use the new settings”
 

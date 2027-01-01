@@ -231,7 +231,6 @@ private fun PageScope.also(settings: Settings, words: SharedSettings?) {
                 said?.first?.let { Paragraph(say(it), Letters.Title) }
                 for (one in said?.second.orEmpty()) Paragraph(say(one))
                 for (one in module.held) Paragraph(exact(one), Letters.Code, Tone.Soft)
-                if (module.explanation.isNotBlank()) Paragraph(own(module.explanation), Letters.Small)
             }
         }
         effect.programs.forEachIndexed { at, one ->

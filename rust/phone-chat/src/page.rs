@@ -782,7 +782,9 @@ impl Page {
         let parts = draft.parts();
         let mut view = View::new(self.detail.clone(), self.language);
         let mut list = List::like(&self.list);
-        let changes = std::iter::once(ViewChange::Working(self.works)).chain(
+        // What the Fonso was doing stays open for a view that has seen it work.
+        let works = [self.view.has_worked(), self.works].map(ViewChange::Working);
+        let changes = works.into_iter().chain(
             self.folds()
                 .into_iter()
                 .map(|(key, open)| ViewChange::Opened { key, open }),
