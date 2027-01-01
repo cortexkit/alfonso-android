@@ -19,7 +19,7 @@ use crate::events::{
     Change, DepositSecret, Event, Failure, Fetched, Found, GoTo, Key, Number, Order, PageNumber,
     Place, Session, SignEnd, Tap, TapEnd,
 };
-use crate::facts::{Computer, Facts, Fonso, Offers, Portrait, Removable, ServiceRules};
+use crate::facts::{Computer, Facts, Fonso, Offered, Offers, Portrait, Removable, ServiceRules};
 use crate::feature::Feature;
 use crate::owed::may_be_ordered;
 use crate::random::Random;
@@ -823,6 +823,7 @@ impl<T: Toy> World<T> {
             portraits: self.portraits.clone().into(),
             own_device: Some("device-1".into()),
             new_creature: Facts::default().new_creature,
+            creatures: creatures(),
             saved_resets: Arc::default(),
             hires: self.hiring.facts(),
             waiting: self.toy.waiting().into(),
@@ -2162,4 +2163,17 @@ fn wrong(dice: &mut Dice) -> Vec<u8> {
         br#"{"result":{"what":7}}"#,
     ];
     dice.one_of(&bodies).copied().unwrap_or_default().to_vec()
+}
+
+/// What a library could offer: the usual kind of [`Facts::default`], and two more.
+fn creatures() -> Arc<[Offered]> {
+    let more =
+        [("creature.sprouts", 4), ("creature.small-robots", 2)].map(|(kind, version)| Offered {
+            kind: kind.into(),
+            version,
+            versions: (1..=version).collect(),
+        });
+    (Facts::default().creatures.iter().cloned())
+        .chain(more)
+        .collect()
 }

@@ -64,6 +64,8 @@ import io.cortexkit.alfonso.bridge.features.JourneyPage as JourneyPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.LastWord as LastWordOfFeatures
 import io.cortexkit.alfonso.bridge.features.Lines as LinesOfFeatures
 import io.cortexkit.alfonso.bridge.features.LinkedServices as LinkedServicesOfFeatures
+import io.cortexkit.alfonso.bridge.features.LookRow as LookRowOfFeatures
+import io.cortexkit.alfonso.bridge.features.LooksPage as LooksPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.MadeOn as MadeOnOfFeatures
 import io.cortexkit.alfonso.bridge.features.MakeupPage as MakeupPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.MakeupPreviewPage as MakeupPreviewPageOfFeatures
@@ -232,6 +234,8 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesJourneyPage as FlatInFeaturesJ
 import io.cortexkit.alfonso.bridge.flat.InFeaturesLastWord as FlatInFeaturesLastWord
 import io.cortexkit.alfonso.bridge.flat.InFeaturesLines as FlatInFeaturesLines
 import io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices as FlatInFeaturesLinkedServices
+import io.cortexkit.alfonso.bridge.flat.InFeaturesLookRow as FlatInFeaturesLookRow
+import io.cortexkit.alfonso.bridge.flat.InFeaturesLooksPage as FlatInFeaturesLooksPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMadeOn as FlatInFeaturesMadeOn
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupPage as FlatInFeaturesMakeupPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupPreviewPage as FlatInFeaturesMakeupPreviewPage
@@ -1217,6 +1221,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
             val place = inFeaturesPlaceRows(from.place)
             val picker = from.picker?.let { inFeaturesPickerPage(it) } ?: 0
             val creature = all.views.face(from.creature)
+            val looks = from.looks?.let { inFeaturesLooksPage(it) } ?: 0
             val modelsTrouble = from.modelsTrouble?.let { all.causes.inCausesTrouble(it) } ?: 0
             val computer = from.computer?.let { text(it.text) } ?: 0
             val saved = bytes(from.saved.bytes)
@@ -1227,6 +1232,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInFeaturesHiringAt.addPlace(to, place)
             FlatInFeaturesHiringAt.addPicker(to, picker)
             FlatInFeaturesHiringAt.addCreature(to, creature)
+            FlatInFeaturesHiringAt.addLooks(to, looks)
             FlatInFeaturesHiringAt.addModels(to, from.models.ordinal)
             FlatInFeaturesHiringAt.addModelsTrouble(to, modelsTrouble)
             FlatInFeaturesHiringAt.addComputer(to, computer)
@@ -1457,6 +1463,27 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesComputerOfPlaces.addRead(to, from.read.ordinal)
         FlatInFeaturesComputerOfPlaces.addCannotHire(to, from.cannotHire)
         return FlatInFeaturesComputerOfPlaces.endInFeaturesComputerOfPlaces(to)
+    }
+
+    fun inFeaturesLooksPage(from: LooksPageOfFeatures): Int {
+        val creature = all.views.face(from.creature)
+        val kinds = places(from.kinds) { inFeaturesLookRow(it) }
+        FlatInFeaturesLooksPage.startInFeaturesLooksPage(to)
+        FlatInFeaturesLooksPage.addCreature(to, creature)
+        FlatInFeaturesLooksPage.addKinds(to, kinds)
+        return FlatInFeaturesLooksPage.endInFeaturesLooksPage(to)
+    }
+
+    fun inFeaturesLookRow(from: LookRowOfFeatures): Int {
+        val kind = text(from.kind)
+        val of = text(from.of)
+        val creature = all.views.face(from.creature)
+        FlatInFeaturesLookRow.startInFeaturesLookRow(to)
+        FlatInFeaturesLookRow.addKind(to, kind)
+        FlatInFeaturesLookRow.addOf(to, of)
+        FlatInFeaturesLookRow.addCreature(to, creature)
+        FlatInFeaturesLookRow.addIsChosen(to, from.isChosen)
+        return FlatInFeaturesLookRow.endInFeaturesLookRow(to)
     }
 
     fun inFeaturesHireOf(from: HireOfOfFeatures): Int {

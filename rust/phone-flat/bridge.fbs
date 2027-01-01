@@ -8705,6 +8705,8 @@ enum InFeaturesOnHiringVariant : ubyte {
   Runner,
   Model,
   Another,
+  Looks,
+  Kind,
   Hire,
   TryAgain,
   Back,
@@ -17272,6 +17274,7 @@ table InFeaturesHiringAt {
   picker: InFeaturesPickerPage;
   picker_same: bool;
   creature: Face;
+  looks: InFeaturesLooksPage;
   models: InFeaturesReadNow;
   models_trouble: InCausesTrouble;
   computer: string;
@@ -17528,6 +17531,18 @@ table InFeaturesComputerOfPlaces {
   name: ComputerName (required);
   read: InFeaturesReadNow;
   cannot_hire: bool;
+}
+
+table InFeaturesLooksPage {
+  creature: Face (required);
+  kinds: [InFeaturesLookRow];
+}
+
+table InFeaturesLookRow {
+  kind: string (required);
+  of: string (required);
+  creature: Face (required);
+  is_chosen: bool;
 }
 
 table InFeaturesHireOf {
@@ -20886,7 +20901,7 @@ table InPackagewordsComputerSays {
   review: InSentencesSentence;
   chosen: InSentencesSentence;
   versions: [InPackagewordsVersionSays];
-  check: [PairOfInSentencesSentenceAndMaybeNamed1633];
+  check: [PairOfInSentencesSentenceAndMaybeNamed1635];
 }
 
 table InPackagewordsVersionSays {
@@ -20897,7 +20912,7 @@ table InPackagewordsVersionSays {
   state: InSentencesSentence (required);
   update: [InSentencesSentence];
   came_by_itself: InSentencesSentence;
-  needed: PairOfInSentencesSentenceAndListNamed1633InOrder;
+  needed: PairOfInSentencesSentenceAndListNamed1635InOrder;
   memory: [InPackagewordsLine];
   github: [InPackagewordsFact];
   users: InPackagewordsUsersSays;
@@ -21046,7 +21061,7 @@ table InPackagewordsPluginSays {
   no_service: InSentencesSentence;
   sign_ins: InPackagewordsFact;
   scopes: InPackagewordsScopesSays;
-  changes: PairOfInSentencesSentenceAndListNamed1949InOrder;
+  changes: PairOfInSentencesSentenceAndListNamed1951InOrder;
   keeps_access: InSentencesSentence;
 }
 
@@ -21073,7 +21088,7 @@ table InPackagewordsScopeSays {
 table InPackagewordsNotesSays {
   title: InSentencesSentence (required);
   by: InSentencesSentence (required);
-  versions: [PairOfInPackagewordsLineAndListNamed1634InOrder];
+  versions: [PairOfInPackagewordsLineAndListNamed1636InOrder];
   missing: InSentencesSentence;
 }
 
@@ -22726,6 +22741,7 @@ table Sizes {
   sheet: uint;
   list: uint;
   call: uint;
+  look: uint;
 }
 
 table OpenPage {
@@ -23563,6 +23579,8 @@ table InFeaturesOnHiring {
   fonso: string;
   provider: string;
   model: string;
+  open: bool;
+  kind: string;
   page: ulong;
 }
 
@@ -23980,7 +23998,7 @@ table PairOfInPackagewordsLineAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInPackagewordsLineAndListNamed1634InOrder {
+table PairOfInPackagewordsLineAndListNamed1636InOrder {
   first: InPackagewordsLine (required);
   second: [InInstallProse];
 }
@@ -23995,12 +24013,12 @@ table PairOfInSentencesSentenceAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInSentencesSentenceAndListNamed1633InOrder {
+table PairOfInSentencesSentenceAndListNamed1635InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsLine];
 }
 
-table PairOfInSentencesSentenceAndListNamed1949InOrder {
+table PairOfInSentencesSentenceAndListNamed1951InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsChangeSays];
 }
@@ -24010,7 +24028,7 @@ table PairOfInSentencesSentenceAndMaybeNamed14 {
   second: InSentencesSentence;
 }
 
-table PairOfInSentencesSentenceAndMaybeNamed1633 {
+table PairOfInSentencesSentenceAndMaybeNamed1635 {
   first: InSentencesSentence (required);
   second: InPackagewordsLine;
 }

@@ -63,7 +63,10 @@ enum class FaceSize(internal val size: Dp) {
     Bar(36.dp), Row(38.dp),
 
     /** At the top of a [FootPanel]. */
-    Panel(46.dp), Large(56.dp), Page(96.dp)
+    Panel(46.dp), Large(56.dp), Page(96.dp),
+
+    /** At the top of the page on which the look of a new Fonso is picked. */
+    Look(148.dp)
 }
 
 /** Where the pictures come from. There is one for the whole app. */
@@ -186,9 +189,10 @@ fun Face(of: FaceOf, size: FaceSize = FaceSize.Row, whose: String? = null) = Fac
  * The same in a place whose size is only known when it's measured.
  *
  * @param meanwhile another size of the same picture for as long as this one isn't there. Both fill the same place, so nothing jumps when it comes.
+ * @param isQuiet a place without a picture has the quiet circle. Otherwise nothing is drawn there, for a place that can be seen without it.
  */
 @Composable
-internal fun FaceIn(of: FaceOf, modifier: Modifier, whose: String?, meanwhile: FaceOf? = null) {
+internal fun FaceIn(of: FaceOf, modifier: Modifier, whose: String?, meanwhile: FaceOf? = null, isQuiet: Boolean = true) {
     val faces = LocalFaces.current
     val quiet = colors.chosen
     val picture = of.file?.let { file -> remember(faces, file) { faces.picture(file) } }
@@ -200,7 +204,7 @@ internal fun FaceIn(of: FaceOf, modifier: Modifier, whose: String?, meanwhile: F
             val image = picture?.value ?: before.image.takeIf { of.file != null } ?: smaller?.value
             before.image = image
             // Also while the picture is read, and when it can't be: an empty place looks as if something were missing on the page.
-            if (image == null) return@drawBehind drawCircle(of.color?.let { Color(it).copy(alpha = 0.25f) } ?: quiet)
+            if (image == null) return@drawBehind if (isQuiet) drawCircle(of.color?.let { Color(it).copy(alpha = 0.25f) } ?: quiet) else Unit
             // As high or as wide as the place, and never torn out of its shape.
             val scale = minOf(this.size.width / image.width, this.size.height / image.height)
             val wide = (image.width * scale).roundToInt()

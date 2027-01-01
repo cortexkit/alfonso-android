@@ -13,6 +13,8 @@ import io.cortexkit.alfonso.bridge.SavedForm
 import io.cortexkit.alfonso.bridge.features.ComputerOfPlaces
 import io.cortexkit.alfonso.bridge.features.ComputerToPick
 import io.cortexkit.alfonso.bridge.features.HiringAt
+import io.cortexkit.alfonso.bridge.features.LookRow
+import io.cortexkit.alfonso.bridge.features.LooksPage
 import io.cortexkit.alfonso.bridge.features.Picker
 import io.cortexkit.alfonso.bridge.features.PickerPage
 import io.cortexkit.alfonso.bridge.features.PickerRow
@@ -121,6 +123,15 @@ internal fun workspaces(typed: String = "") = PickerPage(
 
 internal fun computer(name: String, read: ReadNow, cannotHire: Boolean = false) = ComputerOfPlaces(ComputerKey(name), ComputerName(name, null), read, cannotHire)
 
+/** What the library offers, in its order. */
+internal val kinds = listOf("wild", "wild-plus", "sprouts", "pixel-critters", "knitted-toys", "small-robots", "drawn-heads", "folded-paper").map { "creature.$it" }
+
+/** The page on which the look is picked, over the form. Like the core, it knows each kind of one genome by another name. */
+internal fun HiringAt.Form.picksLook(chosen: String = "creature.knitted-toys", genome: String = "one", all: List<String> = kinds, face: Face = this.creature) = copy(
+    form = form.copy(creature = "$genome $chosen"),
+    looks = LooksPage(face, all.map { LookRow(it, "$genome $it", face, it == chosen) }),
+)
+
 internal val form = HiringAt.Form(
     purposeForm = "sample-form",
     form = FormPage(
@@ -136,5 +147,5 @@ internal val form = HiringAt.Form(
         isProposed = false, can = Allowed.Yes, hire = null,
     ),
     place = PlaceRows(canChange = true, workspace = project.workspace, showsComputer = true, computers = listOf(here), newProject = null, newWorkspace = null, register = null, projectNote = null), picker = null,
-    creature = face, models = ReadNow.Yes, modelsTrouble = null, computer = studio, saved = SavedForm(Bytes(byteArrayOf(1, 2, 3))),
+    creature = face, looks = null, models = ReadNow.Yes, modelsTrouble = null, computer = studio, saved = SavedForm(Bytes(byteArrayOf(1, 2, 3))),
 )

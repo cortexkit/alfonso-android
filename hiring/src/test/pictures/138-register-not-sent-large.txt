@@ -1,10 +1,11 @@
 button “Close”  14,38 44x44
 heading “New Fonso”  128.3,47.7 103.3x24.3
     128.3,47.7 103.3x24.3 New Fonso
-field “Name, Juniper”  88,102 242x71.7
-    88,102 200x37 Juniper
-button “Another look”  88,179 150x37.3
-    88,179 150x37.3 Another look
+button “Change the look”  31,139 46x46
+field “Name, Juniper”  90,102 240x71.7
+    90,102 200x37 Juniper
+button “Another look”  90,179 150x37.3
+    90,179 150x37.3 Another look
 button “Project, No project”  16,243.7 328x61
     32,255.7 90.3x37 Project
     183,256.3 120x35.3 No project

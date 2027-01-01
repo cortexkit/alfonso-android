@@ -76,8 +76,8 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
     private fun txt(t: Timed?): String = Finished.text(t).orEmpty()
 
     private val labels = setOf(
-        "hire_runner_label", "model_label", "reports_to_label", "hire_new_title", "hire_another_look", "hire_project_label",
-        "hire_workspace_label", "hire_kind", "hire_back", "setup_purpose", "setup_reports", "setup_workspace_memory_label", "setup_in_project",
+        "hire_runner_label", "model_label", "reports_to_label", "hire_new_title", "hire_another_look", "hire_change_look", "hire_look",
+        "hire_project_label", "hire_workspace_label", "hire_kind", "hire_back", "setup_purpose", "setup_reports", "setup_workspace_memory_label", "setup_in_project",
         "setup_hire_fonso", "setup_harness", "setup_new_plan", "setup_plan_notices", "setup_stop_move", "recovery_title", "recovery_use_passkey",
     )
 

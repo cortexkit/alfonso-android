@@ -24,9 +24,9 @@ use phone_hiring::Said;
 use phone_hiring::{
     Action, Around, Ask, CannotHire, Chosen, ComputerThere, Creature, Elsewhere, Ended,
     Event as Its, Field, FormPage, HirePage, HireRequest, Hiring as Form, InWorkspace, Inventory,
-    Listed, MadeOf, Member, Model, Names, NotYet, Offer as OfferedPlace, Opening, Place, PlaceKind,
-    Places, ProjectToPick, Proposal, Proposed, RUNNERS, Runner, Saved, Where, Words, places,
-    read_elsewhere, read_inventory, read_personas,
+    Listed, LookOf, MadeOf, Member, Model, Names, NotYet, Offer as OfferedPlace, Opening, Place,
+    PlaceKind, Places, ProjectToPick, Proposal, Proposed, RUNNERS, Runner, Saved, Where, Words,
+    places, read_elsewhere, read_inventory, read_personas,
 };
 use phone_programs::{ModelsWhy, Program};
 use phone_views::Asker;
@@ -137,8 +137,18 @@ pub enum OnHiring {
         /// The word for it.
         model: Arc<str>,
     },
-    /// They want another creature.
+    /// They want another creature of the same kind.
     Another,
+    /// They open the page on which the look of the new Fonso is picked, or close it.
+    Looks {
+        /// Whether it's open from now on.
+        open: bool,
+    },
+    /// They pick a kind of creature on that page. It counts at once, and the page stays open.
+    Kind {
+        /// It as [`LookRow::kind`] has it.
+        kind: Arc<str>,
+    },
     /// They press "Hire" on the page with this [number](FormPage::number).
     Hire {
         /// The number.
@@ -203,6 +213,8 @@ pub enum HiringAt {
         picker: Option<Arc<PickerPage>>,
         /// The picture of the new creature.
         creature: Face,
+        /// The page on which its look is picked, while that is open over the form.
+        looks: Option<Box<LooksPage>>,
         /// How far the models of the runner are. Stays [`ReadNow::Yes`] during a repeat of a list that is still starting,
         /// because that list and its reason stay on the page meanwhile.
         models: ReadNow,
@@ -213,6 +225,28 @@ pub enum HiringAt {
         /// **To be given to Android's saved state,** each time the newest. With it [`OpenHiring::Again`] opens the form as it was.
         saved: Saved,
     },
+}
+
+/// The page on which the person picks how the new Fonso looks.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LooksPage {
+    /// The chosen creature, large. Until that picture is drawn, a small one of the same creature stands in for it.
+    pub creature: Face,
+    /// Every kind that the drawing library offers for new Fonsos, in its order.
+    pub kinds: Vec<LookRow>,
+}
+
+/// The new Fonso in one of the kinds.
+#[derive(Clone, Debug, PartialEq)]
+pub struct LookRow {
+    /// The kind, as the computers call it: `creature.small-robots`. A newer library can have one that the app has no word for.
+    pub kind: Arc<str>,
+    /// What this creature is known by. With another genome it's another one, so a picture of the one before is never taken for it.
+    pub of: Arc<str>,
+    /// Its picture. All kinds are drawn from one genome.
+    pub creature: Face,
+    /// It's the one that is hired.
+    pub is_chosen: bool,
 }
 
 /// What the rows "Project", "Workspace" and "Computer" of the form need beside [`FormPage::place`].
@@ -446,6 +480,8 @@ struct FormHere {
     picker: Option<(Picker, Arc<str>)>,
     creature: Option<Creature>,
     has_picture: bool,
+    /// The page on which the look is picked is open.
+    picks_look: bool,
     /// The models of the runner that was asked for last, without their names, and the computer that has them.
     choices: Option<(ComputerKey, Arc<str>, Vec<Choice>)>,
     /// Why the last answer for `choices` had no models, even for programs the form cannot name.
@@ -497,6 +533,32 @@ fn picture_of(creature: &Creature) -> Portrait {
         of: Whose::Creature(creature.clone()),
         size: PortraitSize::Head,
     }
+}
+
+/// The page on which the look is picked, and the pictures that it needs beside the one of the form.
+///
+/// They're drawn one after the other in this order: first those of the kinds, because the person compares them, and the large one last. It has
+/// a small one to stand in for it. The form's own picture is asked for already, and nothing may be asked for twice.
+fn looks_page(form: &Form, chosen: &Creature, facts: &Facts) -> (LooksPage, Vec<Portrait>) {
+    let looks = form.looks();
+    let large = Portrait {
+        size: PortraitSize::Large,
+        ..picture_of(chosen)
+    };
+    let row = |its: &LookOf| LookRow {
+        kind: its.creature.kind.clone(),
+        of: its.creature.fingerprint(),
+        creature: facts.face(&picture_of(&its.creature)),
+        is_chosen: its.is_chosen,
+    };
+    let page = LooksPage {
+        creature: facts.face(&large),
+        kinds: looks.iter().map(row).collect(),
+    };
+    let others = looks.iter().filter(|its| !its.is_chosen);
+    let mut portraits: Vec<_> = others.map(|its| picture_of(&its.creature)).collect();
+    portraits.push(large);
+    (page, portraits)
 }
 
 fn asker(facts: &Facts, fonso: &phone_feature::Fonso) -> Asker {
@@ -588,6 +650,7 @@ impl FormHere {
             picker: None,
             creature: None,
             has_picture: false,
+            picks_look: false,
             choices: None,
             models_why: None,
             models_reasons: None,
@@ -970,9 +1033,11 @@ impl Hiring {
                     orders.extend(self.looks_at_the_picture(facts, now));
                 }
                 Action::Register(request) => {
+                    here.picks_look = false;
                     orders.extend(self.sends_register(request, facts, now))
                 }
                 Action::Hire(request) => {
+                    here.picks_look = false;
                     here.pressed.push(request.key.clone());
                     orders.push(Order::Hire(request));
                 }
@@ -1123,8 +1188,26 @@ impl Hiring {
         now: Now,
     ) -> Orders {
         let (form, output) = Form::open(opening);
+        self.shows_the_form(form, begun_at, output.actions, facts, now)
+    }
+
+    /// Every form that opens, also one that Android has kept, hears first what the library offers.
+    fn shows_the_form(
+        &mut self,
+        form: Form,
+        begun_at: Option<FonsoId>,
+        actions: Vec<Action>,
+        facts: &Facts,
+        now: Now,
+    ) -> Orders {
         self.at = At::Form(Box::new(FormHere::new(form, begun_at)));
-        self.does(output.actions, facts, now)
+        let mut orders = self.does(actions, facts, now);
+        let offers = Its::Offers {
+            kinds: facts.creatures.clone(),
+            usual: facts.new_creature.clone(),
+        };
+        orders.extend(self.form_hears(offers, facts, now));
+        orders
     }
 
     /// What every form begins with, wherever it comes from.
@@ -1869,8 +1952,7 @@ impl Hiring {
                 };
                 // Its long parts weren't kept. The form takes them only if it lacks them.
                 let question = form.question().cloned().zip(form.computer().cloned());
-                self.at = At::Form(Box::new(FormHere::new(form, None)));
-                let mut orders = self.does(output.actions, facts, now);
+                let mut orders = self.shows_the_form(form, None, output.actions, facts, now);
                 if let Some((question, computer)) = question {
                     orders.extend(self.wants(What::Question(question), &computer));
                 }
@@ -2029,14 +2111,25 @@ impl Hiring {
                         |its| its.what.clone(),
                     );
                 let there = computer.as_ref().map(|its| facts.computer_with_key(its));
+                let creature = (portraits.first())
+                    .map(|its| facts.face(its))
+                    .unwrap_or_default();
+                let mut looks = None;
+                if let Some(chosen) = &here.creature
+                    && here.picks_look
+                    && here.form.can_change_its_look()
+                {
+                    let (page, more) = looks_page(&here.form, chosen, facts);
+                    portraits.extend(more);
+                    looks = Some(Box::new(page));
+                }
                 HiringAt::Form {
                     form: Arc::new(form),
                     purpose_form,
                     place: Box::new(self.place_rows(facts)),
                     picker,
-                    creature: (portraits.first())
-                        .map(|its| facts.face(its))
-                        .unwrap_or_default(),
+                    creature,
+                    looks,
                     models: match there {
                         // Without a place nobody is asked for models, and so none are missing.
                         None => ReadNow::Yes,
@@ -2150,6 +2243,13 @@ impl Hiring {
             OnHiring::Runner { id: harness } => Its::Runner(harness),
             OnHiring::Model { provider, model } => Its::Model { provider, model },
             OnHiring::Another => Its::Another(self.random.bytes()),
+            OnHiring::Looks { open } => {
+                if let At::Form(here) = &mut self.at {
+                    here.picks_look = open && here.form.can_change_its_look();
+                }
+                return Vec::new();
+            }
+            OnHiring::Kind { kind } => Its::Kind(kind),
             OnHiring::Hire { .. } if facts.hires.is_none() || !self.can_send_register(facts) => {
                 return Vec::new();
             }

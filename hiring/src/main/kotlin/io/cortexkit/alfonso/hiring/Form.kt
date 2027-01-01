@@ -94,7 +94,8 @@ fun HiringForm(
         }
         item("who") {
             NameCard(
-                page.creature.shown(), say(HiringWords.field(HireField.Name)), FromCore(number, form.name.number, form.name.text.text),
+                page.creature.shown(), form.creature, say(R.string.hire_change_look), { does(OnHiring.Looks(true)) },
+                say(HiringWords.field(HireField.Name)), FromCore(number, form.name.number, form.name.text.text),
                 { typed, revision -> does(OnHiring.Typed(HireField.Name, revision, Written(typed))) },
                 say(R.string.hire_another_look), { does(OnHiring.Another) },
                 wrong = when {
@@ -161,6 +162,7 @@ fun HiringForm(
     }
     if (form.hire != null || waiting) return
     page.picker?.let { PlacePicker(it, faces, does) }
+    page.looks?.let { Looks(it, form.creature, does) }
     choice?.let {
         HiringChoices(it, page, faces, picks = { what -> choice = null; does(what) }, stays = does, closes = { choice = null }, opensPersona)
     }

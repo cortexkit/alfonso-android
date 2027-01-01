@@ -7,7 +7,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use cortexkit_fed_client::control::{
     ControlClient, ControlCredential, ControlCredentials, ControlError, ControlHooks,
-    ControlStatus, RegistryUpdate, RelayControlError, RelayGrantTicket,
+    ControlStatus, RegistryUpdate, RelayControlError, RelayGrantTicket, account_binding_for_pin,
 };
 use cortexkit_fed_client::device_name::{DeviceNameError, checked_device_name, update_device_name};
 use cortexkit_fed_client::renewal::{CredentialStanding, TerminalReason};
@@ -367,10 +367,31 @@ struct Host {
 
 impl Host {
     /// Tells which devices the account has, if they're others than before or have other names.
-    async fn tell_names(&self, binding: String) {
-        let read = (self.shared).with_store(move |store| store.listed_devices(&binding));
+    async fn tell_names(&self, binding: String, snapshot: Option<bool>) {
+        let its = binding.clone();
+        let read = self
+            .shared
+            .with_store(move |store| {
+                let rows = store.listed_devices(&its)?;
+                let account = store
+                    .account_pin()
+                    .ok()
+                    .flatten()
+                    .filter(|(account, pin)| account_binding_for_pin(account, pin) == its)
+                    .map(|(account, _)| account);
+                Ok::<_, phone_store::Error>((rows, account))
+            })
+            .await;
+        crate::adding::Adding::offer_roster(
+            &self.shared,
+            &binding,
+            snapshot,
+            read.as_ref()
+                .and_then(|read| read.as_ref().ok())
+                .and_then(|(rows, account)| Some((account.clone()?, rows.as_slice()))),
+        );
         // The names only help to say which device a new one replaces. Without them the page says it by its id.
-        let Some(Ok(rows)) = read.await else {
+        let Some(Ok((rows, _))) = read else {
             return;
         };
         let devices = rows.into_iter().map(|row| Device {
@@ -442,7 +463,7 @@ impl ControlHooks for Host {
         self.shared.note(Line::Account(AccountLine::List));
         let told = self.shared.members_changed().await;
         told.map_err(ControlError::Store)?;
-        self.tell_names(binding.clone()).await;
+        self.tell_names(binding.clone(), full_list).await;
         self.shared.has_a_list().await;
         if let Some(complete) = full_list {
             crate::adding::Adding::verified_roster(&self.shared, binding, complete).await;
@@ -467,6 +488,10 @@ impl ControlHooks for Host {
     /// The same about the deletion of the account. Its notices come only with a word of their own.
     fn account_deletion_notices(&self) -> bool {
         true
+    }
+
+    fn can_add_computers_by_code(&self) -> bool {
+        self.shared.adding.advertisement(None).is_some()
     }
 
     async fn notice(

@@ -211,6 +211,7 @@ pub(super) struct Inside {
 #[derive(Default)]
 pub(super) struct State {
     pub(super) devices: Vec<Device>,
+    control_device_features: Vec<Option<String>>,
     /// The phones that have joined. They are in the list, too.
     members: Vec<Member>,
     pub accounts: Accounts,
@@ -331,6 +332,11 @@ impl FakeService {
     /// Everything that has happened so far.
     pub fn log(&self) -> Vec<ServiceSeen> {
         self.0.log.all()
+    }
+
+    /// The feature header from each control upgrade request, in order of arrival.
+    pub fn control_device_features(&self) -> Vec<Option<String>> {
+        lock(&self.0.state).control_device_features.clone()
     }
 
     /// Waits until the log is as it should be.
@@ -624,6 +630,15 @@ impl Inside {
             let token = request.headers().get("authorization");
             let token = token.and_then(|token| token.to_str().ok()?.strip_prefix("Bearer "));
             phone = token.and_then(phone_of);
+            if path == "/v1/ws" {
+                let features = request.headers().get("ck-device-features").map(|value| {
+                    value
+                        .to_str()
+                        .expect("the phone's feature token is ASCII")
+                        .to_owned()
+                });
+                lock(&self.state).control_device_features.push(features);
+            }
             let run_out = || lock(&self.state).refuses(token?);
             if let (Some((status, body)), true) = (refused.or_else(run_out), path == "/v1/ws") {
                 let mut refused = ErrorResponse::new(Some(body));

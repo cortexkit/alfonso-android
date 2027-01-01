@@ -399,6 +399,25 @@ object HiringWords {
         calledModel(form.model.orEmpty()), null, form.computer,
     )
 
+    /**
+     * The name of a kind of creature. A newer drawing library can have one without a word here. Then its own name is made readable:
+     * "creature.small-robots" is "Small robots".
+     */
+    fun look(kind: String): Sentence = when (kind) {
+        "creature.wild" -> say(R.string.hire_look_wild)
+        "creature.wild-plus" -> say(R.string.hire_look_wild_plus)
+        "creature.sprouts" -> say(R.string.hire_look_sprouts)
+        "creature.pixel-critters" -> say(R.string.hire_look_pixel_critters)
+        "creature.knitted-toys" -> say(R.string.hire_look_knitted_toys)
+        "creature.small-robots" -> say(R.string.hire_look_small_robots)
+        "creature.drawn-heads" -> say(R.string.hire_look_drawn_heads)
+        "creature.folded-paper" -> say(R.string.hire_look_folded_paper)
+        else -> {
+            val name = kind.substringAfterLast('.').split('-', '_').filter(String::isNotBlank).joinToString(" ").ifEmpty { kind }
+            say(R.string.name_alone, Filling.Name(name.replaceFirstChar(Char::uppercaseChar)))
+        }
+    }
+
     /** The button that hires: "Hire Harbour-letters", or "Hire" while the name is empty. */
     fun hireButton(form: FormPage): Sentence {
         val name = form.name.text.text.trim()

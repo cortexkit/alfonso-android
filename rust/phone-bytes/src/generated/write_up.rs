@@ -129,12 +129,14 @@ pub(crate) fn sizes<'a>(
         sheet: its_sheet,
         list: its_list,
         call: its_call,
+        look: its_look,
     } = from;
     let args = flat::SizesArgs {
         dock: *its_dock,
         sheet: *its_sheet,
         list: *its_list,
         call: *its_call,
+        look: *its_look,
     };
     flat::Sizes::create(to, &args)
 }
@@ -3806,6 +3808,14 @@ pub(crate) fn in_features_on_hiring<'a>(
         }
         phone_all::OnHiring::Another => {
             args.variant = flat::InFeaturesOnHiringVariant::Another;
+        }
+        phone_all::OnHiring::Looks { open: its_open } => {
+            args.variant = flat::InFeaturesOnHiringVariant::Looks;
+            args.open = *its_open;
+        }
+        phone_all::OnHiring::Kind { kind: its_kind } => {
+            args.variant = flat::InFeaturesOnHiringVariant::Kind;
+            args.kind = Some(to.create_string(its_kind));
         }
         phone_all::OnHiring::Hire { page: its_page } => {
             args.variant = flat::InFeaturesOnHiringVariant::Hire;

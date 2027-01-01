@@ -202,6 +202,7 @@ impl Work {
                 }
                 (kind, version) => (kind.into(), version),
             },
+            creatures: Library::for_new_fonsos(),
             waiting: meeting.waiting_for_features(&known.waiting),
             questions: meeting.questions_for_features(&known.questions),
             open_review,

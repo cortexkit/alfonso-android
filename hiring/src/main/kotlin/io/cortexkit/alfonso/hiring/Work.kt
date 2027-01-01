@@ -86,6 +86,8 @@ fun HiringWork(
             is OnHiring.Runner -> if (firstRunner == null) firstRunner = runner
             is OnHiring.Model -> if (firstModel == null || firstModel?.first() != runner) firstModel = runtime
             OnHiring.Another -> anotherCreature = true
+            // A tap on the chosen one changes nothing.
+            is OnHiring.Kind -> if (page.looks?.kinds?.any { it.kind == what.kind && !it.isChosen } == true) anotherCreature = true
             else -> Unit
         }
         does(what)

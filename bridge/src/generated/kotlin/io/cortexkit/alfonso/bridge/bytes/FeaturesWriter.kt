@@ -1735,6 +1735,19 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.Another)
             FlatInFeaturesOnHiring.endInFeaturesOnHiring(to)
         }
+        is OnHiringOfFeatures.Looks -> {
+            FlatInFeaturesOnHiring.startInFeaturesOnHiring(to)
+            FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.Looks)
+            FlatInFeaturesOnHiring.addOpen(to, from.open)
+            FlatInFeaturesOnHiring.endInFeaturesOnHiring(to)
+        }
+        is OnHiringOfFeatures.Kind -> {
+            val kind = text(from.kind)
+            FlatInFeaturesOnHiring.startInFeaturesOnHiring(to)
+            FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.Kind)
+            FlatInFeaturesOnHiring.addKind(to, kind)
+            FlatInFeaturesOnHiring.endInFeaturesOnHiring(to)
+        }
         is OnHiringOfFeatures.Hire -> {
             FlatInFeaturesOnHiring.startInFeaturesOnHiring(to)
             FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.Hire)

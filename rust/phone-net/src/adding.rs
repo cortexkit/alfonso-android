@@ -6,6 +6,8 @@ mod orders;
 mod wire;
 
 pub(crate) use driver::Adding;
+#[cfg(test)]
+pub(crate) use driver::roster_of;
 
 use phone_join::Secret;
 use reqwest::{Method, Url};

@@ -55,6 +55,7 @@ tokio-tungstenite = { version = "0.26", optional = true }
 [dev-dependencies]
 # So that this crate's own tests have the fakes without anybody naming the feature.
 phone-net = { path = ".", features = ["fakes"] }
+phone-core = { path = "../phone-core", features = ["fakes"] }
 phone-link = { path = "../phone-link" }
 chat-outbox.workspace = true
 chat-files.workspace = true

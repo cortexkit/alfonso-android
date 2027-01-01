@@ -55306,6 +55306,7 @@ pub(crate) fn make_in_features_hiring_at(random: &mut Random) -> phone_all::Hiri
             place: (make_in_features_place_rows(random)).into(),
             picker: random.maybe(|random| (make_in_features_picker_page(random)).into()),
             creature: make_face(random),
+            looks: random.maybe(|random| (make_in_features_looks_page(random)).into()),
             models: make_in_features_read_now(random),
             models_trouble: random.maybe(|random| (make_in_causes_trouble(random)).into()),
             computer: random.maybe(|random| make_computer_key(random)),
@@ -55328,6 +55329,7 @@ pub(crate) fn text_in_features_hiring_at(out: &mut String, from: &phone_all::Hir
             place: its_place,
             picker: its_picker,
             creature: its_creature,
+            looks: its_looks,
             models: its_models,
             models_trouble: its_models_trouble,
             computer: its_computer,
@@ -55349,6 +55351,13 @@ pub(crate) fn text_in_features_hiring_at(out: &mut String, from: &phone_all::Hir
             }
             out.push_str(", creature=");
             text_face(out, its_creature);
+            out.push_str(", looks=");
+            match its_looks {
+                Some(it) => {
+                    text_in_features_looks_page(out, (&**it));
+                }
+                _ => out.push_str("null"),
+            }
             out.push_str(", models=");
             text_in_features_read_now(out, its_models);
             out.push_str(", modelsTrouble=");
@@ -56948,6 +56957,56 @@ pub(crate) fn text_in_features_computer_of_places(
     text_in_features_read_now(out, its_read);
     out.push_str(", cannotHire=");
     let _ = write!(out, "{}", its_cannot_hire);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_looks_page(random: &mut Random) -> phone_all::LooksPage {
+    phone_all::LooksPage {
+        creature: make_face(random),
+        kinds: random.some(|random| make_in_features_look_row(random)),
+    }
+}
+
+pub(crate) fn text_in_features_looks_page(out: &mut String, from: &phone_all::LooksPage) {
+    let phone_all::LooksPage {
+        creature: its_creature,
+        kinds: its_kinds,
+    } = from;
+    out.push_str("LooksPage(");
+    out.push_str("creature=");
+    text_face(out, its_creature);
+    out.push_str(", kinds=");
+    crate::examples::list(out, its_kinds.iter(), |out, it| {
+        text_in_features_look_row(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_look_row(random: &mut Random) -> phone_all::LookRow {
+    phone_all::LookRow {
+        kind: random.text(),
+        of: random.text(),
+        creature: make_face(random),
+        is_chosen: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_features_look_row(out: &mut String, from: &phone_all::LookRow) {
+    let phone_all::LookRow {
+        kind: its_kind,
+        of: its_of,
+        creature: its_creature,
+        is_chosen: its_is_chosen,
+    } = from;
+    out.push_str("LookRow(");
+    out.push_str("kind=");
+    out.push_str(its_kind);
+    out.push_str(", of=");
+    out.push_str(its_of);
+    out.push_str(", creature=");
+    text_face(out, its_creature);
+    out.push_str(", isChosen=");
+    let _ = write!(out, "{}", its_is_chosen);
     out.push(')');
 }
 
@@ -91464,6 +91523,7 @@ pub(crate) fn make_sizes(random: &mut Random) -> phone_pictures::Sizes {
         sheet: (random.count() as u32),
         list: (random.count() as u32),
         call: (random.count() as u32),
+        look: (random.count() as u32),
     }
 }
 
@@ -91473,6 +91533,7 @@ pub(crate) fn text_sizes(out: &mut String, from: &phone_pictures::Sizes) {
         sheet: its_sheet,
         list: its_list,
         call: its_call,
+        look: its_look,
     } = from;
     out.push_str("Sizes(");
     out.push_str("dock=");
@@ -91483,6 +91544,8 @@ pub(crate) fn text_sizes(out: &mut String, from: &phone_pictures::Sizes) {
     let _ = write!(out, "{}", its_list);
     out.push_str(", call=");
     let _ = write!(out, "{}", its_call);
+    out.push_str(", look=");
+    let _ = write!(out, "{}", its_look);
     out.push(')');
 }
 
@@ -96263,7 +96326,7 @@ pub(crate) fn text_in_features_on_reach(out: &mut String, from: &phone_all::OnRe
 }
 
 pub(crate) fn make_in_features_on_hiring(random: &mut Random) -> phone_all::OnHiring {
-    match random.variant("phone_all::OnHiring", 20) {
+    match random.variant("phone_all::OnHiring", 22) {
         0 => phone_all::OnHiring::Look(random.maybe(|random| make_in_features_picker(random))),
         1 => phone_all::OnHiring::Search {
             text: random.text(),
@@ -96291,13 +96354,17 @@ pub(crate) fn make_in_features_on_hiring(random: &mut Random) -> phone_all::OnHi
             model: random.text(),
         },
         13 => phone_all::OnHiring::Another,
-        14 => phone_all::OnHiring::Hire {
+        14 => phone_all::OnHiring::Looks { open: random.yes() },
+        15 => phone_all::OnHiring::Kind {
+            kind: random.text(),
+        },
+        16 => phone_all::OnHiring::Hire {
             page: (random.number() as u64),
         },
-        15 => phone_all::OnHiring::TryAgain,
-        16 => phone_all::OnHiring::Back,
-        17 => phone_all::OnHiring::Seen,
-        18 => phone_all::OnHiring::TryAgainOf { key: random.text() },
+        17 => phone_all::OnHiring::TryAgain,
+        18 => phone_all::OnHiring::Back,
+        19 => phone_all::OnHiring::Seen,
+        20 => phone_all::OnHiring::TryAgainOf { key: random.text() },
         _ => phone_all::OnHiring::SeenOf { key: random.text() },
     }
 }
@@ -96409,6 +96476,18 @@ pub(crate) fn text_in_features_on_hiring(out: &mut String, from: &phone_all::OnH
         }
         phone_all::OnHiring::Another => {
             out.push_str("Another");
+        }
+        phone_all::OnHiring::Looks { open: its_open } => {
+            out.push_str("Looks(");
+            out.push_str("open=");
+            let _ = write!(out, "{}", its_open);
+            out.push(')');
+        }
+        phone_all::OnHiring::Kind { kind: its_kind } => {
+            out.push_str("Kind(");
+            out.push_str("kind=");
+            out.push_str(its_kind);
+            out.push(')');
         }
         phone_all::OnHiring::Hire { page: its_page } => {
             out.push_str("Hire(");

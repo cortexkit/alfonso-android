@@ -184,6 +184,16 @@ class BesideTheCoreTest {
         assertEquals("Review skill: off", Finished.text(HiringWords.change(change.copy(on = false))))
     }
 
+    /** A newer drawing library offers a kind before the app has a word for it, and its tile still needs a name. */
+    @Test
+    fun `a kind of creature without a word of its own has a readable name`() {
+        val names = mapOf(
+            "creature.small-robots" to "Small robots", "creature.wild-plus" to "Wild++", "creature.glass-beads" to "Glass beads", "creature.moss" to "Moss",
+            "paper_boats" to "Paper boats", "creature." to "Creature.",
+        )
+        for ((kind, name) in names) assertEquals(name, Finished.text(HiringWords.look(kind)))
+    }
+
     /** What a page says, line by line, and what it has to be. */
     private class Told {
         val lines = ArrayList<String>()

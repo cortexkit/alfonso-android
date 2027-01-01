@@ -5,6 +5,9 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[features]
+fakes = []
+
 [dependencies]
 model-change.workspace = true
 approval-standing.workspace = true

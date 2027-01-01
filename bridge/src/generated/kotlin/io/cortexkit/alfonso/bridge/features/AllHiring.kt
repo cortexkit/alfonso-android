@@ -114,8 +114,20 @@ sealed interface OnHiring {
         val model: String,
     ) : OnHiring
 
-    /** They want another creature. */
+    /** They want another creature of the same kind. */
     data object Another : OnHiring
+
+    /** They open the page on which the look of the new Fonso is picked, or close it. */
+    data class Looks(
+        /** Whether it's open from now on. */
+        val open: Boolean,
+    ) : OnHiring
+
+    /** They pick a kind of creature on that page. It counts at once, and the page stays open. */
+    data class Kind(
+        /** It as [LookRow.kind] has it. */
+        val kind: String,
+    ) : OnHiring
 
     /** They press "Hire" on the page with this [number][FormPage.number]. */
     data class Hire(
@@ -186,6 +198,8 @@ sealed interface HiringAt {
         val picker: PickerPage?,
         /** The picture of the new creature. */
         val creature: Face,
+        /** The page on which its look is picked, while that is open over the form. */
+        val looks: LooksPage?,
         /**
          * How far the models of the runner are. Stays [ReadNow.Yes] during a repeat of a list that is still starting,
          * because that list and its reason stay on the page meanwhile.
@@ -202,6 +216,32 @@ sealed interface HiringAt {
         val saved: SavedForm,
     ) : HiringAt
 }
+
+/** The page on which the person picks how the new Fonso looks. */
+data class LooksPage(
+    /** The chosen creature, large. Until that picture is drawn, a small one of the same creature stands in for it. */
+    val creature: Face,
+    /** Every kind that the drawing library offers for new Fonsos, in its order. */
+    val kinds: List<LookRow>,
+)
+
+/** The new Fonso in one of the kinds. */
+data class LookRow(
+    /**
+     * The kind, as the computers call it: `creature.small-robots`. A newer library can have one that the app has no
+     * word for.
+     */
+    val kind: String,
+    /**
+     * What this creature is known by. With another genome it's another one, so a picture of the one before is never
+     * taken for it.
+     */
+    val of: String,
+    /** Its picture. All kinds are drawn from one genome. */
+    val creature: Face,
+    /** It's the one that is hired. */
+    val isChosen: Boolean,
+)
 
 /**
  * What the rows "Project", "Workspace" and "Computer" of the form need beside

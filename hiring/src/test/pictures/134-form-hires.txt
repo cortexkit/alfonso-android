@@ -5,8 +5,9 @@ button “Hiring Harbour-letters”  16,92 328x50
     32,106.7 160x21 Hiring Harbour-letters
 button “Tide-tables”  16,142 328x50
     32,156.7 82.7x21 Tide-tables
-field “Name, Harbour-letters”  88,214 151x48
-    88,214 113.3x21 Harbour-letters
+button “Change the look”  31,215 46x46
+field “Name, Harbour-letters”  90,214 149x48
+    90,214 113.3x21 Harbour-letters
 button “Another look”  249,228 81x20
     249,228 81x20 Another look
 button “Project, Harbour walk”  16,284 328x50

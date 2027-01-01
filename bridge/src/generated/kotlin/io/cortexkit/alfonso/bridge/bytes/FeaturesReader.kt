@@ -70,6 +70,8 @@ import io.cortexkit.alfonso.bridge.features.JourneyPage as JourneyPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.LastWord as LastWordOfFeatures
 import io.cortexkit.alfonso.bridge.features.Lines as LinesOfFeatures
 import io.cortexkit.alfonso.bridge.features.LinkedServices as LinkedServicesOfFeatures
+import io.cortexkit.alfonso.bridge.features.LookRow as LookRowOfFeatures
+import io.cortexkit.alfonso.bridge.features.LooksPage as LooksPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.MadeOn as MadeOnOfFeatures
 import io.cortexkit.alfonso.bridge.features.MailPlace as MailPlaceOfFeatures
 import io.cortexkit.alfonso.bridge.features.MakeupPage as MakeupPageOfFeatures
@@ -281,6 +283,8 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesJourneyPage as FlatInFeaturesJ
 import io.cortexkit.alfonso.bridge.flat.InFeaturesLastWord as FlatInFeaturesLastWord
 import io.cortexkit.alfonso.bridge.flat.InFeaturesLines as FlatInFeaturesLines
 import io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices as FlatInFeaturesLinkedServices
+import io.cortexkit.alfonso.bridge.flat.InFeaturesLookRow as FlatInFeaturesLookRow
+import io.cortexkit.alfonso.bridge.flat.InFeaturesLooksPage as FlatInFeaturesLooksPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMadeOn as FlatInFeaturesMadeOn
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupPage as FlatInFeaturesMakeupPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupPreviewPage as FlatInFeaturesMakeupPreviewPage
@@ -659,6 +663,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesHireOfPage = FlatInHiringHirePage()
     private val inFeaturesHiringAtFormCreature = FlatFace()
     private val inFeaturesHiringAtFormForm = FlatInHiringFormPage()
+    private val inFeaturesHiringAtFormLooks = FlatInFeaturesLooksPage()
     private val inFeaturesHiringAtFormModelsTrouble = FlatInCausesTrouble()
     private val inFeaturesHiringAtFormPicker = FlatInFeaturesPickerPage()
     private val inFeaturesHiringAtFormPlace = FlatInFeaturesPlaceRows()
@@ -704,6 +709,9 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesLinesLines = FlatInShellsStepLines()
     private val inFeaturesLinesPart = FlatInFeaturesPart()
     private val inFeaturesLinkedServicesRows = FlatInConnectionsLinkedService()
+    private val inFeaturesLookRowCreature = FlatFace()
+    private val inFeaturesLooksPageCreature = FlatFace()
+    private val inFeaturesLooksPageKinds = FlatInFeaturesLookRow()
     private val inFeaturesMadeOnName = FlatComputerName()
     private val inFeaturesMadeOnReach = FlatReach()
     private val inFeaturesMakeupPageBar = FlatInMakeupBar()
@@ -1427,6 +1435,7 @@ internal class FeaturesReader(private val all: DownReader) {
             place = inFeaturesPlaceRows(from.place(inFeaturesHiringAtFormPlace)),
             picker = if (from.pickerSame()) before((last as? HiringAtOfFeatures.Form)).picker else from.picker(inFeaturesHiringAtFormPicker)?.let { inFeaturesPickerPage(it) },
             creature = all.views.face(from.creature(inFeaturesHiringAtFormCreature)),
+            looks = from.looks(inFeaturesHiringAtFormLooks)?.let { inFeaturesLooksPage(it) },
             models = inFeaturesReadNow(from.models()),
             modelsTrouble = from.modelsTrouble(inFeaturesHiringAtFormModelsTrouble)?.let { all.causes.inCausesTrouble(it) },
             computer = from.computer()?.let { ComputerKey(it) },
@@ -1537,6 +1546,18 @@ internal class FeaturesReader(private val all: DownReader) {
         name = all.views.computerName(from.name(inFeaturesComputerOfPlacesName)),
         read = inFeaturesReadNow(from.read()),
         cannotHire = from.cannotHire(),
+    )
+
+    fun inFeaturesLooksPage(from: FlatInFeaturesLooksPage): LooksPageOfFeatures = LooksPageOfFeatures(
+        creature = all.views.face(from.creature(inFeaturesLooksPageCreature)),
+        kinds = list(from.kindsLength()) { inFeaturesLookRow(from.kinds(inFeaturesLooksPageKinds, it)) },
+    )
+
+    fun inFeaturesLookRow(from: FlatInFeaturesLookRow): LookRowOfFeatures = LookRowOfFeatures(
+        kind = from.kind(),
+        of = from.of(),
+        creature = all.views.face(from.creature(inFeaturesLookRowCreature)),
+        isChosen = from.isChosen(),
     )
 
     fun inFeaturesHireOf(from: FlatInFeaturesHireOf): HireOfOfFeatures = HireOfOfFeatures(

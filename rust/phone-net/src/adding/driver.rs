@@ -10,11 +10,17 @@ use cortexkit_fed_client::{
     added_computer::{AddedComputer, save_kept},
     control::account_binding_for_pin,
 };
-use fed_core::{frame::CallSurface, identity::PublicKey};
+use fed_core::{
+    frame::CallSurface,
+    identity::PublicKey,
+    rdv::{ADDED_VOUCH_CAPABILITY, FED_SERVE_CAPABILITY, RegistryRow},
+};
 use phone_add::{self as add, Answer, Work};
 use phone_core::{
-    AddingOnce, AddingOrder, AddingReport, AddingScope, AddingTicket, ComputerKey, Report,
+    AddingOnce, AddingOrder, AddingReport, AddingRoster, AddingScope, AddingTicket, ComputerKey,
+    Report, can_add_computers_by_code,
 };
+use phone_devices::Private;
 use phone_join::Secret;
 use phone_store::{ExactPairing, PairingBinding, WatchedAddition};
 use tokio::{
@@ -43,6 +49,8 @@ struct State {
     /// Additions of this phone that the list doesn't have any more, until the signed list of the devices says what has become of them.
     missing: Vec<WatchedAddition>,
     roster: Option<RosterReading>,
+    offer_roster: Option<OfferRoster>,
+    offer_revision: u64,
     ended: bool,
 }
 
@@ -51,6 +59,7 @@ struct Active {
     stop: CancellationToken,
     verified: Option<add::Identity>,
     identity: Option<add::Identity>,
+    answered_offer: Option<u64>,
     calls: HashMap<u64, CancellationToken>,
     tail: Option<oneshot::Receiver<()>>,
     ready: HashMap<i64, Readiness>,
@@ -63,6 +72,7 @@ impl Active {
             stop: CancellationToken::new(),
             verified: None,
             identity: None,
+            answered_offer: None,
             calls: HashMap::new(),
             tail: None,
             ready: HashMap::new(),
@@ -84,12 +94,45 @@ impl State {
             .flatten()
             .find(|active| active.scope.life == life)
     }
+
+    fn roster_for(&self, account: &str) -> AddingRoster {
+        self.offer_roster
+            .as_ref()
+            .filter(|read| read.account == account)
+            .map_or(AddingRoster::Unknown, |read| read.roster)
+    }
+
+    fn advertises(&self, account: Option<&str>) -> Option<u64> {
+        // Only a phone with adding enabled can issue an Inspect and own an active scope.
+        let scope = &self.active.as_ref()?.scope;
+        let enabled = scope.is_current() && account.is_none_or(|account| scope.account == account);
+        can_add_computers_by_code(enabled, self.roster_for(&scope.account))
+            .then_some(self.offer_revision)
+    }
 }
 
 #[derive(Clone, PartialEq, Eq)]
 struct RosterReading {
     binding: String,
     read_at: i64,
+}
+
+struct OfferRoster {
+    account: String,
+    roster: AddingRoster,
+}
+
+pub(crate) fn roster_of<'a>(capabilities: impl IntoIterator<Item = &'a [String]>) -> AddingRoster {
+    let mut roster = AddingRoster::NoComputer;
+    for words in capabilities {
+        if words.iter().any(|word| word == FED_SERVE_CAPABILITY) {
+            if words.iter().any(|word| word == ADDED_VOUCH_CAPABILITY) {
+                return AddingRoster::HasVoucher;
+            }
+            roster = AddingRoster::OnlyOlderComputers;
+        }
+    }
+    roster
 }
 
 struct Readiness {
@@ -100,27 +143,31 @@ struct Readiness {
 }
 
 impl Adding {
-    pub(crate) fn observed_offer(shared: &Shared, account: &str, offered: bool) {
-        let report = {
-            let mut state = lock(&shared.adding.state);
-            let Some(active) = state
-                .active
-                .as_mut()
-                .filter(|active| active.scope.account == account && active.scope.is_current())
-            else {
-                return;
-            };
-            let Some(identity) = active.identity.clone() else {
-                return;
-            };
-            active.verified = offered.then(|| identity.clone());
+    pub(crate) fn advertisement(&self, account: Option<&str>) -> Option<u64> {
+        lock(&self.state).advertises(account)
+    }
+
+    pub(crate) fn observed_offer(shared: &Shared, account: &str, revision: u64, offered: bool) {
+        let mut state = lock(&shared.adding.state);
+        if state.advertises(Some(account)) != Some(revision) {
+            return;
+        }
+        let Some(active) = &mut state.active else {
+            return;
+        };
+        let Some(identity) = active.identity.clone() else {
+            return;
+        };
+        active.verified = offered.then(|| identity.clone());
+        active.answered_offer = Some(revision);
+        tell(
+            shared,
             AddingReport::Inspected {
                 life: active.scope.life,
                 offered: Some(offered),
                 identity: Some(Box::new(identity)),
-            }
-        };
-        tell(shared, report);
+            },
+        );
     }
 
     pub(crate) fn new(control: &str) -> Self {
@@ -138,9 +185,60 @@ impl Adding {
         let mut state = lock(&self.state);
         state.ended = true;
         state.roster = None;
+        state.offer_roster = None;
         state.missing.clear();
         for active in state.active.take().into_iter().chain(state.watching.take()) {
             active.stop.cancel();
+        }
+    }
+
+    pub(crate) fn offer_roster(
+        shared: &Arc<Shared>,
+        binding: &str,
+        snapshot: Option<bool>,
+        read: Option<(String, &[RegistryRow])>,
+    ) {
+        let refresh = {
+            let mut state = lock(&shared.adding.state);
+            if state.ended {
+                return;
+            }
+            let is_known = state
+                .roster
+                .as_ref()
+                .is_some_and(|read| read.binding == binding);
+            if snapshot.is_none() && !is_known {
+                return;
+            }
+            let scope = state.active.as_ref().map(|active| active.scope.clone());
+            let before = scope.as_ref().map(|scope| state.roster_for(&scope.account));
+            state.offer_roster =
+                read.filter(|_| snapshot.unwrap_or(is_known))
+                    .map(|(account, rows)| OfferRoster {
+                        account,
+                        roster: roster_of(rows.iter().map(|row| row.capabilities.as_slice())),
+                    });
+            let Some((scope, before)) = scope.zip(before) else {
+                return;
+            };
+            let after = state.roster_for(&scope.account);
+            if before == after {
+                return;
+            }
+            let was_allowed = can_add_computers_by_code(true, before);
+            let is_allowed = can_add_computers_by_code(true, after);
+            if was_allowed != is_allowed {
+                // An in-flight answer for the earlier roster cannot decide the offer for this one.
+                state.offer_revision += 1;
+            }
+            tell(
+                shared,
+                AddingReport::Roster(Private(scope.account.clone()), after),
+            );
+            (!was_allowed && is_allowed).then_some(scope)
+        };
+        if let Some(scope) = refresh {
+            Self::inspect(shared, scope);
         }
     }
 
@@ -222,11 +320,22 @@ impl Adding {
                     active.scope.life == old && active.scope.account == scope.account
                 }) {
                     active.stop.cancel();
-                    active.scope = scope;
+                    active.scope = scope.clone();
                     active.stop = CancellationToken::new();
                     active.calls.clear();
                     active.tail = None;
                     active.ready.clear();
+                }
+                let refresh = state
+                    .advertises(Some(&scope.account))
+                    .is_some_and(|revision| {
+                        state.active.as_ref().is_some_and(|active| {
+                            active.scope == scope && active.answered_offer != Some(revision)
+                        })
+                    });
+                drop(state);
+                if refresh {
+                    Self::inspect(shared, scope);
                 }
             }
             AddingOrder::Bindings(scope) => {
@@ -270,42 +379,54 @@ impl Adding {
             {
                 return;
             }
+            let first = state.active.is_none();
             let active = state
                 .active
                 .get_or_insert_with(|| Active::new(scope.clone()));
-            active.stop.clone()
+            let stop = active.stop.clone();
+            if first {
+                let roster = state.roster_for(&scope.account);
+                tell(
+                    shared,
+                    AddingReport::Roster(Private(scope.account.clone()), roster),
+                );
+            }
+            stop
         };
         let shared = shared.clone();
         let tasks = shared.tasks.clone();
         tasks.spawn(async move {
-            let (offered, identity) = tokio::select! {
+            let (offer, identity) = tokio::select! {
                 biased;
                 () = stop.cancelled() => return,
                 result = inspect(&shared, &scope) => result,
             };
-            let current = {
+            {
                 let mut state = lock(&shared.adding.state);
+                let offer = offer.filter(|(revision, _)| {
+                    state.advertises(Some(&scope.account)) == Some(*revision)
+                });
                 let Some(active) = state.active.as_mut().filter(|active| active.scope == scope)
                 else {
                     return;
                 };
-                if let Some(offered) = offered {
+                if let Some((revision, offered)) = offer {
                     active.verified = identity.as_ref().filter(|_| offered).cloned();
+                    active.answered_offer = Some(revision);
                 } else if active.verified != identity {
                     active.verified = None;
                 }
                 active.identity.clone_from(&identity);
-                !active.stop.is_cancelled()
-            };
-            if current {
-                tell(
-                    &shared,
-                    AddingReport::Inspected {
-                        life: scope.life,
-                        offered,
-                        identity: identity.map(Box::new),
-                    },
-                );
+                if !active.stop.is_cancelled() {
+                    tell(
+                        &shared,
+                        AddingReport::Inspected {
+                            life: scope.life,
+                            offered: offer.map(|(_, offered)| offered),
+                            identity: identity.map(Box::new),
+                        },
+                    );
+                }
             }
         });
     }
@@ -491,7 +612,7 @@ async fn way(shared: &Shared, scope: &AddingScope) -> Option<Way> {
 async fn inspect(
     shared: &Arc<Shared>,
     scope: &AddingScope,
-) -> (Option<bool>, Option<add::Identity>) {
+) -> (Option<(u64, bool)>, Option<add::Identity>) {
     let identity = way(shared, scope).await.and_then(|way| way.identity);
     let Some(address) = service(&shared.service.control_url, "/v1/device/record") else {
         return (None, identity);
@@ -506,12 +627,13 @@ async fn inspect(
         })
         .await
         .flatten();
-    let offered = lock(&shared.proxy).is_some();
-    let offered = if let Some(token) = token.filter(|_| offered && scope.is_current()) {
+    let may_ask = lock(&shared.proxy).is_some()
+        && shared.adding.advertisement(Some(&scope.account)).is_some();
+    let offered = if let Some(token) = token.filter(|_| may_ask && scope.is_current()) {
         shared
             .device_offers(&scope.account, address, token)
             .await
-            .map(|offers| offers.addition)
+            .and_then(|offers| offers.addition)
     } else {
         None
     };

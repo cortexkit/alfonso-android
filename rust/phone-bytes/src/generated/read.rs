@@ -2583,6 +2583,7 @@ pub(crate) fn sizes(from: flat::Sizes<'_>) -> Result<phone_pictures::Sizes, Malf
         sheet: from.sheet(),
         list: from.list(),
         call: from.call(),
+        look: from.look(),
     })
 }
 
@@ -4971,6 +4972,10 @@ pub(crate) fn in_features_on_hiring(
             model: from.model().ok_or(Malformed)?.into(),
         },
         flat::InFeaturesOnHiringVariant::Another => phone_all::OnHiring::Another,
+        flat::InFeaturesOnHiringVariant::Looks => phone_all::OnHiring::Looks { open: from.open() },
+        flat::InFeaturesOnHiringVariant::Kind => phone_all::OnHiring::Kind {
+            kind: from.kind().ok_or(Malformed)?.into(),
+        },
         flat::InFeaturesOnHiringVariant::Hire => phone_all::OnHiring::Hire { page: from.page() },
         flat::InFeaturesOnHiringVariant::TryAgain => phone_all::OnHiring::TryAgain,
         flat::InFeaturesOnHiringVariant::Back => phone_all::OnHiring::Back,

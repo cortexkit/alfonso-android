@@ -43,18 +43,20 @@ public final class InFeaturesHiringAt extends Table {
   public boolean pickerSame() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.Face creature() { return creature(new io.cortexkit.alfonso.bridge.flat.Face()); }
   public io.cortexkit.alfonso.bridge.flat.Face creature(io.cortexkit.alfonso.bridge.flat.Face obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public int models() { int o = __offset(22); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesLooksPage looks() { return looks(new io.cortexkit.alfonso.bridge.flat.InFeaturesLooksPage()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesLooksPage looks(io.cortexkit.alfonso.bridge.flat.InFeaturesLooksPage obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public int models() { int o = __offset(24); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InCausesTrouble modelsTrouble() { return modelsTrouble(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
-  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble modelsTrouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String computer() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
-  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
-  public int saved(int j) { int o = __offset(28); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
-  public int savedLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble modelsTrouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String computer() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
+  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  public int saved(int j) { int o = __offset(30); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int savedLength() { int o = __offset(30); return o != 0 ? __vector_len(o) : 0; }
   public ByteVector savedVector() { return savedVector(new ByteVector()); }
-  public ByteVector savedVector(ByteVector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
-  public ByteBuffer savedAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
-  public ByteBuffer savedInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  public ByteVector savedVector(ByteVector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer savedAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
+  public ByteBuffer savedInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
 
   public static int createInFeaturesHiringAt(FlatBufferBuilder builder,
       int variant,
@@ -66,14 +68,16 @@ public final class InFeaturesHiringAt extends Table {
       int pickerOffset,
       boolean pickerSame,
       int creatureOffset,
+      int looksOffset,
       int models,
       int modelsTroubleOffset,
       int computerOffset,
       int savedOffset) {
-    builder.startTable(13);
+    builder.startTable(14);
     InFeaturesHiringAt.addSaved(builder, savedOffset);
     InFeaturesHiringAt.addComputer(builder, computerOffset);
     InFeaturesHiringAt.addModelsTrouble(builder, modelsTroubleOffset);
+    InFeaturesHiringAt.addLooks(builder, looksOffset);
     InFeaturesHiringAt.addCreature(builder, creatureOffset);
     InFeaturesHiringAt.addPicker(builder, pickerOffset);
     InFeaturesHiringAt.addPlace(builder, placeOffset);
@@ -87,7 +91,7 @@ public final class InFeaturesHiringAt extends Table {
     return InFeaturesHiringAt.endInFeaturesHiringAt(builder);
   }
 
-  public static void startInFeaturesHiringAt(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startInFeaturesHiringAt(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addProposal(FlatBufferBuilder builder, int proposalOffset) { builder.addOffset(1, proposalOffset, 0); }
   public static void addForm(FlatBufferBuilder builder, int formOffset) { builder.addOffset(2, formOffset, 0); }
@@ -97,10 +101,11 @@ public final class InFeaturesHiringAt extends Table {
   public static void addPicker(FlatBufferBuilder builder, int pickerOffset) { builder.addOffset(6, pickerOffset, 0); }
   public static void addPickerSame(FlatBufferBuilder builder, boolean pickerSame) { builder.addBoolean(7, pickerSame, false); }
   public static void addCreature(FlatBufferBuilder builder, int creatureOffset) { builder.addOffset(8, creatureOffset, 0); }
-  public static void addModels(FlatBufferBuilder builder, int models) { builder.addByte(9, (byte) models, (byte) 0); }
-  public static void addModelsTrouble(FlatBufferBuilder builder, int modelsTroubleOffset) { builder.addOffset(10, modelsTroubleOffset, 0); }
-  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(11, computerOffset, 0); }
-  public static void addSaved(FlatBufferBuilder builder, int savedOffset) { builder.addOffset(12, savedOffset, 0); }
+  public static void addLooks(FlatBufferBuilder builder, int looksOffset) { builder.addOffset(9, looksOffset, 0); }
+  public static void addModels(FlatBufferBuilder builder, int models) { builder.addByte(10, (byte) models, (byte) 0); }
+  public static void addModelsTrouble(FlatBufferBuilder builder, int modelsTroubleOffset) { builder.addOffset(11, modelsTroubleOffset, 0); }
+  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(12, computerOffset, 0); }
+  public static void addSaved(FlatBufferBuilder builder, int savedOffset) { builder.addOffset(13, savedOffset, 0); }
   public static int createSavedVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createSavedVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startSavedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }

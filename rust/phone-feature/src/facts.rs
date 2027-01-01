@@ -7,7 +7,7 @@ pub use phone_approval::{NotHere, SigningHere};
 use phone_changes::OpenResets;
 use phone_link::ComputerId;
 use phone_merge::AccountMembers;
-pub use phone_pictures::Creature;
+pub use phone_pictures::{Creature, Offered};
 use phone_rooms::OpenRoom;
 use phone_views::{
     BoardTrouble, ChatOf, ComputerKey, ComputerName, Doing, Face, FonsoId, Millis, QuestionId,
@@ -71,6 +71,8 @@ pub struct Facts {
     /// The kind and the version of the [creature](Creature) that a new Fonso gets. The library that draws them says it, so this app can draw
     /// it.
     pub new_creature: (Arc<str>, u32),
+    /// Every kind of creature that the same library offers for new Fonsos, in its order.
+    pub creatures: Arc<[Offered]>,
     /// Every use of a saved reset that isn't settled, also from before the start of the app. `phone-changes` holds them, and says with
     /// [`may_use`](phone_changes::OpenResets::may_use) which button can be offered.
     pub saved_resets: Arc<OpenResets>,
@@ -138,6 +140,11 @@ impl Default for Facts {
             portraits: Arc::new([]),
             own_device: None,
             new_creature: ("creature.wild".into(), 1),
+            creatures: Arc::new([Offered {
+                kind: "creature.wild".into(),
+                version: 1,
+                versions: vec![1],
+            }]),
             saved_resets: Arc::default(),
             hires: None,
             waiting: Arc::new([]),
@@ -348,6 +355,9 @@ pub enum PortraitSize {
     Row,
     /// In the head of a sheet or a page.
     Head,
+    /// On the page where the look of a new Fonso is picked. Only a [`Creature`](Whose::Creature) is drawn so large: a Fonso keeps the
+    /// picture of its [`Head`](Self::Head).
+    Large,
 }
 
 /// A Fonso.

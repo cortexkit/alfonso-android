@@ -114,7 +114,7 @@ pub use form::{
 };
 pub use gather::{Ask, Lacks, Listed, ModelName, RUNNERS, read_model_names, read_purpose};
 pub use hire::{Exists, HireFacts, HireNow, HirePage, HireRequest, Mark, Offers, Said, Stage};
-pub use hiring::{Hiring, Output};
+pub use hiring::{Hiring, LookOf, Output};
 pub use key::Standing;
 pub use limits::REPLY;
 pub use names::{AtWork, Named, Names};
@@ -137,4 +137,4 @@ pub use words::Words;
 pub use phone_programs::ModelsWhy;
 
 /// What the new Fonso looks like.
-pub use phone_pictures::Creature;
+pub use phone_pictures::{Creature, Offered};

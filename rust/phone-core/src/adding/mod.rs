@@ -6,7 +6,10 @@ mod said;
 mod storage;
 
 pub(crate) use adapter::Adding;
-pub use adapter::{AddingOnce, AddingOrder, AddingReport, AddingScope, AddingTicket};
+pub use adapter::{
+    AddingOnce, AddingOrder, AddingReport, AddingRoster, AddingScope, AddingTicket,
+    can_add_computers_by_code,
+};
 pub use said::{
     AddingButton, AddingFacts, AddingMark, AddingPage, AddingPrompt, BeforeAdding, Country,
     OnAdding, PendingAddRemoval,

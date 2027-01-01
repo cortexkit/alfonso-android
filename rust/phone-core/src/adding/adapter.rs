@@ -8,6 +8,7 @@ use std::{
 };
 
 use phone_add::{self as add, Adder, ButtonKey, Event, Heard, Work as AddWork};
+use phone_devices::Private;
 use phone_devices::account_removal::CameFrom;
 use phone_join::Secret;
 use phone_views::ComputerKey;
@@ -44,6 +45,12 @@ impl AddingScope {
             life,
             current: Arc::new(AtomicBool::new(true)),
         }
+    }
+
+    /// Simulates an enabled core's inspection order in tests of the network driver.
+    #[cfg(feature = "fakes")]
+    pub fn for_test(account: String, life: u64) -> Self {
+        Self::new(account, life)
     }
 
     /// False once this life was replaced or the account stopped authorizing it.
@@ -112,6 +119,8 @@ pub enum AddingReport {
         /// The verified account, this phone and its registered approval key.
         identity: Option<Box<add::Identity>>,
     },
+    /// What the signed account list establishes about computers that can vouch for a new one.
+    Roster(Private<String>, AddingRoster),
     /// The current local pairings as seen by the driver.
     Bindings(u64, Vec<add::Binding>),
     /// A reply to a machine operation.
@@ -168,6 +177,46 @@ impl<T> fmt::Debug for AddingOnce<T> {
 const ADD_COMPUTERS: bool = false;
 const OTHER_NUMBERS: u64 = 0x6164_645f_7063_7301;
 
+/// What the account's signed list establishes about computers that can vouch for a new one.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum AddingRoster {
+    /// No complete roster has been read yet.
+    #[default]
+    Unknown,
+    /// There is no computer yet, so the first needs no voucher.
+    NoComputer,
+    /// The account has computers, but none can vouch for a new one.
+    OnlyOlderComputers,
+    /// At least one computer can vouch for a new one.
+    HasVoucher,
+}
+
+/// Whether to ask the service for the offer and allow entry if it says yes.
+pub fn can_add_computers_by_code(enabled: bool, roster: AddingRoster) -> bool {
+    // Otherwise the computer could join the account without getting its shared list.
+    enabled && matches!(roster, AddingRoster::NoComputer | AddingRoster::HasVoucher)
+}
+
+#[cfg(test)]
+#[test]
+fn adding_by_code_needs_the_switch_and_an_eligible_roster() {
+    use AddingRoster::{HasVoucher, NoComputer, OnlyOlderComputers, Unknown};
+
+    for (roster, eligible) in [
+        (Unknown, false),
+        (NoComputer, true),
+        (OnlyOlderComputers, false),
+        (HasVoucher, true),
+    ] {
+        assert_eq!(
+            can_add_computers_by_code(true, roster),
+            eligible,
+            "{roster:?}"
+        );
+        assert!(!can_add_computers_by_code(false, roster), "{roster:?}");
+    }
+}
+
 pub(crate) struct Adding {
     pub(super) enabled: bool,
     test_zone: bool,
@@ -175,6 +224,7 @@ pub(crate) struct Adding {
     ids: Ids,
     scope: Option<AddingScope>,
     offered: bool,
+    roster: AddingRoster,
     identity: Option<Box<add::Identity>>,
     read: bool,
     after_read: bool,
@@ -241,6 +291,7 @@ impl Adding {
             ids: Ids::new(seed ^ OTHER_NUMBERS, now.now()),
             scope: None,
             offered: false,
+            roster: AddingRoster::Unknown,
             identity: None,
             read: false,
             after_read: false,
@@ -261,6 +312,10 @@ impl Adding {
     /// The sheet for an addition of this phone stands there.
     pub(super) fn has_a_sheet(&self) -> bool {
         self.active.as_ref().is_some_and(|active| active.visible)
+    }
+
+    fn offers_entry(&self) -> bool {
+        can_add_computers_by_code(self.enabled, self.roster) && self.offered
     }
 
     pub(super) fn time(&self, now: Time) -> add::Now {
@@ -337,6 +392,7 @@ impl Work {
         }
         self.adding.identity = None;
         self.adding.offered = false;
+        self.adding.roster = AddingRoster::Unknown;
         self.adding.read = false;
         self.adding.after_read = false;
         self.adding.bindings.clear();
@@ -431,6 +487,19 @@ impl Work {
 
     pub(crate) fn hears_of_adding(&mut self, report: AddingReport, now: Time) {
         match report {
+            AddingReport::Roster(Private(account), roster)
+                if self
+                    .adding
+                    .scope
+                    .as_ref()
+                    .is_some_and(|scope| scope.account == account) =>
+            {
+                self.adding.roster = roster;
+                if !can_add_computers_by_code(self.adding.enabled, roster) {
+                    // A later eligible roster needs a fresh offer. A sheet already open keeps going.
+                    self.adding.offered = false;
+                }
+            }
             AddingReport::Inspected {
                 life,
                 offered,
@@ -451,7 +520,8 @@ impl Work {
                     self.adding.identity = identity;
                 }
                 if let Some(offered) = offered {
-                    self.adding.offered = offered;
+                    self.adding.offered = offered
+                        && can_add_computers_by_code(self.adding.enabled, self.adding.roster);
                 }
                 if !self.adding.read && self.adding.identity.is_some() {
                     self.adding.read = true;
@@ -588,7 +658,7 @@ impl Work {
     }
 
     fn can_start_adding(&self) -> bool {
-        self.adding.offered
+        self.adding.offers_entry()
             && self.adding.after_read
             && self.adding.identity.is_some()
             && !self.phone_sheet_is_open()
@@ -605,7 +675,8 @@ impl Work {
         countries: Vec<Country>,
         now: Time,
     ) -> Result<(), Refused> {
-        if self.adding.offered && self.adding.identity.is_none() && self.can_ask_for_adding() {
+        if self.adding.offers_entry() && self.adding.identity.is_none() && self.can_ask_for_adding()
+        {
             self.on_account(crate::OnAccount::SetUp, now);
             return Ok(());
         }
@@ -1138,7 +1209,7 @@ impl Work {
             shown
         });
         let page = page.or(card);
-        let offered = adding.offered && (adding.after_read || adding.identity.is_none());
+        let offered = adding.offers_entry() && (adding.after_read || adding.identity.is_none());
         let pending_removal =
             adding
                 .scope

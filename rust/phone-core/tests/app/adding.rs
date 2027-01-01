@@ -9,9 +9,10 @@ use cortexkit_fed_client::{ClientStore as _, CredentialStore as _, added_compute
 use fed_core::{identity::PublicKey, rdv::AccountSigningKeyPin};
 use phone_add::{self as add, Answer, Bytes, Identity, Work};
 use phone_core::{
-    AccountEnd, AddingOnce, AddingOrder, AddingReport, AddingTicket, Kind, OnAccount, OnAdding,
-    Report,
+    AccountEnd, AddingOnce, AddingOrder, AddingReport, AddingRoster, AddingTicket, Kind, OnAccount,
+    OnAdding, Report,
 };
+use phone_devices::Private;
 use sha2::{Digest as _, Sha256};
 
 use crate::{support::SECOND, world::World};
@@ -25,6 +26,7 @@ pub(crate) const ACCOUNT: &str = "01ARZ3NDEKTSV4RRFFQ69G5FA1";
 pub(crate) struct Adding {
     pub enabled: bool,
     offered: bool,
+    roster: AddingRoster,
     orders: VecDeque<(AddingTicket, Work)>,
     scopes: BTreeMap<u64, phone_core::AddingScope>,
     bindings: Vec<add::Binding>,
@@ -97,6 +99,10 @@ impl World {
             }
             AddingOrder::Inspect(scope) => {
                 self.adding.scopes.insert(scope.life, scope.clone());
+                self.report(Report::Adding(AddingReport::Roster(
+                    Private(scope.account.clone()),
+                    self.adding.roster,
+                )));
                 let (_, identity) = self.adding_identity(scope.account);
                 self.adding.identity = Some(identity.clone());
                 self.report(Report::Adding(AddingReport::Inspected {
@@ -177,6 +183,7 @@ fn ready() -> World {
     let mut world = World::new(1, 22);
     world.adding.enabled = true;
     world.adding.offered = true;
+    world.adding.roster = AddingRoster::NoComputer;
     world.open();
     world.run(10 * SECOND);
     world
@@ -201,6 +208,7 @@ fn adding_requires_both_offers_before_a_code_leaves() {
         let mut world = World::new(1, 21);
         world.adding.enabled = enabled;
         world.adding.offered = offered;
+        world.adding.roster = AddingRoster::NoComputer;
         world.open();
         world.run(10 * SECOND);
         world.command(Kind::Adding(OnAdding::Open {
@@ -214,6 +222,69 @@ fn adding_requires_both_offers_before_a_code_leaves() {
         assert!(adding.page.is_none());
         assert!(world.adding.orders.is_empty());
     }
+}
+
+#[test]
+fn adding_uses_the_next_roster_for_entry_without_taking_away_an_open_sheet() {
+    let mut world = ready();
+    let open = || {
+        Kind::Adding(OnAdding::Open {
+            camera: false,
+            countries: Vec::new(),
+        })
+    };
+    world.command(open());
+    world.settle();
+    let life = world
+        .screens
+        .app
+        .as_ref()
+        .unwrap()
+        .adding
+        .page
+        .as_ref()
+        .unwrap()
+        .life;
+    let scope = world.adding.scopes[&life].clone();
+
+    world.adding.roster = AddingRoster::OnlyOlderComputers;
+    world.report(Report::Adding(AddingReport::Roster(
+        Private(scope.account.clone()),
+        world.adding.roster,
+    )));
+    world.settle();
+    let adding = &world.screens.app.as_ref().unwrap().adding;
+    assert!(!adding.offered);
+    assert_eq!(adding.page.as_ref().unwrap().life, life);
+
+    world.command(Kind::Adding(OnAdding::Typed {
+        life,
+        text: phone_core::phone_join::Secret::new("471112345678"),
+    }));
+    world.settle();
+    assert!(
+        world
+            .adding
+            .orders
+            .iter()
+            .any(|(_, work)| matches!(work, Work::Take { .. }))
+    );
+    world.command(Kind::Adding(OnAdding::Close { life }));
+    world.settle();
+    world.command(open());
+    world.settle();
+    assert!(world.screens.app.as_ref().unwrap().adding.page.is_none());
+
+    world.adding.roster = AddingRoster::HasVoucher;
+    world.report(Report::Adding(AddingReport::Roster(
+        Private(scope.account.clone()),
+        world.adding.roster,
+    )));
+    world.settle();
+    assert!(!world.screens.app.as_ref().unwrap().adding.offered);
+    world.adding_takes(AddingOrder::Inspect(scope));
+    world.settle();
+    assert!(world.screens.app.as_ref().unwrap().adding.offered);
 }
 
 #[test]
@@ -703,6 +774,7 @@ fn fully_ready() -> World {
     world.membership.computers.pop(); // The third computer exists but has never paired with this phone.
     world.adding.enabled = true;
     world.adding.offered = true;
+    world.adding.roster = AddingRoster::HasVoucher;
     world.adding.bindings = [true, false]
         .into_iter()
         .enumerate()

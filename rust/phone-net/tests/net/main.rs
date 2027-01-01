@@ -4,6 +4,7 @@
 //! waits for a fixed one. Time stands still in most of them and passes only when the test says so.
 
 mod account;
+mod adding;
 mod approver;
 mod calls;
 mod chats;

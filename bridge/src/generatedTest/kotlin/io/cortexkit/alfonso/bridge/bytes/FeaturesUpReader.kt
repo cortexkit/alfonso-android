@@ -1003,6 +1003,8 @@ internal class FeaturesUpReader(private val all: UpReader) {
         FlatInFeaturesOnHiringVariant.Runner -> OnHiringOfFeatures.Runner(id = from.id())
         FlatInFeaturesOnHiringVariant.Model -> OnHiringOfFeatures.Model(provider = from.provider(), model = from.model())
         FlatInFeaturesOnHiringVariant.Another -> OnHiringOfFeatures.Another
+        FlatInFeaturesOnHiringVariant.Looks -> OnHiringOfFeatures.Looks(open = from.open())
+        FlatInFeaturesOnHiringVariant.Kind -> OnHiringOfFeatures.Kind(kind = from.kind())
         FlatInFeaturesOnHiringVariant.Hire -> OnHiringOfFeatures.Hire(page = from.page())
         FlatInFeaturesOnHiringVariant.TryAgain -> OnHiringOfFeatures.TryAgain
         FlatInFeaturesOnHiringVariant.Back -> OnHiringOfFeatures.Back

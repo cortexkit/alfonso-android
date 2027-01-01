@@ -6478,6 +6478,26 @@
     <string name="hire_new_title">New Fonso</string>
     <!-- Button beside the picture of the new Fonso: draws another one. In Turkish a short command. -->
     <string name="hire_another_look">Another look</string>
+    <!-- For somebody who can’t see it: the picture of the new Fonso in the form is a button, and it leads to the page on which the look is picked. -->
+    <string name="hire_change_look">Change the look</string>
+    <!-- Title of the page on which the person picks how the new Fonso looks. Short. -->
+    <string name="hire_look">Look</string>
+    <!-- A kind of small drawn creature. These eight names stand below small pictures, four in a row, so each is one or two short words. -->
+    <string name="hire_look_wild">Wild</string>
+    <!-- The same kind with more in it. The two plus signs stay. -->
+    <string name="hire_look_wild_plus">Wild++</string>
+    <!-- A kind of creature: small, young and soft. -->
+    <string name="hire_look_sprouts">Sprouts</string>
+    <!-- A kind of creature, drawn of large squares as in an old game. -->
+    <string name="hire_look_pixel_critters">Pixel critters</string>
+    <!-- A kind of creature that looks knitted of wool. -->
+    <string name="hire_look_knitted_toys">Knitted toys</string>
+    <!-- A kind of creature. -->
+    <string name="hire_look_small_robots">Small robots</string>
+    <!-- A kind of creature: only a head, drawn with lines. -->
+    <string name="hire_look_drawn_heads">Drawn heads</string>
+    <!-- A kind of creature that looks folded out of paper. -->
+    <string name="hire_look_folded_paper">Folded paper</string>
     <!-- Label before the project that the new Fonso works in, and the title of the list of projects. -->
     <string name="hire_project_label">Project</string>
     <!-- Label before the workspace, which is a group of projects, and the title of the list of workspaces. -->

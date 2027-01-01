@@ -1,8 +1,9 @@
 button “Close”  14,30 44x44
 heading “New Fonso”  117.3,42 85x19.7
     117.3,42 85x19.7 New Fonso
-field “Name, ”  88,94 111x48
-    88,94 111x21 
+button “Change the look”  31,95 46x46
+field “Name, ”  90,94 109x48
+    90,94 109x21 
 button “Another look”  209,108 81x20
     209,108 81x20 Another look
 button “Project, Pick a project”  16,164 288x50

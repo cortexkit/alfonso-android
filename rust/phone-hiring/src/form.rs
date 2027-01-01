@@ -4,7 +4,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use phone_merge::{ComputerKey, FonsoId, QuestionId};
-use phone_pictures::{Creature, Fingerprint};
+use phone_pictures::{Creature, Fingerprint, Offered};
 use phone_programs::ModelsWhy;
 use phone_views::{Asker, ComputerName};
 use zeroize::Zeroizing;
@@ -132,8 +132,10 @@ pub enum Event {
         /// The word for it.
         model: Arc<str>,
     },
-    /// The person wants another creature. The seed is 32 new random bytes.
+    /// The person wants another creature of the same kind. The seed is 32 new random bytes.
     Another([u8; 32]),
+    /// The person wants the creature in this kind, drawn from the same genome. It has to be one of [`Offers`](Self::Offers).
+    Kind(Arc<str>),
 
     /// The person presses "Hire".
     Hire {
@@ -209,6 +211,14 @@ pub enum Event {
     HiresAreKnown,
     /// The proposal once more, after [`NotYet::ProposalMissing`].
     Proposal(Proposal),
+    /// The kinds of creatures that the drawing library of this version of the app offers. To be said once, right after the form was opened
+    /// or [restored](crate::Hiring::restore): a form that comes back can have a kind that an update of the app has taken away.
+    Offers {
+        /// All of them, in the order of the library.
+        kinds: Arc<[Offered]>,
+        /// The kind and the version that a form begins with.
+        usual: (Arc<str>, u32),
+    },
 }
 
 /// Something to be done, in the order given.
@@ -233,7 +243,7 @@ pub enum Action {
         /// The persona.
         persona: String,
     },
-    /// Draw this creature for the form, and answer with [`Event::Picture`].
+    /// Draw this creature for the form, and answer with [`Event::Picture`]. It takes the place of the one before.
     Draw(Creature),
     /// Send the project request once. If its answer is lost, only the person's next press can send it again.
     Register(crate::RegisterRequest),

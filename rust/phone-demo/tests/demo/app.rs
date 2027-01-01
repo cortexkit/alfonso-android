@@ -168,6 +168,7 @@ impl App {
                 sheet: 72,
                 list: 48,
                 call: 250,
+                look: 148,
             },
             app_version: "1".into(),
             fresh_cache: false,

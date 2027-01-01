@@ -4005,6 +4005,16 @@
     <string name="bell_none_of_both">No se muestra ninguna de sus preguntas ni de sus solicitudes de aprobación.</string>
     <string name="hire_new_title">Nuevo Fonso</string>
     <string name="hire_another_look">Otro aspecto</string>
+    <string name="hire_change_look">Cambiar el aspecto</string>
+    <string name="hire_look">Aspecto</string>
+    <string name="hire_look_wild">Salvaje</string>
+    <string name="hire_look_wild_plus">Salvaje++</string>
+    <string name="hire_look_sprouts">Brotes</string>
+    <string name="hire_look_pixel_critters">Bichos de píxeles</string>
+    <string name="hire_look_knitted_toys">Muñecos de punto</string>
+    <string name="hire_look_small_robots">Robots pequeños</string>
+    <string name="hire_look_drawn_heads">Cabezas dibujadas</string>
+    <string name="hire_look_folded_paper">Papel plegado</string>
     <string name="hire_project_label">Proyecto</string>
     <string name="hire_workspace_label">Espacio de trabajo</string>
     <string name="hire_pick_project">Elige un proyecto</string>

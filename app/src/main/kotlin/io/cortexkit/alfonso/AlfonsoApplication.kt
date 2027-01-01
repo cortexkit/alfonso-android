@@ -123,5 +123,6 @@ private fun pictureSizes(density: Float): Sizes {
         // Every row, and the small faces in lines and posts.
         list = pixels(38),
         call = pixels(250),
+        look = pixels(148),
     )
 }

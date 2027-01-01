@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use phone_merge::{ComputerKey, FonsoId, QuestionId};
-use phone_pictures::Creature;
+use phone_pictures::{Creature, Offered};
 use phone_programs::ModelsWhy;
 use phone_views::Asker;
 use phone_voice::{RecordingId, Spoken};
@@ -51,6 +51,10 @@ pub struct Hiring {
     pub(crate) model: Option<(Arc<str>, Arc<str>)>,
     pub(crate) reports_to: Option<FonsoId>,
     pub(crate) creature: Creature,
+    /// The kinds that the person can pick for it. Empty until somebody has said them.
+    offered: Arc<[Offered]>,
+    /// The kind and the version in place of one that isn't offered any more.
+    usual: Option<(Arc<str>, u32)>,
     /// What was chosen before the computer changed, for the lists of the new one.
     pub(crate) wish: Wish,
 
@@ -144,6 +148,15 @@ pub(crate) struct Last {
     pub standing: Standing,
     /// The hire whose line it takes the place of, until its own is written.
     pub instead_of: Option<String>,
+}
+
+/// How the new Fonso looks in one of the kinds.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LookOf {
+    /// The creature in this kind. All of them come from one genome.
+    pub creature: Creature,
+    /// It's the one that is hired.
+    pub is_chosen: bool,
 }
 
 /// What to do after an event.
@@ -273,6 +286,8 @@ impl Hiring {
             model: parts.model,
             reports_to: parts.reports_to,
             creature: parts.creature,
+            offered: Arc::new([]),
+            usual: None,
             wish: parts.wish,
             has_picture: false,
             personas: Vec::new(),
@@ -305,6 +320,35 @@ impl Hiring {
     /// What the page shows now.
     pub fn page(&self) -> &FormPage {
         &self.page
+    }
+
+    /// Every kind that can be picked, in the order of the library.
+    ///
+    /// The chosen one has the version that the form has, which can be an older one in a form that has come back: what the person has seen is
+    /// what is hired. All others have the version that they would get.
+    pub fn looks(&self) -> Vec<LookOf> {
+        let look = |its: &Offered| {
+            let is_chosen = its.kind == self.creature.kind;
+            let creature = if is_chosen {
+                self.creature.clone()
+            } else {
+                Creature {
+                    kind: its.kind.clone(),
+                    version: its.version,
+                    seed: self.creature.seed,
+                }
+            };
+            LookOf {
+                creature,
+                is_chosen,
+            }
+        };
+        self.offered.iter().map(look).collect()
+    }
+
+    /// Whether the creature can be changed now. While a hire or its project is on the way, it can't, like everything else on the form.
+    pub fn can_change_its_look(&self) -> bool {
+        self.is_free()
     }
 
     /// The form's identity in a recording, independent of which computer will hire.
@@ -461,9 +505,25 @@ impl Hiring {
             }
             Event::Another(seed) => {
                 if self.is_free() {
-                    self.creature.seed = seed;
-                    self.has_picture = false;
-                    self.actions.push(Action::Draw(self.creature.clone()));
+                    // A form from before an update can have an older version. Nobody has seen the new creature yet, so it gets today's.
+                    let version = self.offer(&self.creature.kind).map(|its| its.version);
+                    self.looks_like(Creature {
+                        kind: self.creature.kind.clone(),
+                        version: version.unwrap_or(self.creature.version),
+                        seed,
+                    });
+                }
+            }
+            Event::Kind(kind) => {
+                if self.is_free()
+                    && kind != self.creature.kind
+                    && let Some(version) = self.offer(&kind).map(|its| its.version)
+                {
+                    self.looks_like(Creature {
+                        kind,
+                        version,
+                        seed: self.creature.seed,
+                    });
                 }
             }
 
@@ -595,6 +655,51 @@ impl Hiring {
                 }
             }
             Event::Proposal(proposal) => self.has_the_proposal_again(&proposal),
+            Event::Offers { kinds, usual } => {
+                self.offered = kinds;
+                self.usual = Some(usual);
+            }
+        }
+    }
+
+    fn offer(&self, kind: &str) -> Option<&Offered> {
+        self.offered.iter().find(|its| *its.kind == *kind)
+    }
+
+    fn looks_like(&mut self, creature: Creature) {
+        self.creature = creature;
+        self.has_picture = false;
+        // Only a page that shows this creature can hire it.
+        self.has_changed_by_itself = true;
+        self.actions.push(Action::Draw(self.creature.clone()));
+    }
+
+    /// What the creature has to become because this version of the app can't draw it: the usual kind if the library doesn't offer its kind any
+    /// more, or its own kind in the version of today. `None` if it can stay, and as long as nobody has said what is offered.
+    fn replacement(&self) -> Option<Creature> {
+        let usual = self.usual.as_ref()?;
+        let its = self.offer(&self.creature.kind);
+        if its.is_some_and(|its| its.versions.contains(&self.creature.version)) {
+            return None;
+        }
+        let (kind, version) = its.map_or(usual.clone(), |its| (its.kind.clone(), its.version));
+        let seed = self.creature.seed;
+        let creature = Creature {
+            kind,
+            version,
+            seed,
+        };
+        (creature != self.creature).then_some(creature)
+    }
+
+    /// The replacement waits until the form stands free: one that has come back can have been sent already, and it recognizes its hire by the
+    /// words, with the creature among them.
+    fn replaces_a_kind_that_has_gone(&mut self) {
+        if self.is_free()
+            && !self.is_checking
+            && let Some(creature) = self.replacement()
+        {
+            self.looks_like(creature);
         }
     }
 
@@ -848,7 +953,8 @@ impl Hiring {
             } => {
                 if !self.has_the_project(project, workspace, name) {
                     self.register = Some(RegisterStatus::Unknown);
-                } else if continues {
+                } else if continues && self.replacement().is_none() {
+                    // With a creature that has to be replaced, the person sees the new one first and presses once more.
                     self.hires();
                 }
             }
@@ -1350,6 +1456,7 @@ impl Hiring {
     }
 
     fn finish(&mut self) -> Output {
+        self.replaces_a_kind_that_has_gone();
         if self.purpose_is_done() && !self.said.is_empty() {
             self.purpose.text = Words::default();
             self.purpose.number += 1;

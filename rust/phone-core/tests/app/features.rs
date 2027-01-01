@@ -2390,7 +2390,7 @@ fn a_page_shows_the_pictures_that_it_asks_for() {
         seed: [3; 32],
     };
     let sizes = [PortraitSize::Row, PortraitSize::Head];
-    let whose = [Whose::Fonso(fonso), Whose::Creature(new)];
+    let whose = [Whose::Fonso(fonso), Whose::Creature(new.clone())];
     let all = whose.iter().flat_map(|of| {
         let of = of.clone();
         sizes.map(|size| Portrait {
@@ -2398,7 +2398,25 @@ fn a_page_shows_the_pictures_that_it_asks_for() {
             size,
         })
     });
-    let all: Vec<Portrait> = all.collect();
+    let mut all: Vec<Portrait> = all.collect();
+    // The page where a look is picked has all kinds of one seed beside each other, and the chosen one large.
+    let sprouts = phone_core::Library::for_new_fonsos()
+        .iter()
+        .find(|its| *its.kind != *new.kind)
+        .map(|its| Creature {
+            kind: its.kind.clone(),
+            version: its.version,
+            ..new.clone()
+        });
+    let sprouts = sprouts.expect("the library offers several");
+    all.extend(
+        [(sprouts, PortraitSize::Head), (new, PortraitSize::Large)].map(|(creature, size)| {
+            Portrait {
+                of: Whose::Creature(creature),
+                size,
+            }
+        }),
+    );
     let page = scene.open(0);
     scene.orders(page, vec![Does::Portraits(page, all.clone())]);
     let mut files = BTreeSet::new();
@@ -2411,7 +2429,7 @@ fn a_page_shows_the_pictures_that_it_asks_for() {
         assert!(crate::paintings::is_whole(&folder, &file));
         files.insert(file);
     }
-    assert_eq!(files.len(), 4, "each has its own size");
+    assert_eq!(files.len(), 6, "each has its own size and its own kind");
     scene.close(page);
     assert!(scene.facts().portraits.is_empty());
     // The same once more is there already.

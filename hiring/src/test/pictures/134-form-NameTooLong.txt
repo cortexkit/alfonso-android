@@ -1,8 +1,9 @@
 button “Close”  14,38 44x44
 heading “New Fonso”  137.3,50 85x19.7
     137.3,50 85x19.7 New Fonso
-field “Name, Letters from every harbour”, wrong: The name can have at most 24 characters.  88,102 151x48
-    88,102 187.7x21 Letters from every harbour
+button “Change the look”  31,103 46x46
+field “Name, Letters from every harbour”, wrong: The name can have at most 24 characters.  90,102 149x48
+    90,102 187.7x21 Letters from every harbour
 button “Another look”  249,116 81x20
     249,116 81x20 Another look
 text “The name can have at most 24 characters.”  30,154 245.7x18

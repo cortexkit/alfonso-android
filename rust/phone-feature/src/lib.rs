@@ -46,8 +46,8 @@ pub use events::{
 };
 pub use facts::{
     Computer, Creature, Facts, Fonso, KeyLabels, ModelChangeState, NextModel, NotHere, Offer,
-    Offers, OpenReview, OpenWork, Portrait, PortraitSize, Removable, SavedLabels, ServiceRules,
-    SigningHere, StandIn, Whose,
+    Offered, Offers, OpenReview, OpenWork, Portrait, PortraitSize, Removable, SavedLabels,
+    ServiceRules, SigningHere, StandIn, Whose,
 };
 pub use feature::{Dispatch, Feature, MessageWords};
 pub use hires::OpenHire;

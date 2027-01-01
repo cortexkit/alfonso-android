@@ -118,9 +118,9 @@ pub use folders::{
     FoldersWords, OnFolders,
 };
 pub use hiring::{
-    ComputerOfPlaces, ComputerToPick, HireOf, Hiring, HiringAt, HiringPage, OnHiring, OpenHiring,
-    Picker, PickerPage, PickerRow, PickerSection, Picks, PlaceRows, PlaceToMake, ProposalNow,
-    ReadNow, RegisterWords,
+    ComputerOfPlaces, ComputerToPick, HireOf, Hiring, HiringAt, HiringPage, LookRow, LooksPage,
+    OnHiring, OpenHiring, Picker, PickerPage, PickerRow, PickerSection, Picks, PlaceRows,
+    PlaceToMake, ProposalNow, ReadNow, RegisterWords,
 };
 pub use history::{
     AboutHistory, AnswerByline, AnswerFact, AnswerWords, History, HistoryLines, HistoryPage,

@@ -3883,6 +3883,16 @@
     <string name="bell_none_of_both">Fragen und Anfragen von dort sind hier nicht zu sehen.</string>
     <string name="hire_new_title">Neuer Fonso</string>
     <string name="hire_another_look">Anderes Aussehen</string>
+    <string name="hire_change_look">Aussehen ändern</string>
+    <string name="hire_look">Aussehen</string>
+    <string name="hire_look_wild">Wild</string>
+    <string name="hire_look_wild_plus">Wild++</string>
+    <string name="hire_look_sprouts">Sprösslinge</string>
+    <string name="hire_look_pixel_critters">Pixelwesen</string>
+    <string name="hire_look_knitted_toys">Gestrickte Tiere</string>
+    <string name="hire_look_small_robots">Kleine Roboter</string>
+    <string name="hire_look_drawn_heads">Gezeichnete Köpfe</string>
+    <string name="hire_look_folded_paper">Gefaltetes Papier</string>
     <string name="hire_project_label">Projekt</string>
     <string name="hire_workspace_label">Arbeitsbereich</string>
     <string name="hire_pick_project">Wähle ein Projekt</string>

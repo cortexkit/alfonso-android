@@ -210,6 +210,7 @@ fn opening(home: &Path, computers: Computers) -> Opening {
                 sheet: size,
                 list: size,
                 call: size,
+                look: size,
             },
             app_version: "1".into(),
             fresh_cache: false,

@@ -1,8 +1,9 @@
 button “Close”  14,38 44x44
 heading “New Fonso”  137.3,50 85x19.7
     137.3,50 85x19.7 New Fonso
-field “Name, Harbour-letters”  88,94 151x48
-    88,94 113.3x21 Harbour-letters
+button “Change the look”  31,95 46x46
+field “Name, Harbour-letters”  90,94 149x48
+    90,94 113.3x21 Harbour-letters
 button “Another look”  249,108 81x20
     249,108 81x20 Another look
 button “Project, Harbour walk”  16,164 328x50

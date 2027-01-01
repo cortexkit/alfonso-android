@@ -319,6 +319,10 @@ internal object LastPageSamples {
             proposedPersona = "@scope/p",
             reportsTo = ReportsTo(null, listOf(t.asker)),
         )
+        // The eight of today's library, and one of a library that is newer than the app.
+        for (kind in listOf("wild", "wild-plus", "sprouts", "pixel-critters", "knitted-toys", "small-robots", "drawn-heads", "folded-paper", "glass-beads")) {
+            sink.sentence(HiringWords.look("creature.$kind"))
+        }
         readForm(sink, richForm)
         readForm(sink, richForm.copy(place = workspace, reportsTo = ReportsTo(t.asker.fonso, listOf(t.asker))))
         readForm(sink, richForm.copy(place = workspace))

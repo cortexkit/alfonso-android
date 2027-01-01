@@ -7,14 +7,14 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use phone_all::{
-    Hiring, HiringAt, HiringPage, OnHiring, OpenHiring, Picker, PickerPage, PickerRow, Picks,
-    PlaceRows, PlaceToMake, ProposalNow, ReadNow,
+    Hiring, HiringAt, HiringPage, LooksPage, OnHiring, OpenHiring, Picker, PickerPage, PickerRow,
+    Picks, PlaceRows, PlaceToMake, ProposalNow, ReadNow,
 };
 use phone_feature::world::{Dice, Said, Toy, computer, fonso, run};
 use phone_feature::{
     Call, Computer, ComputerId, ComputerKey, Event, Face, Facts, Feature, FonsoId, Heard,
-    HireFacts, HireNow, HireRequest, Offer, OpenHire, Order, Portrait, PortraitSize, QuestionId,
-    Random, Stage, Standing, Whose,
+    HireFacts, HireNow, HireRequest, Offer, Offered, OpenHire, Order, Portrait, PortraitSize,
+    QuestionId, Random, Stage, Standing, Whose,
 };
 use phone_hiring::ModelsWhy;
 use phone_hiring::{
@@ -462,8 +462,20 @@ impl Toy for Computers {
                 place,
                 picker,
                 computer,
+                looks,
                 ..
             } => {
+                if form.hire.is_none() && dice.once_in(8) {
+                    let row = looks.as_ref().and_then(|its| dice.one_of(&its.kinds));
+                    return Some(match row.filter(|_| !dice.once_in(3)) {
+                        Some(row) => OnHiring::Kind {
+                            kind: row.kind.clone(),
+                        },
+                        None => OnHiring::Looks {
+                            open: looks.is_none(),
+                        },
+                    });
+                }
                 if form.hire.is_none()
                     && dice.once_in(4)
                     && let Some(hire) = dice.one_of(&page.hires)
@@ -686,10 +698,16 @@ impl Toy for Computers {
                 models,
                 computer,
                 picker,
+                looks,
+                creature,
                 ..
             } => {
                 if let Some(picker) = picker {
                     self.is_picker_right(picker, form, facts)?;
+                }
+                if let Some(looks) = looks {
+                    self.reaches("right looks");
+                    are_looks_right(looks, creature, form, facts)?;
                 }
                 let Some(computer) = computer else {
                     self.reaches("right form without a place");
@@ -703,6 +721,44 @@ impl Toy for Computers {
                 Ok(())
             }
         }
+    }
+}
+
+/// The page has every kind that is offered, one of them is the creature of the form, and each has its own picture.
+fn are_looks_right(
+    looks: &LooksPage,
+    creature: &Face,
+    form: &FormPage,
+    facts: &Facts,
+) -> Result<(), String> {
+    let kinds = looks.kinds.iter().map(|its| &its.kind);
+    if !kinds.eq(facts.creatures.iter().map(|its| &its.kind)) {
+        return Err(format!("these kinds aren't the ones on offer: {looks:?}"));
+    }
+    let chosen: Vec<_> = looks.kinds.iter().filter(|its| its.is_chosen).collect();
+    let [chosen] = chosen[..] else {
+        return Err(format!("not one is chosen: {looks:?}"));
+    };
+    if chosen.of != form.creature || chosen.creature != *creature {
+        return Err("another creature is chosen than the form has".to_owned());
+    }
+    if form.hire.is_some() {
+        return Err("the look can be changed while the hire goes".to_owned());
+    }
+    // The toy world leaves a third of all pictures undrawn. But each row has what there is of its own creature, and never the picture of another one.
+    let face = |of: &str, size| {
+        let mut all = facts.portraits.iter();
+        let is_it = |its: &Portrait| matches!(&its.of, Whose::Creature(creature) if *creature.fingerprint() == *of);
+        let its = all.find(|(its, _)| its.size == size && is_it(its));
+        its.map(|(_, face)| face.clone())
+    };
+    let is_right = |its: &phone_all::LookRow| {
+        face(&its.of, PortraitSize::Head).as_ref() == Some(&its.creature)
+    };
+    let large = face(&chosen.of, PortraitSize::Large);
+    match large.as_ref() == Some(&looks.creature) && looks.kinds.iter().all(is_right) {
+        true => Ok(()),
+        false => Err(format!("a picture belongs to another creature: {looks:?}")),
     }
 }
 
@@ -2447,4 +2503,201 @@ fn one_computer_waits_for_no_other() {
     );
     assert_eq!(place_rows(&phone).computers.len(), 1);
     assert_eq!(place_rows(&phone).computers[0].key, studio);
+}
+
+// The page on which the look is picked
+
+fn library() -> Arc<[Offered]> {
+    let kinds = [
+        ("creature.wild", 6),
+        ("creature.sprouts", 4),
+        ("creature.small-robots", 2),
+    ];
+    let offered = |(kind, version): (&str, u32)| Offered {
+        kind: kind.into(),
+        version,
+        versions: (1..=version).collect(),
+    };
+    kinds.into_iter().map(offered).collect()
+}
+
+/// The form filled in, in an app whose library offers three kinds.
+fn with_a_library() -> Phone<Hiring> {
+    let mut phone = filled(Some(Arc::new([])));
+    let facts = Facts {
+        creatures: library(),
+        new_creature: ("creature.wild".into(), 6),
+        ..(*phone.facts).clone()
+    };
+    phone.learns(facts);
+    phone.hears(Event::Closed(PAGE));
+    let begun_at = Some("fonso-0".into());
+    let orders = phone.hears(Event::Opened(PAGE, OpenHiring::New(begun_at)));
+    serves(&mut phone, orders);
+    let number = form(&phone).purpose.number;
+    says(
+        &mut phone,
+        OnHiring::Typed {
+            field: Field::Purpose,
+            number,
+            text: "The signs along the harbour.".into(),
+        },
+    );
+    phone
+}
+
+fn looks(phone: &Phone<Hiring>) -> Option<&LooksPage> {
+    match &phone.page().at {
+        HiringAt::Form { looks, .. } => looks.as_deref(),
+        other => panic!("no form: {other:?}"),
+    }
+}
+
+fn kinds(phone: &Phone<Hiring>) -> Vec<(String, bool)> {
+    let page = looks(phone).expect("it's open");
+    let row = |its: &phone_all::LookRow| (its.kind.to_string(), its.is_chosen);
+    page.kinds.iter().map(row).collect()
+}
+
+/// The creatures of a list of pictures, with their sizes.
+fn creatures(
+    orders: &[Order<OpenHiring, HiringPage>],
+) -> Vec<(phone_feature::Creature, PortraitSize)> {
+    let portraits = orders.iter().find_map(|order| match order {
+        Order::Portraits(_, portraits) => Some(portraits.clone()),
+        _ => None,
+    });
+    let creature = |its: Portrait| match its.of {
+        Whose::Creature(creature) => Some((creature, its.size)),
+        Whose::Fonso(_) => None,
+    };
+    let all = portraits.into_iter().flatten();
+    all.filter_map(creature).collect()
+}
+
+fn avatar(request: &HireRequest) -> Value {
+    let params: Value = serde_json::from_str(&request.params).expect("it's JSON");
+    params["avatar"].clone()
+}
+
+#[test]
+fn the_look_is_picked_on_a_page_over_the_form_and_hired_as_it_was_seen() {
+    let mut phone = with_a_library();
+    assert_eq!(looks(&phone), None);
+    // Eight more drawings are only worth it for somebody who looks at them.
+    let orders = phone.hears(Event::Input(PAGE, OnHiring::Looks { open: true }));
+    let wanted = creatures(&orders);
+    let sizes: Vec<_> = (wanted.iter())
+        .map(|(its, size)| (&*its.kind, its.version, *size))
+        .collect();
+    assert_eq!(
+        sizes,
+        [
+            ("creature.wild", 6, PortraitSize::Head),
+            ("creature.sprouts", 4, PortraitSize::Head),
+            ("creature.small-robots", 2, PortraitSize::Head),
+            ("creature.wild", 6, PortraitSize::Large),
+        ]
+    );
+    let seed = wanted[0].0.seed;
+    assert!(wanted.iter().all(|(its, _)| its.seed == seed));
+    serves(&mut phone, orders);
+    let named = ["creature.wild", "creature.sprouts", "creature.small-robots"];
+    let chosen = |chosen: usize| {
+        let all = (0..).zip(named);
+        all.map(|(at, kind)| (kind.to_owned(), at == chosen))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(kinds(&phone), chosen(0));
+
+    // Its small picture is there already, so nothing has to be waited for.
+    let kind = || OnHiring::Kind {
+        kind: "creature.small-robots".into(),
+    };
+    let orders = phone.hears(Event::Input(PAGE, kind()));
+    assert_eq!(form(&phone).can, Ok(()));
+    let (robots, size) = creatures(&orders).remove(0);
+    assert_eq!((robots.seed, size), (seed, PortraitSize::Head));
+    serves(&mut phone, orders);
+    assert_eq!(kinds(&phone), chosen(2));
+    assert_eq!(form(&phone).creature, robots.fingerprint());
+
+    // The page needn't be left for another one, and each of its pictures belongs to the new creature.
+    let orders = phone.hears(Event::Input(PAGE, OnHiring::Another));
+    let page = looks(&phone).expect("it stays open");
+    assert_eq!(page.creature, Face::default());
+    assert!(page.kinds.iter().all(|its| its.creature == Face::default()));
+    let (new, _) = creatures(&orders).remove(0);
+    assert_eq!(&*new.kind, "creature.small-robots");
+    assert_ne!(new.seed, seed);
+    serves(&mut phone, orders);
+
+    says(&mut phone, OnHiring::Looks { open: false });
+    assert_eq!(looks(&phone), None);
+    let hired = avatar(&presses(&mut phone)[0]);
+    assert_eq!(hired["type"], "creature.small-robots");
+    assert_eq!(hired["version"], 2);
+    let genome: String = (new.genome().iter())
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    assert_eq!(hired["genome"], genome);
+}
+
+#[test]
+fn while_the_hire_goes_the_page_with_the_looks_stays_closed() {
+    let mut phone = with_a_library();
+    says(&mut phone, OnHiring::Looks { open: true });
+    let request = presses(&mut phone).remove(0);
+    assert_eq!(looks(&phone), None);
+    let creature = form(&phone).creature.clone();
+    for input in [
+        OnHiring::Looks { open: true },
+        OnHiring::Another,
+        OnHiring::Kind {
+            kind: "creature.sprouts".into(),
+        },
+    ] {
+        let orders = phone.hears(Event::Input(PAGE, input));
+        assert!(creatures(&orders).is_empty(), "{orders:?}");
+        assert_eq!(looks(&phone), None);
+        assert_eq!(form(&phone).creature, creature);
+    }
+    assert_eq!(avatar(&request)["type"], "creature.wild");
+}
+
+#[test]
+fn a_form_that_android_has_kept_has_its_look_and_an_update_can_take_it() {
+    let mut phone = with_a_library();
+    says(
+        &mut phone,
+        OnHiring::Kind {
+            kind: "creature.sprouts".into(),
+        },
+    );
+    let HiringAt::Form { saved, .. } = phone.page().at.clone() else {
+        panic!("no form");
+    };
+    let creature = form(&phone).creature.clone();
+    let opens = |creatures: Arc<[Offered]>| {
+        let facts = Facts {
+            creatures,
+            ..(*phone.facts).clone()
+        };
+        let mut later = Phone::new(Hiring::new(Random::system()), facts);
+        let saved = saved.clone();
+        let orders = later.hears(Event::Opened(PAGE, OpenHiring::Again { saved }));
+        serves(&mut later, orders);
+        later
+    };
+    let mut later = opens(library());
+    assert_eq!(form(&later).creature, creature);
+    assert_eq!(avatar(&presses(&mut later)[0])["type"], "creature.sprouts");
+
+    let mut later = opens(library()[..1].into());
+    assert_ne!(form(&later).creature, creature);
+    let hired = avatar(&presses(&mut later)[0]);
+    assert_eq!(
+        (&hired["type"], &hired["version"]),
+        (&"creature.wild".into(), &6.into())
+    );
 }

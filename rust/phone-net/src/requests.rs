@@ -46,13 +46,17 @@ type OfferAnswer = Option<Option<DeviceOffers>>;
 #[derive(Clone, Copy)]
 pub(crate) struct DeviceOffers {
     pub removal: DeviceRecordOffer,
-    pub addition: bool,
+    /// Only a request that advertised adding can establish its offer for that roster revision.
+    pub addition: Option<(u64, bool)>,
 }
 
-fn read_features<'a>(lines: impl IntoIterator<Item = &'a str>) -> DeviceOffers {
+fn read_features<'a>(
+    lines: impl IntoIterator<Item = &'a str>,
+    adding: Option<u64>,
+) -> DeviceOffers {
     let mut offers = DeviceOffers {
         removal: DeviceRecordOffer::Withdrawn,
-        addition: false,
+        addition: adding.map(|revision| (revision, false)),
     };
     for word in lines
         .into_iter()
@@ -61,7 +65,7 @@ fn read_features<'a>(lines: impl IntoIterator<Item = &'a str>) -> DeviceOffers {
     {
         match word {
             "removals-other" => offers.removal = DeviceRecordOffer::Advertised,
-            "add-computer" => offers.addition = true,
+            "add-computer" => offers.addition = adding.map(|revision| (revision, true)),
             _ => {}
         }
     }
@@ -71,17 +75,91 @@ fn read_features<'a>(lines: impl IntoIterator<Item = &'a str>) -> DeviceOffers {
 #[cfg(test)]
 #[test]
 fn adding_and_removing_offers_are_distinct_items_of_one_list() {
-    let both = read_features(["unknown, removals-other", "\tadd-computer, future-feature "]);
+    let both = read_features(
+        ["unknown, removals-other", "\tadd-computer, future-feature "],
+        Some(5),
+    );
     assert_eq!(both.removal, DeviceRecordOffer::Advertised);
-    assert!(both.addition);
-    let neither = read_features(["removals-other add-computer, add-computer-extra, ADD-COMPUTER"]);
+    assert_eq!(both.addition, Some((5, true)));
+    let neither = read_features(
+        ["removals-other add-computer, add-computer-extra, ADD-COMPUTER"],
+        Some(5),
+    );
     assert_eq!(neither.removal, DeviceRecordOffer::Withdrawn);
-    assert!(!neither.addition);
+    assert_eq!(neither.addition, Some((5, false)));
+    assert_eq!(read_features(["add-computer"], None).addition, None);
+}
+
+#[cfg(test)]
+#[tokio::test]
+async fn device_record_advertises_adding_only_for_an_eligible_roster() {
+    use crate::adding::roster_of;
+    use crate::fakes::{FakeHost, HostSays};
+    use phone_core::{AddingRoster, can_add_computers_by_code};
+
+    let host = FakeHost::start(&tokio::runtime::Handle::current());
+    let address = host.address("/v1/device/record");
+    let requests = Requests::for_loopback(&address);
+    let address: Url = address.parse().unwrap();
+    let phone = ["added-vouch-v1".to_owned()];
+    let old = ["fed-serve".to_owned()];
+    let new = ["fed-serve".to_owned(), "added-vouch-v1".to_owned()];
+    type Case<'a> = (&'a str, bool, Option<&'a [&'a [String]]>, bool);
+    let cases: [Case<'_>; 8] = [
+        ("empty", true, Some(&[]), true),
+        ("old", true, Some(&[&old]), false),
+        ("new", true, Some(&[&new]), true),
+        ("mixed", true, Some(&[&old, &new]), true),
+        ("phone only", true, Some(&[&phone]), true),
+        (
+            "phone cannot vouch for a computer",
+            true,
+            Some(&[&phone, &old]),
+            false,
+        ),
+        ("unknown", true, None, false),
+        ("switched off", false, Some(&[&new]), false),
+    ];
+    for (name, enabled, rows, expected) in cases {
+        let roster = rows.map_or(AddingRoster::Unknown, |rows| {
+            roster_of(rows.iter().copied())
+        });
+        let revision = can_add_computers_by_code(enabled, roster).then_some(4);
+        host.next(HostSays::Answers(
+            200,
+            "CK-Account-Features: add-computer\r\n",
+            Vec::new(),
+        ));
+        let offer = requests
+            .read_device_offers(address.clone(), "fixture-token", revision)
+            .await
+            .unwrap();
+        let arrived = host.arrived();
+        let last = arrived.last().unwrap();
+        assert_eq!(last.first, "GET /v1/device/record HTTP/1.1", "{name}");
+        let features = last
+            .headers
+            .iter()
+            .filter(|(key, _)| key == "ck-device-features")
+            .map(|(_, value)| value.as_str())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            features,
+            if expected {
+                vec!["add-computer"]
+            } else {
+                vec![]
+            },
+            "{name}"
+        );
+        assert_eq!(offer.addition, expected.then_some((4, true)), "{name}");
+    }
 }
 
 struct OfferRead {
     account: String,
     bearer: Zeroizing<String>,
+    adding: Option<u64>,
     reply: watch::Receiver<OfferAnswer>,
 }
 
@@ -93,18 +171,21 @@ impl Shared {
         address: Url,
         bearer: Secret,
     ) -> Option<DeviceOffers> {
+        let adding = self.adding.advertisement(Some(account));
         let mut reply = {
             let mut active = lock(&self.requests.reading_offers);
-            if let Some(active) = active
-                .as_ref()
-                .filter(|read| read.account == account && read.bearer.as_str() == bearer.expose())
-            {
+            if let Some(active) = active.as_ref().filter(|read| {
+                read.account == account
+                    && read.bearer.as_str() == bearer.expose()
+                    && read.adding == adding
+            }) {
                 active.reply.clone()
             } else {
                 let (send, reply) = watch::channel(None);
                 *active = Some(OfferRead {
                     account: account.to_owned(),
                     bearer: Zeroizing::new(bearer.expose().to_owned()),
+                    adding,
                     reply: reply.clone(),
                 });
                 let pending = reply.clone();
@@ -113,7 +194,7 @@ impl Shared {
                 self.tasks.spawn(async move {
                     let offers = shared
                         .requests
-                        .read_device_offers(address, bearer.expose())
+                        .read_device_offers(address, bearer.expose(), adding)
                         .await;
                     {
                         let mut active = lock(&shared.requests.reading_offers);
@@ -126,7 +207,11 @@ impl Shared {
                     }
                     send.send_replace(Some(offers));
                     if let Some(offers) = offers {
-                        crate::adding::Adding::observed_offer(&shared, &account, offers.addition);
+                        if let Some((revision, offered)) = offers.addition {
+                            crate::adding::Adding::observed_offer(
+                                &shared, &account, revision, offered,
+                            );
+                        }
                         shared
                             .outlet
                             .tell(Report::Removing(RemovingReport::OfferObserved(
@@ -169,16 +254,22 @@ pub(crate) enum AddCallError {
 
 impl Requests {
     /// Reads only the feature header. Nothing needs the record itself.
-    async fn read_device_offers(&self, address: Url, token: &str) -> Option<DeviceOffers> {
+    async fn read_device_offers(
+        &self,
+        address: Url,
+        token: &str,
+        adding: Option<u64>,
+    ) -> Option<DeviceOffers> {
         if token.is_empty() || proxy::unusable_for(&address) {
             return None;
         }
-        let response = self
+        let mut request = self
             .account_request(self.client_for(true)?, Method::GET, address)
-            .bearer_auth(token)
-            .send()
-            .await
-            .ok()?;
+            .bearer_auth(token);
+        if adding.is_some() {
+            request = request.header("ck-device-features", "add-computer");
+        }
+        let response = request.send().await.ok()?;
         if response.status() != 200 {
             return None;
         }
@@ -186,6 +277,7 @@ impl Requests {
         // A list can be split across header lines. No line is retained or recorded.
         Some(read_features(
             features.iter().filter_map(|line| line.to_str().ok()),
+            adding,
         ))
     }
 

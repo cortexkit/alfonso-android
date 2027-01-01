@@ -57,6 +57,7 @@ const SIZES: Sizes = Sizes {
     sheet: 1,
     list: 1,
     call: 1,
+    look: 1,
 };
 
 /// Everything that the app reads and watches.

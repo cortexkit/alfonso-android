@@ -86,6 +86,7 @@ pub const SIZES: Sizes = Sizes {
     sheet: 19,
     list: 20,
     call: 40,
+    look: 32,
 };
 
 /// Whether this is a whole picture with the edge that its name says, read as Kotlin does.

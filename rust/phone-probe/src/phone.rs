@@ -57,6 +57,7 @@ const SIZES: Sizes = Sizes {
     sheet: 48,
     list: 48,
     call: 48,
+    look: 48,
 };
 
 /// What the one loop hears.

@@ -36232,6 +36232,7 @@ pub(crate) fn in_features_hiring_at<'a>(
             place: its_place,
             picker: its_picker,
             creature: its_creature,
+            looks: its_looks,
             models: its_models,
             models_trouble: its_models_trouble,
             computer: its_computer,
@@ -36265,6 +36266,10 @@ pub(crate) fn in_features_hiring_at<'a>(
             };
             args.picker_same = matches!((its_picker, last_picker), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other));
             args.creature = Some(face(to, its_creature));
+            args.looks = match its_looks {
+                Some(it) => Some(in_features_looks_page(to, (&**it))),
+                None => None,
+            };
             args.models = in_features_read_now(its_models);
             args.models_trouble = match its_models_trouble {
                 Some(it) => Some(in_causes_trouble(to, (&**it))),
@@ -37296,6 +37301,46 @@ pub(crate) fn in_features_computer_of_places<'a>(
         cannot_hire: *its_cannot_hire,
     };
     flat::InFeaturesComputerOfPlaces::create(to, &args)
+}
+
+pub(crate) fn in_features_looks_page<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::LooksPage,
+) -> WIPOffset<flat::InFeaturesLooksPage<'a>> {
+    let phone_all::LooksPage {
+        creature: its_creature,
+        kinds: its_kinds,
+    } = from;
+    let args = flat::InFeaturesLooksPageArgs {
+        creature: Some(face(to, its_creature)),
+        kinds: if its_kinds.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_kinds.iter(), |to, it| {
+                in_features_look_row(to, it)
+            }))
+        },
+    };
+    flat::InFeaturesLooksPage::create(to, &args)
+}
+
+pub(crate) fn in_features_look_row<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::LookRow,
+) -> WIPOffset<flat::InFeaturesLookRow<'a>> {
+    let phone_all::LookRow {
+        kind: its_kind,
+        of: its_of,
+        creature: its_creature,
+        is_chosen: its_is_chosen,
+    } = from;
+    let args = flat::InFeaturesLookRowArgs {
+        kind: Some(to.create_string(its_kind)),
+        of: Some(to.create_string(its_of)),
+        creature: Some(face(to, its_creature)),
+        is_chosen: *its_is_chosen,
+    };
+    flat::InFeaturesLookRow::create(to, &args)
 }
 
 pub(crate) fn in_features_hire_of<'a>(
@@ -52520,7 +52565,7 @@ pub(crate) fn in_packagewords_computer_says<'a>(
             None
         } else {
             Some(vector(to, its_check.iter(), |to, it| {
-                pair_of_in_sentences_sentence_and_maybe_named1633(to, (&it.0), (&it.1))
+                pair_of_in_sentences_sentence_and_maybe_named1635(to, (&it.0), (&it.1))
             }))
         },
     };
@@ -52568,7 +52613,7 @@ pub(crate) fn in_packagewords_version_says<'a>(
             None => None,
         },
         needed: match its_needed {
-            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1633_in_order(
+            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1635_in_order(
                 to,
                 (&it.0),
                 (&it.1),
@@ -53234,7 +53279,7 @@ pub(crate) fn in_packagewords_plugin_says<'a>(
             None => None,
         },
         changes: match its_changes {
-            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1949_in_order(
+            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1951_in_order(
                 to,
                 (&it.0),
                 (&it.1),
@@ -53339,7 +53384,7 @@ pub(crate) fn in_packagewords_notes_says<'a>(
             None
         } else {
             Some(vector(to, its_versions.iter(), |to, it| {
-                pair_of_in_packagewords_line_and_list_named1634_in_order(to, (&it.0), (&it.1))
+                pair_of_in_packagewords_line_and_list_named1636_in_order(to, (&it.0), (&it.1))
             }))
         },
         missing: match its_missing {
@@ -60617,12 +60662,12 @@ fn pair_of_in_packagewords_line_and_list_named14_in_order<'a>(
     flat::PairOfInPackagewordsLineAndListNamed14InOrder::create(to, &args)
 }
 
-fn pair_of_in_packagewords_line_and_list_named1634_in_order<'a>(
+fn pair_of_in_packagewords_line_and_list_named1636_in_order<'a>(
     to: &mut To<'a>,
     first: &package_words::Line,
     second: &Vec<phone_install::Prose>,
-) -> WIPOffset<flat::PairOfInPackagewordsLineAndListNamed1634InOrder<'a>> {
-    let args = flat::PairOfInPackagewordsLineAndListNamed1634InOrderArgs {
+) -> WIPOffset<flat::PairOfInPackagewordsLineAndListNamed1636InOrder<'a>> {
+    let args = flat::PairOfInPackagewordsLineAndListNamed1636InOrderArgs {
         first: Some(in_packagewords_line(to, first)),
         second: if second.is_empty() {
             None
@@ -60630,7 +60675,7 @@ fn pair_of_in_packagewords_line_and_list_named1634_in_order<'a>(
             Some(vector(to, second.iter(), |to, it| in_install_prose(to, it)))
         },
     };
-    flat::PairOfInPackagewordsLineAndListNamed1634InOrder::create(to, &args)
+    flat::PairOfInPackagewordsLineAndListNamed1636InOrder::create(to, &args)
 }
 
 fn pair_of_in_sentences_sentence_and_in_sentences_sentence<'a>(
@@ -60663,12 +60708,12 @@ fn pair_of_in_sentences_sentence_and_list_named14_in_order<'a>(
     flat::PairOfInSentencesSentenceAndListNamed14InOrder::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_list_named1633_in_order<'a>(
+fn pair_of_in_sentences_sentence_and_list_named1635_in_order<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Vec<package_words::Line>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1633InOrder<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndListNamed1633InOrderArgs {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1635InOrder<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndListNamed1635InOrderArgs {
         first: Some(in_sentences_sentence(to, first)),
         second: if second.is_empty() {
             None
@@ -60678,15 +60723,15 @@ fn pair_of_in_sentences_sentence_and_list_named1633_in_order<'a>(
             }))
         },
     };
-    flat::PairOfInSentencesSentenceAndListNamed1633InOrder::create(to, &args)
+    flat::PairOfInSentencesSentenceAndListNamed1635InOrder::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_list_named1949_in_order<'a>(
+fn pair_of_in_sentences_sentence_and_list_named1951_in_order<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Vec<package_words::install::ChangeSays>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1949InOrder<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndListNamed1949InOrderArgs {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1951InOrder<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndListNamed1951InOrderArgs {
         first: Some(in_sentences_sentence(to, first)),
         second: if second.is_empty() {
             None
@@ -60696,7 +60741,7 @@ fn pair_of_in_sentences_sentence_and_list_named1949_in_order<'a>(
             }))
         },
     };
-    flat::PairOfInSentencesSentenceAndListNamed1949InOrder::create(to, &args)
+    flat::PairOfInSentencesSentenceAndListNamed1951InOrder::create(to, &args)
 }
 
 fn pair_of_in_sentences_sentence_and_maybe_named14<'a>(
@@ -60714,19 +60759,19 @@ fn pair_of_in_sentences_sentence_and_maybe_named14<'a>(
     flat::PairOfInSentencesSentenceAndMaybeNamed14::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_maybe_named1633<'a>(
+fn pair_of_in_sentences_sentence_and_maybe_named1635<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Option<package_words::Line>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndMaybeNamed1633<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndMaybeNamed1633Args {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndMaybeNamed1635<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndMaybeNamed1635Args {
         first: Some(in_sentences_sentence(to, first)),
         second: match second {
             Some(it) => Some(in_packagewords_line(to, it)),
             None => None,
         },
     };
-    flat::PairOfInSentencesSentenceAndMaybeNamed1633::create(to, &args)
+    flat::PairOfInSentencesSentenceAndMaybeNamed1635::create(to, &args)
 }
 
 fn pair_of_in_setup_model_and_in_setup_model<'a>(

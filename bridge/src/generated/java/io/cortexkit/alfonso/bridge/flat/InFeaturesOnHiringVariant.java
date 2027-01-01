@@ -19,14 +19,16 @@ public final class InFeaturesOnHiringVariant {
   public static final int Runner = 11;
   public static final int Model = 12;
   public static final int Another = 13;
-  public static final int Hire = 14;
-  public static final int TryAgain = 15;
-  public static final int Back = 16;
-  public static final int Seen = 17;
-  public static final int TryAgainOf = 18;
-  public static final int SeenOf = 19;
+  public static final int Looks = 14;
+  public static final int Kind = 15;
+  public static final int Hire = 16;
+  public static final int TryAgain = 17;
+  public static final int Back = 18;
+  public static final int Seen = 19;
+  public static final int TryAgainOf = 20;
+  public static final int SeenOf = 21;
 
-  public static final String[] names = { "Look", "Search", "Project", "Workspace", "WorkspaceHead", "Make", "Computer", "Typed", "Persona", "ProposedPersona", "ReportsTo", "Runner", "Model", "Another", "Hire", "TryAgain", "Back", "Seen", "TryAgainOf", "SeenOf", };
+  public static final String[] names = { "Look", "Search", "Project", "Workspace", "WorkspaceHead", "Make", "Computer", "Typed", "Persona", "ProposedPersona", "ReportsTo", "Runner", "Model", "Another", "Looks", "Kind", "Hire", "TryAgain", "Back", "Seen", "TryAgainOf", "SeenOf", };
 
   public static String name(int e) { return names[e]; }
 }
