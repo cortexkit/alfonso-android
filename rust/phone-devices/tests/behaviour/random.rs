@@ -697,7 +697,7 @@ impl World {
                 _ if rows.is_empty() => Event::LookAgain,
                 _ => match self.random.of(&rows) {
                     Row::Card(row) => Event::Open(row.id.clone()),
-                    Row::Unreadable { .. } | Row::Deletion => return,
+                    Row::Unreadable { .. } | Row::Deletion | Row::Addition(_) => return,
                 },
             };
             return self.does(event);

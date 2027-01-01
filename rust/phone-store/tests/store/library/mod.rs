@@ -6,6 +6,7 @@ pub mod killed;
 pub mod starting_over;
 
 mod account;
+pub mod adding;
 mod alert_keys;
 mod approvals;
 mod bindings;
@@ -14,6 +15,7 @@ mod computers;
 mod damage;
 mod departures;
 mod log;
+mod noticed;
 mod proof_keys;
 mod reservations;
 mod reviewed;

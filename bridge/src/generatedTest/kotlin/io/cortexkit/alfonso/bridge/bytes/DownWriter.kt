@@ -9,6 +9,9 @@ import io.cortexkit.alfonso.bridge.alerts.Target as TargetOfAlerts
 import io.cortexkit.alfonso.bridge.documents.Stored as StoredOfDocuments
 
 internal class DownWriter(private val to: FlatBufferBuilder) {
+    private var cachedAddcomputerpage: AddcomputerpageDownWriter? = null
+    internal val addcomputerpage: AddcomputerpageDownWriter
+        get() = cachedAddcomputerpage ?: AddcomputerpageDownWriter(this, to).also { cachedAddcomputerpage = it }
     private var cachedAlerts: AlertsDownWriter? = null
     internal val alerts: AlertsDownWriter
         get() = cachedAlerts ?: AlertsDownWriter(this, to).also { cachedAlerts = it }

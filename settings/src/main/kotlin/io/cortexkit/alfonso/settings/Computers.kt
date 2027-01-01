@@ -15,6 +15,7 @@ import io.cortexkit.alfonso.bridge.AccountTrouble
 import io.cortexkit.alfonso.bridge.AppPart
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.PairedRow
+import io.cortexkit.alfonso.bridge.PendingAddRemoval
 import io.cortexkit.alfonso.bridge.Reach
 import io.cortexkit.alfonso.bridge.RemovalOffer
 import io.cortexkit.alfonso.bridge.SilentReason
@@ -27,6 +28,7 @@ import io.cortexkit.alfonso.bridge.programs.PageId
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.programs.Sheet
 import io.cortexkit.alfonso.ui.Action
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.ui.ActionRow
 import io.cortexkit.alfonso.ui.ButtonLook
 import io.cortexkit.alfonso.ui.Card
@@ -45,6 +47,7 @@ import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.below
+import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberOneTap
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.OnEachVisit
@@ -65,6 +68,7 @@ import io.cortexkit.alfonso.words.applicationSentence
 sealed interface ToComputers {
     data object Back : ToComputers
     data class One(val computer: ComputerKey) : ToComputers
+    data class PendingRemoval(val life: Long) : ToComputers
 
     /** A new one, or one that has removed this phone and has to be paired once more. */
     data object Add : ToComputers
@@ -75,14 +79,22 @@ sealed interface ToComputers {
  *
  * @param computers in the order of pairing. Null while the core has said nothing.
  * @param unfinished those of which nobody knows whether the pairing has worked. Null when there are none.
+ * @param pendingRemovals additions being taken back, not paired computers.
+ * @param pressContinue those that were added from this phone and wait until somebody presses "Continue" on them. [continueWords] say so.
  */
 @Composable
-fun ComputersScreen(computers: List<PairedRow>?, unfinished: (@Composable () -> Unit)? = null, goes: (ToComputers) -> Unit) =
+fun ComputersScreen(
+    computers: List<PairedRow>?, unfinished: (@Composable () -> Unit)? = null, pressContinue: List<ComputerKey> = emptyList(), continueWords: Sentence? = null,
+    pendingRemovals: List<PendingAddRemoval> = emptyList(), goes: (ToComputers) -> Unit,
+) =
     Page(say(R.string.menu_computers), { goes(ToComputers.Back) }, say(R.string.page_back), hasCome = computers != null) {
-        val all = computers.orEmpty()
+        val all = computers.orEmpty().filterNot { one -> pendingRemovals.any { it.computer == one.key } }
         if (all.isNotEmpty()) section(say(R.string.computers_paired), all.size.toLong())
-        for (one in all) item("computer ${one.key.text}") { InList(one, goes) }
+        for (one in all) item("computer ${one.key.text}") { InList(one, continueWords.takeIf { one.key in pressContinue }, goes) }
         if (unfinished != null) item("unfinished") { unfinished() }
+        for (one in pendingRemovals) item("pending removal ${one.life}") {
+            RowsCard { Row(own(one.name), say(one.words), end = End.Arrow, onTap = { goes(ToComputers.PendingRemoval(one.life)) }) }
+        }
         // Nothing is paired in the demo. Whoever wants that leaves it first.
         if (WaysOut.areOpen) item("add") {
             RowsCard { Row(say(R.string.scan_title), say(R.string.computers_add_text), Start.ASign(Sign.Plus), End.Arrow, { goes(ToComputers.Add) }) }
@@ -90,13 +102,14 @@ fun ComputersScreen(computers: List<PairedRow>?, unfinished: (@Composable () -> 
     }
 
 @Composable
-private fun InList(computer: PairedRow, goes: (ToComputers) -> Unit) = RowsCard {
+private fun InList(computer: PairedRow, waitsFor: Sentence?, goes: (ToComputers) -> Unit) = RowsCard {
     val below = PhoneWords.below(computer)
     // Whether it trusts the phone matters while something could be asked of it. Its page says it at any time.
     val doubt = if (below == null) JoinWords.proof(computer.proof, computer.name)?.title else null
     Row(
         say(computer.named().name), timed { now -> PhoneWords.computer(computer, now) }, Start.ADot(computer.reach.stands()), End.Arrow,
-        { goes(ToComputers.One(computer.key)) }, note = (below ?: doubt)?.let { say(it) }, noteTone = if (below != null) Tone.Soft else Tone.Amber,
+        { goes(ToComputers.One(computer.key)) }, note = waitsFor?.let { say(it) } ?: (below ?: doubt)?.let { say(it) },
+        noteTone = if (below != null && waitsFor == null) Tone.Soft else Tone.Amber,
     )
     if (computer.reach is Reach.Refused) PairAgain { goes(ToComputers.Add) }
 }

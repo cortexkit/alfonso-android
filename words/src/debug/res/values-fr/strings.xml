@@ -5,6 +5,7 @@
     <string name="app_language">fr</string>
     <string name="alert_app">Alfonso</string>
     <string name="alert_security">Action de sécurité à vérifier</string>
+    <string name="alert_computer_added">Un ordinateur a été ajouté à votre compte</string>
     <string name="alert_decision">Une décision vous attend</string>
     <string name="alert_update">Du nouveau sur une question</string>
     <string name="alert_mention">On vous a mentionné dans un salon</string>
@@ -2341,6 +2342,13 @@
     <string name="makeup_plugin_only_here">« %1$s » reste désactivé : l’activation ne vaudrait plus que pour %2$s. Enregistrez à nouveau si cela vous convient.</string>
     <string name="makeup_can_read">Elle peut lire des données.</string>
     <string name="makeup_can_act">Elle peut lire et modifier des données.</string>
+    <string name="makeup_ability_changes">Peut apporter des modifications</string>
+    <string name="makeup_calendar_changes_help">Uniquement dans les calendriers que vous avez choisis. %1$s vous demande d’abord votre accord, sauf si vous avez déjà autorisé ce type de modification.</string>
+    <string name="makeup_contacts_changes_help">Uniquement dans les groupes que vous avez choisis. %1$s vous demande d’abord votre accord, sauf si vous avez déjà autorisé ce type de modification.</string>
+    <string name="makeup_reminders_changes_help">Uniquement dans les listes que vous avez choisies. %1$s vous demande d’abord votre accord, sauf si vous avez déjà autorisé ce type de modification.</string>
+    <string name="makeup_ability_changes_still_off">La lecture est autorisée. Les modifications restent désactivées.</string>
+    <string name="makeup_ability_save_unconfirmed">Cet ordinateur n’a pas pu confirmer la modification. Vérifiez les droits d’accès du Fonso avant de réessayer.</string>
+    <string name="makeup_ability_changes_required">Les droits d’accès de %1$s sur cet ordinateur ont changé entre-temps. Vérifiez-les et enregistrez à nouveau.</string>
     <string name="makeup_reads">Lit : %1$s</string>
     <string name="makeup_reads_nothing">Ne lit rien actuellement.</string>
     <string name="makeup_reading_reach">Chargement des choix d’accès pour « %1$s »…</string>

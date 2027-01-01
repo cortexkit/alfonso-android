@@ -44,8 +44,8 @@ public final class InPackagewordsVersionSays extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector updateVector(io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence cameByItself() { return cameByItself(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence cameByItself(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1609InOrder needed() { return needed(new io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1609InOrder()); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1609InOrder needed(io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1609InOrder obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1626InOrder needed() { return needed(new io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1626InOrder()); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1626InOrder needed(io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1626InOrder obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPackagewordsLine memory(int j) { return memory(new io.cortexkit.alfonso.bridge.flat.InPackagewordsLine(), j); }
   public io.cortexkit.alfonso.bridge.flat.InPackagewordsLine memory(io.cortexkit.alfonso.bridge.flat.InPackagewordsLine obj, int j) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int memoryLength() { int o = __offset(20); return o != 0 ? __vector_len(o) : 0; }

@@ -39,6 +39,7 @@ import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.LinkIn
 import io.cortexkit.alfonso.bridge.OnAccount
+import io.cortexkit.alfonso.bridge.OnAdding
 import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.OpenDocument
 import io.cortexkit.alfonso.bridge.OpenNotes
@@ -106,6 +107,8 @@ internal fun OpenBell(core: Core, navigator: Navigator, open: OpenPages, at: AtN
             // The feature says itself which of its pages it wants, see Core.leads.
             is ToBell.Elsewhere -> core.command(Kind.Feature(OnFeature.Waits(to.waits)))
             is ToBell.Device -> navigator.open(Destination.Device(to.id))
+            // Its card comes from the core and lies over the bell.
+            is ToBell.Addition -> core.command(Kind.Adding(OnAdding.OpenPending(to.life)))
             is ToBell.Attachment -> when (val leads = to.attachment.leads) {
                 is LeadsTo.Web -> if (activity != null) (activity.application as AlfonsoApplication).exchange.follow(activity, leads.address)
                 else -> documentOf(to.attachment)?.let { navigator.open(Destination.Document(it)) }

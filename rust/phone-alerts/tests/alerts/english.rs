@@ -6,6 +6,7 @@ use phone_alerts::{AlertText, ApprovalKind, Asker, Fixed};
 pub fn public_english(text: &AlertText) -> &'static str {
     match text {
         AlertText::Fixed(Fixed::Security) => "A security action is waiting for review",
+        AlertText::Fixed(Fixed::ComputerAdded) => "A computer was added to your account",
         AlertText::Fixed(Fixed::Decision) => "A decision needs you",
         AlertText::Fixed(Fixed::Update) => "An ask has an update",
         AlertText::Fixed(Fixed::Mention) => "You were mentioned in a room",
@@ -43,6 +44,7 @@ pub fn english(text: &AlertText) -> String {
     match fixed {
         Fixed::App => "Alfonso".into(),
         Fixed::Security => "A security action is waiting for review".into(),
+        Fixed::ComputerAdded => "A computer was added to your account".into(),
         Fixed::Decision => "A decision needs you".into(),
         Fixed::Update => "An ask has an update".into(),
         Fixed::Mention => "You were mentioned in a room".into(),

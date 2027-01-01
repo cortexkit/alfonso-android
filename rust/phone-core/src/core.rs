@@ -557,6 +557,8 @@ pub struct Stepped {
     work_loop: WorkLoop,
     storing: Storing,
     to_do: Receiver<Job>,
+    hold_add_writes: bool,
+    add_write: Option<Job>,
     artist: Artist,
     /// What each drawing thread would have got.
     drawing: Receiver<Receiver<easel::Job>>,
@@ -646,6 +648,8 @@ impl Stepped {
             core,
             storing,
             to_do,
+            hold_add_writes: false,
+            add_write: None,
             artist,
             drawing,
             easel: None,
@@ -670,6 +674,11 @@ impl Stepped {
     /// Whether a job tells removed computers that this phone has left, in place of [`DEPARTS`](crate::DEPARTS).
     pub fn departs(&mut self, departs: bool) {
         self.work_loop.work.back_jobs.departs(departs);
+    }
+
+    /// Show the add-computer entry in the stepped harness when its fake service offers it.
+    pub fn enable_adding(&mut self) {
+        self.work_loop.work.adding.enable_for_test();
     }
 
     /// See [`Cores::command`].
@@ -720,14 +729,52 @@ impl Stepped {
 
     /// One job of the storage. Says whether there was one.
     pub fn store(&mut self) -> bool {
+        if self.add_write.is_some() {
+            return false;
+        }
         let Ok(job) = self.to_do.try_recv() else {
             return self.storing.gives_room_back();
         };
+        if self.hold_add_writes
+            && matches!(
+                job,
+                Job::Adding(
+                    _,
+                    _,
+                    crate::adding::StoreOrder::Begin { .. }
+                        | crate::adding::StoreOrder::Finish { .. }
+                        | crate::adding::StoreOrder::Write(_)
+                )
+            )
+        {
+            self.add_write = Some(job);
+            return true;
+        }
+        self.store_step(job);
+        true
+    }
+
+    fn store_step(&mut self, job: Job) {
         if let Some(stored) = self.storing.work(job) {
             let _ = self.core.inbox.send(Message::Stored(stored));
         }
         self.storing.clear_up();
-        true
+    }
+
+    /// Pause the storage thread before each addition write, to test killing the process there.
+    pub fn hold_add_writes(&mut self) {
+        self.hold_add_writes = true;
+    }
+
+    /// Whether a write is paused before it reaches the file.
+    pub fn has_add_write(&self) -> bool {
+        self.add_write.is_some()
+    }
+
+    /// Write to the file, leaving its answer queued for the next turn of the core.
+    pub fn perform_add_write(&mut self) {
+        let job = self.add_write.take().expect("an addition write is paused");
+        self.store_step(job);
     }
 
     /// One job of the drawing thread. Says whether there was one.

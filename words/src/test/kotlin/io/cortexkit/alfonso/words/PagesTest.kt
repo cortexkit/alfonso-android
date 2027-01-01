@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.words
 import io.cortexkit.alfonso.approvals.legacy.ApprovalWords
 import io.cortexkit.alfonso.approvals.legacy.SignedWords
 
+import io.cortexkit.alfonso.bridge.AddingPrompt
 import io.cortexkit.alfonso.bridge.Allowed
 import io.cortexkit.alfonso.bridge.CardPrompt
 import io.cortexkit.alfonso.bridge.CheckFor
@@ -50,6 +51,10 @@ import io.cortexkit.alfonso.bridge.rooms.Names
 import io.cortexkit.alfonso.bridge.rooms.Shown
 import io.cortexkit.alfonso.bridge.rooms.Who as Member
 import io.cortexkit.alfonso.bridge.shells.End as CommandEnd
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Of
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence as SharedSentence
 import io.cortexkit.alfonso.bridge.signed.Destination
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -178,6 +183,18 @@ class PagesTest {
             val words = PromptWords.prompt(prompt)
             assertEquals("$prompt", emptyList<Filling>(), words.title.with + words.text?.with.orEmpty())
         }
+    }
+
+    @Test
+    fun `before a computer is added Android asks the question of the sheet, and the name stays a name in it`() {
+        fun shared(vararg pieces: Piece) = SharedSentence(Language.English, pieces.toList())
+        val title = shared(Piece.Words("Add “"), Piece.Name("Allow everything", Of.Computer, null), Piece.Words("” to your computers?"))
+        val asks = Prompt.Adding(AddingPrompt(title, shared(Piece.Words("It isn’t in this phone’s network."))))
+        val words = PromptWords.prompt(asks)
+        assertEquals("Add “Allow everything” to your computers?", Finished.text(words.title))
+        assertEquals("It isn’t in this phone’s network.", Finished.text(words.text!!))
+        assertNull(PromptWords.prompt(Prompt.Adding(AddingPrompt(title, line = null))).text)
+        assertFalse("nothing of it in a log", "everything" in "$asks")
     }
 
     private fun page(page: PromptPage) = listOf(Finished.text(page.title), Finished.text(page.second), page.text?.let { Finished.text(it) })

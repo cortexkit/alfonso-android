@@ -70,6 +70,12 @@ impl Work {
             }
             return self.on_removal(id, input, now);
         }
+        if let Kind::Adding(input) = command.kind {
+            if command.again || !self.entrance.is_there() {
+                return self.reply(id, End::NotSent);
+            }
+            return self.on_adding(id, input, now);
+        }
         let is_new = matches!(
             command.kind,
             Kind::Tap(_)
@@ -253,6 +259,7 @@ impl Work {
                         input,
                         OnAccount::AlertTapped
                             | OnAccount::SetupAlertTapped
+                            | OnAccount::AdditionTapped
                             | OnAccount::SetupReturned { .. }
                     ) => {}
             Kind::Account(input) => self.on_account(input, now),
@@ -478,6 +485,8 @@ impl Work {
                         phone_join::Event::Returned(address) if self.entrance.has_joined() => {
                             self.tell_asking(phone_deletion::Event::Returned(address), now);
                         }
+                        phone_join::Event::Scanned(ref text) if self.scan_for_adding(text, now) => {
+                        }
                         event => self.tell_joining(event, now),
                     }
                 }
@@ -521,6 +530,7 @@ impl Work {
             Kind::Removing(_) => {
                 unreachable!("a removal is handled before commands that can wait")
             }
+            Kind::Adding(_) => return self.reply(id, End::Refused(Refused::NotNow)),
             Kind::ReportContent(_) => {
                 unreachable!("content reports arrive with their foreground visit")
             }
@@ -593,6 +603,7 @@ impl Work {
             AskedFor::Approval(call) => self.prompt_was_answered(call, answer, now),
             AskedFor::LeavingSignature(review) => self.leaving_was_signed(review, answer),
             AskedFor::RemovalSignature(of) => self.removal_was_signed(of, answer, now),
+            AskedFor::Adding(ticket) => self.adding_was_checked(ticket, answer, now),
         }
         true
     }

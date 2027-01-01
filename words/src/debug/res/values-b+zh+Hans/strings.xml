@@ -5,6 +5,7 @@
     <string name="app_language">zh-Hans</string>
     <string name="alert_app">Alfonso</string>
     <string name="alert_security">安全操作待检查</string>
+    <string name="alert_computer_added">你的账户中添加了一台电脑</string>
     <string name="alert_decision">有件事等你决定</string>
     <string name="alert_update">有个问题更新了</string>
     <string name="alert_mention">有人在聊天室里提到了你</string>
@@ -2189,6 +2190,13 @@
     <string name="makeup_plugin_only_here">“%1$s”现在只能在 %2$s 上生效，因此保持关闭。如果仍要这样开启，请再次保存。</string>
     <string name="makeup_can_read">它可以读取。</string>
     <string name="makeup_can_act">它可以读取，也可以进行更改。</string>
+    <string name="makeup_ability_changes">可以进行更改</string>
+    <string name="makeup_calendar_changes_help">仅限你选择的日历。除非你之前已允许此类更改，否则 %1$s 会先征求你的同意。</string>
+    <string name="makeup_contacts_changes_help">仅限你选择的群组。除非你之前已允许此类更改，否则 %1$s 会先征求你的同意。</string>
+    <string name="makeup_reminders_changes_help">仅限你选择的列表。除非你之前已允许此类更改，否则 %1$s 会先征求你的同意。</string>
+    <string name="makeup_ability_changes_still_off">可以读取。更改权限仍处于关闭状态。</string>
+    <string name="makeup_ability_save_unconfirmed">这台电脑无法确认更改。请先检查该 Fonso 的访问权限，再试一次。</string>
+    <string name="makeup_ability_changes_required">在此期间，%1$s 在这台电脑上的访问权限已更改。请检查后重新保存。</string>
     <string name="makeup_reads">读取：%1$s</string>
     <string name="makeup_reads_nothing">目前不读取任何内容。</string>
     <string name="makeup_reading_reach">正在读取“%1$s”的可选访问范围…</string>

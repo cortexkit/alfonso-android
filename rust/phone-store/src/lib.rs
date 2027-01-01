@@ -98,10 +98,11 @@ pub use files::{
 pub use hires::KeptHire;
 pub use identity::{Counter, Identity};
 pub use library::{
-    Clock, DepartureCleanup, DepartureOutcome, DepartureOwner, DepartureReservation,
-    DepartureState, DepartureView, ExactPairing, ExplicitRemoval, LibraryStore, ListedDeparture,
-    Membership, PairingBinding, ProofKey, SavedComputer, Seals, SeenNotice, SigningKeyStore,
-    Standing, TapKey, computer_key, public_key,
+    AddPin, AddRunOutcome, AddRunStart, AddWrite, Clock, CurrentAdd, DepartureCleanup,
+    DepartureOutcome, DepartureOwner, DepartureReservation, DepartureState, DepartureView,
+    ExactPairing, ExplicitRemoval, LibraryStore, ListedDeparture, Membership, NoticedAdditions,
+    PairingBinding, ProofKey, SavedComputer, SealedAddition, Seals, SeenNotice, SigningKeyStore,
+    Standing, TapKey, WatchedAddition, computer_key, public_key,
 };
 pub use notes::KeptNotes;
 pub use outbox::{KeptMessage, OutboxChange, Written};

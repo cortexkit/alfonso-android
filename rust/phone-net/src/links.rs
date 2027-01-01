@@ -609,6 +609,9 @@ fn take_step(
                     .tell(Report::ServiceWords(session.id, offers.words.clone()));
             }
             shared.outlet.tell(Report::SessionUp(id, session.id));
+            if let Some(number) = pairing {
+                crate::adding::Adding::connected(shared, computer.peer, number);
+            }
             if offers.offers(CALLOSUM, COMPUTER_PAGE_READ) {
                 report_pairing_identity(shared, computer, &session, identity);
             }

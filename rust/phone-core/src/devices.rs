@@ -36,14 +36,15 @@
 
 use std::collections::BTreeSet;
 
+use phone_add::Heard;
 use phone_approval::phone_signed::PublicKey;
 use phone_approval::{NoCheck, SignEnd, SignId};
 use phone_deletion::Page as Asking;
 use phone_devices::account_removal::Correlation;
 use phone_devices::{
     Action, Approvals, Arrival, CallId, CardId, Deletion, DeletionStands, Devices, Event, Key,
-    KeyLook, Kind, NoKey, P256PublicKey, Page, Place, Private, PromptFor, Section, SignerError,
-    TerminalReason,
+    KeyLook, Kind, NoKey, P256PublicKey, Page, Place, Private, PromptFor, Row, Section,
+    SignerError, TerminalReason,
 };
 use phone_views::{Input, Millis, OfTheAccount};
 use sha2::{Digest as _, Sha256};
@@ -223,6 +224,10 @@ pub(crate) struct NewDevices {
     revision: u64,
     /// What the bell has heard.
     told: Option<OfTheAccount>,
+    /// The rows about computers that other devices have added. The rules here know nothing of them.
+    additions: Vec<Row>,
+    /// The service has said that there may be another one, and nobody has looked yet.
+    additions_are_unread: bool,
 }
 
 fn of_devices(now: Time) -> phone_devices::Now {
@@ -269,7 +274,28 @@ impl NewDevices {
             taken: None,
             revision: 0,
             told: None,
+            additions: Vec::new(),
+            additions_are_unread: false,
         }
+    }
+
+    /// Takes over these rows, and says whether they're others than before.
+    pub fn additions_are(&mut self, rows: Vec<Row>, is_unread: bool) -> bool {
+        if self.additions == rows && self.additions_are_unread == is_unread {
+            return false;
+        }
+        (self.additions, self.additions_are_unread) = (rows, is_unread);
+        self.look();
+        true
+    }
+
+    fn section(&self) -> Section {
+        let mut section = self.rules.section();
+        let count = u32::try_from(self.additions.len()).unwrap_or(u32::MAX);
+        section.rows.extend(self.additions.iter().cloned());
+        section.count = section.count.saturating_add(count);
+        section.nothing_waits &= self.additions.is_empty() && !self.additions_are_unread;
+        section
     }
 
     /// Android's prompt is open, and it may have taken the app out of the front.
@@ -374,7 +400,7 @@ impl NewDevices {
                 }
             });
         self.facts = AccountFacts {
-            section: self.rules.section(),
+            section: self.section(),
             card,
             deletion: self.rules.deletion(),
             asking: self.asker.page(),
@@ -472,6 +498,10 @@ impl Work {
     pub(crate) fn registration_was_kept(&mut self, result: Result<(), phone_store::Error>) {
         self.registrations_to_keep -= 1;
         self.removing.registration_was_kept(result.is_ok());
+        if result.is_ok() {
+            self.notices_online(self.ran);
+            self.adding_online(self.ran);
+        }
         if let Err(error) = result {
             self.look_at(&error);
         }
@@ -493,7 +523,12 @@ impl Work {
     /// What the person does with it outside of the page of a card.
     pub(crate) fn on_account(&mut self, input: OnAccount, now: Time) {
         let event = match input {
-            OnAccount::AlertTapped | OnAccount::SetupAlertTapped if self.is_leaving() => return,
+            OnAccount::AlertTapped | OnAccount::SetupAlertTapped | OnAccount::AdditionTapped
+                if self.is_leaving() =>
+            {
+                return;
+            }
+            OnAccount::AdditionTapped => return self.notices_hear(Heard::AlertTapped, now),
             OnAccount::AlertTapped => Event::AlertTapped,
             OnAccount::SetupAlertTapped => Event::SetupAlertTapped,
             OnAccount::SetupReturned { visit } => {

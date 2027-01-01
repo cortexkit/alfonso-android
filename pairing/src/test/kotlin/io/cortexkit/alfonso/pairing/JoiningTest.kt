@@ -214,6 +214,26 @@ class JoiningTest : ScreenTest() {
     }
 
     @Test
+    fun `with one code the sheet lies over the page, and without it the page changes as before`() {
+        val heard = ArrayList<Any>()
+        for (page in listOf(noComputer, Page.NoComputer(true))) {
+            val actions = NoComputerActions(null, null, adds = { heard += "sheet" }) {}
+            screen({ Joining(page, account = nonePaired, heard = heard, actions = actions) }) {
+                onNodeWithText("Add a computer").performScrollTo().performTouchInput { click() }
+                waitForIdle()
+                assertEquals(listOf<Any>("sheet"), heard)
+                onNodeWithText("Scan the code").assertDoesNotExist()
+            }
+            heard.clear()
+        }
+        screen({ Joining(noComputer, account = nonePaired, heard = heard, actions = NoComputerActions(null, null) {}) }) {
+            onNodeWithText("Add a computer").performScrollTo().performTouchInput { click() }
+            waitForIdle()
+            onNodeWithText("Scan the code").assertExists()
+        }
+    }
+
+    @Test
     fun `settings is named and disappears while scanning`() {
         var taps = 0
         val waiting = ArrayList<Boolean>()

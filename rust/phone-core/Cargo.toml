@@ -20,6 +20,8 @@ phone-signins = { path = "../phone-signins" }
 avatar = { package = "cortexkit-avatar", version = "=0.4.4" }
 chat-outbox.workspace = true
 phone-alerts = { path = "../phone-alerts" }
+phone-add = { path = "../phone-add" }
+chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
 phone-approval.workspace = true
 phone-sealed = { path = "../phone-sealed" }
 phone-call = { path = "../phone-call" }
@@ -63,6 +65,7 @@ rustix = { version = "1.1", default-features = false, features = ["fs", "process
 
 # The tests compare a page with what the board says at that moment.
 [dev-dependencies]
+cortexkit-add-computer.workspace = true
 phone-feature = { path = "../phone-feature", features = ["world"] }
 hpke = { version = "0.14.1", default-features = false, features = ["alloc", "chacha", "x25519"] }
 # The computer that prepares and takes signed permissions, and the recorded cards.

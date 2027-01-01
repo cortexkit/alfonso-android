@@ -162,10 +162,6 @@ impl State {
         (Ok(reply), news)
     }
 
-    pub fn was_called(&self, call: &str) -> bool {
-        self.calls.contains_key(call)
-    }
-
     /// What a watch of this call begins with now. `None` when the computer doesn't offer it.
     pub fn opening(&self, world: &World, call: &str, now: Millis) -> Option<Vec<Vec<u8>>> {
         let files = self.opens.get(call)?.iter();

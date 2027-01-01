@@ -94,7 +94,7 @@ enum class ButtonLook {
 
 internal class ButtonColors(val fill: Color, val words: Color, val line: Color, val ring: Color, val below: Color)
 
-private fun ButtonLook.of(colors: Colors) = when (this) {
+internal fun ButtonLook.of(colors: Colors) = when (this) {
     ButtonLook.Dark -> ButtonColors(colors.button, colors.onButton, Color.Unspecified, colors.onButton.copy(alpha = 0.25f), colors.onButton.copy(alpha = 0.75f))
     ButtonLook.Plain -> ButtonColors(colors.card, colors.ink, colors.hairline, colors.hairline, colors.soft)
     ButtonLook.Danger -> ButtonColors(colors.brick, colors.onBadge, Color.Unspecified, colors.onBadge.copy(alpha = 0.25f), colors.onBadge)
@@ -128,7 +128,7 @@ fun MainButton(
 }
 
 /** The one place that knows which sign a check has. */
-private val Means.sign get() = when (this) {
+internal val Means.sign get() = when (this) {
     Means.Fingerprint -> Sign.Finger
     Means.Face -> Sign.Face
     Means.ScreenLock -> Sign.Lock
@@ -326,12 +326,16 @@ private const val HOLDS_FOR = 1_500f
 /** So long the second press can come after the first. TalkBack needs a moment to say what it's for. */
 private const val ASKS_FOR = 10_000L
 
-/** What the sorts of button have in common. Its height is the least one: with larger letters it grows, and never cuts its words. */
+/**
+ * What the sorts of button have in common. Its height is the least one: with larger letters it grows, and never cuts its words.
+ *
+ * @param lines so many lines of its words are seen at most. TalkBack says all of them.
+ */
 @Composable
 internal fun ButtonBody(
     words: Words, onPress: () -> Unit, press: Press, look: ButtonColors, sign: Sign?, logo: Logo?,
     height: Dp, corner: Dp, sides: Dp, letters: TextLook, modifier: Modifier, below: List<Words> = emptyList(),
-    touch: Modifier = Modifier.pressed(press, corner, onPress = onPress),
+    touch: Modifier = Modifier.pressed(press, corner, onPress = onPress), lines: Int = Int.MAX_VALUE,
 ) {
     // A button over the whole width has room for the wheel at its end. In a small one it takes the place of the sign.
     val isWide = height >= 52.dp
@@ -344,7 +348,7 @@ internal fun ButtonBody(
                 sign != null -> Drawn(sign, size, look.words)
             }
             // Lines of the same length: otherwise a last word can stand alone below a full line.
-            if (below.isEmpty()) Text(words, letters, look.words, Modifier.weight(1f, fill = false), TextAlign.Center, breaks = LineBreak.Heading)
+            if (below.isEmpty()) Text(words, letters, look.words, Modifier.weight(1f, fill = false).then(if (lines == Int.MAX_VALUE) Modifier else Modifier.semantics { beginning = true }), TextAlign.Center, lines, breaks = LineBreak.Heading)
             else Column(Modifier.weight(1f, fill = false).padding(vertical = 5.dp), Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally) {
                 Text(words, letters, look.words, align = TextAlign.Center)
                 for (line in below) Text(line, TextLook.toolDetail, look.below, align = TextAlign.Center)

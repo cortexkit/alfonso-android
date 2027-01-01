@@ -12,12 +12,14 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.Computers
 import io.cortexkit.alfonso.bridge.Config
 import io.cortexkit.alfonso.bridge.ContentReport
+import io.cortexkit.alfonso.bridge.Country
 import io.cortexkit.alfonso.bridge.FileField
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.Layout
 import io.cortexkit.alfonso.bridge.LinkIn
 import io.cortexkit.alfonso.bridge.OnAccount
+import io.cortexkit.alfonso.bridge.OnAdding
 import io.cortexkit.alfonso.bridge.OnApproval
 import io.cortexkit.alfonso.bridge.OnCall
 import io.cortexkit.alfonso.bridge.OnCard
@@ -93,6 +95,7 @@ import io.cortexkit.alfonso.bridge.flat.CallReportVariant as FlatCallReportVaria
 import io.cortexkit.alfonso.bridge.flat.Command as FlatCommand
 import io.cortexkit.alfonso.bridge.flat.Config as FlatConfig
 import io.cortexkit.alfonso.bridge.flat.ContentReport as FlatContentReport
+import io.cortexkit.alfonso.bridge.flat.Country as FlatCountry
 import io.cortexkit.alfonso.bridge.flat.DockCommand as FlatDockCommand
 import io.cortexkit.alfonso.bridge.flat.Field as FlatField
 import io.cortexkit.alfonso.bridge.flat.FileField as FlatFileField
@@ -138,6 +141,8 @@ import io.cortexkit.alfonso.bridge.flat.LinkIn as FlatLinkIn
 import io.cortexkit.alfonso.bridge.flat.LinkInVariant as FlatLinkInVariant
 import io.cortexkit.alfonso.bridge.flat.OnAccount as FlatOnAccount
 import io.cortexkit.alfonso.bridge.flat.OnAccountVariant as FlatOnAccountVariant
+import io.cortexkit.alfonso.bridge.flat.OnAdding as FlatOnAdding
+import io.cortexkit.alfonso.bridge.flat.OnAddingVariant as FlatOnAddingVariant
 import io.cortexkit.alfonso.bridge.flat.OnApproval as FlatOnApproval
 import io.cortexkit.alfonso.bridge.flat.OnApprovalVariant as FlatOnApprovalVariant
 import io.cortexkit.alfonso.bridge.flat.OnCall as FlatOnCall
@@ -256,6 +261,7 @@ internal class CoreUpReader(private val all: UpReader) {
     private val kindAccountAccountWhat = FlatOnAccount()
     private val kindAddFileAddFileField = FlatFileField()
     private val kindAddFileFile = FlatInFilesFile()
+    private val kindAddingOnAdding = FlatOnAdding()
     private val kindAnswerAnswer = FlatAnswer()
     private val kindCallCall = FlatCallNumber()
     private val kindCallCallWhat = FlatOnCall()
@@ -287,6 +293,7 @@ internal class CoreUpReader(private val all: UpReader) {
     private val linkInChatChat = FlatInDocumentsChat()
     private val onAccountCancelDeletionDeletion = FlatInDevicesCardId()
     private val onAccountDeleteWhat = FlatOnDeleting()
+    private val onAddingOpenCountries = FlatCountry()
     private val onApprovalAllowAllow = FlatInApprovalAllow()
     private val onApprovalSendTap = FlatInApprovalTap()
     private val onApprovalTapTap = FlatInApprovalTap()
@@ -668,6 +675,7 @@ internal class CoreUpReader(private val all: UpReader) {
         FlatKindVariant.RemovePhone -> Kind.RemovePhone(review = from.review())
         FlatKindVariant.Unpair -> Kind.Unpair(step = onLeaving(from.step(kindUnpairStep)))
         FlatKindVariant.Removing -> Kind.Removing(onRemoval = onRemoval(from.onRemoval(kindRemovingOnRemoval)))
+        FlatKindVariant.Adding -> Kind.Adding(onAdding = onAdding(from.onAdding(kindAddingOnAdding)))
         FlatKindVariant.Feature -> Kind.Feature(what = all.bytes.onFeature(from.featureWhat(kindFeatureFeatureWhat)))
         FlatKindVariant.KeysAgain -> Kind.KeysAgain
         FlatKindVariant.SendWhatWaits -> Kind.SendWhatWaits
@@ -921,6 +929,7 @@ internal class CoreUpReader(private val all: UpReader) {
 
     fun onAccount(from: FlatOnAccount): OnAccount = when (val variant = from.variant()) {
         FlatOnAccountVariant.AlertTapped -> OnAccount.AlertTapped
+        FlatOnAccountVariant.AdditionTapped -> OnAccount.AdditionTapped
         FlatOnAccountVariant.LookAgain -> OnAccount.LookAgain
         FlatOnAccountVariant.SetUp -> OnAccount.SetUp
         FlatOnAccountVariant.LeaveSetUp -> OnAccount.LeaveSetUp
@@ -1076,6 +1085,26 @@ internal class CoreUpReader(private val all: UpReader) {
         else -> throw BadBytes("OnRemoval $variant")
     }
 
+    fun onAdding(from: FlatOnAdding): OnAdding = when (val variant = from.variant()) {
+        FlatOnAddingVariant.Open -> OnAdding.Open(
+            camera = from.camera(),
+            countries = list(from.countriesLength()) { country(from.countries(onAddingOpenCountries, it)) },
+        )
+        FlatOnAddingVariant.OpenPending -> OnAdding.OpenPending(life = from.life())
+        FlatOnAddingVariant.Shown -> OnAdding.Shown(life = from.life(), removalDrawn = from.removalDrawn())
+        FlatOnAddingVariant.Scanned -> OnAdding.Scanned(life = from.life(), text = SecretOfJoin(from.text()))
+        FlatOnAddingVariant.Typed -> OnAdding.Typed(life = from.life(), text = SecretOfJoin(from.text()))
+        FlatOnAddingVariant.Camera -> OnAdding.Camera(life = from.life(), allowed = from.allowed())
+        FlatOnAddingVariant.Press -> OnAdding.Press(life = from.life(), button = from.button())
+        FlatOnAddingVariant.Close -> OnAdding.Close(life = from.life())
+        else -> throw BadBytes("OnAdding $variant")
+    }
+
+    fun country(from: FlatCountry): Country = Country(
+        code = from.code(),
+        name = from.name(),
+    )
+
     fun answer(from: FlatAnswer): Answer = when (val variant = from.variant()) {
         FlatAnswerVariant.Key -> Answer.Key(key = bytes(from.keyAsByteBuffer()))
         FlatAnswerVariant.Failed -> Answer.Failed
@@ -1153,6 +1182,7 @@ internal class CoreUpReader(private val all: UpReader) {
         FlatSignalVariant.LocalNetwork -> Signal.LocalNetwork(isAllowed = from.isAllowed())
         FlatSignalVariant.Alerts -> Signal.Alerts(how = alertsAre(from.how(signalAlertsHow)))
         FlatSignalVariant.AccountAlert -> Signal.AccountAlert
+        FlatSignalVariant.AdditionAlert -> Signal.AdditionAlert
         FlatSignalVariant.ReviewAlert -> Signal.ReviewAlert(review = ReviewIdOfNotes(from.review()))
         FlatSignalVariant.WorkEnds -> Signal.WorkEnds
         FlatSignalVariant.LowMemory -> Signal.LowMemory

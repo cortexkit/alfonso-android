@@ -257,6 +257,7 @@ impl Work {
         self.closes_leaving();
         if phone {
             self.removal_gives_way(now);
+            self.adding_account_gone(now);
         }
         self.leaving = Some(LeavingNow {
             pairing,
@@ -365,6 +366,7 @@ impl Work {
             }
         };
         let whereabouts = self.whereabouts_without(&what);
+        let addition = rest.addition.clone();
         let lost = self.would_be_lost(&what, rest, &whereabouts);
         let Some(leaving) = &mut self.leaving else {
             return;
@@ -383,10 +385,14 @@ impl Work {
                     .pairing
                     .clone()
                     .expect("only a paired computer can be removed");
+                // Without this the computer would still join the account, although the person has just removed it.
+                let wish =
+                    self.wish_for(&phone_store::computer_key(pairing.computer), addition, now);
                 self.job(Job::Unpair(
                     pairing,
                     whereabouts,
                     self.back_jobs.departs_enabled(),
+                    wish,
                 ));
             }
             Looks::Unpair => self.reply_to(reply, End::Refused(Refused::Changed)),
@@ -720,6 +726,9 @@ impl Work {
     /// known one when it's paired again. It then tells who is still paired.
     pub(crate) fn was_unpaired(&mut self, unpaired: Result<Unpaired, Error>, now: Time) {
         let reply = self.leaving.as_mut().and_then(|its| its.reply.take());
+        if unpaired.is_err() {
+            self.wish_was_stored(false, now);
+        }
         match unpaired {
             Ok(Unpaired {
                 membership,
@@ -735,6 +744,7 @@ impl Work {
                 }
                 self.leaving = None;
                 self.reply_to(reply, End::Done);
+                self.wish_was_stored(true, now);
                 if self.has_driver() {
                     self.order(Order::MembersChanged);
                 } else {
@@ -817,6 +827,8 @@ impl Work {
             return;
         }
         self.removal_is_over(now);
+        self.adding_account_gone(now);
+        self.notices_end();
         self.shared.revoke_content_reports();
         self.note(Note::SignsOut(why));
         let open = self.still_open();
@@ -894,7 +906,14 @@ impl Work {
             .doing
             .as_ref()
             .map_or_else(Vec::new, crate::doing::Doing::answers_on_their_way);
-        self.job(Job::LookAtTheRest(self.leaving_read, answers));
+        let what = self.leaving.as_ref().map(|sheet| &sheet.facts.what);
+        let computer = match what {
+            Some(Leaves::Computer(key)) => Some(key.clone()),
+            _ => None,
+        };
+        let account = self.approval_account().map(str::to_owned);
+        let computer = account.zip(computer);
+        self.job(Job::LookAtTheRest(self.leaving_read, answers, computer));
     }
 
     /// The driver is gone. That's an accident unless it was dropped.

@@ -4,6 +4,7 @@
   "alfonso-diagram-jni"
  ],
  "crates": [
+  "add-computer-page 0.57.0",
   "adler2 2.0.1",
   "aead 0.5.2",
   "aead 0.6.1",
@@ -69,6 +70,7 @@
   "core-foundation 0.10.1",
   "core-foundation 0.9.4",
   "core-foundation-sys 0.8.7",
+  "cortexkit-add-computer 0.1.1",
   "cortexkit-agent-identity 0.2.0",
   "cortexkit-avatar 0.4.4",
   "cortexkit-avatar-abstract 0.4.0",
@@ -85,8 +87,8 @@
   "cortexkit-avatar-tables 0.1.0",
   "cortexkit-avatar-wild-plus 0.4.0",
   "cortexkit-causes 0.1.3",
-  "cortexkit-fed-client 0.25.2",
-  "cortexkit-fed-core 0.19.2",
+  "cortexkit-fed-client 0.26.0",
+  "cortexkit-fed-core 0.20.0",
   "cortexkit-fleet-records 0.2.7",
   "cortexkit-lease 0.1.16",
   "cortexkit-occipital-blocks 0.1.1",
@@ -444,7 +446,7 @@
   "zlib-rs 0.6.10",
   "zmij 1.0.23"
  ],
- "sums of the crates": "910b7870ef59306b56047889d5024de8f570ff2c9c7148587cbe1c6097006d51",
+ "sums of the crates": "086f3fb0089378d668e1b81df398d620b0439658e68439e10b4e7b6e874123e6",
  "Android's libraries": [
   "androidx.activity:activity:1.13.1",
   "androidx.activity:activity-compose:1.13.1",
@@ -642,7 +644,7 @@
   "design/licenses/Lucide-ISC.txt": "3c57143f22dac950efebf84002e360bba5458c7b90fe583b0667aaaef1a7256e",
   "design/licenses/models.dev-MIT.txt": "dc2dc41c9fea2fd3c41c21c6f484844cab367800b88ff24781f980ad3a9d160a"
  },
- "page": "adb67de39433435ebaf70e68107e4fbf0050fe2d26b9f9f98f636795e6869f8e",
+ "page": "fde0d61475ad45a083f4d8015d4f9f50f87cadbe8c80292c94b6e531a3ed728e",
  "parts": {
   "io.github.webrtc-sdk:android": "bf8ecc1743437161a291d5dfc44c97dfa8740335c263e358c9031f41fad88603"
  }

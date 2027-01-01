@@ -8,6 +8,8 @@
 //! only what isn't there: how it's done, and where this store goes further.
 
 mod account;
+mod added_pairing;
+mod adding;
 mod alert_keys;
 mod approvals;
 mod bindings;
@@ -18,6 +20,7 @@ mod departures;
 #[cfg(feature = "fakes")]
 mod fakes;
 mod invented;
+mod noticed;
 mod pairing;
 mod proof_keys;
 mod registry;
@@ -39,11 +42,15 @@ use crate::error::Error;
 use crate::sent::Sent;
 use account::UnsavedRenewal;
 
+pub use added_pairing::{AddPin, WatchedAddition};
+pub(crate) use adding::AddRunRow;
+pub use adding::{AddRunOutcome, AddRunStart, AddWrite, CurrentAdd};
 pub use approvals::{SeenNotice, TapKey};
 pub use bindings::{ExactPairing, PairingBinding};
 pub(crate) use computers::read_members;
 pub use computers::{Membership, SavedComputer, computer_key, public_key};
 pub use departures::ExplicitRemoval;
+pub use noticed::{NoticedAdditions, SealedAddition};
 pub use proof_keys::{ProofKey, Standing};
 pub(crate) use reservations::LiveDepartures;
 pub use reservations::{

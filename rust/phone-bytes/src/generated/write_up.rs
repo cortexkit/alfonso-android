@@ -830,6 +830,10 @@ pub(crate) fn kind<'a>(to: &mut To<'a>, from: &phone_core::Kind) -> WIPOffset<fl
             args.variant = flat::KindVariant::Removing;
             args.on_removal = Some(on_removal(to, its_on_removal));
         }
+        phone_core::Kind::Adding(its_on_adding) => {
+            args.variant = flat::KindVariant::Adding;
+            args.on_adding = Some(on_adding(to, its_on_adding));
+        }
         phone_core::Kind::Feature(its_what) => {
             args.variant = flat::KindVariant::Feature;
             args.feature_what = {
@@ -2320,6 +2324,9 @@ pub(crate) fn on_account<'a>(
         phone_core::OnAccount::AlertTapped => {
             args.variant = flat::OnAccountVariant::AlertTapped;
         }
+        phone_core::OnAccount::AdditionTapped => {
+            args.variant = flat::OnAccountVariant::AdditionTapped;
+        }
         phone_core::OnAccount::LookAgain => {
             args.variant = flat::OnAccountVariant::LookAgain;
         }
@@ -2844,6 +2851,91 @@ pub(crate) fn on_removal<'a>(
         }
     }
     flat::OnRemoval::create(to, &args)
+}
+
+pub(crate) fn on_adding<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::OnAdding,
+) -> WIPOffset<flat::OnAdding<'a>> {
+    let mut args = flat::OnAddingArgs::default();
+    match from {
+        phone_core::OnAdding::Open {
+            camera: its_camera,
+            countries: its_countries,
+        } => {
+            args.variant = flat::OnAddingVariant::Open;
+            args.camera = *its_camera;
+            args.countries = if its_countries.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_countries.iter(), |to, it| country(to, it)))
+            };
+        }
+        phone_core::OnAdding::OpenPending { life: its_life } => {
+            args.variant = flat::OnAddingVariant::OpenPending;
+            args.life = *its_life;
+        }
+        phone_core::OnAdding::Shown {
+            life: its_life,
+            removal_drawn: its_removal_drawn,
+        } => {
+            args.variant = flat::OnAddingVariant::Shown;
+            args.life = *its_life;
+            args.removal_drawn = *its_removal_drawn;
+        }
+        phone_core::OnAdding::Scanned {
+            life: its_life,
+            text: its_text,
+        } => {
+            args.variant = flat::OnAddingVariant::Scanned;
+            args.life = *its_life;
+            args.text = Some(to.create_string(its_text.expose()));
+        }
+        phone_core::OnAdding::Typed {
+            life: its_life,
+            text: its_text,
+        } => {
+            args.variant = flat::OnAddingVariant::Typed;
+            args.life = *its_life;
+            args.text = Some(to.create_string(its_text.expose()));
+        }
+        phone_core::OnAdding::Camera {
+            life: its_life,
+            allowed: its_allowed,
+        } => {
+            args.variant = flat::OnAddingVariant::Camera;
+            args.life = *its_life;
+            args.allowed = *its_allowed;
+        }
+        phone_core::OnAdding::Press {
+            life: its_life,
+            button: its_button,
+        } => {
+            args.variant = flat::OnAddingVariant::Press;
+            args.life = *its_life;
+            args.button = *its_button;
+        }
+        phone_core::OnAdding::Close { life: its_life } => {
+            args.variant = flat::OnAddingVariant::Close;
+            args.life = *its_life;
+        }
+    }
+    flat::OnAdding::create(to, &args)
+}
+
+pub(crate) fn country<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::Country,
+) -> WIPOffset<flat::Country<'a>> {
+    let phone_core::Country {
+        code: its_code,
+        name: its_name,
+    } = from;
+    let args = flat::CountryArgs {
+        code: Some(to.create_string(its_code)),
+        name: Some(to.create_string(its_name)),
+    };
+    flat::Country::create(to, &args)
 }
 
 pub(crate) fn on_feature<'a>(
@@ -5102,6 +5194,9 @@ pub(crate) fn signal<'a>(
         }
         phone_core::Signal::AccountAlert => {
             args.variant = flat::SignalVariant::AccountAlert;
+        }
+        phone_core::Signal::AdditionAlert => {
+            args.variant = flat::SignalVariant::AdditionAlert;
         }
         phone_core::Signal::ReviewAlert(its_review) => {
             args.variant = flat::SignalVariant::ReviewAlert;

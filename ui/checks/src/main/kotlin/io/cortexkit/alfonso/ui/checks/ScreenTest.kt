@@ -69,6 +69,37 @@ abstract class ScreenTest {
         if (wrong.isNotEmpty()) fail(wrong.joinToString("\n\n"))
     }
 
+    /** Compares a screen in another language than English with a picture of its own, for a page on which the length of the words matters. */
+    protected fun looksInLanguage(name: String, language: String, on: List<Display> = listOf(Display.Light), content: @Composable () -> Unit) {
+        if (Kept.language != null) return
+        val wrong = on.mapNotNull { display -> look("$name-$language${display.suffix}", display, NOTHING, content, "$language-") }
+        if (wrong.isNotEmpty()) fail(wrong.joinToString("\n\n"))
+    }
+
+    /**
+     * Compares the steps of one screen with a single picture that has them beside each other. The screen stays open from one to the next, so the picture also
+     * shows what it keeps.
+     *
+     * @param steps changes the screen, once before each part of the picture.
+     */
+    protected fun looksBesideEachOther(name: String, steps: List<() -> Unit>, display: Display = Display.Light, content: @Composable () -> Unit) {
+        if (Kept.language != null) return
+        var wrong: String? = null
+        screen(content, display) {
+            val all = steps.map { step ->
+                runOnUiThread(step)
+                waitForIdle()
+                mainClock.advanceTimeBy(1_000)
+                waitForIdle()
+                val owner = checkNotNull(onRoot().fetchSemanticsNode().root).semanticsOwner
+                runOnUiThread { drawn(checkNotNull(activity)) to Says(owner) }
+            }
+            val differs = Kept.compare(name, Picture.beside(all.map { it.first }), all.joinToString("\n") { it.second.text })
+            wrong = (all.flatMap { it.second.wrong }.map { "$name: $it" } + listOfNotNull(differs)).joinToString("\n").ifEmpty { null }
+        }
+        wrong?.let(::fail)
+    }
+
     /** Reveals a place that may be farther down in another language, so each picture scrolls in the language it is drawn in. */
     protected fun looksAfterScroll(
         name: String, display: Display, scroll: AndroidComposeUiTest<ComponentActivity>.() -> Unit, content: @Composable () -> Unit,
@@ -261,9 +292,9 @@ abstract class ScreenTest {
     /** The same moment on the clock that runs since the phone was started. */
     protected val steady get() = STEADY
 
-    private fun look(name: String, display: Display, before: AndroidComposeUiTest<ComponentActivity>.() -> Unit, content: @Composable () -> Unit): String? {
+    private fun look(name: String, display: Display, before: AndroidComposeUiTest<ComponentActivity>.() -> Unit, content: @Composable () -> Unit, language: String = ""): String? {
         var wrong: String? = null
-        screen(content, display) {
+        screen(content, display, language = language) {
             before()
             // A sheet has come up and stands.
             mainClock.advanceTimeBy(1_000)

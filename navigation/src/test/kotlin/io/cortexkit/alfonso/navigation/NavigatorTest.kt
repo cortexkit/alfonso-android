@@ -1,5 +1,10 @@
 package io.cortexkit.alfonso.navigation
 
+import io.cortexkit.alfonso.bridge.AddingFacts
+import io.cortexkit.alfonso.bridge.AddingPage
+import io.cortexkit.alfonso.bridge.addcomputerpage.Ground
+import io.cortexkit.alfonso.bridge.addcomputerpage.PageWords
+import io.cortexkit.alfonso.bridge.addcomputerpage.Title
 import io.cortexkit.alfonso.bridge.AllTold
 import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.ApprovalId
@@ -76,7 +81,7 @@ class NavigatorTest {
     private val approval = Destination.Approval(ComputerKey("k"), ApprovalId("el_1"))
 
     private fun app(stage: Stage = Stage.Ready, joining: JoinPage? = null, leaving: LeavingFacts? = null) = AppFacts(
-        stage, computers = emptyList(), storageFull = false, lost = null, joining = joining, offersDemo = false, leaving = leaving, removal = noRemoval,
+        stage, computers = emptyList(), storageFull = false, lost = null, joining = joining, offersDemo = false, leaving = leaving, removal = noRemoval, adding = AddingFacts(false, null, null, emptyList(), emptyList(), null),
         accountTrouble = null,
         signedOut = null, alertsCantReach = false, untold = emptyList(), waits = null, departureWork = null, settled = emptyList(), done = emptyList(),
         told = AllTold(technical = null, asks = emptyList(), personas = emptyList()), ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = emptyList(),
@@ -85,6 +90,11 @@ class NavigatorTest {
     private fun isReady() = navigator.stands(app(), isAsked = false)
 
     /** The sheet with which a computer is removed from the account. Only the core can say which one it is, so this goes around the locked door. */
+    private val addsComputer = AddingPage(
+        life = 1, Title.AddAComputer, Ground.Usual, field = null,
+        PageWords(Sentence(Language.English, emptyList()), null, emptyList(), null, emptyList(), emptyList(), null, null, null), later = null, marks = emptyList(), main = null, second = null, waitsToBeDrawn = false,
+    )
+
     private fun aRemoval(): RemovalSheet {
         fun made(of: Class<*>, vararg by: Any) = of.declaredConstructors.first { it.parameterCount == by.size }.newInstance(*by)
         val words = Sentence(Language.English, listOf(Piece.Words("Close")))
@@ -210,7 +220,7 @@ class NavigatorTest {
         val notYet = listOf(
             null, app(Stage.Starting), app(Stage.CantOpen(Closed.Keys, leaves = null)), app(Stage.SignedOut), app(Stage.NoComputer),
             app(joining = JoinPage.NoComputer(afterAll = false)), app(leaving = LeavingFacts(Leaves.Phone, lost, LeavingStep.Asks, anyway = null)),
-            app().copy(removal = noRemoval.copy(page = aRemoval())),
+            app().copy(removal = noRemoval.copy(page = aRemoval())), app().copy(adding = AddingFacts(true, addsComputer, null, emptyList(), emptyList(), null)),
         )
         navigator.fromOutside("1", Target.Page(question))
         for (facts in notYet) {

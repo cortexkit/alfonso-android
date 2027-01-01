@@ -209,6 +209,9 @@ pub(super) fn unpair(
     hires::forget(transaction, &its)?;
     features::forget(transaction, &its)?;
     calls::forget(transaction, &its)?;
+    if let Some(addition) = &words.addition {
+        addition.write(transaction)?;
+    }
     Ok(freed)
 }
 

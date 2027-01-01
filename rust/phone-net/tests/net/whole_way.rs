@@ -394,6 +394,7 @@ impl App {
                     }
                     other @ (Ask::Check { .. }
                     | Ask::CheckFor(_)
+                    | Ask::CheckAdding(_)
                     | Ask::ForAFeature(_)
                     | Ask::CheckToRun(_)
                     | Ask::MakeSmaller(_)) => {
@@ -433,6 +434,7 @@ impl App {
             | Given::Alert { .. }
             | Given::TakeBack(_)
             | Given::GoTo(_)
+            | Given::AddingPlace { .. }
             | Given::Opens { .. }
             | Given::Nothing
             | Given::Closed => {}

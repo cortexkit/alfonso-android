@@ -203,6 +203,8 @@ impl Driver for AtOnce {
             | Order::CloseWatch(_)
             | Order::ForgetReading(_)
             | Order::ForgetLook(_)
+            // This driver has no service that could say what other devices have added.
+            | Order::Adding(_)
             | Order::WithdrawChange(_) => {}
             Order::Change { .. }
             | Order::Proof { .. }
@@ -724,6 +726,9 @@ fn a_day_in_the_back_is_neither_answered_nor_counted_and_wakes_nobody() {
     }
     let id = test.command(handle, Kind::KeysAgain);
     test.end_of(handle, id);
+
+    // The end of a command is told within a turn, and only the end of that turn counts it.
+    test.takes_turns(handle);
 
     let waiting = test.waiting(handle);
     let (turns, sleeps) = (test.look(handle).turns, test.clock.sleeps());

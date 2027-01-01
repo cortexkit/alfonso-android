@@ -25,6 +25,8 @@ fn child() {
         "start over" => library::starting_over::child(&folder),
         "full at the start" => full::child_at_the_start(&folder),
         "checklist migration" => versions::interrupt_checklist_upgrade(&folder),
+        "add write" => library::adding::write_in_child(&folder),
+        "add migration" => library::adding::interrupt_migration(&folder),
         role => panic!("no such role: {role}"),
     }
 }

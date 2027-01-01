@@ -567,6 +567,7 @@ pub(crate) enum AskedFor {
     LeavingSignature(u64),
     /// The same, so that the account lets another computer go.
     RemovalSignature(Correlation),
+    Adding(crate::AddingTicket),
 }
 
 impl AskedFor {
@@ -582,6 +583,7 @@ impl AskedFor {
                 | Self::Approval(_)
                 | Self::LeavingSignature(_)
                 | Self::RemovalSignature(_)
+                | Self::Adding(_)
         )
     }
 }

@@ -2972,6 +2972,9 @@ pub(crate) fn kind(from: flat::Kind<'_>) -> Result<phone_core::Kind, Malformed> 
         flat::KindVariant::Removing => {
             phone_core::Kind::Removing(on_removal(from.on_removal().ok_or(Malformed)?)?)
         }
+        flat::KindVariant::Adding => {
+            phone_core::Kind::Adding(on_adding(from.on_adding().ok_or(Malformed)?)?)
+        }
         flat::KindVariant::Feature => phone_core::Kind::Feature(
             (on_feature(from.feature_what().ok_or(Malformed)?)?).into_core(),
         ),
@@ -3918,6 +3921,7 @@ pub(crate) fn in_changes_revoke(
 pub(crate) fn on_account(from: flat::OnAccount<'_>) -> Result<phone_core::OnAccount, Malformed> {
     Ok(match from.variant() {
         flat::OnAccountVariant::AlertTapped => phone_core::OnAccount::AlertTapped,
+        flat::OnAccountVariant::AdditionTapped => phone_core::OnAccount::AdditionTapped,
         flat::OnAccountVariant::LookAgain => phone_core::OnAccount::LookAgain,
         flat::OnAccountVariant::SetUp => phone_core::OnAccount::SetUp,
         flat::OnAccountVariant::LeaveSetUp => phone_core::OnAccount::LeaveSetUp,
@@ -4248,6 +4252,53 @@ pub(crate) fn on_removal(from: flat::OnRemoval<'_>) -> Result<phone_core::OnRemo
         ),
         flat::OnRemovalVariant::List => phone_core::OnRemoval::List(from.number()),
         _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn on_adding(from: flat::OnAdding<'_>) -> Result<phone_core::OnAdding, Malformed> {
+    Ok(match from.variant() {
+        flat::OnAddingVariant::Open => phone_core::OnAdding::Open {
+            camera: from.camera(),
+            countries: match from.countries() {
+                Some(it) => it
+                    .iter()
+                    .map(|it| Ok(country(it)?))
+                    .collect::<Result<_, Malformed>>()?,
+                None => Default::default(),
+            },
+        },
+        flat::OnAddingVariant::OpenPending => {
+            phone_core::OnAdding::OpenPending { life: from.life() }
+        }
+        flat::OnAddingVariant::Shown => phone_core::OnAdding::Shown {
+            life: from.life(),
+            removal_drawn: from.removal_drawn(),
+        },
+        flat::OnAddingVariant::Scanned => phone_core::OnAdding::Scanned {
+            life: from.life(),
+            text: phone_join::Secret::new(from.text().ok_or(Malformed)?),
+        },
+        flat::OnAddingVariant::Typed => phone_core::OnAdding::Typed {
+            life: from.life(),
+            text: phone_join::Secret::new(from.text().ok_or(Malformed)?),
+        },
+        flat::OnAddingVariant::Camera => phone_core::OnAdding::Camera {
+            life: from.life(),
+            allowed: from.allowed(),
+        },
+        flat::OnAddingVariant::Press => phone_core::OnAdding::Press {
+            life: from.life(),
+            button: from.button(),
+        },
+        flat::OnAddingVariant::Close => phone_core::OnAdding::Close { life: from.life() },
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn country(from: flat::Country<'_>) -> Result<phone_core::Country, Malformed> {
+    Ok(phone_core::Country {
+        code: from.code().into(),
+        name: from.name().into(),
     })
 }
 
@@ -5764,6 +5815,7 @@ pub(crate) fn signal(from: flat::Signal<'_>) -> Result<phone_core::Signal, Malfo
             phone_core::Signal::Alerts(alerts_are(from.how().ok_or(Malformed)?)?)
         }
         flat::SignalVariant::AccountAlert => phone_core::Signal::AccountAlert,
+        flat::SignalVariant::AdditionAlert => phone_core::Signal::AdditionAlert,
         flat::SignalVariant::ReviewAlert => {
             phone_core::Signal::ReviewAlert(from.review().ok_or(Malformed)?.into())
         }

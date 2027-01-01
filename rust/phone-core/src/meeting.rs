@@ -1004,6 +1004,7 @@ impl Meeting {
             | Report::PairingWith(..)
             | Report::AccountComputers(_)
             | Report::OwnName(_)
+            | Report::Adding(_)
             | Report::LeavePrepared(..)
             | Report::LeavingToSign(..)
             | Report::Chat(_)

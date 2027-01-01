@@ -354,6 +354,7 @@ impl App {
                     // The test looks at it and answers.
                     ask @ (Ask::Check { .. }
                     | Ask::CheckFor(_)
+                    | Ask::CheckAdding(_)
                     | Ask::ForAFeature(_)
                     | Ask::CheckToRun(_)
                     | Ask::SignIn(_)) => {
@@ -432,6 +433,7 @@ impl App {
             | Given::Call(_) => {}
             Given::Show(place) => panic!("nobody has tapped an alert: {place:?}"),
             Given::GoTo(place) => panic!("no page beside the core is there: {place:?}"),
+            Given::AddingPlace { .. } => panic!("the demo never offers additions"),
             Given::Opens { feature, what } => {
                 self.command(None, Kind::Feature(OnFeature::Open { feature, what }));
             }

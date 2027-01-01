@@ -192,7 +192,8 @@ pub struct World {
     pub refuses_phone: BTreeMap<At, phone_core::Away>,
     pub delay: Millis,
 
-    core: Option<Stepped>,
+    /// On the heap: a test that has two worlds would fill the stack of its thread with them.
+    core: Option<Box<Stepped>>,
     /// The pages that the core doesn't know. None, unless a test sets it before the app is opened.
     pub features: MakeFeatures,
     turns: u64,
@@ -266,6 +267,7 @@ pub struct World {
     pub departures: Departures,
     /// Removing a lost computer from the account.
     pub removals: crate::removals::Removals,
+    pub adding: crate::adding::Adding,
     /// The version of the app, as each driver was told it.
     pub versions: Vec<String>,
     /// Android has stopped the app: no thread runs.
@@ -445,6 +447,7 @@ impl World {
             networks: Vec::new(),
             departures: Departures::default(),
             removals: Default::default(),
+            adding: Default::default(),
             versions: Vec::new(),
             stopped: false,
             agenda: BTreeMap::new(),
@@ -573,7 +576,10 @@ impl World {
             removes_computers: self.removals.is_on,
         };
         self.awake_since = self.now();
-        let core = Stepped::open(config, outside, self.brush.clone());
+        let mut core = Box::new(Stepped::open(config, outside, self.brush.clone()));
+        if self.adding.enabled {
+            core.enable_adding();
+        }
         for command in self.screens.meet_a_new_core() {
             core.command(command);
         }
@@ -1364,7 +1370,7 @@ impl World {
             self.settle();
             let happening = self.agenda.keys().next().map(|(at, _)| *at);
             let core = self.core.as_ref().filter(|_| !self.stopped);
-            let timer = core.and_then(Stepped::wake_at);
+            let timer = core.and_then(|core| core.wake_at());
             let asks = self.is_asked && self.front && core.is_some();
             let asks_at = asks.then(|| self.asks_at.max(self.now()));
             let next = happening.into_iter().chain(timer).chain(asks_at).min();
@@ -2031,6 +2037,7 @@ impl World {
                 | Order::MembersChanged) => self.entrance_takes(order),
                 Order::Devices(action) => self.asks_the_account(action),
                 Order::Removing(order) => self.removal_takes(order),
+                Order::Adding(order) => self.adding_takes(order),
                 Order::Deleting(action) => self.asks_to_delete(action),
                 Order::Route(address) => self.routes(address),
                 Order::Network { addresses, proxy } => self.networks.push((addresses, proxy)),

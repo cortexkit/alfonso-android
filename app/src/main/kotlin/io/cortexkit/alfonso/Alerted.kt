@@ -23,6 +23,8 @@ import io.cortexkit.alfonso.navigation.Target as Outside
 internal fun Navigator.goesTo(ticket: Ticket, alert: Target, core: Sends) {
     val before = where.value
     if (!fromOutside(ticket, placeOf(alert))) return
+    // The core reads the account's list now. If exactly one addition is on it, its card comes over the bell.
+    if (alert == Target.Additions) core.send(Kind.Account(OnAccount.AdditionTapped))
     // The page for it tells the core of the tap when it's opened. When it was there already, nothing is opened, and it's a new alert all the same.
     if (alert == Target.Account && !isWaiting(ticket) && where.value == before) {
         when (before.above.lastOrNull()) {
@@ -60,7 +62,8 @@ internal fun placeOf(alert: Target): Outside? = when (alert) {
     Target.Account -> Outside.Page(Destination.Arrived)
     is Target.Notice -> Outside.Notices(NoticeKey(alert.computer, alert.id))
     Target.Notices -> Outside.Notices(null)
-    Target.Bell -> Outside.Bell
+    // Its words outside could be anybody's, so only the account's own list says what was added.
+    Target.Bell, Target.Additions -> Outside.Bell
 }
 
 /**

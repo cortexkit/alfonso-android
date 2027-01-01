@@ -27,7 +27,8 @@ else
     [[ "$1" =~ ^[0-9a-f]{7,40}$ ]] || { echo "$from has no tag $1, and it's neither a commit nor a folder" >&2; exit 1; }
     commit="$(git -C "$from" rev-parse --verify "$1^{commit}")"
   }
-  git -C "$from" archive "$commit" demo-world | tar -xf - -C "$work"
+  # With the time of now: Cargo looks at that to see whether it has to pack the files again.
+  git -C "$from" archive "$commit" demo-world | tar -xmf - -C "$work"
   what="$1 at $commit"
 fi
 # A link could lead to something that no digest was made of.

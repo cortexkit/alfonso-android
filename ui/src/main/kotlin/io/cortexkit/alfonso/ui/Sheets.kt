@@ -324,14 +324,15 @@ fun FullSheet(
  * @param foot the buttons, which stay in sight below the list, unless the window [isLow][SheetRoom.isLow]. A sheet with one of them that closes it needs
  *   no [actions].
  * @param watches hears when a piece of the list was read to its end, as on a [Page].
+ * @param isHeld something is under way that nobody may cut off by closing the sheet. Then neither a finger nor "back" does it.
  * @param isUnkept whether the form has changes it would lose on close. Give list fields `isKept = true`, because they don't all stay composed.
  */
 @Composable
 fun ListSheet(
     onClose: () -> Unit, title: Words, actions: (@Composable (close: () -> Unit) -> Unit)? = null, state: PageState = rememberPage(), above: (@Composable () -> Unit)? = null,
     isAboutOne: Boolean = false, top: (@Composable (close: () -> Unit) -> Unit)? = null, foot: (@Composable ColumnScope.() -> Unit)? = null, watches: Watched? = null,
-    start: (@Composable () -> Unit)? = null, onBack: (() -> Unit)? = null, isUnkept: () -> Boolean = { false }, content: PageScope.() -> Unit,
-) = Rising(onClose, title, isHeld = false, isFull = true, onBack = onBack, isUnkept = isUnkept) { over, close ->
+    start: (@Composable () -> Unit)? = null, onBack: (() -> Unit)? = null, isUnkept: () -> Boolean = { false }, isHeld: Boolean = false, content: PageScope.() -> Unit,
+) = Rising(onClose, title, isHeld, isFull = true, onBack = onBack, isUnkept = isUnkept) { over, close ->
     val texts = LocalLook.current.texts
     val list = state.list
     val overlays = LocalOverlays.current

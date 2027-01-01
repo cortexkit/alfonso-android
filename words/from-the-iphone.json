@@ -4949,6 +4949,7 @@
   {"key": "recovery_left_behind_unnamed", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "alert_app", "file": null, "iphone": null, "same": false, "why": "only the name of the app"},
   {"key": "alert_security", "file": null, "iphone": null, "same": false, "why": "Android has one more kind of alert"},
+  {"key": "alert_computer_added", "file": null, "iphone": null, "same": false, "why": "Android writes its alerts out of sentences of its own"},
   {"key": "alert_decision", "file": null, "iphone": null, "same": false, "why": "Android writes its alerts out of sentences of its own"},
   {"key": "alert_update", "file": null, "iphone": null, "same": false, "why": "Android writes its alerts out of sentences of its own"},
   {"key": "alert_mention", "file": null, "iphone": null, "same": false, "why": "Android writes its alerts out of sentences of its own"},

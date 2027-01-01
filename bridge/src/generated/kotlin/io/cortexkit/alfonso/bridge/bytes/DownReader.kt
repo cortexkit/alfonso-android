@@ -13,6 +13,9 @@ import io.cortexkit.alfonso.bridge.flat.InDocumentsStored as FlatInDocumentsStor
 import io.cortexkit.alfonso.bridge.flat.View as FlatView
 
 internal class DownReader() {
+    private var cachedAddcomputerpage: AddcomputerpageReader? = null
+    internal val addcomputerpage: AddcomputerpageReader
+        get() = cachedAddcomputerpage ?: AddcomputerpageReader(this).also { cachedAddcomputerpage = it }
     private var cachedAlerts: AlertsReader? = null
     internal val alerts: AlertsReader
         get() = cachedAlerts ?: AlertsReader(this).also { cachedAlerts = it }

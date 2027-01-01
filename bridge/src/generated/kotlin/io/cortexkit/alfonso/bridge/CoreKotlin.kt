@@ -328,6 +328,9 @@ internal sealed interface Signal {
     /** An alert of the account itself has come, whether or not it was shown. */
     data object AccountAlert : Signal
 
+    /** An alert that another device has added a computer has come, whether or not it was shown. */
+    data object AdditionAlert : Signal
+
     /**
      * An alert about answers to notes has come for this review, whether or not it was shown. If its document is open,
      * the answers are read at once. To open it from the alert, use [Kind.Open] with [OpenNotes.Review].
@@ -815,6 +818,11 @@ sealed class Kind {
         override fun toString() = "Removing(..)"
     }
 
+    /** An input to the add-computer sheet. It can contain a code: never record or replay it. */
+    data class Adding(val onAdding: OnAdding) : Kind() {
+        override fun toString() = "Adding(..)"
+    }
+
     /** Something about the page of a feature. */
     data class Feature(val what: OnFeature) : Kind() {
         override fun toString() = "Feature(..)"
@@ -1113,6 +1121,11 @@ internal sealed interface Ask {
         override fun toString() = "CheckFor(..)"
     }
 
+    /** Check the person for an addition without using the account's signing key. */
+    data class CheckAdding(val addingPrompt: AddingPrompt) : Ask {
+        override fun toString() = "CheckAdding(..)"
+    }
+
     /**
      * Open one of Android's own pages for the open page of a feature: a passkey, a new file, or a file that the person
      * chooses. The answer is an [Answer.ForAFeature].
@@ -1280,8 +1293,14 @@ data class SmallerPhoto(
 
 /** What a signature of the approval key is for. Android's prompt has a sentence of the app for each. */
 sealed interface Prompt {
-    /** Something about the account's devices. */
+    /**
+     * Something about the account's devices, with fixed wording. A device's own name could otherwise misrepresent what
+     * the person is approving.
+     */
     data class Account(val what: PromptFor) : Prompt
+
+    /** The addition is the exception: the remote name is quoted only in the question. */
+    data class Adding(val addingPrompt: AddingPrompt) : Prompt
 
     /**
      * The yes to a card of this kind. What it allows stands on the page behind the prompt. A card takes one prompt,
@@ -1690,6 +1709,16 @@ internal sealed interface Given {
     data class GoTo(val goTo: io.cortexkit.alfonso.bridge.GoTo) : Given
 
     /**
+     * A place the add-computer sheet leads to. When `destination` is absent, discard any pending place of that life.
+     */
+    data class AddingPlace(
+        /** The addition that requested the move. */
+        val life: Long,
+        /** Where the app goes next, if the request still stands. */
+        val destination: AddingDestination?,
+    ) : Given
+
+    /**
      * This feature wants its page opened now, over whatever is there. **Open it with a command, `OnFeature::Open`,** as
      * if the person had. It comes once.
      */
@@ -1757,4 +1786,16 @@ internal sealed interface Given {
 
     /** There's no core with this number, or it was closed. */
     data object Closed : Given
+}
+
+/** Where the app goes when the person leaves the addition sheet by one of its buttons. */
+sealed interface AddingDestination {
+    /** Permissions for this app in Android's settings. */
+    data object AndroidSettings : AddingDestination
+
+    /** The account's list of computers. */
+    data object Computers : AddingDestination
+
+    /** The page of the exact computer from the addition. */
+    data class Computer(val computer: ComputerKey) : AddingDestination
 }

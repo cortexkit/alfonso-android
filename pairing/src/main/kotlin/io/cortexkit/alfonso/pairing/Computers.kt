@@ -65,8 +65,9 @@ internal fun NoComputerPage(
     trouble: AccountTrouble?, actions: NoComputerActions?, removal: UnpairedRemoval?, camera: @Composable (Scanning) -> Unit,
 ) {
     var isAdding by rememberSaveable { mutableStateOf(false) }
+    val adds: () -> Unit = { if (actions?.canAct?.invoke() != false) actions?.adds?.invoke() ?: run { isAdding = true } }
     if (!page.afterAll) return AddComputer(
-        phone, account, unfinished, does, goes, { isAdding = false }, isFirst = !isAdding, adds = { if (actions?.canAct?.invoke() != false) isAdding = true }, signsOut = true,
+        phone, account, unfinished, does, goes, { isAdding = false }, isFirst = !isAdding, adds = adds, signsOut = true,
         trouble = trouble, noComputer = actions, removal = removal, camera = camera,
     )
     Back(does)
@@ -75,7 +76,11 @@ internal fun NoComputerPage(
     FirstComputerPage(
         say(heading.title), actions,
         foot = {
-            MainButton(say(R.string.scan_title), { if (actions?.canAct?.invoke() != false) { does(OnJoining.Close); isAdding = true } })
+            MainButton(say(R.string.scan_title), {
+                // The sheet lies over this page, which stays as long as nothing was added. The pairing by six digits takes its place.
+                if (actions?.adds != null) adds()
+                else if (actions?.canAct?.invoke() != false) { does(OnJoining.Close); isAdding = true }
+            })
             MainButton(say(R.string.leave_phone_yes), { goes(ToJoining.SignOut) }, look = ButtonLook.DangerPlain)
         },
     ) { heading.text?.let { FullWords(say(it)) } }

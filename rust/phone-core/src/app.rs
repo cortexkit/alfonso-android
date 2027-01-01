@@ -9,6 +9,7 @@ use phone_store::Error;
 use phone_views::{ComputerKey, ComputerName, NeedsKey, Reach};
 use phone_wire::parts::Part;
 
+use crate::adding::AddingFacts;
 use crate::driver::AccountTrouble;
 use crate::joining::{LeavingFacts, SignedOut, WhySignedOut};
 use crate::kotlin::{Batch, Computers, Content, Membership, View};
@@ -59,6 +60,8 @@ pub struct AppFacts {
     pub leaving: Option<LeavingFacts>,
     /// Removing a computer that the person has lost, sold or given away from their account, with the lists of the keys that it had.
     pub removal: RemovalFacts,
+    /// The offer and the sheet for adding a computer with one code.
+    pub adding: AddingFacts,
     /// Why the phone can't get a connection to its account although it still belongs to it. Nothing is thrown away for it, and
     /// a computer at home still answers. "Sign in again" is [`Kind::Leave`](crate::Kind::Leave).
     pub account_trouble: Option<AccountTrouble>,
@@ -234,6 +237,7 @@ impl AppPage {
                 offers_demo: false,
                 leaving: None,
                 removal: RemovalFacts::default(),
+                adding: AddingFacts::default(),
                 account_trouble: None,
                 signed_out: None,
                 alerts_cant_reach: false,
@@ -247,6 +251,10 @@ impl AppPage {
             taken: None,
             revision: 0,
         }
+    }
+
+    pub fn facts(&self) -> &AppFacts {
+        &self.facts
     }
 
     pub fn change(&mut self) -> &mut AppFacts {

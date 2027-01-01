@@ -262,6 +262,8 @@ pub(crate) enum Job {
     FindAlertsOfTheApproval(ApprovalKey),
     /// Say which alerts of the account itself have come before this moment.
     FindAlertsOfTheAccount(Millis),
+    /// The same about the additions of other devices.
+    FindAlertsOfAdditions(Millis),
     /// These messages have stopped for good. Make the alerts for those that nobody was told of, and say which are over.
     AlertOfStopped(Stopped),
     /// Note for the alerts which file has the finished picture of a Fonso, and which files are gone.
@@ -271,15 +273,30 @@ pub(crate) enum Job {
     /// Android doesn't have this key any more.
     KeyIsDeleted(String),
     /// Say what isn't finished: before a computer is removed, and before the phone signs out.
-    LookAtTheRest(u64, Vec<(QuestionId, CommandId)>),
+    /// For a computer also whether its addition to the account can still be taken back: the account, and the computer.
+    LookAtTheRest(
+        u64,
+        Vec<(QuestionId, CommandId)>,
+        Option<(String, ComputerKey)>,
+    ),
     /// End the pairing with this computer. The words for what is on another paired one stay.
-    Unpair(ExactPairing, Whereabouts, bool),
+    Unpair(
+        ExactPairing,
+        Whereabouts,
+        bool,
+        Option<crate::adding::AdditionWish>,
+    ),
     /// The same for one computer, with a mark of what the phone keeps for it. The answer has the same number.
     LookAtLosses(u64, ExactPairing, Vec<(QuestionId, CommandId)>),
     /// Removes this pairing, if it's still the same and holds what the mark stands for. The computer hears nothing of it.
     UnpairReviewed(ExactPairing, Whereabouts, LossMark),
     ReadChecklists(ReadRequest),
     SaveChecklists(SaveRequest),
+    Adding(
+        crate::AddingScope,
+        crate::AddingTicket,
+        crate::adding::StoreOrder,
+    ),
     /// Read what a background job could still tell removed computers.
     DepartureReadiness,
     /// Put a new, empty store in the place of this one. Everybody else who uses it has to be gone. With the reason and what was
@@ -529,6 +546,7 @@ pub(crate) enum Wish {
 
 /// What became of a job.
 pub(crate) enum Stored {
+    Adding(crate::AddingTicket, crate::adding::StoreReport),
     Opened(Result<Box<Start>, Error>),
     Unlocked(Result<Box<Unlocked>, Error>),
     /// The key is the right one, and the account can't be opened with it. The file was put aside, if that was possible.
@@ -544,6 +562,7 @@ pub(crate) enum Stored {
     /// Nobody but the record has to know it, because the person has lost nothing.
     PermissionsNotKept(Error),
     PairingBindingNotKept(Error),
+    PairingBindingKept,
     /// What became of a [`GenomeJob`], if there is anything to say.
     Genome(Option<Event>, Option<Error>),
     Started(CommandId, Result<Started, Error>),
@@ -697,6 +716,8 @@ pub(crate) struct Rest {
     pub words: Vec<WrittenWords>,
     /// How many files each draft has.
     pub files: HashMap<Field, usize>,
+    /// The request by which this phone has added the computer to the account, as long as it's watched.
+    pub addition: Option<String>,
 }
 
 /// This phone in its account.
@@ -1228,7 +1249,9 @@ impl Storing {
                 let kept = self
                     .library()
                     .and_then(|library| library.remember_pairing_binding(&pairing, &remote_id));
-                return kept.err().map(Stored::PairingBindingNotKept);
+                kept.map_or_else(Stored::PairingBindingNotKept, |()| {
+                    Stored::PairingBindingKept
+                })
             }
             Job::CheckPairingBinding(from, pairing) => {
                 let binding = self
@@ -1420,6 +1443,10 @@ impl Storing {
                 let alerts = self.alerts();
                 Stored::AlertsOver(alerts.and_then(|its| its.of_the_account(before)))
             }
+            Job::FindAlertsOfAdditions(before) => {
+                let alerts = self.alerts();
+                Stored::AlertsOver(alerts.and_then(|its| its.of_additions(before)))
+            }
             Job::AlertOfStopped(stopped) => Stored::StoppedTold(self.alert_of_stopped(&stopped)),
             Job::NoteFaces(faces, gone) => {
                 // Without its line, an alert shows without a picture. The next start writes all of them.
@@ -1432,21 +1459,24 @@ impl Storing {
                 let _ = (self.library()).and_then(|its| its.proof_key_is_deleted(&name));
                 return None;
             }
-            Job::LookAtTheRest(read, answers) => Stored::RestRead(read, self.rest(&answers)),
-            Job::Unpair(computer, whereabouts, departs) => {
+            Job::LookAtTheRest(read, answers, computer) => {
+                Stored::RestRead(read, self.rest(&answers, computer))
+            }
+            Job::Unpair(computer, whereabouts, departs, wish) => {
                 let how = match departs {
                     true => Unpairs::AndTellsIt,
                     false => Unpairs::Quietly,
                 };
-                Stored::Unpaired(self.unpair(&computer, &whereabouts, how))
+                Stored::Unpaired(self.unpair(&computer, &whereabouts, how, wish.as_ref()))
             }
             Job::LookAtLosses(read, pairing, answers) => {
                 let mark = self.library().and_then(|its| its.loss_mark(&pairing));
-                let rest = mark.and_then(|mark| Ok((self.rest(&answers)?, mark)));
+                let rest = mark.and_then(|mark| Ok((self.rest(&answers, None)?, mark)));
                 Stored::LossesRead(read, rest)
             }
             Job::UnpairReviewed(pairing, whereabouts, mark) => {
-                let unpaired = self.unpair(&pairing, &whereabouts, Unpairs::IfReviewed(&mark));
+                let unpaired =
+                    self.unpair(&pairing, &whereabouts, Unpairs::IfReviewed(&mark), None);
                 Stored::UnpairedAfterRemoval(pairing, unpaired)
             }
             Job::ReadChecklists(request) => {
@@ -1468,6 +1498,12 @@ impl Storing {
                 let saved = (self.library())
                     .and_then(|its| its.write_checklists(&request.account.id.0, bytes));
                 Stored::ChecklistsSaved(request.ticket, saved)
+            }
+            Job::Adding(scope, ticket, work) => {
+                if !scope.is_current() {
+                    return None;
+                }
+                Stored::Adding(ticket, work.perform(self.library(), &scope))
             }
             Job::DepartureReadiness => Stored::DepartureReadiness(self.departure_readiness()),
             Job::StartOver(why, open) => Stored::StartedOver(self.start_over(why, open)),
@@ -1602,8 +1638,21 @@ impl Storing {
         over.map(|key| key.name).collect()
     }
 
-    fn rest(&self, answers: &[(QuestionId, CommandId)]) -> Result<Rest, Error> {
+    fn rest(
+        &self,
+        answers: &[(QuestionId, CommandId)],
+        computer: Option<(String, ComputerKey)>,
+    ) -> Result<Rest, Error> {
         let sent = self.sent()?;
+        let addition = match computer {
+            Some((account, computer)) => {
+                let watched = self.library()?.watched_additions(&account)?.into_iter();
+                let mut its =
+                    watched.filter(|one| phone_store::computer_key(one.computer) == computer);
+                its.next().map(|one| one.request)
+            }
+            None => None,
+        };
         let mut files = HashMap::new();
         for kept in sent.files()? {
             if let FileOwner::Draft(field) = kept.owner {
@@ -1627,6 +1676,7 @@ impl Storing {
             changes,
             words,
             files,
+            addition,
         })
     }
 
@@ -1635,6 +1685,7 @@ impl Storing {
         pairing: &ExactPairing,
         whereabouts: &Whereabouts,
         how: Unpairs<'_>,
+        wish: Option<&crate::adding::AdditionWish>,
     ) -> Result<Unpaired, Error> {
         let departs = matches!(how, Unpairs::AndTellsIt);
         let computer = phone_store::computer_key(pairing.computer);
@@ -1642,6 +1693,10 @@ impl Storing {
         let forget = [StoreAction::Forget(computer.clone())];
         keep_words(self.sent()?, &forget, whereabouts, &mut words)?;
         let library = self.library()?;
+        let seal = |wish: &crate::adding::AdditionWish| {
+            library.seal_addition(&wish.account, &wish.request, wish.content.expose())
+        };
+        let words = words.with_addition(wish.map(seal).transpose()?);
         match how {
             Unpairs::AndTellsIt => {
                 use phone_store::ExplicitRemoval;
@@ -1969,7 +2024,7 @@ impl Storing {
                 return Ok(Vec::new());
             }
         }
-        let rest = self.rest(&open.answers)?;
+        let rest = self.rest(&open.answers, None)?;
         let note = signed_out(why, open, &rest).note();
         // Without the pairings all of them are over. They are named by the old file, so this is the last chance to know them.
         let library = self.library()?;

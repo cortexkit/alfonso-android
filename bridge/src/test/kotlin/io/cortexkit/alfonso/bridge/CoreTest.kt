@@ -1452,8 +1452,9 @@ class CoreTest {
         core.alertsAre(AlertsAre.Address(PushAddress("somewhere")))
         core.hears(Tells.Account)
         core.hears(Tells.Review("r"))
-        val told = listOf(Signal.Alerts(AlertsAre.Address(PushAddress("somewhere"))), Signal.AccountAlert, Signal.ReviewAlert(ReviewId("r")))
-        assertEquals(told, library.look { last.signals.takeLast(3) })
+        core.hears(Tells.Additions)
+        val told = listOf(Signal.Alerts(AlertsAre.Address(PushAddress("somewhere"))), Signal.AccountAlert, Signal.ReviewAlert(ReviewId("r")), Signal.AdditionAlert)
+        assertEquals(told, library.look { last.signals.takeLast(4) })
     }
 
     @Test

@@ -63,6 +63,19 @@ fn no_account_reply_was_kept(scene: &Scene) {
     assert!(store.read_transition().unwrap().is_none());
 }
 
+/// Without this word the service neither tells the phone about a computer that another device adds, nor sends an alert.
+#[test]
+fn the_phone_joins_with_the_word_for_computers_that_others_add() {
+    let mut scene = Scene::still_and_empty();
+    let mut person = Person::new(&mut scene);
+    person.signs_in(&mut scene);
+    person.until(&mut scene, |page| {
+        matches!(page, Page::NoComputer { after_all: false })
+    });
+    let words = scene.service.capabilities(scene.phone.key());
+    assert_eq!(words, ["computer-added-v1"]);
+}
+
 #[test]
 fn account_key_rejects_bad_certificates_without_keeping_the_reply_and_can_retry() {
     for certificate in [

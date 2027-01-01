@@ -21,6 +21,7 @@ import io.cortexkit.alfonso.bridge.AccountTrouble
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Older
 import io.cortexkit.alfonso.bridge.PairedRow
+import io.cortexkit.alfonso.bridge.PendingAddRemoval
 import io.cortexkit.alfonso.bridge.Reach
 import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.join.Proof
@@ -56,8 +57,32 @@ class ComputersTest : ScreenTest() {
     private fun studioIs(reach: Reach) = studio.copy(reach = reach)
 
     @Test
+    fun pendingRemoval() {
+        val name = "Garden Desktop"
+        val line = "This phone hasn’t removed it yet. You can try again."
+        val pending = PendingAddRemoval(21, homeKey, name, Sentence(Language.English, listOf(Piece.Words(line))), reopenOnEntry = true)
+        val other = pending.copy(life = 22, computer = io.cortexkit.alfonso.bridge.ComputerKey("never paired"), name = "“Test Mac”", reopenOnEntry = false)
+        looks("19-computers-pending-removal", listOf(Display.Light, Display.Dark, Display.Large)) {
+            ComputersScreen(listOf(studio, homePc), pendingRemovals = listOf(pending)) {}
+        }
+        val inTurkish = pending.copy(words = Sentence(Language.Turkish, listOf(Piece.Words("Bu telefon yeni bilgisayarı henüz kaldırmadı. Yeniden deneyebilirsiniz."))))
+        looksInLanguage("19-computers-pending-removal", "tr", listOf(Display.Light, Display.Dark)) { ComputersScreen(listOf(studio, homePc), pendingRemovals = listOf(inTurkish)) {} }
+        val actions = mutableListOf<ToComputers>()
+        screen({ ComputersScreen(listOf(studio, homePc), pendingRemovals = listOf(pending, other)) { actions += it } }) {
+            onAllNodesWithText("home-pc").assertCountEquals(0)
+            onNode(hasText(name) and hasText(line) and hasClickAction()).performTouchInput { click() }
+            onNode(hasText(other.name) and hasText(line) and hasClickAction()).performTouchInput { click() }
+            assertEquals(listOf(ToComputers.PendingRemoval(pending.life), ToComputers.PendingRemoval(other.life)), actions)
+        }
+    }
+
+    @Test
     fun computers() {
         looks("19-computers", Display.all) { ComputersScreen(listOf(studio, homePc)) {} }
+        val waits = Sentence(Language.English, listOf(Piece.Words("Press Continue there")))
+        looks("19-computers-press-continue", listOf(Display.Light, Display.Dark, Display.Large)) {
+            ComputersScreen(listOf(studio, studioIs(Reach.Connecting(null)).copy(key = homeKey, name = ComputerName("Test Mac", null), fonsos = 0)), pressContinue = listOf(homeKey), continueWords = waits) {}
+        }
         looks("19-computers-coming") { ComputersScreen(null) {} }
         looks("19-computers-none") { ComputersScreen(emptyList()) {} }
         // Two with the same name have a mark behind it.

@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.bytes
 
 import com.google.flatbuffers.FlatBufferBuilder
+import io.cortexkit.alfonso.bridge.devices.AdditionRow as AdditionRowOfDevices
 import io.cortexkit.alfonso.bridge.devices.Approvals as ApprovalsOfDevices
 import io.cortexkit.alfonso.bridge.devices.CardId as CardIdOfDevices
 import io.cortexkit.alfonso.bridge.devices.CardRow as CardRowOfDevices
@@ -23,6 +24,7 @@ import io.cortexkit.alfonso.bridge.devices.Sheet as SheetOfDevices
 import io.cortexkit.alfonso.bridge.devices.Silence as SilenceOfDevices
 import io.cortexkit.alfonso.bridge.devices.Start as StartOfDevices
 import io.cortexkit.alfonso.bridge.devices.State as StateOfDevices
+import io.cortexkit.alfonso.bridge.flat.InDevicesAdditionRow as FlatInDevicesAdditionRow
 import io.cortexkit.alfonso.bridge.flat.InDevicesApprovals as FlatInDevicesApprovals
 import io.cortexkit.alfonso.bridge.flat.InDevicesCardId as FlatInDevicesCardId
 import io.cortexkit.alfonso.bridge.flat.InDevicesCardRow as FlatInDevicesCardRow
@@ -134,6 +136,13 @@ internal class DevicesDownWriter(private val all: DownWriter, to: FlatBufferBuil
             FlatInDevicesRow.addId(to, id)
             FlatInDevicesRow.endInDevicesRow(to)
         }
+        is RowOfDevices.Addition -> {
+            val additionRow = inDevicesAdditionRow(from.additionRow)
+            FlatInDevicesRow.startInDevicesRow(to)
+            FlatInDevicesRow.addVariant(to, FlatInDevicesRowVariant.Addition)
+            FlatInDevicesRow.addAdditionRow(to, additionRow)
+            FlatInDevicesRow.endInDevicesRow(to)
+        }
     }
 
     fun inDevicesCardRow(from: CardRowOfDevices): Int {
@@ -164,6 +173,18 @@ internal class DevicesDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatInDevicesSilence.addIsEarliest(to, from.isEarliest)
         FlatInDevicesSilence.addIsDue(to, from.isDue)
         return FlatInDevicesSilence.endInDevicesSilence(to)
+    }
+
+    fun inDevicesAdditionRow(from: AdditionRowOfDevices): Int {
+        val title = all.sentences.inSentencesSentence(from.title)
+        val text = all.sentences.inSentencesSentence(from.text)
+        val name = all.sentences.inSentencesSentence(from.name)
+        FlatInDevicesAdditionRow.startInDevicesAdditionRow(to)
+        FlatInDevicesAdditionRow.addLife(to, from.life)
+        FlatInDevicesAdditionRow.addTitle(to, title)
+        FlatInDevicesAdditionRow.addText(to, text)
+        FlatInDevicesAdditionRow.addName(to, name)
+        return FlatInDevicesAdditionRow.endInDevicesAdditionRow(to)
     }
 
     fun inDevicesPage(from: PageOfDevices): Int {

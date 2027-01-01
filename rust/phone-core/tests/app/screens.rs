@@ -256,6 +256,7 @@ pub struct Screens {
     pub has_no_lock: bool,
     /// Android's prompts that are open, each with its key and what has to be signed.
     pub prompts: Vec<(QuestionNumber, String, Prompt, Vec<u8>)>,
+    pub adding_checks: Vec<QuestionNumber>,
     /// Prompts that the person has answered. The core can take one back before it has heard that.
     pub answered: BTreeSet<QuestionNumber>,
     /// What may be done without asking, as it was drawn last.
@@ -460,6 +461,7 @@ impl Screens {
                 self.sheets.retain(|(its, _)| *its != number);
                 self.slow.retain(|(its, _)| *its != number);
                 self.prompts.retain(|(its, ..)| *its != number);
+                self.adding_checks.retain(|its| *its != number);
                 self.tap_signatures.retain(|its| its.number != number);
                 self.smaller.retain(|(its, _)| *its != number);
                 self.checks_for.retain(|(its, _)| *its != number);
@@ -476,6 +478,10 @@ impl Screens {
                 number,
                 ask: Ask::CheckFor(what),
             }) => self.checks_for.push((number, what)),
+            Given::Question(Question {
+                number,
+                ask: Ask::CheckAdding(_),
+            }) => self.adding_checks.push(number),
             Given::Question(Question {
                 number,
                 ask: Ask::ForAFeature(what),
@@ -532,6 +538,7 @@ impl Screens {
                 return Some(self.new_command(Kind::Answer(number, answer)));
             }
             Given::Show(place) => self.places.push(place),
+            Given::AddingPlace { .. } => {}
             Given::Alert { .. } if self.ends_before_showing => {}
             Given::Alert { show, receipt } => {
                 let new = OnScreen::of_the_app(show.ticket);
@@ -582,8 +589,11 @@ impl Screens {
 
     fn count_open(&self) -> usize {
         let about_joining = self.sheets.len() + self.slow.len();
-        let about_the_person =
-            self.checks.len() + self.checks_for.len() + self.run_checks.len() + self.prompts.len();
+        let about_the_person = self.checks.len()
+            + self.checks_for.len()
+            + self.run_checks.len()
+            + self.prompts.len()
+            + self.adding_checks.len();
         about_joining
             + about_the_person
             + self.smaller.len()

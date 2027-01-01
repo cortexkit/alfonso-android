@@ -62,6 +62,7 @@
 //! what goes between this crate and the screens. `record_page` is the page with the record of the app, and `noting` has the words in which a note
 //! stands there. `storage_page` is the page with what is kept on the phone, and deletes it. `pictures` has what draws, and the folder of the finished pictures.
 
+mod adding;
 mod alerts;
 mod app;
 mod approval_keys;
@@ -107,6 +108,10 @@ mod voicing;
 mod work;
 mod work_loop;
 
+pub use adding::{
+    AddingButton, AddingFacts, AddingMark, AddingOnce, AddingOrder, AddingPage, AddingPrompt,
+    AddingReport, AddingScope, AddingTicket, Country, OnAdding, PendingAddRemoval,
+};
 pub use alerts::AlertsNote;
 pub use app::{
     AccountComputers, AccountRow, AppFacts, Closed, DepartureWork, Lacks, PairedRow, Stage,
@@ -146,11 +151,11 @@ pub use joining::{
     LostNotes, LostPost, OnJoining, OnLeaving, SignedOut, WhySignedOut, WouldBeLost,
 };
 pub use kotlin::{
-    AlertsAre, Answer, ApprovalCheck, ApprovalKeyIs, Ask, Batch, CardPrompt, Command, CommandId,
-    Computers, Config, Content, ContentReport, End, FileField, Given, Kind, Layout, Membership,
-    Next, Note, PhoneAddress, PhoneNetwork, PhoneProxy, PhoneSpeech, Prompt, PushAddress, Question,
-    QuestionNumber, Refused, Reply, ReportReason, ReportStatus, Signal, SigningNote, SmallerPhoto,
-    View,
+    AddingDestination, AlertsAre, Answer, ApprovalCheck, ApprovalKeyIs, Ask, Batch, CardPrompt,
+    Command, CommandId, Computers, Config, Content, ContentReport, End, FileField, Given, Kind,
+    Layout, Membership, Next, Note, PhoneAddress, PhoneNetwork, PhoneProxy, PhoneSpeech, Prompt,
+    PushAddress, Question, QuestionNumber, Refused, Reply, ReportReason, ReportStatus, Signal,
+    SigningNote, SmallerPhoto, View,
 };
 #[doc(hidden)]
 pub use meeting::permissions_in_words;

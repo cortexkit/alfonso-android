@@ -724,6 +724,8 @@ impl Inside {
                 if let Some(key) = key.and_then(|key| PublicKey::from_hex(key).ok()) {
                     state.routes.joins(&request.x25519_pubkey_hex, key);
                 }
+                let phone = request.x25519_pubkey_hex.clone();
+                (state.approvals).joins_with(phone, request.capabilities.clone());
                 accounts.enrollments.push(Enrollment {
                     view,
                     tokens: HashSet::new(),

@@ -26,6 +26,7 @@ use phone_views::{
 };
 use phone_voice::NotBegun;
 
+use crate::adding::{AddingPrompt, OnAdding};
 use crate::alerts::AlertsNote;
 use crate::app::AppFacts;
 use crate::calling::{CallNumber, CallOrder, CallReport, CallsFacts, OnCall};
@@ -295,6 +296,8 @@ pub enum Signal {
     Alerts(AlertsAre),
     /// An alert of the account itself has come, whether or not it was shown.
     AccountAlert,
+    /// An alert that another device has added a computer has come, whether or not it was shown.
+    AdditionAlert,
     /// An alert about answers to notes has come for this review, whether or not it was shown. If its document is open, the
     /// answers are read at once. To open it from the alert, use [`Kind::Open`] with
     /// [`OpenNotes::Review`](crate::OpenNotes::Review).
@@ -616,6 +619,8 @@ pub enum Kind {
     /// The person does something about removing a computer from their account, or about a list of the keys that one had, see
     /// [`AppFacts::removal`]. **Never give it to the next core:** it names what the last one had shown.
     Removing(OnRemoval),
+    /// An input to the add-computer sheet. It can contain a code: never record or replay it.
+    Adding(OnAdding),
     /// Something about the page of a feature.
     Feature(OnFeature),
     /// "Try again", after the storage or the keys couldn't be opened.
@@ -790,6 +795,7 @@ impl fmt::Debug for Kind {
             Self::RemovePhone(review) => write!(f, "RemovePhone({review})"),
             Self::Unpair(step) => write!(f, "Unpair({step:?})"),
             Self::Removing(input) => write!(f, "Removing({input:?})"),
+            Self::Adding(_) => f.write_str("Adding(..)"),
             Self::Feature(on) => write!(f, "Feature({on:?})"),
             Self::KeysAgain => f.write_str("KeysAgain"),
             Self::SendWhatWaits => f.write_str("SendWhatWaits"),
@@ -907,6 +913,8 @@ pub enum Ask {
     },
     /// The same for something on the open page of a feature, with what it's for. The app has a sentence for each.
     CheckFor(CheckFor),
+    /// Check the person for an addition without using the account's signing key.
+    CheckAdding(AddingPrompt),
     /// Open one of Android's own pages for the open page of a feature: a passkey, a new file, or a file that the person chooses. The answer
     /// is an [`Answer::ForAFeature`].
     ///
@@ -1016,6 +1024,7 @@ impl fmt::Debug for Ask {
             Self::WrapKey(_) => "WrapKey(..)",
             Self::Check { .. } => "Check(..)",
             Self::CheckFor(_) => "CheckFor(..)",
+            Self::CheckAdding(_) => "CheckAdding(..)",
             Self::ForAFeature(what) => return write!(f, "ForAFeature({what:?})"),
             Self::CheckToRun(_) => "CheckToRun(..)",
             Self::SignIn(ask) => return write!(f, "SignIn({ask:?})"),
@@ -1033,10 +1042,13 @@ impl fmt::Debug for Ask {
 }
 
 /// What a signature of the approval key is for. Android's prompt has a sentence of the app for each.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Prompt {
-    /// Something about the account's devices.
+    /// Something about the account's devices, with fixed wording. A device's own
+    /// name could otherwise misrepresent what the person is approving.
     Account(PromptFor),
+    /// The addition is the exception: the remote name is quoted only in the question.
+    Adding(AddingPrompt),
     /// The yes to a card of this kind. What it allows stands on the page behind the prompt. A card takes one prompt, whatever it
     /// asks for.
     Card(CardPrompt),
@@ -1376,6 +1388,13 @@ pub enum Given {
     /// Go to this page, because the person has tapped something on the page of a feature. It comes once and needs no answer. Opening the
     /// page is a command, as always.
     GoTo(GoTo),
+    /// A place the add-computer sheet leads to. When `destination` is absent, discard any pending place of that life.
+    AddingPlace {
+        /// The addition that requested the move.
+        life: u64,
+        /// Where the app goes next, if the request still stands.
+        destination: Option<AddingDestination>,
+    },
     /// This feature wants its page opened now, over whatever is there. **Open it with a command, [`OnFeature::Open`],** as if the person
     /// had. It comes once.
     Opens {
@@ -1425,6 +1444,17 @@ pub enum Given {
     },
     /// There's no core with this number, or it was closed.
     Closed,
+}
+
+/// Where the app goes when the person leaves the addition sheet by one of its buttons.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum AddingDestination {
+    /// Permissions for this app in Android's settings.
+    AndroidSettings,
+    /// The account's list of computers.
+    Computers,
+    /// The page of the exact computer from the addition.
+    Computer(ComputerKey),
 }
 
 /// Something for the record about signed approvals. No signature, no word of a card and no name of a thing is in it.

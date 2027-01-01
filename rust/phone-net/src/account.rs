@@ -7,7 +7,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use cortexkit_fed_client::control::{
     ControlClient, ControlCredential, ControlCredentials, ControlError, ControlHooks,
-    ControlStatus, RegistryStore as _, RegistryUpdate, RelayControlError, RelayGrantTicket,
+    ControlStatus, RegistryUpdate, RelayControlError, RelayGrantTicket,
 };
 use cortexkit_fed_client::device_name::{DeviceNameError, checked_device_name, update_device_name};
 use cortexkit_fed_client::renewal::{CredentialStanding, TerminalReason};
@@ -417,7 +417,7 @@ impl ControlHooks for Host {
     async fn apply_registry(
         &self,
         account_binding: Option<&str>,
-        local_key: PublicKey,
+        _local_key: PublicKey,
         update: RegistryUpdate,
     ) -> Result<(), ControlError> {
         let binding = account_binding
@@ -425,8 +425,8 @@ impl ControlHooks for Host {
             .to_owned();
         let (store, its) = (self.shared.store.clone(), binding.clone());
         let applied =
-            tokio::task::spawn_blocking(move || store.apply_registry(&its, local_key, update));
-        match applied.await {
+            tokio::task::spawn_blocking(move || store.apply_verified_registry(&its, update));
+        let full_list = match applied.await {
             // The library connects anew after an error and gets the whole list once more. So nothing is missed when the list was
             // written and only couldn't be read afterwards.
             Ok(applied) => applied.map_err(ControlError::Store)?,
@@ -438,12 +438,15 @@ impl ControlHooks for Host {
                 }
                 return Err(ControlError::Worker(error));
             }
-        }
+        };
         self.shared.note(Line::Account(AccountLine::List));
         let told = self.shared.members_changed().await;
         told.map_err(ControlError::Store)?;
-        self.tell_names(binding).await;
+        self.tell_names(binding.clone()).await;
         self.shared.has_a_list().await;
+        if let Some(complete) = full_list {
+            crate::adding::Adding::verified_roster(&self.shared, binding, complete).await;
+        }
         self.shared
             .outlet
             .tell(Report::Joining(JoinEvent::ListThere));

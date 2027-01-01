@@ -28,22 +28,26 @@ use crate::roster::removal_row;
 use crate::routes::service;
 use crate::signatures::small_and_right;
 
-pub(super) async fn offer(shared: &Shared, account: &Account) -> Option<DeviceRecordOffer> {
+pub(super) async fn offer(shared: &Arc<Shared>, account: &Account) -> Option<DeviceRecordOffer> {
     if lock(&shared.proxy).is_none() {
         return None;
     }
     let address = service(&shared.service.control_url, "/v1/device/record")?;
     let account = account.id.0.clone();
+    let id = account.clone();
     let token = shared
         .with_store(move |store| {
             let (owner, _) = store.account_pin().ok()??;
-            if owner != account {
+            if owner != id {
                 return None;
             }
             store.renewal_token().ok().map(Zeroizing::new)
         })
         .await??;
-    shared.requests.removal_offer(address, &token).await
+    shared
+        .device_offers(&account, address, phone_join::Secret::new(token.as_str()))
+        .await
+        .map(|offers| offers.removal)
 }
 
 pub(super) async fn prepare(

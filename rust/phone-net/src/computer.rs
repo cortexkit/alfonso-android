@@ -88,6 +88,7 @@ pub(crate) struct Shared {
     pub to_sign: ToSign,
     /// Reviews and signed retries are held only while this sign-in and registration are current.
     pub removals: Removals,
+    pub adding: crate::adding::Adding,
     /// The notice of the account that waits for a word.
     pub notices: Notices,
     /// Asks the account's service for ways over its relay.
@@ -148,6 +149,7 @@ impl Shared {
         } = parts;
         let proofs = Arc::new(Proofs::new(store.clone(), outlet.clone()));
         let library = ClientCoordinator::new(store.clone()).with_proof(proofs.clone());
+        let adding = crate::adding::Adding::new(&service.control_url);
         Self {
             store,
             service,
@@ -165,6 +167,7 @@ impl Shared {
             approvals: Approvals::default(),
             to_sign: ToSign::default(),
             removals: Removals::default(),
+            adding,
             notices: Notices::new(outlet.clone()),
             outlet,
             tasks,
@@ -204,6 +207,7 @@ impl Shared {
     pub fn account_over(&self, end: AccountEnd) {
         if !self.is_account_over.swap(true, Ordering::Relaxed) {
             self.removals.end();
+            self.adding.end_account();
             self.note(Line::Account(AccountLine::Over(end)));
             self.departures.are_over();
             self.outlet.tell(Report::AccountEnded(end));

@@ -10,11 +10,13 @@ import io.cortexkit.alfonso.bridge.CallReport
 import io.cortexkit.alfonso.bridge.Command
 import io.cortexkit.alfonso.bridge.Config
 import io.cortexkit.alfonso.bridge.ContentReport
+import io.cortexkit.alfonso.bridge.Country
 import io.cortexkit.alfonso.bridge.FileField
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.Layout
 import io.cortexkit.alfonso.bridge.LinkIn
 import io.cortexkit.alfonso.bridge.OnAccount
+import io.cortexkit.alfonso.bridge.OnAdding
 import io.cortexkit.alfonso.bridge.OnApproval
 import io.cortexkit.alfonso.bridge.OnCall
 import io.cortexkit.alfonso.bridge.OnCard
@@ -67,6 +69,7 @@ import io.cortexkit.alfonso.bridge.flat.CallReportVariant as FlatCallReportVaria
 import io.cortexkit.alfonso.bridge.flat.Command as FlatCommand
 import io.cortexkit.alfonso.bridge.flat.Config as FlatConfig
 import io.cortexkit.alfonso.bridge.flat.ContentReport as FlatContentReport
+import io.cortexkit.alfonso.bridge.flat.Country as FlatCountry
 import io.cortexkit.alfonso.bridge.flat.FileField as FlatFileField
 import io.cortexkit.alfonso.bridge.flat.FileFieldVariant as FlatFileFieldVariant
 import io.cortexkit.alfonso.bridge.flat.Kind as FlatKind
@@ -77,6 +80,8 @@ import io.cortexkit.alfonso.bridge.flat.LinkIn as FlatLinkIn
 import io.cortexkit.alfonso.bridge.flat.LinkInVariant as FlatLinkInVariant
 import io.cortexkit.alfonso.bridge.flat.OnAccount as FlatOnAccount
 import io.cortexkit.alfonso.bridge.flat.OnAccountVariant as FlatOnAccountVariant
+import io.cortexkit.alfonso.bridge.flat.OnAdding as FlatOnAdding
+import io.cortexkit.alfonso.bridge.flat.OnAddingVariant as FlatOnAddingVariant
 import io.cortexkit.alfonso.bridge.flat.OnApproval as FlatOnApproval
 import io.cortexkit.alfonso.bridge.flat.OnApprovalVariant as FlatOnApprovalVariant
 import io.cortexkit.alfonso.bridge.flat.OnCall as FlatOnCall
@@ -981,6 +986,13 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatKind.addOnRemoval(to, onRemoval)
             FlatKind.endKind(to)
         }
+        is Kind.Adding -> {
+            val onAdding = onAdding(from.onAdding)
+            FlatKind.startKind(to)
+            FlatKind.addVariant(to, FlatKindVariant.Adding)
+            FlatKind.addOnAdding(to, onAdding)
+            FlatKind.endKind(to)
+        }
         is Kind.Feature -> {
             val featureWhat = all.bytes.onFeature(from.what)
             FlatKind.startKind(to)
@@ -1807,6 +1819,11 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatOnAccount.addVariant(to, FlatOnAccountVariant.AlertTapped)
             FlatOnAccount.endOnAccount(to)
         }
+        OnAccount.AdditionTapped -> {
+            FlatOnAccount.startOnAccount(to)
+            FlatOnAccount.addVariant(to, FlatOnAccountVariant.AdditionTapped)
+            FlatOnAccount.endOnAccount(to)
+        }
         OnAccount.LookAgain -> {
             FlatOnAccount.startOnAccount(to)
             FlatOnAccount.addVariant(to, FlatOnAccountVariant.LookAgain)
@@ -2296,6 +2313,75 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
         }
     }
 
+    fun onAdding(from: OnAdding): Int = when (from) {
+        is OnAdding.Open -> {
+            val countries = places(from.countries) { country(it) }
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.Open)
+            FlatOnAdding.addCamera(to, from.camera)
+            FlatOnAdding.addCountries(to, countries)
+            FlatOnAdding.endOnAdding(to)
+        }
+        is OnAdding.OpenPending -> {
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.OpenPending)
+            FlatOnAdding.addLife(to, from.life)
+            FlatOnAdding.endOnAdding(to)
+        }
+        is OnAdding.Shown -> {
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.Shown)
+            FlatOnAdding.addLife(to, from.life)
+            FlatOnAdding.addRemovalDrawn(to, from.removalDrawn)
+            FlatOnAdding.endOnAdding(to)
+        }
+        is OnAdding.Scanned -> {
+            val text = text(from.text.text)
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.Scanned)
+            FlatOnAdding.addLife(to, from.life)
+            FlatOnAdding.addText(to, text)
+            FlatOnAdding.endOnAdding(to)
+        }
+        is OnAdding.Typed -> {
+            val text = text(from.text.text)
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.Typed)
+            FlatOnAdding.addLife(to, from.life)
+            FlatOnAdding.addText(to, text)
+            FlatOnAdding.endOnAdding(to)
+        }
+        is OnAdding.Camera -> {
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.Camera)
+            FlatOnAdding.addLife(to, from.life)
+            FlatOnAdding.addAllowed(to, from.allowed)
+            FlatOnAdding.endOnAdding(to)
+        }
+        is OnAdding.Press -> {
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.Press)
+            FlatOnAdding.addLife(to, from.life)
+            FlatOnAdding.addButton(to, from.button)
+            FlatOnAdding.endOnAdding(to)
+        }
+        is OnAdding.Close -> {
+            FlatOnAdding.startOnAdding(to)
+            FlatOnAdding.addVariant(to, FlatOnAddingVariant.Close)
+            FlatOnAdding.addLife(to, from.life)
+            FlatOnAdding.endOnAdding(to)
+        }
+    }
+
+    fun country(from: Country): Int {
+        val code = text(from.code)
+        val name = text(from.name)
+        FlatCountry.startCountry(to)
+        FlatCountry.addCode(to, code)
+        FlatCountry.addName(to, name)
+        return FlatCountry.endCountry(to)
+    }
+
     fun answer(from: Answer): Int = when (from) {
         is Answer.Key -> {
             val key = bytes(from.key)
@@ -2510,6 +2596,11 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
         Signal.AccountAlert -> {
             FlatSignal.startSignal(to)
             FlatSignal.addVariant(to, FlatSignalVariant.AccountAlert)
+            FlatSignal.endSignal(to)
+        }
+        Signal.AdditionAlert -> {
+            FlatSignal.startSignal(to)
+            FlatSignal.addVariant(to, FlatSignalVariant.AdditionAlert)
             FlatSignal.endSignal(to)
         }
         is Signal.ReviewAlert -> {

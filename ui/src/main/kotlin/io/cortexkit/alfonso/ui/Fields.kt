@@ -12,6 +12,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,6 +40,7 @@ import androidx.compose.foundation.text.input.insert
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -91,9 +93,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.design.TextLook
@@ -732,20 +737,37 @@ private fun utf8(text: CharSequence): ByteArray {
  *   is wrong, [text] isn't looked at, and Android doesn't keep what was typed.
  * @param isFirst the page is there for this field: see [comesFirst].
  * @param field what is typed, for a page that has to know when it's empty. Null when nobody else needs it.
+ * @param onLastTyped the last place was filled by a key. It isn't called for a pasted code, so that the person can look at that one before it's used.
+ *   Only where the field leaves out what isn't a digit.
+ * @param isWhole all places are always seen, so with large letters the digits grow only as far as the line has room for them.
  */
 @Composable
 fun DigitsField(
     label: Words, count: Int, text: String, onType: (String) -> Unit, wrong: Words? = null, press: Press = Press.Yes, takesAll: Boolean = false, onDone: (() -> Unit)? = null,
-    isFirst: Boolean = false, field: TextFieldState? = null,
+    isFirst: Boolean = false, field: TextFieldState? = null, onLastTyped: (() -> Unit)? = null, isWhole: Boolean = false,
 ) {
+    if (isWhole) return AsLargeAsFits("_".repeat(count).chunked(4).joinToString(" "), TextLook.typedCode, besides = 64.dp) {
+        DigitsField(label, count, text, onType, wrong, press, takesAll, onDone, isFirst, field, onLastTyped)
+    }
     val state = field ?: if (takesAll) remember { TextFieldState() } else rememberTextFieldState(text)
     val touches = remember { MutableInteractionSource() }
     val isWriting by touches.collectIsFocusedAsState()
     Follows(state, text.takeIf { !takesAll }, isWriting, onType)
     val look = colors
+    val last = remember { LastDigit() }
+    val typedLast by rememberUpdatedState(onLastTyped)
+    if (onLastTyped != null) LaunchedEffect(state, count) {
+        snapshotFlow { state.text.length }.collect {
+            if (it == count && last.isTyped) typedLast?.invoke()
+            last.isTyped = false
+        }
+    }
     val digits = remember(count) {
         InputTransformation {
             val only = asCharSequence().filter { it in '0'..'9' }.take(count)
+            // A key brings one sign. A pasted code brings all of it at once, also when it takes the place of digits that stood there.
+            val isKey = changes.changeCount == 1 && changes.getRange(0).length == 1 && changes.getOriginalRange(0).collapsed
+            last.isTyped = isKey && originalText.length == count - 1 && only.length == count
             if (!only.contentEquals(asCharSequence())) replace(0, length, only)
         }
     }
@@ -780,6 +802,26 @@ fun DigitsField(
             }
         },
     )
+}
+
+/** Letters of one [look] that are as large as the person has set them, or as this [line] needs to stay whole. [besides] is what isn't the line's own. */
+@Composable
+private fun AsLargeAsFits(line: String, look: TextLook, besides: Dp, content: @Composable () -> Unit) = BoxWithConstraints {
+    val density = LocalDensity.current
+    val style = LocalLook.current.style(look)
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val fitting = remember(density, style, line, maxWidth) {
+        val room = with(density) { (maxWidth - besides).toPx() }
+        // Android makes large letters larger by less than small ones, so the size can't be computed in one step.
+        generateSequence(density.fontScale) { it - 0.05f }.takeWhile { it > 0.8f }.map { Density(density.density, it) }
+            .firstOrNull { measurer.measure(line, style, density = it, maxLines = 1, softWrap = false).size.width <= room } ?: Density(density.density, 0.8f)
+    }
+    CompositionLocalProvider(LocalDensity provides fitting, content)
+}
+
+/** Whether a key has filled the last place of a [DigitsField] just now. */
+private class LastDigit {
+    var isTyped = false
 }
 
 /**

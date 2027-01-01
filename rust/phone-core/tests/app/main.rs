@@ -61,6 +61,7 @@ mod naming;
 mod net;
 mod networks;
 mod next_model;
+mod noticing;
 mod noting;
 mod numbers;
 mod over;
@@ -81,6 +82,7 @@ mod slash;
 mod slashing;
 mod webs;
 // The service with the reviews is the one that `phone-notes` is tested with.
+mod adding;
 mod caller;
 mod calling;
 mod removals;

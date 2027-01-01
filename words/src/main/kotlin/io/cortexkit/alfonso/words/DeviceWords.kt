@@ -38,6 +38,7 @@ object DeviceWords {
         Row.Deletion -> say(R.string.deletion_title)
         is Row.Card -> title(row.row.about, row.row.who)
         is Row.Unreadable -> say(R.string.device_unreadable)
+        is Row.Addition -> row.additionRow.title.applicationSentence()
     }
 
     /** The title of the page. Once it's over, it says what it was about and not what is happening. */

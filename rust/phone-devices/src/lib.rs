@@ -124,9 +124,9 @@ pub use events::{
     Place, PromptFor, ReadId, Tap, ToAnswer,
 };
 pub use facts::{
-    About, Approvals, Arrival, Cancelled, CardId, CardRow, Check, Deletion, DeletionStands, Doubt,
-    Ended, Entry, Hold, How, Key, Kind, Line, Page, Replaced, Row, Section, SetUpLine, SignIn,
-    Silence, Start, State, Step, System, Then, Version, Who, Yes,
+    About, AdditionRow, Approvals, Arrival, Cancelled, CardId, CardRow, Check, Deletion,
+    DeletionStands, Doubt, Ended, Entry, Hold, How, Key, Kind, Line, Page, Replaced, Row, Section,
+    SetUpLine, SignIn, Silence, Start, State, Step, System, Then, Version, Who, Yes,
 };
 pub use machine::Devices;
 pub use notices::{Mark, Notice};

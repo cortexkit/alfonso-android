@@ -502,6 +502,24 @@ impl Work {
 
     pub(crate) fn hears_of_removal(&mut self, report: RemovingReport, now: Time) {
         match report {
+            RemovingReport::OfferObserved(Private(account), offer) => {
+                if let Some(account) = self
+                    .removing
+                    .account
+                    .as_ref()
+                    .filter(|active| active.id.0 == account)
+                    && self.removing.started.is_some()
+                    && self.removing.has_list
+                {
+                    self.removing.last_record_read += 1;
+                    let read = DeviceRecordRead {
+                        account: account.lifetime,
+                        id: DeviceRecordReadId(self.removing.last_record_read),
+                    };
+                    self.tell_removal(Event::DeviceRecordStarted(read), now);
+                    self.tell_removal(Event::DeviceRecordAnswered(read, offer), now);
+                }
+            }
             RemovingReport::Offered(read, offer) => {
                 self.tell_removal(Event::DeviceRecordAnswered(read, offer), now);
             }
@@ -975,6 +993,19 @@ impl Work {
         self.removing.opening = Some(sheet);
         self.looks_what_is_lost(Why::ToOpen(sheet), target, now);
         Ok(())
+    }
+
+    pub(crate) fn opens_removal_for_addition(&mut self, device_id: &str, now: Time) -> bool {
+        if let Some((number, _)) = self
+            .removing
+            .offers
+            .iter()
+            .find(|(_, target)| key_of(target).as_str() == device_id)
+        {
+            self.opens_removal(*number, now).is_ok()
+        } else {
+            false
+        }
     }
 
     // After each message

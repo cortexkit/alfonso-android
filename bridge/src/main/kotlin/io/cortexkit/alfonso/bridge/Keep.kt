@@ -46,7 +46,7 @@ internal val Kind.keep: Keep
         // A later core can assign the same number to a different phone removal.
         is Kind.RemovePhone -> Keep.WithItsCore
         // Each tap names what this core has shown, and the next one asks the person anew.
-        is Kind.Removing -> Keep.WithItsCore
+        is Kind.Removing, is Kind.Adding -> Keep.WithItsCore
         // It names the page of the record by the number that it has in this core. Its end has what was asked for.
         is Kind.OnRecord, Kind.CheckComputer -> Keep.WithItsCore
         is Kind.ReportContent -> Keep.WithItsCore
@@ -70,7 +70,7 @@ internal val Kind.keep: Keep
 internal val Kind.isSecret: Boolean
     get() = when (this) {
         // A token, a code, or the text of a scanned code.
-        is Kind.Joining -> true
+        is Kind.Joining, is Kind.Adding -> true
         is Kind.Answer, is Kind.ReportContent -> true
         // The same, for a sign-in to delete the account.
         is Kind.Account -> what is OnAccount.Delete

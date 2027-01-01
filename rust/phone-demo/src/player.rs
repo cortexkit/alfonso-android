@@ -23,7 +23,7 @@ use crate::test_world::long::{Diary, Long};
 use crate::test_world::{LeaveScript, RemovalScript};
 use crate::track::{Event, Track};
 use crate::worker::Worker;
-use crate::world::{Asked, World};
+use crate::world::World;
 
 const PREPARE: &str = "media.prepare";
 
@@ -108,10 +108,6 @@ struct Arrival {
     session: Option<SessionId>,
     report: Report,
 }
-
-/// The two ways to the list of Fonsos.
-const FONSOS_READ: &str = "fleet.status";
-const FONSOS_WATCHED: &str = "fleet.status_watch";
 
 /// One run of a world. It keeps the contract of [`phone_core::Driver`], but whoever has it says what time it is.
 ///
@@ -351,6 +347,7 @@ impl Player {
             ),
             order @ (Order::Devices(_)
             | Order::Removing(_)
+            | Order::Adding(_)
             | Order::Deleting(_)
             | Order::Route(_)
             | Order::Joining(_)
@@ -580,20 +577,7 @@ impl Player {
             }
             self.tell(Some(session), watcher.notice(body), there);
         }
-        let lists_fonsos = call == FONSOS_WATCHED;
         self.watches.insert(watcher, Watch { session, call });
-        if lists_fonsos && self.world.has_worker && !self.states[computer].was_called(FONSOS_READ) {
-            // The demo's story goes on from the first read of this list. An app that keeps its list with a watch never reads it, and one Fonso
-            // would work for ever.
-            self.last_call += 1;
-            let asked = Asked {
-                call: FONSOS_READ.to_owned(),
-                params: Value::Null,
-            };
-            let number = self.last_call;
-            let (_, news) = self.states[computer].is_called(&self.world, asked, time, number);
-            self.tell_the_watches(computer, &news, now);
-        }
         Some(true)
     }
 

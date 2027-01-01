@@ -78,6 +78,7 @@ import io.cortexkit.alfonso.words.Timed
 import java.util.UUID
 import io.cortexkit.alfonso.bridge.devices.Row as DeviceRow
 import io.cortexkit.alfonso.ui.Row as RowPart
+import io.cortexkit.alfonso.ui.things.say
 
 /**
  * What the bell shows: the core's page for it, what the account says about new devices, and the notices.
@@ -106,6 +107,9 @@ sealed interface ToBell {
 
     /** A new device, or one that is being removed. */
     data class Device(val id: CardId) : ToBell
+
+    /** A computer that another device of the account has added. */
+    data class Addition(val life: Long) : ToBell
 
     /** Something that waits at another page of the app, such as a file that isn't saved yet. */
     data class Elsewhere(val waits: WaitsKey) : ToBell
@@ -302,7 +306,7 @@ private fun PageScope.shows(bell: Bell, tab: BellTab, does: (OnBell) -> Unit, go
     }
     if (devices.isNotEmpty() || approvals.isNotEmpty()) {
         section(say(R.string.bell_heading_approvals), BellWords.approvals(bell.facts, bell.isDeleted), tone = Tone.Amber)
-        for ((at, row) in devices.withIndex()) item("device ${row.text ?: at}") { DeviceCard(row) { goes(-1, ToBell.Device(it)) } }
+        for ((at, row) in devices.withIndex()) item("device ${row.text ?: at}") { DeviceCard(row) { goes(-1, it) } }
         for ((at, row) in approvals) item(row.key.text) { WaitsCard(row) { goes(at, ToBell.Approval((row.key as NeedsKey.Approval).approval)) } }
     }
     if (questions.isNotEmpty()) {
@@ -371,19 +375,23 @@ private fun Group(row: NeedsRow, count: Int) {
     }
 }
 
-/** A device that wants to join, or one that is being removed. What happens without an answer is the most important thing on it. */
+/** A device that wants to join, one that is being removed, or a computer that was added elsewhere. What happens without an answer is the most important thing on it. */
 @Composable
-private fun DeviceCard(row: DeviceRow, opens: (CardId) -> Unit) {
+private fun DeviceCard(row: DeviceRow, opens: (ToBell) -> Unit) {
     val title = say(DeviceWords.title(row))
     when (row) {
         is DeviceRow.Unreadable -> ApprovalCard(null, title, null, sign = Sign.Devices)
         // It has a card of its own above everything else, see `deletion`.
         DeviceRow.Deletion -> Unit
+        is DeviceRow.Addition -> {
+            val added = row.additionRow
+            ApprovalCard(null, title, { opens(ToBell.Addition(added.life)) }, why = say(added.text), sign = Sign.Laptop, shortWhy = say(added.name))
+        }
         is DeviceRow.Card -> {
             val card = row.row
             val clock = clock()
             ApprovalCard(
-                DeviceWords.name(card.name)?.let { say(it) }, title, { opens(card.id) }, timed { now -> DeviceWords.silence(card.silence, card.who, now, clock) }, sign = signOf(card),
+                DeviceWords.name(card.name)?.let { say(it) }, title, { opens(ToBell.Device(card.id)) }, timed { now -> DeviceWords.silence(card.silence, card.who, now, clock) }, sign = signOf(card),
             )
         }
     }
@@ -399,6 +407,7 @@ private fun signOf(card: CardRow) = when {
 private val DeviceRow.text: String? get() = when (this) {
     is DeviceRow.Card -> "${row.id.kind} ${row.id.id}"
     is DeviceRow.Unreadable -> id?.let { "$kind $it" }
+    is DeviceRow.Addition -> "addition ${additionRow.life}"
     DeviceRow.Deletion -> "deletion"
 }
 

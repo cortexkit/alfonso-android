@@ -5,6 +5,7 @@
     <string name="app_language">de</string>
     <string name="alert_app">Alfonso</string>
     <string name="alert_security">Sicherheitsmaßnahme prüfen</string>
+    <string name="alert_computer_added">Deinem Konto wurde ein Computer hinzugefügt</string>
     <string name="alert_decision">Deine Entscheidung ist gefragt</string>
     <string name="alert_update">Neues zu einer Frage</string>
     <string name="alert_mention">Du wurdest in einem Raum erwähnt</string>
@@ -2265,6 +2266,13 @@
     <string name="makeup_plugin_only_here">„%1$s“ bleibt aus, weil es sich jetzt nur auf %2$s einschalten ließe. Speichere erneut, wenn du es dort einschalten willst.</string>
     <string name="makeup_can_read">Kann lesen.</string>
     <string name="makeup_can_act">Kann lesen und ändern.</string>
+    <string name="makeup_ability_changes">Kann Änderungen vornehmen</string>
+    <string name="makeup_calendar_changes_help">Nur in den Kalendern, die du ausgewählt hast. %1$s fragt zuerst, sofern du diese Art von Änderung nicht schon erlaubt hast.</string>
+    <string name="makeup_contacts_changes_help">Nur in den Gruppen, die du ausgewählt hast. %1$s fragt zuerst, sofern du diese Art von Änderung nicht schon erlaubt hast.</string>
+    <string name="makeup_reminders_changes_help">Nur in den Listen, die du ausgewählt hast. %1$s fragt zuerst, sofern du diese Art von Änderung nicht schon erlaubt hast.</string>
+    <string name="makeup_ability_changes_still_off">Kann lesen. Änderungen sind weiterhin ausgeschaltet.</string>
+    <string name="makeup_ability_save_unconfirmed">Dieser Computer konnte die Änderung nicht bestätigen. Prüfe den Zugriff des Fonsos, bevor du es erneut versuchst.</string>
+    <string name="makeup_ability_changes_required">%1$s hat inzwischen andere Zugriffsrechte auf diesem Computer. Prüfe sie und speichere erneut.</string>
     <string name="makeup_reads">Liest: %1$s</string>
     <string name="makeup_reads_nothing">Liest gerade nichts.</string>
     <string name="makeup_reading_reach">Es wird geladen, worauf „%1$s“ zugreifen darf…</string>

@@ -443,6 +443,8 @@ pub enum Order {
     Devices(DevicesAction),
     /// Ask the account service about removing another device, without contacting the device itself.
     Removing(RemovingOrder),
+    /// What an addition asks of the driver, scoped to this signed-in account.
+    Adding(crate::adding::AddingOrder),
     /// Something for asking for the deletion of the account: a request of the sign-in for it, the wish itself, or a look at how it
     /// stands. Its other actions are for the store, for Android or for the screens, and never come here. **The token and the proof in it
     /// aren't the phone's own,** and stand in no record.
@@ -628,6 +630,8 @@ pub enum RemovingOrder {
 /// The account service's answers. The driver never promotes an uncertain decision to a confirmed removal.
 #[derive(Clone, Debug, PartialEq)]
 pub enum RemovingReport {
+    /// A shared device-feature read observed the account's removal offer.
+    OfferObserved(Private<String>, DeviceRecordOffer),
     /// The answer to the named device-record read.
     Offered(DeviceRecordRead, DeviceRecordOffer),
     /// The verified account id and its changed registry, before filtering for pairing.
@@ -744,6 +748,8 @@ pub enum Report {
     Devices(DevicesEvent),
     /// An answer or a question from the account service about removing another device.
     Removing(RemovingReport),
+    /// An answer or change for the account and life of an addition.
+    Adding(crate::adding::AddingReport),
     /// What has come of an [`Order::Deleting`].
     Deleting(DeletingEvent),
     /// Ends an [`Order::ReportContent`] without any of the request or answer text.

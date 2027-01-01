@@ -77,6 +77,8 @@ data class AppFacts(
      * that it had.
      */
     val removal: RemovalFacts,
+    /** The offer and the sheet for adding a computer with one code. */
+    val adding: AddingFacts,
     /**
      * Why the phone can't get a connection to its account although it still belongs to it. Nothing is thrown away for
      * it, and a computer at home still answers. "Sign in again" is [Kind.Leave].

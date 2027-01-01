@@ -111,6 +111,8 @@ impl Removal {
         loop {
             match self.scene.next() {
                 Report::Removing(RemovingReport::Registry(..)) => continue,
+                // The same answer once more, for whoever didn't ask. It comes before or after the one for whoever did.
+                Report::Removing(RemovingReport::OfferObserved(..)) => continue,
                 Report::Removing(report) => return report,
                 other => panic!("not a removal report: {other:?}"),
             }

@@ -5,6 +5,7 @@
     <string name="app_language">es</string>
     <string name="alert_app">Alfonso</string>
     <string name="alert_security">Revisa una acción de seguridad</string>
+    <string name="alert_computer_added">Se añadió un equipo a tu cuenta</string>
     <string name="alert_decision">Tienes una decisión pendiente</string>
     <string name="alert_update">Novedades sobre una pregunta</string>
     <string name="alert_mention">Te mencionaron en una sala</string>
@@ -2341,6 +2342,13 @@
     <string name="makeup_plugin_only_here">Ahora «%1$s» solo se activaría en %2$s, así que no se activó. Vuelve a guardar si quieres activarlo solo allí.</string>
     <string name="makeup_can_read">Puede leer.</string>
     <string name="makeup_can_act">Puede leer y hacer cambios.</string>
+    <string name="makeup_ability_changes">Puede hacer cambios</string>
+    <string name="makeup_calendar_changes_help">Solo en los calendarios que elegiste. %1$s te pregunta primero, a menos que ya hayas permitido ese tipo de cambio.</string>
+    <string name="makeup_contacts_changes_help">Solo en los grupos que elegiste. %1$s te pregunta primero, a menos que ya hayas permitido ese tipo de cambio.</string>
+    <string name="makeup_reminders_changes_help">Solo en las listas que elegiste. %1$s te pregunta primero, a menos que ya hayas permitido ese tipo de cambio.</string>
+    <string name="makeup_ability_changes_still_off">Puede leer. La opción de hacer cambios sigue desactivada.</string>
+    <string name="makeup_ability_save_unconfirmed">Este equipo no pudo confirmar el cambio. Revisa el acceso del Fonso antes de volver a intentarlo.</string>
+    <string name="makeup_ability_changes_required">El acceso de %1$s en este equipo cambió mientras tanto. Revísalo y vuelve a guardar.</string>
     <string name="makeup_reads">Lee: %1$s</string>
     <string name="makeup_reads_nothing">Ahora no lee nada.</string>
     <string name="makeup_reading_reach">Leyendo a qué puede acceder «%1$s»…</string>

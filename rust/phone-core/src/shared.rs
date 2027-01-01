@@ -292,6 +292,10 @@ impl Shared {
         self.change(|state| state.outgoing.go_to(place));
     }
 
+    pub fn adding_place(&self, life: u64, destination: Option<crate::AddingDestination>) {
+        self.change(|state| state.outgoing.adding_place(life, destination));
+    }
+
     pub fn calls(&self, feature: &'static str, what: Parcel) {
         self.change(|state| state.outgoing.calls(feature, what));
     }

@@ -10,6 +10,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use async_trait::async_trait;
+use cortexkit_fed_client::added_computer::prepare_proof;
 use cortexkit_fed_client::proof::{
     AppProof, PairingProof, PairingProofOutcome, ProofChallenge, ProofError, SessionProof,
 };
@@ -51,6 +52,46 @@ impl Proofs {
     pub fn answer(&self, proof: ProofNumber, answer: Option<ProofAnswer>) {
         if let Some(waits) = lock(&self.open).remove(&proof) {
             let _ = waits.send(answer);
+        }
+    }
+
+    pub(crate) async fn addition_proof(
+        self: &Arc<Self>,
+        account: &str,
+        computer: PublicKey,
+        challenge: [u8; 32],
+    ) -> Option<phone_add::MadeProof> {
+        use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
+        let hook = Arc::new(AddProof {
+            offered: Arc::new(OfferedAddProof {
+                proofs: self.clone(),
+                account: account.into(),
+                name: Mutex::default(),
+                runtime: tokio::runtime::Handle::current(),
+            }),
+        });
+        let prepared = prepare_proof(computer, challenge, hook.clone()).await?;
+        let cortexkit_add_computer::Proof::AndroidKeyAttestation { chain } = prepared.proof()
+        else {
+            return None;
+        };
+        let chain = chain
+            .iter()
+            .map(|cert| URL_SAFE_NO_PAD.decode(cert).ok().map(phone_add::Bytes::new))
+            .collect::<Option<_>>()?;
+        // The state machine now owns the usable key; until then the offer
+        // retires itself, also when the future was dropped.
+        let key = lock(&hook.offered.name).take()?;
+        Some(phone_add::MadeProof { key, chain })
+    }
+
+    pub(crate) async fn retire_add_proof(&self, account: String, key: String) {
+        let store = self.store.clone();
+        if matches!(
+            tokio::task::spawn_blocking(move || store.drop_add_proof(&account, &key)).await,
+            Ok(Ok(()))
+        ) {
+            self.report_retirements().await;
         }
     }
 
@@ -124,6 +165,90 @@ impl Proofs {
             self.report_retirements().await;
         }
     }
+
+    async fn make(
+        &self,
+        computer: PublicKey,
+        challenge: ProofChallenge,
+    ) -> Result<Option<PairingProof>, ProofError> {
+        let store = self.store.clone();
+        let offer = move || store.offer_proof_key(computer, challenge.as_bytes());
+        // The name is on the storage before Android makes the key.
+        let key = tokio::task::spawn_blocking(offer).await??;
+        if let Some(proof) = self.proof_for_key(key, challenge).await {
+            return Ok(Some(proof));
+        }
+        self.settle(challenge, PairingProofOutcome::NotUsed).await;
+        Ok(None)
+    }
+
+    async fn proof_for_key(&self, key: String, challenge: ProofChallenge) -> Option<PairingProof> {
+        let answer = self.ask(|proof| Report::NewProofKeyWanted {
+            proof,
+            key,
+            challenge: *challenge.as_bytes(),
+        });
+        if let Ok(Some(ProofAnswer::Chain(chain))) = timeout(NEVER, answer).await {
+            return Some(PairingProof::AndroidKey { chain });
+        }
+        None
+    }
+}
+
+struct AddProof {
+    offered: Arc<OfferedAddProof>,
+}
+
+struct OfferedAddProof {
+    proofs: Arc<Proofs>,
+    account: String,
+    name: Mutex<Option<String>>,
+    runtime: tokio::runtime::Handle,
+}
+
+impl Drop for OfferedAddProof {
+    fn drop(&mut self) {
+        if let Some(key) = lock(&self.name).take() {
+            let account = std::mem::take(&mut self.account);
+            let proofs = self.proofs.clone();
+            self.runtime
+                .spawn(async move { proofs.retire_add_proof(account, key).await });
+        }
+    }
+}
+
+#[async_trait]
+impl AppProof for AddProof {
+    async fn pairing_proof(
+        &self,
+        computer: PublicKey,
+        challenge: ProofChallenge,
+    ) -> Result<Option<PairingProof>, ProofError> {
+        let offered = self.offered.clone();
+        let key = tokio::task::spawn_blocking(move || {
+            let key = offered.proofs.store.offer_add_proof_key(
+                &offered.account,
+                computer,
+                challenge.as_bytes(),
+            )?;
+            *lock(&offered.name) = Some(key.clone());
+            Ok::<_, phone_store::Error>(key)
+        })
+        .await??;
+        Ok(self.offered.proofs.proof_for_key(key, challenge).await)
+    }
+
+    async fn pairing_proof_settled(&self, _: PublicKey, _: ProofChallenge, _: PairingProofOutcome) {
+        // The exact alias is retired by OfferedAddProof or the addition's store transaction.
+    }
+
+    async fn session_proof(
+        &self,
+        _: PublicKey,
+        _: ProofChallenge,
+    ) -> Result<Option<SessionProof>, ProofError> {
+        Ok(None)
+    }
 }
 
 /// A question that is open. The library drops it when its time is up.
@@ -146,21 +271,7 @@ impl AppProof for Proofs {
         computer: PublicKey,
         challenge: ProofChallenge,
     ) -> Result<Option<PairingProof>, ProofError> {
-        let store = self.store.clone();
-        let offer = move || store.offer_proof_key(computer, challenge.as_bytes());
-        // The name is on the storage before Android makes the key.
-        let key = tokio::task::spawn_blocking(offer).await??;
-        let answer = self.ask(|proof| Report::NewProofKeyWanted {
-            proof,
-            key,
-            challenge: *challenge.as_bytes(),
-        });
-        if let Ok(Some(ProofAnswer::Chain(chain))) = timeout(NEVER, answer).await {
-            return Ok(Some(PairingProof::AndroidKey { chain }));
-        }
-        // The library tells the end only of a proof that it was given. There may be a key all the same.
-        self.settle(challenge, PairingProofOutcome::NotUsed).await;
-        Ok(None)
+        self.make(computer, challenge).await
     }
 
     /// The end of a pairing can come when the next one with the same computer has begun, for example when Android was slow with

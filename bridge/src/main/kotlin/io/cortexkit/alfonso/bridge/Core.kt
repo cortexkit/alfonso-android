@@ -148,6 +148,17 @@ class Core internal constructor(
         wantedPlace.compareAndSet(place, null)
     }
 
+    /** A place the add-computer sheet leads to, valid until the core takes it back. */
+    data class AddingPlace(val life: Long, val destination: AddingDestination)
+
+    private val pendingAddingPlace = MutableStateFlow<AddingPlace?>(null)
+
+    /** The navigation consumes each place once with [takeAddingPlace]. */
+    val addingPlace: StateFlow<AddingPlace?> get() = pendingAddingPlace
+
+    /** Returns false if the core took the place back or the navigation already consumed it. */
+    fun takeAddingPlace(place: AddingPlace): Boolean = pendingAddingPlace.compareAndSet(place, null)
+
     private val openLeads = MutableStateFlow(emptyList<Lead>())
 
     /**
@@ -481,6 +492,7 @@ class Core internal constructor(
         tell(
             when (of) {
                 Tells.Account -> Signal.AccountAlert
+                Tells.Additions -> Signal.AdditionAlert
                 is Tells.Review -> Signal.ReviewAlert(ReviewId(of.review))
             },
         )
@@ -729,6 +741,7 @@ class Core internal constructor(
         }
         screenBefore.value = Before(null, endedItself = false, at = null)
         wantedPlace.value = null
+        pendingAddingPlace.value = null
         openLeads.value = emptyList()
         pages.forget()
         accountsLeft.update { it + 1 }
@@ -883,6 +896,9 @@ class Core internal constructor(
                     is Given.Call -> order(given.order)
                     is Given.Show -> goThere(given.place)
                     is Given.GoTo -> leads(Lead.To(given.goTo)) { it is Lead.To }
+                    is Given.AddingPlace -> pendingAddingPlace.update { old ->
+                        given.destination?.let { AddingPlace(given.life, it) } ?: old?.takeUnless { it.life == given.life }
+                    }
                     is Given.Opens -> (down.feature as? OfFeature.Opens)?.let { opens ->
                         leads(Lead.Opens(opens.open)) { it is Lead.Opens && it.page.javaClass == opens.open.javaClass }
                     }
@@ -914,6 +930,7 @@ class Core internal constructor(
             isClosed
         }
         openSheets.value = emptyList()
+        pendingAddingPlace.value = null
         // A feature that still wants its page opened says so again in the next core.
         openLeads.update { leads -> leads.filterNot { it is Lead.Opens } }
         // The next core knows only of the file, and can't stop what it hasn't begun.
@@ -1019,6 +1036,7 @@ class Core internal constructor(
         sheet = when (ask) {
             is Ask.Check -> Sheet.CheckPerson(number, ask.words, check())
             is Ask.CheckFor -> Sheet.CheckFor(number, ask.checkFor, check())
+            is Ask.CheckAdding -> Sheet.CheckAdding(number, ask.addingPrompt, check())
             is Ask.CheckToRun -> Sheet.CheckToRun(number, ask.title, check())
             is Ask.SignIn -> Sheet.SignIn(number, ask.ask, answered)
             is Ask.ForAFeature -> Sheet.ForAFeature(number, ask.what, endsWith(core, number, ask, ::closes))

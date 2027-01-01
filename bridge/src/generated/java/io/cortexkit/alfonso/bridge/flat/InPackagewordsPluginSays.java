@@ -40,8 +40,8 @@ public final class InPackagewordsPluginSays extends Table {
   public io.cortexkit.alfonso.bridge.flat.InPackagewordsFact signIns(io.cortexkit.alfonso.bridge.flat.InPackagewordsFact obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPackagewordsScopesSays scopes() { return scopes(new io.cortexkit.alfonso.bridge.flat.InPackagewordsScopesSays()); }
   public io.cortexkit.alfonso.bridge.flat.InPackagewordsScopesSays scopes(io.cortexkit.alfonso.bridge.flat.InPackagewordsScopesSays obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1925InOrder changes() { return changes(new io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1925InOrder()); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1925InOrder changes(io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1925InOrder obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1942InOrder changes() { return changes(new io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1942InOrder()); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1942InOrder changes(io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1942InOrder obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence keepsAccess() { return keepsAccess(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence keepsAccess(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 

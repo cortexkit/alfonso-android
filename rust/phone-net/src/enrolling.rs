@@ -14,6 +14,7 @@ use cortexkit_fed_client::enrollment::{
     StartEnrollment, TerminalReason, UnprovenReason,
 };
 use cortexkit_fed_client::{CredentialStore as _, StoreError};
+use fed_core::rdv::COMPUTER_ADDED_CAPABILITY;
 use fed_core::rdv::approval_wire::EnrollmentView;
 use phone_core::Report;
 use phone_join::{Account, Event, JoinFailure, JoinId, Millis, Pending, Refusal, Secret};
@@ -200,7 +201,8 @@ impl Enrolling {
             account_token: token.expose().to_owned(),
             device_name: lock(&self.shared.device_name).clone(),
             platform: "android".to_owned(),
-            capabilities: Vec::new(),
+            // The library announces the other notices by itself, and has no such question for this one.
+            capabilities: vec![COMPUTER_ADDED_CAPABILITY.to_owned()],
             signin_context: context.map(|context| context.expose().to_owned()),
             dev_operator_secret: None,
         };

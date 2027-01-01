@@ -1,6 +1,14 @@
 {
  "libraries": [
   {
+   "name": "add-computer-page",
+   "version": "0.57.0",
+   "license": "MIT",
+   "texts": [
+    286
+   ]
+  },
+  {
    "name": "adler2",
    "version": "2.0.1",
    "license": "MIT",
@@ -2039,6 +2047,14 @@
    ]
   },
   {
+   "name": "cortexkit-add-computer",
+   "version": "0.1.1",
+   "license": "MIT",
+   "texts": [
+    286
+   ]
+  },
+  {
    "name": "cortexkit-agent-identity",
    "version": "0.2.0",
    "license": "MIT",
@@ -2168,7 +2184,7 @@
   },
   {
    "name": "cortexkit-fed-client",
-   "version": "0.25.2",
+   "version": "0.26.0",
    "license": "MIT",
    "texts": [
     286
@@ -2176,7 +2192,7 @@
   },
   {
    "name": "cortexkit-fed-core",
-   "version": "0.19.2",
+   "version": "0.20.0",
    "license": "MIT",
    "texts": [
     286

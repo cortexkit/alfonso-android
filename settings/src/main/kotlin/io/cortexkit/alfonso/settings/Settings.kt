@@ -40,11 +40,12 @@ import io.cortexkit.alfonso.words.size
  * @property stored how many bytes the app keeps on the phone. Null until all of it was counted.
  * @property canDelete whether the deletion of the account can be asked for. Not while one waits: then the card of the account says so.
  * @property hasComputer whether the phone is paired, even if its computer is offline.
+ * @property addsComputer a computer can be added with one code. Without it there's no row for it here.
  * @property version the app's, with the number of the build: "1.0 (12)".
  */
 data class SettingsFacts(
     val account: AccountCard, val appearance: Appearance, val notifications: Boolean?, val stored: Long?,
-    val canDelete: Boolean, val version: String, val hasComputer: Boolean = true,
+    val canDelete: Boolean, val version: String, val hasComputer: Boolean = true, val addsComputer: Boolean = false,
 )
 
 /**
@@ -59,7 +60,7 @@ data class AccountCard(val address: String?, val phone: String?, val trouble: Ac
 
 /** Where the settings lead, and what can be done on their first page. */
 enum class ToSettings {
-    Back, Personalization, Look, Notifications, Recovery,
+    Back, Personalization, AddComputer, Look, Notifications, Recovery,
 
     /** This app's page in Android's settings. */
     Permissions,
@@ -83,6 +84,9 @@ fun SettingsScreen(facts: SettingsFacts, does: (OnAccount) -> Unit, goes: (ToSet
         if (!isDemo) item("account") { Account(facts.account, does, goes) }
         if (facts.hasComputer && hasPersonalization) item("person") {
             RowsCard { Leads(R.string.profile_title, Sign.Person, { goes(ToSettings.Personalization) }, second = R.string.set_personal_text) }
+        }
+        if (facts.addsComputer) item("computer") {
+            RowsCard { Leads(R.string.scan_title, Sign.Plus, { goes(ToSettings.AddComputer) }, second = R.string.computers_add_text) }
         }
         item("phone") {
             RowsCard {

@@ -5,6 +5,7 @@
     <string name="app_language">tr</string>
     <string name="alert_app">Alfonso</string>
     <string name="alert_security">Bir güvenlik adımını incelemeniz gerekiyor</string>
+    <string name="alert_computer_added">Hesabınıza bir bilgisayar eklendi</string>
     <string name="alert_decision">Bir karar sizi bekliyor</string>
     <string name="alert_update">Sorulardan biri güncellendi</string>
     <string name="alert_mention">Bir odada sizden bahsedildi</string>

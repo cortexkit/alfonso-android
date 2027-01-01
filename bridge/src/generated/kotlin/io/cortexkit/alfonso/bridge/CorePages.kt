@@ -321,6 +321,12 @@ sealed interface OnAccount {
      */
     data object AlertTapped : OnAccount
 
+    /**
+     * An alert that a computer was added was tapped. Show the bell. Its card comes over it if exactly one addition
+     * waits.
+     */
+    data object AdditionTapped : OnAccount
+
     /** "Try again" or "Check again", also on the page of a card. */
     data object LookAgain : OnAccount
 

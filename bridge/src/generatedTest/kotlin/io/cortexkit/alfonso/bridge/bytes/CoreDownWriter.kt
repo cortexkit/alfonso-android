@@ -7,6 +7,12 @@ import io.cortexkit.alfonso.bridge.AccountComputers
 import io.cortexkit.alfonso.bridge.AccountFacts
 import io.cortexkit.alfonso.bridge.AccountRow
 import io.cortexkit.alfonso.bridge.AccountTrouble
+import io.cortexkit.alfonso.bridge.AddingButton
+import io.cortexkit.alfonso.bridge.AddingDestination
+import io.cortexkit.alfonso.bridge.AddingFacts
+import io.cortexkit.alfonso.bridge.AddingMark
+import io.cortexkit.alfonso.bridge.AddingPage
+import io.cortexkit.alfonso.bridge.AddingPrompt
 import io.cortexkit.alfonso.bridge.AlsoEnding
 import io.cortexkit.alfonso.bridge.AlsoEndingWords
 import io.cortexkit.alfonso.bridge.AlsoEnds
@@ -74,6 +80,7 @@ import io.cortexkit.alfonso.bridge.OpenVersion
 import io.cortexkit.alfonso.bridge.OpenedNotes
 import io.cortexkit.alfonso.bridge.PairedRow
 import io.cortexkit.alfonso.bridge.PartWords
+import io.cortexkit.alfonso.bridge.PendingAddRemoval
 import io.cortexkit.alfonso.bridge.PermissionLines
 import io.cortexkit.alfonso.bridge.PermissionTrouble
 import io.cortexkit.alfonso.bridge.PermissionWarning
@@ -138,6 +145,13 @@ import io.cortexkit.alfonso.bridge.flat.AccountFacts as FlatAccountFacts
 import io.cortexkit.alfonso.bridge.flat.AccountRow as FlatAccountRow
 import io.cortexkit.alfonso.bridge.flat.AccountTrouble as FlatAccountTrouble
 import io.cortexkit.alfonso.bridge.flat.AccountTroubleVariant as FlatAccountTroubleVariant
+import io.cortexkit.alfonso.bridge.flat.AddingButton as FlatAddingButton
+import io.cortexkit.alfonso.bridge.flat.AddingDestination as FlatAddingDestination
+import io.cortexkit.alfonso.bridge.flat.AddingDestinationVariant as FlatAddingDestinationVariant
+import io.cortexkit.alfonso.bridge.flat.AddingFacts as FlatAddingFacts
+import io.cortexkit.alfonso.bridge.flat.AddingMark as FlatAddingMark
+import io.cortexkit.alfonso.bridge.flat.AddingPage as FlatAddingPage
+import io.cortexkit.alfonso.bridge.flat.AddingPrompt as FlatAddingPrompt
 import io.cortexkit.alfonso.bridge.flat.AlsoEnding as FlatAlsoEnding
 import io.cortexkit.alfonso.bridge.flat.AlsoEndingWords as FlatAlsoEndingWords
 import io.cortexkit.alfonso.bridge.flat.AlsoEndingWordsVariant as FlatAlsoEndingWordsVariant
@@ -222,6 +236,7 @@ import io.cortexkit.alfonso.bridge.flat.PairOfShareToAndBecame as FlatPairOfShar
 import io.cortexkit.alfonso.bridge.flat.PairOfU64AndInDevicesPage as FlatPairOfU64AndInDevicesPage
 import io.cortexkit.alfonso.bridge.flat.PairedRow as FlatPairedRow
 import io.cortexkit.alfonso.bridge.flat.PartWords as FlatPartWords
+import io.cortexkit.alfonso.bridge.flat.PendingAddRemoval as FlatPendingAddRemoval
 import io.cortexkit.alfonso.bridge.flat.PermissionLines as FlatPermissionLines
 import io.cortexkit.alfonso.bridge.flat.PermissionTrouble as FlatPermissionTrouble
 import io.cortexkit.alfonso.bridge.flat.PermissionWarning as FlatPermissionWarning
@@ -362,6 +377,14 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatGiven.addGoTo(to, goTo)
             FlatGiven.endGiven(to)
         }
+        is Given.AddingPlace -> {
+            val destination = from.destination?.let { addingDestination(it) } ?: 0
+            FlatGiven.startGiven(to)
+            FlatGiven.addVariant(to, FlatGivenVariant.AddingPlace)
+            FlatGiven.addLife(to, from.life)
+            FlatGiven.addDestination(to, destination)
+            FlatGiven.endGiven(to)
+        }
         is Given.Opens -> {
             val feature = text(from.feature)
             FlatGiven.startGiven(to)
@@ -453,6 +476,13 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatAsk.startAsk(to)
             FlatAsk.addVariant(to, FlatAskVariant.CheckFor)
             FlatAsk.addCheckFor(to, checkFor)
+            FlatAsk.endAsk(to)
+        }
+        is Ask.CheckAdding -> {
+            val addingPrompt = addingPrompt(from.addingPrompt)
+            FlatAsk.startAsk(to)
+            FlatAsk.addVariant(to, FlatAskVariant.CheckAdding)
+            FlatAsk.addAddingPrompt(to, addingPrompt)
             FlatAsk.endAsk(to)
         }
         is Ask.ForAFeature -> {
@@ -557,11 +587,27 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         }
     }
 
+    fun addingPrompt(from: AddingPrompt): Int {
+        val title = all.sentences.inSentencesSentence(from.title)
+        val line = from.line?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        FlatAddingPrompt.startAddingPrompt(to)
+        FlatAddingPrompt.addTitle(to, title)
+        FlatAddingPrompt.addLine(to, line)
+        return FlatAddingPrompt.endAddingPrompt(to)
+    }
+
     fun prompt(from: Prompt): Int = when (from) {
         is Prompt.Account -> {
             FlatPrompt.startPrompt(to)
             FlatPrompt.addVariant(to, FlatPromptVariant.Account)
             FlatPrompt.addWhat(to, from.what.ordinal)
+            FlatPrompt.endPrompt(to)
+        }
+        is Prompt.Adding -> {
+            val addingPrompt = addingPrompt(from.addingPrompt)
+            FlatPrompt.startPrompt(to)
+            FlatPrompt.addVariant(to, FlatPromptVariant.Adding)
+            FlatPrompt.addAddingPrompt(to, addingPrompt)
             FlatPrompt.endPrompt(to)
         }
         is Prompt.Card -> {
@@ -1212,6 +1258,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         val offer = from.offer?.let { all.join.inJoinOfferSheet(it) } ?: 0
         val leaving = from.leaving?.let { leavingFacts(it) } ?: 0
         val removal = removalFacts(from.removal)
+        val adding = addingFacts(from.adding)
         val accountTrouble = from.accountTrouble?.let { accountTrouble(it) } ?: 0
         val signedOut = from.signedOut?.let { signedOut(it) } ?: 0
         val untold = places(from.untold) { mayHaveRun(it) }
@@ -1235,6 +1282,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatAppFacts.addOffersDemo(to, from.offersDemo)
         FlatAppFacts.addLeaving(to, leaving)
         FlatAppFacts.addRemoval(to, removal)
+        FlatAppFacts.addAdding(to, adding)
         FlatAppFacts.addAccountTrouble(to, accountTrouble)
         FlatAppFacts.addSignedOut(to, signedOut)
         FlatAppFacts.addAlertsCantReach(to, from.alertsCantReach)
@@ -1517,6 +1565,74 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         from.delete?.let { present { FlatKeysToChange.addDelete(to, it) } }
         from.close?.let { present { FlatKeysToChange.addClose(to, it) } }
         return FlatKeysToChange.endKeysToChange(to)
+    }
+
+    fun addingFacts(from: AddingFacts): Int {
+        val page = from.page?.let { addingPage(it) } ?: 0
+        val pendingRemoval = from.pendingRemoval?.let { pendingAddRemoval(it) } ?: 0
+        val wantedRemovals = places(from.wantedRemovals) { pendingAddRemoval(it) }
+        val pressContinue = places(from.pressContinue) { text(it.text) }
+        val pressContinueWords = from.pressContinueWords?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        FlatAddingFacts.startAddingFacts(to)
+        FlatAddingFacts.addOffered(to, from.offered)
+        FlatAddingFacts.addPage(to, page)
+        FlatAddingFacts.addPendingRemoval(to, pendingRemoval)
+        FlatAddingFacts.addWantedRemovals(to, wantedRemovals)
+        FlatAddingFacts.addPressContinue(to, pressContinue)
+        FlatAddingFacts.addPressContinueWords(to, pressContinueWords)
+        return FlatAddingFacts.endAddingFacts(to)
+    }
+
+    fun addingPage(from: AddingPage): Int {
+        val words = all.addcomputerpage.inAddcomputerpagePageWords(from.words)
+        val later = from.later?.let { all.addcomputerpage.inAddcomputerpagePageWords(it) } ?: 0
+        val marks = places(from.marks) { addingMark(it) }
+        val main = from.main?.let { addingButton(it) } ?: 0
+        val second = from.second?.let { addingButton(it) } ?: 0
+        FlatAddingPage.startAddingPage(to)
+        FlatAddingPage.addLife(to, from.life)
+        FlatAddingPage.addKind(to, from.kind.ordinal)
+        FlatAddingPage.addGround(to, from.ground.ordinal)
+        from.field?.let { present { FlatAddingPage.addField(to, it.ordinal) } }
+        FlatAddingPage.addWords(to, words)
+        FlatAddingPage.addLater(to, later)
+        FlatAddingPage.addMarks(to, marks)
+        FlatAddingPage.addMain(to, main)
+        FlatAddingPage.addSecond(to, second)
+        FlatAddingPage.addWaitsToBeDrawn(to, from.waitsToBeDrawn)
+        return FlatAddingPage.endAddingPage(to)
+    }
+
+    fun addingMark(from: AddingMark): Int {
+        val key = all.addcomputerpage.inAddcomputerpageRowKey(from.key)
+        val status = from.status?.let { all.addcomputerpage.inAddcomputerpageSays(it) } ?: 0
+        FlatAddingMark.startAddingMark(to)
+        FlatAddingMark.addKey(to, key)
+        FlatAddingMark.addStatus(to, status)
+        return FlatAddingMark.endAddingMark(to)
+    }
+
+    fun addingButton(from: AddingButton): Int {
+        FlatAddingButton.startAddingButton(to)
+        FlatAddingButton.addNumber(to, from.number)
+        FlatAddingButton.addPress(to, from.press.ordinal)
+        FlatAddingButton.addLook(to, from.look.ordinal)
+        FlatAddingButton.addWorks(to, from.works)
+        FlatAddingButton.addChecks(to, from.checks)
+        return FlatAddingButton.endAddingButton(to)
+    }
+
+    fun pendingAddRemoval(from: PendingAddRemoval): Int {
+        val computer = text(from.computer.text)
+        val name = text(from.name)
+        val words = all.sentences.inSentencesSentence(from.words)
+        FlatPendingAddRemoval.startPendingAddRemoval(to)
+        FlatPendingAddRemoval.addLife(to, from.life)
+        FlatPendingAddRemoval.addComputer(to, computer)
+        FlatPendingAddRemoval.addName(to, name)
+        FlatPendingAddRemoval.addWords(to, words)
+        FlatPendingAddRemoval.addReopenOnEntry(to, from.reopenOnEntry)
+        return FlatPendingAddRemoval.endPendingAddRemoval(to)
     }
 
     fun accountTrouble(from: AccountTrouble): Int = when (from) {
@@ -2868,6 +2984,26 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatCallOrder.addVariant(to, FlatCallOrderVariant.HangUp)
             FlatCallOrder.addHangUpCall(to, hangUpCall)
             FlatCallOrder.endCallOrder(to)
+        }
+    }
+
+    fun addingDestination(from: AddingDestination): Int = when (from) {
+        AddingDestination.AndroidSettings -> {
+            FlatAddingDestination.startAddingDestination(to)
+            FlatAddingDestination.addVariant(to, FlatAddingDestinationVariant.AndroidSettings)
+            FlatAddingDestination.endAddingDestination(to)
+        }
+        AddingDestination.Computers -> {
+            FlatAddingDestination.startAddingDestination(to)
+            FlatAddingDestination.addVariant(to, FlatAddingDestinationVariant.Computers)
+            FlatAddingDestination.endAddingDestination(to)
+        }
+        is AddingDestination.Computer -> {
+            val computer = text(from.computer.text)
+            FlatAddingDestination.startAddingDestination(to)
+            FlatAddingDestination.addVariant(to, FlatAddingDestinationVariant.Computer)
+            FlatAddingDestination.addComputer(to, computer)
+            FlatAddingDestination.endAddingDestination(to)
         }
     }
 

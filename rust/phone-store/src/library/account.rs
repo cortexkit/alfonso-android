@@ -9,7 +9,7 @@ use rusqlite::{Connection, OptionalExtension as _, params};
 use serde::{Deserialize, Serialize};
 use zeroize::{Zeroize as _, Zeroizing};
 
-use super::{LibraryStore, failed, refused};
+use super::{LibraryStore, failed, noticed, refused};
 use crate::error::Error;
 use crate::seal::{OpenKey, Place};
 use crate::sent::lock;
@@ -506,7 +506,7 @@ impl CredentialStore for LibraryStore {
             self.sent.write(|transaction| {
                 let query = "REPLACE INTO account (id, content) VALUES (1, ?1)";
                 transaction.execute(query, [&sealed])?;
-                // A later sign-in to the old account must not revive its departures or checklists.
+                // A later sign-in to the old account must not revive its saved work.
                 // Compare the rows directly: the previous account can be unreadable.
                 transaction.execute(
                     "UPDATE departures SET state = 'unknown' WHERE account <> ?1 AND state <> 'unknown'",
@@ -516,6 +516,11 @@ impl CredentialStore for LibraryStore {
                     "DELETE FROM checklists WHERE account <> ?1",
                     [&account.account],
                 )?;
+                transaction.execute(
+                    "DELETE FROM current_add WHERE account <> ?1",
+                    [&account.account],
+                )?;
+                noticed::joins(transaction, &account.account, self.now())?;
                 Ok(())
             })
         });

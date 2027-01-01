@@ -6,6 +6,12 @@ import io.cortexkit.alfonso.bridge.AccountComputers
 import io.cortexkit.alfonso.bridge.AccountFacts
 import io.cortexkit.alfonso.bridge.AccountRow
 import io.cortexkit.alfonso.bridge.AccountTrouble
+import io.cortexkit.alfonso.bridge.AddingButton
+import io.cortexkit.alfonso.bridge.AddingDestination
+import io.cortexkit.alfonso.bridge.AddingFacts
+import io.cortexkit.alfonso.bridge.AddingMark
+import io.cortexkit.alfonso.bridge.AddingPage
+import io.cortexkit.alfonso.bridge.AddingPrompt
 import io.cortexkit.alfonso.bridge.AlsoEnding
 import io.cortexkit.alfonso.bridge.AlsoEndingWords
 import io.cortexkit.alfonso.bridge.AlsoEnds
@@ -75,6 +81,7 @@ import io.cortexkit.alfonso.bridge.OpenVersion
 import io.cortexkit.alfonso.bridge.OpenedNotes
 import io.cortexkit.alfonso.bridge.PairedRow
 import io.cortexkit.alfonso.bridge.PartWords
+import io.cortexkit.alfonso.bridge.PendingAddRemoval
 import io.cortexkit.alfonso.bridge.PermissionLines
 import io.cortexkit.alfonso.bridge.PermissionTrouble
 import io.cortexkit.alfonso.bridge.PermissionWarning
@@ -146,6 +153,13 @@ import io.cortexkit.alfonso.bridge.flat.AccountFacts as FlatAccountFacts
 import io.cortexkit.alfonso.bridge.flat.AccountRow as FlatAccountRow
 import io.cortexkit.alfonso.bridge.flat.AccountTrouble as FlatAccountTrouble
 import io.cortexkit.alfonso.bridge.flat.AccountTroubleVariant as FlatAccountTroubleVariant
+import io.cortexkit.alfonso.bridge.flat.AddingButton as FlatAddingButton
+import io.cortexkit.alfonso.bridge.flat.AddingDestination as FlatAddingDestination
+import io.cortexkit.alfonso.bridge.flat.AddingDestinationVariant as FlatAddingDestinationVariant
+import io.cortexkit.alfonso.bridge.flat.AddingFacts as FlatAddingFacts
+import io.cortexkit.alfonso.bridge.flat.AddingMark as FlatAddingMark
+import io.cortexkit.alfonso.bridge.flat.AddingPage as FlatAddingPage
+import io.cortexkit.alfonso.bridge.flat.AddingPrompt as FlatAddingPrompt
 import io.cortexkit.alfonso.bridge.flat.AllTold as FlatAllTold
 import io.cortexkit.alfonso.bridge.flat.AlsoEnding as FlatAlsoEnding
 import io.cortexkit.alfonso.bridge.flat.AlsoEndingWords as FlatAlsoEndingWords
@@ -201,6 +215,9 @@ import io.cortexkit.alfonso.bridge.flat.HomeFacts as FlatHomeFacts
 import io.cortexkit.alfonso.bridge.flat.HomeRow as FlatHomeRow
 import io.cortexkit.alfonso.bridge.flat.HomeRowRows as FlatHomeRowRows
 import io.cortexkit.alfonso.bridge.flat.HomeRowStep as FlatHomeRowStep
+import io.cortexkit.alfonso.bridge.flat.InAddcomputerpagePageWords as FlatInAddcomputerpagePageWords
+import io.cortexkit.alfonso.bridge.flat.InAddcomputerpageRowKey as FlatInAddcomputerpageRowKey
+import io.cortexkit.alfonso.bridge.flat.InAddcomputerpageSays as FlatInAddcomputerpageSays
 import io.cortexkit.alfonso.bridge.flat.InAlertsGone as FlatInAlertsGone
 import io.cortexkit.alfonso.bridge.flat.InAlertsShow as FlatInAlertsShow
 import io.cortexkit.alfonso.bridge.flat.InApprovalCheck as FlatInApprovalCheck
@@ -327,6 +344,7 @@ import io.cortexkit.alfonso.bridge.flat.PairOfU64AndInDevicesPage as FlatPairOfU
 import io.cortexkit.alfonso.bridge.flat.PairedRow as FlatPairedRow
 import io.cortexkit.alfonso.bridge.flat.Part as FlatPart
 import io.cortexkit.alfonso.bridge.flat.PartWords as FlatPartWords
+import io.cortexkit.alfonso.bridge.flat.PendingAddRemoval as FlatPendingAddRemoval
 import io.cortexkit.alfonso.bridge.flat.PermissionLines as FlatPermissionLines
 import io.cortexkit.alfonso.bridge.flat.PermissionTrouble as FlatPermissionTrouble
 import io.cortexkit.alfonso.bridge.flat.PermissionWarning as FlatPermissionWarning
@@ -424,6 +442,19 @@ internal class CoreReader(private val all: DownReader) {
     private val accountFactsSection = FlatInDevicesSection()
     private val accountFactsSetupRequest = FlatSetupRequest()
     private val accountRowName = FlatComputerName()
+    private val addingFactsPage = FlatAddingPage()
+    private val addingFactsPendingRemoval = FlatPendingAddRemoval()
+    private val addingFactsPressContinueWords = FlatInSentencesSentence()
+    private val addingFactsWantedRemovals = FlatPendingAddRemoval()
+    private val addingMarkKey = FlatInAddcomputerpageRowKey()
+    private val addingMarkStatus = FlatInAddcomputerpageSays()
+    private val addingPageLater = FlatInAddcomputerpagePageWords()
+    private val addingPageMain = FlatAddingButton()
+    private val addingPageMarks = FlatAddingMark()
+    private val addingPageSecond = FlatAddingButton()
+    private val addingPageWords = FlatInAddcomputerpagePageWords()
+    private val addingPromptLine = FlatInSentencesSentence()
+    private val addingPromptTitle = FlatInSentencesSentence()
     private val alsoEndingPlaces = FlatInSentencesSentence()
     private val alsoEndingWords = FlatAlsoEndingWords()
     private val alsoEndingWordsOursParagraphs = FlatInCausesParagraph()
@@ -431,6 +462,7 @@ internal class CoreReader(private val all: DownReader) {
     private val alsoEndsHeading = FlatInSentencesSentence()
     private val appFactsAccountComputers = FlatAccountComputers()
     private val appFactsAccountTrouble = FlatAccountTrouble()
+    private val appFactsAdding = FlatAddingFacts()
     private val appFactsComputers = FlatPairedRow()
     private val appFactsDone = FlatPairOfComputerKeyAndInChangesOwed()
     private val appFactsJoining = FlatInJoinPage()
@@ -445,6 +477,7 @@ internal class CoreReader(private val all: DownReader) {
     private val appFactsUnfinished = FlatInJoinUnfinished()
     private val appFactsUntold = FlatMayHaveRun()
     private val appFactsWaits = FlatWaits()
+    private val askCheckAddingAddingPrompt = FlatAddingPrompt()
     private val askCheckCheck = FlatInApprovalCheck()
     private val askCheckForCheckFor = FlatCheckFor()
     private val askCheckWords = FlatInApprovalwordsCheckWords()
@@ -549,6 +582,7 @@ internal class CoreReader(private val all: DownReader) {
     private val fieldFactsStrip = FlatInVoiceStrip()
     private val fieldFactsTrouble = FlatInCausesTrouble()
     private val fieldsFactsFields = FlatFieldFacts()
+    private val givenAddingPlaceDestination = FlatAddingDestination()
     private val givenAlertShow = FlatInAlertsShow()
     private val givenBatchBatch = FlatBatch()
     private val givenCallCallOrder = FlatCallOrder()
@@ -625,6 +659,7 @@ internal class CoreReader(private val all: DownReader) {
     private val pairedRowProof = FlatInJoinProof()
     private val pairedRowReach = FlatReach()
     private val partWordsReach = FlatInSentencesSentence()
+    private val pendingAddRemovalWords = FlatInSentencesSentence()
     private val permissionLinesText = FlatInSentencesSentence()
     private val permissionLinesTitle = FlatInSentencesSentence()
     private val permissionTroubleAbout = FlatAboutPermission()
@@ -675,6 +710,7 @@ internal class CoreReader(private val all: DownReader) {
     private val postLinksNotPaired = FlatInWordsTarget()
     private val postLinksRow = FlatInRoomsRowKey()
     private val problemWordsFrom = FlatInSentencesSentence()
+    private val promptAddingAddingPrompt = FlatAddingPrompt()
     private val questionAsk = FlatAsk()
     private val questionWordsAfterwards = FlatInSentencesSentence()
     private val questionWordsChoices = FlatChoiceWords()
@@ -770,6 +806,10 @@ internal class CoreReader(private val all: DownReader) {
         FlatGivenVariant.Call -> Given.Call(order = callOrder(from.callOrder(givenCallCallOrder)))
         FlatGivenVariant.Show -> Given.Show(place = all.devices.inDevicesPlace(from.place(givenShowPlace)))
         FlatGivenVariant.GoTo -> Given.GoTo(goTo = all.feature.goTo(from.goTo(givenGoToGoTo)))
+        FlatGivenVariant.AddingPlace -> Given.AddingPlace(
+            life = from.life(),
+            destination = from.destination(givenAddingPlaceDestination)?.let { addingDestination(it) },
+        )
         FlatGivenVariant.Opens -> Given.Opens(feature = from.feature())
         FlatGivenVariant.TakeAway -> Given.TakeAway(
             gone = list(from.goneLength()) { all.alerts.inAlertsGone(from.gone(givenTakeAwayGone, it)) },
@@ -799,6 +839,9 @@ internal class CoreReader(private val all: DownReader) {
             words = all.approvalwords.inApprovalwordsCheckWords(from.words(askCheckWords)),
         )
         FlatAskVariant.CheckFor -> Ask.CheckFor(checkFor = all.feature.checkFor(from.checkFor(askCheckForCheckFor)))
+        FlatAskVariant.CheckAdding -> Ask.CheckAdding(
+            addingPrompt = addingPrompt(from.addingPrompt(askCheckAddingAddingPrompt)),
+        )
         FlatAskVariant.ForAFeature -> Ask.ForAFeature(what = all.feature.askAndroid(from.what(askForAFeatureWhat)))
         FlatAskVariant.CheckToRun -> Ask.CheckToRun(title = from.title())
         FlatAskVariant.SignIn -> Ask.SignIn(ask = all.join.inJoinAsk(from.ask(askSignInAsk)))
@@ -831,8 +874,16 @@ internal class CoreReader(private val all: DownReader) {
         else -> throw BadBytes("Ask $variant")
     }
 
+    fun addingPrompt(from: FlatAddingPrompt): AddingPrompt = AddingPrompt(
+        title = all.sentences.inSentencesSentence(from.title(addingPromptTitle)),
+        line = from.line(addingPromptLine)?.let { all.sentences.inSentencesSentence(it) },
+    )
+
     fun prompt(from: FlatPrompt): Prompt = when (val variant = from.variant()) {
         FlatPromptVariant.Account -> Prompt.Account(what = all.devices.inDevicesPromptFor(from.what()))
+        FlatPromptVariant.Adding -> Prompt.Adding(
+            addingPrompt = addingPrompt(from.addingPrompt(promptAddingAddingPrompt)),
+        )
         FlatPromptVariant.Card -> Prompt.Card(kind = cardPrompt(from.kind()))
         FlatPromptVariant.Feature -> Prompt.Feature(sentence = all.feature.sentence(from.sentence()))
         else -> throw BadBytes("Prompt $variant")
@@ -1042,6 +1093,7 @@ internal class CoreReader(private val all: DownReader) {
         offersDemo = from.offersDemo(),
         leaving = from.leaving(appFactsLeaving)?.let { leavingFacts(it) },
         removal = removalFacts(from.removal(appFactsRemoval)),
+        adding = addingFacts(from.adding(appFactsAdding)),
         accountTrouble = from.accountTrouble(appFactsAccountTrouble)?.let { accountTrouble(it) },
         signedOut = from.signedOut(appFactsSignedOut)?.let { signedOut(it) },
         alertsCantReach = from.alertsCantReach(),
@@ -1194,6 +1246,49 @@ internal class CoreReader(private val all: DownReader) {
         rows = list(from.rowsLength()) { from.rows(it) },
         delete = if (from.hasDelete()) from.delete() else null,
         close = if (from.hasClose()) from.close() else null,
+    )
+
+    fun addingFacts(from: FlatAddingFacts): AddingFacts = AddingFacts(
+        offered = from.offered(),
+        page = from.page(addingFactsPage)?.let { addingPage(it) },
+        pendingRemoval = from.pendingRemoval(addingFactsPendingRemoval)?.let { pendingAddRemoval(it) },
+        wantedRemovals = list(from.wantedRemovalsLength()) { pendingAddRemoval(from.wantedRemovals(addingFactsWantedRemovals, it)) },
+        pressContinue = list(from.pressContinueLength()) { ComputerKey(from.pressContinue(it)) },
+        pressContinueWords = from.pressContinueWords(addingFactsPressContinueWords)?.let { all.sentences.inSentencesSentence(it) },
+    )
+
+    fun addingPage(from: FlatAddingPage): AddingPage = AddingPage(
+        life = from.life(),
+        kind = all.addcomputerpage.inAddcomputerpageTitle(from.kind()),
+        ground = all.addcomputerpage.inAddcomputerpageGround(from.ground()),
+        field = if (from.hasField()) all.addcomputerpage.inAddcomputerpageField(from.field()) else null,
+        words = all.addcomputerpage.inAddcomputerpagePageWords(from.words(addingPageWords)),
+        later = from.later(addingPageLater)?.let { all.addcomputerpage.inAddcomputerpagePageWords(it) },
+        marks = list(from.marksLength()) { addingMark(from.marks(addingPageMarks, it)) },
+        main = from.main(addingPageMain)?.let { addingButton(it) },
+        second = from.second(addingPageSecond)?.let { addingButton(it) },
+        waitsToBeDrawn = from.waitsToBeDrawn(),
+    )
+
+    fun addingMark(from: FlatAddingMark): AddingMark = AddingMark(
+        key = all.addcomputerpage.inAddcomputerpageRowKey(from.key(addingMarkKey)),
+        status = from.status(addingMarkStatus)?.let { all.addcomputerpage.inAddcomputerpageSays(it) },
+    )
+
+    fun addingButton(from: FlatAddingButton): AddingButton = AddingButton(
+        number = from.number(),
+        press = all.addcomputerpage.inAddcomputerpagePress(from.press()),
+        look = all.addcomputerpage.inAddcomputerpageLook(from.look()),
+        works = from.works(),
+        checks = from.checks(),
+    )
+
+    fun pendingAddRemoval(from: FlatPendingAddRemoval): PendingAddRemoval = PendingAddRemoval(
+        life = from.life(),
+        computer = ComputerKey(from.computer()),
+        name = from.name(),
+        words = all.sentences.inSentencesSentence(from.words(pendingAddRemovalWords)),
+        reopenOnEntry = from.reopenOnEntry(),
     )
 
     fun accountTrouble(from: FlatAccountTrouble): AccountTrouble = when (val variant = from.variant()) {
@@ -1884,6 +1979,13 @@ internal class CoreReader(private val all: DownReader) {
         FlatCallOrderVariant.Farewell -> CallOrder.Farewell(call = callNumber(from.farewellCall(callOrderFarewellFarewellCall)))
         FlatCallOrderVariant.HangUp -> CallOrder.HangUp(call = callNumber(from.hangUpCall(callOrderHangUpHangUpCall)))
         else -> throw BadBytes("CallOrder $variant")
+    }
+
+    fun addingDestination(from: FlatAddingDestination): AddingDestination = when (val variant = from.variant()) {
+        FlatAddingDestinationVariant.AndroidSettings -> AddingDestination.AndroidSettings
+        FlatAddingDestinationVariant.Computers -> AddingDestination.Computers
+        FlatAddingDestinationVariant.Computer -> AddingDestination.Computer(computer = ComputerKey(from.computer()))
+        else -> throw BadBytes("AddingDestination $variant")
     }
 
     private fun pairOfComputerKeyAndI64(from: FlatPairOfComputerKeyAndI64) = Pair(ComputerKey(from.first()), from.second())

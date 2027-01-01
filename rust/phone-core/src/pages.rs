@@ -248,6 +248,8 @@ pub enum OnAccount {
     /// An alert of the account was tapped. Show [`View::Account`](crate::View::Account), which says how far it is, and go where
     /// [`Given::Show`](crate::Given::Show) says.
     AlertTapped,
+    /// An alert that a computer was added was tapped. Show the bell. Its card comes over it if exactly one addition waits.
+    AdditionTapped,
     /// "Try again" or "Check again", also on the page of a card.
     LookAgain,
     /// "Set up approvals", on the page of a card or in the settings.

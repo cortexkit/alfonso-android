@@ -29,6 +29,8 @@
     <string name="alert_app">Alfonso</string>
     <!-- The account wants the person to look at something about its security. -->
     <string name="alert_security">A security action is waiting for review</string>
+    <!-- Another device of the account has added one. Never add its name or where it was, because nothing has proved them when this is shown. -->
+    <string name="alert_computer_added">A computer was added to your account</string>
     <!-- These say only what kind of thing it is, because they can stand on a locked phone. Never add who or what it was about. -->
     <string name="alert_decision">A decision needs you</string>
     <!-- Something was added to a question that was asked before. -->

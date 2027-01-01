@@ -64,6 +64,23 @@ impl LibraryStore {
         Ok(format!("{}{number}", self.beginning()))
     }
 
+    /// An addition proof is never used by an existing session while it is merely offered.
+    pub fn offer_add_proof_key(
+        &self,
+        account: &str,
+        computer: PublicKey,
+        challenge: &[u8; 32],
+    ) -> Result<String, Error> {
+        let number = self.sent.with_key(|key| self.sent.write_isolated(|transaction| {
+            super::adding::check_account(transaction, key, account)?;
+            transaction.execute("INSERT INTO release_keys (computer, challenge, standing) VALUES (?1, ?2, 'offered')", params![computer.to_hex(), challenge])?;
+            let number = transaction.last_insert_rowid();
+            transaction.execute("INSERT INTO add_proof_offers (proof, account) VALUES (?1, ?2)", params![number, account])?;
+            Ok(number)
+        }))?;
+        Ok(format!("{}{number}", self.beginning()))
+    }
+
     /// Takes in what became of the pairing whose key was made for this challenge. `Accepted` keeps this key and gives up the
     /// older ones for its computer. Says whether there is a key now that Android may delete.
     ///
@@ -87,6 +104,7 @@ impl LibraryStore {
         self.sent.write(|transaction| {
             let query = "UPDATE release_keys SET standing = ?2
                          WHERE challenge = ?1 AND standing <> 'to_delete'
+                             AND NOT EXISTS (SELECT 1 FROM add_proof_offers WHERE proof = release_keys.number)
                              AND NOT EXISTS (SELECT 1 FROM departures WHERE computer = release_keys.computer
                                              AND proof_key = release_keys.number)
                          RETURNING number, computer";
@@ -158,6 +176,7 @@ impl LibraryStore {
             return Ok(());
         };
         self.sent.write(|transaction| {
+            transaction.execute("DELETE FROM add_proof_offers WHERE proof = ?1 AND EXISTS (SELECT 1 FROM release_keys WHERE number = ?1 AND standing = 'to_delete')", [number])?;
             let query = "DELETE FROM release_keys WHERE number = ?1 AND standing = 'to_delete'";
             transaction.execute(query, [number])?;
             Ok(())
@@ -170,7 +189,7 @@ impl LibraryStore {
         format!("release-{}-", file.get(..8).unwrap_or(&file))
     }
 
-    fn number_of(&self, name: &str) -> Option<i64> {
+    pub(super) fn number_of(&self, name: &str) -> Option<i64> {
         name.strip_prefix(&self.beginning())?.parse().ok()
     }
 }
@@ -182,6 +201,7 @@ pub(super) fn available_number(
 ) -> Result<Option<i64>, Error> {
     let query = "SELECT number FROM release_keys
                  WHERE computer = ?1 AND standing IN ('kept', 'offered')
+                     AND (standing = 'kept' OR NOT EXISTS (SELECT 1 FROM add_proof_offers WHERE proof = release_keys.number))
                      AND NOT EXISTS (SELECT 1 FROM departures WHERE computer = release_keys.computer
                                      AND proof_key = release_keys.number)
                  ORDER BY standing = 'kept' DESC, number DESC LIMIT 1";

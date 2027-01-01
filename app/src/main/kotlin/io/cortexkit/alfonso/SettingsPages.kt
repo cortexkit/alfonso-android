@@ -24,6 +24,7 @@ import io.cortexkit.alfonso.bridge.End
 import io.cortexkit.alfonso.bridge.HomePage
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.OnAccount
+import io.cortexkit.alfonso.bridge.OnAdding
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.OnLeaving
 import io.cortexkit.alfonso.bridge.OnRemoval
@@ -74,15 +75,19 @@ import io.cortexkit.alfonso.words.nameOf
 // The pages of settings/ in their places: what each gets from the core and from Android, and where its taps go.
 
 @Composable
-internal fun AllComputers(core: Core, navigator: Navigator, facts: AppFacts?) {
+internal fun AllComputers(core: Core, navigator: Navigator, facts: AppFacts?, isTop: Boolean) {
     val unfinished = facts?.unfinished.orEmpty()
+    val adds = rememberAdds(core, facts)
+    ReopensRemoval(core, facts?.adding?.pendingRemoval, isTop)
     ComputersScreen(
         facts?.computers, if (unfinished.isEmpty()) null else ({ AllUnfinished(unfinished) { core.command(Kind.Joining(OnJoining.LookAgain(it))) } }),
+        facts?.adding?.pressContinue.orEmpty(), facts?.adding?.pressContinueWords, facts?.adding?.run { listOfNotNull(pendingRemoval) + wantedRemovals }.orEmpty(),
     ) { to ->
         when (to) {
             ToComputers.Back -> navigator.back()
             is ToComputers.One -> navigator.open(Destination.Computer(to.computer))
-            ToComputers.Add -> navigator.open(Destination.AddComputer)
+            is ToComputers.PendingRemoval -> core.command(Kind.Adding(OnAdding.OpenPending(to.life)))
+            ToComputers.Add -> adds?.invoke() ?: navigator.open(Destination.AddComputer)
         }
     }
 }
@@ -188,10 +193,12 @@ internal fun SettingsOf(at: Destination.Settings, isTop: Boolean, core: Core, na
         SettingsPage.All -> {
             val storage by core.pages.storage.collectAsStateWithLifecycle()
             LaunchedEffect(settings) { settings.looksAtLook() }
+            val adds = rememberAdds(core, facts)
             SettingsScreen(firstPage(facts, account?.facts, storage?.facts?.sum, settings), tells) { to ->
                 when (to) {
                     ToSettings.Back -> navigator.back()
                     ToSettings.Personalization -> navigator.open(Destination.Settings(SettingsPage.Personalization))
+                    ToSettings.AddComputer -> adds?.invoke()
                     ToSettings.Look -> navigator.open(Destination.Settings(SettingsPage.LookAndFeel))
                     ToSettings.Notifications -> navigator.open(Destination.Settings(SettingsPage.Notifications))
                     ToSettings.Permissions -> activity.opensOwnSettings()
@@ -284,7 +291,7 @@ private fun firstPage(facts: AppFacts?, account: AccountFacts?, stored: Long?, s
     AccountCard(facts?.accountAddress?.text, facts?.ownName, facts?.accountTrouble, account?.deletion), settings.look?.appearance ?: Appearance.System,
     notifications = settings.notifications(cantBeOpened = facts?.alertsCantReach == true)?.areOn, stored,
     canDelete = account?.offersDeletion == true, version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-    hasComputer = facts?.stage == Stage.Ready,
+    hasComputer = facts?.stage == Stage.Ready, addsComputer = facts?.adding?.offered == true,
 )
 
 internal fun Activity.opensInBrowser(address: String) = try {

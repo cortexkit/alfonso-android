@@ -2,6 +2,7 @@ package io.cortexkit.alfonso
 
 import android.Manifest
 import android.app.Activity
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -15,9 +16,11 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -25,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import io.cortexkit.alfonso.asks.rememberBellPlace
 import io.cortexkit.alfonso.bridge.AccountTrouble
+import io.cortexkit.alfonso.bridge.AddingDestination
 import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.AppPage
 import io.cortexkit.alfonso.bridge.ComputerKey
@@ -36,10 +40,13 @@ import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.Leaves
 import io.cortexkit.alfonso.bridge.LeavingStep
 import io.cortexkit.alfonso.bridge.OnAccount
+import io.cortexkit.alfonso.bridge.OnAdding
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.OnLeaving
 import io.cortexkit.alfonso.bridge.OnRemoval
 import io.cortexkit.alfonso.bridge.Older
+import io.cortexkit.alfonso.bridge.PendingAddRemoval
+import io.cortexkit.alfonso.bridge.addcomputerpage.Title as AddTitle
 import io.cortexkit.alfonso.bridge.Reach
 import io.cortexkit.alfonso.bridge.Stage
 import io.cortexkit.alfonso.bridge.devices.DeletionStands
@@ -53,6 +60,7 @@ import io.cortexkit.alfonso.navigation.Navigator
 import io.cortexkit.alfonso.navigation.Sheet
 import io.cortexkit.alfonso.navigation.Where
 import io.cortexkit.alfonso.pairing.AddComputer
+import io.cortexkit.alfonso.pairing.AddingSheet
 import io.cortexkit.alfonso.pairing.ApprovalsScreen
 import io.cortexkit.alfonso.pairing.CodeCamera
 import io.cortexkit.alfonso.pairing.INSTALL
@@ -77,6 +85,10 @@ import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.nameOf
 import io.cortexkit.alfonso.bridge.join.Page as JoinPage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Which page is on the screen. The core says it: what it's opening, signing in and pairing, and leaving go before everything. Behind them is what
@@ -103,7 +115,7 @@ internal fun AppScreens(core: Core, navigator: Navigator, open: OpenPages, says:
     val deletion = accountPage?.facts?.deletion?.stands
     val isDeleting = deletion != null && deletion !is DeletionStands.Cancelled
     val isSetupCovered = life != Lifecycle.State.RESUMED || (activity as? MainActivity)?.hasSetupAndroidPage == true || restart || facts.isTooOld() || verify?.page != null || facts?.removal?.page != null ||
-        application.linksInTexts.asked.value != null || application.screens.callPlace.isShown
+        facts?.adding?.page != null || application.linksInTexts.asked.value != null || application.screens.callPlace.isShown
     val request = accountPage?.facts?.setupRequest
     val visit = accountPage?.facts?.setupVisit
     LaunchedEffect(facts, sheets, isDeleting, isSetupCovered, request, visit, account) {
@@ -116,8 +128,8 @@ internal fun AppScreens(core: Core, navigator: Navigator, open: OpenPages, says:
     WithTooOld(facts.isTooOld(), goesOn, { activity?.let { application.exchange.follow(it, STORE) } }) { key(account) {
         val stage = facts?.stage ?: Stage.Starting
         // It takes nothing away from the page below, and leaving goes before it.
-        val offer = facts?.offer?.takeIf { facts.stage == Stage.Ready && facts.joining == null && facts.leaving == null && facts.removal.page == null }
-        UnderSheets(isCovered = offer != null || facts?.leaving != null || facts?.removal?.page != null || verify?.page != null) {
+        val offer = facts?.offer?.takeIf { facts.stage == Stage.Ready && facts.joining == null && facts.leaving == null && facts.removal.page == null && facts.adding.page == null }
+        UnderSheets(isCovered = offer != null || facts?.leaving != null || facts?.removal?.page != null || facts?.adding?.page != null || verify?.page != null) {
             if (stage == Stage.Starting || stage is Stage.CantOpen) {
                 BeforeCore(stage, restart, lastTime) { StageScreen(stage, restart, { core.command(Kind.KeysAgain) }, core::restart) }
             } else WithRestart(restart, core::restart) {
@@ -126,6 +138,33 @@ internal fun AppScreens(core: Core, navigator: Navigator, open: OpenPages, says:
             }
         }
         if (offer != null) OfferOver(offer) { core.command(Kind.Joining(it)) }
+        val adding = shown?.facts?.adding?.page
+        if (adding != null) key(shown.core) {
+            val waits = adding.waitsToBeDrawn
+            val inFront = life == Lifecycle.State.RESUMED
+            var acknowledged by remember(adding.life, waits, inFront) { mutableStateOf(false) }
+            val report by application.reports.open
+            val link by application.linksInTexts.asked
+            // A card about another device's computer can come by itself. The bell leads to it, so it's the only sheet of the app over which it opens.
+            val isOverSheet = adding.kind != AddTitle.Removing && where.sheet != null && where.sheet != Sheet.Bell
+            // After the acknowledgement, a signing prompt can be this sheet's own check.
+            val covered = waits && ((!acknowledged && sheets.isNotEmpty()) || isOverSheet ||
+                verify?.page != null || facts?.removal?.page != null || facts?.leaving != null ||
+                report != null || link != null || application.screens.callPlace.isShown ||
+                isDeleting || restart || facts.isTooOld() || (activity as? MainActivity)?.hasSetupAndroidPage == true)
+            if (!covered) AddingSheet(adding, says.means, { core.command(Kind.Adding(it)) })
+            LaunchedEffect(adding.life, waits, inFront, covered) {
+                if (!inFront || !waits) return@LaunchedEffect
+                if (!covered) {
+                    // Let the removal sheet draw before a system prompt can cover it.
+                    withFrameNanos { }
+                    withFrameNanos { }
+                }
+                acknowledged = !covered
+                core.command(Kind.Adding(OnAdding.Shown(adding.life, !covered)))
+            }
+        }
+        GoesFromAdding(core, navigator, isInFront = life == Lifecycle.State.RESUMED, isOverSetup = facts?.joining is JoinPage.NoComputer)
         // Here and not on the page that has opened it: that one closes when its computer is gone, and the last computer takes every page with it. Signing out
         // comes after it and lies over it, because it can begin while this one can't be closed yet.
         if (shown?.facts?.removal?.page != null) key(shown.core) { Removes(core, shown.facts, navigator) }
@@ -235,6 +274,60 @@ private fun Removes(core: Core, facts: AppFacts, navigator: Navigator) {
     RemovingSheet(removal.page ?: return, removal.lost, { fonso -> home?.rows?.find { it.fonso == fonso }?.name }, { core.removing(it) }, opensKeys)
 }
 
+/**
+ * Opens the sheet on which a computer is added with one code. Null as long as the account's service doesn't offer that: then every way to a new computer
+ * leads to the pairing by six digits.
+ */
+@Composable
+internal fun rememberAdds(core: Core, facts: AppFacts?): (() -> Unit)? {
+    val pending = facts?.adding?.pendingRemoval
+    if (pending != null) return { core.command(Kind.Adding(OnAdding.OpenPending(pending.life))) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    if (facts?.adding?.offered != true) return null
+    return remember(core, context, scope) {
+        var opens: Job? = null
+        {
+            // Reading the names of the countries takes a moment. A second tap during that time opens nothing more.
+            if (opens?.isActive != true) opens = scope.launch {
+                val countries = withContext(Dispatchers.Default) { context.countries() }
+                core.command(Kind.Adding(OnAdding.Open(camera = context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY), countries)))
+            }
+        }
+    }
+}
+
+/** A removal that needs a decision meets the person once on entering this page. */
+@Composable
+internal fun ReopensRemoval(core: Core, pending: PendingAddRemoval?, isTop: Boolean) {
+    var opened by remember { mutableStateOf<Long?>(null) }
+    if (pending?.reopenOnEntry == true && isTop && opened != pending.life) {
+        LaunchedEffect(core, pending.life) {
+            opened = pending.life
+            core.command(Kind.Adding(OnAdding.OpenPending(pending.life)))
+        }
+    }
+}
+
+/**
+ * Goes where a button of that sheet has led. The core names the place, and it can take it back as long as nobody has gone there. So with the app behind
+ * another one it's left where it is, until the person comes back.
+ */
+@Composable
+private fun GoesFromAdding(core: Core, navigator: Navigator, isInFront: Boolean, isOverSetup: Boolean) {
+    val activity = LocalActivity.current ?: return
+    val wanted by core.addingPlace.collectAsStateWithLifecycle()
+    val place = wanted ?: return
+    LaunchedEffect(place, isInFront) {
+        if (!isInFront || !core.takeAddingPlace(place)) return@LaunchedEffect
+        when (val to = place.destination) {
+            AddingDestination.AndroidSettings -> activity.opensOwnSettings(isOverSetup)
+            AddingDestination.Computers -> navigator.open(Destination.Computers)
+            is AddingDestination.Computer -> navigator.open(Destination.Computer(to.computer))
+        }
+    }
+}
+
 /** What was refused isn't sent again: something else is on the page by then, and the person decides anew. */
 internal fun Core.removing(what: OnRemoval) {
     command(Kind.Removing(what))
@@ -249,10 +342,13 @@ private fun removalOf(core: Core, facts: AppFacts?, isInFront: Boolean): Unpaire
  * @param knowsHow the person has just been told how a computer shows its code, so it begins with the camera.
  */
 @Composable
-internal fun AddsComputer(core: Core, navigator: Navigator, facts: AppFacts?, says: AndroidSays, putOff: PutOff, isTop: Boolean, knowsHow: Boolean = false) = AddComputer(
-    phone(says, putOff), facts?.accountComputers, facts?.unfinished.orEmpty(), { core.command(Kind.Joining(it)); navigator.back() }, rememberErrands(putOff) { core.command(it) }, { navigator.back() }, isAgain = knowsHow,
-    trouble = facts?.accountTrouble, removal = removalOf(core, facts, isTop),
-) { CodeCamera(it) }
+internal fun AddsComputer(core: Core, navigator: Navigator, facts: AppFacts?, says: AndroidSays, putOff: PutOff, isTop: Boolean, knowsHow: Boolean = false) {
+    ReopensRemoval(core, facts?.adding?.pendingRemoval, isTop)
+    AddComputer(
+        phone(says, putOff), facts?.accountComputers, facts?.unfinished.orEmpty(), { core.command(Kind.Joining(it)); navigator.back() }, rememberErrands(putOff) { core.command(it) }, { navigator.back() }, isAgain = knowsHow,
+        trouble = facts?.accountTrouble, removal = removalOf(core, facts, isTop),
+    ) { CodeCamera(it) }
+}
 
 /** A page of the stack: the home page, or one that lies on top of it. */
 private sealed interface OnStack {
@@ -358,9 +454,10 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
                 when (page) {
                     OnStack.Home -> if (facts != null && withoutComputer) {
                         val settings: (() -> Unit)? = if (facts.leaving == null) ({ navigator.opensSettingsBeforePairing() }) else null
-                        val covered = last != null || facts.leaving != null || facts.removal.page != null || keys != null
+                        val covered = last != null || facts.leaving != null || facts.removal.page != null || facts.adding.page != null || keys != null
+                        val adds = rememberAdds(core, facts)
                         UnderSheets(isCovered = covered) {
-                            val actions = NoComputerActions(settings, account?.facts?.deletion, covered || pendingSetupInputs != 0, navigator::setupWaits, setupCanAct) {
+                            val actions = NoComputerActions(settings, account?.facts?.deletion, covered || pendingSetupInputs != 0, navigator::setupWaits, setupCanAct, adds) {
                                 if (setupCanAct()) core.command(Kind.Account(it))
                             }
                             Joins(core, facts, says, putOff, actions, removalOf(core, facts, isInFront = last == null && keys == null), sendSetup)

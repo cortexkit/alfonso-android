@@ -16,7 +16,7 @@ use crate::commands::WaitingEnd;
 use crate::error::{Error, NotOpened, Unusable};
 use crate::file::{Commit, File, Folder, Shape, read_all};
 use crate::identity::{Counter, Identity, Line, Numbers, WrappedKey};
-use crate::library::{KeyListRow, LiveDepartures, Membership, read_members};
+use crate::library::{AddRunRow, KeyListRow, LiveDepartures, Membership, read_members};
 use crate::owed::{self, OwedThing};
 use crate::seal::{OpenKey, Place};
 use crate::sort::ForSent;
@@ -45,6 +45,10 @@ pub(crate) const SENT: Shape = Shape {
             version: 4,
             statements: include_str!("sent-4.sql"),
         },
+        Migration {
+            version: 5,
+            statements: include_str!("sent-5.sql"),
+        },
     ],
     commit: Commit::OnStorage,
     every_row: Some(|connection| read_everything(connection).map(|_| ())),
@@ -57,7 +61,10 @@ const NEXT: Shape = Shape {
 };
 
 /// What each table holds, for reading all of it once. A column that isn't there any more shows itself, too.
-const EVERYTHING: [&str; 51] = [
+const EVERYTHING: [&str; 59] = [
+    "SELECT request, account, pairing, connected, taken_in_at FROM added_pairings",
+    "SELECT pairing, remote, account, approval_key, ready FROM add_readiness",
+    "SELECT proof, account FROM add_proof_offers",
     "SELECT reason, file FROM put_aside",
     "SELECT note FROM signed_out",
     "SELECT name, value FROM settings",
@@ -110,6 +117,11 @@ const EVERYTHING: [&str; 51] = [
     "SELECT computer, pairing, remote_id, machine_id, account, proof_key, expires_at, state, attempt FROM departures",
     "SELECT computer, position, address FROM departure_addresses",
     "SELECT id, account, content FROM checklists",
+    "SELECT digest, started_at, outcome FROM add_runs",
+    "SELECT id, revision FROM last_add_revision",
+    "SELECT id, account, phase, revision, content FROM current_add",
+    "SELECT request, account, content FROM noticed_additions",
+    "SELECT id, account, joined_at, since, marks, answered FROM additions_read",
 ];
 
 /// Where the proof of the right key stands.
@@ -254,7 +266,7 @@ impl Sent {
             Err(NotOpened::Error(error)) => return Err(error),
             Ok(opened) => return Ok(opened),
         };
-        Self::replace(folder, cache, reason.name(), None, None, &[])
+        Self::replace(folder, cache, reason.name(), None, None, (&[], &[]))
     }
 
     /// Puts the file aside and begins a new one that knows of it.
@@ -267,7 +279,7 @@ impl Sent {
         reason: &str,
         note: Option<&str>,
         bell_order: Option<BellOrder>,
-        key_lists: &[KeyListRow],
+        (key_lists, add_runs): (&[KeyListRow], &[AddRunRow]),
     ) -> Result<(Self, Found), Error> {
         let aside = folder.name_aside(SENT.file)?;
         let made = with_room(cache, || {
@@ -287,6 +299,9 @@ impl Sent {
                     set(transaction, BELL_ORDER, Some(bell_order_name(order)))?;
                 }
                 for row in key_lists {
+                    row.insert(transaction)?;
+                }
+                for row in add_runs {
                     row.insert(transaction)?;
                 }
                 Ok(())
@@ -494,8 +509,16 @@ impl Sent {
         let (folder, cache) = (self.folder.clone(), self.cache.clone());
         // They're public and belong to nobody, so what makes the rest of the file useless doesn't concern them.
         let key_lists = self.file.read(KeyListRow::read_for_new_file)?;
+        let add_runs = self.file.read(AddRunRow::read_for_new_file)?;
         drop(self);
-        let (sent, found) = Self::replace(&folder, &cache, reason.name(), None, None, &key_lists)?;
+        let (sent, found) = Self::replace(
+            &folder,
+            &cache,
+            reason.name(),
+            None,
+            None,
+            (&key_lists, &add_runs),
+        )?;
         // The new file was made with it a moment ago.
         Ok((sent, found.put_aside.ok_or(Error::Damaged)?))
     }
@@ -504,7 +527,7 @@ impl Sent {
     /// in between, the next opening finishes it.
     ///
     /// The account, pairings, phone's own keys, send log, unsent words and settings go. The order in which the bell lists what
-    /// waits and CortexKit's public signing key lists stay. Neither belongs to the account.
+    /// waits, CortexKit's public signing key lists and the count of computer-add runs stay. None belongs to the account.
     /// **The keys and the send log must go together.** Computers know this phone's changes by its key. Asked under a new key
     /// about an old change, a computer would say that it never ran, and it could run twice.
     ///
@@ -527,8 +550,17 @@ impl Sent {
         let bell_order = (self.file.read(read_settings).ok()).map(|its| its.bell_order);
         // A list that is damaged goes along, too: it still says how new it was, and no older one may take its place.
         let key_lists = self.file.read(KeyListRow::read_for_new_file)?;
+        let add_runs = self.file.read(AddRunRow::read_for_new_file)?;
         drop(self);
-        Ok(Self::replace(&folder, &cache, SIGNED_OUT, note, bell_order, &key_lists)?.0)
+        Ok(Self::replace(
+            &folder,
+            &cache,
+            SIGNED_OUT,
+            note,
+            bell_order,
+            (&key_lists, &add_runs),
+        )?
+        .0)
     }
 
     /// Deletes the note of [`start_over`](Self::start_over), once the person has read it.

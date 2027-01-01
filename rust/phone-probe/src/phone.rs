@@ -415,6 +415,7 @@ impl Phone {
                 | Given::Alert { .. }
                 | Given::Show(_)
                 | Given::GoTo(_)
+                | Given::AddingPlace { .. }
                 | Given::Opens { .. }
                 | Given::TakeBack(_)
                 | Given::Nothing
@@ -436,7 +437,7 @@ impl Phone {
                 key.map_or(Answer::Gone, Answer::Key)
             }
             Ask::ForAFeature(_) => Answer::ForAFeature(AndroidEnd::Cancelled),
-            Ask::Check { .. } | Ask::CheckFor(_) | Ask::CheckToRun(_) => {
+            Ask::Check { .. } | Ask::CheckFor(_) | Ask::CheckAdding(_) | Ask::CheckToRun(_) => {
                 Answer::Checked(match self.check {
                     Check::Yes => Checked::Verified,
                     Check::No => Checked::NotPossible(NoCheck::Other),

@@ -705,6 +705,9 @@ impl Desk {
             Order::MembersChanged => self.shared.reads_the_members(),
             Order::Devices(action) => self.approve(action),
             Order::Removing(order) => crate::removing::Removals::take(&self.shared, order),
+            Order::Adding(order) => {
+                crate::adding::Adding::take(&self.shared, &self.computers, order)
+            }
             Order::Deleting(action) => deleting::take(&self.shared, action),
             Order::ReportContent(report) => content_reporting::send(&self.shared, report),
             Order::Route(address) => routes::begin(&self.shared, address),
@@ -757,6 +760,9 @@ impl Desk {
                 }
                 self.shared
                     .requests
+                    .app_version(version.as_ref().ok().map(AppVersion::version));
+                self.shared
+                    .adding
                     .app_version(version.as_ref().ok().map(AppVersion::version));
                 *lock(&self.shared.app_version) = version.ok();
             }

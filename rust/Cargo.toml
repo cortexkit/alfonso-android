@@ -5,6 +5,7 @@
 # phone-wire    turns the answers of the computers into Rust types
 # phone-link    decides what is watched, read and connected, without connection, clock, thread or file
 # phone-join    signing in, joining the account and pairing a computer, without connection, clock or files
+# phone-add     adding a computer by its code, without connection, clock or files
 # phone-changes taps, owed small things and one queue for each computer, without connection, clock, thread or file
 # phone-views   finished rows for the screens, and only what has changed in them
 # phone-board   the meaning of a Fonso's board: finished rows, without connection, clock, thread or file
@@ -144,8 +145,9 @@ publish = false
 
 [workspace.dependencies]
 cortexkit-agent-identity = "0.2.0"
-cortexkit-fed-client = "=0.25.2"
-cortexkit-fed-core = "=0.19.2"
+cortexkit-add-computer = "=0.1.1"
+cortexkit-fed-client = "=0.26.0"
+cortexkit-fed-core = "=0.20.0"
 cortexkit-trust = "=0.1.6"
 # Lays Markdown out for all three apps.
 cortexkit-occipital-blocks = "0.1.1"
@@ -165,6 +167,7 @@ jni = "=0.22.5"
 libc = "0.2"
 # The rules that the three apps share have a repository of their own. All crates from there name one commit: with two, one type would
 # be two. scripts/rules-from-disk.sh tries a change before it's there.
+add-computer-page = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "c96e378f336b3fcb3e508c2c450da3e80f25317f" }
 alfonso-chat = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "c96e378f336b3fcb3e508c2c450da3e80f25317f" }
 approval-standing = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "c96e378f336b3fcb3e508c2c450da3e80f25317f" }
 approval-words = { git = "https://github.com/cortexkit/alfonso-rules.git", rev = "c96e378f336b3fcb3e508c2c450da3e80f25317f" }

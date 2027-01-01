@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.bytes
 
 import io.cortexkit.alfonso.bridge.devices.About as AboutOfDevices
+import io.cortexkit.alfonso.bridge.devices.AdditionRow as AdditionRowOfDevices
 import io.cortexkit.alfonso.bridge.devices.Approvals as ApprovalsOfDevices
 import io.cortexkit.alfonso.bridge.devices.Arrival as ArrivalOfDevices
 import io.cortexkit.alfonso.bridge.devices.Cancelled as CancelledOfDevices
@@ -44,6 +45,7 @@ import io.cortexkit.alfonso.bridge.devices.Then as ThenOfDevices
 import io.cortexkit.alfonso.bridge.devices.Version as VersionOfDevices
 import io.cortexkit.alfonso.bridge.devices.Who as WhoOfDevices
 import io.cortexkit.alfonso.bridge.devices.Yes as YesOfDevices
+import io.cortexkit.alfonso.bridge.flat.InDevicesAdditionRow as FlatInDevicesAdditionRow
 import io.cortexkit.alfonso.bridge.flat.InDevicesApprovals as FlatInDevicesApprovals
 import io.cortexkit.alfonso.bridge.flat.InDevicesCardId as FlatInDevicesCardId
 import io.cortexkit.alfonso.bridge.flat.InDevicesCardRow as FlatInDevicesCardRow
@@ -73,12 +75,16 @@ import io.cortexkit.alfonso.bridge.flat.InDevicesStart as FlatInDevicesStart
 import io.cortexkit.alfonso.bridge.flat.InDevicesState as FlatInDevicesState
 import io.cortexkit.alfonso.bridge.flat.InDevicesStateVariant as FlatInDevicesStateVariant
 import io.cortexkit.alfonso.bridge.flat.InRemovecomputerPage as FlatInRemovecomputerPage
+import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 
 /**
  * It keeps the accessors of the generated code, one for each place that needs one, instead of making a new one for each row. So
  * only one thread may use it. Only a type that can hold itself gets a new one each time.
  */
 internal class DevicesReader(private val all: DownReader) {
+    private val inDevicesAdditionRowName = FlatInSentencesSentence()
+    private val inDevicesAdditionRowText = FlatInSentencesSentence()
+    private val inDevicesAdditionRowTitle = FlatInSentencesSentence()
     private val inDevicesApprovalsLine = FlatInDevicesSetUpLine()
     private val inDevicesCardRowId = FlatInDevicesCardId()
     private val inDevicesCardRowSilence = FlatInDevicesSilence()
@@ -97,6 +103,7 @@ internal class DevicesReader(private val all: DownReader) {
     private val inDevicesRemovalPagePage = FlatInRemovecomputerPage()
     private val inDevicesRemovalSheetActions = FlatInDevicesDisplayedActions()
     private val inDevicesRemovalSheetRendered = FlatInDevicesRemovalPage()
+    private val inDevicesRowAdditionAdditionRow = FlatInDevicesAdditionRow()
     private val inDevicesRowCardRow = FlatInDevicesCardRow()
     private val inDevicesSectionRows = FlatInDevicesRow()
     private val inDevicesStateEndedEnded = FlatInDevicesEnded()
@@ -155,6 +162,9 @@ internal class DevicesReader(private val all: DownReader) {
         FlatInDevicesRowVariant.Deletion -> RowOfDevices.Deletion
         FlatInDevicesRowVariant.Card -> RowOfDevices.Card(row = inDevicesCardRow(from.row(inDevicesRowCardRow)))
         FlatInDevicesRowVariant.Unreadable -> RowOfDevices.Unreadable(kind = inDevicesKind(from.kind()), id = from.id())
+        FlatInDevicesRowVariant.Addition -> RowOfDevices.Addition(
+            additionRow = inDevicesAdditionRow(from.additionRow(inDevicesRowAdditionAdditionRow)),
+        )
         else -> throw BadBytes("RowOfDevices $variant")
     }
 
@@ -185,6 +195,13 @@ internal class DevicesReader(private val all: DownReader) {
     )
 
     fun inDevicesThen(number: Int): ThenOfDevices = ThenOfDevices.entries[number]
+
+    fun inDevicesAdditionRow(from: FlatInDevicesAdditionRow): AdditionRowOfDevices = AdditionRowOfDevices(
+        life = from.life(),
+        title = all.sentences.inSentencesSentence(from.title(inDevicesAdditionRowTitle)),
+        text = all.sentences.inSentencesSentence(from.text(inDevicesAdditionRowText)),
+        name = all.sentences.inSentencesSentence(from.name(inDevicesAdditionRowName)),
+    )
 
     fun inDevicesCheck(number: Int): CheckOfDevices = CheckOfDevices.entries[number]
 

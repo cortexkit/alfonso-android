@@ -89,6 +89,7 @@
 //! With the feature `fakes` there is a computer and an account service on this machine, see `fakes`.
 
 mod account;
+pub mod adding;
 mod approving;
 mod changes;
 mod chats;

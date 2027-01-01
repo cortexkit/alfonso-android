@@ -26,6 +26,8 @@ p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"]
 phone-chat = { path = "../phone-chat", features = ["fakes"], optional = true }
 phone-causes = { path = "../phone-causes" }
 phone-core = { path = "../phone-core" }
+phone-add = { path = "../phone-add" }
+cortexkit-add-computer.workspace = true
 phone-devices = { path = "../phone-devices" }
 phone-join = { path = "../phone-join" }
 phone-store = { path = "../phone-store" }

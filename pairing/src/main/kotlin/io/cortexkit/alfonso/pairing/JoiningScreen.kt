@@ -23,10 +23,15 @@ import io.cortexkit.alfonso.bridge.join.Unfinished
  */
 data class ThisPhone(val network: NetworkRight)
 
-/** Account actions that are available before the phone has a paired computer. */
+/**
+ * Account actions that are available before the phone has a paired computer.
+ *
+ * @property adds opens the sheet on which a computer is added with one code. Null as long as the account doesn't offer it, and then the page leads to the
+ *   pairing by six digits.
+ */
 data class NoComputerActions(
     val settings: (() -> Unit)?, val deletion: Deletion?, val isCovered: Boolean = false,
-    val waits: (Boolean) -> Unit = {}, val canAct: () -> Boolean = { true }, val does: (OnAccount) -> Unit,
+    val waits: (Boolean) -> Unit = {}, val canAct: () -> Boolean = { true }, val adds: (() -> Unit)? = null, val does: (OnAccount) -> Unit,
 )
 
 /** Android 17 asks the person before an app may reach the other devices in a network. Older ones don't. */

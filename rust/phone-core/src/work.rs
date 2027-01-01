@@ -45,7 +45,6 @@ use crate::pictures::easel::{self, Easel};
 use crate::presence::Presence;
 use crate::reader::{self, Desk};
 use crate::record_page::{self, RecordPage};
-use crate::removing::Removing;
 use crate::shared::Shared;
 use crate::sharing::Sharing;
 use crate::storage_page::{Part, StoragePage};
@@ -53,6 +52,7 @@ use crate::storing::{Found, GenomeJob, Job, Start, Stored, Unlocked, Wish};
 use crate::voicing::Voicing;
 use crate::voicing::measuring::{Measure, Measured};
 use crate::voicing::storing::FoundVoice;
+use crate::{adding::Adding, removing::Removing};
 
 /// The store and the keys are tried this often before the person hears of it.
 const TRIES: u32 = 3;
@@ -219,6 +219,7 @@ pub(crate) struct Work {
     pub(crate) devices: NewDevices,
     /// Removing a lost computer from the account.
     pub(crate) removing: Removing,
+    pub(crate) adding: Adding,
     /// The driver reads the registration from storage, so a service answer alone does not finish setup for removal.
     pub(crate) registrations_to_keep: usize,
     /// What the alerts need while no core runs.
@@ -343,6 +344,7 @@ impl Work {
                 config.seed,
                 now,
             ),
+            adding: Adding::new(config.seed, config.starts, now),
             registrations_to_keep: 0,
             alerting: Alerting::new(config.on_screen, now),
             leaving: None,
@@ -515,6 +517,10 @@ impl Work {
             self.carry(now);
         }
         self.look_at_removal(now);
+        self.look_at_adding(now);
+        if self.notices_ring(now) && self.look_at_devices(has_joined, now) {
+            self.carry(now);
+        }
         self.look_at_chats(now);
         self.look_at_commands(now);
         self.pictures_follow(now);
@@ -727,6 +733,7 @@ impl Work {
                 if matches!(event, phone_devices::Event::Connected) {
                     self.removal_hears_of_a_connection(now);
                 }
+                self.notices_hear_of_devices(&event, now);
                 self.tell_devices(event, now);
             }
             Report::Deleting(event) => self.tell_asking(event, now),
@@ -779,10 +786,17 @@ impl Work {
             Report::LeavingToSign(review, message) => self.leaving_is_to_be_signed(review, message),
             Report::LeavePrepared(review, prepared) => self.leave_prepared(review, prepared),
             Report::Removing(report) => self.hears_of_removal(report, now),
+            Report::Adding(report) => self.hears_of_adding(report, now),
             Report::AccountEnded(end) => self.account_has_ended(end, now),
             Report::AccountTrouble(trouble) => self.page.change().account_trouble = trouble,
             report => {
                 let is_session = matches!(report, Report::SessionUp(..));
+                if matches!(
+                    report,
+                    Report::SessionUp(..) | Report::SessionDown(..) | Report::PairingIdentity(..)
+                ) {
+                    self.adding_pairs_changed();
+                }
                 if let Some(meeting) = &mut self.meeting {
                     meeting.report(report, now.now());
                 }
@@ -1006,6 +1020,7 @@ impl Work {
             self.departure_wake_at(self.ran),
             self.presence.wake_at(),
             self.removal_wake_at(),
+            self.adding_wake_at(),
         ];
         times.into_iter().flatten().min()
     }
@@ -1057,6 +1072,7 @@ impl Work {
         self.look_at_old_alerts(now);
         self.features.tick(now.steady);
         self.removal_tick(now);
+        self.adding_tick(now);
         self.brings_in_line(true, now);
     }
 
@@ -1539,6 +1555,7 @@ impl Work {
             matches!(
                 asked,
                 AskedFor::LeavingSignature(_)
+                    | AskedFor::Adding(_)
                     | AskedFor::FeatureSignature(_)
                     | AskedFor::FeatureTapSignature(..)
                     | AskedFor::FeatureCheck(_)
@@ -1596,6 +1613,7 @@ impl Work {
             Stored::PermissionsNotKept(error) | Stored::PairingBindingNotKept(error) => {
                 self.note(Note::Store(error));
             }
+            Stored::PairingBindingKept => self.adding_pairs_changed(),
             Stored::Genome(event, error) => {
                 // Only the record hears of a full storage here. The person has lost nothing.
                 if let Some(error) = error {
@@ -1788,6 +1806,7 @@ impl Work {
             Stored::RestRead(read, rest) => self.rest_was_read(read, rest, now),
             Stored::LossesRead(read, losses) => self.losses_were_read(read, losses, now),
             Stored::ChecklistsRead(reply) => self.checklists_were_read(reply, now),
+            Stored::Adding(ticket, report) => self.adding_stored(ticket, report, now),
             Stored::ChecklistsSaved(ticket, saved) => {
                 self.checklists_were_saved(ticket, saved, now);
             }
@@ -2104,10 +2123,12 @@ impl Work {
                 if self.back_waits.take().is_some() {
                     // The computers have never heard that it was away.
                     self.place = Place::Front;
+                    self.adding_front(now);
                     self.phone_leaving_returns(now);
                     return;
                 }
                 if let Place::Back { since } = std::mem::replace(&mut self.place, Place::Front) {
+                    self.adding_front(now);
                     if let Some(meeting) = &mut self.meeting {
                         meeting.front(now.steady.saturating_sub(since), now.now());
                         self.doing(|doing| doing.front(now.now()));
@@ -2126,6 +2147,7 @@ impl Work {
                 self.tell_joining(phone_join::Event::Back, now);
                 if let Place::Front = self.place {
                     self.place = Place::Back { since: now.steady };
+                    self.adding_back(now);
                     self.phone_leaving_goes_back();
                     if self.entrance.is_pairing() {
                         let until = now.steady.saturating_add(PAIRING_IN_THE_BACK);
@@ -2144,6 +2166,7 @@ impl Work {
             Signal::WorkEnds => self.job_is_cut_off(),
             Signal::Locked => {
                 self.abandon_call_selection(now);
+                self.adding_was_locked(now);
                 self.runs_nothing_when_locked();
                 self.doing(|doing| doing.was_locked(now.now()));
                 self.features.were_locked();
@@ -2182,6 +2205,7 @@ impl Work {
             Signal::LocalNetwork(may) => self.may_use_the_home_network(may),
             Signal::Alerts(said) => self.alerts_are(said, now),
             Signal::AccountAlert => self.tell_devices(phone_devices::Event::AlertCame, now),
+            Signal::AdditionAlert => self.notices_hear(phone_add::Heard::AlertCame, now),
             Signal::ReviewAlert(review) => {
                 self.doing(|doing| doing.review_alert(&review, now.now()));
             }
@@ -2233,6 +2257,10 @@ impl Work {
             (Some(_), false) => "the phone is in another network",
         }));
         self.tells_the_network();
+        if self.network.is_some() {
+            self.notices_online(now);
+            self.adding_online(now);
+        }
         // When only addresses were added, for example those of IPv6, which come up to two seconds after the first ones, what is
         // connected stays good, and the keeper has nothing to check.
         if let Some(meeting) = self.meeting.as_mut().filter(|_| !is_kept) {

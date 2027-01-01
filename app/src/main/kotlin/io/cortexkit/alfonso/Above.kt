@@ -37,7 +37,7 @@ internal fun Above(
     is Destination.Thread -> OpenThreadPage(core, navigator, open, page, facts, home)
     is Destination.History -> OpenHistoryPage(core, navigator, open, page, isTop, says)
     Destination.ScanCode -> AddsComputer(core, navigator, facts, says, putOff, isTop, knowsHow = true)
-    Destination.Computers -> AllComputers(core, navigator, facts)
+    Destination.Computers -> AllComputers(core, navigator, facts, isTop)
     is Destination.Computer -> OneComputer(page, isTop, core, navigator, open, facts, home)
     is Destination.Folders -> FoldersOf(page, isTop, core, navigator, open)
     is Destination.Reach -> ReachOf(page, isTop, core, navigator, open)

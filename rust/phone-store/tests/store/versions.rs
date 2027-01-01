@@ -28,8 +28,8 @@ use crate::library::signing_keys::Signer;
 use crate::library::{self as lib, ACCOUNT, BEGINNING, DAY, HOUR, key, peer};
 use crate::support::*;
 
-const CURRENT_VERSION: u32 = 4;
-const VERSIONS: [u32; 4] = [1, 2, 3, CURRENT_VERSION];
+const CURRENT_VERSION: u32 = 5;
+const VERSIONS: [u32; 5] = [1, 2, 3, 4, CURRENT_VERSION];
 const EXPIRY: i64 = BEGINNING + 30 * DAY;
 const CHECKLISTS: &[u8] = b"a synthetic checklist collection";
 
@@ -296,6 +296,12 @@ fn fill_library(sent: &Arc<Sent>) {
         .publish_sign_in(lib::token("ada", "seal"), lib::pin("p"))
         .unwrap();
     store.write_checklists("ada", Some(CHECKLISTS)).unwrap();
+    store.begin_add_run(&[9; 32], BEGINNING).unwrap();
+    store
+        .write_current_add("ada", Some((3, b"a synthetic computer addition")))
+        .unwrap();
+    store.keep_addition("ada", "aa", Some(b"a wish")).unwrap();
+    store.mark_additions().unwrap();
     store
         .keep_account_address("ada", Some("ada@example.test"))
         .unwrap();
@@ -364,6 +370,14 @@ fn make_the_file_of_this_version() {
             [&departed],
         )
         .unwrap();
+    // Each of these needs a session with a new computer.
+    connection
+        .execute_batch(
+            "INSERT INTO added_pairings (request, account, pairing, taken_in_at) VALUES ('aa', 'ada', 1, 9000);
+             INSERT INTO add_readiness (pairing, remote, account, approval_key, ready) VALUES (1, 'studio', 'ada', 'a key', 1);
+             INSERT INTO add_proof_offers (proof, account) SELECT MIN(number), 'ada' FROM release_keys;",
+        )
+        .unwrap();
     connection
         .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))
         .unwrap();
@@ -398,6 +412,18 @@ fn check_tables(version: u32) {
         assert_eq!(names.iter().any(|name| name == new_table), version >= 3);
     }
     assert_eq!(names.iter().any(|name| name == "checklists"), version >= 4);
+    for new_table in [
+        "add_runs",
+        "current_add",
+        "last_add_revision",
+        "added_pairings",
+        "add_readiness",
+        "add_proof_offers",
+        "noticed_additions",
+        "additions_read",
+    ] {
+        assert_eq!(names.iter().any(|name| name == new_table), version >= 5);
+    }
     for name in names {
         let query = format!("SELECT EXISTS (SELECT 1 FROM \"{name}\")");
         let has_a_line: bool = connection.query_row(&query, [], |row| row.get(0)).unwrap();
@@ -546,6 +572,24 @@ fn check_contents(version: u32) {
         .unwrap();
     assert_eq!(current, CURRENT_VERSION);
     let store = library(&sent);
+    if version >= 5 {
+        let add = store.read_current_add("ada").unwrap().unwrap();
+        assert_eq!(add.phase, 3);
+        assert!(*add.content == b"a synthetic computer addition");
+        assert_eq!(
+            store.begin_add_run(&[9; 32], BEGINNING),
+            Ok(phone_store::AddRunStart::AlreadyTried)
+        );
+        let noticed = store.noticed_additions("ada").unwrap();
+        let [(request, content)] = &noticed.additions[..] else {
+            panic!("one wish: {noticed:?}");
+        };
+        assert_eq!(
+            (request.as_str(), content.as_slice()),
+            ("aa", &b"a wish"[..])
+        );
+        assert_eq!((noticed.joined_at, noticed.marks), (Some(BEGINNING), 1));
+    }
     let binding = if version >= 3 {
         check_departure(&connection);
         PairingBinding::Bound(" studio pairing ".into())
@@ -914,12 +958,21 @@ fn a_current_file_with_a_missing_or_misshapen_checklist_table_is_put_aside() {
 fn the_file_of_a_newer_app_is_refused_and_left_alone() {
     let folder = Folder::new();
     let identity = folder.open().sent.identity();
-    let version = |change: &str| folder.sqlite("sent.db").execute(change, []).unwrap();
-    version("INSERT INTO cortexkit_schema_version VALUES ('sent', 5, 0)");
+    let newest: u32 = folder
+        .sqlite("sent.db")
+        .query_row(
+            "SELECT MAX(version) FROM cortexkit_schema_version WHERE namespace = 'sent'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    let newer = newest + 1;
+    let version = |change: &str| folder.sqlite("sent.db").execute(change, [newer]).unwrap();
+    version("INSERT INTO cortexkit_schema_version VALUES ('sent', ?1, 0)");
     let before = fs::read(folder.file("sent.db")).unwrap();
     assert_eq!(folder.try_open().err(), Some(Error::NewerApp));
     assert_eq!(folder.names("sent-aside"), [""; 0]);
     assert_eq!(fs::read(folder.file("sent.db")).unwrap(), before);
-    version("DELETE FROM cortexkit_schema_version WHERE version = 5");
+    version("DELETE FROM cortexkit_schema_version WHERE namespace = 'sent' AND version = ?1");
     assert_eq!(folder.open().sent.identity(), identity);
 }

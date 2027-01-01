@@ -32,6 +32,7 @@ internal fun fixedAlert(text: Fixed, string: (Int, Array<out String>) -> String,
     return when (text) {
         Fixed.App -> says(R.string.alert_app)
         Fixed.Security -> says(R.string.alert_security)
+        Fixed.ComputerAdded -> says(R.string.alert_computer_added)
         Fixed.Decision -> says(R.string.alert_decision)
         Fixed.Update -> says(R.string.alert_update)
         Fixed.Mention -> says(R.string.alert_mention)

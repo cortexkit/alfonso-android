@@ -113,6 +113,14 @@ pub(super) fn read_binding(
 
 /// The binding belongs to the old pairing, not to the peer's next one.
 pub(super) fn forget(transaction: &Transaction, computer: &str) -> Result<(), Error> {
+    for table in ["added_pairings", "add_readiness"] {
+        transaction.execute(
+            &format!(
+                "DELETE FROM {table} WHERE pairing = (SELECT number FROM computers WHERE key = ?1)"
+            ),
+            [computer],
+        )?;
+    }
     transaction.execute(
         "DELETE FROM pairing_bindings WHERE pairing = (SELECT number FROM computers WHERE key = ?1)",
         [computer],
