@@ -3,6 +3,8 @@ package io.cortexkit.alfonso.hiring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -14,6 +16,7 @@ import io.cortexkit.alfonso.bridge.features.Picker
 import io.cortexkit.alfonso.bridge.features.PickerPage
 import io.cortexkit.alfonso.bridge.features.PickerRow
 import io.cortexkit.alfonso.bridge.features.Picks
+import io.cortexkit.alfonso.bridge.features.PlaceToMake
 import io.cortexkit.alfonso.bridge.features.ReadNow
 import io.cortexkit.alfonso.ui.End
 import io.cortexkit.alfonso.ui.FaceOf as ShownFace
@@ -40,6 +43,7 @@ import io.cortexkit.alfonso.words.applicationSentence
 internal fun PlacePicker(page: PickerPage, faces: List<FaceOf>, does: (OnHiring) -> Unit) {
     val byFonso = remember(faces) { faces.associate { it.fonso to it.face.shown() } }
     var typed by rememberSaveable(page.picker) { mutableStateOf(page.typed) }
+    var naming by rememberSaveable(page.picker) { mutableIntStateOf(0) }
     val closes: () -> Unit = { does(OnHiring.Look(null)) }
     val list = rememberPage()
     // The best match stands first, so the list has to begin there again.
@@ -47,10 +51,12 @@ internal fun PlacePicker(page: PickerPage, faces: List<FaceOf>, does: (OnHiring)
     ListSheet(
         closes, say(page.picker.title), state = list, actions = { close -> RoundButton(Sign.Close, say(R.string.page_close), close) },
         above = {
-            SearchField(say(page.hint), typed, {
-                typed = it
-                does(OnHiring.Search(it))
-            })
+            key(naming) {
+                SearchField(say(page.hint), typed, {
+                    typed = it
+                    does(OnHiring.Search(it))
+                }, isFirst = naming > 0)
+            }
         },
     ) {
         page.line?.let { note(say(it.applicationSentence())) }
@@ -58,8 +64,10 @@ internal fun PlacePicker(page: PickerPage, faces: List<FaceOf>, does: (OnHiring)
             section.title?.let { section(say(it.applicationSentence())) }
             rowsCard(section.rows, { "$at:${it.picks.key}" }) { row ->
                 PickerLine(row, row.head?.let { byFonso[it] ?: ShownFace(null) }) {
-                    does(row.picks.input)
-                    closes()
+                    if (row.picks == Picks.Name) naming++ else {
+                        row.picks.input?.let(does)
+                        closes()
+                    }
                 }
             }
         }
@@ -75,11 +83,19 @@ internal fun PlacePicker(page: PickerPage, faces: List<FaceOf>, does: (OnHiring)
 private fun PickerLine(row: PickerRow, head: ShownFace?, picks: () -> Unit) {
     val title = say(row.title)
     val detail = row.detail?.let { say(it) }
+    val without = (row.picks as? Picks.Make)?.value == PlaceToMake.LikeTheFonso
+    val makes = row.picks == Picks.Name || (row.picks is Picks.Make && !without)
     Row(
         // Whoever only listens hears what is left out, and whose picture stands at the end.
         if (detail == null || row.showsDetail) title else title.saidAs(title + detail),
         second = detail?.takeIf { row.showsDetail },
-        start = Start.ASign(if (row.picks is Picks.Project) Sign.Folder else Sign.People, Tone.Soft),
+        tone = if (makes) Tone.Link else Tone.Ink,
+        start = Start.ASign(when {
+            makes -> Sign.Plus
+            without -> Sign.Unassigned
+            row.picks is Picks.Project -> Sign.Folder
+            else -> Sign.People
+        }, if (makes) Tone.Link else Tone.Soft),
         end = head?.let { face -> End.AFace(face).let { if (row.isChosen) it + End.Tick(true) else it } } ?: End.Tick(true).takeIf { row.isChosen },
         onTap = picks,
     )
@@ -94,12 +110,16 @@ private val Picks.key get() = when (this) {
     is Picks.Project -> "project:$id"
     is Picks.Workspace -> "workspace:$id"
     is Picks.WorkspaceHead -> "head:$id"
+    Picks.Name -> "name"
+    is Picks.Make -> "make:$value"
 }
 
-private val Picks.input: OnHiring get() = when (this) {
+private val Picks.input: OnHiring? get() = when (this) {
     is Picks.Project -> OnHiring.Project(id)
     is Picks.Workspace -> OnHiring.Workspace(id)
     is Picks.WorkspaceHead -> OnHiring.WorkspaceHead(id)
+    Picks.Name -> null
+    is Picks.Make -> OnHiring.Make(value)
 }
 
 /** The computers that can hire there. */

@@ -58,6 +58,10 @@ pub enum Event<O, I> {
     Fetched(Number, Result<Fetched, Failure>),
     /// The end of an [`Order::Tap`]. It comes also when the page was closed long ago.
     Tapped(Number, TapEnd),
+    /// A tap has gone to the wire client on this session and may ask one of these questions.
+    Expects(ComputerKey, Session, u64, ExpectedQuestions),
+    /// That tap no longer waits for an answer. The last member says whether an answer came from the computer.
+    ExpectsNoMore(ComputerKey, Session, u64, bool),
     /// The end of an [`Order::Sign`].
     Signed(Number, SignEnd),
     /// The end of an [`Order::Check`]. **Only [`Checked::Verified`] is a yes.**
@@ -524,11 +528,16 @@ pub enum Change {
         /// How long the answer may take when the computer asks its owner first, or when the work takes long by itself, such as hiring a
         /// Fonso. At most [`LONGEST_CHECK`]. Without it the answer has to come within 20 seconds.
         check: Option<Millis>,
+        /// Which presence questions this call may ask. An empty list leaves them all to the person.
+        expects: ExpectedQuestions,
     },
     /// A tap that `phone-changes` knows by itself. It has its own lane, its own time, and its own rule for a doubt. Its end says the same
     /// as any other, with the computer's answer.
     Known(Box<phone_changes::Tap>),
 }
+
+/// Module and code of each question a call may ask. The computer sets the module from the service that filed the question.
+pub type ExpectedQuestions = &'static [(&'static str, &'static str)];
 
 /// No tap waits longer than this for its answer.
 pub const LONGEST_CHECK: Millis = 300_000;

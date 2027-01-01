@@ -248,6 +248,7 @@ impl SignIns {
                 number: self.numbers.give(Ordered::Change(call.id)),
                 computer: computer.id,
                 change: Change::Call {
+                    expects: &[],
                     call: Call {
                         service: CLAUSTRUM,
                         operation: call.kind.operation(),
@@ -762,6 +763,8 @@ impl Feature for SignIns {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Said(..)
             | Event::Fetched(..)

@@ -1412,6 +1412,21 @@ pub(crate) fn in_features_picker(
     })
 }
 
+pub(crate) fn in_features_place_to_make(
+    from: flat::InFeaturesPlaceToMake<'_>,
+) -> Result<phone_all::PlaceToMake, Malformed> {
+    Ok(match from.variant() {
+        flat::InFeaturesPlaceToMakeVariant::LikeTheFonso => phone_all::PlaceToMake::LikeTheFonso,
+        flat::InFeaturesPlaceToMakeVariant::Project => {
+            phone_all::PlaceToMake::Project(from.name().ok_or(Malformed)?.into())
+        }
+        flat::InFeaturesPlaceToMakeVariant::Workspace => {
+            phone_all::PlaceToMake::Workspace(from.name().ok_or(Malformed)?.into())
+        }
+        _ => return Err(Malformed),
+    })
+}
+
 pub(crate) fn in_setup_place(from: flat::InSetupPlace) -> Result<phone_setup::Place, Malformed> {
     Ok(match from {
         flat::InSetupPlace::Team => phone_setup::Place::Team,
@@ -4927,6 +4942,9 @@ pub(crate) fn in_features_on_hiring(
         flat::InFeaturesOnHiringVariant::WorkspaceHead => phone_all::OnHiring::WorkspaceHead {
             id: from.id().ok_or(Malformed)?.into(),
         },
+        flat::InFeaturesOnHiringVariant::Make => {
+            phone_all::OnHiring::Make(in_features_place_to_make(from.value().ok_or(Malformed)?)?)
+        }
         flat::InFeaturesOnHiringVariant::Computer => phone_all::OnHiring::Computer {
             key: from.key().ok_or(Malformed)?.into(),
         },

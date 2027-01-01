@@ -316,6 +316,7 @@ impl Automations {
             computer: facts.computer_with_key(&key.computer)?.id,
             number: self.numbers.give(Ordered::Change(call.id)),
             change: Change::Call {
+                expects: &[],
                 call: Call {
                     service: BASAL,
                     operation: call.operation,
@@ -629,6 +630,8 @@ impl Feature for Automations {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Said(..)
             | Event::Fetched(..)

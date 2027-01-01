@@ -583,6 +583,7 @@ impl Connections {
             number: self.numbers.give(Ordered::Change(call.id)),
             computer: computer.id,
             change: Change::Call {
+                expects: &[],
                 // Only those of one connection wait for each other. One that asks the person can take minutes.
                 lane: Lane::InTurn(format!("connection {}", call.connection)),
                 check: call.may_ask_the_person.then_some(LONGEST_CHECK),
@@ -1099,6 +1100,8 @@ impl Connections {
             | Event::Found(..)
             | Event::Checked(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Android(..)
             | Event::Said(..)

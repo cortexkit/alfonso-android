@@ -196,6 +196,7 @@ impl Shells {
                 number: self.numbers.give(number),
                 computer,
                 change: Change::Call {
+                    expects: &[],
                     call: call(operation, params),
                     lane: Lane::Free,
                     check: None,
@@ -455,6 +456,8 @@ impl Feature for Shells {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Said(..)
             | Event::Fetched(..)

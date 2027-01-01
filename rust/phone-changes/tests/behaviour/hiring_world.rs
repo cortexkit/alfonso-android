@@ -527,6 +527,7 @@ impl World {
                     self.asks(vec![action])
                 }
                 Does::Draw(_) => {}
+                Does::Register(_) => panic!("this world only has existing projects"),
             }
         }
         self.page_is_true();
@@ -563,6 +564,7 @@ impl World {
                 }
                 placement
             }
+            PlaceKind::New { .. } => panic!("the hire needs an existing project"),
         };
         assert_eq!(words["placement"], expected);
         let computer = match request.computer.as_str() == key_of(MAC) {
@@ -657,7 +659,7 @@ impl World {
         let place = page.place.as_ref().expect("a place");
         let head = match &place.kind {
             PlaceKind::Project { head, .. } => head.as_ref().and_then(|head| head.name.as_deref()),
-            PlaceKind::Workspace { .. } => None,
+            PlaceKind::Workspace { .. } | PlaceKind::New { .. } => None,
         };
         let name = page.name.text.as_str();
         let is_typed = ["Kestrel", "Dunlin"].contains(&name);

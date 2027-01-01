@@ -441,6 +441,7 @@ impl Documenting {
                 };
                 self.list.push(if is_a_change {
                     ForDriver::Change {
+                        report_handoff: false,
                         session: None,
                         change: ChangeNumber(look.0),
                         computer,

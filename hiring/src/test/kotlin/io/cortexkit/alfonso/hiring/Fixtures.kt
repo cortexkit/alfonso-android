@@ -69,7 +69,7 @@ internal val HiringAt.Form.withoutPlace get() = copy(
         persona = PersonaNow(null, null, false), madeOf = null, runners = emptyList(), models = emptyList(), model = null,
         name = form.name.copy(text = Words("")), purpose = form.purpose.copy(text = Words("")),
     ),
-    place = PlaceRows(canChange = true, workspace = null, showsComputer = false, computers = emptyList()), computer = null,
+    place = PlaceRows(canChange = true, workspace = null, showsComputer = false, computers = emptyList(), newProject = null, newWorkspace = null, register = null, projectNote = null), computer = null,
 )
 
 /** Words of the app that the core puts together. */
@@ -135,6 +135,6 @@ internal val form = HiringAt.Form(
         model = "Claude Opus 5.6", creature = "creature-fingerprint", hasPicture = true, folders = project.folders,
         isProposed = false, can = Allowed.Yes, hire = null,
     ),
-    place = PlaceRows(canChange = true, workspace = project.workspace, showsComputer = true, computers = listOf(here)), picker = null,
+    place = PlaceRows(canChange = true, workspace = project.workspace, showsComputer = true, computers = listOf(here), newProject = null, newWorkspace = null, register = null, projectNote = null), picker = null,
     creature = face, models = ReadNow.Yes, modelsTrouble = null, computer = studio, saved = SavedForm(Bytes(byteArrayOf(1, 2, 3))),
 )

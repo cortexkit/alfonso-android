@@ -615,6 +615,7 @@ impl Desk {
             } => posts::begin(&self.shared, post, address, body),
             Order::Change {
                 session,
+                report_handoff,
                 change,
                 computer,
                 sequence,
@@ -634,13 +635,13 @@ impl Desk {
                         sequence,
                         what,
                         time,
-                        session,
+                        (session, report_handoff),
                     );
                 } else {
                     pending.take_slot();
                     let why = if pending.was_withdrawn() {
                         phone_core::NotRun::NotDispatched
-                    } else if session.is_some() {
+                    } else if session.is_some() || report_handoff {
                         phone_core::NotRun::NoConnection
                     } else {
                         return;

@@ -19,6 +19,10 @@ import io.cortexkit.alfonso.bridge.flat.InHiringMadeOf as FlatInHiringMadeOf
 import io.cortexkit.alfonso.bridge.flat.InHiringModel as FlatInHiringModel
 import io.cortexkit.alfonso.bridge.flat.InHiringModelRow as FlatInHiringModelRow
 import io.cortexkit.alfonso.bridge.flat.InHiringNamed as FlatInHiringNamed
+import io.cortexkit.alfonso.bridge.flat.InHiringNewProject as FlatInHiringNewProject
+import io.cortexkit.alfonso.bridge.flat.InHiringNewProjectVariant as FlatInHiringNewProjectVariant
+import io.cortexkit.alfonso.bridge.flat.InHiringNewWorkspace as FlatInHiringNewWorkspace
+import io.cortexkit.alfonso.bridge.flat.InHiringNewWorkspaceVariant as FlatInHiringNewWorkspaceVariant
 import io.cortexkit.alfonso.bridge.flat.InHiringOffers as FlatInHiringOffers
 import io.cortexkit.alfonso.bridge.flat.InHiringPart as FlatInHiringPart
 import io.cortexkit.alfonso.bridge.flat.InHiringPersonaChoice as FlatInHiringPersonaChoice
@@ -62,6 +66,8 @@ import io.cortexkit.alfonso.bridge.hiring.Mark as MarkOfHiring
 import io.cortexkit.alfonso.bridge.hiring.Model as ModelOfHiring
 import io.cortexkit.alfonso.bridge.hiring.ModelRow as ModelRowOfHiring
 import io.cortexkit.alfonso.bridge.hiring.Named as NamedOfHiring
+import io.cortexkit.alfonso.bridge.hiring.NewProject as NewProjectOfHiring
+import io.cortexkit.alfonso.bridge.hiring.NewWorkspace as NewWorkspaceOfHiring
 import io.cortexkit.alfonso.bridge.hiring.NotYet as NotYetOfHiring
 import io.cortexkit.alfonso.bridge.hiring.Offers as OffersOfHiring
 import io.cortexkit.alfonso.bridge.hiring.Part as PartOfHiring
@@ -121,6 +127,8 @@ internal class HiringReader(private val all: DownReader) {
     private val inHiringPersonaShownKnownPersona = FlatInHiringNamed()
     private val inHiringPersonaShownWrittenWritten = FlatInHiringWritten()
     private val inHiringPlaceKind = FlatInHiringPlaceKind()
+    private val inHiringPlaceKindNewProject = FlatInHiringNewProject()
+    private val inHiringPlaceKindNewWorkspace = FlatInHiringNewWorkspace()
     private val inHiringPlaceKindProjectHead = FlatAsker()
     private val inHiringPlaceKindWorkspaceHeads = FlatAsker()
     private val inHiringPlaceWorkspace = FlatInHiringInWorkspace()
@@ -294,7 +302,24 @@ internal class HiringReader(private val all: DownReader) {
             id = from.id(),
             heads = list(from.headsLength()) { all.views.asker(from.heads(inHiringPlaceKindWorkspaceHeads, it)) },
         )
+        FlatInHiringPlaceKindVariant.New -> PlaceKindOfHiring.New(
+            project = inHiringNewProject(from.project(inHiringPlaceKindNewProject)),
+            workspace = inHiringNewWorkspace(from.workspace(inHiringPlaceKindNewWorkspace)),
+        )
         else -> throw BadBytes("PlaceKindOfHiring $variant")
+    }
+
+    fun inHiringNewProject(from: FlatInHiringNewProject): NewProjectOfHiring = when (val variant = from.variant()) {
+        FlatInHiringNewProjectVariant.Named -> NewProjectOfHiring.Named(name = from.name())
+        FlatInHiringNewProjectVariant.LikeTheFonso -> NewProjectOfHiring.LikeTheFonso
+        else -> throw BadBytes("NewProjectOfHiring $variant")
+    }
+
+    fun inHiringNewWorkspace(from: FlatInHiringNewWorkspace): NewWorkspaceOfHiring = when (val variant = from.variant()) {
+        FlatInHiringNewWorkspaceVariant.Missing -> NewWorkspaceOfHiring.Missing
+        FlatInHiringNewWorkspaceVariant.There -> NewWorkspaceOfHiring.There(id = from.id(), name = from.name())
+        FlatInHiringNewWorkspaceVariant.Named -> NewWorkspaceOfHiring.Named(name = from.name())
+        else -> throw BadBytes("NewWorkspaceOfHiring $variant")
     }
 
     fun inHiringInWorkspace(from: FlatInHiringInWorkspace): InWorkspaceOfHiring = when (val variant = from.variant()) {

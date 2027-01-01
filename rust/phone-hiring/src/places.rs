@@ -122,6 +122,38 @@ pub enum PlaceKind {
         /// The heads that it has already, by their names.
         heads: Vec<Asker>,
     },
+    /// A project and possibly a workspace to make before hiring their first Fonso.
+    New {
+        /// How the project gets its name.
+        project: NewProject,
+        /// Where the project will belong.
+        workspace: NewWorkspace,
+    },
+}
+
+/// How a project to be made is named.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum NewProject {
+    /// The person picked this name in the project picker.
+    Named(Arc<str>),
+    /// "No project": the project will be called like its first Fonso.
+    LikeTheFonso,
+}
+
+/// The workspace of a project to be made.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub enum NewWorkspace {
+    /// The person still has to pick a workspace before anything can be made.
+    Missing,
+    /// One that is already there.
+    There {
+        /// Its id.
+        id: String,
+        /// Its name.
+        name: Arc<str>,
+    },
+    /// A workspace to be made together with the project.
+    Named(Arc<str>),
 }
 
 /// The workspace of a project.
@@ -170,6 +202,7 @@ impl Place {
                 },
             ) => id == its && head(one) == head(another),
             (PlaceKind::Workspace { id, .. }, PlaceKind::Workspace { id: its, .. }) => id == its,
+            (PlaceKind::New { .. }, PlaceKind::New { .. }) => self.kind == other.kind,
             _ => false,
         }
     }

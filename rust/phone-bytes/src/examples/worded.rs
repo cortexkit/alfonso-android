@@ -313,7 +313,7 @@ enums! {
 
 structs! {
     CardText { text, at }
-    Target { kind, label, id }
+    Target { kind, label, id, is_named }
     Paragraph { parts }
     PathStep { parts }
     phone_history::Page {

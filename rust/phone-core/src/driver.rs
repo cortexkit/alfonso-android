@@ -368,6 +368,8 @@ pub enum Order {
     Change {
         /// When present, only this connection may issue the change. Receipt recovery can use a later connection.
         session: Option<SessionId>,
+        /// Whether the tap needs to hear when the wire client takes the change.
+        report_handoff: bool,
         /// Its number.
         change: ChangeNumber,
         /// The computer.
@@ -707,6 +709,8 @@ pub enum Report {
     Membership(Membership),
     /// The bytes of this change's piece were read, and it leaves just now. Only for a change with a piece, and before its end.
     ChangeLeaves(ChangeNumber),
+    /// The driver has given the wire client a change on this session. The client may still wait for its turn.
+    ChangeHandedOver(ChangeNumber, SessionId),
     /// A change has ended.
     ChangeEnded(ChangeNumber, ChangeEnd),
     /// The answer to a look and the session that supplied it, if known. Without a session the answer cannot identify a pairing.

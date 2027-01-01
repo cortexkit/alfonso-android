@@ -10,22 +10,23 @@ public final class InFeaturesOnHiringVariant {
   public static final int Project = 2;
   public static final int Workspace = 3;
   public static final int WorkspaceHead = 4;
-  public static final int Computer = 5;
-  public static final int Typed = 6;
-  public static final int Persona = 7;
-  public static final int ProposedPersona = 8;
-  public static final int ReportsTo = 9;
-  public static final int Runner = 10;
-  public static final int Model = 11;
-  public static final int Another = 12;
-  public static final int Hire = 13;
-  public static final int TryAgain = 14;
-  public static final int Back = 15;
-  public static final int Seen = 16;
-  public static final int TryAgainOf = 17;
-  public static final int SeenOf = 18;
+  public static final int Make = 5;
+  public static final int Computer = 6;
+  public static final int Typed = 7;
+  public static final int Persona = 8;
+  public static final int ProposedPersona = 9;
+  public static final int ReportsTo = 10;
+  public static final int Runner = 11;
+  public static final int Model = 12;
+  public static final int Another = 13;
+  public static final int Hire = 14;
+  public static final int TryAgain = 15;
+  public static final int Back = 16;
+  public static final int Seen = 17;
+  public static final int TryAgainOf = 18;
+  public static final int SeenOf = 19;
 
-  public static final String[] names = { "Look", "Search", "Project", "Workspace", "WorkspaceHead", "Computer", "Typed", "Persona", "ProposedPersona", "ReportsTo", "Runner", "Model", "Another", "Hire", "TryAgain", "Back", "Seen", "TryAgainOf", "SeenOf", };
+  public static final String[] names = { "Look", "Search", "Project", "Workspace", "WorkspaceHead", "Make", "Computer", "Typed", "Persona", "ProposedPersona", "ReportsTo", "Runner", "Model", "Another", "Hire", "TryAgain", "Back", "Seen", "TryAgainOf", "SeenOf", };
 
   public static String name(int e) { return names[e]; }
 }

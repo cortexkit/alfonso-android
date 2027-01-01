@@ -60,7 +60,8 @@ const NAMES: [&str; 2] = ["one", "two"];
 
 impl<const AT: usize> Feature for Puppet<AT> {
     const NAME: &'static str = NAMES[AT];
-    const CHANGES: &'static [(&'static str, &'static str)] = &[("prefrontal", "rooms.adjourn")];
+    const CHANGES: &'static [(&'static str, &'static str)] =
+        &[("prefrontal", "rooms.adjourn"), ("entorhinal", "register")];
     const KEEPS: usize = 40;
     const LASTS: usize = 1_000;
     const FETCHES: bool = true;
@@ -619,6 +620,7 @@ fn tap(
         number: Number(number),
         computer: its.expect("it's paired").id,
         change: Change::Call {
+            expects: &[],
             call: call("rooms.adjourn"),
             lane: Lane::Free,
             check: Some(60 * SECOND),
@@ -1472,6 +1474,63 @@ fn a_one_attempt_feature_tap_does_not_repeat_when_the_driver_could_not_send() {
 }
 
 #[test]
+fn register_uses_the_longest_check_and_waits_for_an_explicit_retry() {
+    let mut scene = Scene::new();
+    let page = scene.open(0);
+    scene.heard(0);
+    scene.changed();
+    let params =
+        r#"{"name":"Garden","roots":[],"requestKey":"press-1","workspace":{"name":"Harbour"}}"#;
+    let computer = scene.facts().computers[0].id;
+    let tap = |number| {
+        Does::TapOnce(Tap {
+            number: Number(number),
+            computer,
+            change: Change::Call {
+                call: Call {
+                    service: "entorhinal",
+                    operation: "register",
+                    params: params.into(),
+                },
+                lane: phone_feature::Lane::InTurn("hire press-1".into()),
+                check: Some(phone_feature::LONGEST_CHECK),
+                expects: &[],
+            },
+            until: None,
+        })
+    };
+    scene.orders(page, vec![tap(1)]);
+    let [(first, sent, time)] = scene.changed().try_into().unwrap();
+    assert_eq!(sent, params);
+    assert_eq!(time, phone_feature::LONGEST_CHECK);
+    scene.says(Report::ChangeEnded(
+        first,
+        ChangeEnd::Unknown(phone_core::UnknownCause::DeadlinePassed),
+    ));
+    assert_eq!(
+        scene.heard(0),
+        [Event::Tapped(Number(1), TapEnd::MayHaveRun)]
+    );
+    scene.clock.advance(30 * SECOND);
+    scene.settle();
+    assert!(scene.changed().is_empty());
+
+    scene.orders(page, vec![tap(2)]);
+    let [(second, again, _)] = scene.changed().try_into().unwrap();
+    assert_ne!(first, second);
+    assert_eq!(sent, again);
+    let body = br#"{"result":{"projectId":"p-1","workspaceId":"w-1"}}"#.to_vec();
+    scene.says(Report::ChangeEnded(
+        second,
+        ChangeEnd::Ran(Said::Body(body.clone())),
+    ));
+    assert_eq!(
+        scene.heard(0),
+        [Event::Tapped(Number(2), TapEnd::Done(body))]
+    );
+}
+
+#[test]
 fn a_one_attempt_feature_tap_can_be_withdrawn_without_losing_its_answer() {
     let mut scene = Scene::new();
     let page = scene.open(0);
@@ -1523,6 +1582,7 @@ fn a_queued_feature_call_checks_frames_before_dispatch() {
                 number,
                 computer,
                 change: Change::Call {
+                    expects: &[],
                     call,
                     lane: Lane::InTurn("one room".into()),
                     check: None,

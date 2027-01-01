@@ -317,6 +317,7 @@ impl Work {
                         params,
                     };
                     if meeting.hand_on(Order::Change {
+                        report_handoff: false,
                         session: Some(session),
                         change,
                         computer: computer.clone(),

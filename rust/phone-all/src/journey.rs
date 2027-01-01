@@ -214,6 +214,7 @@ impl Journey {
                     number: self.numbers.give(Ordered::Tap(id)),
                     computer,
                     change: Change::Call {
+                        expects: &[],
                         call: call(its),
                         // The rules send at most one start and one stop for each Fonso at a time. The moves of two Fonsos have nothing to
                         // do with each other, so no tap has to wait for another one.
@@ -438,6 +439,8 @@ impl Feature for Journey {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Said(..)
             | Event::Fetched(..) => None,

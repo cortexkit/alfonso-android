@@ -190,6 +190,7 @@ fn mail_change_recovers_through_the_core_and_signout_clears_the_page() {
                 call,
                 change,
                 session: Some(session),
+                report_handoff: true,
                 time,
                 ..
             } if call.operation == "mail.commit" => Some((call, change, session, time)),
@@ -197,7 +198,7 @@ fn mail_change_recovers_through_the_core_and_signout_clears_the_page() {
         })
         .collect();
     let [(call, change, session, time)] = commits.as_slice() else {
-        panic!("one session-bound commit reaches the driver")
+        panic!("one session-bound commit reaches the driver and asks for a handoff report")
     };
     assert_eq!(session.0, app.scene.session(0));
     assert_eq!(*time, phone_feature::LONGEST_CHECK);

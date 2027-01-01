@@ -412,7 +412,7 @@ fun StepSheet(
     }
 }
 
-private fun Modifier.tells(state: PageState) = pointerInput(state) {
+internal fun Modifier.tells(state: PageState) = pointerInput(state) {
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false, PointerEventPass.Initial)
         state.isTouched = true

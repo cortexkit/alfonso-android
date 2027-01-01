@@ -136,6 +136,7 @@ dependencies {
     implementation(project(":flows"))
     implementation(project(":home"))
     implementation(project(":keys"))
+    implementation(project(":mail"))
     implementation(project(":money"))
     implementation(project(":navigation"))
     implementation(project(":page"))

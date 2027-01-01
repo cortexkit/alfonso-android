@@ -37,6 +37,7 @@
 mod joined;
 mod kept;
 mod places;
+mod presence;
 mod said;
 mod seals;
 mod speech;
@@ -237,6 +238,7 @@ pub(crate) struct Features {
     /// Whose tap or prompt each of these numbers is.
     taps: BTreeMap<u64, (usize, Number)>,
     one_attempt_taps: BTreeSet<u64>,
+    presence: presence::Presence,
     prompts: BTreeMap<u64, Prompted>,
     seals: Seals,
     /// The store's key is open, and with it what is sealed.
@@ -272,6 +274,7 @@ impl Features {
             events: VecDeque::new(),
             taps: BTreeMap::new(),
             one_attempt_taps: BTreeSet::new(),
+            presence: presence::Presence::default(),
             prompts: BTreeMap::new(),
             seals: Seals::default(),
             is_unsealed: false,
@@ -362,6 +365,7 @@ impl Features {
         // A tap that is out goes on. Nobody waits for its end any more.
         self.taps.clear();
         self.one_attempt_taps.clear();
+        self.presence = presence::Presence::after_store_replacement();
         self.prompts.clear();
         self.seals = Seals::default();
         self.is_unsealed = false;
@@ -485,6 +489,9 @@ impl Features {
 
     /// While the person signs out, nothing goes out.
     pub fn are_held(&mut self, is_held: bool) {
+        if is_held && !self.is_held {
+            self.hold_presence();
+        }
         self.is_held = is_held;
     }
 
@@ -757,6 +764,7 @@ impl Features {
     }
 
     pub fn tapped(&mut self, number: u64, end: TapEnd) {
+        self.withdraw_presence(number);
         self.one_attempt_taps.remove(&number);
         if let Some((at, its)) = self.taps.remove(&number) {
             self.events.push_back((at, Event::Tapped(its, end)));
@@ -1240,6 +1248,11 @@ impl Features {
         }
         let number = self.next();
         self.taps.insert(number, (at, tap.number));
+        if let Change::Call { expects, .. } = &tap.change
+            && !expects.is_empty()
+        {
+            self.presence.waiting.insert(number, (expects, false));
+        }
         if once {
             self.one_attempt_taps.insert(number);
         }

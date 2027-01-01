@@ -867,6 +867,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInApprovalTarget.addKind(to, kind)
         FlatInApprovalTarget.addLabel(to, label)
         FlatInApprovalTarget.addId(to, id)
+        FlatInApprovalTarget.addIsNamed(to, from.isNamed)
         return FlatInApprovalTarget.endInApprovalTarget(to)
     }
 

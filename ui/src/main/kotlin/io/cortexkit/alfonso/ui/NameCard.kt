@@ -31,7 +31,7 @@ import io.cortexkit.alfonso.design.TextLook
  * @param wrong what is wrong with the name, and what to do.
  */
 @Composable
-fun NameCard(face: FaceOf, label: Words, text: FromCore, onType: (text: String, number: Long) -> Unit, another: Words, onAnother: () -> Unit, wrong: Words? = null) {
+fun NameCard(face: FaceOf, label: Words, text: FromCore, onType: (text: String, number: Long) -> Unit, another: Words, onAnother: () -> Unit, wrong: Words? = null, press: Press = Press.Yes) {
     val state = rememberTextFieldState(text.text)
     val touches = remember { MutableInteractionSource() }
     val isWriting by touches.collectIsFocusedAsState()
@@ -42,13 +42,13 @@ fun NameCard(face: FaceOf, label: Words, text: FromCore, onType: (text: String, 
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             Face(face, FaceSize.Panel)
             NameAndLink({
-                Writes(state, touches, Typed.Name, isLong = false, Press.Yes, wrong, null, Modifier.semantics { contentDescription = label.said }) { inner ->
+                Writes(state, touches, Typed.Name, isLong = false, press, wrong, null, Modifier.semantics { contentDescription = label.said }) { inner ->
                     Column(Modifier.heightIn(min = 48.dp), Arrangement.Center) {
                         Text(label, TextLook.toolDetail, look.colors.soft, Modifier.clearAndSetSemantics {})
                         inner()
                     }
                 }
-            }) { TextLink(another, onAnother) }
+            }) { TextLink(another, onAnother, press) }
         }
         if (wrong != null) Text(wrong, TextLook.toolDetail, look.colors.brick, Modifier.padding(top = 4.dp))
     }

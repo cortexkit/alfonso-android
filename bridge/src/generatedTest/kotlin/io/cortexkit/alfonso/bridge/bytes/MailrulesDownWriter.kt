@@ -729,6 +729,7 @@ internal class MailrulesDownWriter(private val all: DownWriter, to: FlatBufferBu
         val note = from.note?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val checkAgain = from.checkAgain?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val main = from.main?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val scroll = from.scroll?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val verify = from.verify?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val unassign = from.unassign?.let { all.sentences.inSentencesSentence(it) } ?: 0
         FlatInMailrulesRuleWords.startInMailrulesRuleWords(to)
@@ -752,6 +753,7 @@ internal class MailrulesDownWriter(private val all: DownWriter, to: FlatBufferBu
         FlatInMailrulesRuleWords.addNote(to, note)
         FlatInMailrulesRuleWords.addCheckAgain(to, checkAgain)
         FlatInMailrulesRuleWords.addMain(to, main)
+        FlatInMailrulesRuleWords.addScroll(to, scroll)
         FlatInMailrulesRuleWords.addVerify(to, verify)
         FlatInMailrulesRuleWords.addUnassign(to, unassign)
         return FlatInMailrulesRuleWords.endInMailrulesRuleWords(to)

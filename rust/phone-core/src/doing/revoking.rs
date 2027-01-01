@@ -30,6 +30,7 @@ impl Doing {
     pub(super) fn sends_went_back_seen(&mut self, seen: SeenWentBack) {
         let change = self.next_change();
         let order = Order::Change {
+            report_handoff: false,
             session: None,
             change,
             computer: seen.computer.clone(),

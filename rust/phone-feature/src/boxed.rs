@@ -233,6 +233,12 @@ where
         Event::Checked(number, end) => Event::Checked(number, end),
         Event::Registered(number, end) => Event::Registered(number, end),
         Event::DepositKey(number, key) => Event::DepositKey(number, key),
+        Event::Expects(computer, session, call, questions) => {
+            Event::Expects(computer, session, call, questions)
+        }
+        Event::ExpectsNoMore(computer, session, call, answered) => {
+            Event::ExpectsNoMore(computer, session, call, answered)
+        }
         Event::Found(key, value) => Event::Found(key, value),
         Event::Android(number, end) => Event::Android(number, end),
         Event::Locked => Event::Locked,

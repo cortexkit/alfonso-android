@@ -252,6 +252,7 @@ impl Panel {
                     number: self.numbers.give(Ordered::Change(id)),
                     computer,
                     change: Change::Call {
+                        expects: &[],
                         call: Call {
                             service: PREFRONTAL,
                             operation: CHANGE,
@@ -626,6 +627,8 @@ impl Feature for Panel {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Found(..)
             | Event::Said(..)

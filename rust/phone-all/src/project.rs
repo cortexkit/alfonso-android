@@ -227,6 +227,7 @@ impl Opened {
                 number: at.numbers.give(Ordered::Change(self.page, call.id)),
                 computer: computer.id,
                 change: Change::Call {
+                    expects: &[],
                     call: self.call(&call.change, &at.random.key()),
                     // Behind another one it could wait for minutes, and what it was compared with would be old.
                     lane: Lane::Free,
@@ -543,6 +544,8 @@ impl Feature for Projects {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Said(..)
             | Event::Fetched(..)

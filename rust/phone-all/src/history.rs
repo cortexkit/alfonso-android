@@ -745,6 +745,7 @@ impl History {
                 computer: facts.computer_with_key(&computer)?.id,
                 number: self.numbers.give(Ordered::Delete(id)),
                 change: Change::Call {
+                    expects: &[],
                     call: Call {
                         service: CINGULATE,
                         operation: DELETE,
@@ -1022,6 +1023,8 @@ impl Feature for History {
             | Event::Android(..)
             | Event::Found(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Said(..)
             | Event::Fetched(..) => {}

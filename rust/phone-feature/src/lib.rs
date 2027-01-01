@@ -40,9 +40,9 @@ pub use android::AndroidKind;
 pub use android::{AndroidEnd, AskAndroid, PasskeyGave, WipedBytes};
 pub use boxed::{Boxed, Parcel};
 pub use events::{
-    Call, Change, CheckFor, Checked, DepositSecret, Event, Failure, Fetched, Found, GoTo, Key,
-    LONGEST_CHECK, Lane, NoCheck, Number, Order, PageNumber, Place, Said, Sentence, Session,
-    SignEnd, SpokenField, Tap, TapEnd, TapGrant,
+    Call, Change, CheckFor, Checked, DepositSecret, Event, ExpectedQuestions, Failure, Fetched,
+    Found, GoTo, Key, LONGEST_CHECK, Lane, NoCheck, Number, Order, PageNumber, Place, Said,
+    Sentence, Session, SignEnd, SpokenField, Tap, TapEnd, TapGrant,
 };
 pub use facts::{
     Computer, Creature, Facts, Fonso, KeyLabels, ModelChangeState, NextModel, NotHere, Offer,

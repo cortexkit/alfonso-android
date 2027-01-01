@@ -194,6 +194,7 @@ impl Programs {
                     computer: known.id,
                     number: self.numbers.give(Ordered::Install(id, computer)),
                     change: Change::Call {
+                        expects: &[],
                         // One after the other for each program, and only the program stands in the parameters.
                         lane: Lane::InTurn(its.params.clone()),
                         call: call(its),
@@ -493,6 +494,8 @@ impl Feature for Programs {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Said(..)
             | Event::Fetched(..)

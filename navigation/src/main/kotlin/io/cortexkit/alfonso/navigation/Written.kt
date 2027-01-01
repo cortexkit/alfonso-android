@@ -129,6 +129,7 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             is Destination.Recovery -> (page.opens as? OpenRecovery.Card)?.let { listOf("recovery-card", it.computer.text, it.card) } ?: listOf("recovery")
             is Destination.Behind -> listOf("behind", page.fonso.text, page.place.name)
             is Destination.MadeOf -> listOf("made of", page.fonso.text, page.tab.name, page.visit.toString())
+            is Destination.Mail -> listOf("mail", page.fonso.text)
             // It lies over the form of a hire, and what was filled in there isn't kept in this text.
             is Destination.Persona -> throw IllegalArgumentException("it isn't kept")
             is Destination.Flows -> listOf("flows", page.key?.computer?.text, page.key?.provider, page.key?.connection) + parts(page.view)
@@ -266,6 +267,7 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             "recovery-card" -> Destination.Recovery(OpenRecovery.Card(ComputerKey(parts[1]!!), parts[2]!!))
             "behind" -> Destination.Behind(FonsoId(parts[1]!!), Place.valueOf(parts[2]!!))
             "made of" -> Destination.MadeOf(FonsoId(parts[1]!!), Tab.valueOf(parts[2]!!), parts[3]!!.toInt())
+            "mail" -> Destination.Mail(FonsoId(parts[1]!!))
             "flows" -> Destination.Flows(flows(parts.drop(4)), parts[1]?.let { FlowKey(ComputerKey(it), parts[2]!!, parts[3]!!) })
             "run" -> Destination.Run(ComputerKey(parts[1]!!), parts[2]!!, parts[3]?.let(::FonsoId))
             "permissions" -> Destination.Permissions(if (parts.size == 1) null else holder(parts))

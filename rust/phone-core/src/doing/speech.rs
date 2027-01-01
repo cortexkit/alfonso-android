@@ -270,6 +270,7 @@ impl Doing {
         let change = self.next_change();
         self.taps.out.insert(change, Out::Voice(number));
         self.act(Do::Order(Order::Change {
+            report_handoff: false,
             session: None,
             change,
             computer,

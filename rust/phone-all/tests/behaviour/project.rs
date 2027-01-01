@@ -602,7 +602,10 @@ fn a_yes_goes_once_and_at_once_and_waits_for_the_check_on_the_computer() {
     let [tap] = &bench.taps[..] else {
         panic!("one tap: {:?}", bench.taps);
     };
-    let Change::Call { call, lane, check } = &tap.change else {
+    let Change::Call {
+        call, lane, check, ..
+    } = &tap.change
+    else {
         panic!("a call of its own");
     };
     assert_eq!((lane, check), (&Lane::Free, &Some(LONGEST_CHECK)));

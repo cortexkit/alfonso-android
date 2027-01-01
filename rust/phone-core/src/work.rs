@@ -661,6 +661,10 @@ impl Work {
             }
             other => other,
         };
+        if let Report::ChangeEnded(change, end) = &report {
+            self.features
+                .presence_change_ended(*change, matches!(end, ChangeEnd::Ran(_)));
+        }
         match report {
             Report::Membership(membership) => self.join(membership, now),
             Report::ChangeEnded(change, end) if self.approval_keys.is_registering(change) => {
@@ -681,6 +685,9 @@ impl Work {
             }
             Report::ChangeLeaves(change) => {
                 self.doing(|doing| doing.change_leaves(change, now.now()));
+            }
+            Report::ChangeHandedOver(change, session) => {
+                self.features.change_handed_over(change, session.0);
             }
             Report::Looked(look, answer, _) if self.approval_keys.is_reading(look) => {
                 self.approval_keys.answered(look, answer);
@@ -1109,7 +1116,12 @@ impl Work {
             if !self.is_leaving()
                 && self.has_driver()
                 && let Some(number) = number
-                && let Order::Change { session, .. } = &mut order
+                && let Order::Change {
+                    session,
+                    computer,
+                    report_handoff,
+                    ..
+                } = &mut order
             {
                 match self.features.begin_dispatch(number, now.now()) {
                     Dispatch::Refuse => {
@@ -1119,6 +1131,9 @@ impl Work {
                     Dispatch::Paired => {}
                     Dispatch::Only(id) => *session = Some(crate::driver::SessionId(id)),
                 }
+                *report_handoff = self
+                    .features
+                    .reports_presence_handoff(number, change, computer);
                 self.order(order);
             } else {
                 self.reject_feature_change(change, now);
@@ -1127,6 +1142,7 @@ impl Work {
     }
 
     pub(crate) fn withdraw_feature_tap(&mut self, number: u64, now: Time) {
+        self.features.withdraw_presence(number);
         let change = self
             .doing
             .as_ref()

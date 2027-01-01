@@ -123,6 +123,7 @@ import io.cortexkit.alfonso.bridge.features.PickerRow as PickerRowOfFeatures
 import io.cortexkit.alfonso.bridge.features.PickerSection as PickerSectionOfFeatures
 import io.cortexkit.alfonso.bridge.features.Picks as PicksOfFeatures
 import io.cortexkit.alfonso.bridge.features.PlaceRows as PlaceRowsOfFeatures
+import io.cortexkit.alfonso.bridge.features.PlaceToMake as PlaceToMakeOfFeatures
 import io.cortexkit.alfonso.bridge.features.PluginTopic as PluginTopicOfFeatures
 import io.cortexkit.alfonso.bridge.features.PreviewState as PreviewStateOfFeatures
 import io.cortexkit.alfonso.bridge.features.ProfilePage as ProfilePageOfFeatures
@@ -137,6 +138,7 @@ import io.cortexkit.alfonso.bridge.features.ReachPage as ReachPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.ReadNow as ReadNowOfFeatures
 import io.cortexkit.alfonso.bridge.features.RecoveryPage as RecoveryPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RefusedMessage as RefusedMessageOfFeatures
+import io.cortexkit.alfonso.bridge.features.RegisterWords as RegisterWordsOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestoreCause as RestoreCauseOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestoreChecklist as RestoreChecklistOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestoreNotice as RestoreNoticeOfFeatures
@@ -339,6 +341,8 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesPickerSection as FlatInFeature
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPicks as FlatInFeaturesPicks
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPicksVariant as FlatInFeaturesPicksVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceRows as FlatInFeaturesPlaceRows
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMake as FlatInFeaturesPlaceToMake
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMakeVariant as FlatInFeaturesPlaceToMakeVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPluginTopic as FlatInFeaturesPluginTopic
 import io.cortexkit.alfonso.bridge.flat.InFeaturesProfilePage as FlatInFeaturesProfilePage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesProgramsPage as FlatInFeaturesProgramsPage
@@ -354,6 +358,8 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesReachPage as FlatInFeaturesRea
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPage as FlatInFeaturesRecoveryPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPageVariant as FlatInFeaturesRecoveryPageVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRefusedMessage as FlatInFeaturesRefusedMessage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRegisterWords as FlatInFeaturesRegisterWords
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRegisterWordsVariant as FlatInFeaturesRegisterWordsVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreCause as FlatInFeaturesRestoreCause
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreChecklist as FlatInFeaturesRestoreChecklist
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreNotice as FlatInFeaturesRestoreNotice
@@ -831,7 +837,12 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesPickerRowTitle = FlatInSentencesSentence()
     private val inFeaturesPickerSectionRows = FlatInFeaturesPickerRow()
     private val inFeaturesPickerSectionTitle = FlatInSentencesSentence()
+    private val inFeaturesPicksMakeValue = FlatInFeaturesPlaceToMake()
     private val inFeaturesPlaceRowsComputers = FlatInFeaturesComputerToPick()
+    private val inFeaturesPlaceRowsNewProject = FlatInSentencesSentence()
+    private val inFeaturesPlaceRowsNewWorkspace = FlatInSentencesSentence()
+    private val inFeaturesPlaceRowsProjectNote = FlatInSentencesSentence()
+    private val inFeaturesPlaceRowsRegister = FlatInFeaturesRegisterWords()
     private val inFeaturesPlaceRowsWorkspace = FlatInHiringInWorkspace()
     private val inFeaturesPluginTopicExamples = FlatInPackagewordsLine()
     private val inFeaturesPluginTopicLabel = FlatInSentencesSentence()
@@ -862,6 +873,13 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesRecoveryPageCardCardPage = FlatInFeaturesCardPage()
     private val inFeaturesRecoveryPageFileFilePage = FlatInFeaturesFilePage()
     private val inFeaturesRefusedMessageProgram = FlatInProgramsProgram()
+    private val inFeaturesRegisterWordsAtProjectSentence = FlatInSentencesSentence()
+    private val inFeaturesRegisterWordsAtWorkspaceSentence = FlatInSentencesSentence()
+    private val inFeaturesRegisterWordsMadeSentence = FlatInSentencesSentence()
+    private val inFeaturesRegisterWordsMakingSentence = FlatInSentencesSentence()
+    private val inFeaturesRegisterWordsNotVerifiedSentence = FlatInSentencesSentence()
+    private val inFeaturesRegisterWordsRefusedTrouble = FlatInCausesTrouble()
+    private val inFeaturesRegisterWordsTryAgainSentence = FlatInSentencesSentence()
     private val inFeaturesRestoreCauseAdvice = FlatInSentencesSentence()
     private val inFeaturesRestoreCauseStep = FlatInCausesLeads()
     private val inFeaturesRestoreCauseText = FlatInSentencesSentence()
@@ -1434,6 +1452,10 @@ internal class FeaturesReader(private val all: DownReader) {
         workspace = from.workspace(inFeaturesPlaceRowsWorkspace)?.let { all.hiring.inHiringInWorkspace(it) },
         showsComputer = from.showsComputer(),
         computers = list(from.computersLength()) { inFeaturesComputerToPick(from.computers(inFeaturesPlaceRowsComputers, it)) },
+        newProject = from.newProject(inFeaturesPlaceRowsNewProject)?.let { all.sentences.inSentencesSentence(it) },
+        newWorkspace = from.newWorkspace(inFeaturesPlaceRowsNewWorkspace)?.let { all.sentences.inSentencesSentence(it) },
+        register = from.register(inFeaturesPlaceRowsRegister)?.let { inFeaturesRegisterWords(it) },
+        projectNote = from.projectNote(inFeaturesPlaceRowsProjectNote)?.let { all.sentences.inSentencesSentence(it) },
     )
 
     fun inFeaturesComputerToPick(from: FlatInFeaturesComputerToPick): ComputerToPickOfFeatures = ComputerToPickOfFeatures(
@@ -1441,6 +1463,33 @@ internal class FeaturesReader(private val all: DownReader) {
         name = all.views.computerName(from.name(inFeaturesComputerToPickName)),
         isChosen = from.isChosen(),
     )
+
+    fun inFeaturesRegisterWords(from: FlatInFeaturesRegisterWords): RegisterWordsOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesRegisterWordsVariant.Making -> RegisterWordsOfFeatures.Making(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inFeaturesRegisterWordsMakingSentence)),
+        )
+        FlatInFeaturesRegisterWordsVariant.TryAgain -> RegisterWordsOfFeatures.TryAgain(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inFeaturesRegisterWordsTryAgainSentence)),
+        )
+        FlatInFeaturesRegisterWordsVariant.AtProject -> RegisterWordsOfFeatures.AtProject(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inFeaturesRegisterWordsAtProjectSentence)),
+        )
+        FlatInFeaturesRegisterWordsVariant.AtWorkspace -> RegisterWordsOfFeatures.AtWorkspace(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inFeaturesRegisterWordsAtWorkspaceSentence)),
+        )
+        FlatInFeaturesRegisterWordsVariant.NotVerified -> RegisterWordsOfFeatures.NotVerified(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inFeaturesRegisterWordsNotVerifiedSentence)),
+        )
+        FlatInFeaturesRegisterWordsVariant.NotSent -> RegisterWordsOfFeatures.NotSent
+        FlatInFeaturesRegisterWordsVariant.Refused -> RegisterWordsOfFeatures.Refused(
+            code = from.code(),
+            trouble = from.trouble(inFeaturesRegisterWordsRefusedTrouble)?.let { all.causes.inCausesTrouble(it) },
+        )
+        FlatInFeaturesRegisterWordsVariant.Made -> RegisterWordsOfFeatures.Made(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inFeaturesRegisterWordsMadeSentence)),
+        )
+        else -> throw BadBytes("RegisterWordsOfFeatures $variant")
+    }
 
     fun inFeaturesPickerPage(from: FlatInFeaturesPickerPage): PickerPageOfFeatures = PickerPageOfFeatures(
         picker = inFeaturesPicker(from.picker()),
@@ -1471,7 +1520,16 @@ internal class FeaturesReader(private val all: DownReader) {
         FlatInFeaturesPicksVariant.Project -> PicksOfFeatures.Project(id = from.id())
         FlatInFeaturesPicksVariant.Workspace -> PicksOfFeatures.Workspace(id = from.workspaceId())
         FlatInFeaturesPicksVariant.WorkspaceHead -> PicksOfFeatures.WorkspaceHead(id = from.id())
+        FlatInFeaturesPicksVariant.Name -> PicksOfFeatures.Name
+        FlatInFeaturesPicksVariant.Make -> PicksOfFeatures.Make(value = inFeaturesPlaceToMake(from.value(inFeaturesPicksMakeValue)))
         else -> throw BadBytes("PicksOfFeatures $variant")
+    }
+
+    fun inFeaturesPlaceToMake(from: FlatInFeaturesPlaceToMake): PlaceToMakeOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesPlaceToMakeVariant.LikeTheFonso -> PlaceToMakeOfFeatures.LikeTheFonso
+        FlatInFeaturesPlaceToMakeVariant.Project -> PlaceToMakeOfFeatures.Project(name = from.name())
+        FlatInFeaturesPlaceToMakeVariant.Workspace -> PlaceToMakeOfFeatures.Workspace(name = from.name())
+        else -> throw BadBytes("PlaceToMakeOfFeatures $variant")
     }
 
     fun inFeaturesComputerOfPlaces(from: FlatInFeaturesComputerOfPlaces): ComputerOfPlacesOfFeatures = ComputerOfPlacesOfFeatures(

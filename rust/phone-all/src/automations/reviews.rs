@@ -201,6 +201,7 @@ impl One {
                     computer: self.computer,
                     number,
                     change: Change::Call {
+                        expects: &[],
                         call,
                         lane: Lane::InTurn("restore-review".into()),
                         check: None,

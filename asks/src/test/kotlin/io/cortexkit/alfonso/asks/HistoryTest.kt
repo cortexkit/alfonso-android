@@ -153,7 +153,7 @@ class HistoryTest : ScreenTest() {
     @Test
     fun `an answer with everything`() = looks("answer-parts") {
         val more = answer.copy(
-            who = Who.Worker(juniper, CardText("Drawing the map", CardAt.Piece)), forWhom = listOf(wren), title = null, prompt = text("May the worker run this on studio?"), target = Target("app", CardText("Terminal", CardAt.Piece), null), facts = emptyList(),
+            who = Who.Worker(juniper, CardText("Drawing the map", CardAt.Piece)), forWhom = listOf(wren), title = null, prompt = text("May the worker run this on studio?"), target = Target("app", CardText("Terminal", CardAt.Piece), null, isNamed = false), facts = emptyList(),
             details = listOf(detail("Command", "apt-get install ghostscript --yes", true)), refused = listOf(detail(null, "The folder of the letters")), picked = listOf(CardText("Only this project", CardAt.Piece)),
             given = Given(Effect.NotKnown, null), by = By.NotKnown, isVerified = false, isShortened = true, isIncomplete = true, permissionsOf = emptyList(),
         )

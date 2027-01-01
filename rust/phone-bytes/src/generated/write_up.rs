@@ -3760,6 +3760,10 @@ pub(crate) fn in_features_on_hiring<'a>(
             args.variant = flat::InFeaturesOnHiringVariant::WorkspaceHead;
             args.id = Some(to.create_string(its_id));
         }
+        phone_all::OnHiring::Make(its_value) => {
+            args.variant = flat::InFeaturesOnHiringVariant::Make;
+            args.value = Some(in_features_place_to_make(to, its_value));
+        }
         phone_all::OnHiring::Computer { key: its_key } => {
             args.variant = flat::InFeaturesOnHiringVariant::Computer;
             args.key = Some(to.create_string(its_key.as_str()));

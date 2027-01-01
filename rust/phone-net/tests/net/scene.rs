@@ -346,6 +346,7 @@ impl Scene {
         self.changes += 1;
         let change = ChangeNumber(self.changes);
         self.order(Order::Change {
+            report_handoff: false,
             session: None,
             change,
             computer: computer.clone(),

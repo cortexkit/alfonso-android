@@ -36,16 +36,18 @@ import io.cortexkit.alfonso.bridge.features.JourneyPage
 import io.cortexkit.alfonso.bridge.features.NameOfModel
 import io.cortexkit.alfonso.bridge.features.OnSetup
 import io.cortexkit.alfonso.bridge.features.SetupPage
+import io.cortexkit.alfonso.bridge.mail.MailContent
+import io.cortexkit.alfonso.bridge.mailrules.RowWords
 import io.cortexkit.alfonso.bridge.makeup.Summary
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.programs.ModelsWhy
 import io.cortexkit.alfonso.bridge.programs.InstallKind
 import io.cortexkit.alfonso.bridge.programs.Line as ProgramLine
 import io.cortexkit.alfonso.bridge.programs.OpenWith
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.programs.Says
-import io.cortexkit.alfonso.bridge.sentences.Language
-import io.cortexkit.alfonso.bridge.sentences.Piece
-import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.sentences.TimeForm
 import io.cortexkit.alfonso.bridge.setup.Also
 import io.cortexkit.alfonso.bridge.setup.ApplyButton
@@ -356,6 +358,25 @@ class BehindChatTest : ScreenTest() {
             assertEquals("$words, on a computer without it", false, isThere(place, words, offers(part)))
             assertEquals("$words, on one that has it", true, isThere(place, words, offers(*(ways.map { it.third } - part).toTypedArray())))
             assertEquals("$words, and nobody knows yet", true, isThere(place, words, offers()))
+        }
+    }
+
+    private fun words(text: String) = Sentence(Language.English, listOf(Piece.Words(text)))
+
+    /** What the core says of the row that leads to the addresses of the Fonso. */
+    private fun mail(isShown: Boolean, addresses: Long?) =
+        MailContent(io.cortexkit.alfonso.bridge.mailrules.Row(isShown, addresses), RowWords(words("Mail"), addresses?.let { words("$it addresses") }), null, null, null)
+
+    @Test
+    fun `the row with the addresses is there when the core says so`() {
+        val heard = ArrayList<Any>()
+        fun row(mail: MailContent?): @Composable () -> Unit = { BehindChatScreen(page, madeOf, null, null, {}, {}, {}, { heard += it }, mail = mail) }
+        looks("117-setup-mail", Display.all) { row(mail(isShown = true, 2))() }
+        for (hidden in listOf(null, mail(isShown = false, 2))) screen(row(hidden)) { onNodeWithText("Mail").assertDoesNotExist() }
+        // Nobody has read how many there are, and the row leads there all the same.
+        screen(row(mail(isShown = true, null))) {
+            onNodeWithText("Mail").performTouchInput { click() }
+            assertEquals(listOf<Any>(ToBehind.Mail), heard)
         }
     }
 

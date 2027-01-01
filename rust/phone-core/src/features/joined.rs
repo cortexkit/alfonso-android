@@ -110,6 +110,9 @@ impl Work {
             )
         };
         let is_asked_elsewhere = self.is_checking() && !self.has_asked_for(is_ours);
+        let is_presence_check_busy = self.is_checking() && !self.has_asked_for(|asked| {
+            matches!(asked, AskedFor::FeatureSignature(number) if self.features.is_presence_prompt(*number))
+        });
         let has_tap_key = self.tap_key_name().is_some();
         let meeting = self.meeting.as_mut()?;
         // As long as nothing has changed it's the same piece, so that nobody has to compare it.
@@ -210,6 +213,7 @@ impl Work {
             room_trouble: meeting.room_trouble_for_features(),
             open_work,
             is_asked_elsewhere,
+            is_presence_check_busy,
             computers: computers.into(),
             approval_keys: self.approval_keys.views(),
             account_members: self.entrance.account_members.clone(),
@@ -542,7 +546,9 @@ impl Work {
 fn change_of(feature: &str, change: Change, once: bool) -> phone_changes::Tap {
     match change {
         Change::Known(tap) => *tap,
-        Change::Call { call, lane, check } => {
+        Change::Call {
+            call, lane, check, ..
+        } => {
             let order = match &lane {
                 Lane::Free => phone_changes::Order::Now,
                 Lane::InTurn(name) => phone_changes::Order::feature(feature, name),

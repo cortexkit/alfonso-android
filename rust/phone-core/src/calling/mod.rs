@@ -770,6 +770,7 @@ impl Calling {
             How::ChangeInTurn(name) => Sequence::call_permission(&name),
         };
         self.act(ToDo::Order(Order::Change {
+            report_handoff: false,
             session: None,
             change: ChangeNumber(number),
             computer,

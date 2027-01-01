@@ -1610,7 +1610,10 @@ fn a_yes_is_written_down_before_it_goes_and_goes_once() {
         panic!("{orders:?}");
     };
     assert_eq!(*key, Key::lasting("requests"));
-    let Change::Call { call, lane, check } = &tap.change else {
+    let Change::Call {
+        call, lane, check, ..
+    } = &tap.change
+    else {
         panic!("it's a call of its own");
     };
     assert_eq!((call.operation, *check), (APPLY, Some(300_000)));

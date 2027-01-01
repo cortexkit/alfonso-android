@@ -51,12 +51,12 @@ import io.cortexkit.alfonso.bridge.flat.InPackagewordsVersionSays as FlatInPacka
 import io.cortexkit.alfonso.bridge.flat.InPackagewordsYesSays as FlatInPackagewordsYesSays
 import io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndInPackagewordsLine as FlatPairOfInPackagewordsLineAndInPackagewordsLine
 import io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed14InOrder as FlatPairOfInPackagewordsLineAndListNamed14InOrder
-import io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1630InOrder as FlatPairOfInPackagewordsLineAndListNamed1630InOrder
+import io.cortexkit.alfonso.bridge.flat.PairOfInPackagewordsLineAndListNamed1634InOrder as FlatPairOfInPackagewordsLineAndListNamed1634InOrder
 import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndInSentencesSentence as FlatPairOfInSentencesSentenceAndInSentencesSentence
-import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1629InOrder as FlatPairOfInSentencesSentenceAndListNamed1629InOrder
-import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1945InOrder as FlatPairOfInSentencesSentenceAndListNamed1945InOrder
+import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1633InOrder as FlatPairOfInSentencesSentenceAndListNamed1633InOrder
+import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndListNamed1949InOrder as FlatPairOfInSentencesSentenceAndListNamed1949InOrder
 import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed14 as FlatPairOfInSentencesSentenceAndMaybeNamed14
-import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1629 as FlatPairOfInSentencesSentenceAndMaybeNamed1629
+import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndMaybeNamed1633 as FlatPairOfInSentencesSentenceAndMaybeNamed1633
 import io.cortexkit.alfonso.bridge.flat.PairOfTextAndInPackagewordsLine as FlatPairOfTextAndInPackagewordsLine
 import io.cortexkit.alfonso.bridge.install.Prose as ProseOfInstall
 import io.cortexkit.alfonso.bridge.packagewords.AccessSays as AccessSaysOfPackagewords
@@ -393,7 +393,7 @@ internal class PackagewordsDownWriter(private val all: DownWriter, to: FlatBuffe
         val review = from.review?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val chosen = from.chosen?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val versions = places(from.versions) { inPackagewordsVersionSays(it) }
-        val check = places(from.check) { pairOfInSentencesSentenceAndMaybeNamed1629(it) }
+        val check = places(from.check) { pairOfInSentencesSentenceAndMaybeNamed1633(it) }
         FlatInPackagewordsComputerSays.startInPackagewordsComputerSays(to)
         FlatInPackagewordsComputerSays.addName(to, name)
         FlatInPackagewordsComputerSays.addState(to, state)
@@ -414,7 +414,7 @@ internal class PackagewordsDownWriter(private val all: DownWriter, to: FlatBuffe
         val state = all.sentences.inSentencesSentence(from.state)
         val update = places(from.update) { all.sentences.inSentencesSentence(it) }
         val cameByItself = from.cameByItself?.let { all.sentences.inSentencesSentence(it) } ?: 0
-        val needed = from.needed?.let { pairOfInSentencesSentenceAndListNamed1629InOrder(it) } ?: 0
+        val needed = from.needed?.let { pairOfInSentencesSentenceAndListNamed1633InOrder(it) } ?: 0
         val memory = places(from.memory) { inPackagewordsLine(it) }
         val github = places(from.github) { inPackagewordsFact(it) }
         val users = from.users?.let { inPackagewordsUsersSays(it) } ?: 0
@@ -696,7 +696,7 @@ internal class PackagewordsDownWriter(private val all: DownWriter, to: FlatBuffe
         val noService = from.noService?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val signIns = from.signIns?.let { inPackagewordsFact(it) } ?: 0
         val scopes = from.scopes?.let { inPackagewordsScopesSays(it) } ?: 0
-        val changes = from.changes?.let { pairOfInSentencesSentenceAndListNamed1945InOrder(it) } ?: 0
+        val changes = from.changes?.let { pairOfInSentencesSentenceAndListNamed1949InOrder(it) } ?: 0
         val keepsAccess = from.keepsAccess?.let { all.sentences.inSentencesSentence(it) } ?: 0
         FlatInPackagewordsPluginSays.startInPackagewordsPluginSays(to)
         FlatInPackagewordsPluginSays.addWarnings(to, warnings)
@@ -749,7 +749,7 @@ internal class PackagewordsDownWriter(private val all: DownWriter, to: FlatBuffe
     fun inPackagewordsNotesSays(from: NotesSaysOfPackagewords): Int {
         val title = all.sentences.inSentencesSentence(from.title)
         val by = all.sentences.inSentencesSentence(from.by)
-        val versions = places(from.versions) { pairOfInPackagewordsLineAndListNamed1630InOrder(it) }
+        val versions = places(from.versions) { pairOfInPackagewordsLineAndListNamed1634InOrder(it) }
         val missing = from.missing?.let { all.sentences.inSentencesSentence(it) } ?: 0
         FlatInPackagewordsNotesSays.startInPackagewordsNotesSays(to)
         FlatInPackagewordsNotesSays.addTitle(to, title)
@@ -882,13 +882,13 @@ internal class PackagewordsDownWriter(private val all: DownWriter, to: FlatBuffe
         return FlatPairOfInPackagewordsLineAndListNamed14InOrder.endPairOfInPackagewordsLineAndListNamed14InOrder(to)
     }
 
-    private fun pairOfInPackagewordsLineAndListNamed1630InOrder(from: Pair<LineOfPackagewords, List<ProseOfInstall>>): Int {
+    private fun pairOfInPackagewordsLineAndListNamed1634InOrder(from: Pair<LineOfPackagewords, List<ProseOfInstall>>): Int {
         val first = inPackagewordsLine(from.first)
         val second = places(from.second) { all.install.inInstallProse(it) }
-        FlatPairOfInPackagewordsLineAndListNamed1630InOrder.startPairOfInPackagewordsLineAndListNamed1630InOrder(to)
-        FlatPairOfInPackagewordsLineAndListNamed1630InOrder.addFirst(to, first)
-        FlatPairOfInPackagewordsLineAndListNamed1630InOrder.addSecond(to, second)
-        return FlatPairOfInPackagewordsLineAndListNamed1630InOrder.endPairOfInPackagewordsLineAndListNamed1630InOrder(to)
+        FlatPairOfInPackagewordsLineAndListNamed1634InOrder.startPairOfInPackagewordsLineAndListNamed1634InOrder(to)
+        FlatPairOfInPackagewordsLineAndListNamed1634InOrder.addFirst(to, first)
+        FlatPairOfInPackagewordsLineAndListNamed1634InOrder.addSecond(to, second)
+        return FlatPairOfInPackagewordsLineAndListNamed1634InOrder.endPairOfInPackagewordsLineAndListNamed1634InOrder(to)
     }
 
     private fun pairOfInSentencesSentenceAndInSentencesSentence(from: Pair<SentenceOfSentences, SentenceOfSentences>): Int {
@@ -900,22 +900,22 @@ internal class PackagewordsDownWriter(private val all: DownWriter, to: FlatBuffe
         return FlatPairOfInSentencesSentenceAndInSentencesSentence.endPairOfInSentencesSentenceAndInSentencesSentence(to)
     }
 
-    private fun pairOfInSentencesSentenceAndListNamed1629InOrder(from: Pair<SentenceOfSentences, List<LineOfPackagewords>>): Int {
+    private fun pairOfInSentencesSentenceAndListNamed1633InOrder(from: Pair<SentenceOfSentences, List<LineOfPackagewords>>): Int {
         val first = all.sentences.inSentencesSentence(from.first)
         val second = places(from.second) { inPackagewordsLine(it) }
-        FlatPairOfInSentencesSentenceAndListNamed1629InOrder.startPairOfInSentencesSentenceAndListNamed1629InOrder(to)
-        FlatPairOfInSentencesSentenceAndListNamed1629InOrder.addFirst(to, first)
-        FlatPairOfInSentencesSentenceAndListNamed1629InOrder.addSecond(to, second)
-        return FlatPairOfInSentencesSentenceAndListNamed1629InOrder.endPairOfInSentencesSentenceAndListNamed1629InOrder(to)
+        FlatPairOfInSentencesSentenceAndListNamed1633InOrder.startPairOfInSentencesSentenceAndListNamed1633InOrder(to)
+        FlatPairOfInSentencesSentenceAndListNamed1633InOrder.addFirst(to, first)
+        FlatPairOfInSentencesSentenceAndListNamed1633InOrder.addSecond(to, second)
+        return FlatPairOfInSentencesSentenceAndListNamed1633InOrder.endPairOfInSentencesSentenceAndListNamed1633InOrder(to)
     }
 
-    private fun pairOfInSentencesSentenceAndListNamed1945InOrder(from: Pair<SentenceOfSentences, List<ChangeSaysOfPackagewords>>): Int {
+    private fun pairOfInSentencesSentenceAndListNamed1949InOrder(from: Pair<SentenceOfSentences, List<ChangeSaysOfPackagewords>>): Int {
         val first = all.sentences.inSentencesSentence(from.first)
         val second = places(from.second) { inPackagewordsChangeSays(it) }
-        FlatPairOfInSentencesSentenceAndListNamed1945InOrder.startPairOfInSentencesSentenceAndListNamed1945InOrder(to)
-        FlatPairOfInSentencesSentenceAndListNamed1945InOrder.addFirst(to, first)
-        FlatPairOfInSentencesSentenceAndListNamed1945InOrder.addSecond(to, second)
-        return FlatPairOfInSentencesSentenceAndListNamed1945InOrder.endPairOfInSentencesSentenceAndListNamed1945InOrder(to)
+        FlatPairOfInSentencesSentenceAndListNamed1949InOrder.startPairOfInSentencesSentenceAndListNamed1949InOrder(to)
+        FlatPairOfInSentencesSentenceAndListNamed1949InOrder.addFirst(to, first)
+        FlatPairOfInSentencesSentenceAndListNamed1949InOrder.addSecond(to, second)
+        return FlatPairOfInSentencesSentenceAndListNamed1949InOrder.endPairOfInSentencesSentenceAndListNamed1949InOrder(to)
     }
 
     private fun pairOfInSentencesSentenceAndMaybeNamed14(from: Pair<SentenceOfSentences, SentenceOfSentences?>): Int {
@@ -927,13 +927,13 @@ internal class PackagewordsDownWriter(private val all: DownWriter, to: FlatBuffe
         return FlatPairOfInSentencesSentenceAndMaybeNamed14.endPairOfInSentencesSentenceAndMaybeNamed14(to)
     }
 
-    private fun pairOfInSentencesSentenceAndMaybeNamed1629(from: Pair<SentenceOfSentences, LineOfPackagewords?>): Int {
+    private fun pairOfInSentencesSentenceAndMaybeNamed1633(from: Pair<SentenceOfSentences, LineOfPackagewords?>): Int {
         val first = all.sentences.inSentencesSentence(from.first)
         val second = from.second?.let { inPackagewordsLine(it) } ?: 0
-        FlatPairOfInSentencesSentenceAndMaybeNamed1629.startPairOfInSentencesSentenceAndMaybeNamed1629(to)
-        FlatPairOfInSentencesSentenceAndMaybeNamed1629.addFirst(to, first)
-        FlatPairOfInSentencesSentenceAndMaybeNamed1629.addSecond(to, second)
-        return FlatPairOfInSentencesSentenceAndMaybeNamed1629.endPairOfInSentencesSentenceAndMaybeNamed1629(to)
+        FlatPairOfInSentencesSentenceAndMaybeNamed1633.startPairOfInSentencesSentenceAndMaybeNamed1633(to)
+        FlatPairOfInSentencesSentenceAndMaybeNamed1633.addFirst(to, first)
+        FlatPairOfInSentencesSentenceAndMaybeNamed1633.addSecond(to, second)
+        return FlatPairOfInSentencesSentenceAndMaybeNamed1633.endPairOfInSentencesSentenceAndMaybeNamed1633(to)
     }
 
     private fun pairOfTextAndInPackagewordsLine(from: Pair<String, LineOfPackagewords>): Int {

@@ -735,6 +735,7 @@ class NavigatorTest {
             Destination.Recovery(OpenRecovery.File), Destination.Recovery(OpenRecovery.Card(ComputerKey(id), id)),
             Destination.Behind(FonsoId(id), Place.entries.random(random)),
             Destination.MadeOf(FonsoId(id), Tab.entries.random(random), random.nextInt(3)),
+            Destination.Mail(FonsoId(id)),
             Destination.Device(CardId(CardKind.entries.random(random), id)),
             Destination.Arrived,
             Destination.Rooms,

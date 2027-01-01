@@ -119,7 +119,8 @@ pub use folders::{
 };
 pub use hiring::{
     ComputerOfPlaces, ComputerToPick, HireOf, Hiring, HiringAt, HiringPage, OnHiring, OpenHiring,
-    Picker, PickerPage, PickerRow, PickerSection, Picks, PlaceRows, ProposalNow, ReadNow,
+    Picker, PickerPage, PickerRow, PickerSection, Picks, PlaceRows, PlaceToMake, ProposalNow,
+    ReadNow, RegisterWords,
 };
 pub use history::{
     AboutHistory, AnswerByline, AnswerFact, AnswerWords, History, HistoryLines, HistoryPage,

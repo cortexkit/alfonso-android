@@ -245,6 +245,7 @@ object HiringWords {
         return when (place.kind) {
             is PlaceKind.Project -> say(R.string.name_alone, calledProject(place.name))
             is PlaceKind.Workspace -> say(R.string.hire_all_projects, calledWorkspace(place.name))
+            is PlaceKind.New -> say(R.string.budget_no_project)
         }
     }
 
@@ -333,6 +334,7 @@ object HiringWords {
     fun reportsToNow(form: FormPage): Sentence? = when (val kind = form.place?.kind) {
         null -> null
         is PlaceKind.Project -> kind.head?.let { fonsoName(it.name) } ?: say(R.string.talk_you)
+        is PlaceKind.New -> say(R.string.talk_you)
         is PlaceKind.Workspace -> {
             val now = form.reportsTo?.now
             if (now == null) say(R.string.talk_you) else fonsoName(form.reportsTo?.heads?.find { it.fonso == now }?.name)
@@ -378,6 +380,8 @@ object HiringWords {
     /** Why "Hire" can't be tapped yet. */
     fun cannotYet(why: NotYet, most: Long): Sentence = when (why) {
         NotYet.PlaceMissing -> say(R.string.hire_pick_project)
+        NotYet.WorkspaceMissing -> say(R.string.hire_pick_workspace)
+        NotYet.ProjectName -> say(R.string.hire_why_other)
         NotYet.NameMissing -> say(R.string.hire_name_missing)
         NotYet.NameTooLong -> count(R.plurals.hire_name_long, most)
         NotYet.PurposeMissing -> say(R.string.hire_why_purpose)
@@ -387,6 +391,13 @@ object HiringWords {
         NotYet.ProposalMissing, NotYet.Checking -> say(R.string.standing_not_read)
         NotYet.Hiring -> say(R.string.hire_hiring_open)
     }
+
+    /** A project request uses the same service error words as the hire that would have followed it. */
+    fun registerRefused(code: String, form: FormPage): Sentence = reasonFor(
+        Reason(code, false), calledFonso(form.name.text.text),
+        runnerFilling(form.runners.firstOrNull { it.isChosen }?.runner?.name.orEmpty()),
+        calledModel(form.model.orEmpty()), null, form.computer,
+    )
 
     /** The button that hires: "Hire Harbour-letters", or "Hire" while the name is empty. */
     fun hireButton(form: FormPage): Sentence {

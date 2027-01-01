@@ -5157,6 +5157,18 @@ enum InFeaturesReadNow : ubyte {
 enum InHiringPlaceKindVariant : ubyte {
   Project,
   Workspace,
+  New,
+}
+
+enum InHiringNewProjectVariant : ubyte {
+  Named,
+  LikeTheFonso,
+}
+
+enum InHiringNewWorkspaceVariant : ubyte {
+  Missing,
+  There,
+  Named,
 }
 
 enum InHiringInWorkspaceVariant : ubyte {
@@ -5186,6 +5198,8 @@ enum InProgramsModelsWhyVariant : ubyte {
 
 enum InHiringNotYet : ubyte {
   PlaceMissing,
+  WorkspaceMissing,
+  ProjectName,
   NameMissing,
   NameTooLong,
   PurposeMissing,
@@ -5212,6 +5226,17 @@ enum InHiringSaidVariant : ubyte {
   NotStored,
 }
 
+enum InFeaturesRegisterWordsVariant : ubyte {
+  Making,
+  TryAgain,
+  AtProject,
+  AtWorkspace,
+  NotVerified,
+  NotSent,
+  Refused,
+  Made,
+}
+
 enum InFeaturesPicker : ubyte {
   Project,
   Workspace,
@@ -5221,6 +5246,14 @@ enum InFeaturesPicksVariant : ubyte {
   Project,
   Workspace,
   WorkspaceHead,
+  Name,
+  Make,
+}
+
+enum InFeaturesPlaceToMakeVariant : ubyte {
+  LikeTheFonso,
+  Project,
+  Workspace,
 }
 
 enum InSetupPlace : ubyte {
@@ -8663,6 +8696,7 @@ enum InFeaturesOnHiringVariant : ubyte {
   Project,
   Workspace,
   WorkspaceHead,
+  Make,
   Computer,
   Typed,
   Persona,
@@ -11556,6 +11590,7 @@ table InApprovalTarget {
   kind: string (required);
   label: InApprovalCardText (required);
   id: string;
+  is_named: bool;
 }
 
 table InApprovalCommand {
@@ -17291,6 +17326,19 @@ table InHiringPlaceKind {
   id: string;
   head: Asker;
   heads: [Asker];
+  project: InHiringNewProject;
+  workspace: InHiringNewWorkspace;
+}
+
+table InHiringNewProject {
+  variant: InHiringNewProjectVariant;
+  name: string;
+}
+
+table InHiringNewWorkspace {
+  variant: InHiringNewWorkspaceVariant;
+  id: string;
+  name: string;
 }
 
 table InHiringInWorkspace {
@@ -17421,12 +17469,23 @@ table InFeaturesPlaceRows {
   workspace: InHiringInWorkspace;
   shows_computer: bool;
   computers: [InFeaturesComputerToPick];
+  new_project: InSentencesSentence;
+  new_workspace: InSentencesSentence;
+  register: InFeaturesRegisterWords;
+  project_note: InSentencesSentence;
 }
 
 table InFeaturesComputerToPick {
   key: string (required);
   name: ComputerName (required);
   is_chosen: bool;
+}
+
+table InFeaturesRegisterWords {
+  variant: InFeaturesRegisterWordsVariant;
+  sentence: InSentencesSentence;
+  code: string;
+  trouble: InCausesTrouble;
 }
 
 table InFeaturesPickerPage {
@@ -17456,6 +17515,12 @@ table InFeaturesPicks {
   variant: InFeaturesPicksVariant;
   id: string;
   workspace_id: string;
+  value: InFeaturesPlaceToMake;
+}
+
+table InFeaturesPlaceToMake {
+  variant: InFeaturesPlaceToMakeVariant;
+  name: string;
 }
 
 table InFeaturesComputerOfPlaces {
@@ -20821,7 +20886,7 @@ table InPackagewordsComputerSays {
   review: InSentencesSentence;
   chosen: InSentencesSentence;
   versions: [InPackagewordsVersionSays];
-  check: [PairOfInSentencesSentenceAndMaybeNamed1629];
+  check: [PairOfInSentencesSentenceAndMaybeNamed1633];
 }
 
 table InPackagewordsVersionSays {
@@ -20832,7 +20897,7 @@ table InPackagewordsVersionSays {
   state: InSentencesSentence (required);
   update: [InSentencesSentence];
   came_by_itself: InSentencesSentence;
-  needed: PairOfInSentencesSentenceAndListNamed1629InOrder;
+  needed: PairOfInSentencesSentenceAndListNamed1633InOrder;
   memory: [InPackagewordsLine];
   github: [InPackagewordsFact];
   users: InPackagewordsUsersSays;
@@ -20981,7 +21046,7 @@ table InPackagewordsPluginSays {
   no_service: InSentencesSentence;
   sign_ins: InPackagewordsFact;
   scopes: InPackagewordsScopesSays;
-  changes: PairOfInSentencesSentenceAndListNamed1945InOrder;
+  changes: PairOfInSentencesSentenceAndListNamed1949InOrder;
   keeps_access: InSentencesSentence;
 }
 
@@ -21008,7 +21073,7 @@ table InPackagewordsScopeSays {
 table InPackagewordsNotesSays {
   title: InSentencesSentence (required);
   by: InSentencesSentence (required);
-  versions: [PairOfInPackagewordsLineAndListNamed1630InOrder];
+  versions: [PairOfInPackagewordsLineAndListNamed1634InOrder];
   missing: InSentencesSentence;
 }
 
@@ -22377,6 +22442,7 @@ table InMailrulesRuleWords {
   note: InSentencesSentence;
   check_again: InSentencesSentence;
   main: InSentencesSentence;
+  scroll: InSentencesSentence;
   verify: InSentencesSentence;
   unassign: InSentencesSentence;
 }
@@ -23490,6 +23556,7 @@ table InFeaturesOnHiring {
   text: string;
   id: string;
   workspace_id: string;
+  value: InFeaturesPlaceToMake;
   key: string;
   field: InHiringField;
   number: uint;
@@ -23913,7 +23980,7 @@ table PairOfInPackagewordsLineAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInPackagewordsLineAndListNamed1630InOrder {
+table PairOfInPackagewordsLineAndListNamed1634InOrder {
   first: InPackagewordsLine (required);
   second: [InInstallProse];
 }
@@ -23928,12 +23995,12 @@ table PairOfInSentencesSentenceAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInSentencesSentenceAndListNamed1629InOrder {
+table PairOfInSentencesSentenceAndListNamed1633InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsLine];
 }
 
-table PairOfInSentencesSentenceAndListNamed1945InOrder {
+table PairOfInSentencesSentenceAndListNamed1949InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsChangeSays];
 }
@@ -23943,7 +24010,7 @@ table PairOfInSentencesSentenceAndMaybeNamed14 {
   second: InSentencesSentence;
 }
 
-table PairOfInSentencesSentenceAndMaybeNamed1629 {
+table PairOfInSentencesSentenceAndMaybeNamed1633 {
   first: InSentencesSentence (required);
   second: InPackagewordsLine;
 }

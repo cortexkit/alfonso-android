@@ -78,6 +78,15 @@ struct Kept {
     #[serde(default)]
     refused: Vec<(String, u64, u32)>,
     is_hiring: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    register: Option<KeptRegister>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum KeptRegister {
+    Unanswered,
+    Made,
 }
 
 #[derive(Default, Serialize, Deserialize)]
@@ -91,8 +100,10 @@ enum KeptAt {
         computer_name: (String, Option<String>),
         is_workspace: bool,
         place: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        new: Option<Box<(crate::NewProject, crate::NewWorkspace)>>,
         place_name: String,
-        workspace: KeptWorkspace,
+        workspace: Box<KeptWorkspace>,
         /// The head of the project if it has one, or the heads of the workspace. Their pictures come back with the lists.
         heads: Vec<(String, Option<String>)>,
         folders: Vec<String>,
@@ -141,14 +152,15 @@ impl KeptWorkspace {
 impl From<Old> for KeptAt {
     fn from(old: Old) -> Self {
         Self::Here {
-            workspace: match old.is_workspace {
+            workspace: Box::new(match old.is_workspace {
                 true => KeptWorkspace::In(old.place.clone(), old.place_name.clone()),
                 false => KeptWorkspace::Unknown,
-            },
+            }),
             computer: old.computer,
             computer_name: old.computer_name,
             is_workspace: old.is_workspace,
             place: old.place,
+            new: None,
             place_name: old.place_name,
             heads: old.heads,
             folders: old.folders,
@@ -169,9 +181,19 @@ impl KeptAt {
             let name = asker.name.as_deref().map(str::to_owned);
             (asker.fonso.as_str().to_owned(), name)
         };
-        let (is_workspace, place, heads) = match &chosen.place.kind {
-            PlaceKind::Project { id, head } => (false, id, head.iter().map(asker).collect()),
-            PlaceKind::Workspace { id, heads } => (true, id, heads.iter().map(asker).collect()),
+        let (is_workspace, place, heads, new) = match &chosen.place.kind {
+            PlaceKind::Project { id, head } => {
+                (false, id.as_str(), head.iter().map(asker).collect(), None)
+            }
+            PlaceKind::Workspace { id, heads } => {
+                (true, id.as_str(), heads.iter().map(asker).collect(), None)
+            }
+            PlaceKind::New { project, workspace } => (
+                false,
+                "",
+                Vec::new(),
+                Some(Box::new((project.clone(), workspace.clone()))),
+            ),
         };
         let name = &chosen.computer_name;
         let folders = chosen.place.folders.iter();
@@ -182,9 +204,10 @@ impl KeptAt {
                 name.mark.as_deref().map(str::to_owned),
             ),
             is_workspace,
-            place: place.clone(),
+            place: place.to_owned(),
+            new,
             place_name: chosen.place.name.to_string(),
-            workspace: KeptWorkspace::of(&chosen.place.workspace),
+            workspace: Box::new(KeptWorkspace::of(&chosen.place.workspace)),
             heads,
             folders: folders.map(|it| it.to_string()).collect(),
             has_own_folder: chosen.place.has_own_folder,
@@ -200,6 +223,7 @@ impl KeptAt {
             computer_name: (name, mark),
             is_workspace,
             place,
+            new,
             place_name,
             workspace,
             heads,
@@ -225,12 +249,13 @@ impl KeptAt {
                 mark: mark.map(Into::into),
             }),
             place: Place {
-                kind: match is_workspace {
-                    true => PlaceKind::Workspace {
+                kind: match (new.map(|draft| *draft), is_workspace) {
+                    (Some((project, workspace)), _) => PlaceKind::New { project, workspace },
+                    (None, true) => PlaceKind::Workspace {
                         id: place,
                         heads: heads.collect(),
                     },
-                    false => PlaceKind::Project {
+                    (None, false) => PlaceKind::Project {
                         id: place,
                         head: heads.next(),
                     },
@@ -402,6 +427,13 @@ impl Hiring {
                 .map(|((computer, print), count)| (computer.as_str().to_owned(), *print, *count))
                 .collect(),
             is_hiring: self.is_hiring,
+            register: match self.register {
+                Some(crate::RegisterStatus::Making { .. } | crate::RegisterStatus::Unknown) => {
+                    Some(KeptRegister::Unanswered)
+                }
+                Some(crate::RegisterStatus::Made(_)) => Some(KeptRegister::Made),
+                _ => None,
+            },
         }
     }
 
@@ -498,6 +530,18 @@ impl Hiring {
         form.said = kept.said;
         form.is_checking = true;
         form.is_restored = true;
+        if let Where::Here(chosen) = &form.at {
+            form.register = match (kept.register, &chosen.place.kind) {
+                // A saved press never sends anything by itself after Android has ended the app.
+                (Some(KeptRegister::Unanswered), PlaceKind::New { .. }) => {
+                    Some(crate::RegisterStatus::Unknown)
+                }
+                (Some(KeptRegister::Made), PlaceKind::Project { .. }) => {
+                    Some(crate::RegisterStatus::Made(chosen.place.name.clone()))
+                }
+                _ => None,
+            };
+        }
         Some(form.begins())
     }
 }

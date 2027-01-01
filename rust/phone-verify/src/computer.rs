@@ -25,7 +25,7 @@ pub struct Watch {
 
 #[derive(Debug, Default)]
 pub(crate) struct Computer {
-    pub has_session: bool,
+    pub session: Option<u64>,
     pub offers_watch: bool,
     has_reviews: bool,
     pub has_marks: bool,
@@ -55,9 +55,15 @@ impl Computer {
         }
     }
 
-    pub fn session_up(&mut self, features: &[String], offers_watch: bool, now: Millis) {
+    pub fn session_up(
+        &mut self,
+        session: u64,
+        features: &[String],
+        offers_watch: bool,
+        now: Millis,
+    ) {
         let lists = |name: &str| features.iter().any(|feature| feature == name);
-        self.has_session = true;
+        self.session = Some(session);
         self.offers_watch = offers_watch;
         self.has_reviews = lists(REVIEWS);
         self.has_marks = lists(MARKS);
@@ -69,7 +75,7 @@ impl Computer {
     }
 
     pub fn session_down(&mut self) {
-        self.has_session = false;
+        self.session = None;
         self.key = None;
         self.standing = approval_standing::Standing::NotKnown;
         self.watch_ended();
@@ -85,7 +91,7 @@ impl Computer {
     /// A request to all devices that began before the key was known isn't offered to this phone. So the key comes first. But
     /// without one, requests can still be declined, so nobody waits for a key that doesn't come.
     pub fn settle(&mut self, turn: &mut Turn) {
-        if !self.has_session || self.is_released {
+        if self.session.is_none() || self.is_released {
             return;
         }
         let is_decided = !matches!(self.key, None | Some(SigningHere::Not(NotHere::Preparing)));
@@ -93,7 +99,7 @@ impl Computer {
     }
 
     pub fn watch(&self) -> Option<Watch> {
-        if !self.has_session || !self.offers_watch || !self.is_released {
+        if self.session.is_none() || !self.offers_watch || !self.is_released {
             return None;
         }
         // The computer remembers the last choice of this phone, so a watch without one of these would take it back. And an older
@@ -118,7 +124,7 @@ impl Computer {
     /// With what the phone signs there, if it may.
     pub fn signer(&self) -> Option<&Signer> {
         match &self.key {
-            Some(SigningHere::Ready(signer)) if self.has_session => Some(signer),
+            Some(SigningHere::Ready(signer)) if self.session.is_some() => Some(signer),
             _ => None,
         }
     }

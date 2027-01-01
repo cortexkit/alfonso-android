@@ -62,6 +62,8 @@ pub struct Facts {
     /// Android asks the person for a finger just now, for something that isn't of a feature, such as a card. It has one such prompt, so an
     /// [`Order::Sign`](crate::Order::Sign) or an [`Order::Check`](crate::Order::Check) would end at once.
     pub is_asked_elsewhere: bool,
+    /// A check other than the presence sheet's own check is open, including checks of other features.
+    pub is_presence_check_busy: bool,
     /// The pictures that the open pages have [asked for](crate::Order::Portraits). See [`face`](Self::face).
     pub portraits: Arc<[(Portrait, Face)]>,
     /// What the computers call this phone when they write down which device has done something. `None` until the phone's keys are open.
@@ -132,6 +134,7 @@ impl Default for Facts {
             on_top: None,
             has_network: false,
             is_asked_elsewhere: false,
+            is_presence_check_busy: false,
             portraits: Arc::new([]),
             own_device: None,
             new_creature: ("creature.wild".into(), 1),

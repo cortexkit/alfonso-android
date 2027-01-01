@@ -18,6 +18,10 @@ import io.cortexkit.alfonso.bridge.flat.InHiringMadeOf as FlatInHiringMadeOf
 import io.cortexkit.alfonso.bridge.flat.InHiringModel as FlatInHiringModel
 import io.cortexkit.alfonso.bridge.flat.InHiringModelRow as FlatInHiringModelRow
 import io.cortexkit.alfonso.bridge.flat.InHiringNamed as FlatInHiringNamed
+import io.cortexkit.alfonso.bridge.flat.InHiringNewProject as FlatInHiringNewProject
+import io.cortexkit.alfonso.bridge.flat.InHiringNewProjectVariant as FlatInHiringNewProjectVariant
+import io.cortexkit.alfonso.bridge.flat.InHiringNewWorkspace as FlatInHiringNewWorkspace
+import io.cortexkit.alfonso.bridge.flat.InHiringNewWorkspaceVariant as FlatInHiringNewWorkspaceVariant
 import io.cortexkit.alfonso.bridge.flat.InHiringOffers as FlatInHiringOffers
 import io.cortexkit.alfonso.bridge.flat.InHiringPart as FlatInHiringPart
 import io.cortexkit.alfonso.bridge.flat.InHiringPersonaChoice as FlatInHiringPersonaChoice
@@ -55,6 +59,8 @@ import io.cortexkit.alfonso.bridge.hiring.MadeOf as MadeOfOfHiring
 import io.cortexkit.alfonso.bridge.hiring.Model as ModelOfHiring
 import io.cortexkit.alfonso.bridge.hiring.ModelRow as ModelRowOfHiring
 import io.cortexkit.alfonso.bridge.hiring.Named as NamedOfHiring
+import io.cortexkit.alfonso.bridge.hiring.NewProject as NewProjectOfHiring
+import io.cortexkit.alfonso.bridge.hiring.NewWorkspace as NewWorkspaceOfHiring
 import io.cortexkit.alfonso.bridge.hiring.Offers as OffersOfHiring
 import io.cortexkit.alfonso.bridge.hiring.Part as PartOfHiring
 import io.cortexkit.alfonso.bridge.hiring.PersonaChoice as PersonaChoiceOfHiring
@@ -362,6 +368,54 @@ internal class HiringDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInHiringPlaceKind.addId(to, id)
             FlatInHiringPlaceKind.addHeads(to, heads)
             FlatInHiringPlaceKind.endInHiringPlaceKind(to)
+        }
+        is PlaceKindOfHiring.New -> {
+            val project = inHiringNewProject(from.project)
+            val workspace = inHiringNewWorkspace(from.workspace)
+            FlatInHiringPlaceKind.startInHiringPlaceKind(to)
+            FlatInHiringPlaceKind.addVariant(to, FlatInHiringPlaceKindVariant.New)
+            FlatInHiringPlaceKind.addProject(to, project)
+            FlatInHiringPlaceKind.addWorkspace(to, workspace)
+            FlatInHiringPlaceKind.endInHiringPlaceKind(to)
+        }
+    }
+
+    fun inHiringNewProject(from: NewProjectOfHiring): Int = when (from) {
+        is NewProjectOfHiring.Named -> {
+            val name = text(from.name)
+            FlatInHiringNewProject.startInHiringNewProject(to)
+            FlatInHiringNewProject.addVariant(to, FlatInHiringNewProjectVariant.Named)
+            FlatInHiringNewProject.addName(to, name)
+            FlatInHiringNewProject.endInHiringNewProject(to)
+        }
+        NewProjectOfHiring.LikeTheFonso -> {
+            FlatInHiringNewProject.startInHiringNewProject(to)
+            FlatInHiringNewProject.addVariant(to, FlatInHiringNewProjectVariant.LikeTheFonso)
+            FlatInHiringNewProject.endInHiringNewProject(to)
+        }
+    }
+
+    fun inHiringNewWorkspace(from: NewWorkspaceOfHiring): Int = when (from) {
+        NewWorkspaceOfHiring.Missing -> {
+            FlatInHiringNewWorkspace.startInHiringNewWorkspace(to)
+            FlatInHiringNewWorkspace.addVariant(to, FlatInHiringNewWorkspaceVariant.Missing)
+            FlatInHiringNewWorkspace.endInHiringNewWorkspace(to)
+        }
+        is NewWorkspaceOfHiring.There -> {
+            val id = text(from.id)
+            val name = text(from.name)
+            FlatInHiringNewWorkspace.startInHiringNewWorkspace(to)
+            FlatInHiringNewWorkspace.addVariant(to, FlatInHiringNewWorkspaceVariant.There)
+            FlatInHiringNewWorkspace.addId(to, id)
+            FlatInHiringNewWorkspace.addName(to, name)
+            FlatInHiringNewWorkspace.endInHiringNewWorkspace(to)
+        }
+        is NewWorkspaceOfHiring.Named -> {
+            val name = text(from.name)
+            FlatInHiringNewWorkspace.startInHiringNewWorkspace(to)
+            FlatInHiringNewWorkspace.addVariant(to, FlatInHiringNewWorkspaceVariant.Named)
+            FlatInHiringNewWorkspace.addName(to, name)
+            FlatInHiringNewWorkspace.endInHiringNewWorkspace(to)
         }
     }
 

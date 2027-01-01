@@ -19,8 +19,11 @@ use crate::hire::{HireFacts, HireNow, HirePage, HireRequest, Stage};
 use crate::key::{Standing, hex, key_of};
 use crate::limits::{NAME, PURPOSE};
 use crate::names::Names;
-use crate::places::{Place, PlaceKind};
+use crate::places::{InWorkspace, NewProject, NewWorkspace, Place, PlaceKind};
 use crate::proposal::{Persona, Proposal};
+use crate::register::{
+    ProjectAnswer, ProjectProblem, RegisterRequest, RegisterStatus, project_name, valid_name,
+};
 use crate::wire::{PersonaChoice, read_personas};
 use crate::words::Words;
 
@@ -62,6 +65,9 @@ pub struct Hiring {
     /// The page of the hire stands in front of the form.
     pub(crate) is_hiring: bool,
     pub(crate) now: Option<HireNow>,
+    pub(crate) register: Option<RegisterStatus>,
+    /// Only the answer to the in-flight request can resolve this press.
+    registering: Option<RegisterRequest>,
     /// Every hire that somebody has spoken of, by its key. Android can bring back a form from before a press, or from before the
     /// last letter. The person then fills it in once more, and with the same words it's still the same hire.
     known: BTreeMap<String, Known>,
@@ -251,6 +257,7 @@ impl Hiring {
             is_proposed: false,
             can: Ok(()),
             hire: None,
+            register: None,
         };
         Self {
             id: parts.id,
@@ -275,6 +282,8 @@ impl Hiring {
             last: parts.last,
             is_hiring: parts.is_hiring,
             now: parts.now,
+            register: None,
+            registering: None,
             known: BTreeMap::new(),
             is_checking: false,
             is_restored: false,
@@ -311,6 +320,7 @@ impl Hiring {
                 .reports_to
                 .as_ref()
                 .or_else(|| heads.first().map(|head| &head.fonso)),
+            PlaceKind::New { .. } => None,
         }
     }
 
@@ -345,7 +355,7 @@ impl Hiring {
         words: &str,
         cursor: Option<usize>,
     ) -> Output {
-        if self.purpose_is_done() || self.said.contains(&recording) {
+        if self.purpose_is_done() || self.register_is_pending() || self.said.contains(&recording) {
             return self.finish();
         }
         let text = self.purpose.text.as_str();
@@ -459,10 +469,17 @@ impl Hiring {
 
             Event::Hire { page } => {
                 if page >= self.values_since && self.can().is_ok() {
-                    self.hires();
+                    if self.new_place().is_some() {
+                        self.registers();
+                    } else {
+                        self.hires();
+                    }
                 }
             }
             Event::TryAgain => {
+                if self.register == Some(RegisterStatus::Unknown) && !self.is_checking {
+                    return self.registers();
+                }
                 let page = self.hire_page();
                 if page.is_some_and(|page| page.offers.try_again)
                     && let Some(last) = &self.last
@@ -470,6 +487,14 @@ impl Hiring {
                     self.actions.push(Action::TryAgain(last.key.clone()));
                     self.now = Some(under_way(&last.standing));
                 }
+            }
+            Event::Registered {
+                computer,
+                key,
+                answer,
+                continues,
+            } => {
+                self.hears_of_the_project(&computer, &key, answer, continues);
             }
             Event::Back => self.goes_back(),
             Event::Seen => {
@@ -509,7 +534,7 @@ impl Hiring {
                     });
                     let mut models = self.models.iter();
                     if self.model.is_none()
-                        && !self.is_hiring
+                        && self.is_free()
                         && let Some(first) =
                             wished.or_else(|| models.find(|model| !model.only_by_hand))
                     {
@@ -593,6 +618,7 @@ impl Hiring {
             self.at = at;
             return;
         }
+        self.register = None;
         if self.is_for_a_workspace() {
             let wish = self.reports_to.take();
             self.wish.reports_to = wish.or(self.wish.reports_to.take());
@@ -657,7 +683,14 @@ impl Hiring {
 
     /// The person can change something. While a hire is on its way, the form stands still.
     fn is_free(&self) -> bool {
-        !self.is_hiring
+        !self.is_hiring && !self.register_is_pending()
+    }
+
+    fn register_is_pending(&self) -> bool {
+        matches!(
+            self.register,
+            Some(RegisterStatus::Making { .. } | RegisterStatus::Unknown)
+        )
     }
 
     fn typed(&mut self, field: Field, number: u32, text: Words) {
@@ -687,7 +720,20 @@ impl Hiring {
             // The field was written anew at the same moment. What was typed counts, and the screen has to be told.
             its.number = its.number.max(number) + 1;
         }
+        let changed = its.text.as_str().trim() != text.as_str().trim();
         its.text = text;
+        if changed
+            && field == Field::Name
+            && matches!(self.new_place(), Some((NewProject::LikeTheFonso, _)))
+            && matches!(
+                self.register,
+                Some(RegisterStatus::Problem(
+                    ProjectProblem::ProjectTaken | ProjectProblem::InvalidName { workspace: false }
+                ))
+            )
+        {
+            self.register = None;
+        }
     }
 
     fn picks(&mut self, persona: Pick) {
@@ -700,7 +746,7 @@ impl Hiring {
 
     fn has_the_personas(&mut self, personas: Vec<PersonaChoice>) {
         self.personas = personas;
-        if self.persona != Pick::Everywhere || self.is_hiring {
+        if self.persona != Pick::Everywhere || !self.is_free() {
             return;
         }
         let choices = (self.personas.iter()).filter(|choice| choice.can_be_chosen);
@@ -749,6 +795,109 @@ impl Hiring {
     }
 
     // The hire.
+
+    fn new_place(&self) -> Option<(&NewProject, &NewWorkspace)> {
+        match &self.place()?.kind {
+            PlaceKind::New { project, workspace } => Some((project, workspace)),
+            _ => None,
+        }
+    }
+
+    fn registers(&mut self) {
+        let Some((project, workspace)) = self.new_place() else {
+            return;
+        };
+        let Some(computer) = self.computer().cloned() else {
+            return;
+        };
+        let name = project_name(project, self.name.text.as_str().trim());
+        let Some(request) = RegisterRequest::new(&self.id, computer, name, workspace) else {
+            return;
+        };
+        self.register = Some(RegisterStatus::Making {
+            with_workspace: matches!(workspace, NewWorkspace::Named(_)),
+            retrying: self.register == Some(RegisterStatus::Unknown),
+        });
+        self.registering = Some(request.clone());
+        self.has_changed_by_itself = true;
+        self.actions.push(Action::Register(request));
+    }
+
+    fn hears_of_the_project(
+        &mut self,
+        computer: &ComputerKey,
+        key: &str,
+        answer: ProjectAnswer,
+        continues: bool,
+    ) {
+        if !self.is_from(computer)
+            || !self
+                .registering
+                .as_ref()
+                .is_some_and(|request| request.computer == *computer && request.key == key)
+        {
+            return;
+        }
+        self.registering = None;
+        self.has_changed_by_itself = true;
+        match answer {
+            ProjectAnswer::Made {
+                project,
+                workspace,
+                name,
+            } => {
+                if !self.has_the_project(project, workspace, name) {
+                    self.register = Some(RegisterStatus::Unknown);
+                } else if continues {
+                    self.hires();
+                }
+            }
+            ProjectAnswer::Unknown => self.register = Some(RegisterStatus::Unknown),
+            ProjectAnswer::NotMade(ProjectProblem::NotSent)
+                if matches!(
+                    self.register,
+                    Some(RegisterStatus::Making { retrying: true, .. })
+                ) =>
+            {
+                // A failed send says nothing about an earlier one whose answer was lost.
+                self.register = Some(RegisterStatus::Unknown);
+            }
+            ProjectAnswer::NotMade(problem) => {
+                self.register = Some(RegisterStatus::Problem(problem))
+            }
+        }
+    }
+
+    fn has_the_project(&mut self, id: String, workspace_id: String, name: Option<String>) -> bool {
+        let Where::Here(chosen) = &mut self.at else {
+            return false;
+        };
+        let PlaceKind::New { project, workspace } = &chosen.place.kind else {
+            return false;
+        };
+        let workspace_name = match workspace {
+            NewWorkspace::There { id, name } if *id == workspace_id => name.clone(),
+            NewWorkspace::Named(name) => name.clone(),
+            NewWorkspace::There { .. } | NewWorkspace::Missing => return false,
+        };
+        let name: Arc<str> = name.map_or_else(
+            || project_name(project, self.name.text.as_str().trim()).into(),
+            Arc::from,
+        );
+        // Change just the placement. Re-selecting it through the picker could reset choices the person already confirmed.
+        chosen.place = Place {
+            kind: PlaceKind::Project { id, head: None },
+            name: name.clone(),
+            workspace: InWorkspace::In {
+                id: workspace_id,
+                name: workspace_name,
+            },
+            folders: Vec::new(),
+            has_own_folder: true,
+        };
+        self.register = Some(RegisterStatus::Made(name));
+        true
+    }
 
     fn hires(&mut self) {
         let Some((computer, words)) = self.computer().cloned().zip(self.words_of_the_hire()) else {
@@ -874,6 +1023,9 @@ impl Hiring {
 
     fn placement(&self, proposed: Option<&Proposal>) -> Option<Value> {
         let place = self.place()?;
+        if matches!(place.kind, PlaceKind::New { .. }) {
+            return None;
+        }
         let of_the_proposal = proposed.and_then(|its| its.decision().get("placement").cloned());
         let mut placement = of_the_proposal.unwrap_or_else(|| match &place.kind {
             PlaceKind::Project { id, head: Some(_) } => json!({ "project_id": id, "hire": true }),
@@ -882,6 +1034,7 @@ impl Hiring {
             PlaceKind::Workspace { id, .. } => {
                 json!({ "role": "workspace_head", "workspace_id": id })
             }
+            PlaceKind::New { .. } => Value::Null,
         });
         if let Some(members) = placement.as_object_mut().filter(|_| place.is_workspace()) {
             match &self.reports_to {
@@ -989,7 +1142,7 @@ impl Hiring {
     fn heads(&self) -> &[Asker] {
         match self.place().map(|place| &place.kind) {
             Some(PlaceKind::Workspace { heads, .. }) => heads,
-            Some(PlaceKind::Project { .. }) | None => &[],
+            Some(PlaceKind::Project { .. } | PlaceKind::New { .. }) | None => &[],
         }
     }
 
@@ -1008,7 +1161,7 @@ impl Hiring {
     fn can(&self) -> Result<(), NotYet> {
         let name = self.name.text.as_str().trim();
         let is_missing = |proposed: &Proposed| proposed.missing.is_some();
-        if self.is_hiring {
+        if !self.is_free() {
             Err(NotYet::Hiring)
         } else if self.is_checking || self.purpose_is_waiting {
             Err(NotYet::Checking)
@@ -1016,12 +1169,19 @@ impl Hiring {
             Err(NotYet::PurposeTooLong)
         } else if self.place().is_none() {
             Err(NotYet::PlaceMissing)
+        } else if matches!(self.new_place(), Some((_, NewWorkspace::Missing))) {
+            Err(NotYet::WorkspaceMissing)
         } else if self.persona == Pick::Proposed && self.proposal.as_ref().is_some_and(is_missing) {
             Err(NotYet::ProposalMissing)
         } else if name.is_empty() {
             Err(NotYet::NameMissing)
         } else if name.chars().count() > NAME {
             Err(NotYet::NameTooLong)
+        } else if self.new_place().is_some_and(|(project, workspace)| {
+            !valid_name(project_name(project, name))
+                || matches!(workspace, NewWorkspace::Named(name) if !valid_name(name))
+        }) {
+            Err(NotYet::ProjectName)
         } else if self.needs_purpose() && self.purpose.text.as_str().trim().is_empty() {
             Err(NotYet::PurposeMissing)
         } else if self.model.is_none() {
@@ -1061,7 +1221,7 @@ impl Hiring {
                 names.heads = BTreeMap::from([(id.clone(), head.fonso.clone())]);
             }
             Some(PlaceKind::Workspace { heads, .. }) => heads.iter().for_each(knows),
-            Some(PlaceKind::Project { head: None, .. }) | None => {}
+            Some(PlaceKind::Project { head: None, .. } | PlaceKind::New { .. }) | None => {}
         }
         names
     }
@@ -1185,6 +1345,7 @@ impl Hiring {
             is_proposed: self.proposal.is_some(),
             can: self.can(),
             hire: self.hire_page(),
+            register: self.register.clone(),
         }
     }
 

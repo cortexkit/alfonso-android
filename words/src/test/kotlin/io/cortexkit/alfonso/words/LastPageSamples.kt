@@ -124,6 +124,7 @@ internal object LastPageSamples {
                         when (pl.kind) {
                             is PlaceKind.Project -> if (b.projectPlace == null && (pl.kind as PlaceKind.Project).head != null) b.projectPlace = pl
                             is PlaceKind.Workspace -> if (b.workspacePlace == null) b.workspacePlace = pl
+                            is PlaceKind.New -> Unit
                         }
                     }
                 }

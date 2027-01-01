@@ -69,6 +69,7 @@ internal fun needs(page: Destination): List<Needs> = when (page) {
     is Destination.Recovery -> listOf(recoveryOf(page))
     is Destination.Behind -> behindChatOf(page)
     is Destination.MadeOf -> listOf(madeOf(page))
+    is Destination.Mail -> listOf(mailOf(page))
     is Destination.Persona -> listOf(personaOf(page))
     is Destination.Hiring -> listOf(hiringOf(page))
     Destination.Budgets -> listOf(budgetsNeed)
@@ -224,6 +225,7 @@ internal fun pageOf(open: Open): Destination? = when (open) {
     is Open.Folders -> Destination.Folders(open.computer)
     is Open.Reach -> Destination.Reach(open.openReach.computer)
     is Open.Profile -> PERSONALIZATION
+    is Open.Mail -> Destination.Mail(open.openMail.fonso)
     is Open.Run -> open.openRun.let { Destination.Run(it.computer, it.run, it.fonso) }
     else -> null
 }

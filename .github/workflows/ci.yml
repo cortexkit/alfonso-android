@@ -109,7 +109,7 @@ jobs:
         include:
           - { part: parts and words, modules: ui ui:checks ui:things words design navigation }
           - { part: pairing and settings, modules: pairing settings }
-          - { part: a Fonso and the home page, modules: fonso home hiring }
+          - { part: a Fonso and the home page, modules: fonso home hiring mail }
           - { part: keys and permissions, modules: keys permissions money }
           - { part: chat, modules: chat writing written step }
           - { part: lists and documents, modules: catalog flows rooms documents }

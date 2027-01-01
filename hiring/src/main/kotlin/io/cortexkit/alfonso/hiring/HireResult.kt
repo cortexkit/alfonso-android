@@ -19,6 +19,7 @@ import io.cortexkit.alfonso.ui.StepLine
 import io.cortexkit.alfonso.ui.StepMark
 import io.cortexkit.alfonso.ui.StepsCard
 import io.cortexkit.alfonso.ui.TwoButtons
+import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.rememberSheet
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.HiringWords
@@ -28,6 +29,7 @@ import io.cortexkit.alfonso.words.R
 @Composable
 fun HiringResult(
     page: HirePage, computer: ComputerName?, does: (OnHiring) -> Unit, openChat: (FonsoId) -> Unit, closes: () -> Unit,
+    projectMade: Words? = null,
     backToForm: (() -> Unit)? = null,
 ) {
     val back = backToForm?.takeIf { page.offers.back }
@@ -36,6 +38,7 @@ fun HiringResult(
         onEnd = if (page.rests) ({ does(OnHiring.Seen) }) else null,
         foot = { ResultButtons(page, does, openChat, back, closes) },
     ) {
+        projectMade?.let { Note(it) }
         val steps = HiringWords.steps(page)
         val said = HiringWords.said(page, computer)
         val reasonOnStep = page.said is Said.Reason && steps.any { it.mark == Mark.Failed }

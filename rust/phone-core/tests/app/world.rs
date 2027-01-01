@@ -1951,6 +1951,7 @@ impl World {
                     call,
                     piece,
                     time,
+                    ..
                 } => {
                     let what = (call.service, call.operation);
                     self.sequences.push((what, sequence.clone()));

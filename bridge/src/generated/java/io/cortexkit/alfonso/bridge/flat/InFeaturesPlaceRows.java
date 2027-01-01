@@ -36,13 +36,29 @@ public final class InFeaturesPlaceRows extends Table {
   public int computersLength() { int o = __offset(10); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesComputerToPick.Vector computersVector() { return computersVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesComputerToPick.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesComputerToPick.Vector computersVector(io.cortexkit.alfonso.bridge.flat.InFeaturesComputerToPick.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence newProject() { return newProject(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence newProject(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence newWorkspace() { return newWorkspace(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence newWorkspace(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRegisterWords register() { return register(new io.cortexkit.alfonso.bridge.flat.InFeaturesRegisterWords()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesRegisterWords register(io.cortexkit.alfonso.bridge.flat.InFeaturesRegisterWords obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence projectNote() { return projectNote(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence projectNote(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInFeaturesPlaceRows(FlatBufferBuilder builder,
       boolean canChange,
       int workspaceOffset,
       boolean showsComputer,
-      int computersOffset) {
-    builder.startTable(4);
+      int computersOffset,
+      int newProjectOffset,
+      int newWorkspaceOffset,
+      int registerOffset,
+      int projectNoteOffset) {
+    builder.startTable(8);
+    InFeaturesPlaceRows.addProjectNote(builder, projectNoteOffset);
+    InFeaturesPlaceRows.addRegister(builder, registerOffset);
+    InFeaturesPlaceRows.addNewWorkspace(builder, newWorkspaceOffset);
+    InFeaturesPlaceRows.addNewProject(builder, newProjectOffset);
     InFeaturesPlaceRows.addComputers(builder, computersOffset);
     InFeaturesPlaceRows.addWorkspace(builder, workspaceOffset);
     InFeaturesPlaceRows.addShowsComputer(builder, showsComputer);
@@ -50,13 +66,17 @@ public final class InFeaturesPlaceRows extends Table {
     return InFeaturesPlaceRows.endInFeaturesPlaceRows(builder);
   }
 
-  public static void startInFeaturesPlaceRows(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInFeaturesPlaceRows(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addCanChange(FlatBufferBuilder builder, boolean canChange) { builder.addBoolean(0, canChange, false); }
   public static void addWorkspace(FlatBufferBuilder builder, int workspaceOffset) { builder.addOffset(1, workspaceOffset, 0); }
   public static void addShowsComputer(FlatBufferBuilder builder, boolean showsComputer) { builder.addBoolean(2, showsComputer, false); }
   public static void addComputers(FlatBufferBuilder builder, int computersOffset) { builder.addOffset(3, computersOffset, 0); }
   public static int createComputersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startComputersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addNewProject(FlatBufferBuilder builder, int newProjectOffset) { builder.addOffset(4, newProjectOffset, 0); }
+  public static void addNewWorkspace(FlatBufferBuilder builder, int newWorkspaceOffset) { builder.addOffset(5, newWorkspaceOffset, 0); }
+  public static void addRegister(FlatBufferBuilder builder, int registerOffset) { builder.addOffset(6, registerOffset, 0); }
+  public static void addProjectNote(FlatBufferBuilder builder, int projectNoteOffset) { builder.addOffset(7, projectNoteOffset, 0); }
   public static int endInFeaturesPlaceRows(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

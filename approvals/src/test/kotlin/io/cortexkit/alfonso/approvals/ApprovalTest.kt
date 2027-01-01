@@ -205,6 +205,9 @@ class ApprovalTest : AllowingTest() {
     @Test fun `escape after the first tap`() = looks("85-escape-armed", before = { toTheEnd() }) { Shown(escape(isTicked = true, isArmed = true)) }
     @Test fun `escape with programs that nobody sees`() = looks("escape-hidden", listOf(Display.Long)) { Shown(escape(are = ProgramsAre.NotVisible)) }
     @Test fun `an everyday yes`() = looks("196-site", site)
+
+    /** What the headline names already doesn't stand below it once more. */
+    @Test fun `a headline that names the app`() = looks("196-app", editor)
     @Test fun `mail for good`() = looks("197-mail-for-good", mailForGood)
     @Test fun `fonsos to tick`() = looks("198-ticks", pickingRows(wasRead = true), on = listOf(Display.Light, Display.Large))
     @Test fun `ticks before their end`() = looks("ticks-to-the-end", pickingRows(wasRead = false))

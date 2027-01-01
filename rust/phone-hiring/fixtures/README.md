@@ -9,6 +9,7 @@ one, and change the commit here.
 | `hire-app-v1` | 1 | same commit: refusals say their `causes`, in the result beside the code | `test-vectors/` |
 | `hire-persona-v1` | 2 | same commit: the answers to hiring questions and the private dependency example | `test-vectors/` |
 | `project-computers-v1` | 7 | `entorhinal`; the commit wasn't written down with the copy | `test-vectors/` |
+| `projects-place-v1` | 1 | `entorhinal`, phone project and workspace creation | `test-vectors/` |
 
 Each folder has the README of its service, which is a part of the contract, and the service's own list of checksums. To check
 them, run in a folder:

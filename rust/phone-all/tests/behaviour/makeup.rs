@@ -1936,7 +1936,10 @@ fn each_step_goes_as_the_tap_that_it_is() {
     let [Order::Tap(tap)] = &orders[..] else {
         panic!("{orders:?}")
     };
-    let Change::Call { call, lane, check } = &tap.change else {
+    let Change::Call {
+        call, lane, check, ..
+    } = &tap.change
+    else {
         panic!("{tap:?}")
     };
     assert_eq!(
@@ -2069,7 +2072,10 @@ fn a_plugin_for_all_computers_is_signed_once() {
         let [Order::Tap(tap)] = &orders[..] else {
             panic!("{orders:?}")
         };
-        let Change::Call { call, lane, check } = &tap.change else {
+        let Change::Call {
+            call, lane, check, ..
+        } = &tap.change
+        else {
             panic!("{tap:?}")
         };
         assert_eq!(

@@ -155,6 +155,7 @@ impl Restore {
                         )),
                         computer,
                         change: Change::Call {
+                            expects: &[],
                             call: call(TODO_SET, json!({"id": id, "done": done}).to_string()),
                             lane: Lane::InTurn("todo".into()),
                             check: None,

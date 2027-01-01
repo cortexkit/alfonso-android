@@ -887,6 +887,8 @@ impl Feature for Setup {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Found(..)
             | Event::Said(..)

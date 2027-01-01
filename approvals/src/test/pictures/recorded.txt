@@ -307,7 +307,6 @@ heading “Start a Git watch again?”
 text “You removed a watch for this target. Athena wants to start one with the settings below.”
 text “Expires in 23 h 59 min”
 text “If you don’t answer: “Keep it off””
-text “Git watch”
 text “Automation, Git watch”
 text “/work/basal, Repository”
 text “Ref, main”
@@ -326,7 +325,6 @@ heading “Start a GitHub watch again?”
 text “You removed a watch for this target. Athena wants to start one with the settings below.”
 text “Expires in 23 h 59 min”
 text “If you don’t answer: “Keep it off””
-text “GitHub watch”
 text “Automation, GitHub watch”
 text “cortexkit/basal, Repository”
 text “Kind, PR”
@@ -2285,7 +2283,6 @@ heading “Allow access to Editor?”
 text “Covers reading and acting inside this application.”
 text “Expires in 29 min”
 text “If you don’t answer: “Don't allow””
-text “Editor”
 text “From Browser and Computer Use”
 heading “Danger zone, DANGER ZONE”
 text “These allow much more than this request asks for.”
@@ -2302,7 +2299,6 @@ heading “Allow control of your mouse and keyboard?”
 text “Takeover lets the agent bring apps to the front, type into them, and move your real mouse pointer. It can reach every application on the screen. Touch your mouse or keyboard to stop it.”
 text “Expires in 4 min”
 text “If you don’t answer: “Don't allow””
-text “your mouse and keyboard”
 text “From Browser and Computer Use”
 heading “Danger zone, DANGER ZONE”
 text “These allow much more than this request asks for.”
@@ -2318,7 +2314,6 @@ heading “Allow access to example.com?”
 text “Let the agent use its own browser on example.com to read pages and click and make changes that can be undone.”
 text “Expires in 29 min”
 text “If you don’t answer: “Don't allow””
-text “example.com”
 text “Standing access, example.com and its subdomains”
 text “Can, It can open and read pages there and click ordinary buttons and links”
 text “Can, It can also make changes on those sites that can be undone afterwards”
@@ -2339,7 +2334,6 @@ heading “Allow access to Editor?”
 text “Covers reading and acting inside this application.”
 text “Expires in 29 min”
 text “If you don’t answer: “Don't allow””
-text “Editor”
 text “From Browser and Computer Use”
 heading “Danger zone, DANGER ZONE”
 text “These allow much more than this request asks for.”
@@ -4102,7 +4096,6 @@ heading “Agent Coordination asks, On studio”
 button “Close”
 heading “Allow "key-guard" in your chats?”
 text “Until you answer, key-guard isn't used in any chat.”
-text “key-guard”
 text “key-guard, Module”
 text “/Users/zoe/modules/key-guard/bin/key-guard, Program”
 text “Your messages, Can read them and change them before the model sees them”
@@ -4116,7 +4109,6 @@ button “Close”
 heading “Allow "key-guard" in your chats?”
 text “Until you answer, key-guard isn't used in any chat.”
 text “key-guard isn't used in any chat.”
-text “key-guard”
 text “key-guard, Module”
 text “/Users/zoe/modules/key-guard/bin/key-guard, Program”
 text “Your messages, Can read them and change them before the model sees them”
@@ -4131,7 +4123,6 @@ button “Close”
 heading “Allow "key-guard" in your chats?”
 text “Until you answer, key-guard isn't used in any chat.”
 text “key-guard isn't used in any chat.”
-text “key-guard”
 text “key-guard, Module”
 text “/Users/zoe/modules/key-guard/bin/key-guard, Program”
 text “Your messages, Can read them and change them before the model sees them”
@@ -4145,7 +4136,6 @@ heading “Agent Coordination asks, On studio”
 button “Close”
 heading “Allow "key-guard" in your chats?”
 text “Until you answer, key-guard isn't used in any chat.”
-text “key-guard”
 text “key-guard, Module”
 text “/Users/zoe/modules/key-guard/bin/key-guard, Program”
 text “Your messages, Can read them and change them before the model sees them”
@@ -4158,7 +4148,6 @@ heading “Agent Coordination asks, On studio”
 button “Close”
 heading “Allow "key-guard" in your chats?”
 text “Until you answer, key-guard isn't used in any chat.”
-text “key-guard”
 text “key-guard, Module”
 text “/Users/zoe/modules/key-guard/bin/key-guard, Program”
 text “Your messages, Can read them and change them before the model sees them”
@@ -4924,7 +4913,6 @@ heading “Type the passphrase for /home/alice/.ssh/fake_ed25519 to log in to al
 text “AFT unlocks the key itself; ssh never sees the passphrase. A login gives the Fonso a shell on example.test as alice.”
 text “Expires in 9 min”
 text “If you don’t answer: “Decline””
-text “alice@example.test”
 text “Command, ssh alice@example.test”
 text “/work/project, Folder”
 text “From Agent Foundational Toolkit”
@@ -4940,7 +4928,6 @@ heading “Type the password for sudo on fake-computer?”
 text “Runs as root, outside AFT's sandbox.”
 text “Expires in 9 min”
 text “If you don’t answer: “Decline””
-text “fake-computer”
 text “Command, /usr/bin/sudo -S -k -- id”
 text “/work/project, Folder”
 text “The Fonso says, Inspect the fake deployment”
@@ -5012,7 +4999,6 @@ heading “Type the password of the SSH key /home/alice/.ssh/fake_ed25519 to log
 text “The Agent Foundational Toolkit gets the password and unlocks the SSH key with it. Neither the Fonso nor the SSH program ever sees it. After logging in, the Fonso can run any command on example.test as alice.”
 text “Expires in 9 min”
 text “If you don’t answer: “Decline””
-text “alice@example.test”
 text “Command, ssh alice@example.test”
 text “/work/project, Folder”
 text “From Agent Foundational Toolkit”
@@ -5046,7 +5032,6 @@ heading “Type the password to run a command as the administrator on fake-compu
 text “Runs as the administrator and outside the sandbox, with full access to the whole computer. The password is used for this command only, and the Fonso never sees it.”
 text “Expires in 9 min”
 text “If you don’t answer: “Decline””
-text “fake-computer”
 text “Command, /usr/bin/sudo -S -k -- id”
 text “/work/project, Folder”
 text “The Fonso says, Inspect the fake deployment”

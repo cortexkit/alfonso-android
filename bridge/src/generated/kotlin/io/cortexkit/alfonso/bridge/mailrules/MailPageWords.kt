@@ -223,6 +223,14 @@ data class RuleWords(
     val checkAgain: Sentence?,
     /** The words of `RulePage::main`. */
     val main: Sentence?,
+    /**
+     * What stands on that button in place of its words while the end of the boxes lies below the edge of the screen.
+     * Such a press only scrolls on. `null` if there's no box, or once `RulePage::boxes` was handed back.
+     *
+     * Show it only after the page was drawn once: most pages fit, and their button must not change its words a moment
+     * after opening.
+     */
+    val scroll: Sentence?,
     /** For a screen reader, if the button has the sign of the check. */
     val verify: Sentence?,
     /** The words of `RulePage::unassign`. */

@@ -471,6 +471,7 @@ impl Recovery {
             number: self.numbers.give(Ordered::Sending(id)),
             computer,
             change: Change::Call {
+                expects: &[],
                 call: Call {
                     service: call.service,
                     operation: call.operation,
@@ -1118,6 +1119,8 @@ impl Feature for Recovery {
             | Event::Said(..)
             | Event::Fetched(..)
             | Event::Checked(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..) => {}
         }
         self.reads(facts, &mut orders);

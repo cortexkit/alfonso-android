@@ -127,7 +127,7 @@ internal fun mail(how: TextIs): Page {
     val yes = offer("send", "Send it", check = true).copy(isReady = isRead)
     return page(
         fonso("Juniper"), "home-pc",
-        what(title = "Send this email?", prompt = "Juniper wants to send it from your account mila@example.com.", target = Target("service", CardText("Mail, through Service Connections", CardAt.Piece), null)),
+        what(title = "Send this email?", prompt = "Juniper wants to send it from your account mila@example.com.", target = Target("service", CardText("Mail, through Service Connections", CardAt.Piece), null, isNamed = false)),
         listOfNotNull(yes.takeIf { !isGone }, offer("no", "Don’t send", allows = false)),
     ).copy(text = ToRead(CardText("Email", CardAt.Piece), how))
 }
@@ -184,8 +184,18 @@ private fun lasting(id: String, line: String, check: Boolean) =
     offer(id, "", check = check).copy(signs = Signs(forGood(line, mailTo), null))
 
 internal val site = page(
-    fonso("Juniper"), "home-pc", what(title = "Open a page on tides.example?", prompt = "Juniper wants to read the tide table for the handout.", target = Target("site", CardText("tides.example/harbour/october", CardAt.Piece), null)),
+    fonso("Juniper"), "home-pc", what(title = "Open a page on tides.example?", prompt = "Juniper wants to read the tide table for the handout.", target = Target("site", CardText("tides.example/harbour/october", CardAt.Piece), null, isNamed = false)),
     listOf(offer("once", "Open it once"), lasting("always", "Juniper may read pages on tides.example.", check = false), offer("no", "Not now", allows = false)),
+)
+
+/** The headline asks about the app by its whole name. */
+internal val editor = page(
+    fonso("Juniper"), "home-pc",
+    what(
+        title = "Let Juniper use Editor?", prompt = "It can read this app and act in it.", target = Target("app", CardText("Editor", CardAt.Piece), null, isNamed = true),
+        facts = listOf(Fact(CardText("Publisher", CardAt.Piece), CardText("Example Publisher", CardAt.Piece))),
+    ),
+    listOf(offer("allow_30m", "Allow for 30 minutes"), offer("allow_always", "Always allow"), offer("deny", "Don’t allow", allows = false)),
 )
 
 internal val mailForGood = page(

@@ -1,13 +1,14 @@
 use std::{collections::VecDeque, sync::Arc};
 
+use phone_all::verify::{OnVerify, OpenVerify, Verify};
 use phone_all::{Mail, MailPage, MailPlace, OnMail, OpenMail};
 use phone_feature::{
-    Change, Computer, ComputerId, Dispatch, Event, Facts, Feature, Found, LONGEST_CHECK, Millis,
-    Now, Number, Order, Random, Tap, TapEnd, world,
+    Change, Computer, ComputerId, Dispatch, Event, Facts, Feature, Found, Key, LONGEST_CHECK,
+    Millis, Now, Number, Order, Random, SignEnd, Tap, TapEnd, world,
 };
 use phone_mail::view::Content;
 use phone_wire::services::Extras;
-use serde_json::Value;
+use serde_json::{Value, json};
 
 #[path = "../../../phone-mail/tests/support/mail.rs"]
 mod fake;
@@ -238,6 +239,137 @@ fn mail_a_queued_commit_cannot_leave_on_the_next_session_or_in_a_new_feature() {
             .all(|(_, _, call)| call.operation != "mail.result")
     );
     assert_eq!(app.fake.committed, 0);
+}
+
+#[test]
+fn mail_commit_lists_its_questions_and_waits_for_a_press_for_unknown_words() {
+    let mut app = App::new();
+    let tap = app.ready_to_commit();
+    let Change::Call { call, expects, .. } = &tap.change else {
+        panic!("a feature call")
+    };
+    assert_eq!(call.operation, "mail.commit");
+    assert_eq!(
+        *expects,
+        [
+            ("entorhinal", "ask_mail_assign"),
+            ("entorhinal", "ask_mail_move"),
+            ("entorhinal", "ask_mail_widen"),
+            ("entorhinal", "ask_mail_assign_and_limit"),
+            ("entorhinal", "ask_mail_move_and_limit"),
+        ]
+    );
+    let mut facts = (*app.facts).clone();
+    let studio = &mut Arc::make_mut(&mut facts.computers)[0];
+    let key = studio.key.clone();
+    studio.words_presence = true;
+    studio.signing = super::verify::signing(&key);
+    studio.offers = phone_feature::Offers::new([("callosum", "callosum.presence_watch")], true);
+    let facts = Arc::new(facts);
+    let mut verify = Verify::new(Random::system());
+    verify.hears(Event::Facts, &facts, app.now);
+    let orders = verify.hears(
+        Event::Found(Key::passing("closed"), Found::Nothing),
+        &facts,
+        app.now,
+    );
+    let watch = orders
+        .into_iter()
+        .find_map(|order| match order {
+            Order::Watch {
+                number,
+                session: SESSION,
+                ..
+            } => Some(number),
+            _ => None,
+        })
+        .expect("the watch on the reviewed session");
+    verify.hears(Event::WatchStands(watch), &facts, app.now);
+    assert_eq!(
+        app.feature.begin_dispatch(tap.number, app.now),
+        Dispatch::Only(SESSION)
+    );
+    verify.hears(
+        Event::Expects(key.clone(), SESSION, tap.number.0, expects),
+        &facts,
+        app.now,
+    );
+
+    let cases: Value = serde_json::from_str(include_str!(
+        "../../../phone-verify/fixtures/presence-words-v1/cases.json"
+    ))
+    .unwrap();
+    let mut notice = cases["words_watch"]["notices"][0].clone();
+    notice["computer"] = key.as_str().into();
+    notice["pairing_id"] = format!("{}:1", &key.as_str()[..8]).into();
+    notice["expires_at_ms"] = (app.now.real + 290_000).into();
+    notice["words"] = json!({"module": "entorhinal", "code": "ask_mail_assign"});
+    let orders = verify.hears(
+        Event::Frame(watch, notice.to_string().into_bytes()),
+        &facts,
+        app.now,
+    );
+    assert!(orders.contains(&Order::Calls(OpenVerify::ByItself)));
+    let orders = verify.hears(Event::Opened(2, OpenVerify::ByItself), &facts, app.now);
+    assert!(
+        !orders
+            .iter()
+            .any(|order| matches!(order, Order::Sign { .. }))
+    );
+    let sheet = orders
+        .iter()
+        .find_map(|order| match order {
+            Order::Shows(_, page) => page.sheet.as_ref(),
+            _ => None,
+        })
+        .expect("a sheet with the original summary");
+    assert_eq!(sheet.approve, phone_verify::Approve::Works);
+    assert!(matches!(sheet.asks, phone_verify::Asks::Text(_)));
+    app.now.steady = sheet.works_from;
+    let orders = verify.hears(
+        Event::Input(2, OnVerify::Touch(sheet.id, phone_verify::Touch::Approve)),
+        &facts,
+        app.now,
+    );
+    let (number, signature) = orders
+        .into_iter()
+        .find_map(|order| match order {
+            Order::Sign { number, bytes, .. } => {
+                Some((number, SignEnd::Signature(super::verify::sign(&bytes))))
+            }
+            _ => None,
+        })
+        .expect("one press starts the check");
+    let orders = verify.hears(Event::Signed(number, signature), &facts, app.now);
+    let answer = orders
+        .into_iter()
+        .find_map(|order| match order {
+            Order::Ask {
+                number,
+                session: SESSION,
+                call,
+                ..
+            } if call.operation == "callosum.presence_answer" => Some(number),
+            _ => None,
+        })
+        .expect("the signed answer on the commit's session");
+    verify.hears(Event::Answered(answer, Ok(b"{}".to_vec())), &facts, app.now);
+    let committed = app.fake.commit(
+        HOME,
+        SESSION,
+        &serde_json::from_str(&call.params).unwrap(),
+        app.now.real,
+    );
+    verify.hears(
+        Event::ExpectsNoMore(key, SESSION, tap.number.0, true),
+        &facts,
+        app.now,
+    );
+    app.send(Event::Tapped(
+        tap.number,
+        TapEnd::Done(committed.to_string().into_bytes()),
+    ));
+    assert_eq!(app.fake.committed, 1);
 }
 
 #[test]

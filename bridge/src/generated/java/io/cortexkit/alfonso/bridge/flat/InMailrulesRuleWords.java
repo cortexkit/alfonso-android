@@ -82,10 +82,12 @@ public final class InMailrulesRuleWords extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence checkAgain(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(40); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence main() { return main(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence main(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence scroll() { return scroll(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence scroll(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence verify() { return verify(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence verify(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence verify(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence unassign() { return unassign(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence unassign(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence unassign(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(48); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInMailrulesRuleWords(FlatBufferBuilder builder,
       int titleOffset,
@@ -108,11 +110,13 @@ public final class InMailrulesRuleWords extends Table {
       int noteOffset,
       int checkAgainOffset,
       int mainOffset,
+      int scrollOffset,
       int verifyOffset,
       int unassignOffset) {
-    builder.startTable(22);
+    builder.startTable(23);
     InMailrulesRuleWords.addUnassign(builder, unassignOffset);
     InMailrulesRuleWords.addVerify(builder, verifyOffset);
+    InMailrulesRuleWords.addScroll(builder, scrollOffset);
     InMailrulesRuleWords.addMain(builder, mainOffset);
     InMailrulesRuleWords.addCheckAgain(builder, checkAgainOffset);
     InMailrulesRuleWords.addNote(builder, noteOffset);
@@ -136,7 +140,7 @@ public final class InMailrulesRuleWords extends Table {
     return InMailrulesRuleWords.endInMailrulesRuleWords(builder);
   }
 
-  public static void startInMailrulesRuleWords(FlatBufferBuilder builder) { builder.startTable(22); }
+  public static void startInMailrulesRuleWords(FlatBufferBuilder builder) { builder.startTable(23); }
   public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(0, titleOffset, 0); }
   public static void addAddress(FlatBufferBuilder builder, int addressOffset) { builder.addOffset(1, addressOffset, 0); }
   public static void addNotCounted(FlatBufferBuilder builder, int notCountedOffset) { builder.addOffset(2, notCountedOffset, 0); }
@@ -167,8 +171,9 @@ public final class InMailrulesRuleWords extends Table {
   public static void addNote(FlatBufferBuilder builder, int noteOffset) { builder.addOffset(17, noteOffset, 0); }
   public static void addCheckAgain(FlatBufferBuilder builder, int checkAgainOffset) { builder.addOffset(18, checkAgainOffset, 0); }
   public static void addMain(FlatBufferBuilder builder, int mainOffset) { builder.addOffset(19, mainOffset, 0); }
-  public static void addVerify(FlatBufferBuilder builder, int verifyOffset) { builder.addOffset(20, verifyOffset, 0); }
-  public static void addUnassign(FlatBufferBuilder builder, int unassignOffset) { builder.addOffset(21, unassignOffset, 0); }
+  public static void addScroll(FlatBufferBuilder builder, int scrollOffset) { builder.addOffset(20, scrollOffset, 0); }
+  public static void addVerify(FlatBufferBuilder builder, int verifyOffset) { builder.addOffset(21, verifyOffset, 0); }
+  public static void addUnassign(FlatBufferBuilder builder, int unassignOffset) { builder.addOffset(22, unassignOffset, 0); }
   public static int endInMailrulesRuleWords(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // title

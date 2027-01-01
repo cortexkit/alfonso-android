@@ -996,6 +996,7 @@ impl Meeting {
             Report::Membership(membership) => self.pair(&membership, now),
             // The other half of the loop has made them.
             Report::ChangeLeaves(_)
+            | Report::ChangeHandedOver(..)
             | Report::ChangeEnded(..)
             | Report::Looked(..)
             | Report::LookNotSent(_) => {}

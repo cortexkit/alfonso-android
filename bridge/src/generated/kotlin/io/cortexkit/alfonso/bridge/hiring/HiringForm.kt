@@ -183,6 +183,12 @@ enum class NotYet {
     /** No project and no head of a workspace is picked. */
     PlaceMissing,
 
+    /** There is no workspace for the new project yet. */
+    WorkspaceMissing,
+
+    /** A name for the registry contains characters it doesn't accept. */
+    ProjectName,
+
     /** It has no name. */
     NameMissing,
 

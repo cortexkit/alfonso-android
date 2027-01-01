@@ -61,6 +61,7 @@ import io.cortexkit.alfonso.bridge.features.OpenThread as OpenThreadOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenVerify as OpenVerifyOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenWorker as OpenWorkerOfFeatures
 import io.cortexkit.alfonso.bridge.features.Part as PartOfFeatures
+import io.cortexkit.alfonso.bridge.features.PlaceToMake as PlaceToMakeOfFeatures
 import io.cortexkit.alfonso.bridge.features.ReachAt as ReachAtOfFeatures
 import io.cortexkit.alfonso.bridge.features.RefusedMessage as RefusedMessageOfFeatures
 import io.cortexkit.alfonso.bridge.features.SignInsAt as SignInsAtOfFeatures
@@ -157,6 +158,8 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenVerifyVariant as FlatInFea
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenWorker as FlatInFeaturesOpenWorker
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPart as FlatInFeaturesPart
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPartVariant as FlatInFeaturesPartVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMake as FlatInFeaturesPlaceToMake
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMakeVariant as FlatInFeaturesPlaceToMakeVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesReachAt as FlatInFeaturesReachAt
 import io.cortexkit.alfonso.bridge.flat.InFeaturesReachAtVariant as FlatInFeaturesReachAtVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRefusedMessage as FlatInFeaturesRefusedMessage
@@ -257,6 +260,28 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesReachAt.addService(to, service)
             FlatInFeaturesReachAt.addGroup(to, group)
             FlatInFeaturesReachAt.endInFeaturesReachAt(to)
+        }
+    }
+
+    fun inFeaturesPlaceToMake(from: PlaceToMakeOfFeatures): Int = when (from) {
+        PlaceToMakeOfFeatures.LikeTheFonso -> {
+            FlatInFeaturesPlaceToMake.startInFeaturesPlaceToMake(to)
+            FlatInFeaturesPlaceToMake.addVariant(to, FlatInFeaturesPlaceToMakeVariant.LikeTheFonso)
+            FlatInFeaturesPlaceToMake.endInFeaturesPlaceToMake(to)
+        }
+        is PlaceToMakeOfFeatures.Project -> {
+            val name = text(from.name)
+            FlatInFeaturesPlaceToMake.startInFeaturesPlaceToMake(to)
+            FlatInFeaturesPlaceToMake.addVariant(to, FlatInFeaturesPlaceToMakeVariant.Project)
+            FlatInFeaturesPlaceToMake.addName(to, name)
+            FlatInFeaturesPlaceToMake.endInFeaturesPlaceToMake(to)
+        }
+        is PlaceToMakeOfFeatures.Workspace -> {
+            val name = text(from.name)
+            FlatInFeaturesPlaceToMake.startInFeaturesPlaceToMake(to)
+            FlatInFeaturesPlaceToMake.addVariant(to, FlatInFeaturesPlaceToMakeVariant.Workspace)
+            FlatInFeaturesPlaceToMake.addName(to, name)
+            FlatInFeaturesPlaceToMake.endInFeaturesPlaceToMake(to)
         }
     }
 
@@ -1645,6 +1670,13 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesOnHiring.startInFeaturesOnHiring(to)
             FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.WorkspaceHead)
             FlatInFeaturesOnHiring.addId(to, id)
+            FlatInFeaturesOnHiring.endInFeaturesOnHiring(to)
+        }
+        is OnHiringOfFeatures.Make -> {
+            val value = inFeaturesPlaceToMake(from.value)
+            FlatInFeaturesOnHiring.startInFeaturesOnHiring(to)
+            FlatInFeaturesOnHiring.addVariant(to, FlatInFeaturesOnHiringVariant.Make)
+            FlatInFeaturesOnHiring.addValue(to, value)
             FlatInFeaturesOnHiring.endInFeaturesOnHiring(to)
         }
         is OnHiringOfFeatures.Computer -> {

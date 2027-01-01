@@ -451,6 +451,7 @@ impl Secrets {
             number: self.numbers.give(Ordered::Change(call.id)),
             computer: computer.id,
             change: Change::Call {
+                expects: &[],
                 call: Call {
                     service: CLAUSTRUM,
                     operation: call.operation,
@@ -1245,6 +1246,7 @@ impl Feature for Secrets {
             Event::Signed(number, end) => {
                 self.hears_an_end(number, Ended::Signed(end), now, &mut orders);
             }
+            Event::Expects(..) | Event::ExpectsNoMore(..) => {}
             Event::DepositKey(number, key) => {
                 self.hears_an_end(number, Ended::DepositKey(key), now, &mut orders);
             }

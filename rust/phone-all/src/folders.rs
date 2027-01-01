@@ -329,6 +329,7 @@ impl Folders {
                 computer: facts.computer_with_key(&call.computer)?.id,
                 number: self.numbers.give(Ordered::Approval(call.id)),
                 change: Change::Call {
+                    expects: &[],
                     call: Call {
                         service: ENTORHINAL,
                         operation: call.operation(),
@@ -525,6 +526,8 @@ impl Feature for Folders {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Said(..)
             | Event::Fetched(..) => {}

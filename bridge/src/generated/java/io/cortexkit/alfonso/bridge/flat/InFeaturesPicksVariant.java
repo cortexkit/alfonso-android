@@ -8,8 +8,10 @@ public final class InFeaturesPicksVariant {
   public static final int Project = 0;
   public static final int Workspace = 1;
   public static final int WorkspaceHead = 2;
+  public static final int Name = 3;
+  public static final int Make = 4;
 
-  public static final String[] names = { "Project", "Workspace", "WorkspaceHead", };
+  public static final String[] names = { "Project", "Workspace", "WorkspaceHead", "Name", "Make", };
 
   public static String name(int e) { return names[e]; }
 }

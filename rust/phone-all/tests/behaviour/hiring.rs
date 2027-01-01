@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use phone_all::{
     Hiring, HiringAt, HiringPage, OnHiring, OpenHiring, Picker, PickerPage, PickerRow, Picks,
-    PlaceRows, ProposalNow, ReadNow,
+    PlaceRows, PlaceToMake, ProposalNow, ReadNow,
 };
 use phone_feature::world::{Dice, Said, Toy, computer, fonso, run};
 use phone_feature::{
@@ -18,8 +18,8 @@ use phone_feature::{
 };
 use phone_hiring::ModelsWhy;
 use phone_hiring::{
-    Around, ComputerThere, Field, FormPage, InWorkspace, Mark, Member, NotYet, Place, PlaceKind,
-    Saved, places, read_elsewhere, read_inventory,
+    Around, ComputerThere, Field, FormPage, InWorkspace, Mark, Member, NewProject, NewWorkspace,
+    NotYet, Place, PlaceKind, RegisterStatus, Saved, places, read_elsewhere, read_inventory,
 };
 use phone_views::Asker;
 use phone_wire::FleetRow;
@@ -79,6 +79,12 @@ struct Kept {
     fonso: Option<String>,
 }
 
+struct Registered {
+    words: Value,
+    project: String,
+    workspace: String,
+}
+
 struct Computers {
     samples: Rc<Samples>,
     rows: Vec<Arc<FleetRow>>,
@@ -86,11 +92,13 @@ struct Computers {
     workspaces: BTreeMap<ComputerKey, Vec<Workspace>>,
     questions: BTreeMap<(ComputerKey, String), Value>,
     keys: BTreeMap<(ComputerKey, String), Kept>,
+    registered: BTreeMap<(ComputerKey, String), Registered>,
     hired: usize,
     /// The newest state of a form that Android would have kept.
     saved: RefCell<Option<Saved>>,
     /// The places of the pages on which somebody has pressed "Hire", each with its computer.
     pressed: Vec<(ComputerKey, Value)>,
+    pressed_register: Vec<(ComputerKey, Value)>,
     dice: Dice,
     wrong: Option<String>,
     reached: Reached,
@@ -149,9 +157,11 @@ impl Computers {
             workspaces: BTreeMap::new(),
             questions: BTreeMap::new(),
             keys: BTreeMap::new(),
+            registered: BTreeMap::new(),
             hired: 0,
             saved: RefCell::new(None),
             pressed: Vec::new(),
+            pressed_register: Vec::new(),
             dice: Dice::new(dice.number()),
             wrong: None,
             reached: reached.clone(),
@@ -221,8 +231,16 @@ impl Computers {
             }
             row
         });
-        list["result"]["workspaces"] = workspaces.collect();
-        list["result"]["projects"] = projects.collect();
+        let made = self.registered.iter().filter(|((on, _), _)| on == computer);
+        let new_workspaces = made.clone().filter_map(|(_, its)| {
+            let name = its.words["workspace"]["name"].as_str()?;
+            Some(json!({"workspaceId": its.workspace, "name": name}))
+        });
+        let new_projects = made.map(|(_, its)| {
+            json!({"projectId": its.project, "name": its.words["name"], "workspaceId": its.workspace, "roots": []})
+        });
+        list["result"]["workspaces"] = workspaces.chain(new_workspaces).collect();
+        list["result"]["projects"] = projects.chain(new_projects).collect();
         list
     }
 
@@ -314,6 +332,100 @@ impl Computers {
         self.reaches("hired");
         body(&json!({ "result": started }))
     }
+
+    /// The registry replays a made project before checking names or asking the person again.
+    fn registers(&mut self, computer: &ComputerKey, params: &str) -> Said {
+        let mut words: Value = serde_json::from_str(params).expect("register params");
+        let key = words
+            .as_object_mut()
+            .and_then(|words| words.remove("requestKey"));
+        let key = key.as_ref().and_then(Value::as_str).expect("a request key");
+        let at = (computer.clone(), key.to_owned());
+        let made = |its: &Registered| {
+            body(
+                &json!({ "result": {"projectId": its.project, "workspaceId": its.workspace, "name": its.words["name"]} }),
+            )
+        };
+        if !self
+            .pressed_register
+            .contains(&(computer.clone(), words.clone()))
+        {
+            self.wrong = Some("register sent something that wasn't on the pressed page".into());
+        }
+        if let Some(its) = self.registered.get(&at) {
+            if its.words != words {
+                self.wrong = Some("register replayed a key with different words".into());
+            }
+            self.reaches("register replays a project");
+            return made(its);
+        }
+        if self.dice.once_in(7) {
+            return Said::Refused("operator_declined");
+        }
+        let inventory = self.inventory(computer);
+        let (workspace, new) = match words["workspaceId"].as_str() {
+            Some(id)
+                if inventory["result"]["workspaces"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|workspace| workspace["workspaceId"] == id) =>
+            {
+                (id.to_owned(), false)
+            }
+            Some(_) => return Said::Refused("workspace_unknown"),
+            None => (format!("workspace-new-{}", self.registered.len()), true),
+        };
+        if let Some(existing) = inventory["result"]["projects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|its| its["name"] == words["name"] && its["workspaceId"] == workspace)
+        {
+            return Said::RefusedWith {
+                code: "name_taken",
+                detail: Some(
+                    json!({"project_id": existing["projectId"]})
+                        .to_string()
+                        .into_bytes(),
+                ),
+                message: None,
+            };
+        }
+        if new
+            && let Some(existing) = inventory["result"]["workspaces"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|its| its["name"] == words["workspace"]["name"])
+        {
+            return Said::RefusedWith {
+                code: "name_taken",
+                detail: Some(
+                    json!({"workspace_id": existing["workspaceId"]})
+                        .to_string()
+                        .into_bytes(),
+                ),
+                message: None,
+            };
+        }
+        let project = format!("project-new-{}", self.registered.len());
+        self.pressed
+            .push((computer.clone(), json!({"project_id": project})));
+        let its = Registered {
+            words,
+            project,
+            workspace,
+        };
+        let result = if self.dice.once_in(3) {
+            Said::Refused("hub_write_unsettled")
+        } else {
+            made(&its)
+        };
+        self.registered.insert(at, its);
+        self.reaches("register creates a project");
+        result
+    }
 }
 
 impl Toy for Computers {
@@ -371,8 +483,26 @@ impl Toy for Computers {
                 if let (Some(OnHiring::Hire { .. }), Some(computer), Some(place)) =
                     (&did, computer, &form.place)
                 {
-                    self.pressed
-                        .push((computer.clone(), placement(place, form)));
+                    match &place.kind {
+                        PlaceKind::New { project, workspace } => {
+                            let name = match project {
+                                NewProject::Named(name) => name,
+                                NewProject::LikeTheFonso => form.name.text.as_str().trim(),
+                            };
+                            let mut words = json!({"name": name, "roots": []});
+                            match workspace {
+                                NewWorkspace::There { id, .. } => words["workspaceId"] = json!(id),
+                                NewWorkspace::Named(name) => {
+                                    words["workspace"] = json!({"name": name})
+                                }
+                                NewWorkspace::Missing => return did,
+                            }
+                            self.pressed_register.push((computer.clone(), words));
+                        }
+                        _ => self
+                            .pressed
+                            .push((computer.clone(), placement(place, form))),
+                    }
                 }
                 did
             }
@@ -423,10 +553,14 @@ impl Toy for Computers {
     }
 
     fn changes(&mut self, computer: &ComputerKey, call: &Call) -> Said {
-        if call.operation != "agent.hire" {
-            self.wrong = Some(format!("{} isn't a hire", call.operation));
+        match call.operation {
+            "register" => self.registers(computer, &call.params),
+            "agent.hire" => self.hires(computer, &call.params),
+            other => {
+                self.wrong = Some(format!("{other} isn't a hire or project registration"));
+                Said::Refused("unknown_op")
+            }
         }
-        self.hires(computer, &call.params)
     }
 
     fn row(&self, fonso: &FonsoId) -> Option<Arc<FleetRow>> {
@@ -595,6 +729,7 @@ fn placement(place: &Place, form: &FormPage) -> Value {
             }
             placement
         }
+        PlaceKind::New { .. } => panic!("a new project has to be registered before hiring"),
     }
 }
 
@@ -617,6 +752,10 @@ fn tapped(row: &PickerRow) -> OnHiring {
         Picks::Project { id } => OnHiring::Project { id },
         Picks::Workspace { id } => OnHiring::Workspace { id },
         Picks::WorkspaceHead { id } => OnHiring::WorkspaceHead { id },
+        Picks::Name => OnHiring::Search {
+            text: "Kestrel cove".into(),
+        },
+        Picks::Make(choice) => OnHiring::Make(choice),
     }
 }
 
@@ -637,6 +776,9 @@ impl Computers {
             } else {
                 Some(OnHiring::Seen)
             };
+        }
+        if form.register == Some(RegisterStatus::Unknown) {
+            return Some(OnHiring::TryAgain);
         }
         let types = |field, number, text: String| OnHiring::Typed {
             field,
@@ -683,6 +825,7 @@ impl Computers {
                 Some(types(Field::Name, form.name.number, "Otter".to_owned()))
             }
             Err(NotYet::PictureMissing) => dice.once_in(2).then_some(OnHiring::Another),
+            Err(NotYet::WorkspaceMissing) => Some(OnHiring::Look(Some(Picker::Workspace))),
             Err(_) => None,
         }
     }
@@ -747,6 +890,8 @@ impl Computers {
                     let can = its.is_some_and(|its| !its.offers.is_empty());
                     (format!("head of {id}"), can)
                 }
+                Picks::Name => ("name".to_owned(), true),
+                Picks::Make(choice) => (format!("make {choice:?}"), true),
             };
             if !is_there {
                 return Err(format!("nobody can be hired at {id}"));
@@ -758,6 +903,17 @@ impl Computers {
         if picker.typed.is_empty() {
             let of = |id: &String| id.starts_with("project-");
             let all: BTreeSet<String> = match picker.picker {
+                Picker::Project
+                    if matches!(
+                        form.place.as_ref().map(|its| &its.kind),
+                        Some(PlaceKind::New {
+                            workspace: NewWorkspace::Named(_),
+                            ..
+                        })
+                    ) =>
+                {
+                    BTreeSet::new()
+                }
                 Picker::Project => expected.projects.iter().map(|its| its.id.clone()).collect(),
                 Picker::Workspace => expected
                     .workspaces
@@ -827,6 +983,7 @@ impl Computers {
         let heads = match &form.place.as_ref().ok_or("no place")?.kind {
             PlaceKind::Project { head, .. } => head.as_slice(),
             PlaceKind::Workspace { heads, .. } => heads,
+            PlaceKind::New { .. } => &[],
         };
         for head in heads {
             if head.face != facts.face(&portrait(&head.fonso)) {
@@ -968,7 +1125,8 @@ fn without_program_status() -> phone_feature::Computer {
         phone_wire::operations::OPERATIONS
             .iter()
             .filter_map(|(service, operation, _)| {
-                (*operation != "harness.status").then_some((*service, *operation))
+                (!matches!(*operation, "harness.status" | "register"))
+                    .then_some((*service, *operation))
             }),
         true,
     );
@@ -1878,6 +2036,163 @@ fn place_rows(phone: &Phone<Hiring>) -> &PlaceRows {
         HiringAt::Form { place, .. } => place,
         other => panic!("no form: {other:?}"),
     }
+}
+
+fn supports_register() -> Computer {
+    let mut studio = without_program_status();
+    studio.offers = phone_feature::Offers::new(
+        phone_wire::operations::OPERATIONS
+            .iter()
+            .filter_map(|(service, operation, _)| {
+                (*operation != "harness.status").then_some((*service, *operation))
+            }),
+        true,
+    );
+    studio
+}
+
+#[test]
+fn register_starts_with_no_project_and_waits_for_all_workspaces() {
+    let studio = supports_register();
+    let mut attic = computer(2, "attic", Some(6));
+    attic.offers = studio.offers.clone();
+    let mut phone = Phone::new(
+        Hiring::new(Random::system()),
+        Facts {
+            hires: Some(Arc::new([])),
+            ..facts(&[studio, attic])
+        },
+    );
+    let orders = phone.hears(Event::Opened(PAGE, OpenHiring::New(None)));
+    let reads = orders
+        .iter()
+        .filter_map(|order| match order {
+            Order::Ask { number, call, .. } if call.operation == "enumerate" => Some(*number),
+            _ => None,
+        })
+        .collect::<Vec<_>>();
+    let [first, second] = reads.as_slice() else {
+        panic!("two inventories")
+    };
+    assert_eq!(form(&phone).can, Err(NotYet::WorkspaceMissing));
+    let workspace = |id, name| {
+        json!({"result": {"workspaces": [{"workspaceId": id, "name": name}], "projects": []}})
+            .to_string()
+            .into_bytes()
+    };
+    phone.hears(Event::Answered(*first, Ok(workspace("w-1", "Harbour"))));
+    assert_eq!(form(&phone).can, Err(NotYet::WorkspaceMissing));
+    phone.hears(Event::Answered(*second, Ok(workspace("w-2", "Garden"))));
+    assert_eq!(form(&phone).can, Err(NotYet::WorkspaceMissing));
+    phone.hears(Event::Input(
+        PAGE,
+        OnHiring::Workspace {
+            id: Some("w-1".into()),
+        },
+    ));
+    assert_eq!(place_rows(&phone).computers.len(), 1);
+    assert_eq!(place_rows(&phone).computers[0].name.name.as_ref(), "studio");
+    assert!(
+        matches!(form(&phone).place.as_ref().map(|its| &its.kind), Some(PlaceKind::New { project: NewProject::LikeTheFonso, workspace: NewWorkspace::There { id, .. } }) if id == "w-1")
+    );
+}
+
+fn presses_register(phone: &mut Phone<Hiring>, input: OnHiring) -> (phone_feature::Number, Call) {
+    let orders = phone.hears(Event::Input(PAGE, input));
+    let mut taps = orders.into_iter().filter_map(|order| match order {
+        Order::TapOnce(tap) => Some(tap),
+        Order::Hire(hire) => panic!("hire before register: {hire:?}"),
+        _ => None,
+    });
+    let tap = taps.next().expect("one attempt");
+    assert!(taps.next().is_none());
+    let phone_feature::Change::Call { call, check, .. } = tap.change else {
+        panic!("it's a registry call")
+    };
+    assert_eq!(check, Some(phone_feature::LONGEST_CHECK));
+    (tap.number, call)
+}
+
+#[test]
+fn register_retries_the_exact_tap_and_never_hires_on_a_covered_page() {
+    let studio = supports_register();
+    let mut phone = Phone::new(
+        Hiring::new(Random::system()),
+        Facts {
+            hires: Some(Arc::new([])),
+            ..facts(&[studio])
+        },
+    );
+    let orders = phone.hears(Event::Opened(PAGE, OpenHiring::New(None)));
+    serves(&mut phone, orders);
+    says(&mut phone, OnHiring::Look(Some(Picker::Workspace)));
+    says(
+        &mut phone,
+        OnHiring::Search {
+            text: " Field  notes ".into(),
+        },
+    );
+    says(
+        &mut phone,
+        OnHiring::Make(PlaceToMake::Workspace("Field notes".into())),
+    );
+    says(&mut phone, OnHiring::Look(None));
+    says(&mut phone, OnHiring::Look(Some(Picker::Project)));
+    assert!(
+        picker(&phone)
+            .sections
+            .iter()
+            .flat_map(|section| &section.rows)
+            .all(|row| !matches!(row.picks, Picks::Project { .. }))
+    );
+    let draft = form(&phone).place.clone();
+    says(
+        &mut phone,
+        OnHiring::Project {
+            id: "project-0".into(),
+        },
+    );
+    assert_eq!(form(&phone).place, draft);
+    says(&mut phone, OnHiring::Look(None));
+    let number = form(&phone).name.number;
+    says(
+        &mut phone,
+        OnHiring::Typed {
+            field: Field::Name,
+            number,
+            text: "Juniper".into(),
+        },
+    );
+    let page = form(&phone).number;
+    let (number, first) = presses_register(&mut phone, OnHiring::Hire { page });
+    assert_eq!((first.service, first.operation), ("entorhinal", "register"));
+    phone.hears(Event::Tapped(number, phone_feature::TapEnd::MayHaveRun));
+    let (retry, again) = presses_register(&mut phone, OnHiring::TryAgain);
+    assert_eq!(again.params, first.params);
+    let made = || {
+        phone_feature::TapEnd::Done(
+            br#"{"result":{"projectId":"p-1","workspaceId":"w-1"}}"#.to_vec(),
+        )
+    };
+    phone.hears(Event::Tapped(number, made()));
+    assert!(matches!(
+        form(&phone).register,
+        Some(RegisterStatus::Making { .. })
+    ));
+    phone.learns(Facts {
+        in_front: false,
+        ..(*phone.facts).clone()
+    });
+    let orders = phone.hears(Event::Tapped(retry, made()));
+    assert!(!orders.iter().any(|order| matches!(order, Order::Hire(_))));
+    assert!(
+        matches!(&form(&phone).place.as_ref().unwrap().kind, PlaceKind::Project { id, head: None } if id == "p-1")
+    );
+    phone.learns(Facts {
+        in_front: true,
+        ..(*phone.facts).clone()
+    });
+    assert_eq!(presses(&mut phone).len(), 1);
 }
 
 #[test]

@@ -102,6 +102,7 @@ mod limits;
 mod names;
 mod places;
 mod proposal;
+mod register;
 mod saved;
 mod wire;
 mod words;
@@ -118,13 +119,14 @@ pub use key::Standing;
 pub use limits::REPLY;
 pub use names::{AtWork, Named, Names};
 pub use places::{
-    Around, ComputerThere, InWorkspace, Offer, Place, PlaceKind, Places, ProjectToPick,
-    WorkspaceToPick, places,
+    Around, ComputerThere, InWorkspace, NewProject, NewWorkspace, Offer, Place, PlaceKind, Places,
+    ProjectToPick, WorkspaceToPick, places,
 };
 pub use proposal::{
     CannotHire, Change, Delivery, Ended, NO, Part, PartKind, PersonaShown, Proposal, ProposalPage,
     Proposed, ToHire, ToRetire, Written, YES,
 };
+pub use register::{ProjectAnswer, ProjectProblem, RegisterRequest, RegisterStatus};
 pub use wire::{
     Elsewhere, From, Inventory, Machine, Member, PersonaChoice, ProjectThere, WorkspaceThere,
     read_elsewhere, read_inventory, read_personas,

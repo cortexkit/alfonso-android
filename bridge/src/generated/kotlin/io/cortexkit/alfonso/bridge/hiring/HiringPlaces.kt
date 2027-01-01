@@ -37,6 +37,40 @@ sealed interface PlaceKind {
         /** The heads that it has already, by their names. */
         val heads: List<Asker>,
     ) : PlaceKind
+
+    /** A project and possibly a workspace to make before hiring their first Fonso. */
+    data class New(
+        /** How the project gets its name. */
+        val project: NewProject,
+        /** Where the project will belong. */
+        val workspace: NewWorkspace,
+    ) : PlaceKind
+}
+
+/** How a project to be made is named. */
+sealed interface NewProject {
+    /** The person picked this name in the project picker. */
+    data class Named(val name: String) : NewProject
+
+    /** "No project": the project will be called like its first Fonso. */
+    data object LikeTheFonso : NewProject
+}
+
+/** The workspace of a project to be made. */
+sealed interface NewWorkspace {
+    /** The person still has to pick a workspace before anything can be made. */
+    data object Missing : NewWorkspace
+
+    /** One that is already there. */
+    data class There(
+        /** Its id. */
+        val id: String,
+        /** Its name. */
+        val name: String,
+    ) : NewWorkspace
+
+    /** A workspace to be made together with the project. */
+    data class Named(val name: String) : NewWorkspace
 }
 
 /** The workspace of a project. */

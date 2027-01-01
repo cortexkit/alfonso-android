@@ -229,6 +229,11 @@ sealed interface Destination {
         override val name get() = "what ${fonso.text} is made of"
     }
 
+    /** The addresses whose mail [fonso] hears of. Which of its pages is open, and what was typed there, only the core knows, and nothing keeps it. */
+    data class Mail(val fonso: FonsoId) : Destination {
+        override val name get() = "mail of ${fonso.text}"
+    }
+
     /** What a Fonso with this [persona] would be made of, on top of the form with which somebody is hired on [computer]. */
     data class Persona(val computer: ComputerKey, val persona: PersonaPreview) : Destination {
         // Its text says nothing about what somebody is about to hire.

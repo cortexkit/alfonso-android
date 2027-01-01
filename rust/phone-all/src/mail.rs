@@ -13,6 +13,16 @@ use rules::{Do, Event as Heard, Lost, Standing, Watched};
 
 const PATIENCE: Millis = 30_000;
 const LINGER: Millis = 60_000;
+const COMMIT_QUESTIONS: phone_feature::ExpectedQuestions = &[
+    (phone_wire::services::ENTORHINAL, "ask_mail_assign"),
+    (phone_wire::services::ENTORHINAL, "ask_mail_move"),
+    (phone_wire::services::ENTORHINAL, "ask_mail_widen"),
+    (
+        phone_wire::services::ENTORHINAL,
+        "ask_mail_assign_and_limit",
+    ),
+    (phone_wire::services::ENTORHINAL, "ask_mail_move_and_limit"),
+];
 type Orders = Vec<Order<OpenMail, MailPage>>;
 
 /// A visit to Mail.
@@ -233,6 +243,11 @@ impl Mail {
                         number,
                         until: Some(until),
                         change: Change::Call {
+                            expects: if checks && operation == COMMIT {
+                                COMMIT_QUESTIONS
+                            } else {
+                                &[]
+                            },
                             call,
                             lane: Lane::InTurn("mail".into()),
                             check: checks.then_some(LONGEST_CHECK),
@@ -818,6 +833,8 @@ impl Feature for Mail {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Said(..)
             | Event::Fetched(..) => {}

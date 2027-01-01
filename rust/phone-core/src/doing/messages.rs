@@ -202,6 +202,7 @@ impl Doing {
             .insert(fonso.clone(), (computer.clone(), number, false));
         self.has_news_of_messages(fonso.clone());
         self.act(Do::Order(Order::Change {
+            report_handoff: false,
             session: None,
             change: number,
             computer: computer.clone(),

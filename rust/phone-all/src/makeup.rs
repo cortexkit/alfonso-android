@@ -507,6 +507,7 @@ impl Made {
                 Change::Known(Box::new(tap))
             }
             _ => Change::Call {
+                expects: &[],
                 call: Call {
                     service: what.service,
                     operation: what.operation,
@@ -1546,6 +1547,8 @@ impl Makeup {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Said(..)
             | Event::Fetched(..) => {}

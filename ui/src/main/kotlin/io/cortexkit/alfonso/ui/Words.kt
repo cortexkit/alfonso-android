@@ -5,7 +5,10 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -14,6 +17,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.intl.LocaleList
@@ -37,12 +41,13 @@ import java.text.Bidi
  * @property shown what stands on the screen. In an [exact] text it has signs between which a line may break, and nobody sees them.
  * @property said the same for TalkBack and for copying, without those signs.
  * @property isOwn somebody else's words and nothing of the app, so they go in the direction of their own first letter.
+ * @property isAddress nothing but an email address, see [address].
  */
 @Immutable
 @ConsistentCopyVisibility
 data class Words internal constructor(
     internal val shown: String, internal val said: String, internal val marks: List<ExactMark> = emptyList(), internal val isOwn: Boolean = false,
-    internal val languages: List<LanguageMark> = emptyList(),
+    internal val languages: List<LanguageMark> = emptyList(), internal val isAddress: Boolean = false,
 )
 
 internal data class ExactMark(val start: Int, val end: Int, val isCode: Boolean)
@@ -86,6 +91,12 @@ fun exact(text: String): Words {
     val mixed = text.any { it.code > 127 } && Bidi.requiresBidi(text.toCharArray(), 0, text.length)
     return Words(if (mixed) shown.inWrittenOrder() else shown, text)
 }
+
+/**
+ * An email address that stands alone. It can be much longer than a line: it takes two at most, and then something is left out in its middle, because its
+ * end says whose it is. TalkBack says all of it.
+ */
+fun address(words: Words): Words = Words(words.shown.replace(BREAKS) { it.value + BREAK_HERE }, words.said, isAddress = true)
 
 /** A slash between two Hebrew names otherwise joins them into one right-to-left run.
  * Anchor the separators, not the letters: a direction override would reverse each name.
@@ -210,6 +221,7 @@ internal fun Text(
     breaks: LineBreak = LineBreak.Unspecified,
 ) {
     val style = LocalLook.current.style(look).merge(lineBreak = breaks)
+    if (words.isAddress) return InTwoLines(words, style.merge(color = color, textAlign = align), modifier)
     if (words.marks.isNotEmpty() || words.languages.isNotEmpty()) {
         val warns = colors.amber
         val marked = remember(words, warns) { buildAnnotatedString {
@@ -229,6 +241,34 @@ internal fun Text(
         overflow = if (lines == Int.MAX_VALUE) TextOverflow.Clip else TextOverflow.Ellipsis,
     )
 }
+
+/**
+ * Nearly every address fits, and then it's measured once like any other text. Only after one that doesn't was measured, letters are left out until the
+ * rest fits. So a list pays nothing for it.
+ */
+@Composable
+private fun InTwoLines(words: Words, style: TextStyle, modifier: Modifier) {
+    var room by remember(words, style) { mutableStateOf(RoomForLetters(0, Int.MAX_VALUE)) }
+    val shown = remember(words, room.letters) { if (room.letters >= words.said.length) words.shown else withoutMiddle(words.said, room.letters).replace(BREAKS) { it.value + BREAK_HERE } }
+    BasicText(
+        shown, modifier.semantics { contentDescription = words.said }, style, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        onTextLayout = {
+            val width = it.layoutInput.constraints.maxWidth
+            if (room.letters != Int.MAX_VALUE && width != room.width) room = RoomForLetters(width, Int.MAX_VALUE)
+            else if (it.hasVisualOverflow) {
+                val seen = shown.take(it.getLineEnd(it.lineCount - 1, visibleEnd = true)).count { letter -> letter != BREAK_HERE.single() }
+                room = RoomForLetters(width, minOf(seen, room.letters - 2).coerceAtLeast(2))
+            }
+        },
+    )
+}
+
+/** So many letters of an address fit into two lines of this width. */
+@Immutable
+private data class RoomForLetters(val width: Int, val letters: Int)
+
+/** So many letters of it, as many from its beginning as from its end. */
+internal fun withoutMiddle(text: String, letters: Int): String = text.take((letters + 1) / 2) + "…" + text.takeLast(letters / 2)
 
 /** Without it TalkBack would stumble over the signs for the line breaks. */
 internal fun Modifier.says(words: Words) =

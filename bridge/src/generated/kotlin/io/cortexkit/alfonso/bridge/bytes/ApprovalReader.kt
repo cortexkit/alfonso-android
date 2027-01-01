@@ -669,6 +669,7 @@ internal class ApprovalReader(private val all: DownReader) {
         kind = from.kind(),
         label = inApprovalCardText(from.label(inApprovalTargetLabel)),
         id = from.id(),
+        isNamed = from.isNamed(),
     )
 
     fun inApprovalCommand(from: FlatInApprovalCommand): CommandOfApproval = CommandOfApproval(

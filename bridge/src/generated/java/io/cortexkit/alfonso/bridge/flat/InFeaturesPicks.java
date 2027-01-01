@@ -34,22 +34,27 @@ public final class InFeaturesPicks extends Table {
   public String workspaceId() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer workspaceIdAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
   public ByteBuffer workspaceIdInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMake value() { return value(new io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMake()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMake value(io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMake obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInFeaturesPicks(FlatBufferBuilder builder,
       int variant,
       int idOffset,
-      int workspaceIdOffset) {
-    builder.startTable(3);
+      int workspaceIdOffset,
+      int valueOffset) {
+    builder.startTable(4);
+    InFeaturesPicks.addValue(builder, valueOffset);
     InFeaturesPicks.addWorkspaceId(builder, workspaceIdOffset);
     InFeaturesPicks.addId(builder, idOffset);
     InFeaturesPicks.addVariant(builder, variant);
     return InFeaturesPicks.endInFeaturesPicks(builder);
   }
 
-  public static void startInFeaturesPicks(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInFeaturesPicks(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(1, idOffset, 0); }
   public static void addWorkspaceId(FlatBufferBuilder builder, int workspaceIdOffset) { builder.addOffset(2, workspaceIdOffset, 0); }
+  public static void addValue(FlatBufferBuilder builder, int valueOffset) { builder.addOffset(3, valueOffset, 0); }
   public static int endInFeaturesPicks(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

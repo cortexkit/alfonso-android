@@ -103,7 +103,7 @@ class PageState internal constructor(internal val list: LazyListState) {
     fun beginsAnew() = list.requestScrollToItem(0)
 
     /**
-     * A finger is on the list of a [ListSheet], from its going down until whatever it has pressed was done. A list whose rows come and go by
+     * A finger is on the list of a [ListSheet], or of a [Page] that `tellsTouch`, from its going down until whatever it has pressed was done. A list whose rows come and go by
      * themselves waits with that until the finger has gone, so that nobody presses another row than the one that they saw.
      */
     var isTouched by mutableStateOf(false)
@@ -123,6 +123,54 @@ class PageState internal constructor(internal val list: LazyListState) {
      * most pages are short: what stands for it at the foot would only flash there.
      */
     fun waitsFor(key: Any) = wasDrawn && key !in drawn
+
+    /** The pieces whose first line was seen, and those whose last line was, as long as the other one wasn't. */
+    internal var begun by mutableStateOf(emptySet<Any>())
+    internal var ended by mutableStateOf(emptySet<Any>())
+    internal var ways by mutableStateOf(emptyMap<Any, Way>())
+
+    /**
+     * Where the part of this watched piece lies that nobody has seen yet, for one with a [Watched.place]. Null once all of it was seen, and before the page was
+     * drawn with it.
+     */
+    fun wayTo(key: Any): Way? = if (key in drawn) null else ways[key]
+
+    /** Scrolls towards that part: up to the beginning of the piece, or one screen down. Its beginning stays clear of what fades at the upper edge. */
+    suspend fun goesTo(watched: Watched) {
+        val place = watched.place
+        if (wayTo(watched.key) == Way.Up && place != null) list.animateScrollToItem(place, -fade) else goOn()
+    }
+
+    /** How high the fade at the upper edge is, in pixels. */
+    internal var fade = 0
+
+    /** Called while the page is drawn. What it reads draws the page once more when it changes, so nothing is missed when the page comes to rest. */
+    internal fun looksAt(one: Watched) {
+        if (one.place == null) {
+            if (list.hasEndOf(one.key) && (!one.needsRest || isAtRest)) drawn += one.key
+            return
+        }
+        val now = list.layoutInfo
+        val piece = now.visibleItemsInfo.find { it.key == one.key }
+        val bottom = now.viewportEndOffset - now.afterContentPadding
+        // A page that isn't scrolled fades nothing at its upper edge.
+        val top = if (isAtStart) 0 else fade / 2
+        if (piece != null && (!one.needsRest || isAtRest)) {
+            if (piece.offset in top..<bottom && one.key !in begun) begun += one.key
+            if (piece.offset + piece.size in 1..bottom && one.key !in ended) ended += one.key
+        }
+        if (one.key in begun && one.key in ended) {
+            drawn += one.key
+            return
+        }
+        val isAbove = when {
+            piece == null -> (now.visibleItemsInfo.firstOrNull()?.index ?: 0) > one.place
+            one.key !in begun -> piece.offset < top
+            else -> piece.offset + piece.size < 1
+        }
+        val way = if (isAbove) Way.Up else Way.Down
+        if (ways[one.key] != way) ways += one.key to way
+    }
 
     /** How wide the page itself is, in pixels, without the room beside it. 0 until it was measured. */
     internal var width by mutableIntStateOf(0)
@@ -228,11 +276,17 @@ fun InSight(page: PageState, onRest: (keys: List<Any>) -> Unit) {
  * A piece of a page that has to be read before something can be done.
  *
  * @property key the piece's key in the page. For another text it has to be another one.
+ * @property needsRest it only counts while nothing moves the page, so that a fling past it isn't taken for reading. Only on a [Page].
+ * @property place where it stands in the page, for a piece that can come above what is in sight. Its first line has to be seen as well then, though not in the
+ *   same moment as the last one, and [PageState.wayTo] says where it lies. Only on a [Page].
  * @property onSeen its last line was really drawn in the visible part, and not below the foot, a sheet or the edge. Said once for each [key]. That
  *   the page grows afterwards changes nothing: what stands above it now stood there already, or is new and none of this piece.
  */
 @Immutable
-data class Watched(val key: Any, val onSeen: () -> Unit)
+data class Watched(val key: Any, val needsRest: Boolean = false, val place: Int? = null, val onSeen: () -> Unit)
+
+/** Where somebody has to scroll to. */
+enum class Way { Up, Down }
 
 /** What can stand on a [Page]. Each piece is an item of a list, so only what is seen is made. */
 interface PageScope {
@@ -333,6 +387,7 @@ data class Heading(val title: Words, val second: Words?, val face: FaceOf? = nul
  * @param pull for a page that nobody keeps up to date: pulled down, it's read anew.
  * @param above what stays below the bar while the page is scrolled: the [Tabs] of its parts. As little as possible, because it takes its room from
  *   the page on every phone.
+ * @param tellsTouch [PageState.isTouched] says when a finger is on what is scrolled.
  * @param editorAtEnd give the footer room for both answers while the focused editor scrolls into the space above them.
  */
 @Composable
@@ -340,7 +395,7 @@ fun Page(
     title: Words?, onBack: (() -> Unit)?, back: Words, about: Named? = null, isOver: Boolean = false, asks: Asking? = null,
     actions: (@Composable () -> Unit)? = null, foot: (@Composable ColumnScope.() -> Unit)? = null, last: (@Composable ColumnScope.() -> Unit)? = null,
     state: PageState = rememberPage(), watches: List<Watched> = emptyList(), hasCome: Boolean = true, pull: Pull? = null, heads: Heading? = null,
-    above: (@Composable ColumnScope.() -> Unit)? = null, editorAtEnd: Boolean = false, content: PageScope.() -> Unit,
+    above: (@Composable ColumnScope.() -> Unit)? = null, editorAtEnd: Boolean = false, tellsTouch: Boolean = false, content: PageScope.() -> Unit,
 ) {
     val texts = LocalLook.current.texts
     if (state.isEndDrawn) LaunchedEffect(state) { state.endWasSeen = true }
@@ -348,7 +403,8 @@ fun Page(
         val seen by rememberUpdatedState(one.onSeen)
         LaunchedEffect(state) { seen() }
     }
-    val unseen = watches.map { it.key } - state.drawn
+    val unseen = watches.filter { it.key !in state.drawn }
+    state.fade = with(LocalDensity.current) { FADE.roundToPx() }
     Frame(
         bar = {
             if (above == null) TheBar(title, onBack, back, about, isOver, asks, heads, actions)
@@ -364,13 +420,13 @@ fun Page(
         onDrawn = if (!hasCome || state.isEndDrawn && unseen.isEmpty()) null else ({
             if (!state.isEndDrawn && state.list.isAtEnd()) state.isEndDrawn = true
             if (unseen.isNotEmpty() && !state.wasDrawn) state.wasDrawn = true
-            for (piece in unseen) if (piece !in state.drawn && state.list.hasEndOf(piece)) state.drawn += piece
+            for (one in unseen) if (one.key !in state.drawn) state.looksAt(one)
         }),
     ) { bottom ->
         if (!hasCome) return@Frame ComesLate()
         val room = remember(bottom, state) { InTheMiddle(top = 4.dp, bottom) { state.width = it } }
         val list = @Composable { modifier: Modifier ->
-            LazyColumn(modifier.fillMaxSize().then(room.measures), state.list, room) { OnPage(this, texts).content() }
+            LazyColumn(modifier.fillMaxSize().then(if (tellsTouch) Modifier.tells(state) else Modifier).then(room.measures), state.list, room) { OnPage(this, texts).content() }
         }
         if (pull == null) list(Modifier) else Pulled(pull, list)
     }

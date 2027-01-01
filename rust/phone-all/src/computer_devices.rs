@@ -508,6 +508,7 @@ impl ComputerDevices {
                         number,
                         computer: engine.pairing.computer,
                         change: Change::Call {
+                            expects: &[],
                             call: wire(&queued),
                             lane: Lane::Free,
                             check: (queued.method == Method::Introduce).then_some(LONGEST_CHECK),

@@ -343,7 +343,7 @@ internal fun Modifier.leftByTab(): Modifier {
 internal fun Writes(
     state: TextFieldState, touches: MutableInteractionSource, typed: Typed, isLong: Boolean, press: Press, wrong: Words?, onDone: (() -> Unit)?, modifier: Modifier,
     isPale: Boolean = press != Press.Yes, sight: BringIntoViewRequester? = null, takesLetters: (() -> Boolean)? = null, input: InputTransformation? = null,
-    wraps: Boolean = false, around: @Composable (inner: @Composable () -> Unit) -> Unit,
+    wraps: Boolean = false, weight: FontWeight = FontWeight.Normal, around: @Composable (inner: @Composable () -> Unit) -> Unit,
 ) {
     val look = colors
     val isWriting by touches.collectIsFocusedAsState()
@@ -367,7 +367,7 @@ internal fun Writes(
         }.then(if (isLong || wraps) Modifier.leftByTab() else Modifier).fillMaxWidth().alpha(if (isPale) 0.42f else 1f).then(if (wrong == null) Modifier else Modifier.semantics { error(wrong.said) }),
         enabled = press == Press.Yes,
         inputTransformation = guard,
-        textStyle = LocalLook.current.style(TextLook.lineName).merge(color = look.ink, fontWeight = FontWeight.Normal).byFirstLetter(),
+        textStyle = LocalLook.current.style(TextLook.lineName).merge(color = look.ink, fontWeight = weight).byFirstLetter(),
         keyboardOptions = options,
         onKeyboardAction = onDone?.let { done -> { done() } },
         lineLimits = if (isLong || wraps) TextFieldLineLimits.MultiLine(maxHeightInLines = 8) else TextFieldLineLimits.SingleLine,
@@ -836,11 +836,14 @@ private class LastDigit {
  *
  * @param longest so many signs fit into it, as Unicode counts them. What is typed or pasted beyond that is cut off.
  * @param beside another choice for the same list: a high [Picker]. It stands below the field when it would leave too little of it.
+ * @param isPrivate Android saves nothing of what is typed, because it writes that to the storage. The page has the text, also after the screen was made anew.
  */
 @Composable
-fun SearchField(hint: Words, text: String, onType: (String) -> Unit, longest: Int = Int.MAX_VALUE, isFirst: Boolean = false, beside: (@Composable () -> Unit)? = null) {
-    if (beside == null) return Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) { Searching(hint, text, onType, longest, isFirst) }
-    Layout({ Box { Searching(hint, text, onType, longest, isFirst) }; Box { beside() } }, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth()) { (field, choice), constraints ->
+fun SearchField(
+    hint: Words, text: String, onType: (String) -> Unit, longest: Int = Int.MAX_VALUE, isFirst: Boolean = false, isPrivate: Boolean = false, beside: (@Composable () -> Unit)? = null,
+) {
+    if (beside == null) return Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) { Searching(hint, text, onType, longest, isFirst, isPrivate) }
+    Layout({ Box { Searching(hint, text, onType, longest, isFirst, isPrivate) }; Box { beside() } }, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth()) { (field, choice), constraints ->
         val whole = constraints.maxWidth
         val gap = 8.dp.roundToPx()
         val loose = Constraints(maxWidth = whole)
@@ -857,8 +860,8 @@ fun SearchField(hint: Words, text: String, onType: (String) -> Unit, longest: In
 }
 
 @Composable
-internal fun Searching(hint: Words, text: String, onType: (String) -> Unit, longest: Int, isFirst: Boolean = false) {
-    val state = rememberTextFieldState(text)
+internal fun Searching(hint: Words, text: String, onType: (String) -> Unit, longest: Int, isFirst: Boolean = false, isPrivate: Boolean = false) {
+    val state = if (isPrivate) remember { TextFieldState(text) } else rememberTextFieldState(text)
     val touches = remember { MutableInteractionSource() }
     val isWriting by touches.collectIsFocusedAsState()
     Follows(state, text, isWriting, onType)

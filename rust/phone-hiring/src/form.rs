@@ -142,6 +142,17 @@ pub enum Event {
     },
     /// The person presses "Try again".
     TryAgain,
+    /// The registry answered a specific attempt. Only an open form may carry on without another press.
+    Registered {
+        /// The computer that answered.
+        computer: ComputerKey,
+        /// The key of the project request.
+        key: String,
+        /// What the answer establishes.
+        answer: crate::ProjectAnswer,
+        /// The person still has the form in front of them.
+        continues: bool,
+    },
     /// The person presses "Back".
     Back,
     /// The page has shown how the hire has ended.
@@ -224,6 +235,8 @@ pub enum Action {
     },
     /// Draw this creature for the form, and answer with [`Event::Picture`].
     Draw(Creature),
+    /// Send the project request once. If its answer is lost, only the person's next press can send it again.
+    Register(crate::RegisterRequest),
     /// Write this hire down and send it.
     Hire(HireRequest),
     /// Send the hire with this key once more.
@@ -295,6 +308,8 @@ pub struct FormPage {
     pub can: Result<(), NotYet>,
     /// The page of the hire, which stands in front of the form.
     pub hire: Option<HirePage>,
+    /// How far the registry step of a press has got, if the form makes a project.
+    pub register: Option<crate::RegisterStatus>,
 }
 
 /// A field in which the person types.
@@ -361,6 +376,10 @@ pub struct ModelRow {
 pub enum NotYet {
     /// No project and no head of a workspace is picked.
     PlaceMissing,
+    /// There is no workspace for the new project yet.
+    WorkspaceMissing,
+    /// A name for the registry contains characters it doesn't accept.
+    ProjectName,
     /// It has no name.
     NameMissing,
     /// The name has more than 24 characters.

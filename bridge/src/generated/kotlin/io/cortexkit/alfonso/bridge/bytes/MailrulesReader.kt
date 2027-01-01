@@ -164,6 +164,7 @@ internal class MailrulesReader(private val all: DownReader) {
     private val inMailrulesRuleWordsNote = FlatInSentencesSentence()
     private val inMailrulesRuleWordsReceiving = FlatInSentencesSentence()
     private val inMailrulesRuleWordsRemoveAddresses = FlatInSentencesSentence()
+    private val inMailrulesRuleWordsScroll = FlatInSentencesSentence()
     private val inMailrulesRuleWordsStatus = FlatInMailrulesLine()
     private val inMailrulesRuleWordsSubject = FlatInMailrulesFieldWords()
     private val inMailrulesRuleWordsTitle = FlatInSentencesSentence()
@@ -499,6 +500,7 @@ internal class MailrulesReader(private val all: DownReader) {
         note = from.note(inMailrulesRuleWordsNote)?.let { all.sentences.inSentencesSentence(it) },
         checkAgain = from.checkAgain(inMailrulesRuleWordsCheckAgain)?.let { all.sentences.inSentencesSentence(it) },
         main = from.main(inMailrulesRuleWordsMain)?.let { all.sentences.inSentencesSentence(it) },
+        scroll = from.scroll(inMailrulesRuleWordsScroll)?.let { all.sentences.inSentencesSentence(it) },
         verify = from.verify(inMailrulesRuleWordsVerify)?.let { all.sentences.inSentencesSentence(it) },
         unassign = from.unassign(inMailrulesRuleWordsUnassign)?.let { all.sentences.inSentencesSentence(it) },
     )

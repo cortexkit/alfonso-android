@@ -222,6 +222,7 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     (ENTORHINAL, "project.pack_change_preview", Question),
     (ENTORHINAL, "project.set_domain", Change),
     (ENTORHINAL, "project.set_pack", Change),
+    (ENTORHINAL, "register", Change),
     (ENTORHINAL, "user.get", Question),
     (ENTORHINAL, "user.set", Change),
     (FUSIFORM, "plan.prices", Question),

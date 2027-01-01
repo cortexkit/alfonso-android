@@ -69,6 +69,9 @@ sealed interface OnHiring {
         val id: String,
     ) : OnHiring
 
+    /** Choose a project or workspace to make with the final press. */
+    data class Make(val value: PlaceToMake) : OnHiring
+
     /** They pick another one of the computers that can hire there. */
     data class Computer(
         /** The computer. */
@@ -216,6 +219,14 @@ data class PlaceRows(
     val showsComputer: Boolean,
     /** The computers that can hire there. With one alone there's nothing to pick. */
     val computers: List<ComputerToPick>,
+    /** The label for a named project that has not been made yet, such as “Garden (new)”. */
+    val newProject: Sentence?,
+    /** The label for a workspace that has not been made yet, such as “Harbour (new)”. */
+    val newWorkspace: Sentence?,
+    /** Words for the current registry step, when the form has one. */
+    val register: RegisterWords?,
+    /** What Hire will make when the form says “No project”, so the verification prompt isn't a surprise. */
+    val projectNote: Sentence?,
 )
 
 /** A computer that can hire into the chosen place. */
@@ -291,6 +302,24 @@ sealed interface Picks {
         /** The id of the workspace. */
         val id: String,
     ) : Picks
+
+    /** Place the caret in the field for a project or workspace name. */
+    data object Name : Picks
+
+    /** Choose a project or workspace to make with the final press. */
+    data class Make(val value: PlaceToMake) : Picks
+}
+
+/** A choice in the project or workspace picker that does not write anything yet. */
+sealed interface PlaceToMake {
+    /** Make a project called like the Fonso. */
+    data object LikeTheFonso : PlaceToMake
+
+    /** Make a project with this exact name. */
+    data class Project(val name: String) : PlaceToMake
+
+    /** Make a workspace with this exact name, together with the project. */
+    data class Workspace(val name: String) : PlaceToMake
 }
 
 /** A computer behind these lists. */

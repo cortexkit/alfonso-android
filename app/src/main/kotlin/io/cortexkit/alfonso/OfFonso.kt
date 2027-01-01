@@ -4,6 +4,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,7 +77,7 @@ private fun numbersOf(fonso: FonsoId) = Needs.OfFeature("numbers of ${fonso.text
 /** All of it for each tab, so that nothing is read anew when one turns into another. Only the feature of the tab in front is on top. */
 internal fun behindChatOf(page: Destination.Behind): List<Needs> {
     val (setup, context) = setupOf(page) to contextOf(page.fonso)
-    return listOf(numbersOf(page.fonso), journeyOf(page.fonso)) + if (page.place == Place.Context) listOf(setup, context) else listOf(context, setup)
+    return listOf(numbersOf(page.fonso), mailRowOf(page.fonso), journeyOf(page.fonso)) + if (page.place == Place.Context) listOf(setup, context) else listOf(context, setup)
 }
 
 @Composable
@@ -89,6 +90,10 @@ internal fun BehindChatOf(
                 SaysInFront(isTop && page.place == Place.Setup, journey?.number) { tellsJourney(Input.Journey(OnJourney.InFront(it))) }
                 val home by core.pages.home.collectAsStateWithLifecycle()
                 val computer = home?.rows?.find { it.fonso == page.fonso }?.on
+                val mail by core.pages.mail.collectAsStateWithLifecycle()
+                val seenRow = remember(setup?.opening) { open.keptWith(setupOf(page), ::MailRowSeen) as? MailRowSeen }
+                val newRow = mail?.takeIf { it.opening == open.openingOf(mailRowOf(page.fonso)) }?.page
+                SideEffect { if (newRow != null) seenRow?.row = newRow }
                 val clock = clock()
                 val zone = remember(clock) { zoneNow() }
                 // Told again when the person has come to another time zone. Also when the core has begun anew, which shows in the page's number: it was
@@ -109,6 +114,7 @@ internal fun BehindChatOf(
                             is ToBehind.Fonso -> navigator.open(Destination.Behind(it.fonso, Place.Team))
                             is ToBehind.Project -> navigator.open(Destination.Project(it.computer, it.project))
                             ToBehind.MadeOf -> navigator.open(Destination.MadeOf(page.fonso, Tab.Tools))
+                            ToBehind.Mail -> navigator.open(Destination.Mail(page.fonso))
                             ToBehind.Hire -> navigator.open(Destination.Hiring(OpenHiring.New(page.fonso)))
                             ToBehind.AddComputer -> navigator.open(Destination.AddComputer)
                         }
@@ -116,6 +122,7 @@ internal fun BehindChatOf(
                     computer = computer,
                     troubleActions = rememberCauseActions(navigator),
                     opensProgram = { key, program -> navigator.openProgram(ProgramPlace(key, program)) },
+                    mail = newRow ?: seenRow?.row,
                 )
             }
         }

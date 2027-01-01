@@ -526,6 +526,7 @@ impl Doing {
             self.is_asked_for_the_time(number, to, now);
         }
         self.act(Do::Order(Order::Change {
+            report_handoff: false,
             session: None,
             change: number,
             computer,
@@ -599,6 +600,7 @@ impl Doing {
         let number = self.next_change();
         self.taps.out.insert(number, Out::Ticket(ticket));
         self.act(Do::Order(Order::Change {
+            report_handoff: false,
             session: None,
             change: number,
             computer,
@@ -620,6 +622,7 @@ impl Doing {
         let change = self.next_change();
         self.taps.out.insert(change, Out::Chat(number));
         self.act(Do::Order(Order::Change {
+            report_handoff: false,
             session: None,
             change,
             computer,

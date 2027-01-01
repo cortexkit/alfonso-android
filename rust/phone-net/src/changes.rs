@@ -124,6 +124,7 @@ pub(crate) struct Ahead {
 /// A change on its way to the library.
 struct ToChange {
     required: Option<phone_core::SessionId>,
+    report_handoff: bool,
     number: ChangeNumber,
     sequence: Sequence,
     call: Call,
@@ -153,7 +154,7 @@ pub(crate) fn begin(
     sequence: Sequence,
     (call, piece): (Call, Option<FilePiece>),
     time: Millis,
-    required: Option<phone_core::SessionId>,
+    (required, report_handoff): (Option<phone_core::SessionId>, bool),
 ) {
     let begun = Instant::now();
     let (before, next, end) = match &sequence {
@@ -169,6 +170,7 @@ pub(crate) fn begin(
     };
     let change = ToChange {
         required,
+        report_handoff,
         number: pending.number,
         sequence,
         call,
@@ -208,7 +210,7 @@ impl ToChange {
             },
             took: since(self.begun),
         });
-        // The only report about it, and every way through `ends` leads here.
+        // Every way through `ends` leads to this terminal report.
         shared.outlet.tell(Report::ChangeEnded(self.number, end));
     }
 
@@ -331,6 +333,13 @@ impl ToChange {
             time,
         );
         let mut going = pin!(going);
+        if self.report_handoff {
+            // Report at the handoff, before polling can let the computer answer or send a notice.
+            // The first poll may only enqueue in the library; the phone must account for that.
+            shared
+                .outlet
+                .tell(Report::ChangeHandedOver(self.number, session.id));
+        }
         // With the first look at it, it has its place in the library's line. Only then may the next one come.
         let ended = poll_fn(|context| match going.as_mut().poll(context) {
             Poll::Ready(result) => Poll::Ready(Some(result)),

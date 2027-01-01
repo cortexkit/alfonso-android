@@ -5,7 +5,7 @@
 //! first one has said stands in the lists while the others are still read. What stands there, in which order and with which words is decided by
 //! [`new_fonso`], and what of it leads to a hire by [`places`].
 //!
-//! **Nothing here writes a hire down or sends it.** The form says what to hire, and the core has it from then on: `phone-changes` keeps
+//! **Nothing here writes a hire down or sends it.** The feature can send the project request first. The form says what to hire, and the core has it from then on: `phone-changes` keeps
 //! the request on the phone's storage, sends the same bytes again when an answer was lost, and says in the facts how each hire stands.
 //! So one press never hires two Fonsos, whatever becomes of this page.
 
@@ -38,6 +38,10 @@ use serde_json::{Value, json};
 
 use crate::faces::{FaceOf, faces_of, row};
 use crate::models::{self, Choice};
+
+mod register;
+use phone_hiring::{NewProject, NewWorkspace, RegisterRequest, RegisterStatus};
+pub use register::RegisterWords;
 
 type Orders = Vec<Order<OpenHiring, HiringPage>>;
 const PURPOSE: &str = "purpose";
@@ -95,6 +99,8 @@ pub enum OnHiring {
         /// The id of the workspace.
         id: Arc<str>,
     },
+    /// Choose a project or workspace to make with the final press.
+    Make(PlaceToMake),
     /// They pick another one of the computers that can hire there.
     Computer {
         /// The computer.
@@ -192,7 +198,7 @@ pub enum HiringAt {
         /// Identifies the purpose field while its form lives, even when the computer changes.
         purpose_form: String,
         /// The rows for its place.
-        place: PlaceRows,
+        place: Box<PlaceRows>,
         /// The list that is open over the form.
         picker: Option<Arc<PickerPage>>,
         /// The picture of the new creature.
@@ -220,6 +226,14 @@ pub struct PlaceRows {
     pub shows_computer: bool,
     /// The computers that can hire there. With one alone there's nothing to pick.
     pub computers: Vec<ComputerToPick>,
+    /// The label for a named project that has not been made yet, such as “Garden (new)”.
+    pub new_project: Option<Sentence>,
+    /// The label for a workspace that has not been made yet, such as “Harbour (new)”.
+    pub new_workspace: Option<Sentence>,
+    /// Words for the current registry step, when the form has one.
+    pub register: Option<RegisterWords>,
+    /// What Hire will make when the form says “No project”, so the verification prompt isn't a surprise.
+    pub project_note: Option<Sentence>,
 }
 
 /// A computer that can hire into the chosen place.
@@ -295,6 +309,21 @@ pub enum Picks {
         /// The id of the workspace.
         id: Arc<str>,
     },
+    /// Place the caret in the field for a project or workspace name.
+    Name,
+    /// Choose a project or workspace to make with the final press.
+    Make(PlaceToMake),
+}
+
+/// A choice in the project or workspace picker that does not write anything yet.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PlaceToMake {
+    /// Make a project called like the Fonso.
+    LikeTheFonso,
+    /// Make a project with this exact name.
+    Project(Arc<str>),
+    /// Make a workspace with this exact name, together with the project.
+    Workspace(Arc<str>),
 }
 
 /// A computer behind these lists.
@@ -366,6 +395,7 @@ enum What {
 enum Ordered {
     Reading(What, ComputerKey),
     Names,
+    Register(RegisterRequest),
 }
 
 #[derive(Debug)]
@@ -410,6 +440,8 @@ struct FormHere {
     form: Form,
     /// Where the person has begun, until it's known which place that is or they have picked one.
     begun_at: Option<FonsoId>,
+    /// The form can pick its first place once the computers answer, unless the person has already chosen a place.
+    unpicked: bool,
     /// The open list, and what is typed above it.
     picker: Option<(Picker, Arc<str>)>,
     creature: Option<Creature>,
@@ -426,6 +458,7 @@ struct FormHere {
     /// The hires that the person has pressed for since then. The form believes that each of them goes, so it has to hear how it stands
     /// also when that's the same as before.
     pressed: Vec<String>,
+    register: Option<Number>,
 }
 
 /// The rules of the open page, and what they needn't know: numbers, readings, the computers as the core has them, and pictures.
@@ -551,6 +584,7 @@ impl FormHere {
         Self {
             form,
             begun_at,
+            unpicked: false,
             picker: None,
             creature: None,
             has_picture: false,
@@ -560,6 +594,7 @@ impl FormHere {
             models_asked_at: None,
             told: None,
             pressed: Vec::new(),
+            register: None,
         }
     }
 }
@@ -688,6 +723,7 @@ impl Hiring {
         let operation = match &its {
             Ordered::Reading(what, _) => what.call().operation,
             Ordered::Names => "display.model_names",
+            Ordered::Register(_) => return Vec::new(),
         };
         let patience = self.patience.entry(operation).or_default();
         match &result {
@@ -701,6 +737,7 @@ impl Hiring {
                 self.names.heard(&result, now.steady);
                 return self.tells_of_the_models(facts, now);
             }
+            Ordered::Register(_) => return Vec::new(),
         };
         let is_it = |its: &Reading| matches!(its.state, State::Out(out) if out == number);
         if !self.readings.iter().any(&is_it) {
@@ -931,6 +968,9 @@ impl Hiring {
                     here.creature = Some(creature);
                     here.has_picture = false;
                     orders.extend(self.looks_at_the_picture(facts, now));
+                }
+                Action::Register(request) => {
+                    orders.extend(self.sends_register(request, facts, now))
                 }
                 Action::Hire(request) => {
                     here.pressed.push(request.key.clone());
@@ -1234,6 +1274,7 @@ impl Hiring {
         let its = match &place.kind {
             PlaceKind::Project { id, .. } => self.places.project(id).map(|its| &its.offers),
             PlaceKind::Workspace { id, .. } => self.places.workspace(id).map(|its| &its.offers),
+            PlaceKind::New { .. } => None,
         };
         its.map(Vec::as_slice).unwrap_or_default()
     }
@@ -1246,6 +1287,17 @@ impl Hiring {
         match here.form.at() {
             Where::Nowhere => None,
             Where::Workspace(its) => Some(its.clone()),
+            Where::Here(chosen)
+                if matches!(
+                    chosen.place.kind,
+                    PlaceKind::New {
+                        workspace: NewWorkspace::Missing | NewWorkspace::Named(_),
+                        ..
+                    }
+                ) =>
+            {
+                None
+            }
             Where::Here(chosen) => Some(match &chosen.place.workspace {
                 InWorkspace::Unknown => (self.offers_of(&chosen.place).first())
                     .map(|offer| offer.place.workspace.clone())
@@ -1258,14 +1310,18 @@ impl Hiring {
     /// The person has picked something. Everything they can pick was in what the computers have said, so what isn't there any more does
     /// nothing, and the list shows it.
     fn picks(&mut self, to: Option<Where>, facts: &Facts, now: Now) -> Orders {
+        if !self.can_choose_place() {
+            return Vec::new();
+        }
         let (At::Form(here), Some(to)) = (&mut self.at, to) else {
             return Vec::new();
         };
         here.begun_at = None;
+        here.unpicked = false;
         self.form_hears(Its::Place(to), facts, now)
     }
 
-    fn picks_a_workspace(&self, id: Option<&str>) -> Option<Where> {
+    fn picks_a_workspace(&self, id: Option<&str>, facts: &Facts) -> Option<Where> {
         let to = match id {
             None => InWorkspace::Nowhere,
             Some(id) => {
@@ -1282,6 +1338,20 @@ impl Hiring {
         // It's the one of the chosen project already. For the head of a workspace it's another choice: a project there.
         let is_there = matches!(here.form.at(), Where::Here(chosen) if !chosen.place.is_workspace())
             && self.workspace_now().is_some_and(|its| its.is(&to));
+        if !is_there
+            && let Some((project, _)) = self.new_place()
+            && let InWorkspace::In { id, name } = &to
+            && let Some(draft) = self.chooses_new(
+                project.clone(),
+                NewWorkspace::There {
+                    id: id.clone(),
+                    name: name.clone(),
+                },
+                facts,
+            )
+        {
+            return Some(draft);
+        }
         (!is_there).then_some(Where::Workspace(to))
     }
 
@@ -1290,6 +1360,11 @@ impl Hiring {
             return None;
         };
         let place = here.form.page().place.as_ref()?;
+        if let PlaceKind::New { project, workspace } = &place.kind {
+            let listed = self.register_computers(facts, workspace);
+            let computer = listed.into_iter().find(|its| its.key == *computer)?;
+            return Some(self.new_at(project.clone(), workspace.clone(), computer, facts));
+        }
         let mut offers = self.offers_of(place).iter();
         let offer = offers.find(|offer| offer.computer == *computer)?;
         let reports_to = here.form.page().reports_to.as_ref();
@@ -1335,7 +1410,19 @@ impl Hiring {
         let is_read = |its: &ComputerOfPlaces| its.read != ReadNow::NotYet;
         if self.computers_of_places(facts).iter().all(is_read) {
             // Nobody can be hired there. The workspace is still the right one to begin with.
-            let to = leads.and_then(|id| self.picks_a_workspace(Some(&id)));
+            if let Some(workspace) = leads.as_ref().and_then(|id| self.places.workspace(id))
+                && let Some(to) = self.chooses_new(
+                    NewProject::LikeTheFonso,
+                    NewWorkspace::There {
+                        id: workspace.id.clone(),
+                        name: workspace.name.clone(),
+                    },
+                    facts,
+                )
+            {
+                return self.picks(Some(to), facts, now);
+            }
+            let to = leads.and_then(|id| self.picks_a_workspace(Some(&id), facts));
             if to.is_some() {
                 return self.picks(to, facts, now);
             }
@@ -1376,22 +1463,66 @@ impl Hiring {
                 workspace: None,
                 shows_computer: false,
                 computers: Vec::new(),
+                new_project: None,
+                new_workspace: None,
+                register: None,
+                project_note: None,
             };
         };
         let place = here.form.page().place.as_ref();
         let now = here.form.computer();
         let offers = place.map(|place| self.offers_of(place)).unwrap_or_default();
-        PlaceRows {
-            can_change: self.can_pick(),
-            workspace: self.workspace_now(),
-            shows_computer: facts.computers.len() > 1 && place.is_some(),
-            computers: (offers.iter())
+        let computers = if let Some((_, workspace)) = self.new_place() {
+            self.register_computers(facts, workspace)
+                .into_iter()
+                .map(|its| ComputerToPick {
+                    key: its.key.clone(),
+                    name: its.name.clone(),
+                    is_chosen: Some(&its.key) == now,
+                })
+                .collect()
+        } else {
+            offers
+                .iter()
                 .map(|offer| ComputerToPick {
                     key: offer.computer.clone(),
                     name: offer.computer_name.clone(),
                     is_chosen: Some(&offer.computer) == now,
                 })
-                .collect(),
+                .collect()
+        };
+        let language = facts.language;
+        let new_project = self.new_place().and_then(|(project, _)| match project {
+            NewProject::Named(name) => new_fonso::Spot::NewProject {
+                name: name.to_string(),
+                folder: None,
+            }
+            .crumb(language),
+            NewProject::LikeTheFonso => None,
+        });
+        let new_workspace = self.new_place().and_then(|(_, workspace)| match workspace {
+            NewWorkspace::Named(name) => Some(
+                Space::New {
+                    name: name.to_string(),
+                }
+                .crumb(language),
+            ),
+            _ => None,
+        });
+        let project_note = matches!(self.new_place(), Some((NewProject::LikeTheFonso, _)))
+            && now
+                .and_then(|key| facts.computer_with_key(key))
+                .is_some_and(register::offers_register);
+        PlaceRows {
+            can_change: self.can_choose_place(),
+            workspace: self.workspace_now(),
+            shows_computer: facts.computers.len() > 1 && place.is_some(),
+            computers,
+            new_project,
+            new_workspace,
+            register: self.register_words(facts),
+            project_note: project_note
+                .then(|| new_fonso::own_project(here.form.page().name.text.as_str(), language)),
         }
     }
 
@@ -1402,27 +1533,48 @@ impl Hiring {
         };
         let (picker, typed) = here.picker.clone()?;
         let computers = self.computers_of_places(facts);
-        let lists = self.lists(&computers);
+        let can_make_workspace = !self
+            .register_computers(facts, &NewWorkspace::Missing)
+            .is_empty();
+        let lists = self.lists(&computers, can_make_workspace);
         let now = self.workspace_now();
-        let chosen = match &now {
-            Some(InWorkspace::In { id, name }) => Some(Space::Listed {
+        let is_new_workspace = matches!(self.new_place(), Some((_, NewWorkspace::Named(_))));
+        let chosen = match (&now, self.new_place()) {
+            (_, Some((_, NewWorkspace::Named(name)))) => Some(Space::New {
+                name: name.to_string(),
+            }),
+            (Some(InWorkspace::In { id, name }), _) => Some(Space::Listed {
                 id: id.clone(),
                 name: name.to_string(),
             }),
-            Some(InWorkspace::Nowhere) => Some(Space::Unassigned),
-            Some(InWorkspace::Unknown) | None => None,
+            (Some(InWorkspace::Nowhere), _) => Some(Space::Unassigned),
+            (Some(InWorkspace::Unknown) | None, _) => None,
         };
         let its_id = match &now {
             Some(InWorkspace::In { id, .. }) => Some(Arc::<str>::from(id.as_str())),
             _ => None,
         };
         let its = its_id.as_ref().and_then(|id| self.places.workspace(id));
-        // Projects and workspaces can't be made from a phone: the computers don't let it.
+        let can_make_project = match picker {
+            Picker::Workspace => can_make_workspace,
+            Picker::Project => !self
+                .register_computers(
+                    facts,
+                    &self
+                        .workspace_for_register()
+                        .unwrap_or(NewWorkspace::Missing),
+                )
+                .is_empty(),
+        };
         let abilities = Abilities {
             workspace_head: its.is_some_and(|its| !its.offers.is_empty()),
+            can_make_project,
+            can_make_workspace,
+            without_project: can_make_project,
             ..Abilities::default()
         };
         let step = match picker {
+            Picker::Project if is_new_workspace => Step::Project(chosen.clone()?),
             Picker::Project => Step::AnyProject { chosen },
             Picker::Workspace => Step::AnyWorkspace { chosen },
         };
@@ -1434,7 +1586,7 @@ impl Hiring {
         }
         let row = |row: new_fonso::Row| {
             let (picks, is_chosen, head) = match row.pick {
-                Pick::Project { id, .. } => {
+                Pick::Project { id, .. } if !is_new_workspace => {
                     let is_it = |place: &Place| matches!(&place.kind, PlaceKind::Project { id: one, .. } if *one == id);
                     let is_chosen = place.is_some_and(is_it);
                     let its = self.places.project(&id).and_then(|its| its.first());
@@ -1461,20 +1613,32 @@ impl Hiring {
                     is_head,
                     None,
                 ),
-                // Each of these makes something, and that isn't offered.
-                Pick::Space(Space::New { .. })
-                | Pick::NameWorkspace
-                | Pick::FromFolder
-                | Pick::NameProject
-                | Pick::WithoutFolder { .. }
-                | Pick::NoProject(_)
-                | Pick::AnotherComputer => return None,
+                Pick::Space(Space::New { name }) => {
+                    let is_it = matches!(self.new_place(), Some((_, NewWorkspace::Named(one))) if **one == name);
+                    (
+                        Picks::Make(PlaceToMake::Workspace(name.into())),
+                        is_it,
+                        None,
+                    )
+                }
+                Pick::NameWorkspace | Pick::NameProject => (Picks::Name, false, None),
+                Pick::WithoutFolder { name } => {
+                    let is_it = matches!(self.new_place(), Some((NewProject::Named(one), _)) if **one == name);
+                    (Picks::Make(PlaceToMake::Project(name.into())), is_it, None)
+                }
+                Pick::NoProject(_) => (
+                    Picks::Make(PlaceToMake::LikeTheFonso),
+                    matches!(self.new_place(), Some((NewProject::LikeTheFonso, _))),
+                    None,
+                ),
+                Pick::Project { .. } | Pick::FromFolder | Pick::AnotherComputer => return None,
             };
             let is_twin = |name: &str| names.get(name).is_some_and(|times| *times > 1);
             Some(PickerRow {
-                shows_detail: picker == Picker::Workspace
-                    || !typed.trim().is_empty()
-                    || is_twin(&sentences::text(&row.title).to_lowercase()),
+                shows_detail: !matches!(picks, Picks::Name)
+                    && (picker == Picker::Workspace
+                        || !typed.trim().is_empty()
+                        || is_twin(&sentences::text(&row.title).to_lowercase())),
                 title: row.title,
                 detail: row.detail,
                 is_chosen,
@@ -1482,7 +1646,10 @@ impl Hiring {
                 head,
             })
         };
-        let sections = rows(&lists, abilities, &step, &typed, facts.language).into_iter();
+        let mut sections = rows(&lists, abilities, &step, &typed, facts.language);
+        if typed.trim().is_empty() {
+            sections.sort_by_key(|section| section.kind != new_fonso::SectionKind::New);
+        }
         let above = above(&lists, abilities, &step, facts.language);
         Some(PickerPage {
             picker,
@@ -1490,8 +1657,11 @@ impl Hiring {
             hint: above.search,
             line: above.line,
             sections: sections
+                .into_iter()
                 .map(|section| PickerSection {
-                    title: section.title,
+                    title: section
+                        .title
+                        .filter(|_| section.kind != new_fonso::SectionKind::New),
                     rows: section.rows.into_iter().filter_map(row).collect(),
                 })
                 .filter(|section| !section.rows.is_empty())
@@ -1502,7 +1672,7 @@ impl Hiring {
 
     /// What is known, as [`new_fonso`] takes it. A computer that says nothing has a line of its own below the list, so the list only counts as
     /// read or unread when nobody has said anything.
-    fn lists(&self, computers: &[ComputerOfPlaces]) -> Lists {
+    fn lists(&self, computers: &[ComputerOfPlaces], can_make_workspace: bool) -> Lists {
         let asked = || computers.iter().filter(|its| !its.cannot_hire);
         let is_reading = asked().any(|its| its.read == ReadNow::NotYet);
         let has_failed = asked().any(|its| its.read == ReadNow::NotRead);
@@ -1572,7 +1742,12 @@ impl Hiring {
             fonsos: None,
             known_by: Vec::new(),
         };
-        let workspaces = listed.chain([unassigned]).collect();
+        let show_unassigned = !can_make_workspace
+            || (!self.places.workspaces.is_empty()
+                && counts.get(&None).is_some_and(|count| *count > 0));
+        let workspaces = listed
+            .chain(show_unassigned.then_some(unassigned))
+            .collect();
         Lists {
             workspaces: list(workspaces, is_empty, is_reading, has_failed),
             projects: list(projects, is_empty, is_reading, has_failed),
@@ -1671,7 +1846,11 @@ impl Hiring {
         match open {
             OpenHiring::New(begun_at) => {
                 let opening = self.opening(Where::Nowhere, facts);
-                self.opens_a_form(opening, begun_at, facts, now)
+                let orders = self.opens_a_form(opening, begun_at, facts, now);
+                if let At::Form(here) = &mut self.at {
+                    here.unpicked = true;
+                }
+                orders
             }
             OpenHiring::ChangeFirst { computer, question } => {
                 self.at = At::Question {
@@ -1711,6 +1890,7 @@ impl Hiring {
     }
 
     fn is_left(&mut self) -> Orders {
+        let register = self.withdraws_register();
         self.page = None;
         self.models_wake = None;
         self.at = At::Nowhere;
@@ -1719,6 +1899,7 @@ impl Hiring {
         (self.places, self.places_are_of) = (Places::default(), None);
         self.names.lets_go();
         let mut orders = self.drops_all_readings();
+        orders.extend(register);
         orders.extend(self.numbers.take_its(&Ordered::Names).map(Order::Forget));
         self.since.clear();
         orders
@@ -1739,6 +1920,7 @@ impl Hiring {
         self.looks_at_the_places(facts);
         orders.extend(self.opens_the_proposal(facts, now));
         orders.extend(self.begins_there(facts, now));
+        orders.extend(self.defaults_to_a_new_project(facts, now));
         orders.extend(self.renews_the_place(facts, now));
         orders.extend(self.looks_at_the_picture(facts, now));
         orders.extend(self.looks_at_the_hires(facts, now));
@@ -1795,6 +1977,9 @@ impl Hiring {
                     // Also a new form has to wait: a hire with the same words can have been sent before the app was started.
                     form.can = Err(NotYet::Checking);
                 }
+                if form.can.is_ok() && !self.can_send_register(facts) {
+                    form.can = Err(NotYet::PlaceMissing);
+                }
                 for head in askers_in(&mut form) {
                     head.face = facts.face(&row(&head.fonso));
                     fonsos.push(head.fonso.clone());
@@ -1808,7 +1993,11 @@ impl Hiring {
                 if !here.form.purpose_is_done() {
                     let speaker = computer
                         .as_ref()
-                        .filter(|_| form.hire.is_none() && !here.form.purpose_is_too_long())
+                        .filter(|_| {
+                            form.hire.is_none()
+                                && self.can_edit_place()
+                                && !here.form.purpose_is_too_long()
+                        })
                         .and_then(|key| {
                             let computer = facts.computer_with_key(key)?;
                             let fonso = here.form.dictation_head().or_else(|| {
@@ -1843,7 +2032,7 @@ impl Hiring {
                 HiringAt::Form {
                     form: Arc::new(form),
                     purpose_form,
-                    place: self.place_rows(facts),
+                    place: Box::new(self.place_rows(facts)),
                     picker,
                     creature: (portraits.first())
                         .map(|its| facts.face(its))
@@ -1902,7 +2091,7 @@ impl Hiring {
     fn input(&mut self, did: OnHiring, facts: &Facts, now: Now) -> Orders {
         let its = match did {
             OnHiring::Look(picker) => {
-                if !self.can_pick() {
+                if !self.can_choose_place() && picker.is_some() {
                     return Vec::new();
                 }
                 if let At::Form(here) = &mut self.at {
@@ -1922,14 +2111,18 @@ impl Hiring {
                 return Vec::new();
             }
             OnHiring::Project { id } => {
+                if matches!(self.new_place(), Some((_, NewWorkspace::Named(_)))) {
+                    return Vec::new();
+                }
                 let its = self.places.project(&id).and_then(|its| its.offers.first());
                 let to = its.map(|offer| self.chosen(offer, None, facts));
                 return self.picks(to, facts, now);
             }
             OnHiring::Workspace { id } => {
-                let to = self.picks_a_workspace(id.as_deref());
+                let to = self.picks_a_workspace(id.as_deref(), facts);
                 return self.picks(to, facts, now);
             }
+            OnHiring::Make(choice) => return self.picks_something_new(choice, facts, now),
             OnHiring::WorkspaceHead { id } => {
                 let its = self
                     .places
@@ -1957,9 +2150,12 @@ impl Hiring {
             OnHiring::Runner { id: harness } => Its::Runner(harness),
             OnHiring::Model { provider, model } => Its::Model { provider, model },
             OnHiring::Another => Its::Another(self.random.bytes()),
-            OnHiring::Hire { .. } if facts.hires.is_none() => return Vec::new(),
+            OnHiring::Hire { .. } if facts.hires.is_none() || !self.can_send_register(facts) => {
+                return Vec::new();
+            }
             OnHiring::Hire { page } => Its::Hire { page },
-            OnHiring::TryAgain => Its::TryAgain,
+            OnHiring::TryAgain if self.can_send_register(facts) => Its::TryAgain,
+            OnHiring::TryAgain => return Vec::new(),
             OnHiring::Back => Its::Back,
             OnHiring::Seen => Its::Seen,
             OnHiring::TryAgainOf { key } => {
@@ -1988,6 +2184,7 @@ fn heads_of(place: &Place) -> &[Asker] {
     match &place.kind {
         PlaceKind::Project { head, .. } => head.as_slice(),
         PlaceKind::Workspace { heads, .. } => heads,
+        PlaceKind::New { .. } => &[],
     }
 }
 
@@ -2002,7 +2199,7 @@ fn askers_in(form: &mut FormPage) -> impl Iterator<Item = &mut Asker> {
     let place = match form.place.as_mut().map(|place| &mut place.kind) {
         Some(PlaceKind::Project { head, .. }) => head.as_mut_slice(),
         Some(PlaceKind::Workspace { heads, .. }) => &mut heads[..],
-        None => &mut [],
+        Some(PlaceKind::New { .. }) | None => &mut [],
     };
     let heads = form.reports_to.iter_mut().flat_map(|its| &mut its.heads);
     place.iter_mut().chain(heads)
@@ -2011,7 +2208,8 @@ fn askers_in(form: &mut FormPage) -> impl Iterator<Item = &mut Asker> {
 impl Feature for Hiring {
     const NAME: &'static str = "hiring";
     // The core sends the hires itself, see the head of this file.
-    const CHANGES: &'static [(&'static str, &'static str)] = &[];
+    const CHANGES: &'static [(&'static str, &'static str)] =
+        &[(RegisterRequest::SERVICE, RegisterRequest::OPERATION)];
     // An old list of projects would lead to computers that are away, and the form is kept by Android.
     const KEEPS: usize = 0;
     type Open = OpenHiring;
@@ -2056,13 +2254,15 @@ impl Feature for Hiring {
         }
         match event {
             Event::Opened(number, open) => {
+                orders.extend(self.withdraws_register());
                 self.page = Some(number);
                 (self.shown, self.portraits) = (None, Vec::new());
                 self.speech.clear();
                 self.was_in_front = facts.in_front;
                 orders.extend(self.opens(open, facts, now));
             }
-            Event::Closed(_) => orders.extend(self.is_left()),
+            Event::Closed(number) if self.page == Some(number) => orders.extend(self.is_left()),
+            Event::Closed(_) => {}
             Event::Input(_, did) => orders.extend(self.input(did, facts, now)),
             Event::Said(page, name, said) => {
                 if self.page == Some(page)
@@ -2076,11 +2276,13 @@ impl Feature for Hiring {
             Event::Answered(number, result) => {
                 orders.extend(self.answered(number, result, facts, now));
             }
+            Event::Tapped(number, end) => {
+                orders.extend(self.heard_register(number, end, facts, now))
+            }
             Event::Wakes => self.names.looks_at_the_time(now.steady),
             // What the person types here is no secret, and the core has every hire that was pressed.
             Event::Facts
             | Event::Locked
-            | Event::Tapped(..)
             | Event::WatchStands(_)
             | Event::Frame(..)
             | Event::WatchEnded(..)
@@ -2088,6 +2290,8 @@ impl Feature for Hiring {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Found(..)
             | Event::Fetched(..) => {}

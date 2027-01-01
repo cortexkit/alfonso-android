@@ -107,7 +107,7 @@ fn short(places: &Places) -> Vec<String> {
             .first()
             .map_or(0, |offer| match &offer.place.kind {
                 PlaceKind::Workspace { heads, .. } => heads.len(),
-                PlaceKind::Project { .. } => panic!("a workspace"),
+                PlaceKind::Project { .. } | PlaceKind::New { .. } => panic!("a workspace"),
             });
         format!("{} beside {heads} on {}", its.name, on(&its.offers))
     });

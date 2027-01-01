@@ -110,7 +110,8 @@ internal fun PageScope.approval(
         // What an automation may do, or what its update changes, stands above its facts then.
         val isSaidAbove = what.source != null && (what.comparison != null || what.capabilities.isNotEmpty())
         val open = if (isSaidAbove) emptyList() else facts
-        if (what.target != null || open.isNotEmpty()) item("about") { About(what.target, open) }
+        val target = what.target?.takeIf { it.label.isSeen && !it.isNamed }
+        if (target != null || open.isNotEmpty()) item("about") { About(target, open) }
         what.command?.reason?.takeIf { it.isSeen }?.let { reason -> item("reason") { InTheirWords(words.details.inTheirWords?.let { say(it) }, reason.cardWords()) } }
         what.note?.takeIf { note -> facts.none { it.value.text == note.text } }?.let { note -> item("note") { InTheirWords(words.details.inTheirWords?.let { say(it) }, note.cardWords()) } }
         toRead(page, text, lines, taps, words)
@@ -247,7 +248,7 @@ internal fun InTheirWords(whose: Words?, text: Words) = Card {
 /** What a request is about, with every fact of the card. */
 @Composable
 private fun About(target: Target?, facts: List<Fact>) = RowsCard {
-    target?.takeIf { it.label.isSeen }?.let { target ->
+    if (target != null) {
         Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { FactLine(signOf(target.kind), target.label.cardWords(::wordsOf), Tone.Ink) }
     }
     for (fact in facts) Line(fact.label.cardWords(), fact.value.cardWords(::wordsOf))

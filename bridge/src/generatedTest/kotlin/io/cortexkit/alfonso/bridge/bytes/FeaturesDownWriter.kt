@@ -115,6 +115,7 @@ import io.cortexkit.alfonso.bridge.features.PickerRow as PickerRowOfFeatures
 import io.cortexkit.alfonso.bridge.features.PickerSection as PickerSectionOfFeatures
 import io.cortexkit.alfonso.bridge.features.Picks as PicksOfFeatures
 import io.cortexkit.alfonso.bridge.features.PlaceRows as PlaceRowsOfFeatures
+import io.cortexkit.alfonso.bridge.features.PlaceToMake as PlaceToMakeOfFeatures
 import io.cortexkit.alfonso.bridge.features.PluginTopic as PluginTopicOfFeatures
 import io.cortexkit.alfonso.bridge.features.ProfilePage as ProfilePageOfFeatures
 import io.cortexkit.alfonso.bridge.features.ProgramsPage as ProgramsPageOfFeatures
@@ -127,6 +128,7 @@ import io.cortexkit.alfonso.bridge.features.ReachAt as ReachAtOfFeatures
 import io.cortexkit.alfonso.bridge.features.ReachPage as ReachPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RecoveryPage as RecoveryPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RefusedMessage as RefusedMessageOfFeatures
+import io.cortexkit.alfonso.bridge.features.RegisterWords as RegisterWordsOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestoreCause as RestoreCauseOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestoreChecklist as RestoreChecklistOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestoreNotice as RestoreNoticeOfFeatures
@@ -290,6 +292,8 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesPickerSection as FlatInFeature
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPicks as FlatInFeaturesPicks
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPicksVariant as FlatInFeaturesPicksVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceRows as FlatInFeaturesPlaceRows
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMake as FlatInFeaturesPlaceToMake
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMakeVariant as FlatInFeaturesPlaceToMakeVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPluginTopic as FlatInFeaturesPluginTopic
 import io.cortexkit.alfonso.bridge.flat.InFeaturesProfilePage as FlatInFeaturesProfilePage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesProgramsPage as FlatInFeaturesProgramsPage
@@ -305,6 +309,8 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesReachPage as FlatInFeaturesRea
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPage as FlatInFeaturesRecoveryPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPageVariant as FlatInFeaturesRecoveryPageVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRefusedMessage as FlatInFeaturesRefusedMessage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRegisterWords as FlatInFeaturesRegisterWords
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRegisterWordsVariant as FlatInFeaturesRegisterWordsVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreCause as FlatInFeaturesRestoreCause
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreChecklist as FlatInFeaturesRestoreChecklist
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreNotice as FlatInFeaturesRestoreNotice
@@ -1259,11 +1265,19 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
     fun inFeaturesPlaceRows(from: PlaceRowsOfFeatures): Int {
         val workspace = from.workspace?.let { all.hiring.inHiringInWorkspace(it) } ?: 0
         val computers = places(from.computers) { inFeaturesComputerToPick(it) }
+        val newProject = from.newProject?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val newWorkspace = from.newWorkspace?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val register = from.register?.let { inFeaturesRegisterWords(it) } ?: 0
+        val projectNote = from.projectNote?.let { all.sentences.inSentencesSentence(it) } ?: 0
         FlatInFeaturesPlaceRows.startInFeaturesPlaceRows(to)
         FlatInFeaturesPlaceRows.addCanChange(to, from.canChange)
         FlatInFeaturesPlaceRows.addWorkspace(to, workspace)
         FlatInFeaturesPlaceRows.addShowsComputer(to, from.showsComputer)
         FlatInFeaturesPlaceRows.addComputers(to, computers)
+        FlatInFeaturesPlaceRows.addNewProject(to, newProject)
+        FlatInFeaturesPlaceRows.addNewWorkspace(to, newWorkspace)
+        FlatInFeaturesPlaceRows.addRegister(to, register)
+        FlatInFeaturesPlaceRows.addProjectNote(to, projectNote)
         return FlatInFeaturesPlaceRows.endInFeaturesPlaceRows(to)
     }
 
@@ -1275,6 +1289,65 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesComputerToPick.addName(to, name)
         FlatInFeaturesComputerToPick.addIsChosen(to, from.isChosen)
         return FlatInFeaturesComputerToPick.endInFeaturesComputerToPick(to)
+    }
+
+    fun inFeaturesRegisterWords(from: RegisterWordsOfFeatures): Int = when (from) {
+        is RegisterWordsOfFeatures.Making -> {
+            val sentence = all.sentences.inSentencesSentence(from.sentence)
+            FlatInFeaturesRegisterWords.startInFeaturesRegisterWords(to)
+            FlatInFeaturesRegisterWords.addVariant(to, FlatInFeaturesRegisterWordsVariant.Making)
+            FlatInFeaturesRegisterWords.addSentence(to, sentence)
+            FlatInFeaturesRegisterWords.endInFeaturesRegisterWords(to)
+        }
+        is RegisterWordsOfFeatures.TryAgain -> {
+            val sentence = all.sentences.inSentencesSentence(from.sentence)
+            FlatInFeaturesRegisterWords.startInFeaturesRegisterWords(to)
+            FlatInFeaturesRegisterWords.addVariant(to, FlatInFeaturesRegisterWordsVariant.TryAgain)
+            FlatInFeaturesRegisterWords.addSentence(to, sentence)
+            FlatInFeaturesRegisterWords.endInFeaturesRegisterWords(to)
+        }
+        is RegisterWordsOfFeatures.AtProject -> {
+            val sentence = all.sentences.inSentencesSentence(from.sentence)
+            FlatInFeaturesRegisterWords.startInFeaturesRegisterWords(to)
+            FlatInFeaturesRegisterWords.addVariant(to, FlatInFeaturesRegisterWordsVariant.AtProject)
+            FlatInFeaturesRegisterWords.addSentence(to, sentence)
+            FlatInFeaturesRegisterWords.endInFeaturesRegisterWords(to)
+        }
+        is RegisterWordsOfFeatures.AtWorkspace -> {
+            val sentence = all.sentences.inSentencesSentence(from.sentence)
+            FlatInFeaturesRegisterWords.startInFeaturesRegisterWords(to)
+            FlatInFeaturesRegisterWords.addVariant(to, FlatInFeaturesRegisterWordsVariant.AtWorkspace)
+            FlatInFeaturesRegisterWords.addSentence(to, sentence)
+            FlatInFeaturesRegisterWords.endInFeaturesRegisterWords(to)
+        }
+        is RegisterWordsOfFeatures.NotVerified -> {
+            val sentence = all.sentences.inSentencesSentence(from.sentence)
+            FlatInFeaturesRegisterWords.startInFeaturesRegisterWords(to)
+            FlatInFeaturesRegisterWords.addVariant(to, FlatInFeaturesRegisterWordsVariant.NotVerified)
+            FlatInFeaturesRegisterWords.addSentence(to, sentence)
+            FlatInFeaturesRegisterWords.endInFeaturesRegisterWords(to)
+        }
+        RegisterWordsOfFeatures.NotSent -> {
+            FlatInFeaturesRegisterWords.startInFeaturesRegisterWords(to)
+            FlatInFeaturesRegisterWords.addVariant(to, FlatInFeaturesRegisterWordsVariant.NotSent)
+            FlatInFeaturesRegisterWords.endInFeaturesRegisterWords(to)
+        }
+        is RegisterWordsOfFeatures.Refused -> {
+            val code = text(from.code)
+            val trouble = from.trouble?.let { all.causes.inCausesTrouble(it) } ?: 0
+            FlatInFeaturesRegisterWords.startInFeaturesRegisterWords(to)
+            FlatInFeaturesRegisterWords.addVariant(to, FlatInFeaturesRegisterWordsVariant.Refused)
+            FlatInFeaturesRegisterWords.addCode(to, code)
+            FlatInFeaturesRegisterWords.addTrouble(to, trouble)
+            FlatInFeaturesRegisterWords.endInFeaturesRegisterWords(to)
+        }
+        is RegisterWordsOfFeatures.Made -> {
+            val sentence = all.sentences.inSentencesSentence(from.sentence)
+            FlatInFeaturesRegisterWords.startInFeaturesRegisterWords(to)
+            FlatInFeaturesRegisterWords.addVariant(to, FlatInFeaturesRegisterWordsVariant.Made)
+            FlatInFeaturesRegisterWords.addSentence(to, sentence)
+            FlatInFeaturesRegisterWords.endInFeaturesRegisterWords(to)
+        }
     }
 
     fun inFeaturesPickerPage(from: PickerPageOfFeatures): Int {
@@ -1338,6 +1411,40 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInFeaturesPicks.addVariant(to, FlatInFeaturesPicksVariant.WorkspaceHead)
             FlatInFeaturesPicks.addId(to, id)
             FlatInFeaturesPicks.endInFeaturesPicks(to)
+        }
+        PicksOfFeatures.Name -> {
+            FlatInFeaturesPicks.startInFeaturesPicks(to)
+            FlatInFeaturesPicks.addVariant(to, FlatInFeaturesPicksVariant.Name)
+            FlatInFeaturesPicks.endInFeaturesPicks(to)
+        }
+        is PicksOfFeatures.Make -> {
+            val value = inFeaturesPlaceToMake(from.value)
+            FlatInFeaturesPicks.startInFeaturesPicks(to)
+            FlatInFeaturesPicks.addVariant(to, FlatInFeaturesPicksVariant.Make)
+            FlatInFeaturesPicks.addValue(to, value)
+            FlatInFeaturesPicks.endInFeaturesPicks(to)
+        }
+    }
+
+    fun inFeaturesPlaceToMake(from: PlaceToMakeOfFeatures): Int = when (from) {
+        PlaceToMakeOfFeatures.LikeTheFonso -> {
+            FlatInFeaturesPlaceToMake.startInFeaturesPlaceToMake(to)
+            FlatInFeaturesPlaceToMake.addVariant(to, FlatInFeaturesPlaceToMakeVariant.LikeTheFonso)
+            FlatInFeaturesPlaceToMake.endInFeaturesPlaceToMake(to)
+        }
+        is PlaceToMakeOfFeatures.Project -> {
+            val name = text(from.name)
+            FlatInFeaturesPlaceToMake.startInFeaturesPlaceToMake(to)
+            FlatInFeaturesPlaceToMake.addVariant(to, FlatInFeaturesPlaceToMakeVariant.Project)
+            FlatInFeaturesPlaceToMake.addName(to, name)
+            FlatInFeaturesPlaceToMake.endInFeaturesPlaceToMake(to)
+        }
+        is PlaceToMakeOfFeatures.Workspace -> {
+            val name = text(from.name)
+            FlatInFeaturesPlaceToMake.startInFeaturesPlaceToMake(to)
+            FlatInFeaturesPlaceToMake.addVariant(to, FlatInFeaturesPlaceToMakeVariant.Workspace)
+            FlatInFeaturesPlaceToMake.addName(to, name)
+            FlatInFeaturesPlaceToMake.endInFeaturesPlaceToMake(to)
         }
     }
 

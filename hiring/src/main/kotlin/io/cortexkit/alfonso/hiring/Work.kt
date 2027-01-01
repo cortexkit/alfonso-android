@@ -14,11 +14,14 @@ import io.cortexkit.alfonso.bridge.features.FaceOf
 import io.cortexkit.alfonso.bridge.features.HireOf
 import io.cortexkit.alfonso.bridge.features.HiringAt
 import io.cortexkit.alfonso.bridge.features.OnHiring
+import io.cortexkit.alfonso.bridge.features.RegisterWords
 import io.cortexkit.alfonso.bridge.hiring.Field
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.ui.DiscardChanges
 import io.cortexkit.alfonso.ui.SpokenFields
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.words.HiringWords
+import io.cortexkit.alfonso.words.Means
 
 /** The result lies over the same form so closing a refusal doesn't reset its fields or scroll. */
 @Composable
@@ -28,6 +31,7 @@ fun HiringWork(
     handlesBack: HiringBack? = null,
     opensProgram: (ComputerKey, Program) -> Unit = { _, _ -> },
     speaks: SpokenFields<Field>? = null,
+    check: Means? = null,
 ) {
     val form = page.form
     // Typing alone needn't produce a new page. A new field number means the form sent a replacement for the text.
@@ -64,7 +68,8 @@ fun HiringWork(
         val changed = name != firstName || changedPurpose || purpose != firstPurpose || anotherCreature ||
             firstPersona?.let { it != persona } == true || firstHead?.let { it != head } == true ||
             firstRunner?.let { it != runner } == true || firstModel?.let { it[0] == runner && it != runtime } == true
-        if (form.hire == null && changed) asksToLeave = true else closes()
+        val register = page.place.register
+        if (form.hire == null && register !is RegisterWords.Making && register !is RegisterWords.TryAgain && changed) asksToLeave = true else closes()
     }
     if (showsResult && form.hire == null) handlesBack?.Listens(leaves)
     HiringForm(page, number, hires, faces, { what ->
@@ -84,9 +89,10 @@ fun HiringWork(
             else -> Unit
         }
         does(what)
-    }, leaves, refusedName, opensPersona, opensProgram, opensHire = { openHire = it }, speaks = speaks)
+    }, leaves, refusedName, opensPersona, opensProgram, opensHire = { openHire = it }, speaks = speaks, check = check)
     val result = form.hire
-    if (showsResult && result != null) HiringResult(result, form.computer, does, openChat, closes) {
+    val projectMade = (page.place.register as? RegisterWords.Made)?.let { say(it.sentence) }
+    if (showsResult && result != null) HiringResult(result, form.computer, does, openChat, closes, projectMade) {
         if (HiringWords.nameWasTaken(result)) refusedName = form.name.text.text
         does(OnHiring.Back)
     }

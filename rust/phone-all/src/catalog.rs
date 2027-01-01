@@ -228,6 +228,7 @@ impl Turn<'_> {
             number,
             computer,
             change: Change::Call {
+                expects: &[],
                 call,
                 // The computer asks the person before each of them, and it has one such question open at a time.
                 lane: Lane::InTurn("asks-the-person".to_owned()),
@@ -1182,6 +1183,8 @@ impl Feature for Catalog {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Said(..) => {}
         }

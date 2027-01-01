@@ -819,6 +819,7 @@ impl<T: Toy> World<T> {
             on_top: on_top.map(|page| page.number),
             has_network: true,
             is_asked_elsewhere: self.is_asked_elsewhere,
+            is_presence_check_busy: self.is_asked_elsewhere,
             portraits: self.portraits.clone().into(),
             own_device: Some("device-1".into()),
             new_creature: Facts::default().new_creature,

@@ -616,6 +616,7 @@ fn a_change_confirmed_in_an_old_session_does_not_leave_on_the_new_one() {
     for (n, session, end) in [(1, at.session, not_sent), (2, current, done())] {
         let change = phone_core::ChangeNumber(n);
         scene.order(Order::Change {
+            report_handoff: true,
             change,
             session: Some(session),
             computer: at.key.clone(),
@@ -624,6 +625,9 @@ fn a_change_confirmed_in_an_old_session_does_not_leave_on_the_new_one() {
             piece: None,
             time: LONG,
         });
+        if session == current {
+            assert_eq!(scene.next(), Report::ChangeHandedOver(change, current));
+        }
         assert_eq!(scene.next(), Report::ChangeEnded(change, end));
     }
     assert_eq!(calls_in(&at.computer.log()).len(), 1);

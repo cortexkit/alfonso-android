@@ -20,7 +20,7 @@ import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.R
 
 @Composable
-internal fun HiringPlace(place: Destination.Hiring, isTop: Boolean, core: Core, navigator: Navigator, open: OpenPages) {
+internal fun HiringPlace(place: Destination.Hiring, isTop: Boolean, core: Core, navigator: Navigator, open: OpenPages, says: AndroidSays) {
     val closes: () -> Unit = { navigator.back() }
     AtFeature(core, open, hiringOf(place), core.pages.hiring) { page, send ->
         val does: (OnHiring) -> Unit = { send(Input.Hiring(it)) }
@@ -35,7 +35,7 @@ internal fun HiringPlace(place: Destination.Hiring, isTop: Boolean, core: Core, 
                 }
                 HiringWork(
                     at, page.number, facts.hires, facts.faces, does, navigator::showChat, closes, showsResult = isTop, opensPersona,
-                    handlesBack = FormBack, opensProgram = { its, program -> navigator.openProgram(ProgramPlace(its, program)) }, speaks = speaks,
+                    handlesBack = FormBack, opensProgram = { its, program -> navigator.openProgram(ProgramPlace(its, program)) }, speaks = speaks, check = says.means,
                 )
             }
             is HiringAt.Proposal -> HiringProposal(at.proposal, closes)

@@ -17923,6 +17923,7 @@ pub(crate) fn make_in_approval_target(random: &mut Random) -> phone_approval::Ta
         kind: random.text(),
         label: make_in_approval_card_text(random),
         id: random.maybe(|random| random.text()),
+        is_named: random.yes(),
     }
 }
 
@@ -17931,6 +17932,7 @@ pub(crate) fn text_in_approval_target(out: &mut String, from: &phone_approval::T
         kind: its_kind,
         label: its_label,
         id: its_id,
+        is_named: its_is_named,
     } = from;
     out.push_str("Target(");
     out.push_str("kind=");
@@ -17944,6 +17946,8 @@ pub(crate) fn text_in_approval_target(out: &mut String, from: &phone_approval::T
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", isNamed=");
+    let _ = write!(out, "{}", its_is_named);
     out.push(')');
 }
 
@@ -55299,7 +55303,7 @@ pub(crate) fn make_in_features_hiring_at(random: &mut Random) -> phone_all::Hiri
         _ => phone_all::HiringAt::Form {
             form: (make_in_hiring_form_page(random)).into(),
             purpose_form: random.text(),
-            place: make_in_features_place_rows(random),
+            place: (make_in_features_place_rows(random)).into(),
             picker: random.maybe(|random| (make_in_features_picker_page(random)).into()),
             creature: make_face(random),
             models: make_in_features_read_now(random),
@@ -55335,7 +55339,7 @@ pub(crate) fn text_in_features_hiring_at(out: &mut String, from: &phone_all::Hir
             out.push_str(", purposeForm=");
             out.push_str(its_purpose_form);
             out.push_str(", place=");
-            text_in_features_place_rows(out, its_place);
+            text_in_features_place_rows(out, (&**its_place));
             out.push_str(", picker=");
             match its_picker {
                 Some(it) => {
@@ -55499,6 +55503,7 @@ pub(crate) fn make_in_hiring_form_page(random: &mut Random) -> phone_hiring::For
             Err(make_in_hiring_not_yet(random))
         },
         hire: random.maybe(|random| make_in_hiring_hire_page(random)),
+        register: None,
     }
 }
 
@@ -55529,6 +55534,7 @@ pub(crate) fn text_in_hiring_form_page(out: &mut String, from: &phone_hiring::Fo
         is_proposed: its_is_proposed,
         can: its_can,
         hire: its_hire,
+        ..
     } = from;
     out.push_str("FormPage(");
     out.push_str("number=");
@@ -55691,14 +55697,18 @@ pub(crate) fn text_in_hiring_place(out: &mut String, from: &phone_hiring::Place)
 }
 
 pub(crate) fn make_in_hiring_place_kind(random: &mut Random) -> phone_hiring::PlaceKind {
-    match random.variant("phone_hiring::PlaceKind", 2) {
+    match random.variant("phone_hiring::PlaceKind", 3) {
         0 => phone_hiring::PlaceKind::Project {
             id: random.text(),
             head: random.maybe(|random| make_asker(random)),
         },
-        _ => phone_hiring::PlaceKind::Workspace {
+        1 => phone_hiring::PlaceKind::Workspace {
             id: random.text(),
             heads: random.some(|random| make_asker(random)),
+        },
+        _ => phone_hiring::PlaceKind::New {
+            project: make_in_hiring_new_project(random),
+            workspace: make_in_hiring_new_workspace(random),
         },
     }
 }
@@ -55732,6 +55742,74 @@ pub(crate) fn text_in_hiring_place_kind(out: &mut String, from: &phone_hiring::P
             crate::examples::list(out, its_heads.iter(), |out, it| {
                 text_asker(out, it);
             });
+            out.push(')');
+        }
+        phone_hiring::PlaceKind::New {
+            project: its_project,
+            workspace: its_workspace,
+        } => {
+            out.push_str("New(");
+            out.push_str("project=");
+            text_in_hiring_new_project(out, its_project);
+            out.push_str(", workspace=");
+            text_in_hiring_new_workspace(out, its_workspace);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_hiring_new_project(random: &mut Random) -> phone_hiring::NewProject {
+    match random.variant("phone_hiring::NewProject", 2) {
+        0 => phone_hiring::NewProject::Named(random.text()),
+        _ => phone_hiring::NewProject::LikeTheFonso,
+    }
+}
+
+pub(crate) fn text_in_hiring_new_project(out: &mut String, from: &phone_hiring::NewProject) {
+    match from {
+        phone_hiring::NewProject::Named(its_name) => {
+            out.push_str("Named(");
+            out.push_str("name=");
+            out.push_str(its_name);
+            out.push(')');
+        }
+        phone_hiring::NewProject::LikeTheFonso => {
+            out.push_str("LikeTheFonso");
+        }
+    }
+}
+
+pub(crate) fn make_in_hiring_new_workspace(random: &mut Random) -> phone_hiring::NewWorkspace {
+    match random.variant("phone_hiring::NewWorkspace", 3) {
+        0 => phone_hiring::NewWorkspace::Missing,
+        1 => phone_hiring::NewWorkspace::There {
+            id: random.text(),
+            name: random.text(),
+        },
+        _ => phone_hiring::NewWorkspace::Named(random.text()),
+    }
+}
+
+pub(crate) fn text_in_hiring_new_workspace(out: &mut String, from: &phone_hiring::NewWorkspace) {
+    match from {
+        phone_hiring::NewWorkspace::Missing => {
+            out.push_str("Missing");
+        }
+        phone_hiring::NewWorkspace::There {
+            id: its_id,
+            name: its_name,
+        } => {
+            out.push_str("There(");
+            out.push_str("id=");
+            out.push_str(its_id);
+            out.push_str(", name=");
+            out.push_str(its_name);
+            out.push(')');
+        }
+        phone_hiring::NewWorkspace::Named(its_name) => {
+            out.push_str("Named(");
+            out.push_str("name=");
+            out.push_str(its_name);
             out.push(')');
         }
     }
@@ -56204,16 +56282,18 @@ pub(crate) fn text_in_programs_models_why(out: &mut String, from: &phone_program
 }
 
 pub(crate) fn make_in_hiring_not_yet(random: &mut Random) -> phone_hiring::NotYet {
-    match random.variant("phone_hiring::NotYet", 10) {
+    match random.variant("phone_hiring::NotYet", 12) {
         0 => phone_hiring::NotYet::PlaceMissing,
-        1 => phone_hiring::NotYet::NameMissing,
-        2 => phone_hiring::NotYet::NameTooLong,
-        3 => phone_hiring::NotYet::PurposeMissing,
-        4 => phone_hiring::NotYet::ModelMissing,
-        5 => phone_hiring::NotYet::PictureMissing,
-        6 => phone_hiring::NotYet::ProposalMissing,
-        7 => phone_hiring::NotYet::Checking,
-        8 => phone_hiring::NotYet::Hiring,
+        1 => phone_hiring::NotYet::WorkspaceMissing,
+        2 => phone_hiring::NotYet::ProjectName,
+        3 => phone_hiring::NotYet::NameMissing,
+        4 => phone_hiring::NotYet::NameTooLong,
+        5 => phone_hiring::NotYet::PurposeMissing,
+        6 => phone_hiring::NotYet::ModelMissing,
+        7 => phone_hiring::NotYet::PictureMissing,
+        8 => phone_hiring::NotYet::ProposalMissing,
+        9 => phone_hiring::NotYet::Checking,
+        10 => phone_hiring::NotYet::Hiring,
         _ => phone_hiring::NotYet::PurposeTooLong,
     }
 }
@@ -56222,6 +56302,12 @@ pub(crate) fn text_in_hiring_not_yet(out: &mut String, from: &phone_hiring::NotY
     match from {
         phone_hiring::NotYet::PlaceMissing => {
             out.push_str("PlaceMissing");
+        }
+        phone_hiring::NotYet::WorkspaceMissing => {
+            out.push_str("WorkspaceMissing");
+        }
+        phone_hiring::NotYet::ProjectName => {
+            out.push_str("ProjectName");
         }
         phone_hiring::NotYet::NameMissing => {
             out.push_str("NameMissing");
@@ -56451,6 +56537,10 @@ pub(crate) fn make_in_features_place_rows(random: &mut Random) -> phone_all::Pla
         workspace: random.maybe(|random| make_in_hiring_in_workspace(random)),
         shows_computer: random.yes(),
         computers: random.some(|random| make_in_features_computer_to_pick(random)),
+        new_project: random.maybe(|random| make_in_sentences_sentence(random)),
+        new_workspace: random.maybe(|random| make_in_sentences_sentence(random)),
+        register: random.maybe(|random| make_in_features_register_words(random)),
+        project_note: random.maybe(|random| make_in_sentences_sentence(random)),
     }
 }
 
@@ -56460,6 +56550,10 @@ pub(crate) fn text_in_features_place_rows(out: &mut String, from: &phone_all::Pl
         workspace: its_workspace,
         shows_computer: its_shows_computer,
         computers: its_computers,
+        new_project: its_new_project,
+        new_workspace: its_new_workspace,
+        register: its_register,
+        project_note: its_project_note,
     } = from;
     out.push_str("PlaceRows(");
     out.push_str("canChange=");
@@ -56477,6 +56571,34 @@ pub(crate) fn text_in_features_place_rows(out: &mut String, from: &phone_all::Pl
     crate::examples::list(out, its_computers.iter(), |out, it| {
         text_in_features_computer_to_pick(out, it);
     });
+    out.push_str(", newProject=");
+    match its_new_project {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", newWorkspace=");
+    match its_new_workspace {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", register=");
+    match its_register {
+        Some(it) => {
+            text_in_features_register_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", projectNote=");
+    match its_project_note {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -56505,6 +56627,82 @@ pub(crate) fn text_in_features_computer_to_pick(
     out.push_str(", isChosen=");
     let _ = write!(out, "{}", its_is_chosen);
     out.push(')');
+}
+
+pub(crate) fn make_in_features_register_words(random: &mut Random) -> phone_all::RegisterWords {
+    match random.variant("phone_all::RegisterWords", 8) {
+        0 => phone_all::RegisterWords::Making(make_in_sentences_sentence(random)),
+        1 => phone_all::RegisterWords::TryAgain(make_in_sentences_sentence(random)),
+        2 => phone_all::RegisterWords::AtProject(make_in_sentences_sentence(random)),
+        3 => phone_all::RegisterWords::AtWorkspace(make_in_sentences_sentence(random)),
+        4 => phone_all::RegisterWords::NotVerified(make_in_sentences_sentence(random)),
+        5 => phone_all::RegisterWords::NotSent,
+        6 => phone_all::RegisterWords::Refused {
+            code: random.text(),
+            trouble: random.maybe(|random| (make_in_causes_trouble(random)).into()),
+        },
+        _ => phone_all::RegisterWords::Made(make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_features_register_words(out: &mut String, from: &phone_all::RegisterWords) {
+    match from {
+        phone_all::RegisterWords::Making(its_sentence) => {
+            out.push_str("Making(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        phone_all::RegisterWords::TryAgain(its_sentence) => {
+            out.push_str("TryAgain(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        phone_all::RegisterWords::AtProject(its_sentence) => {
+            out.push_str("AtProject(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        phone_all::RegisterWords::AtWorkspace(its_sentence) => {
+            out.push_str("AtWorkspace(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        phone_all::RegisterWords::NotVerified(its_sentence) => {
+            out.push_str("NotVerified(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        phone_all::RegisterWords::NotSent => {
+            out.push_str("NotSent");
+        }
+        phone_all::RegisterWords::Refused {
+            code: its_code,
+            trouble: its_trouble,
+        } => {
+            out.push_str("Refused(");
+            out.push_str("code=");
+            out.push_str(its_code);
+            out.push_str(", trouble=");
+            match its_trouble {
+                Some(it) => {
+                    text_in_causes_trouble(out, (&**it));
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_all::RegisterWords::Made(its_sentence) => {
+            out.push_str("Made(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+    }
 }
 
 pub(crate) fn make_in_features_picker_page(random: &mut Random) -> phone_all::PickerPage {
@@ -56644,12 +56842,14 @@ pub(crate) fn text_in_features_picker_row(out: &mut String, from: &phone_all::Pi
 }
 
 pub(crate) fn make_in_features_picks(random: &mut Random) -> phone_all::Picks {
-    match random.variant("phone_all::Picks", 3) {
+    match random.variant("phone_all::Picks", 5) {
         0 => phone_all::Picks::Project { id: random.text() },
         1 => phone_all::Picks::Workspace {
             id: random.maybe(|random| random.text()),
         },
-        _ => phone_all::Picks::WorkspaceHead { id: random.text() },
+        2 => phone_all::Picks::WorkspaceHead { id: random.text() },
+        3 => phone_all::Picks::Name,
+        _ => phone_all::Picks::Make(make_in_features_place_to_make(random)),
     }
 }
 
@@ -56676,6 +56876,43 @@ pub(crate) fn text_in_features_picks(out: &mut String, from: &phone_all::Picks) 
             out.push_str("WorkspaceHead(");
             out.push_str("id=");
             out.push_str(its_id);
+            out.push(')');
+        }
+        phone_all::Picks::Name => {
+            out.push_str("Name");
+        }
+        phone_all::Picks::Make(its_value) => {
+            out.push_str("Make(");
+            out.push_str("value=");
+            text_in_features_place_to_make(out, its_value);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_features_place_to_make(random: &mut Random) -> phone_all::PlaceToMake {
+    match random.variant("phone_all::PlaceToMake", 3) {
+        0 => phone_all::PlaceToMake::LikeTheFonso,
+        1 => phone_all::PlaceToMake::Project(random.text()),
+        _ => phone_all::PlaceToMake::Workspace(random.text()),
+    }
+}
+
+pub(crate) fn text_in_features_place_to_make(out: &mut String, from: &phone_all::PlaceToMake) {
+    match from {
+        phone_all::PlaceToMake::LikeTheFonso => {
+            out.push_str("LikeTheFonso");
+        }
+        phone_all::PlaceToMake::Project(its_name) => {
+            out.push_str("Project(");
+            out.push_str("name=");
+            out.push_str(its_name);
+            out.push(')');
+        }
+        phone_all::PlaceToMake::Workspace(its_name) => {
+            out.push_str("Workspace(");
+            out.push_str("name=");
+            out.push_str(its_name);
             out.push(')');
         }
     }
@@ -89815,6 +90052,7 @@ pub(crate) fn make_in_mailrules_rule_words(random: &mut Random) -> mail_page::wo
         note: random.maybe(|random| make_in_sentences_sentence(random)),
         check_again: random.maybe(|random| make_in_sentences_sentence(random)),
         main: random.maybe(|random| make_in_sentences_sentence(random)),
+        scroll: random.maybe(|random| make_in_sentences_sentence(random)),
         verify: random.maybe(|random| make_in_sentences_sentence(random)),
         unassign: random.maybe(|random| make_in_sentences_sentence(random)),
     }
@@ -89842,6 +90080,7 @@ pub(crate) fn text_in_mailrules_rule_words(out: &mut String, from: &mail_page::w
         note: its_note,
         check_again: its_check_again,
         main: its_main,
+        scroll: its_scroll,
         verify: its_verify,
         unassign: its_unassign,
     } = from;
@@ -96024,7 +96263,7 @@ pub(crate) fn text_in_features_on_reach(out: &mut String, from: &phone_all::OnRe
 }
 
 pub(crate) fn make_in_features_on_hiring(random: &mut Random) -> phone_all::OnHiring {
-    match random.variant("phone_all::OnHiring", 19) {
+    match random.variant("phone_all::OnHiring", 20) {
         0 => phone_all::OnHiring::Look(random.maybe(|random| make_in_features_picker(random))),
         1 => phone_all::OnHiring::Search {
             text: random.text(),
@@ -96034,30 +96273,31 @@ pub(crate) fn make_in_features_on_hiring(random: &mut Random) -> phone_all::OnHi
             id: random.maybe(|random| random.text()),
         },
         4 => phone_all::OnHiring::WorkspaceHead { id: random.text() },
-        5 => phone_all::OnHiring::Computer {
+        5 => phone_all::OnHiring::Make(make_in_features_place_to_make(random)),
+        6 => phone_all::OnHiring::Computer {
             key: make_computer_key(random),
         },
-        6 => phone_all::OnHiring::Typed {
+        7 => phone_all::OnHiring::Typed {
             field: make_in_hiring_field(random),
             number: (random.count() as u32),
             text: make_in_hiring_words(random),
         },
-        7 => phone_all::OnHiring::Persona { id: random.text() },
-        8 => phone_all::OnHiring::ProposedPersona,
-        9 => phone_all::OnHiring::ReportsTo(random.maybe(|random| make_fonso_id(random))),
-        10 => phone_all::OnHiring::Runner { id: random.text() },
-        11 => phone_all::OnHiring::Model {
+        8 => phone_all::OnHiring::Persona { id: random.text() },
+        9 => phone_all::OnHiring::ProposedPersona,
+        10 => phone_all::OnHiring::ReportsTo(random.maybe(|random| make_fonso_id(random))),
+        11 => phone_all::OnHiring::Runner { id: random.text() },
+        12 => phone_all::OnHiring::Model {
             provider: random.text(),
             model: random.text(),
         },
-        12 => phone_all::OnHiring::Another,
-        13 => phone_all::OnHiring::Hire {
+        13 => phone_all::OnHiring::Another,
+        14 => phone_all::OnHiring::Hire {
             page: (random.number() as u64),
         },
-        14 => phone_all::OnHiring::TryAgain,
-        15 => phone_all::OnHiring::Back,
-        16 => phone_all::OnHiring::Seen,
-        17 => phone_all::OnHiring::TryAgainOf { key: random.text() },
+        15 => phone_all::OnHiring::TryAgain,
+        16 => phone_all::OnHiring::Back,
+        17 => phone_all::OnHiring::Seen,
+        18 => phone_all::OnHiring::TryAgainOf { key: random.text() },
         _ => phone_all::OnHiring::SeenOf { key: random.text() },
     }
 }
@@ -96102,6 +96342,12 @@ pub(crate) fn text_in_features_on_hiring(out: &mut String, from: &phone_all::OnH
             out.push_str("WorkspaceHead(");
             out.push_str("id=");
             out.push_str(its_id);
+            out.push(')');
+        }
+        phone_all::OnHiring::Make(its_value) => {
+            out.push_str("Make(");
+            out.push_str("value=");
+            text_in_features_place_to_make(out, its_value);
             out.push(')');
         }
         phone_all::OnHiring::Computer { key: its_key } => {

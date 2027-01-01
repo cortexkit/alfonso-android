@@ -1484,7 +1484,10 @@ fn a_tap_leaves_also_when_the_page_is_closed_behind_it() {
     let [Order::Tap(tap)] = &orders[..] else {
         panic!("{orders:?}");
     };
-    let Change::Call { call, lane, check } = &tap.change else {
+    let Change::Call {
+        call, lane, check, ..
+    } = &tap.change
+    else {
         panic!("{tap:?}");
     };
     assert_eq!((call.service, call.operation), (PLEXUS, "policies.set"));

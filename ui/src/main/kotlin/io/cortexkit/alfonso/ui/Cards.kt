@@ -400,6 +400,12 @@ sealed interface OnTile {
     data class ALetter(val of: Words) : OnTile
     data class AFace(val face: FaceOf) : OnTile
 
+    /** A mailbox of Google. Its sign has its own colors, so it stands on the color of a card, as Google wants it. */
+    data object Gmail : OnTile
+
+    /** A mailbox of the program Mail on a Mac: a white letter on blue, in both looks. */
+    data object AppleMail : OnTile
+
     /**
      * The mark of a provider of models or of another service, or the first letter of [name] when the app has none.
      *
@@ -416,9 +422,16 @@ fun Tile(on: OnTile, dot: Stands? = null) = Tile(on, dot, isLarge = false)
 private fun Tile(on: OnTile, dot: Stands?, isLarge: Boolean) {
     val look = colors
     val sign = if (isLarge) 32.dp else 20.dp
+    val ground = when (on) {
+        OnTile.Gmail -> look.card
+        OnTile.AppleMail -> APPLE_MAIL
+        else -> look.chosen
+    }
     Box {
-        Box(Modifier.size(if (isLarge) 64.dp else 38.dp).box(look.chosen, if (isLarge) 18.dp else 12.dp), Alignment.Center) {
+        Box(Modifier.size(if (isLarge) 64.dp else 38.dp).box(ground, if (isLarge) 18.dp else 12.dp, if (on == OnTile.Gmail) look.hairline else Color.Unspecified), Alignment.Center) {
             when (on) {
+                OnTile.Gmail -> Drawn(Logo.Gmail, if (isLarge) 42.dp else 25.dp, look.ink)
+                OnTile.AppleMail -> Drawn(Sign.Mail, if (isLarge) 38.dp else 23.dp, Color.White)
                 is OnTile.ASign -> Drawn(on.sign, sign, look.ink)
                 is OnTile.ALogo -> Drawn(on.logo, sign, look.ink)
                 is OnTile.ALetter -> Letter(on.of, isLarge)
@@ -433,6 +446,8 @@ private fun Tile(on: OnTile, dot: Stands?, isLarge: Boolean) {
         if (dot != null) Dot(dot, if (isLarge) 16 else 11, Modifier.align(Alignment.BottomEnd).offset(3.dp, 3.dp), ring = if (isLarge) look.paper else look.card)
     }
 }
+
+private val APPLE_MAIL = Color(0xff4679ee)
 
 @Composable
 internal fun Letter(of: Words, isLarge: Boolean) = BasicText(

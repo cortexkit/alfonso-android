@@ -796,6 +796,10 @@ data class Target(
     val label: CardText,
     /** What finds its picture: the name of the package in the catalog. Only a plugin's service has one. */
     val id: String?,
+    /**
+     * The headline asks about it by its whole name, as in "Let Cedar use Editor?". Then don't draw it once more below.
+     */
+    val isNamed: Boolean,
 )
 
 /** A command that would run outside the sandbox. */

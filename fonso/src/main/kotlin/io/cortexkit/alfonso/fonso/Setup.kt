@@ -10,6 +10,7 @@ import io.cortexkit.alfonso.bridge.features.JourneyPage
 import io.cortexkit.alfonso.bridge.features.OnJourney
 import io.cortexkit.alfonso.bridge.features.OnSetup
 import io.cortexkit.alfonso.bridge.features.SetupPage
+import io.cortexkit.alfonso.bridge.mail.MailContent
 import io.cortexkit.alfonso.bridge.makeup.Summary
 import io.cortexkit.alfonso.bridge.setup.Known
 import io.cortexkit.alfonso.bridge.setup.MoveCard
@@ -66,7 +67,7 @@ import io.cortexkit.alfonso.words.fonsoName
  * @param has whether the Fonso's computer offers a part of the app.
  */
 internal fun PageScope.setup(
-    page: SetupPage, its: Page, madeOf: Summary?, journey: JourneyPage?, has: (AppPart) -> Boolean, does: (OnSetup) -> Unit, doesJourney: (OnJourney) -> Unit,
+    page: SetupPage, its: Page, madeOf: Summary?, mail: MailContent?, journey: JourneyPage?, has: (AppPart) -> Boolean, does: (OnSetup) -> Unit, doesJourney: (OnJourney) -> Unit,
     actions: TroubleActions?,
     asksQuiet: (QuietKind) -> Unit, goes: (ToBehind) -> Unit,
 ) {
@@ -112,10 +113,12 @@ internal fun PageScope.setup(
         if (card != null) item("computer move") { JourneyCard(card, journey, doesJourney, actions) { goes(ToBehind.AddComputer) } }
     }
     val persona = SetupWords.persona(setup.persona)
-    if (persona != null || has(AppPart.MadeOf)) item("made of") {
+    val hears = mail?.takeIf { it.row.isShown }?.rowWords
+    if (persona != null || has(AppPart.MadeOf) || hears != null) item("made of") {
         RowsCard {
             persona?.let { Row(say(R.string.hire_persona), say(it)) }
             if (has(AppPart.MadeOf)) Row(say(R.string.hire_made_of), madeOf?.let { say(MakeupWords(page.name, page.on).summary(it)) }, end = End.Arrow, onTap = { goes(ToBehind.MadeOf) })
+            if (hears != null) Row(say(hears.label), hears.value?.let { say(it) }, end = End.Arrow, onTap = { goes(ToBehind.Mail) })
         }
     }
     if (setup.quiet.isNotEmpty()) item("quiet") { RowsCard { for (row in setup.quiet) Quiet(row, page) { asksQuiet(row.kind) } } }

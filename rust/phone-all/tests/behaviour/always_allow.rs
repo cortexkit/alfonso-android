@@ -620,6 +620,7 @@ fn a_rule_for_all_computers_is_read_signed_added_and_passed_on() {
         call: its,
         lane,
         check,
+        ..
     } = &tap.change
     else {
         panic!("{tap:?}");

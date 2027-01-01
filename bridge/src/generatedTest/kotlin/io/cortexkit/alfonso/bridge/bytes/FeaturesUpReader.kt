@@ -74,6 +74,7 @@ import io.cortexkit.alfonso.bridge.features.OpenVerify as OpenVerifyOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenWorker as OpenWorkerOfFeatures
 import io.cortexkit.alfonso.bridge.features.Part as PartOfFeatures
 import io.cortexkit.alfonso.bridge.features.Picker as PickerOfFeatures
+import io.cortexkit.alfonso.bridge.features.PlaceToMake as PlaceToMakeOfFeatures
 import io.cortexkit.alfonso.bridge.features.ReachAt as ReachAtOfFeatures
 import io.cortexkit.alfonso.bridge.features.RefusedMessage as RefusedMessageOfFeatures
 import io.cortexkit.alfonso.bridge.features.ReviewAction as ReviewActionOfFeatures
@@ -179,6 +180,8 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenVerifyVariant as FlatInFea
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenWorker as FlatInFeaturesOpenWorker
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPart as FlatInFeaturesPart
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPartVariant as FlatInFeaturesPartVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMake as FlatInFeaturesPlaceToMake
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMakeVariant as FlatInFeaturesPlaceToMakeVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesReachAt as FlatInFeaturesReachAt
 import io.cortexkit.alfonso.bridge.flat.InFeaturesReachAtVariant as FlatInFeaturesReachAtVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRefusedMessage as FlatInFeaturesRefusedMessage
@@ -285,6 +288,7 @@ internal class FeaturesUpReader(private val all: UpReader) {
     private val inFeaturesOnConnectionsDraftEdit = FlatInConnectionsEdit()
     private val inFeaturesOnConnectionsGoesConnectionsAt = FlatInFeaturesConnectionsAt()
     private val inFeaturesOnConnectionsSwitchToolTool = FlatInConnectionsToolKey()
+    private val inFeaturesOnHiringMakeValue = FlatInFeaturesPlaceToMake()
     private val inFeaturesOnMakeupChangesTap = FlatInMakeupTap()
     private val inFeaturesOnProfileSaveChange = FlatInProfileChange()
     private val inFeaturesOnProgramsInSightList = FlatInProgramsShown()
@@ -402,6 +406,13 @@ internal class FeaturesUpReader(private val all: UpReader) {
     }
 
     fun inFeaturesPicker(number: Int): PickerOfFeatures = PickerOfFeatures.entries[number]
+
+    fun inFeaturesPlaceToMake(from: FlatInFeaturesPlaceToMake): PlaceToMakeOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesPlaceToMakeVariant.LikeTheFonso -> PlaceToMakeOfFeatures.LikeTheFonso
+        FlatInFeaturesPlaceToMakeVariant.Project -> PlaceToMakeOfFeatures.Project(name = from.name())
+        FlatInFeaturesPlaceToMakeVariant.Workspace -> PlaceToMakeOfFeatures.Workspace(name = from.name())
+        else -> throw BadBytes("PlaceToMakeOfFeatures $variant")
+    }
 
     fun inFeaturesReviewAction(number: Int): ReviewActionOfFeatures = ReviewActionOfFeatures.entries[number]
 
@@ -977,6 +988,9 @@ internal class FeaturesUpReader(private val all: UpReader) {
         FlatInFeaturesOnHiringVariant.Project -> OnHiringOfFeatures.Project(id = from.id())
         FlatInFeaturesOnHiringVariant.Workspace -> OnHiringOfFeatures.Workspace(id = from.workspaceId())
         FlatInFeaturesOnHiringVariant.WorkspaceHead -> OnHiringOfFeatures.WorkspaceHead(id = from.id())
+        FlatInFeaturesOnHiringVariant.Make -> OnHiringOfFeatures.Make(
+            value = inFeaturesPlaceToMake(from.value(inFeaturesOnHiringMakeValue)),
+        )
         FlatInFeaturesOnHiringVariant.Computer -> OnHiringOfFeatures.Computer(key = ComputerKey(from.key()))
         FlatInFeaturesOnHiringVariant.Typed -> OnHiringOfFeatures.Typed(
             field = all.hiring.inHiringField(from.field()),
