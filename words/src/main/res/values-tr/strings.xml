@@ -457,7 +457,7 @@
     <string name="again_by_asker__worker_of">%1$s için çalışan yardımcı ajan bu soruyu yeniden açtı</string>
     <string name="again_by_you">Bu soruyu yeniden açtınız</string>
     <string name="again_earlier_answer">Önceki cevabınız</string>
-    <string name="again_earlier_default">Cevabınız olmadan devam edilen seçenek</string>
+    <string name="again_earlier_default">Cevabınız gelmeyince uygulanan seçenek</string>
     <string name="again_earlier_dismissed">Soru cevaplanmadan kapatılmıştı.</string>
     <string name="again_explained">%1$s yeni cevabınızı bekler. Yapılmış olanlar olduğu gibi kalır.</string>
     <string name="again_explained__the_fonso">Fonso yeni cevabınızı bekler. Yapılmış olanlar olduğu gibi kalır.</string>
@@ -570,11 +570,14 @@
     <string name="approval_capabilities">Yapabildikleri</string>
     <string name="details">Ayrıntılar</string>
     <string name="check_on">%1$s bilgisayarında</string>
-    <string name="check_said_fingerprint">Parmak iziyle</string>
-    <string name="check_said_face">Yüzle</string>
-    <string name="check_said_screen_lock">Ekran kilidiyle</string>
+    <string name="check_said_fingerprint">parmak iziyle</string>
+    <string name="check_said_face">yüz tanımayla</string>
+    <string name="check_said_screen_lock">ekran kilidiyle</string>
     <string name="welcome_text">Fonsolarınız kendi bilgisayarınızda çalışır. Nerede olursanız olun, buradan onlarla konuşur, sorularını cevaplar ve yapacaklarını onaylarsınız.</string>
     <string name="welcome_start">Başla</string>
+    <string name="look_around_first">Önce göz at</string>
+    <string name="demo_notice">Bu bir demo. Hiçbir şey bu telefondan dışarı çıkmaz.</string>
+    <string name="demo_leave">Çık</string>
     <string name="sign_in_title">CortexKit hesabınızla oturum açın</string>
     <string name="sign_in_text">Bilgisayarda kullandığınız yöntemle oturum açın. Başka bir yöntem ayrı bir hesap oluşturabilir.</string>
     <string name="sign_in_this_phone">Bu telefon: %1$s</string>
@@ -1561,7 +1564,7 @@
     <string name="prompt_leave_text">Bu telefon CortexKit hesabınızdan ayrılıyor.</string>
     <string name="prompt_remove_computer">Bu bilgisayarı kaldırmak için siz olduğunuzu doğrulayın</string>
     <string name="prompt_remove_entry">Bu kaydı kaldırmak için siz olduğunuzu doğrulayın</string>
-    <string name="prompt_remove_computer_text">CortexKit hesabınızdaki yerini kaybeder.</string>
+    <string name="prompt_remove_computer_text">CortexKit hesabınızdan kaldırılır.</string>
     <string name="prompt_permission">Bu izinleri onaylayın</string>
     <string name="prompt_its_you">Siz olduğunuzu doğrulayın</string>
     <string name="prompt_delete_saved_key">Bu kayıtlı anahtarı silin</string>
@@ -2870,7 +2873,7 @@
     <string name="flow_not_installed_key">Yüklenmedi. Gereken bir anahtara erişim sona erdi veya bu anahtara erişim izni verilmedi.</string>
     <string name="flow_not_installed_late">Yüklenmedi. Anahtara erişmek için tanınan süre doldu.</string>
     <string name="flow_decision">Kararınızı bekliyor</string>
-    <string name="flow_decision_why">Son çalışmasının nasıl bittiği bilinmiyor.</string>
+    <string name="flow_decision_why">Son çalıştırmanın nasıl sonuçlandığı bilinmiyor.</string>
     <string name="flow_last_failed">Son çalıştırma başarısız oldu</string>
     <string name="flow_failed_ago">%1$s başarısız oldu.</string>
     <string name="flow_failed_at">Saat %1$s: başarısız oldu.</string>
@@ -3884,7 +3887,7 @@
     <string name="hire_workspace_label">Çalışma alanı</string>
     <string name="hire_pick_project">Bir proje seçin</string>
     <string name="hire_pick_workspace">Bir çalışma alanı seçin</string>
-    <string name="hire_no_workspace">Çalışma alanı dışında</string>
+    <string name="hire_no_workspace">Çalışma alanı yok</string>
     <string name="hire_all_projects">%1$s: tüm projeler</string>
     <string name="hire_works_on">Çalışacağı yer: %2$s bilgisayarında %1$s.</string>
     <string name="hire_own_folder">%1$s bilgisayarında yalnızca kendisinin kullandığı bir klasörü olur.</string>
@@ -4668,7 +4671,7 @@
     <string name="call_resume">Aramaya devam et</string>
     <string name="call_goes_title">Sesiniz %1$s sağlayıcısına gider</string>
     <string name="call_shares_voice">Telefonunuz sesinizi, bilgisayarınızda seçtiğiniz %1$s sağlayıcısına gönderir. Kamerayı açarsanız görüntüyü de gönderir.</string>
-    <string name="call_shares_more">Sağlayıcıya Fonsonun adı, talimatları, son sohbet mesajları, iş özetleri, panodaki açık maddeler ve cevapları da gidebilir.</string>
+    <string name="call_shares_more">Sağlayıcı, Fonsonun adının yanı sıra talimatları, son sohbet mesajlarını, iş özetlerini, panodaki açık maddeleri ve cevapları da alabilir.</string>
     <string name="call_shares_updates">%1$s sağlayıcısına arama sırasında sohbetteki ve panodaki değişiklikler de gidebilir.</string>
     <string name="call_shares_kept">Bilgisayarınız arama metninin geçici bir kopyasını saklar. Fonsoya ulaşan kısımlar sohbette kalır.</string>
     <string name="call_consent_not_now">Şimdi değil</string>

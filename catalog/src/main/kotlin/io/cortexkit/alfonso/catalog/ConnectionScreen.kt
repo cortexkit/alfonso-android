@@ -56,6 +56,7 @@ import io.cortexkit.alfonso.ui.SmallButton
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Wash
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.dotted
 import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.say
@@ -197,13 +198,14 @@ private fun PageScope.policies(
         is PartOfPolicies.Is -> part.value
     }
     section(say(ConnectionWords.whatFonsosHeading()))
-    rowsCard(policies.settings.withIndex().toList(), { "setting ${it.index}" }) { (_, row) -> ASetting(row, one.canChange, onSetting) }
+    rowsCard(policies.settings.withIndex().toList(), { "setting ${it.index}" }) { (_, row) -> ASetting(row, one.canChange && WaysOut.areOpen, onSetting) }
     if (policies.mailIsApart) note(say(R.string.conn_mail_apart))
     section(say(ConnectionWords.rulesHeading()))
     rowsCard(policies.rules, { "rule ${it.id}" }) { ARule(it, faces) { onRule(it.id) } }
     for (words in notes(policies)) note(say(words))
     afterRules()
-    if (policies.canAddRule) item("add") {
+    // The invented computer of the demo shows its rules and takes no new ones.
+    if (policies.canAddRule && WaysOut.areOpen) item("add") {
         MainButton(say(ConnectionWords.addRuleLabel()), { does(OnConnections.StartRule) }, if (one.canChange) Press.Yes else Press.UnderWay, ButtonLook.Plain)
     }
 }

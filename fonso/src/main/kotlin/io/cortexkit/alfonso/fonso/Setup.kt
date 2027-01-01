@@ -43,6 +43,7 @@ import io.cortexkit.alfonso.ui.StepMark
 import io.cortexkit.alfonso.ui.Steps
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Wash
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.below
 import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.plus
@@ -75,7 +76,9 @@ internal fun PageScope.setup(
     val harness = SetupWords.harness(setup.harness)
     val model = SetupWords.model(setup.model, page.models)
     // Where the Fonso can't be moved, the reason stands in the place of the row.
-    val noTargets = if (setup.canMove || setup.card != null || setup.start != null) null else SetupWords.targetsNote(setup.targets, page.isStarting, page.on)
+    // The invented computer of the demo never says which other programs a Fonso could run in, so this would be "Reading…" for ever.
+    val isSilent = setup.targets == Known.NotYet && !WaysOut.areOpen
+    val noTargets = if (setup.canMove || setup.card != null || setup.start != null || isSilent) null else SetupWords.targetsNote(setup.targets, page.isStarting, page.on)
     val triesAgain = noTargets != null && setup.targets == Known.Failed
     val hasRow = journey?.its?.row != null && has(AppPart.Move)
     if (page.on != null || hasRow || harness != null || model != null || setup.plan != null || setup.canMove || triesAgain) item("runs on") {

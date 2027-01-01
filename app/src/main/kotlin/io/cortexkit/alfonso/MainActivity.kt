@@ -18,12 +18,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.cortexkit.alfonso.page.Pages
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.OnAccount
@@ -59,7 +61,7 @@ class MainActivity : ComponentActivity() {
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
-        (newBase.applicationContext as AlfonsoApplication).nightMode.ofOldAndroid()?.let(::applyOverrideConfiguration)
+        (newBase.applicationContext as AlfonsoApplication).nightMode.overrides()?.let(::applyOverrideConfiguration)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,8 +77,10 @@ class MainActivity : ComponentActivity() {
             val size = LocalWindowInfo.current.containerSize
             val layout = with(LocalDensity.current) { windowLayout(size.width.toDp(), size.height.toDp()) }
             if (size.width > 0 && size.height > 0) SideEffect { screens.laysOut(layout) }
+            val isDemo by app.core.isDemo.collectAsStateWithLifecycle()
+            LaunchedEffect(isDemo) { if (!isDemo && app.nightMode.forgetsDemo()) recreate() }
             CompositionLocalProvider(LocalWindowLayout provides layout) {
-                AlfonsoLook(screens.moments, screens.faces, above = { CallAbove(app.core, screens.callPlace) }) {
+                AlfonsoLook(screens.moments, screens.faces, above = { if (isDemo) DemoAbove(app.core) else CallAbove(app.core, screens.callPlace) }) {
                     WithOffers(app.core) {
                         CallsOver(app.core, screens.navigator, app.calls, screens.callPlace) { AppScreens(app.core, screens.navigator, screens.open, screens.says, screens.putOff, screens.lastTime) }
                     }
@@ -90,7 +94,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        (application as AlfonsoApplication).screens.keeps(outState)
+        val app = application as AlfonsoApplication
+        if (!app.core.isDemo.value) return app.screens.keeps(outState)
+        // Android keeps this when it ends the app, and the demo is over then. Nothing of it may come back, also no word in a field.
+        if (!isChangingConfigurations) outState.clear()
     }
 
     /** A tapped alert, while this page is there already. */
@@ -115,7 +122,7 @@ class MainActivity : ComponentActivity() {
         app.screens.isUp = true
         app.screens.navigator.returnsToSetup()?.let { app.core.command(Kind.Account(OnAccount.SetupReturned(it))) }
         Pages.appShows = true
-        app.exchange.shortcuts.again()
+        if (!app.core.isDemo.value) app.exchange.shortcuts.again()
         app.screens.says.look()
         looksAtLock()
     }
@@ -133,7 +140,7 @@ class MainActivity : ComponentActivity() {
         val isBusy = app.core.sheets.value.isNotEmpty() || app.screens.callPlace.page != null
         val hasLeft = !isChangingConfigurations && !isBusy && getSystemService(PowerManager::class.java).isInteractive
         app.screens.navigator.setupWentBehind(hasLeft && !hasSetupAndroidPage)
-        if (hasLeft) app.screens.settings.leaves()
+        if (hasLeft && !app.core.isDemo.value) app.screens.settings.leaves()
     }
 
     /** Whoever unlocks the phone over the page of a call never leaves the page. Android's own page for it takes the focus, and gives it back. */
@@ -142,8 +149,11 @@ class MainActivity : ComponentActivity() {
         if (hasFocus) looksAtLock()
     }
 
-    private fun looksAtLock() =
-        (application as AlfonsoApplication).screens.callPlace.looks(getSystemService(KeyguardManager::class.java).isKeyguardLocked)
+    private fun looksAtLock() {
+        val app = application as AlfonsoApplication
+        // Only a call lies over a locked phone, and the demo has none.
+        if (!app.core.isDemo.value) app.screens.callPlace.looks(getSystemService(KeyguardManager::class.java).isKeyguardLocked)
+    }
 }
 
 /**

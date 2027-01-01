@@ -20,6 +20,7 @@ import android.view.WindowManager
 import android.widget.Magnifier
 import android.widget.PopupWindow
 import androidx.core.view.size
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Sentence
 import kotlin.math.roundToInt
@@ -277,9 +278,10 @@ class MarkingOnScreen(private val view: View, val marking: Marking, private val 
                 menu.add(Menu.NONE, id, menu.size, words).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
             }
             fun add(id: Int, words: Int) = add(id, letters().string(words))
-            add(android.R.id.copy, R.string.copy)
+            // Both are for another app.
+            if (WaysOut.areOpen) add(android.R.id.copy, R.string.copy)
             if (bar.quotes != null) add(QUOTE, R.string.written_quote)
-            if (marking.text?.canBeShared == true) add(android.R.id.shareText, R.string.written_share)
+            if (WaysOut.areOpen && marking.text?.canBeShared == true) add(android.R.id.shareText, R.string.written_share)
             add(android.R.id.selectAll, R.string.written_select_all)
             bar.atEnd.forEachIndexed { at, one -> add(FIRST_OWN + bar.inFront.size + at, letters().texts.write(one.words)) }
             return true

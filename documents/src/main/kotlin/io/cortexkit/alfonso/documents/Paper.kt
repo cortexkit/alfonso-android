@@ -29,7 +29,8 @@ import io.cortexkit.alfonso.bridge.words.Target
 @Immutable
 data class Paper(val opening: String, val news: DocumentNews, val rows: List<TextRows>, val inks: List<TextColors.Lines>)
 
-fun DocumentPage.shown() = Paper("$core $number", news, rows, inks)
+/** @param canGiveOut whether the file may go to another app or into the phone's own folders. Without it the page has no button for that. */
+fun DocumentPage.shown(canGiveOut: Boolean = true) = Paper("$core $number", if (canGiveOut) news else news.copy(offers = null), rows, inks)
 
 /** The notes on it. @property opening as in [Paper]. */
 @Immutable

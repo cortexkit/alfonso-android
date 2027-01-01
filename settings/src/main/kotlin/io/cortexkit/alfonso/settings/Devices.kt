@@ -46,6 +46,7 @@ import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Typed
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.dotted
 import io.cortexkit.alfonso.ui.own
@@ -137,6 +138,8 @@ private fun RowWithButton(
     here: DevicesOnPage, title: Words, second: Words?, start: Start?, button: DevicesButton?, why: Sentence?, canAct: Boolean, look: ButtonLook, presses: (Long) -> Unit,
 ) {
     val reason = why?.let { sayShared(it) }
+    // Every one of these changes a pairing, and in the demo there is none.
+    if (!WaysOut.areOpen) return Row(title, second, start, titleLetters = Letters.BesideButton)
     // The others have a button, and all of them stand in one card.
     if (button == null) return Row(title, second, start, note = reason, noteTone = Tone.Soft, titleLetters = Letters.BesideButton)
     val handle = button.handle

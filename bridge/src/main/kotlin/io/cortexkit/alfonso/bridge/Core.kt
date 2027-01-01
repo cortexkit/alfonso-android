@@ -701,6 +701,7 @@ class Core internal constructor(
                 turnsToDemo
             } ?: return hasTurned
             if (toDemo) isDemoNow.value = true
+            phone.rests(toDemo)
             forget()
             // Also before it begins: whatever may lie there is older.
             if (!setup.demoFolder.deleteRecursively()) record.line("something of a demo can't be deleted now")
@@ -777,7 +778,8 @@ class Core internal constructor(
                     freshCache = freshCache,
                     filesFolder = folders.outgoing.path,
                     voiceFolder = folders.voice.path,
-                    hasMicrophone = setup.hasMicrophone,
+                    // Nothing is recorded in a demo, so no field of it offers to speak into it.
+                    hasMicrophone = setup.hasMicrophone && !isDemo,
                     front = inFront,
                     view = atOpening.pages.firstOrNull()?.view ?: atOpening.view,
                     open = atOpening.pages.firstOrNull(),

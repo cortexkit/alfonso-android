@@ -28,6 +28,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -90,13 +91,28 @@ class JoiningTest : ScreenTest() {
     @Composable
     private fun Joining(
         page: Page, phone: ThisPhone = ThisPhone(NetworkRight.Given), signedOut: SignedOut? = null, lost: Reason? = null, heard: MutableList<Any> = ArrayList(),
-        account: AccountComputers? = null, unfinished: List<Unfinished> = emptyList(), actions: NoComputerActions? = null,
-    ) = JoiningScreen(page, phone, account, unfinished, signedOut, lost, { heard += it }, { heard += it }, noComputer = actions) { ScanPage(CameraIs.Looking, it) { Spacer(Modifier) } }
+        account: AccountComputers? = null, unfinished: List<Unfinished> = emptyList(), actions: NoComputerActions? = null, looksAround: (() -> Unit)? = null,
+    ) = JoiningScreen(page, phone, account, unfinished, signedOut, lost, { heard += it }, { heard += it }, noComputer = actions, looksAround = looksAround) { ScanPage(CameraIs.Looking, it) { Spacer(Modifier) } }
 
     // ---- How they look ----
 
     @Test
     fun welcome() = looks("01-welcome", Display.all) { Joining(signIn) }
+
+    @Test
+    fun `the first page offers the demo only where the core does`() {
+        var begun = 0
+        looks("01-welcome-demo", Display.all + Display.Side + Display.Tablet) { Joining(signIn, looksAround = {}) }
+        screen({ Joining(signIn, looksAround = { begun++ }) }) {
+            onNodeWithText("Look around first").performClick()
+            assertEquals(1, begun)
+            onNodeWithText("Get started").performClick()
+            onNodeWithText("Look around first").assertDoesNotExist()
+        }
+        screen({ Joining(signIn) }) { onNodeWithText("Look around first").assertDoesNotExist() }
+        // Somebody who was here before has something to read, and isn't new.
+        screen({ Joining(signIn, lost = Reason.KeyGone, looksAround = {}) }) { onNodeWithText("Look around first").assertDoesNotExist() }
+    }
 
     @Test
     fun signIn() {

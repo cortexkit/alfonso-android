@@ -450,10 +450,15 @@ private fun sheetRoom(isCentered: Boolean): SheetRoom {
     val window = LocalWindowInfo.current
     val density = LocalDensity.current
     val taken = WindowInsets.safeDrawing
-    return remember(window, density, taken, isCentered) {
+    val above = LocalTakenAbove.current
+    return remember(window, density, taken, above, isCentered) {
         val besides = with(density) { if (isCentered) (BESIDE_CENTERED * 2).roundToPx() else ABOVE_SHEET.roundToPx() }
         SheetRoom(
-            { window.containerSize.height - besides - taken.getBottom(density) - if (isCentered) taken.getTop(density) else 0 },
+            {
+                // What stands above all pages begins below the clock, and the sheet ends below it.
+                val line = maxOf(0, above.height - taken.getTop(density))
+                window.containerSize.height - line - besides - taken.getBottom(density) - if (isCentered) taken.getTop(density) else 0
+            },
             { with(density) { LOW.roundToPx() } },
         )
     }

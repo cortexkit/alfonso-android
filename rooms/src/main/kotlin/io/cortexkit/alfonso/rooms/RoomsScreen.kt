@@ -33,6 +33,7 @@ import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
 import io.cortexkit.alfonso.ui.Tone
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.timed
@@ -54,7 +55,12 @@ fun RoomsScreen(page: RoomsShown?, does: (OnPost) -> Unit, outboxActions: Outbox
     val unsent = remember(page?.posts) { page?.posts?.posts.orEmpty().groupBy { it.room } }
     // A room that no computer lists any more has no other place for them.
     val homeless = remember(page) { rooms.mapTo(HashSet()) { it.key }.let { listed -> unsent.filterKeys { it !in listed }.values.flatten() } }
-    Page(say(R.string.menu_rooms), { goes(ToRooms.Back) }, say(R.string.page_back), hasCome = hasCome, actions = { RoundButton(Sign.Plus, say(R.string.new_room), { goes(ToRooms.NewRoom) }) }) {
+    // The invented computer of the demo makes no rooms.
+    val adds = WaysOut.areOpen
+    Page(
+        say(R.string.menu_rooms), { goes(ToRooms.Back) }, say(R.string.page_back), hasCome = hasCome,
+        actions = { if (adds) RoundButton(Sign.Plus, say(R.string.new_room), { goes(ToRooms.NewRoom) }) },
+    ) {
         fun part(part: RoomPart) = rooms.filter { it.part == part }
         fun cards(lines: List<RoomLine>) {
             for (line in lines) item("room ${line.key.text}", "room") { OneRoom(line, unsent[line.key].orEmpty(), goes) }

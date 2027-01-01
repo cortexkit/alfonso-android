@@ -422,6 +422,13 @@ fun RoundButton(
     }
 }
 
+/** A quiet way below the [MainButton] at the foot of a page, for what only a few people want there. As wide as the button, so that nobody misses it. */
+@Composable
+fun FootLink(words: Words, onPress: () -> Unit) = Box(
+    Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth().pressed(Press.Yes, 26.dp, onPress = onPress).heightIn(min = 48.dp).padding(horizontal = 20.dp),
+    Alignment.Center,
+) { Text(words, TextLook.option, colors.soft, align = TextAlign.Center) }
+
 /**
  * Words that lead somewhere, inside of a card or behind a paragraph. A web address is underlined as well.
  *

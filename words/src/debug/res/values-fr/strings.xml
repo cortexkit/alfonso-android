@@ -489,7 +489,7 @@
     <string name="again_by_asker__worker_of">L’agent auxiliaire lancé par %1$s a rouvert cette question</string>
     <string name="again_by_you">Vous avez rouvert cette question</string>
     <string name="again_earlier_answer">Votre réponse précédente</string>
-    <string name="again_earlier_default">Sans votre réponse, la suite a été</string>
+    <string name="again_earlier_default">Option appliquée faute de réponse de votre part</string>
     <string name="again_earlier_dismissed">Elle avait été close sans réponse.</string>
     <string name="again_explained">%1$s attend alors votre nouvelle réponse. Ce qui est déjà fait le reste.</string>
     <string name="again_explained__the_fonso">Le Fonso attend alors votre nouvelle réponse. Ce qui est déjà fait le reste.</string>
@@ -602,11 +602,14 @@
     <string name="approval_capabilities">Actions possibles</string>
     <string name="details">Détails</string>
     <string name="check_on">sur %1$s</string>
-    <string name="check_said_fingerprint">avec votre empreinte</string>
-    <string name="check_said_face">avec votre visage</string>
+    <string name="check_said_fingerprint">par empreinte digitale</string>
+    <string name="check_said_face">par reconnaissance faciale</string>
     <string name="check_said_screen_lock">avec le verrouillage de l’écran</string>
     <string name="welcome_text">Vos Fonsos travaillent sur votre propre ordinateur. Ici, vous leur parlez, vous répondez à leurs questions et vous approuvez ce qu’ils font, où que vous soyez.</string>
     <string name="welcome_start">Commencer</string>
+    <string name="look_around_first">Explorer d’abord</string>
+    <string name="demo_notice">Ceci est une démo. Rien ne quitte ce téléphone.</string>
+    <string name="demo_leave">Quitter</string>
     <string name="sign_in_title">Se connecter à CortexKit</string>
     <string name="sign_in_text">Connectez-vous de la même façon que sur l’ordinateur. Une autre méthode peut créer un compte distinct.</string>
     <string name="sign_in_this_phone">Ce téléphone : %1$s</string>
@@ -1621,7 +1624,7 @@
     <string name="prompt_leave_text">Ce téléphone quittera votre compte CortexKit.</string>
     <string name="prompt_remove_computer">Confirmez que c’est vous pour retirer cet ordinateur</string>
     <string name="prompt_remove_entry">Confirmez que c’est vous pour retirer cette entrée</string>
-    <string name="prompt_remove_computer_text">Il n’aura plus sa place dans votre compte CortexKit.</string>
+    <string name="prompt_remove_computer_text">L’élément sera retiré de votre compte CortexKit.</string>
     <string name="prompt_permission">Approuver ces autorisations</string>
     <string name="prompt_its_you">Confirmez que c’est vous</string>
     <string name="prompt_delete_saved_key">Supprimer cette clé enregistrée</string>
@@ -3004,7 +3007,7 @@
     <string name="flow_refused_persona_off">Elle est désactivée pour tous les Fonsos qui ont ce persona. Activez-la d’abord dans les réglages du persona.</string>
     <string name="flow_refused_retired">Son Fonso est à la retraite, elle ne peut donc plus s’exécuter.</string>
     <string name="flow_refused_removed">Elle a été retirée et ne peut donc pas être réactivée.</string>
-    <string name="flow_refused_already_removed">Elle était déjà retirée.</string>
+    <string name="flow_refused_already_removed">Elle avait déjà été retirée.</string>
     <string name="flow_refused_gone">Elle n’est plus sur %1$s.</string>
     <string name="flow_refused_owner">Seul le propriétaire de l’ordinateur %1$s peut gérer les automatisations. La demande n’a pas été reconnue comme venant de lui.</string>
     <string name="flow_refused_unconfirmed">%1$s n’a pas pu confirmer que cette demande venait de votre téléphone associé, et l’a donc refusée.</string>
@@ -4000,7 +4003,7 @@
     <string name="hire_pick_project">Choisissez un projet</string>
     <string name="hire_pick_workspace">Choisissez un espace de travail</string>
     <string name="hire_no_workspace">Sans espace de travail</string>
-    <string name="hire_all_projects">Tout %1$s</string>
+    <string name="hire_all_projects">Tous les projets de %1$s</string>
     <string name="hire_works_on">Il travaille dans %1$s sur %2$s.</string>
     <string name="hire_own_folder">Il aura son propre dossier privé sur %1$s.</string>
     <string name="hire_charge_question">Quelle est sa mission ?</string>
@@ -4794,7 +4797,7 @@
     <string name="call_resume">Reprendre l’appel</string>
     <string name="call_goes_title">Votre voix est envoyée à %1$s</string>
     <string name="call_shares_voice">Votre téléphone envoie votre voix à %1$s, le fournisseur que vous avez choisi sur votre ordinateur. Si vous allumez la caméra, il envoie aussi la vidéo.</string>
-    <string name="call_shares_more">Le fournisseur peut aussi recevoir le nom du Fonso, ses instructions, les derniers messages du chat, des résumés de son travail, les points ouverts de son tableau et ses réponses.</string>
+    <string name="call_shares_more">Le fournisseur peut aussi recevoir le nom du Fonso, ainsi que des instructions, des messages récents du chat, des résumés du travail, des points ouverts du tableau et des réponses.</string>
     <string name="call_shares_updates">%1$s peut recevoir les nouveautés du chat et du tableau pendant l’appel.</string>
     <string name="call_shares_kept">Votre ordinateur garde une copie temporaire du texte de l’appel. Ce qui parvient au Fonso reste dans le chat.</string>
     <string name="call_consent_not_now">Pas maintenant</string>
@@ -5349,7 +5352,7 @@
     <string name="report_sexual">Contenu sexuel</string>
     <string name="report_hate">Haine ou harcèlement</string>
     <string name="report_violence">Violence ou automutilation</string>
-    <string name="report_illegal">Aide pour quelque chose d’illégal ou de dangereux</string>
+    <string name="report_illegal">Aide à faire quelque chose d’illégal ou de dangereux</string>
     <string name="report_deceptive">Trompe les gens</string>
     <string name="report_other">Autre chose</string>
     <string name="report_more">En dire plus (facultatif)</string>

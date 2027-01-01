@@ -27,6 +27,7 @@ import io.cortexkit.alfonso.ui.Card
 import io.cortexkit.alfonso.ui.Drawing
 import io.cortexkit.alfonso.ui.Failure
 import io.cortexkit.alfonso.ui.Field
+import io.cortexkit.alfonso.ui.FootLink
 import io.cortexkit.alfonso.ui.FullPage
 import io.cortexkit.alfonso.ui.FullWords
 import io.cortexkit.alfonso.ui.Letters
@@ -58,7 +59,7 @@ import io.cortexkit.alfonso.words.Sentence
 @Composable
 internal fun SignInPage(
     page: Page.SignIn, signedOut: SignedOut?, lost: Reason?, isAtAddress: Boolean, setAtAddress: (Boolean) -> Unit,
-    does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit,
+    does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit, looksAround: (() -> Unit)? = null,
 ) {
     // Whoever is here for the first time is welcomed. Somebody who was here before has a reason to read, or has typed something already.
     val isNew = signedOut == null && lost == null && page.trouble == null && page.address == null && page.underWay == null
@@ -66,7 +67,7 @@ internal fun SignInPage(
     // Whoever taps a way to sign in has read the reason, and `goes(ToJoining.HasRead)` has the core forget it. The page then looks like that of
     // somebody new, so it remembers that they aren't.
     LaunchedEffect(isNew) { if (!isNew) hasBegun = true }
-    if (isNew && !hasBegun) return WelcomePage { hasBegun = true }
+    if (isNew && !hasBegun) return WelcomePage(looksAround) { hasBegun = true }
 
     // The address belongs to an account that was opened in another way. Then only that way is offered, until the person goes back to all of them.
     val hasAccount = page.trouble as? Trouble.AddressHasAccount
@@ -130,8 +131,15 @@ private fun NameSheet(page: Page.SignIn, closes: () -> Unit, does: (OnJoining) -
     }
 }
 
+/** @param looksAround opens the demo, for somebody who has no computer with CortexKit yet. Null while the core doesn't offer it. */
 @Composable
-private fun WelcomePage(begins: () -> Unit) = FullPage(say(R.string.welcome_title), foot = { MainButton(say(R.string.welcome_start), begins) }) {
+private fun WelcomePage(looksAround: (() -> Unit)?, begins: () -> Unit) = FullPage(
+    say(R.string.welcome_title),
+    foot = {
+        MainButton(say(R.string.welcome_start), begins)
+        if (looksAround != null) FootLink(say(R.string.look_around_first), looksAround)
+    },
+) {
     Drawing(io.cortexkit.alfonso.pairing.R.drawable.pairing_alfonso, HERO)
     FullWords(say(R.string.welcome_text))
 }

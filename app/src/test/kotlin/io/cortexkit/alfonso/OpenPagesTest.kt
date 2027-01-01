@@ -544,6 +544,15 @@ class OpenPagesTest {
     }
 
     @Test
+    fun `the dock that turns to whoever an alert leads to takes nothing away from their chat`() {
+        begins()
+        hears { pages.chooses(moss) }
+        assertEquals(listOf("Chat"), goes(pane = Pane.Chat, fonso = juniper))
+        assertEquals("the dock follows before the core has chosen them", emptyList<Any>(), hears { pages.passes(moss) })
+        assertEquals("the chat is still open", emptyList<Any>(), goes(pane = Pane.Chat, fonso = moss))
+    }
+
+    @Test
     fun `one that rests under the details is chosen, and its details are shown at once`() {
         begins()
         goes(pane = Pane.Details)

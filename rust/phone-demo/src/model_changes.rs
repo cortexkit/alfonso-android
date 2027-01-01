@@ -1,4 +1,5 @@
-//! Two chats that let the person try changing a model while a turn is still running.
+//! The three chats of the demo let the person try another model, at rest and while the Fonso works. The demo's files in `alfonso/` have no answers to
+//! that, so they come from here.
 
 use phone_core::{Call, Millis};
 use phone_wire::services::{OCCIPITAL, PREFRONTAL, STRIATUM};
@@ -34,11 +35,7 @@ fn opus() -> Value {
     json!({"provider": "anthropic", "model": "claude-opus-5-6", "variant": "high"})
 }
 
-fn gpt() -> Value {
-    json!({"provider": "openai", "model": "gpt-5.6", "variant": "high"})
-}
-
-pub(crate) struct ModelChanges([Chat; 2]);
+pub(crate) struct ModelChanges([Chat; 3]);
 
 impl ModelChanges {
     pub fn new(now: Millis) -> Self {
@@ -47,6 +44,19 @@ impl ModelChanges {
                 agent: "agent_9286c435908858b7",
                 watch: "session.chat_watch ses_c49a8846fb39f7302994",
                 frame: include_bytes!("../alfonso/chats/juniper/now/rests.json"),
+                running: opus(),
+                chosen: opus(),
+                from: "next_run",
+                // The question and the approval are what these two wait for. Nobody works until the person does something.
+                rests: true,
+                since: now,
+                version: 200_000,
+            },
+            Chat {
+                agent: "agent_ffca0b9bd42e42ae",
+                watch: "session.chat_watch ses_12362232f6150089307d",
+                // Only what this says about the chat is used. The step that is running comes from the other files in `alfonso/`.
+                frame: include_bytes!("../alfonso/chats/cedar/now/rests-done.json"),
                 running: opus(),
                 chosen: opus(),
                 from: "next_run",
@@ -59,9 +69,9 @@ impl ModelChanges {
                 watch: "session.chat_watch ses_c8e8a2ee61cccbfa05e0",
                 frame: include_bytes!("../alfonso/chats/maple/now/rests.json"),
                 running: opus(),
-                chosen: gpt(),
+                chosen: opus(),
                 from: "next_run",
-                rests: false,
+                rests: true,
                 since: now,
                 version: 200_000,
             },
@@ -94,20 +104,18 @@ impl ModelChanges {
                     let same = model.get("model") == chat.running.get("model");
                     let costs = json!([
                         {"code": "reasoning_lost"},
-                        {"code": "cache_lost", "values": {"tokens_at_most": 654000}},
-                        {"code": "attachments_unreadable", "values": {"pictures": 3, "documents": 0}}
+                        {"code": "cache_lost", "values": {"tokens_at_most": 654000}}
                     ]);
                     let mut next = costs.clone();
                     next.as_array_mut()?
                         .push(json!({"code": "turn_reasoning_lost"}));
+                    let turn = (!chat.rests).then_some(("demo-turn", BASIS)).unzip();
                     return Some((
-                        answer(
-                            json!({"agent_id": agent, "run_id": "demo-turn", "basis": BASIS,
-                                "current": chat.running, "model": model, "ask": !same,
-                                "next_step": if same { json!([]) } else { next },
-                                "next_run": if same { json!([]) } else { costs }
-                            }),
-                        ),
+                        answer(json!({"agent_id": agent, "run_id": turn.0, "basis": turn.1,
+                            "current": chat.running, "model": model, "ask": !same,
+                            "next_step": if same { json!([]) } else { next },
+                            "next_run": if same { json!([]) } else { costs }
+                        })),
                         None,
                     ));
                 }

@@ -1010,6 +1010,12 @@
     <string name="welcome_text">Your Fonsos run on your own computer. Here you talk to them, answer their questions and approve what they do, from anywhere.</string>
     <!-- Button on the first page. -->
     <string name="welcome_start">Get started</string>
+    <!-- Quiet button below “Get started” on the first page: opens the app with an invented computer and invented Fonsos, for somebody who has no computer with CortexKit yet. A command. -->
+    <string name="look_around_first">Look around first</string>
+    <!-- Line above every page for as long as the demo is open. It also answers a tap on something that would lead out of the app, such as a link. -->
+    <string name="demo_notice">This is a demo. Nothing leaves this phone.</string>
+    <!-- Button at the end of that line: ends the demo and leads back to the first page. A command. -->
+    <string name="demo_leave">Leave</string>
     <!-- Title of the page. CortexKit is the service with the account. -->
     <string name="sign_in_title">Sign in to CortexKit</string>
     <string name="sign_in_text">Sign in the same way you did on the computer. Another method can create a separate account.</string>

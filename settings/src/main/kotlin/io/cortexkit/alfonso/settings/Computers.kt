@@ -43,6 +43,7 @@ import io.cortexkit.alfonso.ui.SmallButton
 import io.cortexkit.alfonso.ui.Stands
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.below
 import io.cortexkit.alfonso.ui.rememberOneTap
 import io.cortexkit.alfonso.ui.say
@@ -82,7 +83,8 @@ fun ComputersScreen(computers: List<PairedRow>?, unfinished: (@Composable () -> 
         if (all.isNotEmpty()) section(say(R.string.computers_paired), all.size.toLong())
         for (one in all) item("computer ${one.key.text}") { InList(one, goes) }
         if (unfinished != null) item("unfinished") { unfinished() }
-        item("add") {
+        // Nothing is paired in the demo. Whoever wants that leaves it first.
+        if (WaysOut.areOpen) item("add") {
             RowsCard { Row(say(R.string.scan_title), say(R.string.computers_add_text), Start.ASign(Sign.Plus), End.Arrow, { goes(ToComputers.Add) }) }
         }
     }
@@ -204,14 +206,16 @@ fun ComputerScreen(computer: PairedRow?, beside: BesideComputer, does: (OnComput
             item("to do") { RestoreToDo(checklist, computer.key, actions, does) }
         }
         if (restore != null) item("restore says") { RestoreSays(restore.notice) }
-        section(say(R.string.computer_programs))
-        item("programs") {
+        // An invented computer installs nothing, tells nobody when it falls silent, and can't be removed.
+        val isDemo = !WaysOut.areOpen
+        if (!isDemo) section(say(R.string.computer_programs))
+        if (!isDemo) item("programs") {
             RowsCard {
                 val words = ProgramWords(name)
                 for (program in PROGRAMS) Row(say(words.name(program)), start = Start.ASign(Sign.Terminal), end = End.Arrow, onTap = { does(OnComputer.Program(program)) })
             }
         }
-        item("alerts") {
+        if (!isDemo) item("alerts") {
             RowsCard {
                 ActionRow(
                     say(R.string.computer_alerts), Action.Switch(computer.alerts) { does(OnComputer.Alerts(it)) }, say(PhoneWords.withoutAlerts(name)),
@@ -226,7 +230,7 @@ fun ComputerScreen(computer: PairedRow?, beside: BesideComputer, does: (OnComput
             }
         }
         listed?.section?.let { devices(it, devices, listed, onDevices) }
-        item("remove") {
+        if (!isDemo) item("remove") {
             RowsCard {
                 Row(say(R.string.leave_computer_yes), start = Start.ASign(Sign.Bin, Tone.Brick), onTap = { does(OnComputer.Remove) }, tone = Tone.Brick)
                 beside.removal?.let { offer ->

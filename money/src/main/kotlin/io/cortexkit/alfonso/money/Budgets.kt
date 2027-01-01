@@ -34,6 +34,7 @@ import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.ValueLine
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.dotted
 import io.cortexkit.alfonso.ui.say
@@ -154,7 +155,9 @@ private fun PageScope.media(rows: List<BudgetLine>, shown: Shown, words: BudgetW
             }
         }
     }
-    inCard(rules + InCard("check-fonso") { Row(say(R.string.budget_check), end = End.Arrow, onTap = checks, tone = Tone.Link) })
+    // The invented computer of the demo has no answer to it.
+    val check = InCard("check-fonso") { Row(say(R.string.budget_check), end = End.Arrow, onTap = checks, tone = Tone.Link) }.takeIf { WaysOut.areOpen }
+    (rules + listOfNotNull(check)).let { if (it.isNotEmpty()) inCard(it) }
 }
 
 @Composable

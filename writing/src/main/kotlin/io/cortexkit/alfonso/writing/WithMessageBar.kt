@@ -39,6 +39,7 @@ import io.cortexkit.alfonso.exchange.Exchange
 import io.cortexkit.alfonso.ui.Covered
 import io.cortexkit.alfonso.ui.ListKey
 import io.cortexkit.alfonso.ui.OnBarField
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.WholePageOver
 import io.cortexkit.alfonso.ui.FieldWithNote
 import io.cortexkit.alfonso.ui.WithBar
@@ -122,7 +123,8 @@ fun WithMessageBar(
     // The id of the photo that is open large, and that of the one that is drawn on. Both stay when Android makes the page anew.
     var looksAt by rememberSaveable(written.field) { mutableStateOf<String?>(null) }
     var drawsOn by rememberSaveable(written.field) { mutableStateOf<String?>(null) }
-    val takesFiles = written.field is Field.Fonso
+    // A photo or a file comes from Android or from another app. In the demo there are no ways to them.
+    val takesFiles = written.field is Field.Fonso && WaysOut.areOpen
     SpeaksHere(speaking, opensPanel)
 
     val card = commands?.page?.card
@@ -279,7 +281,7 @@ fun WithMessageBar(
         over = if (isOpen && written.to is To.AFonso) ({
             CreaturePanel(
                 written.creature,
-                listOfNotNull(Way.Photo.takeIf { photosLeft > 0 }, Way.Camera.takeIf { photosLeft > 0 && hasCamera(activity) }, Way.File.takeIf { filesLeft > 0 }, Way.Draw.takeIf { photosLeft > 0 }),
+                if (!takesFiles) null else listOfNotNull(Way.Photo.takeIf { photosLeft > 0 }, Way.Camera.takeIf { photosLeft > 0 && hasCamera(activity) }, Way.File.takeIf { filesLeft > 0 }, Way.Draw.takeIf { photosLeft > 0 }),
                 (takes?.photos ?: PHOTOS) + (takes?.files ?: FILES), written.to,
                 adds = { way ->
                     closesPanel()

@@ -63,6 +63,7 @@ import io.cortexkit.alfonso.settings.ToComputers
 import io.cortexkit.alfonso.settings.ToNotifications
 import io.cortexkit.alfonso.settings.ToSettings
 import io.cortexkit.alfonso.ui.Said
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.ProfileWords
 import io.cortexkit.alfonso.words.R
@@ -177,7 +178,7 @@ internal fun SettingsOf(at: Destination.Settings, isTop: Boolean, core: Core, na
     val activity = LocalActivity.current ?: return
     val settings = (activity.application as AlfonsoApplication).screens.settings
     val signsInAgain = { core.command(Kind.Leave(OnLeaving.Ask)); Unit }
-    if (page == SettingsPage.All || page == SettingsPage.Notifications) LifecycleResumeEffect(settings) {
+    if (WaysOut.areOpen && (page == SettingsPage.All || page == SettingsPage.Notifications)) LifecycleResumeEffect(settings) {
         settings.looksAtNotifications(activity)
         onPauseOrDispose {}
     }
@@ -287,7 +288,7 @@ private fun firstPage(facts: AppFacts?, account: AccountFacts?, stored: Long?, s
 )
 
 internal fun Activity.opensInBrowser(address: String) = try {
-    startActivity(Intent(Intent.ACTION_VIEW, address.toUri()))
+    if (WaysOut.leads()) startActivity(Intent(Intent.ACTION_VIEW, address.toUri())) else Unit
 } catch (_: ActivityNotFoundException) {
     // A phone without any browser. There's nothing to open, and nothing that would help.
 }

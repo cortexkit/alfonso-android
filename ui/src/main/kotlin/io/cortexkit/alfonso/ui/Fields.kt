@@ -1,6 +1,7 @@
 package io.cortexkit.alfonso.ui
 
 import android.app.Activity
+import android.os.Build
 import android.view.View
 import android.view.Window
 import android.view.WindowManager
@@ -998,23 +999,58 @@ fun NoScreenshots() {
     }
 }
 
+/**
+ * For as long as this is called, Android keeps no picture of the app for its list of the last apps, and no app that fills in fields sees what is in
+ * them. That's for the demo: once somebody leaves it, nothing of it may be found anywhere on the phone.
+ *
+ * Before Android 13 there's no other way than that for secrets, and then nobody can take a picture of the screen either.
+ */
+@Composable
+fun LeavesNoPicture() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return NoScreenshots()
+    val activity = LocalActivity.current ?: return
+    DisposableEffect(activity) {
+        activity.setRecentsScreenshotEnabled(false)
+        Unfilled.come(activity)
+        onDispose {
+            Unfilled.go(activity)
+            activity.setRecentsScreenshotEnabled(true)
+        }
+    }
+}
+
 private object Secrets {
-    /** Two pages can be there at once while one slides over the other. */
+    private val counts = OnWindow({ it.addFlags(WindowManager.LayoutParams.FLAG_SECURE) }, { it.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) })
+
+    fun come(activity: Activity) {
+        counts.come(activity)
+        Unfilled.come(activity)
+    }
+
+    fun go(activity: Activity) {
+        Unfilled.go(activity)
+        counts.go(activity)
+    }
+}
+
+/** No app that fills in fields sees the window. */
+private val Unfilled = OnWindow(
+    { it.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS }, { it.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_AUTO },
+)
+
+/** Something that holds for a window while at least one asks for it: two pages can be there at once while one slides over the other. */
+private class OnWindow(private val begins: (Window) -> Unit, private val ends: (Window) -> Unit) {
     private val counts = WeakHashMap<Window, Int>()
 
     fun come(activity: Activity) {
         val now = (counts[activity.window] ?: 0) + 1
         counts[activity.window] = now
-        if (now != 1) return
-        activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        activity.window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        if (now == 1) begins(activity.window)
     }
 
     fun go(activity: Activity) {
         val now = (counts[activity.window] ?: 1) - 1
         counts[activity.window] = now
-        if (now != 0) return
-        activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        activity.window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_AUTO
+        if (now == 0) ends(activity.window)
     }
 }

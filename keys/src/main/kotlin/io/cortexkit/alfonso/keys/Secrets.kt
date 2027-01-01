@@ -72,6 +72,7 @@ import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.TwoButtonsInCard
 import io.cortexkit.alfonso.ui.Waiting
 import io.cortexkit.alfonso.ui.Wash
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.below
 import io.cortexkit.alfonso.ui.dotted
@@ -128,7 +129,8 @@ private fun SecretsList(page: SecretsPage?, means: Means?, does: (OnSecrets) -> 
     val words = secretWords(page)
     var report by remember { mutableStateOf<Pair<String, String>?>(null) }
     val cards = remember(shown) { shown?.let(::cardsOf).orEmpty() }
-    val add = if (list?.canAdd == true) ({ does(OnSecrets.Add) }) else null
+    // Nobody gives a key to the invented computer of the demo.
+    val add = if (list?.canAdd == true && WaysOut.areOpen) ({ does(OnSecrets.Add) }) else null
     val pull = list?.let { Pull(say(R.string.quotas_refresh), it.isReading && it.list != null) { does(OnSecrets.Read) } }
     Page(
         say(R.string.sign_ins_title), { goes(ToKeys.Back) }, say(R.string.page_back),

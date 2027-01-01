@@ -47,6 +47,7 @@ import io.cortexkit.alfonso.step.shown
 import io.cortexkit.alfonso.ui.FaceOf
 import io.cortexkit.alfonso.ui.Named
 import io.cortexkit.alfonso.ui.Said
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.WholePageOver
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.named
@@ -90,8 +91,10 @@ private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, ho
     fun now(): StepPage? = core.pages.step.value?.takeIf { application.screens.isStepOf(place, it) }
     val does: (OnStep) -> Unit = remember(core, place) {
         { what ->
-            now()?.let {
-                if (what is OnStep.Copy || what is OnStep.Share) asked = what
+            // The core has the whole text, and what it gives would go to the clipboard or to another app.
+            val leaves = what is OnStep.Copy || what is OnStep.Share
+            if (!leaves || WaysOut.leads()) now()?.let {
+                if (leaves) asked = what
                 core.command(Kind.OnPage(it.number, PageInput.Step(what)))
             }
         }
@@ -188,7 +191,9 @@ private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, ho
                 navigator.showFonso(to.fonso)
             }
             is ToStep.Web -> application.linksInTexts.open(to.target)
-            is ToStep.Copies -> said = if (application.exchange.copy(to.text)) DocumentWords.copied(Copied.Text(to.text, 0)) else DocumentWords.notCopied(to.text.length.toLong())
+            is ToStep.Copies -> {
+                if (WaysOut.leads()) said = if (application.exchange.copy(to.text)) DocumentWords.copied(Copied.Text(to.text, 0)) else DocumentWords.notCopied(to.text.length.toLong())
+            }
         }
     }
     said?.let { Said(say(it)) { said = null } }

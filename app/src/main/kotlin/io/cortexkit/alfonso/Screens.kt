@@ -235,6 +235,10 @@ internal class Screens(private val application: AlfonsoApplication, private val 
         worker.execute { application.icon.putRight() }
         listens()
         scope.apply {
+            // The first of all: whatever else hears of the demo finds the ways out closed already.
+            launch {
+                core.closesWaysInDemo { isDemo -> if (!isDemo && isUp) says.look() }
+            }
             launch {
                 val before = core.before.filterNotNull().first()
                 val page = before.screen?.page
@@ -280,7 +284,11 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                 }
             }
             launch {
+                // The number rises when a demo begins and again when it ends, and by then the core may say already that there's none.
+                var isInDemo = false
                 core.leftAccounts.drop(1).collect {
+                    val isOfDemo = isInDemo || core.isDemo.value
+                    isInDemo = !isInDemo && core.isDemo.value
                     navigator.startsOver()
                     application.androidPages.unfinishedCopiesAreKnown()
                     deskPicked = null
@@ -293,8 +301,11 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                     chats.forget()
                     boards.evictAll()
                     LastLaid.forget()
-                    putOff.forget()
-                    lastTime.forget()
+                    // These two are kept in files of the real app, and a demo changes nothing there.
+                    if (!isOfDemo) {
+                        putOff.forget()
+                        lastTime.forget()
+                    }
                     application.reports.forget()
                     // All of these functions were thrown away together with everything else of the account.
                     listens()

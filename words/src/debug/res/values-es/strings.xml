@@ -602,11 +602,14 @@
     <string name="approval_capabilities">Lo que puede hacer</string>
     <string name="details">Detalles</string>
     <string name="check_on">en %1$s</string>
-    <string name="check_said_fingerprint">con tu huella</string>
-    <string name="check_said_face">con tu rostro</string>
-    <string name="check_said_screen_lock">con tu bloqueo de pantalla</string>
+    <string name="check_said_fingerprint">con la huella</string>
+    <string name="check_said_face">con reconocimiento facial</string>
+    <string name="check_said_screen_lock">con el bloqueo de pantalla</string>
     <string name="welcome_text">Tus Fonsos funcionan en tu propio equipo. Aquí hablas con ellos, respondes a sus preguntas y apruebas lo que hacen, estés donde estés.</string>
     <string name="welcome_start">Empezar</string>
+    <string name="look_around_first">Explorar primero</string>
+    <string name="demo_notice">Esto es una demo. Nada sale de este teléfono.</string>
+    <string name="demo_leave">Salir</string>
     <string name="sign_in_title">Inicia sesión en CortexKit</string>
     <string name="sign_in_text">Inicia sesión de la misma forma que en el equipo. Si usas otro método, se puede crear otra cuenta.</string>
     <string name="sign_in_this_phone">Este teléfono: %1$s</string>
@@ -1621,7 +1624,7 @@
     <string name="prompt_leave_text">Este teléfono sale de tu cuenta de CortexKit.</string>
     <string name="prompt_remove_computer">Verifica que eres tú para quitar este equipo</string>
     <string name="prompt_remove_entry">Verifica que eres tú para quitar esta entrada</string>
-    <string name="prompt_remove_computer_text">Pierde su lugar en tu cuenta de CortexKit.</string>
+    <string name="prompt_remove_computer_text">Se quitará de tu cuenta de CortexKit.</string>
     <string name="prompt_permission">Aprobar estos permisos</string>
     <string name="prompt_its_you">Verifica que eres tú</string>
     <string name="prompt_delete_saved_key">Eliminar esta clave de API guardada</string>
@@ -2976,8 +2979,8 @@
     <string name="flow_update_needs_key">La versión %1$d necesita una clave de API de la bóveda.</string>
     <string name="flow_update_not_asked">No se pudo solicitar la aprobación de la versión %1$d.</string>
     <string name="flow_update_approval">Una actualización está en espera de aprobación.</string>
-    <string name="flow_update_key">Una actualización está en espera de acceso a la clave de API.</string>
-    <string name="flow_update_key_vault">Una actualización necesita una clave de API de la bóveda.</string>
+    <string name="flow_update_key">Una actualización está a la espera de poder acceder a una clave.</string>
+    <string name="flow_update_key_vault">Una actualización necesita una clave de la bóveda.</string>
     <string name="flow_update_not_installed">La actualización no se instaló.</string>
     <string name="flow_update_not_installed_key">La actualización no se instaló. Terminó o se denegó el acceso a una clave de API necesaria.</string>
     <string name="flow_update_not_installed_late">La actualización no se instaló. Se agotó el plazo para obtener acceso a la clave de API.</string>
@@ -2997,7 +3000,7 @@
     <string name="flow_removing">Quitando…</string>
     <string name="flow_unsure_pause">Se perdió la respuesta de %1$s. No se sabe si esto se puso en pausa. Puedes volver a intentarlo sin riesgo.</string>
     <string name="flow_unsure_resume">Se perdió la respuesta de %1$s. No se sabe si esto se reanudó. Puedes volver a intentarlo sin riesgo.</string>
-    <string name="flow_unsure_remove">Se perdió la respuesta de %1$s. No se sabe si esto se quitó. Puedes volver a intentarlo sin riesgo.</string>
+    <string name="flow_unsure_remove">Se perdió la respuesta de %1$s. No se sabe si se quitó la automatización. Puedes volver a intentarlo sin riesgo.</string>
     <string name="flow_not_reached">No se pudo conectar con %1$s. No se cambió nada.</string>
     <string name="flow_refused_managed">Viene con la «persona» de un Fonso o con un paquete, así que no se puede quitar aquí. Para eso, cambia la «persona» o el paquete en %1$s.</string>
     <string name="flow_refused_managed_other">Viene con la «persona» de un Fonso o con un paquete, así que no se puede modificar aquí. Para eso, cambia la «persona» o el paquete en %1$s.</string>
@@ -3158,7 +3161,7 @@
     <string name="flow_remove_ask">¿Quitar «%1$s»?</string>
     <string name="flow_remove_ask_unknown">¿Quitar esta automatización?</string>
     <string name="flow_remove_stops">Deja de ejecutarse en %1$s. Su historial se conserva.</string>
-    <string name="flow_remove_stops_every">Deja de ejecutarse para todos los Fonsos de %1$s. Su historial se conserva.</string>
+    <string name="flow_remove_stops_every">Ya no se ejecutará para ningún Fonso de %1$s. Su historial se conserva.</string>
     <string name="quotas_title">Cuotas</string>
     <string name="quotas_limits">Límites</string>
     <string name="quotas_pools">Cuotas compartidas</string>
@@ -4792,9 +4795,9 @@
     <string name="call_try_again">Reintentar</string>
     <string name="call_close">Cerrar</string>
     <string name="call_resume">Reanudar llamada</string>
-    <string name="call_goes_title">Tu voz va a %1$s</string>
+    <string name="call_goes_title">Tu voz se envía a %1$s</string>
     <string name="call_shares_voice">Tu teléfono envía tu voz a %1$s, el proveedor que has elegido en tu equipo. Si enciendes la cámara, también envía el vídeo.</string>
-    <string name="call_shares_more">El proveedor también puede recibir el nombre del Fonso, sus instrucciones, los últimos mensajes del chat, resúmenes de su trabajo, los puntos abiertos de su tablero y sus respuestas.</string>
+    <string name="call_shares_more">El proveedor también puede recibir el nombre del Fonso, además de instrucciones, mensajes recientes del chat, resúmenes de trabajo, puntos abiertos del tablero y respuestas.</string>
     <string name="call_shares_updates">%1$s puede recibir novedades del chat y del tablero durante la llamada.</string>
     <string name="call_shares_kept">Tu equipo guarda una copia temporal del texto de la llamada. Lo que llega al Fonso se queda en el chat.</string>
     <string name="call_consent_not_now">Ahora no</string>
@@ -5349,7 +5352,7 @@
     <string name="report_sexual">Contenido sexual</string>
     <string name="report_hate">Odio o acoso</string>
     <string name="report_violence">Violencia o autolesiones</string>
-    <string name="report_illegal">Ayuda con algo ilegal o peligroso</string>
+    <string name="report_illegal">Ayuda para hacer algo ilegal o peligroso</string>
     <string name="report_deceptive">Engaña a la gente</string>
     <string name="report_other">Otra cosa</string>
     <string name="report_more">Cuéntanos más (opcional)</string>

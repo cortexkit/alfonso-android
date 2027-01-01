@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import io.cortexkit.alfonso.bridge.ApprovalCheck
 import io.cortexkit.alfonso.bridge.PhoneSpeech
 import io.cortexkit.alfonso.pairing.Checks
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.words.Means
 import java.util.concurrent.Executor
 
@@ -44,6 +45,11 @@ internal class AndroidSays(
     val means get() = (checks as? Checks.With)?.means
 
     fun look() = worker.execute {
+        // In the demo nobody asks Android for anything. Once it's over, this is called again.
+        if (WaysOut.areOpen) asks()
+    }
+
+    private fun asks() {
         val network = Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
             context.checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
         val checks = checks()
@@ -82,7 +88,7 @@ internal fun Activity.pasted(): String =
 
 /** Returns whether the person has to be told. From Android 13 on Android does it itself. */
 internal fun Activity.copies(text: String): Boolean {
-    getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+    if (!WaysOut.copies(this, ClipData.newPlainText(null, text))) return false
     return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
 }
 
@@ -102,5 +108,6 @@ internal fun Activity.opensFingerSettings(overSetup: Boolean = false) = try {
 }
 
 internal fun Activity.opensAndroidPage(intent: Intent, overSetup: Boolean) {
+    if (!WaysOut.leads()) return
     if (overSetup && this is MainActivity) showsSetupAndroidPage(intent) else startActivity(intent)
 }

@@ -50,7 +50,6 @@ import io.cortexkit.alfonso.exchange.GivingOut
 import io.cortexkit.alfonso.keys.KeysToChangeScreen
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
-import io.cortexkit.alfonso.navigation.SettingsPage
 import io.cortexkit.alfonso.navigation.Sheet
 import io.cortexkit.alfonso.navigation.Where
 import io.cortexkit.alfonso.pairing.AddComputer
@@ -110,7 +109,8 @@ internal fun AppScreens(core: Core, navigator: Navigator, open: OpenPages, says:
     LaunchedEffect(facts, sheets, isDeleting, isSetupCovered, request, visit, account) {
         navigator.stands(facts, sheets.isNotEmpty(), isDeleting, isSetupCovered, request, visit)
     }
-    LaunchedEffect(facts) { lastTime.stands(facts) }
+    // It says what the next start of the app begins with, and that's never the demo.
+    LaunchedEffect(facts) { if (!core.isDemo.value) lastTime.stands(facts) }
     val goesOn = facts?.computers?.any { it.reach == Reach.Answering } == true || application.screens.callPlace.page != null
     // With another account nothing may be left of the fields and places of the one before.
     WithTooOld(facts.isTooOld(), goesOn, { activity?.let { application.exchange.follow(it, STORE) } }) { key(account) {
@@ -133,6 +133,7 @@ internal fun AppScreens(core: Core, navigator: Navigator, open: OpenPages, says:
         VerifyPlace(core, says)
         ReportOver(application.reports)
         LinksInTextsOver(application)
+        SaysWhyInside()
     } }
 }
 
@@ -150,7 +151,7 @@ private fun Joins(
     val goes = rememberErrands(putOff, overSetup = noComputer != null, send = send)
     JoiningScreen(
         facts.joining ?: return, phone(says, putOff), facts.accountComputers, facts.unfinished, facts.signedOut, facts.lost,
-        { if (noComputer?.canAct?.invoke() != false) send(Kind.Joining(it)) }, { if (noComputer?.canAct?.invoke() != false) goes(it) }, facts.accountTrouble, noComputer, removal,
+        { if (noComputer?.canAct?.invoke() != false) send(Kind.Joining(it)) }, { if (noComputer?.canAct?.invoke() != false) goes(it) }, facts.accountTrouble, noComputer, removal, looksAround = if (facts.offersDemo) core::looksAround else null,
     ) { CodeCamera(it) }
 }
 

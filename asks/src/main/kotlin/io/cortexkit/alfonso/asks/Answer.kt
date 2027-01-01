@@ -51,6 +51,7 @@ import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Typed
 import io.cortexkit.alfonso.ui.Wash
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.WritingCard
 import io.cortexkit.alfonso.ui.own
@@ -153,7 +154,7 @@ private fun PageScope.plain(on: OnQuestionPage, plain: Answering.Plain) {
         WritingCard(
             say(if (hasOptions) R.string.ask_own_words else R.string.ask_your_answer), plain.words.shown(on.opening), { text, number -> on.does(OnQuestion.Typed(Field.Words, number, text)) },
             say(R.string.ask_type_answer), say(sendWords(page, isForm = false)), { on.does(OnQuestion.SendWords(page.number)) }, pressToSendWords(on), isLocked = plain.words.locked,
-            start = photos?.let { { AddPhotos(on, PhotosOf.Answer, it) } }, over = beside(on, PhotosOf.Answer, photos), speaks = on.speaks?.into(Field.Words),
+            start = photos?.takeIf { WaysOut.areOpen }?.let { { AddPhotos(on, PhotosOf.Answer, it) } }, over = beside(on, PhotosOf.Answer, photos), speaks = on.speaks?.into(Field.Words),
         )
     }
 }
@@ -326,6 +327,8 @@ private val Problem.isSaid get() = this != Problem.ChooseOne
 
 @Composable
 internal fun AddPhotos(on: OnQuestionPage, of: PhotosOf, photos: Photos) {
+    // Android's picker shows them, and in the demo nothing of Android's opens.
+    if (!WaysOut.areOpen) return
     val most = (photos.canAdd as? CanAdd.More)?.let { more -> more.count - on.coming.count { it.of == of && it.why == null } } ?: 0
     val press = when {
         most > 0 -> Press.Yes

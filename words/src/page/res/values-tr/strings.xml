@@ -8,6 +8,8 @@
     <string name="page_leave">Kapat</string>
     <string name="page_share">Paylaş</string>
     <string name="page_save">Kaydet</string>
+    <string name="page_demo">Bu bir demo. Hiçbir şey bu telefondan dışarı çıkmaz.</string>
+    <string name="page_demo_leave">Çık</string>
     <string name="page_preparing">Sayfa %1$s bilgisayarında hazırlanıyor</string>
     <string name="page_cannot_show">Bu sayfa gösterilemiyor.</string>
     <string name="page_not_prepared">Bu sayfa hazırlanamadı.</string>

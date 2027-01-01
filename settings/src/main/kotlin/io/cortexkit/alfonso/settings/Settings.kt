@@ -23,6 +23,7 @@ import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
@@ -77,13 +78,16 @@ enum class ToSettings {
 fun SettingsScreen(facts: SettingsFacts, does: (OnAccount) -> Unit, goes: (ToSettings) -> Unit) {
     val hasPersonalization = rememberOffers().has(AppPart.Personalization)
     Page(say(R.string.menu_settings), { goes(ToSettings.Back) }, say(R.string.page_back)) {
-        item("account") { Account(facts.account, does, goes) }
+        // The demo has no account, and nothing of Android's and no website opens from it. What is left is what the app itself can show.
+        val isDemo = !WaysOut.areOpen
+        if (!isDemo) item("account") { Account(facts.account, does, goes) }
         if (facts.hasComputer && hasPersonalization) item("person") {
             RowsCard { Leads(R.string.profile_title, Sign.Person, { goes(ToSettings.Personalization) }, second = R.string.set_personal_text) }
         }
         item("phone") {
             RowsCard {
                 Leads(R.string.set_look, Sign.Look, { goes(ToSettings.Look) }, End.Value(say(facts.appearance.words)))
+                if (isDemo) return@RowsCard
                 Leads(
                     R.string.set_notifications, Sign.Bell, { goes(ToSettings.Notifications) },
                     facts.notifications?.let { End.Value(say(if (it) R.string.set_on else R.string.set_off)) },
@@ -95,14 +99,15 @@ fun SettingsScreen(facts: SettingsFacts, does: (OnAccount) -> Unit, goes: (ToSet
         }
         item("app") {
             RowsCard {
-                if (facts.hasComputer) Leads(R.string.recovery_vault_title, Sign.Key, { goes(ToSettings.Recovery) })
-                Leads(R.string.set_diagnostics, Sign.Pulse, { goes(ToSettings.Diagnostics) })
+                if (facts.hasComputer && !isDemo) Leads(R.string.recovery_vault_title, Sign.Key, { goes(ToSettings.Recovery) })
+                if (!isDemo) Leads(R.string.set_diagnostics, Sign.Pulse, { goes(ToSettings.Diagnostics) })
                 Leads(R.string.set_licenses, Sign.Text, { goes(ToSettings.Licenses) })
+                if (isDemo) return@RowsCard
                 Leads(R.string.set_privacy, Sign.Lock, { goes(ToSettings.Privacy) })
                 Leads(R.string.legal_terms, Sign.Text, { goes(ToSettings.Terms) })
             }
         }
-        item("leaving") {
+        if (!isDemo) item("leaving") {
             RowsCard {
                 Row(say(R.string.leave_phone_yes), start = Start.ASign(Sign.PhoneOff, Tone.Brick), onTap = { goes(ToSettings.RemovePhone) }, tone = Tone.Brick)
                 if (facts.canDelete) {

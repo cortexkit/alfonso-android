@@ -27,6 +27,7 @@ import io.cortexkit.alfonso.documents.shown
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
 import io.cortexkit.alfonso.ui.Said
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.nameOf
 import java.io.File
@@ -55,7 +56,7 @@ internal fun AtDocument(page: Destination, core: Core, navigator: Navigator, fac
     val speaks = rememberSpokenFields<Field>(core, app.screens.writings, navigator, computer, from) { field -> on?.let { WritingField.Note(it, field) } }
     val canShowPages = remember(documents) { documents.canShowPages() }
     DocumentScreen(
-        remember(paper) { paper?.shown() }, remember(notes, version) { notes?.shown(version) }, remember(computer, fonso, isLastCopy, canShowPages, isGone, isOfCall) { AroundPaper(computer, fonso, isLastCopy, canShowPages, isGone, isOfCall) },
+        remember(paper, WaysOut.areOpen) { paper?.shown(canGiveOut = WaysOut.areOpen) }, remember(notes, version) { notes?.shown(version) }, remember(computer, fonso, isLastCopy, canShowPages, isGone, isOfCall) { AroundPaper(computer, fonso, isLastCopy, canShowPages, isGone, isOfCall) },
         documents.files, remember(documents) { documents::does },
         remember(documents) {
             {
