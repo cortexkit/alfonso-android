@@ -292,6 +292,18 @@ class AddingTest : ScreenTest() {
     }
 
     @Test
+    fun `the pasted code of a computer that has Alfonso already goes on at once, and none of its digits stay`() {
+        val heard = ArrayList<Any>()
+        screen({ Sheet(AddingPages.page("the digits"), heard) }) {
+            field().performTextInput("4711")
+            field().performTextInput(" ckpair:AAQx4711-8302-5519_12\n")
+            waitForIdle()
+            assertEquals(listOf<Any>(OnAdding.Scanned(7, Secret("ckpair:AAQx4711-8302-5519_12"))), heard)
+            assertEquals("4711", typed())
+        }
+    }
+
+    @Test
     fun `a press on Continue that began before the page changed hands nothing in`() {
         val heard = ArrayList<Any>()
         shown = AddingPages.page("the digits")

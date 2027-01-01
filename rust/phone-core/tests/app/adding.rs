@@ -231,6 +231,37 @@ fn adding_close_hides_the_sheet_and_refuses_a_late_digit_submission() {
     assert!(world.adding.orders.is_empty());
 }
 
+/// A computer that has Alfonso already shows another code. It was held before the camera or pasted into the field for the digits.
+#[test]
+fn adding_hands_the_code_of_a_pairing_to_the_pairing() {
+    let mut world = ready();
+    world.command(Kind::Adding(OnAdding::Open {
+        camera: false,
+        countries: Vec::new(),
+    }));
+    world.settle();
+    let app = world.screens.app.as_ref().unwrap();
+    assert!(app.joining.is_none());
+    let life = app.adding.page.as_ref().unwrap().life;
+    let code = world.shows_code(0);
+    world.command(Kind::Adding(OnAdding::Scanned {
+        life,
+        text: phone_core::phone_join::Secret::new(code),
+    }));
+    world.settle();
+    let app = world.screens.app.as_ref().unwrap();
+    assert!(app.adding.page.is_none());
+    assert!(
+        matches!(
+            app.joining,
+            Some(phone_core::phone_join::Page::Pairing { .. })
+        ),
+        "{:?}",
+        app.joining
+    );
+    assert!(world.adding.orders.is_empty());
+}
+
 #[test]
 fn adding_a_restarted_core_never_sends_message_one_twice_for_a_run() {
     let mut world = ready();

@@ -740,14 +740,17 @@ private fun utf8(text: CharSequence): ByteArray {
  * @param onLastTyped the last place was filled by a key. It isn't called for a pasted code, so that the person can look at that one before it's used.
  *   Only where the field leaves out what isn't a digit.
  * @param isWhole all places are always seen, so with large letters the digits grow only as far as the line has room for them.
+ * @param other takes a pasted text that is another kind of code, for which this isn't the place. It says true when it has, and the field stays as it
+ *   was.
  */
 @Composable
 fun DigitsField(
     label: Words, count: Int, text: String, onType: (String) -> Unit, wrong: Words? = null, press: Press = Press.Yes, takesAll: Boolean = false, onDone: (() -> Unit)? = null,
     isFirst: Boolean = false, field: TextFieldState? = null, onLastTyped: (() -> Unit)? = null, isWhole: Boolean = false,
+    other: ((String) -> Boolean)? = null,
 ) {
     if (isWhole) return AsLargeAsFits("_".repeat(count).chunked(4).joinToString(" "), TextLook.typedCode, besides = 64.dp) {
-        DigitsField(label, count, text, onType, wrong, press, takesAll, onDone, isFirst, field, onLastTyped)
+        DigitsField(label, count, text, onType, wrong, press, takesAll, onDone, isFirst, field, onLastTyped, other = other)
     }
     val state = field ?: if (takesAll) remember { TextFieldState() } else rememberTextFieldState(text)
     val touches = remember { MutableInteractionSource() }
@@ -762,8 +765,12 @@ fun DigitsField(
             last.isTyped = false
         }
     }
+    val takesOther by rememberUpdatedState(other)
     val digits = remember(count) {
         InputTransformation {
+            // A pasted code comes as one piece. What stood there before isn't part of it.
+            val pasted = if (changes.changeCount == 1) asCharSequence().substring(changes.getRange(0).min, changes.getRange(0).max) else null
+            if (pasted != null && pasted.length > 1 && takesOther?.invoke(pasted) == true) return@InputTransformation revertAllChanges()
             val only = asCharSequence().filter { it in '0'..'9' }.take(count)
             // A key brings one sign. A pasted code brings all of it at once, also when it takes the place of digits that stood there.
             val isKey = changes.changeCount == 1 && changes.getRange(0).length == 1 && changes.getOriginalRange(0).collapsed

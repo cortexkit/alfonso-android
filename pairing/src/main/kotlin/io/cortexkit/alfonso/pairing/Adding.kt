@@ -127,7 +127,12 @@ fun AddingSheet(
                 when (page.field) {
                     Field.Scanner -> Apart { camera({ does(OnAdding.Scanned(page.life, it)) }, { does(OnAdding.Camera(page.life, allowed = false)) }) }
                     Field.Digits -> if (digits != null) Apart {
-                        DigitsField(say(words.texts.firstOrNull() ?: words.title), DIGITS, "", {}, onDone = handsIn, isFirst = true, field = digits.field, onLastTyped = handsIn, isWhole = true)
+                        DigitsField(say(words.texts.firstOrNull() ?: words.title), DIGITS, "", {}, onDone = handsIn, isFirst = true, field = digits.field, onLastTyped = handsIn, isWhole = true) { pasted ->
+                            // The code of a computer that has Alfonso already. The core goes on with it as if the camera had read it.
+                            val isOther = pasted.trim().startsWith(PAIRING)
+                            if (isOther) tap.takes { does(OnAdding.Scanned(now.life, Secret(pasted.trim()))) }
+                            isOther
+                        }
                     }
                     null -> Unit
                 }
@@ -200,6 +205,9 @@ private val RowKey.text get() = when (this) {
     is RowKey.Computer -> "computer $text"
     RowKey.ThisDevice -> "this device"
 }
+
+/** So begins the code that a computer shows after "Add a phone". */
+private const val PAIRING = "ckpair:"
 
 /** What is typed. It stands only here: Android saves nothing of it, and a sheet that is made anew begins with an empty field. */
 @Stable

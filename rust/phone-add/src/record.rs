@@ -70,7 +70,8 @@ impl From<Link> for Reply {
     fn from(link: Link) -> Self {
         use add_computer_page::NotTaken;
         match link {
-            Link::Connected => Self::Connected,
+            // This phone never hears whether another computer is on.
+            Link::Connected | Link::ConnectedWhenOn => Self::Connected,
             Link::Waiting => Self::Waiting,
             Link::LetsInAt(at) => Self::LetsInAt(at),
             Link::AsksThere => Self::AsksThere,
