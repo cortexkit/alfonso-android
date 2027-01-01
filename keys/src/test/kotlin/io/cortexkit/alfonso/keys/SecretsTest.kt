@@ -39,6 +39,7 @@ import io.cortexkit.alfonso.bridge.MemberComputer
 import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.features.OnSecrets
 import io.cortexkit.alfonso.bridge.features.SecretsPage
+import io.cortexkit.alfonso.bridge.sentences.Language
 import io.cortexkit.alfonso.bridge.programs.InstallKind
 import io.cortexkit.alfonso.bridge.programs.Line as ProgramLine
 import io.cortexkit.alfonso.bridge.programs.OpenWith
@@ -117,6 +118,32 @@ class SecretsTest : ScreenTest() {
         looks("106-other-computers", secrets(list(all.everywhere)), Display.all)
         looks("106-other-computers-end", secrets(list(all.everywhere)), before = scrolled)
         looks("105-secrets-not-yet", null)
+    }
+
+    @Test
+    fun `a vault hold on the secrets page`() {
+        val nowhere = secrets(list(null).copy(kept = Kept.Nowhere, canAdd = false))
+        val page = nowhere.copy(vaultHolds = listOf(studioVaultHold()))
+        looks("105-secrets-vault-hold", page, listOf(Display.Light, Display.Large, Display.Dark))
+        looksInLanguage("105-secrets-vault-hold", "tr") {
+            SecretsScreen(nowhere.copy(vaultHolds = listOf(studioVaultHold(Language.Turkish))), Means.Fingerprint, {}, {})
+        }
+    }
+
+    @Test
+    fun `a vault hold can be copied and retried on the secrets page`() {
+        val card = studioVaultHold()
+        val page = secrets(list(null).copy(kept = Kept.Nowhere, canAdd = false)).copy(vaultHolds = listOf(card))
+        val went = ArrayList<ToKeys>()
+        val heard = ArrayList<OnSecrets>()
+        screen({ SecretsScreen(page, Means.Fingerprint, { heard += it }, { went += it }) }) {
+            onNodeWithText("No paired computer keeps secrets yet.").assertDoesNotExist()
+            onNodeWithText("Confirm this phone on", substring = true).assertExists()
+            onNodeWithText("Copy").performTouchInput { click() }
+            onNodeWithText("Try again").performTouchInput { click() }
+            assertEquals(listOf(ToKeys.Copy(card.words.command)), went)
+            assertEquals(listOf(OnSecrets.RetryVault(studio.key)), heard)
+        }
     }
 
     @Test

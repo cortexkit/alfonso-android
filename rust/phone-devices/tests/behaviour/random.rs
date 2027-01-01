@@ -598,6 +598,7 @@ impl World {
             Action::Confirm(_) => {}
             Action::CancelDeletion(_) | Action::KeepDeletion(_) => panic!("nobody deletes it"),
             Action::AccountEnded(_) => panic!("nobody has ended it"),
+            Action::RemovalKeyed(..) => panic!("nobody requested key setup for a removal"),
         }
     }
 

@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use remove_computer::{Decision, Entry, Preview, Refusal, Why, offered};
+use remove_computer::{Decision, Entry, Keyed, Preview, Refusal, Why, offered};
 use sentences::Language;
 
 use crate::checklist::{
@@ -142,6 +142,10 @@ pub struct CheckedTarget {
 /// Availability of the interactive approval key.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum KeyStatus {
+    /// There is no registered approval key yet; the removal sheet can set one up.
+    Missing,
+    /// Android hasn't said whether the interactive approval key is there yet.
+    NotLooked,
     /// The current registration can use the interactive key.
     Usable,
     /// The same registration may become usable again.
@@ -618,6 +622,8 @@ pub enum Event {
     CleanupChecked(LocalRead, LocalReadResult),
     /// The SDK driver finished preparing a challenge.
     Prepared(PrepareEnd),
+    /// Approval setup finished for this removal sheet. A successful registration is usable now.
+    KeyMade(Correlation, Keyed),
     /// The SDK driver requests permission for one gate on its confirmation.
     Gate(GateRequest),
     /// The SDK driver finished confirming or retrying a decision.
@@ -768,9 +774,9 @@ pub struct ChecklistHome {
     pub excludes_keys: bool,
 }
 
-/// Correlates one CHECK reply with its preparation; not a vault call identifier.
+/// Correlates one CHECK reply with its preparation and attempt; not a vault call identifier.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct VaultCheckTicket(pub(super) Correlation);
+pub struct VaultCheckTicket(pub(super) Correlation, pub(super) u64);
 
 /// A single-use read to hand off immediately to the exact verified vault, never the target.
 #[derive(Debug)]
@@ -840,10 +846,21 @@ pub enum VaultNamesResult {
 pub enum Effect {
     /// An instruction for the SDK driver.
     Driver(DriverRequest),
+    /// Make and register the phone's approval key through the common setup flow.
+    MakeKey {
+        /// Return the outcome only to this operation.
+        correlation: Correlation,
+        /// Register again if this is still the registration that the service didn't recognize.
+        refused_registration: Option<RegistrationRevision>,
+    },
+    /// Detach the removal sheet from key setup, dropping unsigned work if no other page needs it.
+    CancelMakeKey(Correlation),
     /// A valid whole-computer preview was accepted; this does not request any network call.
     ChecklistScope(ChecklistScope),
     /// The current CHECK authorized for immediate handoff; do not queue it for later delivery.
     VaultCheck(VaultCheck),
+    /// Ask the existing signer to tell this vault the phone's keys again before the CHECK retry.
+    RegisterVaultKeys(VaultHome),
     /// The current NAMES authorized for immediate handoff; do not queue it for later delivery.
     VaultNames(VaultNames),
     /// Read the authenticated account's sealed checklist slot.

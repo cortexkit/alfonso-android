@@ -456,7 +456,7 @@ object SignedWords {
         NotHere.VaultTakesNoPhones -> say(R.string.here_no_phones, (vault ?: computer).inside())
         NotHere.VaultRefusesThisPhone -> say(R.string.here_refused)
         // The command for it stands below, with this phone's fingerprint.
-        is NotHere.VaultWantsAWord -> say(R.string.here_confirm, (vault ?: computer).inside())
+        is NotHere.VaultWantsAWord -> say(R.string.here_not_accepted, (vault ?: computer).inside())
         NotHere.VaultIsElsewhere -> say(R.string.here_elsewhere)
         NotHere.VaultIsAway -> say(R.string.here_away, vault.first())
     }

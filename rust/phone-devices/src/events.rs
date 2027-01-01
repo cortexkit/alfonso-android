@@ -83,6 +83,10 @@ pub enum Event {
     Confirm(Version),
     /// "Set up approvals".
     SetUp,
+    /// Set up approvals for a removal, even when the account didn't recognize a previously registered key.
+    SetUpForRemoval(crate::account_removal::Correlation, bool),
+    /// The visit no longer needs key setup.
+    LeaveRemovalSetup(crate::account_removal::Correlation),
     /// "Cancel deletion", on its page or in the bell. One tap is enough: whoever cancels it by mistake can ask for it again. It has to
     /// name the deletion that was on the screen.
     CancelDeletion(CardId),
@@ -202,6 +206,8 @@ pub enum KeyLook {
 /// Why there's no key after [`Action::MakeKey`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NoKey {
+    /// The person closed the check.
+    Stopped,
     /// The phone has no screen lock.
     NoScreenLock,
     /// Android 10 has a screen lock but no fingerprint or face is enrolled.
@@ -228,6 +234,8 @@ pub enum Action {
     Register(CallId, P256PublicKey),
     /// Write the registration into the store.
     KeepRegistration(Box<PhoneRegistration>),
+    /// The setup this removal was waiting for has ended.
+    RemovalKeyed(crate::account_removal::Correlation, remove_computer::Keyed),
     /// Remove the registration from the store. The key stays: the account may take it again.
     ForgetRegistration,
     /// Remove the registration from the store and the key from Android. The phone has left the account.

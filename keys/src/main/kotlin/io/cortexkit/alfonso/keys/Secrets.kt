@@ -147,8 +147,11 @@ private fun SecretsList(page: SecretsPage?, means: Means?, does: (OnSecrets) -> 
         // As long as there's nothing to look through, the field would only stand in the way of why.
         if (shown?.isEmpty == false) item("search") { SearchField(say(R.string.secrets_search), page.search, { does(OnSecrets.Search(it)) }) }
         ended(list, words, does)
-        above(list, words)
-        if (shown == null) return@Page
+        above(list, words, page.vaultHolds.isNotEmpty())
+        if (shown == null) {
+            vaultHolds(page.vaultHolds, goes) { does(OnSecrets.RetryVault(it)) }
+            return@Page
+        }
         for (card in cards.filter { !it.isElsewhere }) secret(card, page, list, words, does, goes)
         val elsewhere = cards.filter { it.isElsewhere }
         if (elsewhere.isNotEmpty()) section(say(R.string.secret_only_elsewhere))
@@ -175,6 +178,7 @@ private fun SecretsList(page: SecretsPage?, means: Means?, does: (OnSecrets) -> 
         }
         words.unreadable(shown)?.let { note(say(it)) }
         words.empty(list, shown, page.search)?.let { item("empty") { Empty(say(it), if (page.search.isBlank()) Sign.Key else Sign.Search) } }
+        vaultHolds(page.vaultHolds, goes) { does(OnSecrets.RetryVault(it)) }
     }
     page?.sheet?.let { SecretSheet(it, page, means, does) }
     val selectedReport = shown?.programsElsewhere?.firstOrNull { (it.computer.id to it.name) == report }
@@ -205,7 +209,7 @@ internal fun AgainOrOver(again: () -> Unit, over: () -> Unit) =
     TwoButtonsInCard({ Button44(say(R.string.try_again), again, look = ButtonLook.Dark) }, { Button44(say(R.string.secret_start_over), over) })
 
 /** What secrets are, where they are kept, and what isn't known or can't be done. */
-private fun PageScope.above(list: Page, words: SecretWords) {
+private fun PageScope.above(list: Page, words: SecretWords, hasVaultHolds: Boolean) {
     val kept = say(words.kept(list))
     val asking = words.asking(list)?.let(::say)
     val silent = words.silent(list)?.let(::say)
@@ -222,7 +226,7 @@ private fun PageScope.above(list: Page, words: SecretWords) {
             }
         }
         Kept.NotFound -> item("kept") { if (list.asking.isEmpty()) Empty(kept, Sign.Key, silent) else Waiting(kept, asking) }
-        Kept.Nowhere -> item("kept") { Empty(kept, Sign.Key, silent) }
+        Kept.Nowhere -> if (!hasVaultHolds) item("kept") { Empty(kept, Sign.Key, silent) }
     }
     words.noChanges(list)?.let { why -> item("no changes") { Wash(null, Sign.Warning) { Paragraph(say(why), tone = Tone.Ink) } } }
     words.list(list)?.let { heading ->

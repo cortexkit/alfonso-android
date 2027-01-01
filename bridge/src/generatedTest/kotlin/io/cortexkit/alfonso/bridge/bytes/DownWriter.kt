@@ -111,6 +111,12 @@ internal class DownWriter(private val to: FlatBufferBuilder) {
     private var cachedKeyedit: KeyeditDownWriter? = null
     internal val keyedit: KeyeditDownWriter
         get() = cachedKeyedit ?: KeyeditDownWriter(this, to).also { cachedKeyedit = it }
+    private var cachedMail: MailDownWriter? = null
+    internal val mail: MailDownWriter
+        get() = cachedMail ?: MailDownWriter(this, to).also { cachedMail = it }
+    private var cachedMailrules: MailrulesDownWriter? = null
+    internal val mailrules: MailrulesDownWriter
+        get() = cachedMailrules ?: MailrulesDownWriter(this, to).also { cachedMailrules = it }
     private var cachedMakeup: MakeupDownWriter? = null
     internal val makeup: MakeupDownWriter
         get() = cachedMakeup ?: MakeupDownWriter(this, to).also { cachedMakeup = it }

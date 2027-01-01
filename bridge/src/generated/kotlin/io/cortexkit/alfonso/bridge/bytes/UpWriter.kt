@@ -66,6 +66,9 @@ internal class UpWriter(private val to: FlatBufferBuilder) {
     private var cachedJoin: JoinWriter? = null
     internal val join: JoinWriter
         get() = cachedJoin ?: JoinWriter(this, to).also { cachedJoin = it }
+    private var cachedMail: MailWriter? = null
+    internal val mail: MailWriter
+        get() = cachedMail ?: MailWriter(this, to).also { cachedMail = it }
     private var cachedMakeup: MakeupWriter? = null
     internal val makeup: MakeupWriter
         get() = cachedMakeup ?: MakeupWriter(this, to).also { cachedMakeup = it }

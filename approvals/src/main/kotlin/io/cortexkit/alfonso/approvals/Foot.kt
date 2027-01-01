@@ -49,6 +49,7 @@ import io.cortexkit.alfonso.ui.things.rememberOffers
 import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.bridge.approvalwords.Shown
+import io.cortexkit.alfonso.bridge.approvalwords.VaultHoldWords
 
 /**
  * Everything at the foot of an approval: the answers, or how it stands once one was given.
@@ -68,6 +69,7 @@ internal class Foot(
     private val words: Shown,
     private val means: Means?,
     private val computerRefusesPhone: Boolean,
+    private val vaultHold: VaultHoldWords?,
 ) {
     /** While a newer card is on its way the page stands as it was, and the core does nothing with what is pressed. */
     private val isOpen = page.state is State.Open || page.state == State.GivesWay
@@ -242,15 +244,12 @@ internal class Foot(
             words.signed?.yes?.let { MainButton(say(it), taps::allow, look = if (yes.isArmed) ButtonLook.Armed else ButtonLook.Dark, check = means) }
         } else if (noYes != null) {
             val isWorking = noYes == NoYes.NotReadYet || (noYes as? NoYes.NotHere)?.why == NotHere.Preparing
-            words.signed?.noYes.orEmpty().forEach { Because(say(it), isWorking) }
-            when (val why = (noYes as? NoYes.NotHere)?.why) {
-                NotHere.NoScreenLock -> SetsUpLock()
-                // The sentence above speaks of the command below it.
-                is NotHere.VaultWantsAWord -> {
-                    val command = "ck callosum vault-hold clear ${why.phone}"
-                    Card { CodeBox(command, say(R.string.copy), isWhole = true) { goes(ToApproval.Copy(command)) } }
-                }
-                else -> Unit
+            if (vaultHold != null) {
+                Because(say(vaultHold.text), isWorking)
+                Card { CodeBox(vaultHold.command, say(R.string.copy), isWhole = true) { goes(ToApproval.Copy(vaultHold.command)) } }
+            } else {
+                words.signed?.noYes.orEmpty().forEach { Because(say(it), isWorking) }
+                if ((noYes as? NoYes.NotHere)?.why == NotHere.NoScreenLock) SetsUpLock()
             }
         }
     }

@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.alerts.Gone
 import io.cortexkit.alfonso.bridge.approval.OpenedText
 import io.cortexkit.alfonso.bridge.approvalwords.CheckWords
 import io.cortexkit.alfonso.bridge.approvalwords.Shown
+import io.cortexkit.alfonso.bridge.approvalwords.VaultHoldWords
 import io.cortexkit.alfonso.bridge.changes.Owed
 import io.cortexkit.alfonso.bridge.devices.Place
 import io.cortexkit.alfonso.bridge.devices.PromptFor
@@ -1550,6 +1551,8 @@ internal sealed interface Content {
         val page: io.cortexkit.alfonso.bridge.approval.Page,
         /** The app's wording, separate from the page's facts and actions. */
         val words: Shown,
+        /** How to allow this phone to use the vault, when the approval needs that first. */
+        val vaultHold: VaultHoldWords?,
         /**
          * The face of the Fonso that asks, or for whose worker it is. It has nothing to do with the version of the
          * page, so a new face never refuses a tap.

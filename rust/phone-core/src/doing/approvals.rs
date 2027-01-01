@@ -456,6 +456,36 @@ impl Doing {
         })
     }
 
+    /// A signed approval can be held by its vault, which is not necessarily on the card's computer.
+    pub(super) fn vault_hold_words(
+        &self,
+        page: &phone_approval::Page,
+    ) -> Option<approval_words::standing::VaultWords> {
+        use phone_approval::{NoYes, NotHere};
+
+        let signed = page.signed.as_ref()?;
+        let Some(NoYes::NotHere(NotHere::VaultWantsAWord { phone })) = &signed.no_yes else {
+            return None;
+        };
+        let named = signed
+            .vault
+            .as_ref()
+            .and_then(|vault| vault.name.as_deref());
+        let computer = self.approvals.wanted();
+        let home = self
+            .seen
+            .computers
+            .iter()
+            .find(|its| Some(&its.key) == computer.as_ref());
+        let home = home.map(name_of);
+        Some(approval_words::standing::vault(
+            named.or(home.as_deref()).unwrap_or_default(),
+            phone,
+            approval_words::Device::AndroidPhone,
+            self.language,
+        ))
+    }
+
     /// What the computers call this phone. `None` as long as nobody knows it.
     pub fn own_device(&self) -> Option<&str> {
         self.approvals.own_device.as_deref()

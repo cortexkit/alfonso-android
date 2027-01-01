@@ -85,6 +85,7 @@ import io.cortexkit.alfonso.bridge.features.OpenContext as OpenContextOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenHiring as OpenHiringOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenHistory as OpenHistoryOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenJourney as OpenJourneyOfFeatures
+import io.cortexkit.alfonso.bridge.features.OpenMail as OpenMailOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenMakeup as OpenMakeupOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenMakeupPreview as OpenMakeupPreviewOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenNotices as OpenNoticesOfFeatures
@@ -158,6 +159,7 @@ import io.cortexkit.alfonso.bridge.features.StepsPiece as StepsPieceOfFeatures
 import io.cortexkit.alfonso.bridge.features.Taken as TakenOfFeatures
 import io.cortexkit.alfonso.bridge.features.ThreadsPage as ThreadsPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.UnfinishedFile as UnfinishedFileOfFeatures
+import io.cortexkit.alfonso.bridge.features.VaultHold as VaultHoldOfFeatures
 import io.cortexkit.alfonso.bridge.features.VerifyPage as VerifyPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.Whole as WholeOfFeatures
 import io.cortexkit.alfonso.bridge.features.Whom as WhomOfFeatures
@@ -250,6 +252,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenHiring as FlatInFeaturesOp
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenHiringVariant as FlatInFeaturesOpenHiringVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenHistory as FlatInFeaturesOpenHistory
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenJourney as FlatInFeaturesOpenJourney
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenMail as FlatInFeaturesOpenMail
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenMakeup as FlatInFeaturesOpenMakeup
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenMakeupPreview as FlatInFeaturesOpenMakeupPreview
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenNotices as FlatInFeaturesOpenNotices
@@ -336,6 +339,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesStepsPiece as FlatInFeaturesSt
 import io.cortexkit.alfonso.bridge.flat.InFeaturesTaken as FlatInFeaturesTaken
 import io.cortexkit.alfonso.bridge.flat.InFeaturesThreadsPage as FlatInFeaturesThreadsPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesUnfinishedFile as FlatInFeaturesUnfinishedFile
+import io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold as FlatInFeaturesVaultHold
 import io.cortexkit.alfonso.bridge.flat.InFeaturesVerifyPage as FlatInFeaturesVerifyPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesWhole as FlatInFeaturesWhole
 import io.cortexkit.alfonso.bridge.flat.InFeaturesWholeVariant as FlatInFeaturesWholeVariant
@@ -573,6 +577,13 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInFeaturesPage.addComputerDevicesPage(to, computerDevicesPage)
             FlatInFeaturesPage.endInFeaturesPage(to)
         }
+        is PageOfFeatures.Mail -> {
+            val mailPage = all.mail.inMailMailContent(from.mailPage)
+            FlatInFeaturesPage.startInFeaturesPage(to)
+            FlatInFeaturesPage.addVariant(to, FlatInFeaturesPageVariant.Mail)
+            FlatInFeaturesPage.addMailPage(to, mailPage)
+            FlatInFeaturesPage.endInFeaturesPage(to)
+        }
     }
 
     fun inFeaturesProgramsPage(from: ProgramsPageOfFeatures): Int {
@@ -658,6 +669,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val at = inFeaturesSignInsAt(from.at)
         val search = text(from.search)
         val list = all.signins.inSigninsPage(from.list)
+        val vaultHolds = places(from.vaultHolds) { inFeaturesVaultHold(it) }
         val focus = from.focus?.let { all.signins.inSigninsPlace(it) } ?: 0
         val row = from.row?.let { all.signins.inSigninsRow(it) } ?: 0
         val one = from.one?.let { all.signins.inSigninsSignInPage(it) } ?: 0
@@ -669,6 +681,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesSignInsPage.addAt(to, at)
         FlatInFeaturesSignInsPage.addSearch(to, search)
         FlatInFeaturesSignInsPage.addList(to, list)
+        FlatInFeaturesSignInsPage.addVaultHolds(to, vaultHolds)
         FlatInFeaturesSignInsPage.addFocus(to, focus)
         FlatInFeaturesSignInsPage.addRow(to, row)
         FlatInFeaturesSignInsPage.addOne(to, one)
@@ -728,6 +741,15 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         }
     }
 
+    fun inFeaturesVaultHold(from: VaultHoldOfFeatures): Int {
+        val computer = text(from.computer.text)
+        val words = all.approvalwords.inApprovalwordsVaultHoldWords(from.words)
+        FlatInFeaturesVaultHold.startInFeaturesVaultHold(to)
+        FlatInFeaturesVaultHold.addComputer(to, computer)
+        FlatInFeaturesVaultHold.addWords(to, words)
+        return FlatInFeaturesVaultHold.endInFeaturesVaultHold(to)
+    }
+
     fun inFeaturesLinkedServices(from: LinkedServicesOfFeatures): Int {
         val rows = places(from.rows) { all.connections.inConnectionsLinkedService(it) }
         FlatInFeaturesLinkedServices.startInFeaturesLinkedServices(to)
@@ -738,6 +760,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
 
     fun inFeaturesSecretsPage(from: SecretsPageOfFeatures): Int {
         val list = from.list?.let { all.secrets.inSecretsPage(it) } ?: 0
+        val vaultHolds = places(from.vaultHolds) { inFeaturesVaultHold(it) }
         val search = text(from.search)
         val sheet = from.sheet?.let { all.secrets.inSecretsSheet(it) } ?: 0
         val fonsos = places(from.fonsos) { inFeaturesSecretsFonso(it) }
@@ -747,6 +770,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val savedPrograms = places(from.savedPrograms) { all.programs.inProgramsLine(it) }
         FlatInFeaturesSecretsPage.startInFeaturesSecretsPage(to)
         FlatInFeaturesSecretsPage.addList(to, list)
+        FlatInFeaturesSecretsPage.addVaultHolds(to, vaultHolds)
         FlatInFeaturesSecretsPage.addSearch(to, search)
         FlatInFeaturesSecretsPage.addSheet(to, sheet)
         FlatInFeaturesSecretsPage.addFonsos(to, fonsos)
@@ -2761,6 +2785,13 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInFeaturesOpen.addOpenComputerDevices(to, openComputerDevices)
             FlatInFeaturesOpen.endInFeaturesOpen(to)
         }
+        is OpenOfFeatures.Mail -> {
+            val openMail = inFeaturesOpenMail(from.openMail)
+            FlatInFeaturesOpen.startInFeaturesOpen(to)
+            FlatInFeaturesOpen.addVariant(to, FlatInFeaturesOpenVariant.Mail)
+            FlatInFeaturesOpen.addOpenMail(to, openMail)
+            FlatInFeaturesOpen.endInFeaturesOpen(to)
+        }
     }
 
     fun inFeaturesOpenPrograms(from: OpenProgramsOfFeatures): Int {
@@ -3023,6 +3054,14 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesOpenComputerDevices.startInFeaturesOpenComputerDevices(to)
         FlatInFeaturesOpenComputerDevices.addComputer(to, computer)
         return FlatInFeaturesOpenComputerDevices.endInFeaturesOpenComputerDevices(to)
+    }
+
+    fun inFeaturesOpenMail(from: OpenMailOfFeatures): Int {
+        val fonso = text(from.fonso.text)
+        FlatInFeaturesOpenMail.startInFeaturesOpenMail(to)
+        FlatInFeaturesOpenMail.addFonso(to, fonso)
+        FlatInFeaturesOpenMail.addPlace(to, from.place.ordinal)
+        return FlatInFeaturesOpenMail.endInFeaturesOpenMail(to)
     }
 
     private fun pairOfComputerKeyAndComputerName(from: Pair<ComputerKey, ComputerName>): Int {

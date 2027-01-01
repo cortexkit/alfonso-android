@@ -14,12 +14,20 @@ use crate::SECOND;
 use crate::alfonso::NOW;
 use crate::app::App;
 
-/// The phone has its key for approvals. Without one nobody can remove anything.
+/// The phone has its key for approvals. The computers can be chosen without one, too, but then the removal makes a key first.
 fn ready(removals: Vec<RemovalScript>) -> App {
     let player = Player::test_world_with_removals(Way::Story, removals);
     let mut app = App::open(player, 0);
     app.run_until(5 * SECOND);
-    assert_eq!(removal(&app), &RemovalFacts::default());
+    let before = removal(&app);
+    assert_eq!(before.offers.len(), 4);
+    assert_eq!(
+        RemovalFacts {
+            offers: Vec::new(),
+            ..before.clone()
+        },
+        RemovalFacts::default()
+    );
     app.command(None, Kind::Account(OnAccount::SetUp));
     app.run_until(app.now() + 2 * SECOND);
     let account = app.account.as_ref().expect("the page is there");

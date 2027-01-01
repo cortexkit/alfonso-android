@@ -474,6 +474,9 @@ pub enum Order<O, P> {
     /// The person tapped "Ask again" on this computer's page.
     AskApprovalKeyAgain(PageNumber, ComputerKey),
 
+    /// The person tapped "Try again" on a vault hold card. Read this computer's own-proof answer again.
+    ReadVaultHold(PageNumber, ComputerKey),
+
     /// While this page is open, say in [`Facts::service_rules`](crate::Facts::service_rules) which rules of Service Connections on this
     /// computer can be removed. The core reads that computer's permissions for it, for as long as the app is in front. Ordering it again
     /// names another computer, or none as soon as the page doesn't show them any more. It also ends with the page.

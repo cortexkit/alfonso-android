@@ -31,6 +31,7 @@ phone-artifacts = { path = "../phone-artifacts" }
 phone-budgets = { path = "../phone-budgets" }
 # For the one tap that the core knows by itself: turning a plugin off is the tap of the page of the permissions.
 phone-makeup = { path = "../phone-makeup" }
+phone-mail = { path = "../phone-mail" }
 # For the use of a saved reset, a tap that it knows by itself.
 phone-connections = { path = "../phone-connections" }
 phone-context = { path = "../phone-context" }

@@ -203,6 +203,7 @@ struct App {
     place: Option<Place>,
     /// What Android's prompts were for.
     prompts: Vec<Prompt>,
+    approval_key_exists: bool,
     /// The page of joining for which the person has done something already.
     done_for: Option<Page>,
     fonsos: Vec<Option<String>>,
@@ -251,6 +252,7 @@ impl App {
             counted: 0,
             place: None,
             prompts: Vec::new(),
+            approval_key_exists: true,
             done_for: None,
             fonsos: Vec::new(),
             lost: None,
@@ -362,8 +364,11 @@ impl App {
                     }
                     Ask::NewProofKey { .. } => Answer::Proof(ProofAnswer::Chain(chain())),
                     Ask::Sign { .. } => Answer::Proof(ProofAnswer::Signature(signed(true))),
-                    // This Android has made the key long ago.
+                    Ask::LookAtApprovalKey(_) if !self.approval_key_exists => {
+                        Answer::ApprovalKey(ApprovalKeyIs::Missing)
+                    }
                     Ask::LookAtApprovalKey(_) | Ask::ApprovalKey { .. } | Ask::TapKey { .. } => {
+                        self.approval_key_exists = true;
                         let key = encoded();
                         Answer::ApprovalKey(ApprovalKeyIs::There {
                             key,
@@ -1103,6 +1108,10 @@ fn a_phone_with_an_approval_key_signs_out_with_the_real_driver() {
 impl App {
     /// Somebody who has set up the key and has two computers, of which one is paired.
     fn with_two_computers() -> (Self, String) {
+        Self::with_approval_key(true)
+    }
+
+    fn with_approval_key(already_set_up: bool) -> (Self, String) {
         let mut app = App::which_removes(
             || SignInWith::Email(Address::new("somebody@example.test")),
             true,
@@ -1112,11 +1121,14 @@ impl App {
             app.computer.enrolled("studio", "studio-1"),
             Device::enrolled(&old, "old laptop", "laptop-1").offline(),
         ]);
+        app.approval_key_exists = already_set_up;
         app.sees_ada();
         let key = |app: &App| app.account.as_ref().map(|facts| facts.approvals.key);
         app.until("a look at the key", |app| key(app) == Some(Key::ToSetUp));
-        app.command(Kind::Account(OnAccount::SetUp));
-        app.until("the registration", |app| key(app) == Some(Key::Ready));
+        if already_set_up {
+            app.command(Kind::Account(OnAccount::SetUp));
+            app.until("the registration", |app| key(app) == Some(Key::Ready));
+        }
         app.until("a line for each of the two", |app| {
             let facts = app.facts.as_ref();
             facts.is_some_and(|facts| facts.removal.offers.len() == 2)
@@ -1164,10 +1176,26 @@ impl App {
 
     /// The person opens the sheet of this computer and says yes. Android signs at once.
     fn removes(&mut self, computer: &str) {
-        let offers = &self.facts.as_ref().expect("the first page").removal.offers;
-        let offer = offers.iter().find(|its| its.computer.as_str() == computer);
-        let open = offer.expect("it has a line").open;
-        self.on_removal(OnRemoval::Open(open));
+        // The account's list can come anew in the moment of the press, and the line then opens with another number.
+        loop {
+            let offer = |app: &Self| {
+                let offers = &app.facts.as_ref().expect("the first page").removal.offers;
+                let its = offers.iter().find(|its| its.computer.as_str() == computer);
+                its.map(|its| its.open)
+            };
+            let open = offer(self).expect("it has a line");
+            let id = self.command_at(None, Kind::Removing(OnRemoval::Open(open)));
+            self.until("the end of the press", |app| {
+                app.ends.iter().any(|(its, _)| *its == id)
+            });
+            if self.ends.contains(&(id, End::Done)) {
+                break;
+            }
+            assert!(self.ends.contains(&(id, End::Refused(Refused::Changed))));
+            self.until("the line of the new list", |app| {
+                offer(app).is_some_and(|now| now != open)
+            });
+        }
         self.until("the question", |app| app.can(EffectiveAction::Remove));
         self.presses(OnRemoval::Remove);
     }
@@ -1182,6 +1210,23 @@ impl App {
     fn paired(&self) -> usize {
         self.facts.as_ref().map_or(0, |facts| facts.computers.len())
     }
+}
+
+#[test]
+fn a_lost_computer_is_removed_from_a_phone_without_an_approval_key_with_the_real_driver() {
+    let (mut app, lost) = App::with_approval_key(false);
+    app.removes(&lost);
+    app.until("the removal and the new approval registration", |app| {
+        app.is_removed()
+            && app
+                .account
+                .as_ref()
+                .is_some_and(|facts| facts.approvals.key == Key::Ready)
+    });
+    let all = [PromptFor::SetUp, PromptFor::RemoveComputer];
+    assert_eq!(app.prompts, all.map(Prompt::Account));
+    assert_eq!(app.service.other_removal_counts(), (1, 1, 1));
+    app.cores.close(app.handle);
 }
 
 #[test]

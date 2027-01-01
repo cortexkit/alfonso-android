@@ -21,6 +21,7 @@ card-words.workspace = true
 chat-files.workspace = true
 chat-outbox.workspace = true
 key-edit.workspace = true
+mail-page.workspace = true
 outbox-words.workspace = true
 package-words.workspace = true
 phone-alerts = { path = "../phone-alerts" }
@@ -52,6 +53,7 @@ phone-install.workspace = true
 phone-join = { path = "../phone-join" }
 phone-journey = { path = "../phone-journey" }
 phone-link = { path = "../phone-link" }
+phone-mail = { path = "../phone-mail" }
 phone-makeup = { path = "../phone-makeup" }
 phone-members = { path = "../phone-members" }
 phone-merge.workspace = true

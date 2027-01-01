@@ -1514,8 +1514,6 @@
     <string name="here_no_phones">%1$s bilgisayarındaki kasaya telefonla erişim kapalı.</string>
     <string name="here_no_phones_unknown">Bilgisayardaki kasaya telefonla erişim kapalı.</string>
     <string name="here_refused">Bu telefon, bu kasa için onay veremez. Bir bilgisayar kullanın.</string>
-    <string name="here_confirm">Önce bu telefonu %1$s bilgisayarında onaylayın. O zamana kadar o bilgisayarın gizli bilgileri bu telefondan kullanılamaz. %1$s bilgisayarında Bilgisayarlar sayfasını açıp bu telefonun kasayı kullanmasına izin verin veya aşağıdaki komutu çalıştırın.</string>
-    <string name="here_confirm_unknown">Önce bu telefonu bilgisayarda onaylayın. O zamana kadar o bilgisayarın gizli bilgileri bu telefondan kullanılamaz. Bilgisayarda Bilgisayarlar sayfasını açıp bu telefonun kasayı kullanmasına izin verin veya aşağıdaki komutu çalıştırın.</string>
     <string name="here_elsewhere">Bu istek, bu telefonla eşleştirilmemiş bir bilgisayarda. Bir bilgisayarda cevaplayın.</string>
     <string name="here_away">%1$s bilgisayarına ulaşılamıyor.</string>
     <string name="here_away_unknown">Bilgisayara ulaşılamıyor.</string>

@@ -12,6 +12,7 @@ import io.cortexkit.alfonso.bridge.approvalwords.Covers as CoversOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.CrossedRow as CrossedRowOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.DestinationWords as DestinationWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.Details as DetailsOfApprovalwords
+import io.cortexkit.alfonso.bridge.approvalwords.Device as DeviceOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.EntryWords as EntryWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.FieldWords as FieldWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.FolderPart as FolderPartOfApprovalwords
@@ -47,6 +48,7 @@ import io.cortexkit.alfonso.bridge.approvalwords.SpendsFor as SpendsForOfApprova
 import io.cortexkit.alfonso.bridge.approvalwords.StartWords as StartWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.TextWords as TextWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.TicksWords as TicksWordsOfApprovalwords
+import io.cortexkit.alfonso.bridge.approvalwords.VaultHoldWords as VaultHoldWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.VaultWords as VaultWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.flat.ApprovalCard as FlatApprovalCard
 import io.cortexkit.alfonso.bridge.flat.ApprovalSentenceSlot as FlatApprovalSentenceSlot
@@ -101,6 +103,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalwordsSpendsFor as FlatInApprov
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsStartWords as FlatInApprovalwordsStartWords
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsTextWords as FlatInApprovalwordsTextWords
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsTicksWords as FlatInApprovalwordsTicksWords
+import io.cortexkit.alfonso.bridge.flat.InApprovalwordsVaultHoldWords as FlatInApprovalwordsVaultHoldWords
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsVaultWords as FlatInApprovalwordsVaultWords
 import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue as FlatPairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue
@@ -334,6 +337,7 @@ internal class ApprovalwordsReader(private val all: DownReader) {
     private val inApprovalwordsTicksWordsPermissions = FlatInApprovalwordsPermissionWords()
     private val inApprovalwordsTicksWordsReason = FlatInSentencesSentence()
     private val inApprovalwordsTicksWordsTitle = FlatInSentencesSentence()
+    private val inApprovalwordsVaultHoldWordsText = FlatInSentencesSentence()
     private val inApprovalwordsVaultWordsAskedName = FlatInSentencesSentence()
     private val inApprovalwordsVaultWordsGrants = FlatInSentencesSentence()
     private val inApprovalwordsVaultWordsLasts = FlatInSentencesSentence()
@@ -735,11 +739,18 @@ internal class ApprovalwordsReader(private val all: DownReader) {
         openComputer = from.openComputer(inApprovalwordsNoteWordsOpenComputer)?.let { all.sentences.inSentencesSentence(it) },
     )
 
+    fun inApprovalwordsVaultHoldWords(from: FlatInApprovalwordsVaultHoldWords): VaultHoldWordsOfApprovalwords = VaultHoldWordsOfApprovalwords(
+        text = all.sentences.inSentencesSentence(from.text(inApprovalwordsVaultHoldWordsText)),
+        command = from.command(),
+    )
+
     fun inApprovalwordsAskAgainWords(from: FlatInApprovalwordsAskAgainWords): AskAgainWordsOfApprovalwords = AskAgainWordsOfApprovalwords(
         note = inApprovalwordsHeading(from.note(inApprovalwordsAskAgainWordsNote)),
         askAgain = all.sentences.inSentencesSentence(from.askAgain(inApprovalwordsAskAgainWordsAskAgain)),
         failed = from.failed(inApprovalwordsAskAgainWordsFailed)?.let { all.sentences.inSentencesSentence(it) },
     )
+
+    fun inApprovalwordsDevice(number: Int): DeviceOfApprovalwords = DeviceOfApprovalwords.entries[number]
 
     private fun pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue(from: FlatPairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue) = Pair(inApprovalwordsSettingValue(from.first(pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValueFirst)), inApprovalwordsSettingValue(from.second(pairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValueSecond)))
 

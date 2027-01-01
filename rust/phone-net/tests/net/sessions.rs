@@ -282,6 +282,9 @@ fn only_known_service_words_reach_the_core() {
             edits_keys: true,
             names_copies: true,
             realtime_languages: true,
+            mail_delivery: true,
+            mail_notices: true,
+            gmail_addresses: true,
         }
     );
 }

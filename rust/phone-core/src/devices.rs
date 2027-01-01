@@ -658,9 +658,12 @@ impl Work {
             | Action::Register(..)
             | Action::Answer(_)
             | Action::GiveSignature(..)
-            | Action::Abandon(_)
             | Action::CancelDeletion(_)
             | Action::Confirm(_)) => self.order(Order::Devices(action)),
+            Action::Abandon(call) => {
+                self.take_back_all(|asked| *asked == AskedFor::ApprovalKey(call));
+                self.order(Order::Devices(action));
+            }
             Action::LookAtKey => {
                 if let Some(key) = self.devices.key.clone() {
                     self.ask_for(AskedFor::LookAtApprovalKey, Ask::LookAtApprovalKey(key));
@@ -681,6 +684,7 @@ impl Work {
                 self.removing.keeps_registration(&registration);
                 self.job(Job::KeepRegistration(registration));
             }
+            Action::RemovalKeyed(correlation, end) => self.removal_keyed(correlation, end),
             Action::ForgetRegistration => {
                 self.removing.registration_is_gone();
                 self.job(Job::ForgetRegistration);
@@ -721,7 +725,7 @@ impl Work {
             // It can't be: the rules open one only when they hear that the library asks. Nobody may wait for it for ever.
             return self.prompt_has_ended(call, Err(SignerError::Failed), now);
         };
-        if self.devices.standing_removal().is_some() {
+        if self.devices.is_asking() {
             // The person has just been asked for something else, and this one can be pressed again.
             return self.prompt_has_ended(call, Err(SignerError::Cancelled), now);
         }
@@ -737,7 +741,16 @@ impl Work {
     }
 
     fn prompt_has_ended(&mut self, call: CallId, end: Result<Vec<u8>, SignerError>, now: Time) {
-        self.devices.is_free_of(Standing::Call(call));
+        let awaiting_return = end.is_ok()
+            && !self.is_in_front()
+            && self
+                .devices
+                .rules
+                .removal_waiting_for(call)
+                .is_some_and(|visit| self.waits_for_setup_return(visit, call));
+        if !awaiting_return {
+            self.devices.is_free_of(Standing::Call(call));
+        }
         self.tell_devices(Event::Signed(call, Private(end)), now);
     }
 
@@ -892,6 +905,7 @@ impl Work {
             Answer::ApprovalKey(ApprovalKeyIs::NoScreenLock) => Err(NoKey::NoScreenLock),
             Answer::ApprovalKey(ApprovalKeyIs::NoFinger) => Err(NoKey::NoFinger),
             Answer::ApprovalKey(ApprovalKeyIs::NoSensor) => Err(NoKey::NoSensor),
+            Answer::Cancelled => Err(NoKey::Stopped),
             _ => Err(NoKey::Failed),
         };
         self.tell_devices(Event::KeyMade(call, made), now);

@@ -17,7 +17,9 @@ use phone_core::{Announced, Away, Carries, LinkId, PairingIdentity, Report, Sess
 use phone_store::LibraryStore;
 use phone_wire::COMPUTER_PAGE_READ;
 use phone_wire::operations::{ComparedOperation, Kind, OPERATIONS, compare_operations};
-use phone_wire::services::{CALLOSUM, COLLICULUS, OCCIPITAL, PREFRONTAL, ServiceWords, Word};
+use phone_wire::services::{
+    CALLOSUM, CLAUSTRUM, COLLICULUS, OCCIPITAL, PREFRONTAL, ServiceWords, Word,
+};
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::sync::oneshot;
 use tokio::time::{Instant, sleep, sleep_until};
@@ -168,6 +170,7 @@ impl Offers {
                 .then_some((service, operation))
         });
         phone_core::phone_feature::Offers::new(known, self.settles.is_none())
+            .with_vault_operation(self.names.iter().any(|(service, _)| service == CLAUSTRUM))
     }
 
     fn offers(&self, service: &str, operation: &str) -> bool {

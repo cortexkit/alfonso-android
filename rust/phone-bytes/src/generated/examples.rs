@@ -2134,6 +2134,7 @@ pub(crate) fn make_content(random: &mut Random) -> phone_core::Content {
             opened: make_approval_key(random),
             page: (make_in_approval_page(random)).into(),
             words: (make_in_approvalwords_shown(random)).into(),
+            vault_hold: random.maybe(|random| make_in_approvalwords_vault_hold_words(random)),
             face: make_face(random),
             text: random.maybe(|random| (make_in_approval_opened_text(random)).into()),
             computer_refuses_phone: random.yes(),
@@ -2281,6 +2282,7 @@ pub(crate) fn text_content(out: &mut String, from: &phone_core::Content) {
             opened: its_opened,
             page: its_page,
             words: its_words,
+            vault_hold: its_vault_hold,
             face: its_face,
             text: its_text,
             computer_refuses_phone: its_computer_refuses_phone,
@@ -2294,6 +2296,13 @@ pub(crate) fn text_content(out: &mut String, from: &phone_core::Content) {
             text_in_approval_page(out, (&**its_page));
             out.push_str(", words=");
             text_in_approvalwords_shown(out, (&**its_words));
+            out.push_str(", vaultHold=");
+            match its_vault_hold {
+                Some(it) => {
+                    text_in_approvalwords_vault_hold_words(out, it);
+                }
+                _ => out.push_str("null"),
+            }
             out.push_str(", face=");
             text_face(out, its_face);
             out.push_str(", text=");
@@ -2457,6 +2466,7 @@ pub(crate) fn make_app_facts(random: &mut Random) -> phone_core::AppFacts {
         stage: make_stage(random),
         computers: random.some(|random| make_paired_row(random)),
         lacks: random.some(|random| make_lacks(random)),
+        has_vault_hold: random.yes(),
         storage_full: random.yes(),
         lost: random.maybe(|random| make_reason(random)),
         joining: random.maybe(|random| make_in_join_page(random)),
@@ -2487,6 +2497,7 @@ pub(crate) fn text_app_facts(out: &mut String, from: &phone_core::AppFacts) {
         stage: its_stage,
         computers: its_computers,
         lacks: its_lacks,
+        has_vault_hold: its_has_vault_hold,
         storage_full: its_storage_full,
         lost: its_lost,
         joining: its_joining,
@@ -2521,6 +2532,8 @@ pub(crate) fn text_app_facts(out: &mut String, from: &phone_core::AppFacts) {
     crate::examples::list(out, its_lacks.iter(), |out, it| {
         text_lacks(out, it);
     });
+    out.push_str(", hasVaultHold=");
+    let _ = write!(out, "{}", its_has_vault_hold);
     out.push_str(", storageFull=");
     let _ = write!(out, "{}", its_storage_full);
     out.push_str(", lost=");
@@ -25101,6 +25114,31 @@ pub(crate) fn text_in_approvalwords_note_words(
     out.push(')');
 }
 
+pub(crate) fn make_in_approvalwords_vault_hold_words(
+    random: &mut Random,
+) -> approval_words::standing::VaultWords {
+    approval_words::standing::VaultWords {
+        text: make_in_sentences_sentence(random),
+        command: random.text(),
+    }
+}
+
+pub(crate) fn text_in_approvalwords_vault_hold_words(
+    out: &mut String,
+    from: &approval_words::standing::VaultWords,
+) {
+    let approval_words::standing::VaultWords {
+        text: its_text,
+        command: its_command,
+    } = from;
+    out.push_str("VaultHoldWords(");
+    out.push_str("text=");
+    text_in_sentences_sentence(out, its_text);
+    out.push_str(", command=");
+    out.push_str(its_command);
+    out.push(')');
+}
+
 pub(crate) fn make_in_approval_opened_text(random: &mut Random) -> phone_approval::OpenedText {
     phone_approval::OpenedText {
         number: make_in_approval_text_id(random),
@@ -41037,7 +41075,7 @@ pub(crate) fn text_of_feature(out: &mut String, from: &crate::OfFeature) {
 }
 
 pub(crate) fn make_in_features_page(random: &mut Random) -> phone_all::Page {
-    match random.variant("phone_all::Page", 31) {
+    match random.variant("phone_all::Page", 32) {
         0 => phone_all::Page::Programs(make_in_features_programs_page(random)),
         1 => phone_all::Page::Run(make_in_features_run_page(random)),
         2 => phone_all::Page::Budgets(make_in_features_budgets_page(random)),
@@ -41068,7 +41106,8 @@ pub(crate) fn make_in_features_page(random: &mut Random) -> phone_all::Page {
         27 => phone_all::Page::Members(make_in_features_members_page(random)),
         28 => phone_all::Page::Worker(make_in_features_worker_page(random)),
         29 => phone_all::Page::Restore(make_in_features_restore_page(random)),
-        _ => phone_all::Page::ComputerDevices(make_in_features_computer_devices_page(random)),
+        30 => phone_all::Page::ComputerDevices(make_in_features_computer_devices_page(random)),
+        _ => phone_all::Page::Mail(make_in_mail_mail_content(random)),
     }
 }
 
@@ -41258,6 +41297,12 @@ pub(crate) fn text_in_features_page(out: &mut String, from: &phone_all::Page) {
             out.push_str("ComputerDevices(");
             out.push_str("computerDevicesPage=");
             text_in_features_computer_devices_page(out, its_computer_devices_page);
+            out.push(')');
+        }
+        phone_all::Page::Mail(its_mail_page) => {
+            out.push_str("Mail(");
+            out.push_str("mailPage=");
+            text_in_mail_mail_content(out, its_mail_page);
             out.push(')');
         }
         #[allow(unreachable_patterns)]
@@ -41452,6 +41497,9 @@ pub(crate) fn keep_in_features_page(
                 new_computer_devices_page,
                 last_computer_devices_page,
             );
+        }
+        (phone_all::Page::Mail(new_mail_page, ..), phone_all::Page::Mail(last_mail_page, ..)) => {
+            keep_in_mail_mail_content(random, new_mail_page, last_mail_page);
         }
         #[allow(unreachable_patterns)]
         _ => {}
@@ -44717,6 +44765,7 @@ pub(crate) fn make_in_features_sign_ins_page(random: &mut Random) -> phone_all::
         at: make_in_features_sign_ins_at(random),
         search: random.text(),
         list: (make_in_signins_page(random)).into(),
+        vault_holds: random.some(|random| make_in_features_vault_hold(random)),
         focus: random.maybe(|random| make_in_signins_place(random)),
         row: random.maybe(|random| (make_in_signins_row(random)).into()),
         one: random.maybe(|random| (make_in_signins_sign_in_page(random)).into()),
@@ -44732,6 +44781,7 @@ pub(crate) fn text_in_features_sign_ins_page(out: &mut String, from: &phone_all:
         at: its_at,
         search: its_search,
         list: its_list,
+        vault_holds: its_vault_holds,
         focus: its_focus,
         row: its_row,
         one: its_one,
@@ -44747,6 +44797,10 @@ pub(crate) fn text_in_features_sign_ins_page(out: &mut String, from: &phone_all:
     out.push_str(its_search);
     out.push_str(", list=");
     text_in_signins_page(out, (&**its_list));
+    out.push_str(", vaultHolds=");
+    crate::examples::list(out, its_vault_holds.iter(), |out, it| {
+        text_in_features_vault_hold(out, it);
+    });
     out.push_str(", focus=");
     match its_focus {
         Some(it) => {
@@ -44805,6 +44859,7 @@ pub(crate) fn keep_in_features_sign_ins_page(
         (
             phone_all::SignInsPage {
                 list: new_list,
+                vault_holds: new_vault_holds,
                 row: new_row,
                 one: new_one,
                 sheet: new_sheet,
@@ -44813,6 +44868,7 @@ pub(crate) fn keep_in_features_sign_ins_page(
             },
             phone_all::SignInsPage {
                 list: last_list,
+                vault_holds: last_vault_holds,
                 row: last_row,
                 one: last_one,
                 sheet: last_sheet,
@@ -44822,6 +44878,10 @@ pub(crate) fn keep_in_features_sign_ins_page(
         ) => {
             if random.yes() {
                 *new_list = last_list.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_vault_holds = last_vault_holds.clone();
             } else {
             }
             if random.yes() {
@@ -45808,6 +45868,26 @@ pub(crate) fn text_in_signins_note(out: &mut String, from: &phone_signins::Note)
             out.push(')');
         }
     }
+}
+
+pub(crate) fn make_in_features_vault_hold(random: &mut Random) -> phone_all::VaultHold {
+    phone_all::VaultHold {
+        computer: make_computer_key(random),
+        words: make_in_approvalwords_vault_hold_words(random),
+    }
+}
+
+pub(crate) fn text_in_features_vault_hold(out: &mut String, from: &phone_all::VaultHold) {
+    let phone_all::VaultHold {
+        computer: its_computer,
+        words: its_words,
+    } = from;
+    out.push_str("VaultHold(");
+    out.push_str("computer=");
+    text_computer_key(out, its_computer);
+    out.push_str(", words=");
+    text_in_approvalwords_vault_hold_words(out, its_words);
+    out.push(')');
 }
 
 pub(crate) fn make_in_signins_sign_in_page(random: &mut Random) -> phone_signins::SignInPage {
@@ -46808,6 +46888,7 @@ pub(crate) fn text_cause_on(out: &mut String, from: &phone_feature::causes::Caus
 pub(crate) fn make_in_features_secrets_page(random: &mut Random) -> phone_all::SecretsPage {
     phone_all::SecretsPage {
         list: random.maybe(|random| (make_in_secrets_page(random)).into()),
+        vault_holds: random.some(|random| make_in_features_vault_hold(random)),
         search: random.text(),
         sheet: random.maybe(|random| (make_in_secrets_sheet(random)).into()),
         fonsos: random.some(|random| make_in_features_secrets_fonso(random)),
@@ -46827,6 +46908,7 @@ pub(crate) fn make_in_features_secrets_page(random: &mut Random) -> phone_all::S
 pub(crate) fn text_in_features_secrets_page(out: &mut String, from: &phone_all::SecretsPage) {
     let phone_all::SecretsPage {
         list: its_list,
+        vault_holds: its_vault_holds,
         search: its_search,
         sheet: its_sheet,
         fonsos: its_fonsos,
@@ -46843,6 +46925,10 @@ pub(crate) fn text_in_features_secrets_page(out: &mut String, from: &phone_all::
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", vaultHolds=");
+    crate::examples::list(out, its_vault_holds.iter(), |out, it| {
+        text_in_features_vault_hold(out, it);
+    });
     out.push_str(", search=");
     out.push_str(its_search);
     out.push_str(", sheet=");
@@ -46895,6 +46981,7 @@ pub(crate) fn keep_in_features_secrets_page(
         (
             phone_all::SecretsPage {
                 list: new_list,
+                vault_holds: new_vault_holds,
                 sheet: new_sheet,
                 fonsos: new_fonsos,
                 computers: new_computers,
@@ -46904,6 +46991,7 @@ pub(crate) fn keep_in_features_secrets_page(
             },
             phone_all::SecretsPage {
                 list: last_list,
+                vault_holds: last_vault_holds,
                 sheet: last_sheet,
                 fonsos: last_fonsos,
                 computers: last_computers,
@@ -46914,6 +47002,10 @@ pub(crate) fn keep_in_features_secrets_page(
         ) => {
             if random.yes() {
                 *new_list = last_list.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_vault_holds = last_vault_holds.clone();
             } else {
             }
             if random.yes() {
@@ -88405,8 +88497,1440 @@ pub(crate) fn text_in_features_devices_refusal(out: &mut String, from: &phone_al
     }
 }
 
+pub(crate) fn make_in_mail_mail_content(random: &mut Random) -> phone_mail::MailPage {
+    phone_mail::MailPage {
+        row: make_in_mailrules_row(random),
+        row_words: make_in_mailrules_row_words(random),
+        page: random.maybe(|random| (make_in_mail_content(random)).into()),
+        words: random.maybe(|random| (make_in_mailrules_page_words(random)).into()),
+        effect: random.maybe(|random| ((random.number() as u64), make_in_mail_side_effect(random))),
+    }
+}
+
+pub(crate) fn text_in_mail_mail_content(out: &mut String, from: &phone_mail::MailPage) {
+    let phone_mail::MailPage {
+        row: its_row,
+        row_words: its_row_words,
+        page: its_page,
+        words: its_words,
+        effect: its_effect,
+    } = from;
+    out.push_str("MailContent(..)");
+}
+
+pub(crate) fn keep_in_mail_mail_content(
+    random: &mut Random,
+    new: &mut phone_mail::MailPage,
+    last: &phone_mail::MailPage,
+) {
+    match (new, last) {
+        (
+            phone_mail::MailPage {
+                page: new_page,
+                words: new_words,
+                ..
+            },
+            phone_mail::MailPage {
+                page: last_page,
+                words: last_words,
+                ..
+            },
+        ) => {
+            if random.yes() {
+                *new_page = last_page.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_words = last_words.clone();
+            } else {
+            }
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_row(random: &mut Random) -> mail_page::Row {
+    mail_page::Row {
+        is_shown: random.yes(),
+        addresses: random.maybe(|random| (random.count() as usize)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_row(out: &mut String, from: &mail_page::Row) {
+    let mail_page::Row {
+        is_shown: its_is_shown,
+        addresses: its_addresses,
+    } = from;
+    out.push_str("Row(..)");
+}
+
+pub(crate) fn make_in_mailrules_row_words(random: &mut Random) -> mail_page::words::RowWords {
+    mail_page::words::RowWords {
+        label: make_in_sentences_sentence(random),
+        value: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_row_words(out: &mut String, from: &mail_page::words::RowWords) {
+    let mail_page::words::RowWords {
+        label: its_label,
+        value: its_value,
+    } = from;
+    out.push_str("RowWords(..)");
+}
+
+pub(crate) fn make_in_mail_content(random: &mut Random) -> phone_mail::view::Content {
+    match random.variant("phone_mail::view::Content", 4) {
+        0 => phone_mail::view::Content::List(make_in_mail_list(random)),
+        1 => phone_mail::view::Content::Pick(make_in_mail_pick(random)),
+        2 => phone_mail::view::Content::Rule((make_in_mail_rule(random)).into()),
+        _ => phone_mail::view::Content::Unassign(make_in_mail_unassign(random)),
+    }
+}
+
+pub(crate) fn text_in_mail_content(out: &mut String, from: &phone_mail::view::Content) {
+    match from {
+        phone_mail::view::Content::List(its_list) => {
+            out.push_str("List(..)");
+        }
+        phone_mail::view::Content::Pick(its_pick) => {
+            out.push_str("Pick(..)");
+        }
+        phone_mail::view::Content::Rule(its_rule) => {
+            out.push_str("Rule(..)");
+        }
+        phone_mail::view::Content::Unassign(its_unassign) => {
+            out.push_str("Unassign(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_mail_list(random: &mut Random) -> phone_mail::view::List {
+    phone_mail::view::List {
+        fonso: make_in_mailrules_fonso(random),
+        reading: make_in_mailrules_reading(random),
+        limit: make_in_mailrules_limit(random),
+        rows: random.maybe(|random| random.some(|random| make_in_mail_assigned_row(random))),
+        note: random.maybe(|random| make_in_mailrules_note(random)),
+        full: random.maybe(|random| (random.count() as usize)),
+        check_again: random.maybe(|random| make_in_mail_button(random)),
+        try_again: random.maybe(|random| make_in_mail_button(random)),
+        assign: make_in_mail_button(random),
+    }
+}
+
+pub(crate) fn text_in_mail_list(out: &mut String, from: &phone_mail::view::List) {
+    let phone_mail::view::List {
+        fonso: its_fonso,
+        reading: its_reading,
+        limit: its_limit,
+        rows: its_rows,
+        note: its_note,
+        full: its_full,
+        check_again: its_check_again,
+        try_again: its_try_again,
+        assign: its_assign,
+    } = from;
+    out.push_str("List(..)");
+}
+
+pub(crate) fn make_in_mailrules_fonso(random: &mut Random) -> mail_page::facts::Fonso {
+    mail_page::facts::Fonso {
+        id: random.text(),
+        name: make_in_mailrules_private(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_fonso(out: &mut String, from: &mail_page::facts::Fonso) {
+    let mail_page::facts::Fonso {
+        id: its_id,
+        name: its_name,
+    } = from;
+    out.push_str("Fonso(..)");
+}
+
+pub(crate) fn make_in_mailrules_private(random: &mut Random) -> mail_page::Private {
+    mail_page::Private::from(&*random.id::<String>())
+}
+
+pub(crate) fn text_in_mailrules_private(out: &mut String, from: &mail_page::Private) {
+    out.push_str("Private(..)");
+}
+
+pub(crate) fn make_in_mailrules_reading(random: &mut Random) -> mail_page::page::Reading {
+    match random.variant("mail_page::page::Reading", 4) {
+        0 => mail_page::page::Reading::Current,
+        1 => mail_page::page::Reading::Now,
+        2 => mail_page::page::Reading::Failed,
+        _ => mail_page::page::Reading::Since(random.number()),
+    }
+}
+
+pub(crate) fn text_in_mailrules_reading(out: &mut String, from: &mail_page::page::Reading) {
+    match from {
+        mail_page::page::Reading::Current => {
+            out.push_str("Current");
+        }
+        mail_page::page::Reading::Now => {
+            out.push_str("Now");
+        }
+        mail_page::page::Reading::Failed => {
+            out.push_str("Failed");
+        }
+        mail_page::page::Reading::Since(its_at) => {
+            out.push_str("Since(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_limit(random: &mut Random) -> mail_page::facts::Limit {
+    mail_page::facts::Limit {
+        active: random.yes(),
+        revision: random.text(),
+        waiting: random.some(|random| make_in_mailrules_waiting(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_limit(out: &mut String, from: &mail_page::facts::Limit) {
+    let mail_page::facts::Limit {
+        active: its_active,
+        revision: its_revision,
+        waiting: its_waiting,
+    } = from;
+    out.push_str("Limit(..)");
+}
+
+pub(crate) fn make_in_mailrules_waiting(random: &mut Random) -> mail_page::facts::Waiting {
+    mail_page::facts::Waiting {
+        computer: make_in_mailrules_computer(random),
+        for_what: make_in_mailrules_waiting_for(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_waiting(out: &mut String, from: &mail_page::facts::Waiting) {
+    let mail_page::facts::Waiting {
+        computer: its_computer,
+        for_what: its_for_what,
+    } = from;
+    out.push_str("Waiting(..)");
+}
+
+pub(crate) fn make_in_mailrules_computer(random: &mut Random) -> mail_page::facts::Computer {
+    mail_page::facts::Computer {
+        id: random.text(),
+        name: make_in_mailrules_private(random),
+        mark: random.maybe(|random| random.text()),
+        here: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_mailrules_computer(out: &mut String, from: &mail_page::facts::Computer) {
+    let mail_page::facts::Computer {
+        id: its_id,
+        name: its_name,
+        mark: its_mark,
+        here: its_here,
+    } = from;
+    out.push_str("Computer(..)");
+}
+
+pub(crate) fn make_in_mailrules_waiting_for(random: &mut Random) -> mail_page::facts::WaitingFor {
+    match random.variant("mail_page::facts::WaitingFor", 3) {
+        0 => mail_page::facts::WaitingFor::Update,
+        1 => mail_page::facts::WaitingFor::Unreachable,
+        _ => mail_page::facts::WaitingFor::Confirmation,
+    }
+}
+
+pub(crate) fn text_in_mailrules_waiting_for(out: &mut String, from: &mail_page::facts::WaitingFor) {
+    match from {
+        mail_page::facts::WaitingFor::Update => {
+            out.push_str("Update");
+        }
+        mail_page::facts::WaitingFor::Unreachable => {
+            out.push_str("Unreachable");
+        }
+        mail_page::facts::WaitingFor::Confirmation => {
+            out.push_str("Confirmation");
+        }
+    }
+}
+
+pub(crate) fn make_in_mail_assigned_row(random: &mut Random) -> phone_mail::view::AssignedRow {
+    phone_mail::view::AssignedRow {
+        assignment: make_in_mailrules_assignment(random),
+        open: make_in_mail_button(random),
+        actions: random.some(|random| make_in_mail_button(random)),
+    }
+}
+
+pub(crate) fn text_in_mail_assigned_row(out: &mut String, from: &phone_mail::view::AssignedRow) {
+    let phone_mail::view::AssignedRow {
+        assignment: its_assignment,
+        open: its_open,
+        actions: its_actions,
+    } = from;
+    out.push_str("AssignedRow(..)");
+}
+
+pub(crate) fn make_in_mailrules_assignment(random: &mut Random) -> mail_page::facts::Assignment {
+    mail_page::facts::Assignment {
+        key: make_in_mailrules_revision(random),
+        mailbox: make_in_mailrules_mailbox(random),
+        rule: make_in_mailrules_rule(random),
+        last_checked: random.maybe(|random| random.number()),
+        checks_less_often: random.yes(),
+        state: random.maybe(|random| make_in_mailrules_status(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_assignment(out: &mut String, from: &mail_page::facts::Assignment) {
+    let mail_page::facts::Assignment {
+        key: its_key,
+        mailbox: its_mailbox,
+        rule: its_rule,
+        last_checked: its_last_checked,
+        checks_less_often: its_checks_less_often,
+        state: its_state,
+    } = from;
+    out.push_str("Assignment(..)");
+}
+
+pub(crate) fn make_in_mailrules_revision(random: &mut Random) -> mail_page::facts::Revision {
+    mail_page::facts::Revision {
+        assignment_id: random.text(),
+        revision: random.text(),
+    }
+}
+
+pub(crate) fn text_in_mailrules_revision(out: &mut String, from: &mail_page::facts::Revision) {
+    let mail_page::facts::Revision {
+        assignment_id: its_assignment_id,
+        revision: its_revision,
+    } = from;
+    out.push_str("Revision(..)");
+}
+
+pub(crate) fn make_in_mailrules_mailbox(random: &mut Random) -> mail_page::facts::Mailbox {
+    mail_page::facts::Mailbox {
+        address: make_in_mailrules_private(random),
+        source: make_in_mailrules_source(random),
+        computer: make_in_mailrules_computer(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_mailbox(out: &mut String, from: &mail_page::facts::Mailbox) {
+    let mail_page::facts::Mailbox {
+        address: its_address,
+        source: its_source,
+        computer: its_computer,
+    } = from;
+    out.push_str("Mailbox(..)");
+}
+
+pub(crate) fn make_in_mailrules_source(random: &mut Random) -> mail_page::facts::Source {
+    match random.variant("mail_page::facts::Source", 2) {
+        0 => mail_page::facts::Source::Gmail,
+        _ => mail_page::facts::Source::AppleMail,
+    }
+}
+
+pub(crate) fn text_in_mailrules_source(out: &mut String, from: &mail_page::facts::Source) {
+    match from {
+        mail_page::facts::Source::Gmail => {
+            out.push_str("Gmail");
+        }
+        mail_page::facts::Source::AppleMail => {
+            out.push_str("AppleMail");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_rule(random: &mut Random) -> mail_page::facts::Rule {
+    mail_page::facts::Rule {
+        from: random.some(|random| make_in_mailrules_private(random)),
+        subject: random.maybe(|random| make_in_mailrules_private(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_rule(out: &mut String, from: &mail_page::facts::Rule) {
+    let mail_page::facts::Rule {
+        from: its_from,
+        subject: its_subject,
+    } = from;
+    out.push_str("Rule(..)");
+}
+
+pub(crate) fn make_in_mailrules_status(random: &mut Random) -> mail_page::facts::Status {
+    match random.variant("mail_page::facts::Status", 14) {
+        0 => mail_page::facts::Status::Ok,
+        1 => mail_page::facts::Status::Pending,
+        2 => mail_page::facts::Status::Starting,
+        3 => mail_page::facts::Status::Unknown,
+        4 => mail_page::facts::Status::MailClosed,
+        5 => mail_page::facts::Status::SignInNeeded(make_in_mailrules_sign_in(random)),
+        6 => mail_page::facts::Status::LimitReached {
+            resumes: random.maybe(|random| random.number()),
+        },
+        7 => mail_page::facts::Status::Unreachable,
+        8 => mail_page::facts::Status::NotAnswering,
+        9 => mail_page::facts::Status::Missed(make_in_mailrules_gap(random)),
+        10 => mail_page::facts::Status::FonsoElsewhere(make_in_mailrules_computer(random)),
+        11 => mail_page::facts::Status::PermissionMissing(
+            random.maybe(|random| make_in_mailrules_permission_state(random)),
+        ),
+        12 => mail_page::facts::Status::TooOld,
+        _ => mail_page::facts::Status::ClockWrong,
+    }
+}
+
+pub(crate) fn text_in_mailrules_status(out: &mut String, from: &mail_page::facts::Status) {
+    match from {
+        mail_page::facts::Status::Ok => {
+            out.push_str("Ok");
+        }
+        mail_page::facts::Status::Pending => {
+            out.push_str("Pending");
+        }
+        mail_page::facts::Status::Starting => {
+            out.push_str("Starting");
+        }
+        mail_page::facts::Status::Unknown => {
+            out.push_str("Unknown");
+        }
+        mail_page::facts::Status::MailClosed => {
+            out.push_str("MailClosed");
+        }
+        mail_page::facts::Status::SignInNeeded(its_sign_in) => {
+            out.push_str("SignInNeeded(..)");
+        }
+        mail_page::facts::Status::LimitReached {
+            resumes: its_resumes,
+        } => {
+            out.push_str("LimitReached(..)");
+        }
+        mail_page::facts::Status::Unreachable => {
+            out.push_str("Unreachable");
+        }
+        mail_page::facts::Status::NotAnswering => {
+            out.push_str("NotAnswering");
+        }
+        mail_page::facts::Status::Missed(its_gap) => {
+            out.push_str("Missed(..)");
+        }
+        mail_page::facts::Status::FonsoElsewhere(its_computer) => {
+            out.push_str("FonsoElsewhere(..)");
+        }
+        mail_page::facts::Status::PermissionMissing(its_permission_state) => {
+            out.push_str("PermissionMissing(..)");
+        }
+        mail_page::facts::Status::TooOld => {
+            out.push_str("TooOld");
+        }
+        mail_page::facts::Status::ClockWrong => {
+            out.push_str("ClockWrong");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_sign_in(random: &mut Random) -> mail_page::facts::SignIn {
+    match random.variant("mail_page::facts::SignIn", 2) {
+        0 => mail_page::facts::SignIn::Again {
+            on: make_in_mailrules_computer(random),
+            credential: make_in_mailrules_private(random),
+        },
+        _ => mail_page::facts::SignIn::Removed,
+    }
+}
+
+pub(crate) fn text_in_mailrules_sign_in(out: &mut String, from: &mail_page::facts::SignIn) {
+    match from {
+        mail_page::facts::SignIn::Again {
+            on: its_on,
+            credential: its_credential,
+        } => {
+            out.push_str("Again(..)");
+        }
+        mail_page::facts::SignIn::Removed => {
+            out.push_str("Removed");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_gap(random: &mut Random) -> mail_page::facts::Gap {
+    mail_page::facts::Gap {
+        id: random.text(),
+        span: random.maybe(|random| (random.number(), random.number())),
+    }
+}
+
+pub(crate) fn text_in_mailrules_gap(out: &mut String, from: &mail_page::facts::Gap) {
+    let mail_page::facts::Gap {
+        id: its_id,
+        span: its_span,
+    } = from;
+    out.push_str("Gap(..)");
+}
+
+pub(crate) fn make_in_mailrules_permission_state(
+    random: &mut Random,
+) -> mail_page::facts::PermissionState {
+    match random.variant("mail_page::facts::PermissionState", 2) {
+        0 => mail_page::facts::PermissionState::NotRequested,
+        _ => mail_page::facts::PermissionState::Denied,
+    }
+}
+
+pub(crate) fn text_in_mailrules_permission_state(
+    out: &mut String,
+    from: &mail_page::facts::PermissionState,
+) {
+    match from {
+        mail_page::facts::PermissionState::NotRequested => {
+            out.push_str("NotRequested");
+        }
+        mail_page::facts::PermissionState::Denied => {
+            out.push_str("Denied");
+        }
+    }
+}
+
+pub(crate) fn make_in_mail_button(random: &mut Random) -> phone_mail::view::Button {
+    phone_mail::view::Button {
+        key: (random.number() as u64),
+        press: make_in_mailrules_press(random),
+        works: random.yes(),
+        waits: random.yes(),
+        checks: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_mail_button(out: &mut String, from: &phone_mail::view::Button) {
+    let phone_mail::view::Button {
+        key: its_key,
+        press: its_press,
+        works: its_works,
+        waits: its_waits,
+        checks: its_checks,
+    } = from;
+    out.push_str("Button(..)");
+}
+
+pub(crate) fn make_in_mailrules_press(random: &mut Random) -> mail_page::page::Press {
+    match random.variant("mail_page::page::Press", 17) {
+        0 => mail_page::page::Press::AssignAddress,
+        1 => mail_page::page::Press::Open,
+        2 => mail_page::page::Press::Assign,
+        3 => mail_page::page::Press::LimitAndAssign,
+        4 => mail_page::page::Press::Move,
+        5 => mail_page::page::Press::Save,
+        6 => mail_page::page::Press::AskUnassign,
+        7 => mail_page::page::Press::Unassign,
+        8 => mail_page::page::Press::Cancel,
+        9 => mail_page::page::Press::SignIn,
+        10 => mail_page::page::Press::ConnectGmail,
+        11 => mail_page::page::Press::OpenGmail,
+        12 => mail_page::page::Press::Checked,
+        13 => mail_page::page::Press::ConnectAccount,
+        14 => mail_page::page::Press::WhatCounts,
+        15 => mail_page::page::Press::CheckAgain,
+        _ => mail_page::page::Press::TryAgain,
+    }
+}
+
+pub(crate) fn text_in_mailrules_press(out: &mut String, from: &mail_page::page::Press) {
+    match from {
+        mail_page::page::Press::AssignAddress => {
+            out.push_str("AssignAddress");
+        }
+        mail_page::page::Press::Open => {
+            out.push_str("Open");
+        }
+        mail_page::page::Press::Assign => {
+            out.push_str("Assign");
+        }
+        mail_page::page::Press::LimitAndAssign => {
+            out.push_str("LimitAndAssign");
+        }
+        mail_page::page::Press::Move => {
+            out.push_str("Move");
+        }
+        mail_page::page::Press::Save => {
+            out.push_str("Save");
+        }
+        mail_page::page::Press::AskUnassign => {
+            out.push_str("AskUnassign");
+        }
+        mail_page::page::Press::Unassign => {
+            out.push_str("Unassign");
+        }
+        mail_page::page::Press::Cancel => {
+            out.push_str("Cancel");
+        }
+        mail_page::page::Press::SignIn => {
+            out.push_str("SignIn");
+        }
+        mail_page::page::Press::ConnectGmail => {
+            out.push_str("ConnectGmail");
+        }
+        mail_page::page::Press::OpenGmail => {
+            out.push_str("OpenGmail");
+        }
+        mail_page::page::Press::Checked => {
+            out.push_str("Checked");
+        }
+        mail_page::page::Press::ConnectAccount => {
+            out.push_str("ConnectAccount");
+        }
+        mail_page::page::Press::WhatCounts => {
+            out.push_str("WhatCounts");
+        }
+        mail_page::page::Press::CheckAgain => {
+            out.push_str("CheckAgain");
+        }
+        mail_page::page::Press::TryAgain => {
+            out.push_str("TryAgain");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_note(random: &mut Random) -> mail_page::page::Note {
+    match random.variant("mail_page::page::Note", 7) {
+        0 => mail_page::page::Note::Changing,
+        1 => mail_page::page::Note::Uncertain,
+        2 => mail_page::page::Note::ResultUnknown,
+        3 => mail_page::page::Note::Refused(make_in_mailrules_refusal(random)),
+        4 => mail_page::page::Note::Conflict(make_in_mailrules_conflict(random)),
+        5 => mail_page::page::Note::WhyNot {
+            why: make_in_mailrules_why_not(random),
+            on: make_in_mailrules_computer(random),
+            source: make_in_mailrules_source(random),
+        },
+        _ => mail_page::page::Note::NotCheckedSince(random.number()),
+    }
+}
+
+pub(crate) fn text_in_mailrules_note(out: &mut String, from: &mail_page::page::Note) {
+    match from {
+        mail_page::page::Note::Changing => {
+            out.push_str("Changing");
+        }
+        mail_page::page::Note::Uncertain => {
+            out.push_str("Uncertain");
+        }
+        mail_page::page::Note::ResultUnknown => {
+            out.push_str("ResultUnknown");
+        }
+        mail_page::page::Note::Refused(its_refusal) => {
+            out.push_str("Refused(..)");
+        }
+        mail_page::page::Note::Conflict(its_conflict) => {
+            out.push_str("Conflict(..)");
+        }
+        mail_page::page::Note::WhyNot {
+            why: its_why,
+            on: its_on,
+            source: its_source,
+        } => {
+            out.push_str("WhyNot(..)");
+        }
+        mail_page::page::Note::NotCheckedSince(its_at) => {
+            out.push_str("NotCheckedSince(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_refusal(random: &mut Random) -> mail_page::facts::Refusal {
+    match random.variant("mail_page::facts::Refusal", 11) {
+        0 => mail_page::facts::Refusal::AddressTaken {
+            owner: make_in_mailrules_fonso(random),
+        },
+        1 => mail_page::facts::Refusal::Changed,
+        2 => mail_page::facts::Refusal::Expired,
+        3 => mail_page::facts::Refusal::NotVerified,
+        4 => mail_page::facts::Refusal::TooMany((random.count() as usize)),
+        5 => mail_page::facts::Refusal::NotAnAddress,
+        6 => mail_page::facts::Refusal::SubjectTooLong((random.count() as usize)),
+        7 => mail_page::facts::Refusal::Unreachable(make_in_mailrules_computer(random)),
+        8 => mail_page::facts::Refusal::CantReachOthers(make_in_mailrules_computer(random)),
+        9 => mail_page::facts::Refusal::TooOld(make_in_mailrules_computer(random)),
+        _ => mail_page::facts::Refusal::Other,
+    }
+}
+
+pub(crate) fn text_in_mailrules_refusal(out: &mut String, from: &mail_page::facts::Refusal) {
+    match from {
+        mail_page::facts::Refusal::AddressTaken { owner: its_owner } => {
+            out.push_str("AddressTaken(..)");
+        }
+        mail_page::facts::Refusal::Changed => {
+            out.push_str("Changed");
+        }
+        mail_page::facts::Refusal::Expired => {
+            out.push_str("Expired");
+        }
+        mail_page::facts::Refusal::NotVerified => {
+            out.push_str("NotVerified");
+        }
+        mail_page::facts::Refusal::TooMany(its_number) => {
+            out.push_str("TooMany(..)");
+        }
+        mail_page::facts::Refusal::NotAnAddress => {
+            out.push_str("NotAnAddress");
+        }
+        mail_page::facts::Refusal::SubjectTooLong(its_number) => {
+            out.push_str("SubjectTooLong(..)");
+        }
+        mail_page::facts::Refusal::Unreachable(its_computer) => {
+            out.push_str("Unreachable(..)");
+        }
+        mail_page::facts::Refusal::CantReachOthers(its_computer) => {
+            out.push_str("CantReachOthers(..)");
+        }
+        mail_page::facts::Refusal::TooOld(its_computer) => {
+            out.push_str("TooOld(..)");
+        }
+        mail_page::facts::Refusal::Other => {
+            out.push_str("Other");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_conflict(random: &mut Random) -> mail_page::facts::Conflict {
+    match random.variant("mail_page::facts::Conflict", 3) {
+        0 => mail_page::facts::Conflict::AddressChanged,
+        1 => mail_page::facts::Conflict::AssignmentChanged,
+        _ => mail_page::facts::Conflict::Ended,
+    }
+}
+
+pub(crate) fn text_in_mailrules_conflict(out: &mut String, from: &mail_page::facts::Conflict) {
+    match from {
+        mail_page::facts::Conflict::AddressChanged => {
+            out.push_str("AddressChanged");
+        }
+        mail_page::facts::Conflict::AssignmentChanged => {
+            out.push_str("AssignmentChanged");
+        }
+        mail_page::facts::Conflict::Ended => {
+            out.push_str("Ended");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_why_not(random: &mut Random) -> mail_page::facts::WhyNot {
+    match random.variant("mail_page::facts::WhyNot", 6) {
+        0 => mail_page::facts::WhyNot::Has,
+        1 => mail_page::facts::WhyNot::UseGmail,
+        2 => mail_page::facts::WhyNot::UseHome(make_in_mailrules_computer(random)),
+        3 => mail_page::facts::WhyNot::Elsewhere {
+            home: make_in_mailrules_computer(random),
+        },
+        4 => mail_page::facts::WhyNot::HomeUnknown,
+        _ => mail_page::facts::WhyNot::Source(make_in_mailrules_availability(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_why_not(out: &mut String, from: &mail_page::facts::WhyNot) {
+    match from {
+        mail_page::facts::WhyNot::Has => {
+            out.push_str("Has");
+        }
+        mail_page::facts::WhyNot::UseGmail => {
+            out.push_str("UseGmail");
+        }
+        mail_page::facts::WhyNot::UseHome(its_computer) => {
+            out.push_str("UseHome(..)");
+        }
+        mail_page::facts::WhyNot::Elsewhere { home: its_home } => {
+            out.push_str("Elsewhere(..)");
+        }
+        mail_page::facts::WhyNot::HomeUnknown => {
+            out.push_str("HomeUnknown");
+        }
+        mail_page::facts::WhyNot::Source(its_availability) => {
+            out.push_str("Source(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_availability(
+    random: &mut Random,
+) -> mail_page::facts::Availability {
+    match random.variant("mail_page::facts::Availability", 9) {
+        0 => mail_page::facts::Availability::Available,
+        1 => mail_page::facts::Availability::UseGmail,
+        2 => mail_page::facts::Availability::Twice {
+            accounts: random.some(|random| make_in_mailrules_private(random)),
+        },
+        3 => mail_page::facts::Availability::MailClosed,
+        4 => mail_page::facts::Availability::NotReadable,
+        5 => mail_page::facts::Availability::Unreachable,
+        6 => mail_page::facts::Availability::TooOld,
+        7 => mail_page::facts::Availability::NotYet,
+        _ => mail_page::facts::Availability::Unknown,
+    }
+}
+
+pub(crate) fn text_in_mailrules_availability(
+    out: &mut String,
+    from: &mail_page::facts::Availability,
+) {
+    match from {
+        mail_page::facts::Availability::Available => {
+            out.push_str("Available");
+        }
+        mail_page::facts::Availability::UseGmail => {
+            out.push_str("UseGmail");
+        }
+        mail_page::facts::Availability::Twice {
+            accounts: its_accounts,
+        } => {
+            out.push_str("Twice(..)");
+        }
+        mail_page::facts::Availability::MailClosed => {
+            out.push_str("MailClosed");
+        }
+        mail_page::facts::Availability::NotReadable => {
+            out.push_str("NotReadable");
+        }
+        mail_page::facts::Availability::Unreachable => {
+            out.push_str("Unreachable");
+        }
+        mail_page::facts::Availability::TooOld => {
+            out.push_str("TooOld");
+        }
+        mail_page::facts::Availability::NotYet => {
+            out.push_str("NotYet");
+        }
+        mail_page::facts::Availability::Unknown => {
+            out.push_str("Unknown");
+        }
+    }
+}
+
+pub(crate) fn make_in_mail_pick(random: &mut Random) -> phone_mail::view::Pick {
+    phone_mail::view::Pick {
+        fonso: make_in_mailrules_fonso(random),
+        query: make_in_mailrules_private(random),
+        rows: random.some(|random| make_in_mail_pick_row(random)),
+        has_any: random.yes(),
+        is_reading: random.yes(),
+        is_home_unknown: random.yes(),
+        not_answering: random.some(|random| make_in_mailrules_computer(random)),
+        mail_closed: random.some(|random| make_in_mailrules_computer(random)),
+        not_allowed: random.some(|random| make_in_mailrules_computer(random)),
+        incomplete: random.some(|random| make_in_mailrules_computer(random)),
+        twice: random.some(|random| make_in_mailrules_twice(random)),
+        connect: make_in_mail_button(random),
+        add_there: random.maybe(|random| make_in_mailrules_computer(random)),
+    }
+}
+
+pub(crate) fn text_in_mail_pick(out: &mut String, from: &phone_mail::view::Pick) {
+    let phone_mail::view::Pick {
+        fonso: its_fonso,
+        query: its_query,
+        rows: its_rows,
+        has_any: its_has_any,
+        is_reading: its_is_reading,
+        is_home_unknown: its_is_home_unknown,
+        not_answering: its_not_answering,
+        mail_closed: its_mail_closed,
+        not_allowed: its_not_allowed,
+        incomplete: its_incomplete,
+        twice: its_twice,
+        connect: its_connect,
+        add_there: its_add_there,
+    } = from;
+    out.push_str("Pick(..)");
+}
+
+pub(crate) fn make_in_mail_pick_row(random: &mut Random) -> phone_mail::view::PickRow {
+    phone_mail::view::PickRow {
+        key: (random.number() as u64),
+        mailbox: make_in_mailrules_mailbox(random),
+        account: random.maybe(|random| make_in_mailrules_private(random)),
+        owner: random.maybe(|random| make_in_mailrules_fonso(random)),
+        why_not: random.maybe(|random| make_in_mailrules_why_not(random)),
+    }
+}
+
+pub(crate) fn text_in_mail_pick_row(out: &mut String, from: &phone_mail::view::PickRow) {
+    let phone_mail::view::PickRow {
+        key: its_key,
+        mailbox: its_mailbox,
+        account: its_account,
+        owner: its_owner,
+        why_not: its_why_not,
+    } = from;
+    out.push_str("PickRow(..)");
+}
+
+pub(crate) fn make_in_mailrules_twice(random: &mut Random) -> mail_page::page::Twice {
+    mail_page::page::Twice {
+        computer: make_in_mailrules_computer(random),
+        name: random.maybe(|random| make_in_mailrules_private(random)),
+        count: (random.count() as usize),
+    }
+}
+
+pub(crate) fn text_in_mailrules_twice(out: &mut String, from: &mail_page::page::Twice) {
+    let mail_page::page::Twice {
+        computer: its_computer,
+        name: its_name,
+        count: its_count,
+    } = from;
+    out.push_str("Twice(..)");
+}
+
+pub(crate) fn make_in_mail_rule(random: &mut Random) -> phone_mail::view::Rule {
+    phone_mail::view::Rule {
+        fonso: make_in_mailrules_fonso(random),
+        mailbox: make_in_mailrules_mailbox(random),
+        key: random.maybe(|random| make_in_mailrules_revision(random)),
+        is_new: random.yes(),
+        not_counted: random.maybe(|random| make_in_mailrules_not_counted(random)),
+        moves_from: random.maybe(|random| make_in_mailrules_fonso(random)),
+        limit: random.maybe(|random| make_in_mailrules_access_limit(random)),
+        boxes: random.maybe(|random| (random.number() as u64)),
+        assignment: random.maybe(|random| make_in_mailrules_assignment(random)),
+        confirmation: make_in_mailrules_limit(random),
+        actions: random.some(|random| make_in_mail_button(random)),
+        edits: random.yes(),
+        from: random.maybe(|random| make_in_mailrules_from_field(random)),
+        subject: random.maybe(|random| make_in_mailrules_subject_field(random)),
+        missing: random.some(|random| make_in_mailrules_field(random)),
+        rule: make_in_mailrules_rule(random),
+        only_while_open: random.maybe(|random| make_in_mailrules_computer(random)),
+        also_on: random.some(|random| make_in_mailrules_computer(random)),
+        is_wider: random.yes(),
+        note: random.maybe(|random| make_in_mailrules_note(random)),
+        check_again: random.maybe(|random| make_in_mail_button(random)),
+        what_counts: make_in_mail_button(random),
+        main: random.maybe(|random| make_in_mail_button(random)),
+        unassign: random.maybe(|random| make_in_mail_button(random)),
+    }
+}
+
+pub(crate) fn text_in_mail_rule(out: &mut String, from: &phone_mail::view::Rule) {
+    let phone_mail::view::Rule {
+        fonso: its_fonso,
+        mailbox: its_mailbox,
+        key: its_key,
+        is_new: its_is_new,
+        not_counted: its_not_counted,
+        moves_from: its_moves_from,
+        limit: its_limit,
+        boxes: its_boxes,
+        assignment: its_assignment,
+        confirmation: its_confirmation,
+        actions: its_actions,
+        edits: its_edits,
+        from: its_from,
+        subject: its_subject,
+        missing: its_missing,
+        rule: its_rule,
+        only_while_open: its_only_while_open,
+        also_on: its_also_on,
+        is_wider: its_is_wider,
+        note: its_note,
+        check_again: its_check_again,
+        what_counts: its_what_counts,
+        main: its_main,
+        unassign: its_unassign,
+    } = from;
+    out.push_str("Rule(..)");
+}
+
+pub(crate) fn make_in_mailrules_not_counted(random: &mut Random) -> mail_page::page::NotCounted {
+    mail_page::page::NotCounted {
+        why: make_in_approvalstanding_note(random),
+        computer: make_in_mailrules_computer(random),
+        device: make_in_approvalwords_device(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_not_counted(out: &mut String, from: &mail_page::page::NotCounted) {
+    let mail_page::page::NotCounted {
+        why: its_why,
+        computer: its_computer,
+        device: its_device,
+    } = from;
+    out.push_str("NotCounted(..)");
+}
+
+pub(crate) fn make_in_approvalwords_device(random: &mut Random) -> approval_words::Device {
+    match random.variant("approval_words::Device", 4) {
+        0 => approval_words::Device::AndroidPhone,
+        1 => approval_words::Device::IPhone,
+        2 => approval_words::Device::IPad,
+        _ => approval_words::Device::Computer,
+    }
+}
+
+pub(crate) fn text_in_approvalwords_device(out: &mut String, from: &approval_words::Device) {
+    match from {
+        approval_words::Device::AndroidPhone => {
+            out.push_str("AndroidPhone");
+        }
+        approval_words::Device::IPhone => {
+            out.push_str("IPhone");
+        }
+        approval_words::Device::IPad => {
+            out.push_str("IPad");
+        }
+        approval_words::Device::Computer => {
+            out.push_str("Computer");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_access_limit(random: &mut Random) -> mail_page::facts::AccessLimit {
+    mail_page::facts::AccessLimit {
+        to: random.some(|random| make_in_mailrules_source(random)),
+        from_ms: random.maybe(|random| random.number()),
+    }
+}
+
+pub(crate) fn text_in_mailrules_access_limit(
+    out: &mut String,
+    from: &mail_page::facts::AccessLimit,
+) {
+    let mail_page::facts::AccessLimit {
+        to: its_to,
+        from_ms: its_from_ms,
+    } = from;
+    out.push_str("AccessLimit(..)");
+}
+
+pub(crate) fn make_in_mailrules_from_field(random: &mut Random) -> mail_page::page::FromField {
+    mail_page::page::FromField {
+        addresses: random.some(|random| make_in_mailrules_private(random)),
+        typed: make_in_mailrules_private(random),
+        issue: random.maybe(|random| make_in_mailrules_issue(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_from_field(out: &mut String, from: &mail_page::page::FromField) {
+    let mail_page::page::FromField {
+        addresses: its_addresses,
+        typed: its_typed,
+        issue: its_issue,
+    } = from;
+    out.push_str("FromField(..)");
+}
+
+pub(crate) fn make_in_mailrules_issue(random: &mut Random) -> mail_page::page::Issue {
+    match random.variant("mail_page::page::Issue", 2) {
+        0 => mail_page::page::Issue::Invalid(make_in_mailrules_invalid(random)),
+        _ => mail_page::page::Issue::Refused(make_in_mailrules_refusal(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_issue(out: &mut String, from: &mail_page::page::Issue) {
+    match from {
+        mail_page::page::Issue::Invalid(its_invalid) => {
+            out.push_str("Invalid(..)");
+        }
+        mail_page::page::Issue::Refused(its_refusal) => {
+            out.push_str("Refused(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_invalid(random: &mut Random) -> mail_page::facts::Invalid {
+    match random.variant("mail_page::facts::Invalid", 3) {
+        0 => mail_page::facts::Invalid::From,
+        1 => mail_page::facts::Invalid::TooMany((random.count() as usize)),
+        _ => mail_page::facts::Invalid::SubjectTooLong((random.count() as usize)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_invalid(out: &mut String, from: &mail_page::facts::Invalid) {
+    match from {
+        mail_page::facts::Invalid::From => {
+            out.push_str("From");
+        }
+        mail_page::facts::Invalid::TooMany(its_number) => {
+            out.push_str("TooMany(..)");
+        }
+        mail_page::facts::Invalid::SubjectTooLong(its_number) => {
+            out.push_str("SubjectTooLong(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_subject_field(
+    random: &mut Random,
+) -> mail_page::page::SubjectField {
+    mail_page::page::SubjectField {
+        typed: make_in_mailrules_private(random),
+        issue: random.maybe(|random| make_in_mailrules_issue(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_subject_field(
+    out: &mut String,
+    from: &mail_page::page::SubjectField,
+) {
+    let mail_page::page::SubjectField {
+        typed: its_typed,
+        issue: its_issue,
+    } = from;
+    out.push_str("SubjectField(..)");
+}
+
+pub(crate) fn make_in_mailrules_field(random: &mut Random) -> mail_page::facts::Field {
+    match random.variant("mail_page::facts::Field", 2) {
+        0 => mail_page::facts::Field::From,
+        _ => mail_page::facts::Field::Subject,
+    }
+}
+
+pub(crate) fn text_in_mailrules_field(out: &mut String, from: &mail_page::facts::Field) {
+    match from {
+        mail_page::facts::Field::From => {
+            out.push_str("From");
+        }
+        mail_page::facts::Field::Subject => {
+            out.push_str("Subject");
+        }
+    }
+}
+
+pub(crate) fn make_in_mail_unassign(random: &mut Random) -> phone_mail::view::Unassign {
+    phone_mail::view::Unassign {
+        fonso: make_in_mailrules_fonso(random),
+        mailbox: make_in_mailrules_mailbox(random),
+        hears_later: random.maybe(|random| make_in_mailrules_computer(random)),
+        not_counted: random.maybe(|random| make_in_mailrules_not_counted(random)),
+        note: random.maybe(|random| make_in_mailrules_note(random)),
+        check_again: random.maybe(|random| make_in_mail_button(random)),
+        unassign: random.maybe(|random| make_in_mail_button(random)),
+        cancel: make_in_mail_button(random),
+    }
+}
+
+pub(crate) fn text_in_mail_unassign(out: &mut String, from: &phone_mail::view::Unassign) {
+    let phone_mail::view::Unassign {
+        fonso: its_fonso,
+        mailbox: its_mailbox,
+        hears_later: its_hears_later,
+        not_counted: its_not_counted,
+        note: its_note,
+        check_again: its_check_again,
+        unassign: its_unassign,
+        cancel: its_cancel,
+    } = from;
+    out.push_str("Unassign(..)");
+}
+
+pub(crate) fn make_in_mailrules_page_words(random: &mut Random) -> mail_page::words::PageWords {
+    match random.variant("mail_page::words::PageWords", 4) {
+        0 => mail_page::words::PageWords::List(make_in_mailrules_list_words(random)),
+        1 => mail_page::words::PageWords::Pick(make_in_mailrules_pick_words(random)),
+        2 => mail_page::words::PageWords::Rule((make_in_mailrules_rule_words(random)).into()),
+        _ => mail_page::words::PageWords::Unassign(make_in_mailrules_unassign_words(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_page_words(out: &mut String, from: &mail_page::words::PageWords) {
+    match from {
+        mail_page::words::PageWords::List(its_list_words) => {
+            out.push_str("List(..)");
+        }
+        mail_page::words::PageWords::Pick(its_pick_words) => {
+            out.push_str("Pick(..)");
+        }
+        mail_page::words::PageWords::Rule(its_rule_words) => {
+            out.push_str("Rule(..)");
+        }
+        mail_page::words::PageWords::Unassign(its_unassign_words) => {
+            out.push_str("Unassign(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_list_words(random: &mut Random) -> mail_page::words::ListWords {
+    mail_page::words::ListWords {
+        title: make_in_sentences_sentence(random),
+        told: random.maybe(|random| make_in_sentences_sentence(random)),
+        limit: random.maybe(|random| make_in_sentences_sentence(random)),
+        reading: random.maybe(|random| make_in_sentences_sentence(random)),
+        note: random.maybe(|random| make_in_sentences_sentence(random)),
+        full: random.maybe(|random| make_in_sentences_sentence(random)),
+        rows: random.some(|random| make_in_mailrules_assigned_words(random)),
+        empty: random.maybe(|random| make_in_sentences_sentence(random)),
+        check_again: random.maybe(|random| make_in_sentences_sentence(random)),
+        try_again: random.maybe(|random| make_in_sentences_sentence(random)),
+        assign: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_list_words(out: &mut String, from: &mail_page::words::ListWords) {
+    let mail_page::words::ListWords {
+        title: its_title,
+        told: its_told,
+        limit: its_limit,
+        reading: its_reading,
+        note: its_note,
+        full: its_full,
+        rows: its_rows,
+        empty: its_empty,
+        check_again: its_check_again,
+        try_again: its_try_again,
+        assign: its_assign,
+    } = from;
+    out.push_str("ListWords(..)");
+}
+
+pub(crate) fn make_in_mailrules_assigned_words(
+    random: &mut Random,
+) -> mail_page::words::AssignedWords {
+    mail_page::words::AssignedWords {
+        address: make_in_sentences_sentence(random),
+        lines: random.some(|random| make_in_mailrules_line(random)),
+        actions: random.some(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_assigned_words(
+    out: &mut String,
+    from: &mail_page::words::AssignedWords,
+) {
+    let mail_page::words::AssignedWords {
+        address: its_address,
+        lines: its_lines,
+        actions: its_actions,
+    } = from;
+    out.push_str("AssignedWords(..)");
+}
+
+pub(crate) fn make_in_mailrules_line(random: &mut Random) -> mail_page::words::Line {
+    mail_page::words::Line {
+        text: make_in_sentences_sentence(random),
+        tone: make_in_mailrules_tone(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_line(out: &mut String, from: &mail_page::words::Line) {
+    let mail_page::words::Line {
+        text: its_text,
+        tone: its_tone,
+    } = from;
+    out.push_str("Line(..)");
+}
+
+pub(crate) fn make_in_mailrules_tone(random: &mut Random) -> mail_page::words::Tone {
+    match random.variant("mail_page::words::Tone", 3) {
+        0 => mail_page::words::Tone::Quiet,
+        1 => mail_page::words::Tone::Warning,
+        _ => mail_page::words::Tone::Stopped,
+    }
+}
+
+pub(crate) fn text_in_mailrules_tone(out: &mut String, from: &mail_page::words::Tone) {
+    match from {
+        mail_page::words::Tone::Quiet => {
+            out.push_str("Quiet");
+        }
+        mail_page::words::Tone::Warning => {
+            out.push_str("Warning");
+        }
+        mail_page::words::Tone::Stopped => {
+            out.push_str("Stopped");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_pick_words(random: &mut Random) -> mail_page::words::PickWords {
+    mail_page::words::PickWords {
+        title: make_in_sentences_sentence(random),
+        search: make_in_sentences_sentence(random),
+        rows: random.some(|random| make_in_mailrules_pick_row_words(random)),
+        no_match: random.maybe(|random| make_in_sentences_sentence(random)),
+        below: random.some(|random| make_in_sentences_sentence(random)),
+        connect: make_in_sentences_sentence(random),
+        add_there: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_pick_words(out: &mut String, from: &mail_page::words::PickWords) {
+    let mail_page::words::PickWords {
+        title: its_title,
+        search: its_search,
+        rows: its_rows,
+        no_match: its_no_match,
+        below: its_below,
+        connect: its_connect,
+        add_there: its_add_there,
+    } = from;
+    out.push_str("PickWords(..)");
+}
+
+pub(crate) fn make_in_mailrules_pick_row_words(
+    random: &mut Random,
+) -> mail_page::words::PickRowWords {
+    mail_page::words::PickRowWords {
+        address: make_in_sentences_sentence(random),
+        line: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_pick_row_words(
+    out: &mut String,
+    from: &mail_page::words::PickRowWords,
+) {
+    let mail_page::words::PickRowWords {
+        address: its_address,
+        line: its_line,
+    } = from;
+    out.push_str("PickRowWords(..)");
+}
+
+pub(crate) fn make_in_mailrules_rule_words(random: &mut Random) -> mail_page::words::RuleWords {
+    mail_page::words::RuleWords {
+        title: make_in_sentences_sentence(random),
+        address: make_in_sentences_sentence(random),
+        not_counted: random.maybe(|random| make_in_approvalwords_heading(random)),
+        status: random.some(|random| make_in_mailrules_line(random)),
+        actions: random.some(|random| make_in_sentences_sentence(random)),
+        moves_from: random.maybe(|random| make_in_sentences_sentence(random)),
+        limit: random.maybe(|random| {
+            (
+                make_in_sentences_sentence(random),
+                make_in_sentences_sentence(random),
+            )
+        }),
+        receiving: make_in_sentences_sentence(random),
+        what_counts: make_in_sentences_sentence(random),
+        from: random.maybe(|random| make_in_mailrules_field_words(random)),
+        add_address: make_in_sentences_sentence(random),
+        remove_addresses: random.some(|random| make_in_sentences_sentence(random)),
+        subject: random.maybe(|random| make_in_mailrules_field_words(random)),
+        add_rule: random.maybe(|random| make_in_sentences_sentence(random)),
+        missing: random.some(|random| make_in_sentences_sentence(random)),
+        means: make_in_sentences_sentence(random),
+        below: random.some(|random| make_in_sentences_sentence(random)),
+        note: random.maybe(|random| make_in_sentences_sentence(random)),
+        check_again: random.maybe(|random| make_in_sentences_sentence(random)),
+        main: random.maybe(|random| make_in_sentences_sentence(random)),
+        verify: random.maybe(|random| make_in_sentences_sentence(random)),
+        unassign: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_rule_words(out: &mut String, from: &mail_page::words::RuleWords) {
+    let mail_page::words::RuleWords {
+        title: its_title,
+        address: its_address,
+        not_counted: its_not_counted,
+        status: its_status,
+        actions: its_actions,
+        moves_from: its_moves_from,
+        limit: its_limit,
+        receiving: its_receiving,
+        what_counts: its_what_counts,
+        from: its_from,
+        add_address: its_add_address,
+        remove_addresses: its_remove_addresses,
+        subject: its_subject,
+        add_rule: its_add_rule,
+        missing: its_missing,
+        means: its_means,
+        below: its_below,
+        note: its_note,
+        check_again: its_check_again,
+        main: its_main,
+        verify: its_verify,
+        unassign: its_unassign,
+    } = from;
+    out.push_str("RuleWords(..)");
+}
+
+pub(crate) fn make_in_mailrules_field_words(random: &mut Random) -> mail_page::words::FieldWords {
+    mail_page::words::FieldWords {
+        label: make_in_sentences_sentence(random),
+        issue: random.maybe(|random| make_in_sentences_sentence(random)),
+        remove: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_field_words(out: &mut String, from: &mail_page::words::FieldWords) {
+    let mail_page::words::FieldWords {
+        label: its_label,
+        issue: its_issue,
+        remove: its_remove,
+    } = from;
+    out.push_str("FieldWords(..)");
+}
+
+pub(crate) fn make_in_mailrules_unassign_words(
+    random: &mut Random,
+) -> mail_page::words::UnassignWords {
+    mail_page::words::UnassignWords {
+        title: make_in_sentences_sentence(random),
+        texts: random.some(|random| make_in_sentences_sentence(random)),
+        not_counted: random.maybe(|random| make_in_approvalwords_heading(random)),
+        note: random.maybe(|random| make_in_sentences_sentence(random)),
+        check_again: random.maybe(|random| make_in_sentences_sentence(random)),
+        unassign: random.maybe(|random| make_in_sentences_sentence(random)),
+        cancel: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_unassign_words(
+    out: &mut String,
+    from: &mail_page::words::UnassignWords,
+) {
+    let mail_page::words::UnassignWords {
+        title: its_title,
+        texts: its_texts,
+        not_counted: its_not_counted,
+        note: its_note,
+        check_again: its_check_again,
+        unassign: its_unassign,
+        cancel: its_cancel,
+    } = from;
+    out.push_str("UnassignWords(..)");
+}
+
+pub(crate) fn make_in_mail_side_effect(random: &mut Random) -> phone_mail::SideEffect {
+    match random.variant("phone_mail::SideEffect", 3) {
+        0 => phone_mail::SideEffect::Help(random.some(|random| make_in_sentences_sentence(random))),
+        1 => phone_mail::SideEffect::Gmail {
+            address: make_in_mailrules_private(random),
+            url: make_in_mailrules_private(random),
+        },
+        _ => phone_mail::SideEffect::SignIns {
+            computer: make_computer_key(random),
+            credential: random.maybe(|random| make_in_mailrules_private(random)),
+        },
+    }
+}
+
+pub(crate) fn text_in_mail_side_effect(out: &mut String, from: &phone_mail::SideEffect) {
+    match from {
+        phone_mail::SideEffect::Help(its_paragraphs) => {
+            out.push_str("Help(..)");
+        }
+        phone_mail::SideEffect::Gmail {
+            address: its_address,
+            url: its_url,
+        } => {
+            out.push_str("Gmail(..)");
+        }
+        phone_mail::SideEffect::SignIns {
+            computer: its_computer,
+            credential: its_credential,
+        } => {
+            out.push_str("SignIns(..)");
+        }
+    }
+}
+
 pub(crate) fn make_in_features_open(random: &mut Random) -> phone_all::Open {
-    match random.variant("phone_all::Open", 31) {
+    match random.variant("phone_all::Open", 32) {
         0 => phone_all::Open::Programs(make_in_features_open_programs(random)),
         1 => phone_all::Open::Run(make_in_features_open_run(random)),
         2 => phone_all::Open::Budgets(()),
@@ -88437,7 +89961,8 @@ pub(crate) fn make_in_features_open(random: &mut Random) -> phone_all::Open {
         27 => phone_all::Open::Members(make_in_members_open(random)),
         28 => phone_all::Open::Worker(make_in_features_open_worker(random)),
         29 => phone_all::Open::Restore(make_in_features_open_restore(random)),
-        _ => phone_all::Open::ComputerDevices(make_in_features_open_computer_devices(random)),
+        30 => phone_all::Open::ComputerDevices(make_in_features_open_computer_devices(random)),
+        _ => phone_all::Open::Mail(make_in_features_open_mail(random)),
     }
 }
 
@@ -88624,6 +90149,12 @@ pub(crate) fn text_in_features_open(out: &mut String, from: &phone_all::Open) {
             out.push_str("ComputerDevices(");
             out.push_str("openComputerDevices=");
             text_in_features_open_computer_devices(out, its_open_computer_devices);
+            out.push(')');
+        }
+        phone_all::Open::Mail(its_open_mail) => {
+            out.push_str("Mail(");
+            out.push_str("openMail=");
+            text_in_features_open_mail(out, its_open_mail);
             out.push(')');
         }
         #[allow(unreachable_patterns)]
@@ -89403,6 +90934,44 @@ pub(crate) fn text_in_features_open_computer_devices(
     out.push_str("computer=");
     text_computer_key(out, its_computer);
     out.push(')');
+}
+
+pub(crate) fn make_in_features_open_mail(random: &mut Random) -> phone_all::OpenMail {
+    phone_all::OpenMail {
+        fonso: make_fonso_id(random),
+        place: make_in_features_mail_place(random),
+    }
+}
+
+pub(crate) fn text_in_features_open_mail(out: &mut String, from: &phone_all::OpenMail) {
+    let phone_all::OpenMail {
+        fonso: its_fonso,
+        place: its_place,
+    } = from;
+    out.push_str("OpenMail(");
+    out.push_str("fonso=");
+    text_fonso_id(out, its_fonso);
+    out.push_str(", place=");
+    text_in_features_mail_place(out, its_place);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_mail_place(random: &mut Random) -> phone_all::MailPlace {
+    match random.variant("phone_all::MailPlace", 2) {
+        0 => phone_all::MailPlace::Row,
+        _ => phone_all::MailPlace::Page,
+    }
+}
+
+pub(crate) fn text_in_features_mail_place(out: &mut String, from: &phone_all::MailPlace) {
+    match from {
+        phone_all::MailPlace::Row => {
+            out.push_str("Row");
+        }
+        phone_all::MailPlace::Page => {
+            out.push_str("Page");
+        }
+    }
 }
 
 pub(crate) fn make_alert_says(random: &mut Random) -> crate::AlertSays {
@@ -93259,7 +94828,7 @@ pub(crate) fn text_on_feature(out: &mut String, from: &crate::OnFeature) {
 }
 
 pub(crate) fn make_in_features_input(random: &mut Random) -> phone_all::Input {
-    match random.variant("phone_all::Input", 31) {
+    match random.variant("phone_all::Input", 32) {
         0 => phone_all::Input::Programs(make_in_features_on_programs(random)),
         1 => phone_all::Input::Run(make_in_features_on_run(random)),
         2 => phone_all::Input::Budgets(make_in_features_on_budgets(random)),
@@ -93290,7 +94859,8 @@ pub(crate) fn make_in_features_input(random: &mut Random) -> phone_all::Input {
         27 => phone_all::Input::Members(make_in_members_did(random)),
         28 => phone_all::Input::Worker(make_in_features_on_worker(random)),
         29 => phone_all::Input::Restore(make_in_features_on_restore(random)),
-        _ => phone_all::Input::ComputerDevices(make_in_features_on_computer_devices(random)),
+        30 => phone_all::Input::ComputerDevices(make_in_features_on_computer_devices(random)),
+        _ => phone_all::Input::Mail(make_in_mail_on_mail(random)),
     }
 }
 
@@ -93482,6 +95052,12 @@ pub(crate) fn text_in_features_input(out: &mut String, from: &phone_all::Input) 
             text_in_features_on_computer_devices(out, its_on_computer_devices);
             out.push(')');
         }
+        phone_all::Input::Mail(its_on_mail) => {
+            out.push_str("Mail(");
+            out.push_str("onMail=");
+            text_in_mail_on_mail(out, its_on_mail);
+            out.push(')');
+        }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
     }
@@ -93644,26 +95220,27 @@ pub(crate) fn text_in_features_on_budgets(out: &mut String, from: &phone_all::On
 }
 
 pub(crate) fn make_in_features_on_sign_ins(random: &mut Random) -> phone_all::OnSignIns {
-    match random.variant("phone_all::OnSignIns", 12) {
+    match random.variant("phone_all::OnSignIns", 13) {
         0 => phone_all::OnSignIns::Read,
-        1 => phone_all::OnSignIns::Search(random.text()),
-        2 => phone_all::OnSignIns::Goes(make_in_features_sign_ins_at(random)),
-        3 => {
+        1 => phone_all::OnSignIns::RetryVault(make_computer_key(random)),
+        2 => phone_all::OnSignIns::Search(random.text()),
+        3 => phone_all::OnSignIns::Goes(make_in_features_sign_ins_at(random)),
+        4 => {
             phone_all::OnSignIns::Does(make_in_signins_seen(random), make_in_signins_action(random))
         }
-        4 => phone_all::OnSignIns::OpenPlans(make_in_signins_seen(random)),
-        5 => phone_all::OnSignIns::OpenCost(make_in_signins_seen(random)),
-        6 => phone_all::OnSignIns::OpenVersions(make_in_signins_seen(random)),
-        7 => phone_all::OnSignIns::CloseSheet,
-        8 => phone_all::OnSignIns::ChoosePlan(
+        5 => phone_all::OnSignIns::OpenPlans(make_in_signins_seen(random)),
+        6 => phone_all::OnSignIns::OpenCost(make_in_signins_seen(random)),
+        7 => phone_all::OnSignIns::OpenVersions(make_in_signins_seen(random)),
+        8 => phone_all::OnSignIns::CloseSheet,
+        9 => phone_all::OnSignIns::ChoosePlan(
             make_in_signins_sheet_id(random),
             random.maybe(|random| random.text()),
         ),
-        9 => phone_all::OnSignIns::ChooseCost(
+        10 => phone_all::OnSignIns::ChooseCost(
             make_in_signins_sheet_id(random),
             make_in_signins_cost(random),
         ),
-        10 => phone_all::OnSignIns::ChooseVersion(make_in_signins_sheet_id(random), random.text()),
+        11 => phone_all::OnSignIns::ChooseVersion(make_in_signins_sheet_id(random), random.text()),
         _ => phone_all::OnSignIns::OpenService {
             key: make_in_connections_connection_key(random),
             seen: make_in_connections_seen(random),
@@ -93675,6 +95252,12 @@ pub(crate) fn text_in_features_on_sign_ins(out: &mut String, from: &phone_all::O
     match from {
         phone_all::OnSignIns::Read => {
             out.push_str("Read");
+        }
+        phone_all::OnSignIns::RetryVault(its_computer) => {
+            out.push_str("RetryVault(");
+            out.push_str("computer=");
+            text_computer_key(out, its_computer);
+            out.push(')');
         }
         phone_all::OnSignIns::Search(its_text) => {
             out.push_str("Search(");
@@ -93761,50 +95344,51 @@ pub(crate) fn text_in_features_on_sign_ins(out: &mut String, from: &phone_all::O
 }
 
 pub(crate) fn make_in_features_on_secrets(random: &mut Random) -> phone_all::OnSecrets {
-    match random.variant("phone_all::OnSecrets", 24) {
+    match random.variant("phone_all::OnSecrets", 25) {
         0 => phone_all::OnSecrets::Read,
-        1 => phone_all::OnSecrets::Search(random.text()),
-        2 => phone_all::OnSecrets::PutAway((random.number() as u64)),
-        3 => phone_all::OnSecrets::Revoke(make_in_secrets_row_key(random)),
-        4 => phone_all::OnSecrets::RevokeReported(make_in_secrets_report_key(random)),
-        5 => phone_all::OnSecrets::Delete(make_in_secrets_card_key(random)),
-        6 => phone_all::OnSecrets::DeleteElsewhere(make_in_secrets_elsewhere_key(random)),
-        7 => phone_all::OnSecrets::Keep(make_in_secrets_card_key(random)),
-        8 => phone_all::OnSecrets::KeepOn(
+        1 => phone_all::OnSecrets::RetryVault(make_computer_key(random)),
+        2 => phone_all::OnSecrets::Search(random.text()),
+        3 => phone_all::OnSecrets::PutAway((random.number() as u64)),
+        4 => phone_all::OnSecrets::Revoke(make_in_secrets_row_key(random)),
+        5 => phone_all::OnSecrets::RevokeReported(make_in_secrets_report_key(random)),
+        6 => phone_all::OnSecrets::Delete(make_in_secrets_card_key(random)),
+        7 => phone_all::OnSecrets::DeleteElsewhere(make_in_secrets_elsewhere_key(random)),
+        8 => phone_all::OnSecrets::Keep(make_in_secrets_card_key(random)),
+        9 => phone_all::OnSecrets::KeepOn(
             make_in_secrets_card_key(random),
             make_computer_key(random),
         ),
-        9 => {
+        10 => {
             phone_all::OnSecrets::Pick(make_in_secrets_sheet_id(random), make_computer_key(random))
         }
-        10 => phone_all::OnSecrets::KeepPicked(
+        11 => phone_all::OnSecrets::KeepPicked(
             make_in_secrets_sheet_id(random),
             make_computer_key(random),
         ),
-        11 => phone_all::OnSecrets::Share(make_in_secrets_card_key(random)),
-        12 => phone_all::OnSecrets::Edit(make_in_secrets_card_key(random)),
-        13 => phone_all::OnSecrets::OnEdit(
+        12 => phone_all::OnSecrets::Share(make_in_secrets_card_key(random)),
+        13 => phone_all::OnSecrets::Edit(make_in_secrets_card_key(random)),
+        14 => phone_all::OnSecrets::OnEdit(
             make_in_secrets_seen_edit(random),
             make_in_secrets_on_edit(random),
         ),
-        14 => phone_all::OnSecrets::Add,
-        15 => phone_all::OnSecrets::Confirm(make_in_secrets_sheet_id(random)),
-        16 => phone_all::OnSecrets::Dismiss(make_in_secrets_sheet_id(random)),
-        17 => phone_all::OnSecrets::Edits(
+        15 => phone_all::OnSecrets::Add,
+        16 => phone_all::OnSecrets::Confirm(make_in_secrets_sheet_id(random)),
+        17 => phone_all::OnSecrets::Dismiss(make_in_secrets_sheet_id(random)),
+        18 => phone_all::OnSecrets::Edits(
             make_in_secrets_sheet_id(random),
             make_in_secrets_edit(random),
         ),
-        18 => phone_all::OnSecrets::Types(
+        19 => phone_all::OnSecrets::Types(
             make_in_secrets_sheet_id(random),
             make_in_secrets_field(random),
             crate::shown::typed(crate::TypedSecret(phone_core::Zeroizing::new(
                 random.bytes(),
             ))),
         ),
-        19 => phone_all::OnSecrets::Save(make_in_secrets_sheet_id(random)),
-        20 => phone_all::OnSecrets::TryAgain(make_in_secrets_saving_id(random)),
-        21 => phone_all::OnSecrets::StartOver(make_in_secrets_saving_id(random)),
-        22 => phone_all::OnSecrets::AskAgain(make_in_secrets_sheet_id(random)),
+        20 => phone_all::OnSecrets::Save(make_in_secrets_sheet_id(random)),
+        21 => phone_all::OnSecrets::TryAgain(make_in_secrets_saving_id(random)),
+        22 => phone_all::OnSecrets::StartOver(make_in_secrets_saving_id(random)),
+        23 => phone_all::OnSecrets::AskAgain(make_in_secrets_sheet_id(random)),
         _ => phone_all::OnSecrets::GetKey(make_in_secrets_sheet_id(random)),
     }
 }
@@ -93813,6 +95397,12 @@ pub(crate) fn text_in_features_on_secrets(out: &mut String, from: &phone_all::On
     match from {
         phone_all::OnSecrets::Read => {
             out.push_str("Read");
+        }
+        phone_all::OnSecrets::RetryVault(its_computer) => {
+            out.push_str("RetryVault(");
+            out.push_str("computer=");
+            text_computer_key(out, its_computer);
+            out.push(')');
         }
         phone_all::OnSecrets::Search(its_text) => {
             out.push_str("Search(");
@@ -96289,6 +97879,68 @@ pub(crate) fn text_in_features_on_computer_devices(
         }
         phone_all::OnComputerDevices::AskAgain => {
             out.push_str("AskAgain");
+        }
+    }
+}
+
+pub(crate) fn make_in_mail_on_mail(random: &mut Random) -> phone_mail::OnMail {
+    match random.variant("phone_mail::OnMail", 13) {
+        0 => phone_mail::OnMail::Back,
+        1 => phone_mail::OnMail::Pressed((random.number() as u64)),
+        2 => phone_mail::OnMail::Picked((random.number() as u64)),
+        3 => phone_mail::OnMail::Searched(make_in_mailrules_private(random)),
+        4 => phone_mail::OnMail::Touching(random.yes()),
+        5 => phone_mail::OnMail::AddRule(make_in_mailrules_field(random)),
+        6 => phone_mail::OnMail::RemoveRule(make_in_mailrules_field(random)),
+        7 => phone_mail::OnMail::TypedFrom(make_in_mailrules_private(random)),
+        8 => phone_mail::OnMail::EndedFrom,
+        9 => phone_mail::OnMail::RemoveFrom(make_in_mailrules_private(random)),
+        10 => phone_mail::OnMail::TypedSubject(make_in_mailrules_private(random)),
+        11 => phone_mail::OnMail::SawEnd((random.number() as u64)),
+        _ => phone_mail::OnMail::Handled((random.number() as u64)),
+    }
+}
+
+pub(crate) fn text_in_mail_on_mail(out: &mut String, from: &phone_mail::OnMail) {
+    match from {
+        phone_mail::OnMail::Back => {
+            out.push_str("Back");
+        }
+        phone_mail::OnMail::Pressed(its_key) => {
+            out.push_str("Pressed(..)");
+        }
+        phone_mail::OnMail::Picked(its_key) => {
+            out.push_str("Picked(..)");
+        }
+        phone_mail::OnMail::Searched(its_text) => {
+            out.push_str("Searched(..)");
+        }
+        phone_mail::OnMail::Touching(its_touches) => {
+            out.push_str("Touching(..)");
+        }
+        phone_mail::OnMail::AddRule(its_field) => {
+            out.push_str("AddRule(..)");
+        }
+        phone_mail::OnMail::RemoveRule(its_field) => {
+            out.push_str("RemoveRule(..)");
+        }
+        phone_mail::OnMail::TypedFrom(its_text) => {
+            out.push_str("TypedFrom(..)");
+        }
+        phone_mail::OnMail::EndedFrom => {
+            out.push_str("EndedFrom");
+        }
+        phone_mail::OnMail::RemoveFrom(its_address) => {
+            out.push_str("RemoveFrom(..)");
+        }
+        phone_mail::OnMail::TypedSubject(its_text) => {
+            out.push_str("TypedSubject(..)");
+        }
+        phone_mail::OnMail::SawEnd(its_key) => {
+            out.push_str("SawEnd(..)");
+        }
+        phone_mail::OnMail::Handled(its_number) => {
+            out.push_str("Handled(..)");
         }
     }
 }

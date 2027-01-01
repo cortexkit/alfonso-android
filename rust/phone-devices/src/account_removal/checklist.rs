@@ -1,21 +1,24 @@
-use remove_computer::{Copies, KeyList, Roster};
+use remove_computer::{Copies, KeyList, Roster, copies_again};
 use serde_json::Value;
 
 use super::{AccountRemoval, ActiveSheet, contract::*, next_number};
 use crate::{Private, checklist::ConfirmedList};
 
 const CHECK_HOLD_MS: i64 = 3_600_000;
+const CHECK_RETRY_MS: i64 = 5_000;
 
 pub(super) struct ChecklistExchange {
     scope: ChecklistScope,
     home: Option<ChecklistHome>,
     check: Option<Check>,
+    last_attempt: u64,
+    retry_at: Option<ElapsedMillis>,
 }
 
 struct Check {
     // Cleared at the deadline if an in-flight NAMES may still return a valid answer.
     expires: Option<ElapsedMillis>,
-    // None until the first usable reply; a refusal drops the entire exchange instead.
+    // None until the vault returns a usable check id.
     copies: Option<Copies>,
     names: Option<NamesReads>,
 }
@@ -32,6 +35,8 @@ impl ChecklistExchange {
             scope,
             home: None,
             check: None,
+            last_attempt: 0,
+            retry_at: None,
         }
     }
 
@@ -54,16 +59,23 @@ impl ChecklistExchange {
 }
 
 impl AccountRemoval {
-    /// Elapsed deadline for the current CHECK, if already handed off. Wake the adapter at
-    /// this time even when no decision has returned; the vault judges its own wall time.
+    /// Next wake for a CHECK already handed off or a retry waiting on the same question.
+    /// The vault judges the validity of a check id by its own wall time.
     pub fn vault_check_deadline(&self) -> Option<ElapsedMillis> {
-        self.active
-            .as_ref()?
-            .checklist
-            .as_ref()?
-            .check
-            .as_ref()?
-            .expires
+        let active = self.active.as_ref()?;
+        let exchange = active.checklist.as_ref()?;
+        if let Some(retry) = exchange.retry_at {
+            return Some(ElapsedMillis(retry.0.min(active.question_deadline())));
+        }
+        exchange.check.as_ref()?.expires
+    }
+
+    /// The preparation whose CHECK can now be tried again, if the caller still verifies its home.
+    pub fn vault_check_retry_due(&self, now: ElapsedMillis) -> Option<Correlation> {
+        let active = self.active.as_ref()?;
+        let exchange = active.checklist.as_ref()?;
+        (active.target_current && !active.question_expired(now) && now.0 >= exchange.retry_at?.0)
+            .then_some(exchange.scope.preparation)
     }
 
     pub(super) fn checklist_home_changed(
@@ -113,43 +125,68 @@ impl AccountRemoval {
         if exchange.scope.preparation != preparation
             || exchange.check.is_some()
             || exchange.home.as_ref() != Some(&home)
+            || exchange.retry_at.is_some_and(|retry| now.0 < retry.0)
         {
             return None;
         }
+        exchange.retry_at = None;
+        exchange.last_attempt = next_number(exchange.last_attempt);
         exchange.check = Some(Check {
             expires: Some(ElapsedMillis(now.0.saturating_add(CHECK_HOLD_MS))),
             copies: None,
             names: None,
         });
         Some(Effect::VaultCheck(VaultCheck {
-            ticket: VaultCheckTicket(preparation),
+            ticket: VaultCheckTicket(preparation, exchange.last_attempt),
             home: home.vault,
             arguments: Private(Copies::check(&home.target_fingerprint.0)),
         }))
     }
 
-    pub(super) fn checklist_checked(&mut self, ticket: VaultCheckTicket, result: VaultCheckResult) {
-        let Some(active) = self.active.as_mut() else {
-            return;
-        };
-        let Some(check) = active
-            .checklist
+    pub(super) fn checklist_checked(
+        &mut self,
+        ticket: VaultCheckTicket,
+        result: VaultCheckResult,
+        now: ElapsedMillis,
+    ) -> Option<Effect> {
+        let active = self.active.as_mut()?;
+        let may_retry =
+            active.target_current && active.pending_decision.is_none() && !active.has_handed_off();
+        let exchange = active.checklist.as_mut().filter(|exchange| {
+            exchange.scope.preparation == ticket.0 && exchange.last_attempt == ticket.1
+        })?;
+        let check = exchange
+            .check
             .as_mut()
-            .filter(|exchange| exchange.scope.preparation == ticket.0)
-            .and_then(|exchange| exchange.check.as_mut())
-            .filter(|check| check.copies.is_none())
-        else {
-            return;
-        };
+            .filter(|check| check.copies.is_none())?;
         if let VaultCheckResult::Reply(reply) = result {
             let mut copies = Copies::default();
             copies.checked(&reply.0);
             if copies.names().is_some() {
                 check.copies = Some(copies);
-                return;
+                return None;
+            }
+            // The core registers the phone's keys in each vault session, so this refusal can
+            // clear even though its class is permanent. A lost answer might have made a check.
+            let error = &reply.0["error"];
+            let unregistered = error["class"] == "permanent"
+                && error["code"] == "phone_not_registered"
+                && reply.0["check_id"].is_null();
+            if may_retry && (unregistered || copies_again(&reply.0)) {
+                exchange.check = None;
+                exchange.retry_at = Some(ElapsedMillis(now.0.saturating_add(CHECK_RETRY_MS)));
+                if unregistered
+                    && !active.vault_key_registration_requested
+                    && let Some(home) = &exchange.home
+                {
+                    active.vault_key_registration_requested = true;
+                    return Some(Effect::RegisterVaultKeys(home.vault.clone()));
+                }
+                return None;
             }
         }
         active.checklist = None;
+        None
     }
 
     /// The receipt and preparation eligible for an immediate NAMES handoff. This does not
@@ -255,6 +292,11 @@ impl AccountRemoval {
 }
 
 impl ActiveSheet {
+    pub(super) fn discard_waiting_check_retry(&mut self) {
+        self.checklist
+            .take_if(|exchange| exchange.retry_at.is_some());
+    }
+
     pub(super) fn expire_checklist(&mut self, now: ElapsedMillis) {
         if !self.has_handed_off() && self.question_expired(now) {
             self.checklist = None;

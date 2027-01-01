@@ -762,6 +762,10 @@ impl Walk {
             Open::Restore(all::OpenRestore {
                 computer: computer.clone(),
             }),
+            Open::Mail(all::OpenMail {
+                fonso: juniper.clone(),
+                place: all::MailPlace::Page,
+            }),
         ];
 
         let mut visited = BTreeSet::new();

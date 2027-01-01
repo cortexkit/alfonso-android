@@ -449,7 +449,7 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     if (desk != null) DeskInput()
     UnderSheets(isCovered = where.isCovered || last is Destination.Removal || last is Destination.Step || makeupExit != null) {
         BackHandler(enabled = desk != null && where.above.isEmpty() && !where.isAll) { navigator.back() }
-        DeskFrame(desk, rail = { AtDeskRail(core, navigator, open, home, where) }) {
+        DeskFrame(desk, rail = { AtDeskRail(core, navigator, open, home, where, facts?.hasVaultHold == true) }) {
             PageStack(stack, OnStack::name, back) { page ->
                 when (page) {
                     OnStack.Home -> if (facts != null && withoutComputer) {

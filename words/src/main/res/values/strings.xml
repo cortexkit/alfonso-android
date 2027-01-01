@@ -2564,10 +2564,6 @@
     <!-- “Phone access”: whether phones may use the vault. -->
     <string name="here_no_phones_unknown">Phone access is off for the vault on the computer.</string>
     <string name="here_refused">This phone can’t approve for this vault. Use a computer.</string>
-    <!-- “Computers” is the name of a page in Alfonso on the computer. The command stands below. -->
-    <string name="here_confirm">Confirm this phone on <xliff:g id="computer" example="Studio">%1$s</xliff:g> first. Until then, its secrets can’t be used from this phone. On <xliff:g id="computer" example="Studio">%1$s</xliff:g>, open Computers and allow vault use for this phone, or run the command below.</string>
-    <!-- “Computers” is the name of a page in Alfonso on the computer. The command stands below. -->
-    <string name="here_confirm_unknown">Confirm this phone on the computer first. Until then, its secrets can’t be used from this phone. On the computer, open Computers and allow vault use for this phone, or run the command below.</string>
     <string name="here_elsewhere">This is on a computer that this phone isn’t paired with. Answer on a computer.</string>
     <!-- In place of the buttons. -->
     <string name="here_away"><xliff:g id="computer" example="Studio">%1$s</xliff:g> can’t be reached.</string>

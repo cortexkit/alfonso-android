@@ -320,6 +320,7 @@ where
         Order::Tells(told) => Order::Tells(told),
         Order::ApprovalKeyFront(page, front) => Order::ApprovalKeyFront(page, front),
         Order::AskApprovalKeyAgain(page, computer) => Order::AskApprovalKeyAgain(page, computer),
+        Order::ReadVaultHold(page, computer) => Order::ReadVaultHold(page, computer),
         Order::ServiceRules(page, computer) => Order::ServiceRules(page, computer),
         Order::PermissionsMayDiffer(computer) => Order::PermissionsMayDiffer(computer),
         Order::ReadsRoom(room, mark) => Order::ReadsRoom(room, mark),

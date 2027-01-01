@@ -751,10 +751,19 @@ impl Work {
             Report::Chat(report) => self.hears_of_a_chat(report, now),
             Report::Feature(report) => self.features.hears(report, now.steady),
             Report::Offers(session, announced) => {
-                if self.features.offered_in(Some(session.0)).offers != announced.offers
-                    && let Some(meeting) = &mut self.meeting
+                let before = self.features.announced_in(session.0);
+                if before.map_or_else(
+                    || announced.offers != Offers::default(),
+                    |before| before.offers != announced.offers,
+                ) && let Some(meeting) = &mut self.meeting
                 {
                     meeting.offers_changed();
+                    // The first catalog comes with a new session, which already gets its own proof read.
+                    if before
+                        .is_some_and(|before| !before.offers.same_operations(&announced.offers))
+                    {
+                        meeting.reads_own_proof_again(session, now.now());
+                    }
                 }
                 self.features.are_offered(session.0, announced);
                 self.asks_late_for_secrets(session);

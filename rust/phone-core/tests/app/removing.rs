@@ -25,6 +25,12 @@ const SIGNED: Answer = Answer::Signed(Vec::new());
 
 /// The phone belongs to an account with these computers, is paired with all of them, and can sign for it.
 fn ready(computers: usize, seed: u64) -> World {
+    let mut world = without_key(computers, seed);
+    world.sets_up_its_key();
+    world
+}
+
+fn without_key(computers: usize, seed: u64) -> World {
     let mut world = World::new(computers, seed);
     world.change_truth(|truth| {
         for at in 0..computers {
@@ -34,7 +40,6 @@ fn ready(computers: usize, seed: u64) -> World {
     world.can_remove_computers();
     world.open();
     world.run(10 * SECOND);
-    world.sets_up_its_key();
     world
 }
 
@@ -160,6 +165,14 @@ impl World {
         let steps = self.removal_steps();
         steps.iter().filter(|step| **step == "tell").count()
     }
+
+    fn copies_checks(&self) -> usize {
+        self.removals
+            .asked
+            .iter()
+            .filter(|(_, method, _)| *method == "secret.copies_check")
+            .count()
+    }
 }
 
 fn name_of_order(order: &RemovingOrder) -> &'static str {
@@ -184,11 +197,78 @@ fn name_of_order(order: &RemovingOrder) -> &'static str {
 // The whole way
 
 #[test]
+fn a_removal_on_a_new_phone_sets_up_approvals_and_signs_without_a_second_press() {
+    let mut world = without_key(2, 1);
+    world.asks_about(0);
+    assert!(!world.removal_steps().contains(&"prepare"));
+    world.presses_remove();
+    assert_eq!(
+        world.screens.prompts[0].2,
+        Prompt::Account(PromptFor::SetUp)
+    );
+
+    // The setup prompt can cover the app. No second Android prompt opens until the app returns.
+    world.go_back();
+    world.answers_android(SIGNED);
+    world.run(SECOND);
+    assert!(world.screens.prompts.is_empty());
+    assert_eq!(world.removal_page().primary, EffectiveAction::Disabled);
+    world.go_front();
+    world.run(SECOND);
+    assert_eq!(
+        world.screens.prompts[0].2,
+        Prompt::Account(PromptFor::RemoveComputer)
+    );
+    world.answers_android(SIGNED);
+    world.run(5 * SECOND);
+
+    assert!(world.is_removed());
+    assert!(!world.is_paired(0));
+    let account = world.screens.account.as_ref().unwrap();
+    assert_eq!(account.approvals.key, phone_core::phone_devices::Key::Ready);
+}
+
+#[test]
+fn a_removal_on_a_new_phone_waits_for_a_press_on_a_new_warning() {
+    let mut world = without_key(2, 1);
+    world.removals.last_approver = true;
+    world.asks_about(0);
+    let before = world.removal_page().rendered.page.lines.clone();
+    world.presses_remove();
+    world.answers_android(SIGNED);
+    world.run(SECOND);
+
+    let page = world.removal_page();
+    assert_eq!(page.primary, EffectiveAction::Remove);
+    assert_eq!(page.rendered.page.lines.len(), before.len() + 1);
+    assert!(world.screens.prompts.is_empty());
+    assert_eq!(world.removals.signed, 0);
+}
+
+#[test]
+fn a_removal_on_a_new_phone_can_stop_at_the_setup_prompt() {
+    let mut world = without_key(2, 1);
+    world.asks_about(0);
+    world.presses_remove();
+    world.answers_android(Answer::Cancelled);
+    world.run(SECOND);
+
+    assert_eq!(world.removal_page().primary, EffectiveAction::Remove);
+    assert!(!world.removal_steps().contains(&"prepare"));
+    assert_eq!(world.removals.signed, 0);
+    let account = world.screens.account.as_ref().unwrap();
+    assert_eq!(
+        account.approvals.key,
+        phone_core::phone_devices::Key::ToSetUp
+    );
+}
+
+#[test]
 fn a_removal_goes_through_both_scopes_and_takes_exactly_its_pairing() {
     for is_whole in [true, false] {
         let mut world = ready(2, 1);
         world.removals.is_whole = is_whole;
-        assert_eq!(world.removal_steps(), ["start", "offer?"]);
+        assert_eq!(world.removal_steps(), ["start", "offer?", "start"]);
         assert_eq!(world.removal().offers.len(), 2);
         world.removals.orders.clear();
         world.asks_about(0);
@@ -955,6 +1035,74 @@ fn another_session_with_the_vault_is_another_conversation() {
     assert_eq!(world.removal().reminders, []);
 }
 
+fn vault_doesnt_have_the_list_yet() -> World {
+    let mut world = ready(2, 1);
+    world.has_a_vault_for_copies(
+        1,
+        VaultSays {
+            check: recorded("no_list"),
+            ..vault(everywhere(), "names")
+        },
+    );
+    world.break_sessions(0);
+    world.run(10 * SECOND);
+    world
+}
+
+#[test]
+fn a_removal_retries_a_vault_that_doesnt_have_the_list_yet() {
+    let mut world = vault_doesnt_have_the_list_yet();
+    world.asks_about(0);
+    assert_eq!(world.copies_checks(), 1);
+    world.run(5 * SECOND);
+    assert_eq!(world.copies_checks(), 2);
+    world.removals.vaults.get_mut(&1).unwrap().check = recorded("taken");
+    world.run(5 * SECOND);
+    assert_eq!(world.copies_checks(), 3);
+
+    world.presses_remove();
+    world.answers_android(SIGNED);
+    world.run(5 * SECOND);
+    assert!(world.is_removed());
+    assert!(world.removal_page().open_checklist);
+    assert_eq!(world.removal().reminders.len(), 1);
+    assert_eq!(world.copies_checks(), 3);
+}
+
+#[test]
+fn a_removal_retries_a_vault_that_doesnt_know_the_phone_yet() {
+    let mut world = vault_doesnt_have_the_list_yet();
+    world.removals.vaults.get_mut(&1).unwrap().check =
+        json!({"error": {"class": "permanent", "code": "phone_not_registered"}});
+    world.asks_about(0);
+    assert_eq!(world.copies_checks(), 1);
+    world.removals.vaults.get_mut(&1).unwrap().check = recorded("taken");
+    world.run(5 * SECOND);
+    assert_eq!(world.copies_checks(), 2);
+
+    world.presses_remove();
+    world.answers_android(SIGNED);
+    world.run(5 * SECOND);
+    assert!(world.is_removed());
+    assert!(world.removal_page().open_checklist);
+    assert_eq!(world.removal().reminders.len(), 1);
+}
+
+#[test]
+fn a_removal_does_not_wait_for_another_check_when_the_person_confirms() {
+    let mut world = vault_doesnt_have_the_list_yet();
+    world.asks_about(0);
+    assert_eq!(world.copies_checks(), 1);
+    world.presses_remove();
+    world.run(5 * SECOND);
+    assert_eq!(world.copies_checks(), 1);
+    world.answers_android(SIGNED);
+    world.run(5 * SECOND);
+    assert!(world.is_removed());
+    assert!(world.removal().reminders.is_empty());
+    assert_eq!(world.copies_checks(), 1);
+}
+
 #[test]
 fn a_list_that_the_storage_doesnt_take_is_written_when_the_person_is_back() {
     let mut world = ready(2, 1);
@@ -1107,7 +1255,11 @@ fn something_about_removals(world: &mut World) {
 fn whatever_happens_only_what_was_read_goes_and_no_list_stands_without_its_removal() {
     let seen = Mutex::new(BTreeSet::<&'static str>::new());
     cases("whatever_happens_only_what_was_read_goes", 60, |case| {
-        let mut world = ready(3, case);
+        let mut world = if case.is_multiple_of(3) {
+            without_key(3, case)
+        } else {
+            ready(3, case)
+        };
         for at in 0..3 {
             world.has_a_vault_for_copies(at, vault(everywhere(), "names"));
         }

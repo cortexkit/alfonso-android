@@ -1574,8 +1574,6 @@
     <string name="here_no_phones">El acceso desde teléfonos está desactivado en la bóveda de %1$s.</string>
     <string name="here_no_phones_unknown">El acceso desde teléfonos está desactivado en la bóveda del equipo.</string>
     <string name="here_refused">Este teléfono no puede aprobar solicitudes para esta bóveda. Usa un equipo.</string>
-    <string name="here_confirm">Primero confirma este teléfono en %1$s. Hasta entonces, los secretos de ese equipo no se pueden usar desde este teléfono. En %1$s, abre «Equipos» y permite que este teléfono use la bóveda, o ejecuta el comando de abajo.</string>
-    <string name="here_confirm_unknown">Primero confirma este teléfono en el equipo de la bóveda. Hasta entonces, los secretos de ese equipo no se pueden usar desde este teléfono. En el equipo de la bóveda, abre «Equipos» y permite que este teléfono use la bóveda, o ejecuta el comando de abajo.</string>
     <string name="here_elsewhere">Esto está en un equipo que no está vinculado con este teléfono. Responde desde un equipo.</string>
     <string name="here_away">No se puede conectar con %1$s.</string>
     <string name="here_away_unknown">No se puede conectar con el equipo.</string>

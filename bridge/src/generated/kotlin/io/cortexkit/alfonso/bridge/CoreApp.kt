@@ -19,6 +19,8 @@ data class AppFacts(
      * nothing.
      */
     val lacks: List<Lacks>,
+    /** The vault lists have instructions to show even if no paired computer offers a vault. */
+    val hasVaultHold: Boolean,
     /** The phone's storage is full, and the last attempt to write something has failed. The next write tries again. */
     val storageFull: Boolean,
     /**

@@ -24,6 +24,8 @@ use phone_signed::{Clock, DeleteStatement, DeleteToSign, PublicKey, SignsAs};
 use phone_wire::services::CLAUSTRUM;
 use zeroize::{Zeroize as _, Zeroizing};
 
+use crate::{VaultHold, vault_hold};
+
 /// So long a vault may take for an answer, and so long a computer without a session is waited for.
 const PATIENCE: Millis = 30_000;
 
@@ -70,6 +72,8 @@ pub enum OpenSecrets {
 pub enum OnSecrets {
     /// They pull the page down to read everything anew.
     Read,
+    /// They have tried to allow vault use and want this computer to be asked again.
+    RetryVault(ComputerKey),
     /// They want only the rows with these words. An empty text brings all of them back.
     Search(String),
     /// They put away a sentence about something that has ended.
@@ -137,6 +141,8 @@ pub struct SecretsFonso {
 pub struct SecretsPage {
     /// The list with everything around it. `None` on the page for the key of an automation.
     pub list: Option<Arc<Page>>,
+    /// The paired computers that keep their vaults from this phone, on the list only.
+    pub vault_holds: Arc<[VaultHold]>,
     /// The words that the list was searched for.
     pub search: Arc<str>,
     /// The sheet over it. On the page for the key of an automation it's all that there is, and `None` there means that the computer isn't
@@ -611,6 +617,7 @@ impl Secrets {
             || before.is_none_or(|before| {
                 before.language != facts.language
                     || before.computers != facts.computers
+                    || before.own_device != facts.own_device
                     || before.account_members != facts.account_members
                     || before.fonsos != facts.fonsos
                     || before.portraits != facts.portraits
@@ -725,6 +732,7 @@ impl Secrets {
         let rules = &mut self.rules;
         match input {
             OnSecrets::Read => rules.open(now.lasting),
+            OnSecrets::RetryVault(_) => {}
             OnSecrets::Search(text) => {
                 rules.search(&text);
                 self.search = text.into();
@@ -1043,6 +1051,11 @@ impl Secrets {
         let beside = facts.computers.iter().filter(|its| has_a_card(its));
         let beside: Vec<_> = beside.filter_map(cant_sign).collect();
         let page = SecretsPage {
+            vault_holds: if list.is_some() {
+                vault_hold::cards(facts)
+            } else {
+                Arc::new([])
+            },
             list: list.map(Arc::new),
             search: self.search.clone(),
             sheet: sheet.map(Arc::new),
@@ -1210,6 +1223,15 @@ impl Feature for Secrets {
                 }
             }
             Event::Closed(_) => self.closes(facts, now, &mut orders),
+            Event::Input(number, OnSecrets::RetryVault(computer)) => {
+                if matches!(self.page, Some((page, OpenSecrets::List)) if page == number)
+                    && facts
+                        .computer_with_key(&computer)
+                        .is_some_and(|its| its.vault_held)
+                {
+                    orders.push(Order::ReadVaultHold(number, computer));
+                }
+            }
             Event::Input(_, input) => self.does_what_the_person_wants(input, now, &mut orders),
             Event::Answered(number, result) => {
                 self.hears_an_end(number, Ended::Answered(result), now, &mut orders);

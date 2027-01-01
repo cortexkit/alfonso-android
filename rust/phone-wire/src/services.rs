@@ -100,6 +100,12 @@ words! {
     SecretCopies: CLAUSTRUM, SECRET_COPIES = "secret-copies/v1";
     /// Voice and Media accepts the person's language in a token request.
     RealtimeLanguages: COLLICULUS, REALTIME_LANGUAGES = "realtime-languages/v1";
+    /// Automations delivers notices for assigned mail.
+    MailDelivery: BASAL, MAIL_DELIVERY = "mail-delivery/v1";
+    /// Agent Coordination can tell a Fonso about assigned mail.
+    MailNotices: PREFRONTAL, MAIL_NOTICES = "mail-notices/v1";
+    /// Service Connections can offer Gmail addresses for assignment.
+    GmailAddresses: PLEXUS, GMAIL_ADDRESSES = "gmail-addresses/v1";
 }
 
 fn has(words: &ServiceWords, word: Word) -> bool {
@@ -124,6 +130,12 @@ pub struct Extras {
     pub names_copies: bool,
     /// Voice and Media accepts languages when starting a call.
     pub realtime_languages: bool,
+    /// Automations delivers notices for assigned mail.
+    pub mail_delivery: bool,
+    /// Agent Coordination can tell a Fonso about assigned mail.
+    pub mail_notices: bool,
+    /// Service Connections can offer Gmail addresses for assignment.
+    pub gmail_addresses: bool,
 }
 
 impl Extras {
@@ -137,6 +149,9 @@ impl Extras {
             edits_keys: has(words, Word::EditsKeys),
             names_copies: has(words, Word::SecretCopies),
             realtime_languages: has(words, Word::RealtimeLanguages),
+            mail_delivery: has(words, Word::MailDelivery),
+            mail_notices: has(words, Word::MailNotices),
+            gmail_addresses: has(words, Word::GmailAddresses),
         }
     }
 }

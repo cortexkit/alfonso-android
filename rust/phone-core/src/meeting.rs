@@ -126,6 +126,8 @@ struct Computer {
     machine: Option<String>,
     /// What its vault is called. It follows from the key, and is worked out once.
     vault: Option<Arc<str>>,
+    /// What the latest own-proof answer said about access to this pairing's vault.
+    vault_held: bool,
     /// When the list of each part that is there now was asked for.
     asked: HashMap<Part, Millis>,
     /// The session in which it has said where the Fonsos are, as long as no later question for it has failed.
@@ -455,6 +457,7 @@ impl Meeting {
                     capture: Capture::default(),
                     machine: None,
                     vault: vault_of(&paired.key).map(Into::into),
+                    vault_held: false,
                     asked: HashMap::new(),
                     places_from: None,
                     fleet_from: None,
@@ -475,6 +478,7 @@ impl Meeting {
                     self.events.push_back(Event::ConnectAnew(computer.id));
                 }
                 computer.capture = Capture::default();
+                computer.vault_held = false;
                 computer.pairing = pairing;
             }
             let machine = paired.box_id.as_ref().map(ToString::to_string);
@@ -560,6 +564,17 @@ impl Meeting {
     pub fn reads_sender_keys_again(&mut self, number: u32, now: Now) {
         let event = Event::MustRead(ComputerId(number), Thing::SenderKeys);
         self.tell(event, now);
+    }
+
+    /// Read the proof again on the current session, not on the one that used to offer these operations.
+    pub fn reads_own_proof_again(&mut self, session: SessionId, now: Now) {
+        if let Some(its) = self
+            .computers
+            .iter()
+            .find(|its| its.session == Some(session))
+        {
+            self.tell(Event::MustRead(its.id, Thing::OwnProof), now);
+        }
     }
 
     /// This list has to be read once more, although nothing says that it has changed.
@@ -1108,6 +1123,7 @@ impl Meeting {
                                 && its.pairing == reading.pairing
                             {
                                 its.capture.proven = accepted && proof.session_proven == Some(true);
+                                its.vault_held = proof.vault_held;
                             }
                             // Older computers can lack the session field; signing keeps its existing behavior then.
                             let proven = accepted && proof.session_proven != Some(false);
@@ -2234,6 +2250,7 @@ mod proof_tests {
                 state,
                 reason: None,
                 session_proven: None,
+                vault_held: false,
             };
             assert_eq!(app_proof(&proof), without_session_word);
             proof.session_proven = Some(true);

@@ -20,6 +20,7 @@ mod links;
 use links::LinkReader;
 
 use crate::reasoned::Reasoned;
+use crate::{VaultHold, vault_hold};
 pub use links::LinkedServices;
 
 /// So long a computer may take for a list or for its plans, and so long one without a session is waited for.
@@ -95,6 +96,8 @@ impl SignInsAt {
 pub enum OnSignIns {
     /// They pull the list down to read everything anew.
     Read,
+    /// They have tried to allow vault use and want this computer to be asked again.
+    RetryVault(ComputerKey),
     /// They want only the rows with these words. An empty text brings all of them back.
     Search(String),
     /// They go to another place of the page, or back.
@@ -133,6 +136,8 @@ pub struct SignInsPage {
     pub search: Arc<str>,
     /// The list, with only those rows.
     pub list: Arc<Page>,
+    /// The paired computers that keep their vaults from this phone, instead of their unavailable notes.
+    pub vault_holds: Arc<[VaultHold]>,
     /// The row to bring into sight on a list opened from a cause. It does not open a sheet.
     pub focus: Option<Place>,
     /// Everywhere but at the list: the row with all its computers. `None` when it isn't there any more.
@@ -346,7 +351,11 @@ impl SignIns {
             self.rules
                 .set_account_members(facts.account_members.clone());
         }
-        let mut is_new = computers_changed || members_changed;
+        let mut is_new = computers_changed
+            || members_changed
+            || before
+                .as_ref()
+                .is_some_and(|before| vault_hold::changed(before, facts));
         if computers_changed {
             self.computers.clone_from(&computers);
             let wanted = self.rules.set_computers(computers);
@@ -467,6 +476,19 @@ impl SignIns {
         let rules = &mut self.rules;
         let wanted = match input {
             OnSignIns::Read => rules.comes_back(),
+            OnSignIns::RetryVault(computer) => {
+                return self
+                    .page
+                    .filter(|_| self.at.place().is_none())
+                    .filter(|_| {
+                        facts
+                            .computer_with_key(&computer)
+                            .is_some_and(|its| its.vault_held)
+                    })
+                    .map(|page| Order::ReadVaultHold(page, computer))
+                    .into_iter()
+                    .collect();
+            }
             OnSignIns::Search(text) => {
                 self.search = text.into();
                 self.provider = None;
@@ -583,10 +605,20 @@ impl SignIns {
         let Some(number) = self.page else {
             return orders;
         };
-        let list = match &*self.search {
+        let mut list = match &*self.search {
             "" => self.rules.page(now.steady),
             words => self.rules.search(words, now.steady),
         };
+        let vault_holds = vault_hold::cards(facts);
+        if !vault_holds.is_empty() {
+            list.nothing = false;
+            list.notes.retain(|note| match note {
+                Note::NotOffered(computer) | Note::NotYetRead(computer) => {
+                    !vault_holds.iter().any(|its| its.computer == computer.key)
+                }
+                _ => true,
+            });
+        }
         self.changes_at = list.changes_at;
         let one = self.at.one();
         let row = self.at.place().and_then(|place| self.rules.row(place));
@@ -617,6 +649,7 @@ impl SignIns {
                 .map(|row| row.place.clone())
         });
         let shown = SignInsPage {
+            vault_holds,
             troubles: self.reasoned.show(facts, CLAUSTRUM, is_missing),
             search: self.search.clone(),
             list: Arc::new(list),

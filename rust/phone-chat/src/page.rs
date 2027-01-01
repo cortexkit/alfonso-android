@@ -324,8 +324,15 @@ impl Page {
     /* ------------------------------------------------------------ the rows */
 
     /// Brings the rows up to what is drawn now. `anew` says that it's from something else than before: another part of the chat,
-    /// another view or another chat. Rows that both have stay as they are.
-    pub fn draw(&mut self, draft: Draft, anew: bool, now: Now, language: sentences::Language) {
+    /// another view or another chat. Rows that both have stay as they are. `works` says whether the Fonso works at this moment.
+    pub fn draw(
+        &mut self,
+        draft: Draft,
+        anew: bool,
+        works: bool,
+        now: Now,
+        language: sentences::Language,
+    ) {
         let drawn = draft.drawn;
         let parts = drawn.shown().making().parts();
         let changed_language = self.language != language;
@@ -348,6 +355,11 @@ impl Page {
         #[cfg(feature = "counts")]
         {
             self.list.work.entries += touched.messages as u64;
+        }
+        if anew || !changed_language {
+            // The rows have to know it before the first step of a turn comes, or that one joins a line that the person has folded.
+            self.works = works && drawn.shown().below() != Edge::More;
+            self.view.works_from_now(self.works);
         }
         if anew {
             self.change(ViewChange::Level(self.detail.clone()), draft, now);
@@ -782,13 +794,14 @@ impl Page {
         let parts = draft.parts();
         let mut view = View::new(self.detail.clone(), self.language);
         let mut list = List::like(&self.list);
-        // What the Fonso was doing stays open for a view that has seen it work.
-        let works = [self.view.has_worked(), self.works].map(ViewChange::Working);
-        let changes = works.into_iter().chain(
-            self.folds()
-                .into_iter()
-                .map(|(key, open)| ViewChange::Opened { key, open }),
-        );
+        // What the person has opened comes first, because it counts for more than what the view remembers.
+        let opened = self.folds().into_iter();
+        let changes = opened
+            .map(|(key, open)| ViewChange::Opened { key, open })
+            .chain([
+                ViewChange::Remembers(self.view.memory()),
+                ViewChange::Working(self.works),
+            ]);
         for change in changes {
             let changes = view.set(parts, change);
             list.take(changes.changes, draft.sources(&view), 0);

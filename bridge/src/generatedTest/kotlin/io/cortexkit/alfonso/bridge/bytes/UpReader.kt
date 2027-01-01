@@ -79,6 +79,12 @@ internal class UpReader() {
     private var cachedJoin: JoinUpReader? = null
     internal val join: JoinUpReader
         get() = cachedJoin ?: JoinUpReader(this).also { cachedJoin = it }
+    private var cachedMail: MailUpReader? = null
+    internal val mail: MailUpReader
+        get() = cachedMail ?: MailUpReader(this).also { cachedMail = it }
+    private var cachedMailrules: MailrulesUpReader? = null
+    internal val mailrules: MailrulesUpReader
+        get() = cachedMailrules ?: MailrulesUpReader(this).also { cachedMailrules = it }
     private var cachedMakeup: MakeupUpReader? = null
     internal val makeup: MakeupUpReader
         get() = cachedMakeup ?: MakeupUpReader(this).also { cachedMakeup = it }

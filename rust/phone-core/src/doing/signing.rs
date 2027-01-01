@@ -600,6 +600,15 @@ impl Doing {
         signers.registers_for_a_feature(number, now.steady);
     }
 
+    /// Tell the vault the phone's keys again before the removal sheet retries a CHECK.
+    pub fn repeats_vault_registration(&mut self, vault: &ComputerKey, now: Now) {
+        if let Some(number) = self.number_of(vault) {
+            self.signing
+                .signers
+                .repeats_vault_registration(number, now.steady);
+        }
+    }
+
     // The prompt
 
     pub(super) fn asks_for_the_yes(&mut self, sign: Sign, now: Now) {

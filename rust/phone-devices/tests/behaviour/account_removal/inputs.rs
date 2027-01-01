@@ -1,6 +1,6 @@
 use phone_devices::account_removal::*;
 use phone_devices::{Private, RosterDevice, RosterIdentity, RosterPlatform};
-use remove_computer::{Card, Entry, Preview, Refusal, Roster};
+use remove_computer::{Card, Entry, Keyed, Lock, Preview, Refusal, Roster};
 use sentences::{Language, text};
 
 pub(super) const SHEET: Sheet = Sheet {
@@ -152,6 +152,129 @@ pub(super) fn prepared(correlation: Correlation, preview: CheckedPreview) -> Eve
         correlation,
         result: PrepareResult::Preview(preview),
     })
+}
+
+fn press_to_make_removal_key(
+    adapter: &mut AccountRemoval,
+    refused: Option<RegistrationRevision>,
+) -> Correlation {
+    let page = adapter.page().unwrap();
+    assert_eq!(page.primary, EffectiveAction::Remove);
+    let effects = send(adapter, Event::Tap(Tap::Press(page.actions, Press::Remove)));
+    let [
+        Effect::MakeKey {
+            correlation,
+            refused_registration,
+        },
+    ] = effects.as_slice()
+    else {
+        panic!("{effects:?}")
+    };
+    assert_eq!(*refused_registration, refused);
+    *correlation
+}
+
+#[test]
+fn removal_key_setup_offers_a_button_without_preparing_when_the_key_is_missing() {
+    let row = row("linux", true);
+    let mut adapter = eligible(&row);
+    send(
+        &mut adapter,
+        Event::ApprovalKey(ApprovalKey {
+            status: KeyStatus::Missing,
+            ..KEY
+        }),
+    );
+    assert!(adapter.offers() == [&row]);
+    assert!(
+        send(
+            &mut adapter,
+            open(SHEET, &row, facts(&row, LocalPairing::None))
+        )
+        .is_empty()
+    );
+
+    for ending in [
+        Keyed::Stopped,
+        Keyed::Unreached,
+        Keyed::NoLock(Lock::ScreenLock),
+        Keyed::Refused(Refusal::NoKey),
+    ] {
+        let call = press_to_make_removal_key(&mut adapter, None);
+        assert_eq!(adapter.page().unwrap().primary, EffectiveAction::Disabled);
+        assert!(send(&mut adapter, Event::KeyMade(call, ending)).is_empty());
+        let page = adapter.page().unwrap();
+        assert_eq!(page.primary, EffectiveAction::Remove);
+        assert_eq!(
+            page.rendered.page.lines.is_empty(),
+            ending == Keyed::Stopped
+        );
+    }
+}
+
+#[test]
+fn removal_key_setup_can_follow_a_service_refusal_even_when_the_phone_had_a_key() {
+    let row = row("linux", true);
+    for status in [KeyStatus::NotLooked, KeyStatus::Usable] {
+        let mut adapter = eligible(&row);
+        send(
+            &mut adapter,
+            Event::ApprovalKey(ApprovalKey { status, ..KEY }),
+        );
+        let asked = expect_prepare(&mut adapter, SHEET, &row, facts(&row, LocalPairing::None));
+        assert!(
+            send(
+                &mut adapter,
+                Event::Prepared(PrepareEnd {
+                    correlation: asked,
+                    result: PrepareResult::Refused(Refusal::NoKey),
+                })
+            )
+            .is_empty()
+        );
+        let call = press_to_make_removal_key(&mut adapter, Some(KEY.registration));
+        let revision = RegistrationRevision(6);
+        send(
+            &mut adapter,
+            Event::ApprovalKey(ApprovalKey {
+                registration: revision,
+                ..KEY
+            }),
+        );
+        let effects = send(&mut adapter, Event::KeyMade(call, Keyed::Made));
+        assert!(
+            matches!(effects.as_slice(), [Effect::Driver(DriverRequest::Prepare { registration, .. })] if *registration == revision)
+        );
+    }
+}
+
+#[test]
+fn removal_key_setup_cannot_continue_a_closed_or_replaced_visit() {
+    let row = row("linux", true);
+    for leave in [
+        Event::Tap(Tap::Dismiss(SHEET)),
+        Event::Foreground(false),
+        Event::AccountChanged(None),
+    ] {
+        let mut adapter = eligible(&row);
+        send(
+            &mut adapter,
+            Event::ApprovalKey(ApprovalKey {
+                status: KeyStatus::Missing,
+                ..KEY
+            }),
+        );
+        send(
+            &mut adapter,
+            open(SHEET, &row, facts(&row, LocalPairing::None)),
+        );
+        let call = press_to_make_removal_key(&mut adapter, None);
+        assert!(
+            matches!(send(&mut adapter, leave).as_slice(), [Effect::CancelMakeKey(abandoned)] if *abandoned == call)
+        );
+        assert!(send(&mut adapter, Event::KeyMade(call, Keyed::Made)).is_empty());
+        assert!(adapter.page().is_none());
+    }
 }
 
 fn assert_no_open(

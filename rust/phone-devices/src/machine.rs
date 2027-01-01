@@ -3,7 +3,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 
-use cortexkit_fed_client::approvals::{Answer, Card, PhoneRegistration};
+use cortexkit_fed_client::approvals::{Answer, Card, P256PublicKey, PhoneRegistration};
 use fed_core::rdv::approval_wire::fingerprint_code;
 use zeroize::Zeroizing;
 
@@ -54,6 +54,7 @@ pub(crate) struct Target {
 pub(crate) struct Known {
     pub own_device: String,
     pub registration: Option<PhoneRegistration>,
+    pub approval_public: Option<P256PublicKey>,
     pub key: Key,
     is_looking_at_key: bool,
 
@@ -179,6 +180,18 @@ impl Devices {
         self.turn.wake
     }
 
+    /// The visit waiting for this approval-key registration, if any.
+    pub fn removal_waiting_for(
+        &self,
+        call: crate::CallId,
+    ) -> Option<crate::account_removal::Correlation> {
+        self.member
+            .as_ref()?
+            .set_up
+            .as_ref()?
+            .removal_waiting_for(call)
+    }
+
     fn take(&mut self, event: Event) {
         match event {
             Event::SignedIn(member) => {
@@ -290,6 +303,10 @@ impl Devices {
             Event::DeletionSeen => known.deletions.end_was_seen(),
             Event::DeletionAnswered(call, end) => known.deletion_answered(call, end, turn),
             Event::SetUp => known.begin_set_up(turn),
+            Event::SetUpForRemoval(correlation, register_again) => {
+                known.begin_removal_set_up(correlation, register_again, turn);
+            }
+            Event::LeaveRemovalSetup(correlation) => known.leave_removal_set_up(correlation, turn),
             Event::LeaveSetUp => known.leave_set_up(false, turn),
             Event::KeyLooked(look) => known.key_looked(look),
             Event::KeyMade(call, end) => known.key_made(call, end, turn),
@@ -322,7 +339,7 @@ impl Devices {
         self.setup_since = None;
         if let Some(mut known) = self.member.take() {
             known.leave_page(&mut self.turn);
-            known.leave_set_up(false, &mut self.turn);
+            known.drop_unsigned_set_up(&mut self.turn);
         }
     }
 
@@ -470,6 +487,7 @@ impl Known {
                 .filter(|registration| registration.device_id == member.own_device),
             own_device: member.own_device,
             key: Key::NotLooked,
+            approval_public: None,
             is_looking_at_key: true,
             reads: Reads::default(),
             held: Vec::new(),
@@ -632,6 +650,7 @@ impl Known {
             (Some(registration), KeyLook::There(key))
                 if registration.p256_pubkey_hex == key.to_hex() =>
             {
+                self.approval_public = Some(key);
                 Key::Ready
             }
             // The account knows a key that this phone doesn't have any more, and takes no other one.

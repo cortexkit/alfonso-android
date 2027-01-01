@@ -25,6 +25,8 @@ pub struct AppFacts {
     pub computers: Vec<PairedRow>,
     /// Only computers whose settled offers rule out at least one entry. No session or a list still starting rules out nothing.
     pub lacks: Vec<Lacks>,
+    /// The vault lists have instructions to show even if no paired computer offers a vault.
+    pub has_vault_hold: bool,
     /// The phone's storage is full, and the last attempt to write something has failed. The next write tries again.
     pub storage_full: bool,
     /// The last `sent.db` couldn't be used any more, so the phone isn't signed in and unsent words are lost. It stands
@@ -225,6 +227,7 @@ impl AppPage {
                 stage: Stage::Starting,
                 computers: Vec::new(),
                 lacks: Vec::new(),
+                has_vault_hold: false,
                 storage_full: false,
                 lost: None,
                 joining: None,

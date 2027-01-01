@@ -1622,6 +1622,21 @@ impl Chats {
                 });
                 page.list.set_whole(whole.collect());
             }
+            let computer = page.at.as_ref().and_then(|at| at.computer);
+            let computer = computer.and_then(|id| computers.get(&id));
+            let is_there = computer.is_some_and(|its| its.session.is_some());
+            // Whoever keeps the connections calls a computer silent only after a while. A connection that breaks for a moment changes
+            // nothing about the Fonso.
+            let answers = computer.is_some_and(|its| its.answers);
+            // The page may still draw the last chat while it waits for this one.
+            let asked = page
+                .coming
+                .as_ref()
+                .map_or(&sheet.key, |coming| &coming.key);
+            let not_answering = is_there && self.carrier.is_silent(asked, now.display);
+            // A service that is silent beside a watch that stands is only slow with something older.
+            let is_known = answers && (page.is_sure || !not_answering);
+            let works = is_known && drawn.is_some_and(|drawn| drawn.works());
             if let Some(drawn) = drawn {
                 anew |= passed.moved.contains(&sheet.screen);
                 // A stretch around an entry can have grown together with the chat's end, or its entry has gone and another one
@@ -1632,7 +1647,7 @@ impl Chats {
                     sheet.part.clone_from(&draws.part);
                 }
                 let held = held(lists, page.sheet.as_ref());
-                page.draw(Draft { drawn, held }, anew, now, language);
+                page.draw(Draft { drawn, held }, anew, works, now, language);
                 page.list
                     .account_waits(held, known.speaker(&page.id), now, zone, language);
                 if let Some(held) = held {
@@ -1645,10 +1660,7 @@ impl Chats {
                 .as_ref()
                 .map_or(&sheet.key, |coming| &coming.key);
             let follow = lists.of(asked);
-            let computer = page.at.as_ref().and_then(|at| at.computer);
-            let computer = computer.and_then(|id| computers.get(&id));
             let has_rows = page.list.last_key().is_some();
-            let is_there = computer.is_some_and(|its| its.session.is_some());
             let is_off = page.off_until(PROGRAM_IS_OFF_AFTER);
             let is_off = is_there && is_off.is_some_and(|at| at <= now.display);
             let off = page.off.as_ref().filter(|_| is_off);
@@ -1667,15 +1679,8 @@ impl Chats {
                 None
             };
             let stands = screens.now(&sheet.key);
-            // Whoever keeps the connections calls a computer silent only after a while. A connection that breaks for a moment changes
-            // nothing about the Fonso.
-            let answers = computer.is_some_and(|its| its.answers);
-            let not_answering = is_there && self.carrier.is_silent(asked, now.display);
-            // A service that is silent beside a watch that stands is only slow with something older.
-            let is_known = answers && (page.is_sure || !not_answering);
             let is_current =
                 page.is_sure && page.coming.is_none() && why.is_none() && !self.carrier.owes(asked);
-            let works = is_known && drawn.is_some_and(|drawn| drawn.works());
             let chat = held(lists, Some(&sheet));
             let run = stands.and_then(|stands| stands.last_run.as_ref());
             let thinks = page.thinks(

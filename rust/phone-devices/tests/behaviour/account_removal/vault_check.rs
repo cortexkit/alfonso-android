@@ -271,8 +271,13 @@ fn check_first_available_before_prompt_or_signature_but_never_after_handoff() {
 fn check_replies_are_single_use_and_never_revise_or_delay_the_loss_read() {
     let examples = include_str!("check_replies.jsonl").lines().map(|line| {
         let case: Value = serde_json::from_str(line).unwrap();
+        let delay = match case["case"].as_str() {
+            Some("taken") => Some(HOUR),
+            Some("no_list" | "unknown") => Some(5_000),
+            _ => None,
+        };
         (
-            case["case"].as_str() == Some("taken"),
+            delay,
             VaultCheckResult::Reply(Private(case["reply"].clone())),
         )
     });
@@ -282,12 +287,13 @@ fn check_replies_are_single_use_and_never_revise_or_delay_the_loss_read() {
         json!({"check_id": CHECK_ID, "expires_at_ms": 0}),
         json!({"check_id": CHECK_ID, "expires_at_ms": 1, "reason": "unknown"}),
         json!({"check_id": CHECK_ID, "expires_at_ms": 1, "error": {"code": "check_unknown"}}),
+        json!({"check_id": CHECK_ID, "error": {"class": "permanent", "code": "phone_not_registered"}}),
     ]
     .into_iter()
-    .map(|reply| (false, VaultCheckResult::Reply(Private(reply))));
-    for (held, result) in examples
+    .map(|reply| (None, VaultCheckResult::Reply(Private(reply))));
+    for (delay, result) in examples
         .chain(invalid)
-        .chain([(false, VaultCheckResult::Lost)])
+        .chain([(None, VaultCheckResult::Lost)])
     {
         let (mut adapter, _, local, scope, _) = ready(vec![]);
         set_home(&mut adapter, START, scope, Some(home()));
@@ -297,7 +303,7 @@ fn check_replies_are_single_use_and_never_revise_or_delay_the_loss_read() {
         let ticket = dispatch(&mut adapter, START, scope);
         assert!(at(&mut adapter, START, Event::ChecklistChecked(ticket, result)).is_empty());
         // A contradictory duplicate must neither drop a valid check nor replace a refusal.
-        let duplicate = if held {
+        let duplicate = if delay == Some(HOUR) {
             json!({"reason":"unknown"})
         } else {
             taken()
@@ -305,7 +311,7 @@ fn check_replies_are_single_use_and_never_revise_or_delay_the_loss_read() {
         assert!(at(&mut adapter, START + 1, checked(ticket, duplicate)).is_empty());
         assert_eq!(
             adapter.vault_check_deadline(),
-            held.then_some(ElapsedMillis(START + HOUR))
+            delay.map(|delay| ElapsedMillis(START + delay))
         );
         no_call(&mut adapter, START + 1, scope, home());
         assert_eq!(adapter.page().unwrap(), waiting);
@@ -317,6 +323,91 @@ fn check_replies_are_single_use_and_never_revise_or_delay_the_loss_read() {
                 && *registration == super::inputs::KEY.registration && prepared.number() == HANDLE)
         );
         assert!(at(&mut adapter, START + 1, answer(read, local)).is_empty());
+    }
+}
+
+#[test]
+fn a_retryable_check_waits_and_late_replies_cannot_answer_the_next_attempt() {
+    let (mut adapter, _, local, scope, _) = ready(vec![]);
+    set_home(&mut adapter, START, scope, Some(home()));
+    let mut ticket = dispatch(&mut adapter, START, scope);
+    let mut now = START;
+    let not_registered = json!({"error": {"class": "permanent", "code": "phone_not_registered"}});
+    for (reply, register) in [
+        (json!({"check_id": null, "reason": "no_list"}), false),
+        (json!({"check_id": null, "reason": "unknown"}), false),
+        (
+            json!({"error": {"class": "transient", "code": "overloaded"}}),
+            false,
+        ),
+        (not_registered.clone(), true),
+        (not_registered, false),
+    ] {
+        let effects = at(&mut adapter, now, checked(ticket, reply));
+        if register {
+            assert!(
+                matches!(effects.as_slice(), [Effect::RegisterVaultKeys(vault)] if *vault == home().vault)
+            );
+        } else {
+            assert!(effects.is_empty());
+        }
+        let due = now + 5_000;
+        assert_eq!(adapter.vault_check_deadline(), Some(ElapsedMillis(due)));
+        assert_eq!(adapter.vault_check_retry_due(ElapsedMillis(due - 1)), None);
+        no_call(&mut adapter, due - 1, scope, home());
+        assert_eq!(
+            adapter.vault_check_retry_due(ElapsedMillis(due)),
+            Some(scope)
+        );
+        let next = dispatch(&mut adapter, due, scope);
+        assert_ne!(next, ticket);
+        assert!(at(&mut adapter, due, checked(ticket, taken())).is_empty());
+        ticket = next;
+        now = due;
+    }
+    assert!(at(&mut adapter, now, checked(ticket, taken())).is_empty());
+    assert_eq!(
+        adapter.vault_check_deadline(),
+        Some(ElapsedMillis(now + HOUR))
+    );
+    no_call(&mut adapter, now + 5_000, scope, home());
+    hand_off(&mut adapter, now + 5_000, &local);
+}
+
+#[test]
+fn a_waiting_check_retry_ends_with_the_question_or_its_home() {
+    for stop in 0..6 {
+        let (mut adapter, _, local, scope, _) = ready(vec![]);
+        set_home(&mut adapter, START, scope, Some(home()));
+        let ticket = dispatch(&mut adapter, START, scope);
+        let reply = checked(ticket, json!({"check_id": null, "reason": "no_list"}));
+        let replied_at = if stop == 5 { LIMIT - 1 } else { START };
+        assert!(at(&mut adapter, replied_at, reply).is_empty());
+        if stop == 5 {
+            assert_eq!(adapter.vault_check_deadline(), Some(ElapsedMillis(LIMIT)));
+        }
+        let now = START + 1;
+        match stop {
+            0 => {
+                at(&mut adapter, now, Event::Tap(Tap::Dismiss(scope.sheet)));
+            }
+            1 => {
+                at(&mut adapter, now, Event::Foreground(false));
+            }
+            2 => set_home(&mut adapter, now, scope, None),
+            3 => {
+                at(&mut adapter, now, Event::Reconnect(scope.sheet.account));
+            }
+            4 => {
+                confirm(&mut adapter, now, &local, HANDLE);
+            }
+            _ => {
+                at(&mut adapter, LIMIT, Event::ChecklistWake);
+            }
+        }
+        assert_eq!(adapter.vault_check_deadline(), None, "end {stop}");
+        let later = if stop == 5 { LIMIT } else { START + 5_000 };
+        no_call(&mut adapter, later, scope, home());
     }
 }
 

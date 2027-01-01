@@ -3103,6 +3103,10 @@ pub(crate) fn in_features_input<'a>(
             args.on_computer_devices =
                 Some(in_features_on_computer_devices(to, its_on_computer_devices));
         }
+        phone_all::Input::Mail(its_on_mail) => {
+            args.variant = flat::InFeaturesInputVariant::Mail;
+            args.on_mail = Some(in_mail_on_mail(to, its_on_mail));
+        }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
     }
@@ -3222,6 +3226,10 @@ pub(crate) fn in_features_on_sign_ins<'a>(
         phone_all::OnSignIns::Read => {
             args.variant = flat::InFeaturesOnSignInsVariant::Read;
         }
+        phone_all::OnSignIns::RetryVault(its_computer) => {
+            args.variant = flat::InFeaturesOnSignInsVariant::RetryVault;
+            args.computer = Some(to.create_string(its_computer.as_str()));
+        }
         phone_all::OnSignIns::Search(its_text) => {
             args.variant = flat::InFeaturesOnSignInsVariant::Search;
             args.text = Some(to.create_string(its_text));
@@ -3288,6 +3296,10 @@ pub(crate) fn in_features_on_secrets<'a>(
     match from {
         phone_all::OnSecrets::Read => {
             args.variant = flat::InFeaturesOnSecretsVariant::Read;
+        }
+        phone_all::OnSecrets::RetryVault(its_computer) => {
+            args.variant = flat::InFeaturesOnSecretsVariant::RetryVault;
+            args.computer = Some(to.create_string(its_computer.as_str()));
         }
         phone_all::OnSecrets::Search(its_text) => {
             args.variant = flat::InFeaturesOnSecretsVariant::Search;
@@ -4857,6 +4869,66 @@ pub(crate) fn in_features_on_computer_devices<'a>(
         }
     }
     flat::InFeaturesOnComputerDevices::create(to, &args)
+}
+
+pub(crate) fn in_mail_on_mail<'a>(
+    to: &mut To<'a>,
+    from: &phone_mail::OnMail,
+) -> WIPOffset<flat::InMailOnMail<'a>> {
+    let mut args = flat::InMailOnMailArgs::default();
+    match from {
+        phone_mail::OnMail::Back => {
+            args.variant = flat::InMailOnMailVariant::Back;
+        }
+        phone_mail::OnMail::Pressed(its_key) => {
+            args.variant = flat::InMailOnMailVariant::Pressed;
+            args.key = *its_key;
+        }
+        phone_mail::OnMail::Picked(its_key) => {
+            args.variant = flat::InMailOnMailVariant::Picked;
+            args.key = *its_key;
+        }
+        phone_mail::OnMail::Searched(its_text) => {
+            args.variant = flat::InMailOnMailVariant::Searched;
+            args.text = Some(to.create_string(its_text.as_str()));
+        }
+        phone_mail::OnMail::Touching(its_touches) => {
+            args.variant = flat::InMailOnMailVariant::Touching;
+            args.touches = *its_touches;
+        }
+        phone_mail::OnMail::AddRule(its_field) => {
+            args.variant = flat::InMailOnMailVariant::AddRule;
+            args.field = in_mailrules_field(its_field);
+        }
+        phone_mail::OnMail::RemoveRule(its_field) => {
+            args.variant = flat::InMailOnMailVariant::RemoveRule;
+            args.field = in_mailrules_field(its_field);
+        }
+        phone_mail::OnMail::TypedFrom(its_text) => {
+            args.variant = flat::InMailOnMailVariant::TypedFrom;
+            args.text = Some(to.create_string(its_text.as_str()));
+        }
+        phone_mail::OnMail::EndedFrom => {
+            args.variant = flat::InMailOnMailVariant::EndedFrom;
+        }
+        phone_mail::OnMail::RemoveFrom(its_address) => {
+            args.variant = flat::InMailOnMailVariant::RemoveFrom;
+            args.address = Some(to.create_string(its_address.as_str()));
+        }
+        phone_mail::OnMail::TypedSubject(its_text) => {
+            args.variant = flat::InMailOnMailVariant::TypedSubject;
+            args.text = Some(to.create_string(its_text.as_str()));
+        }
+        phone_mail::OnMail::SawEnd(its_key) => {
+            args.variant = flat::InMailOnMailVariant::SawEnd;
+            args.key = *its_key;
+        }
+        phone_mail::OnMail::Handled(its_number) => {
+            args.variant = flat::InMailOnMailVariant::Handled;
+            args.number = *its_number;
+        }
+    }
+    flat::InMailOnMail::create(to, &args)
 }
 
 pub(crate) fn answer<'a>(

@@ -1093,6 +1093,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             val opened = all.merge.approvalKey(from.opened)
             val approvalPage = all.approval.inApprovalPage(from.page)
             val words = all.approvalwords.inApprovalwordsShown(from.words)
+            val vaultHold = from.vaultHold?.let { all.approvalwords.inApprovalwordsVaultHoldWords(it) } ?: 0
             val face = all.views.face(from.face)
             val text = from.text?.let { all.approval.inApprovalOpenedText(it) } ?: 0
             FlatContent.startContent(to)
@@ -1101,6 +1102,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatContent.addOpened(to, opened)
             FlatContent.addApprovalPage(to, approvalPage)
             FlatContent.addWords(to, words)
+            FlatContent.addVaultHold(to, vaultHold)
             FlatContent.addFace(to, face)
             FlatContent.addText(to, text)
             FlatContent.addComputerRefusesPhone(to, from.computerRefusesPhone)
@@ -1272,6 +1274,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatAppFacts.addStage(to, stage)
         FlatAppFacts.addComputers(to, computers)
         FlatAppFacts.addLacks(to, lacks)
+        FlatAppFacts.addHasVaultHold(to, from.hasVaultHold)
         FlatAppFacts.addStorageFull(to, from.storageFull)
         from.lost?.let { present { FlatAppFacts.addLost(to, it.ordinal) } }
         FlatAppFacts.addJoining(to, joining)

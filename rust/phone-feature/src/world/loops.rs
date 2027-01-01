@@ -759,6 +759,7 @@ impl<T: Toy> World<T> {
                     .filter(|_| matches!(signing, SigningHere::Ready(_)))
                     .and_then(|session| self.toy.tap_key(&its.key, session)),
                 signing,
+                vault_held: false,
                 signs_at_vault: match its.session {
                     Some(_) => self.toy.may_sign_at_vault(&its.key),
                     None => SigningHere::Not(NotHere::Preparing),
@@ -1533,6 +1534,7 @@ impl<T: Toy> World<T> {
             | Order::PermissionsMayDiffer(_)
             | Order::ApprovalKeyFront(..)
             | Order::AskApprovalKeyAgain(..)
+            | Order::ReadVaultHold(..)
             | Order::Note(_) => {}
         }
         Ok(())

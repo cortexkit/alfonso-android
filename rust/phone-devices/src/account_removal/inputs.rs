@@ -1,6 +1,6 @@
 use std::collections::{HashMap, hash_map::Entry};
 
-use remove_computer::{Managed, Refusal, Removal, Roster};
+use remove_computer::{Keyed, Managed, Operation, Refusal, Removal, Roster};
 use sentences::Language;
 
 use super::{
@@ -104,6 +104,7 @@ impl AccountRemoval {
                 }
             }
             Event::ApprovalKey(key) if self.is_current(key.account) && self.key != Some(key) => {
+                let before = self.key;
                 self.key = Some(key);
                 if self.keep_handed_off() {
                     let active = self.active.as_mut().unwrap();
@@ -113,7 +114,12 @@ impl AccountRemoval {
                         active.registration_lost = true;
                         effects.extend(active.retry.take().map(|retry| retry.handle.discard()));
                     }
-                } else {
+                } else if !self.active.as_ref().is_some_and(|active| {
+                    active.needs_key
+                        || (before.is_some_and(|before| before.status == KeyStatus::NotLooked)
+                            && key.registration == active.registration
+                            && matches!(key.status, KeyStatus::Missing | KeyStatus::Usable))
+                }) {
                     self.end_sheet(&mut effects, false);
                 }
             }
@@ -178,6 +184,9 @@ impl AccountRemoval {
                 effects.extend(self.cleanup_checked(read, result))
             }
             Event::Prepared(end) => self.prepared(end, input.now, &mut effects),
+            Event::KeyMade(correlation, keyed) => {
+                self.key_made(correlation, keyed, input.now, &mut effects);
+            }
             Event::Gate(request) => self.confirm_gate(request, input.now, &mut effects),
             Event::Decided(end) => self.decided(end, input.now, &mut effects),
             Event::ChecklistHomeChanged { preparation, home } => {
@@ -186,7 +195,9 @@ impl AccountRemoval {
             Event::ChecklistCheckNow { preparation, home } => {
                 effects.extend(self.checklist_check_now(preparation, home, input.now));
             }
-            Event::ChecklistChecked(ticket, result) => self.checklist_checked(ticket, result),
+            Event::ChecklistChecked(ticket, result) => {
+                effects.extend(self.checklist_checked(ticket, result, input.now));
+            }
             Event::ChecklistNamesNow { scope, home } => {
                 effects.extend(self.checklist_names_now(scope, home, input.now));
             }
@@ -236,13 +247,18 @@ impl AccountRemoval {
     }
 
     pub(super) fn eligible(&self) -> bool {
-        self.foreground
-            && !self.demo
-            && self.record_reads.offered
-            && self.roster.is_some()
-            && self
-                .key
-                .is_some_and(|key| self.is_current(key.account) && key.status == KeyStatus::Usable)
+        self.can_open()
+            && self.key.is_some_and(|key| {
+                self.is_current(key.account)
+                    && matches!(
+                        key.status,
+                        KeyStatus::Usable | KeyStatus::Missing | KeyStatus::NotLooked
+                    )
+            })
+    }
+
+    fn can_open(&self) -> bool {
+        self.foreground && !self.demo && self.record_reads.offered && self.roster.is_some()
     }
 
     pub(super) fn actions_eligible(&self, active: &ActiveSheet) -> bool {
@@ -250,7 +266,11 @@ impl AccountRemoval {
             return false;
         }
         if !active.post_handoff_result {
-            return self.eligible();
+            return self.can_open()
+                && (active.needs_key
+                    || (self.eligible()
+                        && (active.prepared.is_none()
+                            || self.key.is_some_and(|key| key.status == KeyStatus::Usable))));
         }
         if !self.is_current(active.actions.sheet.account)
             || !self.foreground
@@ -263,9 +283,9 @@ impl AccountRemoval {
         active.retry.is_none()
             || (self.eligible()
                 && !active.registration_lost
-                && self
-                    .key
-                    .is_some_and(|key| key.registration == active.registration))
+                && self.key.is_some_and(|key| {
+                    key.registration == active.registration && key.status == KeyStatus::Usable
+                }))
     }
 
     fn install_roster(&mut self, reading: RegistryReading, effects: &mut Vec<Effect>) {
@@ -321,6 +341,7 @@ impl AccountRemoval {
         self.roster = None;
         if let Some(active) = &mut self.active {
             active.target_current = false;
+            active.discard_waiting_check_retry();
             active.visit.invalidate_roster();
             active.bump_revision();
         }
@@ -346,21 +367,29 @@ impl AccountRemoval {
         {
             return None;
         }
-        let managed = Removal::new(visit.target().identity.x25519_pubkey_hex(), now.0)?
-            .managed::<u64, u64>()?;
+        let key = self.key?;
+        let device = visit.target().identity.x25519_pubkey_hex();
+        let without_key = key.status == KeyStatus::Missing;
+        let removal = if without_key {
+            Removal::without_key(device, now.0)
+        } else {
+            Removal::new(device, now.0)
+        }?;
+        let managed = removal.managed::<u64, u64>()?;
         let mut active = ActiveSheet::new(
             open.sheet,
             Some(open.local),
             open.language,
             visit,
             managed,
-            self.key?.registration,
+            key.registration,
             now,
         );
         active.from = open.from;
-        let request = active.take_prepare(now)?;
+        active.needs_key = without_key;
+        let request = active.take_prepare(now);
         self.active = Some(active);
-        Some(request)
+        request
     }
 
     pub(super) fn update_local(
@@ -400,12 +429,47 @@ impl AccountRemoval {
         }
         active.local = Some(facts);
         active.loss_unavailable = false;
+        active.key_consent = None;
         // Restoring the old facts cannot restore consent or the reviewed cleanup association.
         if let Some(confirm) = &mut active.pending_decision {
             confirm.local_changed = true;
         }
         active.cleanup = None;
         active.bump_revision();
+    }
+
+    fn key_made(
+        &mut self,
+        correlation: Correlation,
+        keyed: Keyed,
+        now: ElapsedMillis,
+        effects: &mut Vec<Effect>,
+    ) {
+        let Some(active) = &mut self.active else {
+            return;
+        };
+        let Some(pending) = active
+            .pending_key
+            .take_if(|pending| pending.correlation == correlation)
+        else {
+            return;
+        };
+        let keyed = match (keyed, self.key) {
+            (Keyed::Made, Some(key)) if key.status == KeyStatus::Usable => {
+                active.registration = key.registration;
+                active.needs_key = false;
+                active.refused_registration = None;
+                Keyed::Made
+            }
+            (Keyed::Made, _) => Keyed::Refused(Refusal::NoKey),
+            (other, _) => other,
+        };
+        if keyed != Keyed::Made {
+            active.key_consent = None;
+        }
+        active.managed.key_made(pending.number, keyed, now.0);
+        active.bump_revision();
+        effects.extend(active.take_prepare(now));
     }
 
     fn prepared(&mut self, end: PrepareEnd, now: ElapsedMillis, effects: &mut Vec<Effect>) {
@@ -474,10 +538,31 @@ impl AccountRemoval {
                 return;
             }
         };
+        if matches!(result, Err(Some(Refusal::NoKey))) {
+            active.needs_key = true;
+            active.refused_registration = Some(active.registration);
+        }
         active.managed.prepared(number, result, now.0);
+        active.bump_revision();
+        let consent = active.key_consent.take();
+        match active.managed.next_step(now.0) {
+            Some(Operation::Confirm(number, handle)) => {
+                if consent.is_some() && consent == active.local && !active.loss_unavailable {
+                    effects.extend(active.check_loss_before_confirm(number, Some(handle)));
+                } else {
+                    active.renew_without_consent(number, now, effects);
+                    return;
+                }
+            }
+            Some(Operation::Prepare(number)) => {
+                effects.extend(active.prepared.take().map(HeldHandle::discard));
+                effects.push(active.prepare_request(number, now));
+                return;
+            }
+            _ => {}
+        }
         // A preview can arrive with no time left to review it.
         effects.extend(active.expire_question(now));
-        active.bump_revision();
         active.checklist = scope.clone().map(super::ChecklistExchange::new);
         effects.extend(scope.map(Effect::ChecklistScope));
     }
@@ -502,6 +587,9 @@ impl AccountRemoval {
 
     pub(super) fn end_sheet(&mut self, effects: &mut Vec<Effect>, withdrawn: bool) {
         if let Some(active) = self.active.take() {
+            if let Some(key) = active.pending_key {
+                effects.push(Effect::CancelMakeKey(key.correlation));
+            }
             effects.extend(active.prepared.map(HeldHandle::discard));
             effects.extend(active.retry.map(|retry| retry.handle.discard()));
             if let Some(confirm) = active.pending_decision
@@ -545,9 +633,14 @@ impl ActiveSheet {
             target_current: true,
             enrollment_replaced: false,
             last_operation: 0,
+            needs_key: false,
+            refused_registration: None,
+            pending_key: None,
+            key_consent: None,
             pending_prepare: None,
             prepared: None,
             checklist: None,
+            vault_key_registration_requested: false,
             confirmed_checklist: None,
             question_since: now,
             last_read: 0,

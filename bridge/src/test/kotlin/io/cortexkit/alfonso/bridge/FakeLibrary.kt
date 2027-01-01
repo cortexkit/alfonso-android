@@ -186,7 +186,7 @@ internal class FakeLibrary(private val phone: FakePhone) : Library {
             Stage.Ready, storageFull = false, lost = null, joining = null, offersDemo = offersDemo, leaving = null, removal = noRemoval, adding = AddingFacts(false, null, null, emptyList(), emptyList(), null, before = null), accountTrouble = null, signedOut = null,
             untold = emptyList(), computers = emptyList(), waits = null, departureWork = null, settled = emptyList(), done = emptyList(), alertsCantReach = false,
             told = AllTold(technical = null, asks = emptyList(), personas = emptyList()),
-            ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = emptyList(),
+            ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = emptyList(), hasVaultHold = false,
         )
         return Given.Batch(Batch(View.App, revision, Content.App(facts)))
     }

@@ -56,6 +56,10 @@ import io.cortexkit.alfonso.bridge.approval.Version
 import io.cortexkit.alfonso.bridge.approval.Who
 import io.cortexkit.alfonso.bridge.approvalwords.Covers
 import io.cortexkit.alfonso.bridge.approvalwords.SpendsFor
+import io.cortexkit.alfonso.bridge.approvalwords.VaultHoldWords
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.signed.PermissionLine
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.words.Means
@@ -67,8 +71,8 @@ class ApprovalTest : AllowingTest() {
     private val faces = { id: String -> Face("$id.png", null) }
 
     @androidx.compose.runtime.Composable
-    private fun Shown(page: Page, text: OpenedText? = null, does: (OnApproval) -> Unit = {}, goes: (ToApproval) -> Unit = {}) =
-        ApprovalScreen(page, text, juniperFace, Means.Fingerprint, faces, does, goes, fixtureWords(page))
+    private fun Shown(page: Page, text: OpenedText? = null, does: (OnApproval) -> Unit = {}, goes: (ToApproval) -> Unit = {}, vaultHold: VaultHoldWords? = null) =
+        ApprovalScreen(page, text, juniperFace, Means.Fingerprint, faces, does, goes, fixtureWords(page), vaultHold = vaultHold)
 
     /** Drawn once before, because only then the page knows whether its end is in sight, and what stands at its foot. */
     private fun looks(name: String, page: Page, text: OpenedText? = null, on: List<Display> = listOf(Display.Light)) = looks(name, on, before = { draw() }) { Shown(page, text) }
@@ -240,8 +244,14 @@ class ApprovalTest : AllowingTest() {
             screen({ Shown(before.copy(line = Line.NoCheck(check))) }) { onNodeWithText(words, substring = true).assertExists() }
         }
     }
-    @Test fun `a word at the vault first`() =
-        looks("vault-word", sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.VaultWantsAWord("5f1c 22aa 90be")))) })
+    @Test fun `a word at the vault first`() = looks("vault-word", before = { draw() }) {
+        val phone = "5f1c 22aa 90be"
+        val page = sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.VaultWantsAWord(phone)))) }
+        val text = "Confirm this phone on studio first. Until then, its secrets can’t be used from this phone. " +
+            "On studio, open Computers and allow vault use for this phone, or run the command below."
+        val words = VaultHoldWords(Sentence(Language.English, listOf(Piece.Words(text))), "ck callosum vault-hold clear $phone")
+        Shown(page, vaultHold = words)
+    }
     @Test fun `choices that can't be given`() = looks("pale", mailForGood.copy(options = mailForGood.options.map { if (it.signs == null) it else it.copy(pale = Pale.ComputerTooOld, isReady = false) }))
     @Test fun `just now`() = looks("line-changed", site2.copy(line = Line.Changed))
     @Test fun checking() = looks("checking", site2.copy(state = State.Checking("once"), options = emptyList()))
@@ -552,7 +562,11 @@ class ApprovalTest : AllowingTest() {
         screen({ Shown(sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.NoScreenLock))) }, goes = { heard += it }) }) {
             onNodeWithText("Open settings").performTouchInput { click() }
         }
-        screen({ Shown(sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.VaultWantsAWord("ab")))) }, goes = { heard += it }) }) {
+        val held = sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.VaultWantsAWord("ab")))) }
+        val text = "Confirm this phone on studio first."
+        val vaultHold = VaultHoldWords(Sentence(Language.English, listOf(Piece.Words(text))), "ck callosum vault-hold clear ab")
+        screen({ Shown(held, goes = { heard += it }, vaultHold = vaultHold) }) {
+            onNodeWithText(text).assertExists()
             onNodeWithText("Copy").performTouchInput { click() }
         }
         assertEquals(listOf(ToApproval.Newer("el_2"), ToApproval.Close, ToApproval.Permissions, ToApproval.LockSettings, ToApproval.Copy("ck callosum vault-hold clear ab")), heard)

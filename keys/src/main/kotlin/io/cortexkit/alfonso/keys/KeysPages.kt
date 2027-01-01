@@ -34,6 +34,9 @@ sealed interface ToKeys {
     /** A page of the provider, in the browser. */
     data class Web(val address: String) : ToKeys
 
+    /** The command to allow this phone to use a vault. */
+    data class Copy(val text: String) : ToKeys
+
     /** @property id the flow that may use a secret. */
     data class Flow(val id: String) : ToKeys
 }
@@ -69,7 +72,7 @@ fun KeysPages(
             when (to) {
                 ToKeys.Back -> if (!way.goesBack()) goes(to)
                 is ToKeys.Further -> way.goes(to.at)
-                is ToKeys.List, ToKeys.Connections, is ToKeys.Web, is ToKeys.Flow -> goes(to)
+                is ToKeys.List, ToKeys.Connections, is ToKeys.Web, is ToKeys.Flow, is ToKeys.Copy -> goes(to)
             }
         }
     }
@@ -80,7 +83,8 @@ fun KeysPages(
             // It's being looked for.
             null -> SignInScreen(null, does, leads)
             SignInsAt.List -> if (isSecrets) SecretsScreen(secrets, means, doesSecrets, leads) else SignInsScreen(
-                page, does, leads, hasSecrets = offersSecrets || wasAtSecrets[0], programs = programs.takeIf { which == top }, reminders = reminders, opensToChange = opensToChange,
+                page, does, leads, hasSecrets = offersSecrets || wasAtSecrets[0] || !page?.vaultHolds.isNullOrEmpty(),
+                programs = programs.takeIf { which == top }, reminders = reminders, opensToChange = opensToChange,
             )
             is SignInsAt.Computers -> ComputersScreen(page, leads)
             is SignInsAt.One -> SignInScreen(page, does, leads)

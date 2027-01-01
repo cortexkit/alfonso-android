@@ -160,6 +160,7 @@ pub const PACKAGES: &[(&str, &str)] = &[
     ("approval_words", "approvalwords"),
     ("chat_files", "files"),
     ("chat_outbox", "outbox"),
+    ("mail_page", "mailrules"),
     ("outbox_words", "outboxwords"),
     ("package_words", "packagewords"),
     ("phone_all", "features"),
@@ -177,7 +178,12 @@ pub const THE_SAME: &[(&str, &str)] = &[("chat_outbox::ComputerId", "phone_merge
 /// Crates whose types hold private words almost everywhere. In Rust, only the type of the whole page keeps them out of its `Debug`, and
 /// the type of a single row shows them. A screen in Kotlin works with single rows, so there no type of these crates shows in its
 /// `toString` what it holds.
-pub const PRIVATE: &[&str] = &["add_computer_page", "phone_permissions"];
+pub const PRIVATE: &[&str] = &[
+    "add_computer_page",
+    "mail_page",
+    "phone_mail",
+    "phone_permissions",
+];
 
 /// Pages that come in steps of their own sort. Their classes are written by hand in `Merged.kt` in `bridge/`, with the function that
 /// puts a step into its place.
@@ -199,10 +205,12 @@ pub const RENAMED: &[(&str, &str)] = &[
     // `Part` is one of the things that a computer is asked for. This one is a part of the app that a computer may not offer.
     ("phone_wire::parts::Part", "AppPart"),
     ("phone_core::VersionPage", "VersionContent"),
+    ("phone_mail::MailPage", "MailContent"),
     // The page of a card there is called `Page`, too.
     ("phone_recovery::opening::Page", "OpeningPage"),
     // The same with the page of a device that wants to join.
     ("phone_devices::account_removal::Page", "RemovalSheet"),
+    ("approval_words::standing::VaultWords", "VaultHoldWords"),
     ("package_words::catalog::PageSays", "CatalogSays"),
     ("package_words::catalog::PackageSays", "CatalogPackageSays"),
     ("package_words::install::PageSays", "InstallSays"),
@@ -703,6 +711,20 @@ pub const DOCS_FROM: &[(&str, &str)] = &[
 
 /// Names for members that have none in Rust, where the name of their type says too little.
 const NAMES: &[(&str, &str)] = &[
+    ("phone_mail::OnMail::Pressed::0", "key"),
+    ("phone_mail::OnMail::Picked::0", "key"),
+    ("phone_mail::OnMail::Searched::0", "text"),
+    ("phone_mail::OnMail::Touching::0", "touches"),
+    ("phone_mail::OnMail::AddRule::0", "field"),
+    ("phone_mail::OnMail::RemoveRule::0", "field"),
+    ("phone_mail::OnMail::TypedFrom::0", "text"),
+    ("phone_mail::OnMail::RemoveFrom::0", "address"),
+    ("phone_mail::OnMail::TypedSubject::0", "text"),
+    ("phone_mail::OnMail::SawEnd::0", "key"),
+    ("phone_mail::OnMail::Handled::0", "number"),
+    ("phone_mail::SideEffect::Help::0", "paragraphs"),
+    ("mail_page::page::Reading::Since::0", "at"),
+    ("mail_page::page::Note::NotCheckedSince::0", "at"),
     ("package_words::Line::Ours::0", "sentence"),
     ("package_words::Line::Own::0", "text"),
     ("package_words::Line::Prose::0", "prose"),
@@ -798,12 +820,14 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_all::OnMakeup::OpensTool::0", "tag"),
     ("phone_all::OnSignIns::ChoosePlan::1", "plan"),
     ("phone_all::OnSignIns::ChooseVersion::1", "version"),
+    ("phone_all::OnSignIns::RetryVault::0", "computer"),
     ("phone_all::OnRun::TextSize::0", "percent"),
     ("phone_all::SignInsAt::Access::1", "grant"),
     ("phone_all::shells::OnShells::Open::0", "command"),
     ("phone_worker::Notice::Refused::0", "code"),
     ("phone_all::OnSecrets::Types::2", "typed"),
     ("phone_all::OnSecrets::DeleteElsewhere::0", "key"),
+    ("phone_all::OnSecrets::RetryVault::0", "computer"),
     ("phone_core::OnApproval::Send::0", "tap"),
     ("phone_core::OnApproval::Send::1", "typed"),
     ("phone_makeup::Key::Tool::0", "tag"),

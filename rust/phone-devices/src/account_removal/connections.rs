@@ -14,7 +14,7 @@ impl AccountRemoval {
         {
             return None;
         }
-        let registration = self.key?.registration;
+        let key = self.key.filter(|key| key.status == KeyStatus::Usable)?;
         let active = self.active.as_mut()?;
         if active.actions != actions || active.dismissal() != Dismissal::Allowed {
             return None;
@@ -41,7 +41,7 @@ impl AccountRemoval {
             previous.language,
             previous.visit,
             managed,
-            registration,
+            key.registration,
             now,
         );
         let prepare = next.take_prepare(now);

@@ -1989,6 +1989,16 @@ pub(crate) fn in_worker_loss(
     })
 }
 
+pub(crate) fn in_mailrules_field(
+    from: flat::InMailrulesField,
+) -> Result<mail_page::facts::Field, Malformed> {
+    Ok(match from {
+        flat::InMailrulesField::From => mail_page::facts::Field::From,
+        flat::InMailrulesField::Subject => mail_page::facts::Field::Subject,
+        _ => return Err(Malformed),
+    })
+}
+
 pub(crate) fn in_features_open(
     from: flat::InFeaturesOpen<'_>,
 ) -> Result<phone_all::Open, Malformed> {
@@ -2084,6 +2094,9 @@ pub(crate) fn in_features_open(
         flat::InFeaturesOpenVariant::ComputerDevices => phone_all::Open::ComputerDevices(
             in_features_open_computer_devices(from.open_computer_devices().ok_or(Malformed)?)?,
         ),
+        flat::InFeaturesOpenVariant::Mail => {
+            phone_all::Open::Mail(in_features_open_mail(from.open_mail().ok_or(Malformed)?)?)
+        }
         _ => return Err(Malformed),
     })
 }
@@ -2460,6 +2473,25 @@ pub(crate) fn in_features_open_computer_devices(
 ) -> Result<phone_all::OpenComputerDevices, Malformed> {
     Ok(phone_all::OpenComputerDevices {
         computer: from.computer().into(),
+    })
+}
+
+pub(crate) fn in_features_open_mail(
+    from: flat::InFeaturesOpenMail<'_>,
+) -> Result<phone_all::OpenMail, Malformed> {
+    Ok(phone_all::OpenMail {
+        fonso: from.fonso().into(),
+        place: in_features_mail_place(from.place())?,
+    })
+}
+
+pub(crate) fn in_features_mail_place(
+    from: flat::InFeaturesMailPlace,
+) -> Result<phone_all::MailPlace, Malformed> {
+    Ok(match from {
+        flat::InFeaturesMailPlace::Row => phone_all::MailPlace::Row,
+        flat::InFeaturesMailPlace::Page => phone_all::MailPlace::Page,
+        _ => return Err(Malformed),
     })
 }
 
@@ -4421,6 +4453,9 @@ pub(crate) fn in_features_input(
         flat::InFeaturesInputVariant::ComputerDevices => phone_all::Input::ComputerDevices(
             in_features_on_computer_devices(from.on_computer_devices().ok_or(Malformed)?)?,
         ),
+        flat::InFeaturesInputVariant::Mail => {
+            phone_all::Input::Mail(in_mail_on_mail(from.on_mail().ok_or(Malformed)?)?)
+        }
         _ => return Err(Malformed),
     })
 }
@@ -4506,6 +4541,9 @@ pub(crate) fn in_features_on_sign_ins(
 ) -> Result<phone_all::OnSignIns, Malformed> {
     Ok(match from.variant() {
         flat::InFeaturesOnSignInsVariant::Read => phone_all::OnSignIns::Read,
+        flat::InFeaturesOnSignInsVariant::RetryVault => {
+            phone_all::OnSignIns::RetryVault(from.computer().ok_or(Malformed)?.into())
+        }
         flat::InFeaturesOnSignInsVariant::Search => {
             phone_all::OnSignIns::Search(from.text().ok_or(Malformed)?.into())
         }
@@ -4560,6 +4598,9 @@ pub(crate) fn in_features_on_secrets(
 ) -> Result<phone_all::OnSecrets, Malformed> {
     Ok(match from.variant() {
         flat::InFeaturesOnSecretsVariant::Read => phone_all::OnSecrets::Read,
+        flat::InFeaturesOnSecretsVariant::RetryVault => {
+            phone_all::OnSecrets::RetryVault(from.computer().ok_or(Malformed)?.into())
+        }
         flat::InFeaturesOnSecretsVariant::Search => {
             phone_all::OnSecrets::Search(from.text().ok_or(Malformed)?.into())
         }
@@ -5587,6 +5628,39 @@ pub(crate) fn in_features_on_computer_devices(
         flat::InFeaturesOnComputerDevicesVariant::AskAgain => {
             phone_all::OnComputerDevices::AskAgain
         }
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_mail_on_mail(
+    from: flat::InMailOnMail<'_>,
+) -> Result<phone_mail::OnMail, Malformed> {
+    Ok(match from.variant() {
+        flat::InMailOnMailVariant::Back => phone_mail::OnMail::Back,
+        flat::InMailOnMailVariant::Pressed => phone_mail::OnMail::Pressed(from.key()),
+        flat::InMailOnMailVariant::Picked => phone_mail::OnMail::Picked(from.key()),
+        flat::InMailOnMailVariant::Searched => {
+            phone_mail::OnMail::Searched(mail_page::Private::from(from.text().ok_or(Malformed)?))
+        }
+        flat::InMailOnMailVariant::Touching => phone_mail::OnMail::Touching(from.touches()),
+        flat::InMailOnMailVariant::AddRule => {
+            phone_mail::OnMail::AddRule(in_mailrules_field(from.field())?)
+        }
+        flat::InMailOnMailVariant::RemoveRule => {
+            phone_mail::OnMail::RemoveRule(in_mailrules_field(from.field())?)
+        }
+        flat::InMailOnMailVariant::TypedFrom => {
+            phone_mail::OnMail::TypedFrom(mail_page::Private::from(from.text().ok_or(Malformed)?))
+        }
+        flat::InMailOnMailVariant::EndedFrom => phone_mail::OnMail::EndedFrom,
+        flat::InMailOnMailVariant::RemoveFrom => phone_mail::OnMail::RemoveFrom(
+            mail_page::Private::from(from.address().ok_or(Malformed)?),
+        ),
+        flat::InMailOnMailVariant::TypedSubject => phone_mail::OnMail::TypedSubject(
+            mail_page::Private::from(from.text().ok_or(Malformed)?),
+        ),
+        flat::InMailOnMailVariant::SawEnd => phone_mail::OnMail::SawEnd(from.key()),
+        flat::InMailOnMailVariant::Handled => phone_mail::OnMail::Handled(from.number()),
         _ => return Err(Malformed),
     })
 }

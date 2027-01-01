@@ -21,6 +21,7 @@ mod folders;
 mod hiring;
 mod history;
 mod journey;
+mod mail;
 mod makeup;
 mod makeup_preview;
 mod members;
@@ -43,10 +44,12 @@ mod signins;
 #[cfg(feature = "small")]
 mod small;
 mod threads;
+mod vault_hold;
 pub mod verify;
 pub mod worker;
 
 use phone_feature::{Boxed, Feature, Parcel, Random};
+pub use vault_hold::VaultHold;
 
 features! {
     Programs: programs::Programs;
@@ -80,6 +83,7 @@ features! {
     Worker: worker::Worker;
     Restore: restore::Restore;
     ComputerDevices: computer_devices::ComputerDevices;
+    Mail: mail::Mail;
     #[cfg(feature = "small")]
     Small: small::Small;
 }
@@ -123,6 +127,7 @@ pub use history::{
     OpenHistory,
 };
 pub use journey::{Journey, JourneyPage, OnJourney, OpenJourney};
+pub use mail::{Mail, MailPlace, OpenMail};
 pub use makeup::{MadeOn, Makeup, MakeupPage, MakeupRefused, OnMakeup, OpenMakeup, OpenTool, Whom};
 pub use makeup_preview::{
     MakeupPreview, MakeupPreviewPage, OnMakeupPreview, OpenMakeupPreview, PreviewState,
@@ -136,6 +141,7 @@ pub use phone_context::{
     Fills as ContextFills, Older as ContextOlder, StepsStand as ContextStepsStand,
 };
 pub use phone_feature::Typed;
+pub use phone_mail::{MailPage, OnMail};
 pub use phone_threads::{Phase as ThreadPhase, Side as ThreadSide, Urgency as ThreadUrgency};
 pub use profile::{OnProfile, OpenProfile, Profile, ProfilePage};
 pub use programs::{

@@ -204,6 +204,7 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
         opened,
         page: page.into(),
         words: Box::new(words),
+        vault_hold: None,
         face: phone_core::Face::default(),
         text: shown,
         computer_refuses_phone: false,

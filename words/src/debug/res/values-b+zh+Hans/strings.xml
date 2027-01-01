@@ -1454,8 +1454,6 @@
     <string name="here_no_phones">%1$s 上的保险库已关闭手机访问。</string>
     <string name="here_no_phones_unknown">电脑上的保险库已关闭手机访问。</string>
     <string name="here_refused">这部手机无法为这个保险库批准请求。请使用电脑。</string>
-    <string name="here_confirm">请先在 %1$s 上确认这部手机。在此之前，这部手机无法使用那台电脑上的机密信息。请在 %1$s 上打开“电脑”页面，允许这部手机使用保险库，或运行下面的命令。</string>
-    <string name="here_confirm_unknown">请先在保险库所在的电脑上确认这部手机。在此之前，这部手机无法使用那台电脑上的机密信息。请在那台电脑上打开“电脑”页面，允许这部手机使用保险库，或运行下面的命令。</string>
     <string name="here_elsewhere">这个请求涉及的电脑没有与这部手机配对。请在电脑上回答。</string>
     <string name="here_away">无法连接 %1$s。</string>
     <string name="here_away_unknown">无法连接电脑。</string>

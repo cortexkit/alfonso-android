@@ -31,6 +31,7 @@ import io.cortexkit.alfonso.bridge.features.SignInsPage
 import io.cortexkit.alfonso.bridge.features.ThreadsPage
 import io.cortexkit.alfonso.bridge.features.VerifyPage
 import io.cortexkit.alfonso.bridge.features.WorkerPage
+import io.cortexkit.alfonso.bridge.mail.MailContent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -604,6 +605,11 @@ class Pages internal constructor() {
     /** The Devices section on the paired computer's page. */
     val computerDevices: StateFlow<FeaturePage<ComputerDevicesPage>?> get() = computerDevicesNow
 
+    private val mailNow = MutableStateFlow<FeaturePage<MailContent>?>(null)
+
+    /** The latest row or page of Mail, always with its finished words. */
+    val mail: StateFlow<FeaturePage<MailContent>?> get() = mailNow
+
     /** Only for the thread that reads from the core. It throws when a step doesn't fit, and then the page stays as it was. */
     internal fun take(core: Int, batch: Batch) {
         when (val content = batch.content) {
@@ -810,6 +816,7 @@ class Pages internal constructor() {
             is io.cortexkit.alfonso.bridge.features.Open.Worker -> workerNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Worker?)?.workerPage)
             is io.cortexkit.alfonso.bridge.features.Open.Restore -> restoreNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Restore?)?.restorePage)
             is io.cortexkit.alfonso.bridge.features.Open.ComputerDevices -> computerDevicesNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.ComputerDevices?)?.computerDevicesPage)
+            is io.cortexkit.alfonso.bridge.features.Open.Mail -> mailNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Mail?)?.mailPage)
         }
     }
 
@@ -847,6 +854,7 @@ class Pages internal constructor() {
             is io.cortexkit.alfonso.bridge.features.Open.Worker -> workerNow.value = null
             is io.cortexkit.alfonso.bridge.features.Open.Restore -> restoreNow.value = null
             is io.cortexkit.alfonso.bridge.features.Open.ComputerDevices -> computerDevicesNow.value = null
+            is io.cortexkit.alfonso.bridge.features.Open.Mail -> mailNow.value = null
         }
     }
 
@@ -908,5 +916,6 @@ class Pages internal constructor() {
         workerNow.value = null
         restoreNow.value = null
         computerDevicesNow.value = null
+        mailNow.value = null
     }
 }

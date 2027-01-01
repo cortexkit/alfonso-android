@@ -72,7 +72,7 @@ fun SignInsScreen(
 ) {
     val list = page?.list
     val words = signInWords()
-    val empty = page?.let { words.empty(it.list, it.search) }
+    val empty = page?.let { words.empty(it.list, it.search, it.vaultHolds.isNotEmpty()) }
     // Nobody has answered yet, and the wheel says so once for all computers.
     val isFirst = empty != null && list != null && list.isReading && list.notes.all { it is Note.NotYetRead }
     val pull = list?.let { Pull(say(R.string.quotas_refresh), it.isReading && !isFirst) { does(OnSignIns.Read) } }
@@ -122,6 +122,7 @@ fun SignInsScreen(
         if (empty != null) item("empty") {
             if (isFirst) Waiting(say(empty)) else Empty(say(empty), if (page.search.isBlank()) Sign.Key else Sign.Search)
         }
+        vaultHolds(page.vaultHolds, goes) { does(OnSignIns.RetryVault(it)) }
         // Among what a search has found it would look like one of the results.
         if (page.search.isBlank() && !isFirst) item("connections") {
             RowsCard { Row(say(R.string.conn_title_all), say(R.string.sign_ins_connections), end = End.Arrow, onTap = { goes(ToKeys.Connections) }) }

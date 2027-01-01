@@ -44648,10 +44648,10 @@ impl flatbuffers::SimpleToVerifyInSlice for OfFeatureVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_FEATURES_PAGE_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_FEATURES_PAGE_VARIANT: u8 = 30;
+pub const ENUM_MAX_IN_FEATURES_PAGE_VARIANT: u8 = 31;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_FEATURES_PAGE_VARIANT: [InFeaturesPageVariant; 31] = [
+pub const ENUM_VALUES_IN_FEATURES_PAGE_VARIANT: [InFeaturesPageVariant; 32] = [
   InFeaturesPageVariant::Programs,
   InFeaturesPageVariant::Run,
   InFeaturesPageVariant::Budgets,
@@ -44683,6 +44683,7 @@ pub const ENUM_VALUES_IN_FEATURES_PAGE_VARIANT: [InFeaturesPageVariant; 31] = [
   InFeaturesPageVariant::Worker,
   InFeaturesPageVariant::Restore,
   InFeaturesPageVariant::ComputerDevices,
+  InFeaturesPageVariant::Mail,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -44721,9 +44722,10 @@ impl InFeaturesPageVariant {
   pub const Worker: Self = Self(28);
   pub const Restore: Self = Self(29);
   pub const ComputerDevices: Self = Self(30);
+  pub const Mail: Self = Self(31);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 30;
+  pub const ENUM_MAX: u8 = 31;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Programs,
     Self::Run,
@@ -44756,6 +44758,7 @@ impl InFeaturesPageVariant {
     Self::Worker,
     Self::Restore,
     Self::ComputerDevices,
+    Self::Mail,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -44791,6 +44794,7 @@ impl InFeaturesPageVariant {
       Self::Worker => Some("Worker"),
       Self::Restore => Some("Restore"),
       Self::ComputerDevices => Some("ComputerDevices"),
+      Self::Mail => Some("Mail"),
       _ => None,
     }
   }
@@ -90738,12 +90742,1972 @@ impl<'a> flatbuffers::Verifiable for InFeaturesDevicesRefusal {
 
 impl flatbuffers::SimpleToVerifyInSlice for InFeaturesDevicesRefusal {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MIN_IN_FEATURES_OPEN_VARIANT: u8 = 0;
+pub const ENUM_MIN_IN_MAIL_CONTENT_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_FEATURES_OPEN_VARIANT: u8 = 30;
+pub const ENUM_MAX_IN_MAIL_CONTENT_VARIANT: u8 = 3;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_FEATURES_OPEN_VARIANT: [InFeaturesOpenVariant; 31] = [
+pub const ENUM_VALUES_IN_MAIL_CONTENT_VARIANT: [InMailContentVariant; 4] = [
+  InMailContentVariant::List,
+  InMailContentVariant::Pick,
+  InMailContentVariant::Rule,
+  InMailContentVariant::Unassign,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailContentVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailContentVariant {
+  pub const List: Self = Self(0);
+  pub const Pick: Self = Self(1);
+  pub const Rule: Self = Self(2);
+  pub const Unassign: Self = Self(3);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 3;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::List,
+    Self::Pick,
+    Self::Rule,
+    Self::Unassign,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::List => Some("List"),
+      Self::Pick => Some("Pick"),
+      Self::Rule => Some("Rule"),
+      Self::Unassign => Some("Unassign"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailContentVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailContentVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailContentVariant {
+    type Output = InMailContentVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailContentVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailContentVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailContentVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_READING_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_READING_VARIANT: u8 = 3;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_READING_VARIANT: [InMailrulesReadingVariant; 4] = [
+  InMailrulesReadingVariant::Current,
+  InMailrulesReadingVariant::Now,
+  InMailrulesReadingVariant::Failed,
+  InMailrulesReadingVariant::Since,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesReadingVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesReadingVariant {
+  pub const Current: Self = Self(0);
+  pub const Now: Self = Self(1);
+  pub const Failed: Self = Self(2);
+  pub const Since: Self = Self(3);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 3;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Current,
+    Self::Now,
+    Self::Failed,
+    Self::Since,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Current => Some("Current"),
+      Self::Now => Some("Now"),
+      Self::Failed => Some("Failed"),
+      Self::Since => Some("Since"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesReadingVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesReadingVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesReadingVariant {
+    type Output = InMailrulesReadingVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesReadingVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesReadingVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesReadingVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_WAITING_FOR: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_WAITING_FOR: u8 = 2;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_WAITING_FOR: [InMailrulesWaitingFor; 3] = [
+  InMailrulesWaitingFor::Update,
+  InMailrulesWaitingFor::Unreachable,
+  InMailrulesWaitingFor::Confirmation,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesWaitingFor(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesWaitingFor {
+  pub const Update: Self = Self(0);
+  pub const Unreachable: Self = Self(1);
+  pub const Confirmation: Self = Self(2);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Update,
+    Self::Unreachable,
+    Self::Confirmation,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Update => Some("Update"),
+      Self::Unreachable => Some("Unreachable"),
+      Self::Confirmation => Some("Confirmation"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesWaitingFor {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesWaitingFor {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesWaitingFor {
+    type Output = InMailrulesWaitingFor;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesWaitingFor {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesWaitingFor {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesWaitingFor {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_SOURCE: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_SOURCE: u8 = 1;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_SOURCE: [InMailrulesSource; 2] = [
+  InMailrulesSource::Gmail,
+  InMailrulesSource::AppleMail,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesSource(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesSource {
+  pub const Gmail: Self = Self(0);
+  pub const AppleMail: Self = Self(1);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 1;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Gmail,
+    Self::AppleMail,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Gmail => Some("Gmail"),
+      Self::AppleMail => Some("AppleMail"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesSource {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesSource {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesSource {
+    type Output = InMailrulesSource;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesSource {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesSource {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesSource {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_STATUS_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_STATUS_VARIANT: u8 = 13;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_STATUS_VARIANT: [InMailrulesStatusVariant; 14] = [
+  InMailrulesStatusVariant::Ok,
+  InMailrulesStatusVariant::Pending,
+  InMailrulesStatusVariant::Starting,
+  InMailrulesStatusVariant::Unknown,
+  InMailrulesStatusVariant::MailClosed,
+  InMailrulesStatusVariant::SignInNeeded,
+  InMailrulesStatusVariant::LimitReached,
+  InMailrulesStatusVariant::Unreachable,
+  InMailrulesStatusVariant::NotAnswering,
+  InMailrulesStatusVariant::Missed,
+  InMailrulesStatusVariant::FonsoElsewhere,
+  InMailrulesStatusVariant::PermissionMissing,
+  InMailrulesStatusVariant::TooOld,
+  InMailrulesStatusVariant::ClockWrong,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesStatusVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesStatusVariant {
+  pub const Ok: Self = Self(0);
+  pub const Pending: Self = Self(1);
+  pub const Starting: Self = Self(2);
+  pub const Unknown: Self = Self(3);
+  pub const MailClosed: Self = Self(4);
+  pub const SignInNeeded: Self = Self(5);
+  pub const LimitReached: Self = Self(6);
+  pub const Unreachable: Self = Self(7);
+  pub const NotAnswering: Self = Self(8);
+  pub const Missed: Self = Self(9);
+  pub const FonsoElsewhere: Self = Self(10);
+  pub const PermissionMissing: Self = Self(11);
+  pub const TooOld: Self = Self(12);
+  pub const ClockWrong: Self = Self(13);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 13;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Ok,
+    Self::Pending,
+    Self::Starting,
+    Self::Unknown,
+    Self::MailClosed,
+    Self::SignInNeeded,
+    Self::LimitReached,
+    Self::Unreachable,
+    Self::NotAnswering,
+    Self::Missed,
+    Self::FonsoElsewhere,
+    Self::PermissionMissing,
+    Self::TooOld,
+    Self::ClockWrong,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Ok => Some("Ok"),
+      Self::Pending => Some("Pending"),
+      Self::Starting => Some("Starting"),
+      Self::Unknown => Some("Unknown"),
+      Self::MailClosed => Some("MailClosed"),
+      Self::SignInNeeded => Some("SignInNeeded"),
+      Self::LimitReached => Some("LimitReached"),
+      Self::Unreachable => Some("Unreachable"),
+      Self::NotAnswering => Some("NotAnswering"),
+      Self::Missed => Some("Missed"),
+      Self::FonsoElsewhere => Some("FonsoElsewhere"),
+      Self::PermissionMissing => Some("PermissionMissing"),
+      Self::TooOld => Some("TooOld"),
+      Self::ClockWrong => Some("ClockWrong"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesStatusVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesStatusVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesStatusVariant {
+    type Output = InMailrulesStatusVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesStatusVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesStatusVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesStatusVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_SIGN_IN_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_SIGN_IN_VARIANT: u8 = 1;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_SIGN_IN_VARIANT: [InMailrulesSignInVariant; 2] = [
+  InMailrulesSignInVariant::Again,
+  InMailrulesSignInVariant::Removed,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesSignInVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesSignInVariant {
+  pub const Again: Self = Self(0);
+  pub const Removed: Self = Self(1);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 1;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Again,
+    Self::Removed,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Again => Some("Again"),
+      Self::Removed => Some("Removed"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesSignInVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesSignInVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesSignInVariant {
+    type Output = InMailrulesSignInVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesSignInVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesSignInVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesSignInVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_PERMISSION_STATE: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_PERMISSION_STATE: u8 = 1;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_PERMISSION_STATE: [InMailrulesPermissionState; 2] = [
+  InMailrulesPermissionState::NotRequested,
+  InMailrulesPermissionState::Denied,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesPermissionState(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesPermissionState {
+  pub const NotRequested: Self = Self(0);
+  pub const Denied: Self = Self(1);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 1;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::NotRequested,
+    Self::Denied,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::NotRequested => Some("NotRequested"),
+      Self::Denied => Some("Denied"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesPermissionState {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesPermissionState {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesPermissionState {
+    type Output = InMailrulesPermissionState;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesPermissionState {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesPermissionState {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesPermissionState {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_PRESS: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_PRESS: u8 = 16;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_PRESS: [InMailrulesPress; 17] = [
+  InMailrulesPress::AssignAddress,
+  InMailrulesPress::Open,
+  InMailrulesPress::Assign,
+  InMailrulesPress::LimitAndAssign,
+  InMailrulesPress::Move,
+  InMailrulesPress::Save,
+  InMailrulesPress::AskUnassign,
+  InMailrulesPress::Unassign,
+  InMailrulesPress::Cancel,
+  InMailrulesPress::SignIn,
+  InMailrulesPress::ConnectGmail,
+  InMailrulesPress::OpenGmail,
+  InMailrulesPress::Checked,
+  InMailrulesPress::ConnectAccount,
+  InMailrulesPress::WhatCounts,
+  InMailrulesPress::CheckAgain,
+  InMailrulesPress::TryAgain,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesPress(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesPress {
+  pub const AssignAddress: Self = Self(0);
+  pub const Open: Self = Self(1);
+  pub const Assign: Self = Self(2);
+  pub const LimitAndAssign: Self = Self(3);
+  pub const Move: Self = Self(4);
+  pub const Save: Self = Self(5);
+  pub const AskUnassign: Self = Self(6);
+  pub const Unassign: Self = Self(7);
+  pub const Cancel: Self = Self(8);
+  pub const SignIn: Self = Self(9);
+  pub const ConnectGmail: Self = Self(10);
+  pub const OpenGmail: Self = Self(11);
+  pub const Checked: Self = Self(12);
+  pub const ConnectAccount: Self = Self(13);
+  pub const WhatCounts: Self = Self(14);
+  pub const CheckAgain: Self = Self(15);
+  pub const TryAgain: Self = Self(16);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 16;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::AssignAddress,
+    Self::Open,
+    Self::Assign,
+    Self::LimitAndAssign,
+    Self::Move,
+    Self::Save,
+    Self::AskUnassign,
+    Self::Unassign,
+    Self::Cancel,
+    Self::SignIn,
+    Self::ConnectGmail,
+    Self::OpenGmail,
+    Self::Checked,
+    Self::ConnectAccount,
+    Self::WhatCounts,
+    Self::CheckAgain,
+    Self::TryAgain,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::AssignAddress => Some("AssignAddress"),
+      Self::Open => Some("Open"),
+      Self::Assign => Some("Assign"),
+      Self::LimitAndAssign => Some("LimitAndAssign"),
+      Self::Move => Some("Move"),
+      Self::Save => Some("Save"),
+      Self::AskUnassign => Some("AskUnassign"),
+      Self::Unassign => Some("Unassign"),
+      Self::Cancel => Some("Cancel"),
+      Self::SignIn => Some("SignIn"),
+      Self::ConnectGmail => Some("ConnectGmail"),
+      Self::OpenGmail => Some("OpenGmail"),
+      Self::Checked => Some("Checked"),
+      Self::ConnectAccount => Some("ConnectAccount"),
+      Self::WhatCounts => Some("WhatCounts"),
+      Self::CheckAgain => Some("CheckAgain"),
+      Self::TryAgain => Some("TryAgain"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesPress {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesPress {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesPress {
+    type Output = InMailrulesPress;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesPress {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesPress {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesPress {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_NOTE_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_NOTE_VARIANT: u8 = 6;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_NOTE_VARIANT: [InMailrulesNoteVariant; 7] = [
+  InMailrulesNoteVariant::Changing,
+  InMailrulesNoteVariant::Uncertain,
+  InMailrulesNoteVariant::ResultUnknown,
+  InMailrulesNoteVariant::Refused,
+  InMailrulesNoteVariant::Conflict,
+  InMailrulesNoteVariant::WhyNot,
+  InMailrulesNoteVariant::NotCheckedSince,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesNoteVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesNoteVariant {
+  pub const Changing: Self = Self(0);
+  pub const Uncertain: Self = Self(1);
+  pub const ResultUnknown: Self = Self(2);
+  pub const Refused: Self = Self(3);
+  pub const Conflict: Self = Self(4);
+  pub const WhyNot: Self = Self(5);
+  pub const NotCheckedSince: Self = Self(6);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 6;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Changing,
+    Self::Uncertain,
+    Self::ResultUnknown,
+    Self::Refused,
+    Self::Conflict,
+    Self::WhyNot,
+    Self::NotCheckedSince,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Changing => Some("Changing"),
+      Self::Uncertain => Some("Uncertain"),
+      Self::ResultUnknown => Some("ResultUnknown"),
+      Self::Refused => Some("Refused"),
+      Self::Conflict => Some("Conflict"),
+      Self::WhyNot => Some("WhyNot"),
+      Self::NotCheckedSince => Some("NotCheckedSince"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesNoteVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesNoteVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesNoteVariant {
+    type Output = InMailrulesNoteVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesNoteVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesNoteVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesNoteVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_REFUSAL_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_REFUSAL_VARIANT: u8 = 10;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_REFUSAL_VARIANT: [InMailrulesRefusalVariant; 11] = [
+  InMailrulesRefusalVariant::AddressTaken,
+  InMailrulesRefusalVariant::Changed,
+  InMailrulesRefusalVariant::Expired,
+  InMailrulesRefusalVariant::NotVerified,
+  InMailrulesRefusalVariant::TooMany,
+  InMailrulesRefusalVariant::NotAnAddress,
+  InMailrulesRefusalVariant::SubjectTooLong,
+  InMailrulesRefusalVariant::Unreachable,
+  InMailrulesRefusalVariant::CantReachOthers,
+  InMailrulesRefusalVariant::TooOld,
+  InMailrulesRefusalVariant::Other,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesRefusalVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesRefusalVariant {
+  pub const AddressTaken: Self = Self(0);
+  pub const Changed: Self = Self(1);
+  pub const Expired: Self = Self(2);
+  pub const NotVerified: Self = Self(3);
+  pub const TooMany: Self = Self(4);
+  pub const NotAnAddress: Self = Self(5);
+  pub const SubjectTooLong: Self = Self(6);
+  pub const Unreachable: Self = Self(7);
+  pub const CantReachOthers: Self = Self(8);
+  pub const TooOld: Self = Self(9);
+  pub const Other: Self = Self(10);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 10;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::AddressTaken,
+    Self::Changed,
+    Self::Expired,
+    Self::NotVerified,
+    Self::TooMany,
+    Self::NotAnAddress,
+    Self::SubjectTooLong,
+    Self::Unreachable,
+    Self::CantReachOthers,
+    Self::TooOld,
+    Self::Other,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::AddressTaken => Some("AddressTaken"),
+      Self::Changed => Some("Changed"),
+      Self::Expired => Some("Expired"),
+      Self::NotVerified => Some("NotVerified"),
+      Self::TooMany => Some("TooMany"),
+      Self::NotAnAddress => Some("NotAnAddress"),
+      Self::SubjectTooLong => Some("SubjectTooLong"),
+      Self::Unreachable => Some("Unreachable"),
+      Self::CantReachOthers => Some("CantReachOthers"),
+      Self::TooOld => Some("TooOld"),
+      Self::Other => Some("Other"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesRefusalVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesRefusalVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesRefusalVariant {
+    type Output = InMailrulesRefusalVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesRefusalVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesRefusalVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesRefusalVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_CONFLICT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_CONFLICT: u8 = 2;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_CONFLICT: [InMailrulesConflict; 3] = [
+  InMailrulesConflict::AddressChanged,
+  InMailrulesConflict::AssignmentChanged,
+  InMailrulesConflict::Ended,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesConflict(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesConflict {
+  pub const AddressChanged: Self = Self(0);
+  pub const AssignmentChanged: Self = Self(1);
+  pub const Ended: Self = Self(2);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::AddressChanged,
+    Self::AssignmentChanged,
+    Self::Ended,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::AddressChanged => Some("AddressChanged"),
+      Self::AssignmentChanged => Some("AssignmentChanged"),
+      Self::Ended => Some("Ended"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesConflict {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesConflict {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesConflict {
+    type Output = InMailrulesConflict;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesConflict {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesConflict {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesConflict {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_WHY_NOT_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_WHY_NOT_VARIANT: u8 = 5;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_WHY_NOT_VARIANT: [InMailrulesWhyNotVariant; 6] = [
+  InMailrulesWhyNotVariant::Has,
+  InMailrulesWhyNotVariant::UseGmail,
+  InMailrulesWhyNotVariant::UseHome,
+  InMailrulesWhyNotVariant::Elsewhere,
+  InMailrulesWhyNotVariant::HomeUnknown,
+  InMailrulesWhyNotVariant::Source,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesWhyNotVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesWhyNotVariant {
+  pub const Has: Self = Self(0);
+  pub const UseGmail: Self = Self(1);
+  pub const UseHome: Self = Self(2);
+  pub const Elsewhere: Self = Self(3);
+  pub const HomeUnknown: Self = Self(4);
+  pub const Source: Self = Self(5);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 5;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Has,
+    Self::UseGmail,
+    Self::UseHome,
+    Self::Elsewhere,
+    Self::HomeUnknown,
+    Self::Source,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Has => Some("Has"),
+      Self::UseGmail => Some("UseGmail"),
+      Self::UseHome => Some("UseHome"),
+      Self::Elsewhere => Some("Elsewhere"),
+      Self::HomeUnknown => Some("HomeUnknown"),
+      Self::Source => Some("Source"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesWhyNotVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesWhyNotVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesWhyNotVariant {
+    type Output = InMailrulesWhyNotVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesWhyNotVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesWhyNotVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesWhyNotVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_AVAILABILITY_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_AVAILABILITY_VARIANT: u8 = 8;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_AVAILABILITY_VARIANT: [InMailrulesAvailabilityVariant; 9] = [
+  InMailrulesAvailabilityVariant::Available,
+  InMailrulesAvailabilityVariant::UseGmail,
+  InMailrulesAvailabilityVariant::Twice,
+  InMailrulesAvailabilityVariant::MailClosed,
+  InMailrulesAvailabilityVariant::NotReadable,
+  InMailrulesAvailabilityVariant::Unreachable,
+  InMailrulesAvailabilityVariant::TooOld,
+  InMailrulesAvailabilityVariant::NotYet,
+  InMailrulesAvailabilityVariant::Unknown,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesAvailabilityVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesAvailabilityVariant {
+  pub const Available: Self = Self(0);
+  pub const UseGmail: Self = Self(1);
+  pub const Twice: Self = Self(2);
+  pub const MailClosed: Self = Self(3);
+  pub const NotReadable: Self = Self(4);
+  pub const Unreachable: Self = Self(5);
+  pub const TooOld: Self = Self(6);
+  pub const NotYet: Self = Self(7);
+  pub const Unknown: Self = Self(8);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 8;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Available,
+    Self::UseGmail,
+    Self::Twice,
+    Self::MailClosed,
+    Self::NotReadable,
+    Self::Unreachable,
+    Self::TooOld,
+    Self::NotYet,
+    Self::Unknown,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Available => Some("Available"),
+      Self::UseGmail => Some("UseGmail"),
+      Self::Twice => Some("Twice"),
+      Self::MailClosed => Some("MailClosed"),
+      Self::NotReadable => Some("NotReadable"),
+      Self::Unreachable => Some("Unreachable"),
+      Self::TooOld => Some("TooOld"),
+      Self::NotYet => Some("NotYet"),
+      Self::Unknown => Some("Unknown"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesAvailabilityVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesAvailabilityVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesAvailabilityVariant {
+    type Output = InMailrulesAvailabilityVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesAvailabilityVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesAvailabilityVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesAvailabilityVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_APPROVALWORDS_DEVICE: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_APPROVALWORDS_DEVICE: u8 = 3;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_APPROVALWORDS_DEVICE: [InApprovalwordsDevice; 4] = [
+  InApprovalwordsDevice::AndroidPhone,
+  InApprovalwordsDevice::IPhone,
+  InApprovalwordsDevice::IPad,
+  InApprovalwordsDevice::Computer,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InApprovalwordsDevice(pub u8);
+#[allow(non_upper_case_globals)]
+impl InApprovalwordsDevice {
+  pub const AndroidPhone: Self = Self(0);
+  pub const IPhone: Self = Self(1);
+  pub const IPad: Self = Self(2);
+  pub const Computer: Self = Self(3);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 3;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::AndroidPhone,
+    Self::IPhone,
+    Self::IPad,
+    Self::Computer,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::AndroidPhone => Some("AndroidPhone"),
+      Self::IPhone => Some("IPhone"),
+      Self::IPad => Some("IPad"),
+      Self::Computer => Some("Computer"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InApprovalwordsDevice {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InApprovalwordsDevice {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InApprovalwordsDevice {
+    type Output = InApprovalwordsDevice;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InApprovalwordsDevice {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InApprovalwordsDevice {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InApprovalwordsDevice {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_ISSUE_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_ISSUE_VARIANT: u8 = 1;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_ISSUE_VARIANT: [InMailrulesIssueVariant; 2] = [
+  InMailrulesIssueVariant::Invalid,
+  InMailrulesIssueVariant::Refused,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesIssueVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesIssueVariant {
+  pub const Invalid: Self = Self(0);
+  pub const Refused: Self = Self(1);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 1;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Invalid,
+    Self::Refused,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Invalid => Some("Invalid"),
+      Self::Refused => Some("Refused"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesIssueVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesIssueVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesIssueVariant {
+    type Output = InMailrulesIssueVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesIssueVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesIssueVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesIssueVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_INVALID_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_INVALID_VARIANT: u8 = 2;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_INVALID_VARIANT: [InMailrulesInvalidVariant; 3] = [
+  InMailrulesInvalidVariant::From,
+  InMailrulesInvalidVariant::TooMany,
+  InMailrulesInvalidVariant::SubjectTooLong,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesInvalidVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesInvalidVariant {
+  pub const From: Self = Self(0);
+  pub const TooMany: Self = Self(1);
+  pub const SubjectTooLong: Self = Self(2);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::From,
+    Self::TooMany,
+    Self::SubjectTooLong,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::From => Some("From"),
+      Self::TooMany => Some("TooMany"),
+      Self::SubjectTooLong => Some("SubjectTooLong"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesInvalidVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesInvalidVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesInvalidVariant {
+    type Output = InMailrulesInvalidVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesInvalidVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesInvalidVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesInvalidVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_FIELD: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_FIELD: u8 = 1;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_FIELD: [InMailrulesField; 2] = [
+  InMailrulesField::From,
+  InMailrulesField::Subject,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesField(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesField {
+  pub const From: Self = Self(0);
+  pub const Subject: Self = Self(1);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 1;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::From,
+    Self::Subject,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::From => Some("From"),
+      Self::Subject => Some("Subject"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesField {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesField {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesField {
+    type Output = InMailrulesField;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesField {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesField {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesField {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_PAGE_WORDS_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_PAGE_WORDS_VARIANT: u8 = 3;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_PAGE_WORDS_VARIANT: [InMailrulesPageWordsVariant; 4] = [
+  InMailrulesPageWordsVariant::List,
+  InMailrulesPageWordsVariant::Pick,
+  InMailrulesPageWordsVariant::Rule,
+  InMailrulesPageWordsVariant::Unassign,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesPageWordsVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesPageWordsVariant {
+  pub const List: Self = Self(0);
+  pub const Pick: Self = Self(1);
+  pub const Rule: Self = Self(2);
+  pub const Unassign: Self = Self(3);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 3;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::List,
+    Self::Pick,
+    Self::Rule,
+    Self::Unassign,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::List => Some("List"),
+      Self::Pick => Some("Pick"),
+      Self::Rule => Some("Rule"),
+      Self::Unassign => Some("Unassign"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesPageWordsVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesPageWordsVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesPageWordsVariant {
+    type Output = InMailrulesPageWordsVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesPageWordsVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesPageWordsVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesPageWordsVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAILRULES_TONE: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAILRULES_TONE: u8 = 2;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAILRULES_TONE: [InMailrulesTone; 3] = [
+  InMailrulesTone::Quiet,
+  InMailrulesTone::Warning,
+  InMailrulesTone::Stopped,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailrulesTone(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailrulesTone {
+  pub const Quiet: Self = Self(0);
+  pub const Warning: Self = Self(1);
+  pub const Stopped: Self = Self(2);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Quiet,
+    Self::Warning,
+    Self::Stopped,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Quiet => Some("Quiet"),
+      Self::Warning => Some("Warning"),
+      Self::Stopped => Some("Stopped"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailrulesTone {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailrulesTone {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailrulesTone {
+    type Output = InMailrulesTone;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailrulesTone {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailrulesTone {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailrulesTone {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAIL_SIDE_EFFECT_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAIL_SIDE_EFFECT_VARIANT: u8 = 2;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAIL_SIDE_EFFECT_VARIANT: [InMailSideEffectVariant; 3] = [
+  InMailSideEffectVariant::Help,
+  InMailSideEffectVariant::Gmail,
+  InMailSideEffectVariant::SignIns,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailSideEffectVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailSideEffectVariant {
+  pub const Help: Self = Self(0);
+  pub const Gmail: Self = Self(1);
+  pub const SignIns: Self = Self(2);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 2;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Help,
+    Self::Gmail,
+    Self::SignIns,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Help => Some("Help"),
+      Self::Gmail => Some("Gmail"),
+      Self::SignIns => Some("SignIns"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailSideEffectVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailSideEffectVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailSideEffectVariant {
+    type Output = InMailSideEffectVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailSideEffectVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailSideEffectVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailSideEffectVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_FEATURES_OPEN_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_FEATURES_OPEN_VARIANT: u8 = 31;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_FEATURES_OPEN_VARIANT: [InFeaturesOpenVariant; 32] = [
   InFeaturesOpenVariant::Programs,
   InFeaturesOpenVariant::Run,
   InFeaturesOpenVariant::Budgets,
@@ -90775,6 +92739,7 @@ pub const ENUM_VALUES_IN_FEATURES_OPEN_VARIANT: [InFeaturesOpenVariant; 31] = [
   InFeaturesOpenVariant::Worker,
   InFeaturesOpenVariant::Restore,
   InFeaturesOpenVariant::ComputerDevices,
+  InFeaturesOpenVariant::Mail,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -90813,9 +92778,10 @@ impl InFeaturesOpenVariant {
   pub const Worker: Self = Self(28);
   pub const Restore: Self = Self(29);
   pub const ComputerDevices: Self = Self(30);
+  pub const Mail: Self = Self(31);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 30;
+  pub const ENUM_MAX: u8 = 31;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Programs,
     Self::Run,
@@ -90848,6 +92814,7 @@ impl InFeaturesOpenVariant {
     Self::Worker,
     Self::Restore,
     Self::ComputerDevices,
+    Self::Mail,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -90883,6 +92850,7 @@ impl InFeaturesOpenVariant {
       Self::Worker => Some("Worker"),
       Self::Restore => Some("Restore"),
       Self::ComputerDevices => Some("ComputerDevices"),
+      Self::Mail => Some("Mail"),
       _ => None,
     }
   }
@@ -91727,6 +93695,91 @@ impl<'a> flatbuffers::Verifiable for InMembersOpenVariant {
 }
 
 impl flatbuffers::SimpleToVerifyInSlice for InMembersOpenVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_FEATURES_MAIL_PLACE: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_FEATURES_MAIL_PLACE: u8 = 1;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_FEATURES_MAIL_PLACE: [InFeaturesMailPlace; 2] = [
+  InFeaturesMailPlace::Row,
+  InFeaturesMailPlace::Page,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InFeaturesMailPlace(pub u8);
+#[allow(non_upper_case_globals)]
+impl InFeaturesMailPlace {
+  pub const Row: Self = Self(0);
+  pub const Page: Self = Self(1);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 1;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Row,
+    Self::Page,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Row => Some("Row"),
+      Self::Page => Some("Page"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InFeaturesMailPlace {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InFeaturesMailPlace {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InFeaturesMailPlace {
+    type Output = InFeaturesMailPlace;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InFeaturesMailPlace {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InFeaturesMailPlace {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InFeaturesMailPlace {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_DOES_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -97482,10 +99535,10 @@ impl flatbuffers::SimpleToVerifyInSlice for OnFeatureVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_FEATURES_INPUT_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_FEATURES_INPUT_VARIANT: u8 = 30;
+pub const ENUM_MAX_IN_FEATURES_INPUT_VARIANT: u8 = 31;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_FEATURES_INPUT_VARIANT: [InFeaturesInputVariant; 31] = [
+pub const ENUM_VALUES_IN_FEATURES_INPUT_VARIANT: [InFeaturesInputVariant; 32] = [
   InFeaturesInputVariant::Programs,
   InFeaturesInputVariant::Run,
   InFeaturesInputVariant::Budgets,
@@ -97517,6 +99570,7 @@ pub const ENUM_VALUES_IN_FEATURES_INPUT_VARIANT: [InFeaturesInputVariant; 31] = 
   InFeaturesInputVariant::Worker,
   InFeaturesInputVariant::Restore,
   InFeaturesInputVariant::ComputerDevices,
+  InFeaturesInputVariant::Mail,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -97555,9 +99609,10 @@ impl InFeaturesInputVariant {
   pub const Worker: Self = Self(28);
   pub const Restore: Self = Self(29);
   pub const ComputerDevices: Self = Self(30);
+  pub const Mail: Self = Self(31);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 30;
+  pub const ENUM_MAX: u8 = 31;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Programs,
     Self::Run,
@@ -97590,6 +99645,7 @@ impl InFeaturesInputVariant {
     Self::Worker,
     Self::Restore,
     Self::ComputerDevices,
+    Self::Mail,
   ];
   /// Returns the variant's name or "" if unknown.
   pub fn variant_name(self) -> Option<&'static str> {
@@ -97625,6 +99681,7 @@ impl InFeaturesInputVariant {
       Self::Worker => Some("Worker"),
       Self::Restore => Some("Restore"),
       Self::ComputerDevices => Some("ComputerDevices"),
+      Self::Mail => Some("Mail"),
       _ => None,
     }
   }
@@ -97970,11 +100027,12 @@ impl flatbuffers::SimpleToVerifyInSlice for InFeaturesOnBudgetsVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_FEATURES_ON_SIGN_INS_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_FEATURES_ON_SIGN_INS_VARIANT: u8 = 11;
+pub const ENUM_MAX_IN_FEATURES_ON_SIGN_INS_VARIANT: u8 = 12;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_FEATURES_ON_SIGN_INS_VARIANT: [InFeaturesOnSignInsVariant; 12] = [
+pub const ENUM_VALUES_IN_FEATURES_ON_SIGN_INS_VARIANT: [InFeaturesOnSignInsVariant; 13] = [
   InFeaturesOnSignInsVariant::Read,
+  InFeaturesOnSignInsVariant::RetryVault,
   InFeaturesOnSignInsVariant::Search,
   InFeaturesOnSignInsVariant::Goes,
   InFeaturesOnSignInsVariant::Does,
@@ -97994,22 +100052,24 @@ pub struct InFeaturesOnSignInsVariant(pub u8);
 #[allow(non_upper_case_globals)]
 impl InFeaturesOnSignInsVariant {
   pub const Read: Self = Self(0);
-  pub const Search: Self = Self(1);
-  pub const Goes: Self = Self(2);
-  pub const Does: Self = Self(3);
-  pub const OpenPlans: Self = Self(4);
-  pub const OpenCost: Self = Self(5);
-  pub const OpenVersions: Self = Self(6);
-  pub const CloseSheet: Self = Self(7);
-  pub const ChoosePlan: Self = Self(8);
-  pub const ChooseCost: Self = Self(9);
-  pub const ChooseVersion: Self = Self(10);
-  pub const OpenService: Self = Self(11);
+  pub const RetryVault: Self = Self(1);
+  pub const Search: Self = Self(2);
+  pub const Goes: Self = Self(3);
+  pub const Does: Self = Self(4);
+  pub const OpenPlans: Self = Self(5);
+  pub const OpenCost: Self = Self(6);
+  pub const OpenVersions: Self = Self(7);
+  pub const CloseSheet: Self = Self(8);
+  pub const ChoosePlan: Self = Self(9);
+  pub const ChooseCost: Self = Self(10);
+  pub const ChooseVersion: Self = Self(11);
+  pub const OpenService: Self = Self(12);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 11;
+  pub const ENUM_MAX: u8 = 12;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Read,
+    Self::RetryVault,
     Self::Search,
     Self::Goes,
     Self::Does,
@@ -98026,6 +100086,7 @@ impl InFeaturesOnSignInsVariant {
   pub fn variant_name(self) -> Option<&'static str> {
     match self {
       Self::Read => Some("Read"),
+      Self::RetryVault => Some("RetryVault"),
       Self::Search => Some("Search"),
       Self::Goes => Some("Goes"),
       Self::Does => Some("Does"),
@@ -98095,11 +100156,12 @@ impl flatbuffers::SimpleToVerifyInSlice for InFeaturesOnSignInsVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_FEATURES_ON_SECRETS_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_FEATURES_ON_SECRETS_VARIANT: u8 = 23;
+pub const ENUM_MAX_IN_FEATURES_ON_SECRETS_VARIANT: u8 = 24;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_FEATURES_ON_SECRETS_VARIANT: [InFeaturesOnSecretsVariant; 24] = [
+pub const ENUM_VALUES_IN_FEATURES_ON_SECRETS_VARIANT: [InFeaturesOnSecretsVariant; 25] = [
   InFeaturesOnSecretsVariant::Read,
+  InFeaturesOnSecretsVariant::RetryVault,
   InFeaturesOnSecretsVariant::Search,
   InFeaturesOnSecretsVariant::PutAway,
   InFeaturesOnSecretsVariant::Revoke,
@@ -98131,34 +100193,36 @@ pub struct InFeaturesOnSecretsVariant(pub u8);
 #[allow(non_upper_case_globals)]
 impl InFeaturesOnSecretsVariant {
   pub const Read: Self = Self(0);
-  pub const Search: Self = Self(1);
-  pub const PutAway: Self = Self(2);
-  pub const Revoke: Self = Self(3);
-  pub const RevokeReported: Self = Self(4);
-  pub const Delete: Self = Self(5);
-  pub const DeleteElsewhere: Self = Self(6);
-  pub const Keep: Self = Self(7);
-  pub const KeepOn: Self = Self(8);
-  pub const Pick: Self = Self(9);
-  pub const KeepPicked: Self = Self(10);
-  pub const Share: Self = Self(11);
-  pub const Edit: Self = Self(12);
-  pub const OnEdit: Self = Self(13);
-  pub const Add: Self = Self(14);
-  pub const Confirm: Self = Self(15);
-  pub const Dismiss: Self = Self(16);
-  pub const Edits: Self = Self(17);
-  pub const Types: Self = Self(18);
-  pub const Save: Self = Self(19);
-  pub const TryAgain: Self = Self(20);
-  pub const StartOver: Self = Self(21);
-  pub const AskAgain: Self = Self(22);
-  pub const GetKey: Self = Self(23);
+  pub const RetryVault: Self = Self(1);
+  pub const Search: Self = Self(2);
+  pub const PutAway: Self = Self(3);
+  pub const Revoke: Self = Self(4);
+  pub const RevokeReported: Self = Self(5);
+  pub const Delete: Self = Self(6);
+  pub const DeleteElsewhere: Self = Self(7);
+  pub const Keep: Self = Self(8);
+  pub const KeepOn: Self = Self(9);
+  pub const Pick: Self = Self(10);
+  pub const KeepPicked: Self = Self(11);
+  pub const Share: Self = Self(12);
+  pub const Edit: Self = Self(13);
+  pub const OnEdit: Self = Self(14);
+  pub const Add: Self = Self(15);
+  pub const Confirm: Self = Self(16);
+  pub const Dismiss: Self = Self(17);
+  pub const Edits: Self = Self(18);
+  pub const Types: Self = Self(19);
+  pub const Save: Self = Self(20);
+  pub const TryAgain: Self = Self(21);
+  pub const StartOver: Self = Self(22);
+  pub const AskAgain: Self = Self(23);
+  pub const GetKey: Self = Self(24);
 
   pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 23;
+  pub const ENUM_MAX: u8 = 24;
   pub const ENUM_VALUES: &'static [Self] = &[
     Self::Read,
+    Self::RetryVault,
     Self::Search,
     Self::PutAway,
     Self::Revoke,
@@ -98187,6 +100251,7 @@ impl InFeaturesOnSecretsVariant {
   pub fn variant_name(self) -> Option<&'static str> {
     match self {
       Self::Read => Some("Read"),
+      Self::RetryVault => Some("RetryVault"),
       Self::Search => Some("Search"),
       Self::PutAway => Some("PutAway"),
       Self::Revoke => Some("Revoke"),
@@ -101996,6 +104061,135 @@ impl<'a> flatbuffers::Verifiable for InFeaturesOnComputerDevicesVariant {
 }
 
 impl flatbuffers::SimpleToVerifyInSlice for InFeaturesOnComputerDevicesVariant {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_MAIL_ON_MAIL_VARIANT: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_MAIL_ON_MAIL_VARIANT: u8 = 12;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_MAIL_ON_MAIL_VARIANT: [InMailOnMailVariant; 13] = [
+  InMailOnMailVariant::Back,
+  InMailOnMailVariant::Pressed,
+  InMailOnMailVariant::Picked,
+  InMailOnMailVariant::Searched,
+  InMailOnMailVariant::Touching,
+  InMailOnMailVariant::AddRule,
+  InMailOnMailVariant::RemoveRule,
+  InMailOnMailVariant::TypedFrom,
+  InMailOnMailVariant::EndedFrom,
+  InMailOnMailVariant::RemoveFrom,
+  InMailOnMailVariant::TypedSubject,
+  InMailOnMailVariant::SawEnd,
+  InMailOnMailVariant::Handled,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InMailOnMailVariant(pub u8);
+#[allow(non_upper_case_globals)]
+impl InMailOnMailVariant {
+  pub const Back: Self = Self(0);
+  pub const Pressed: Self = Self(1);
+  pub const Picked: Self = Self(2);
+  pub const Searched: Self = Self(3);
+  pub const Touching: Self = Self(4);
+  pub const AddRule: Self = Self(5);
+  pub const RemoveRule: Self = Self(6);
+  pub const TypedFrom: Self = Self(7);
+  pub const EndedFrom: Self = Self(8);
+  pub const RemoveFrom: Self = Self(9);
+  pub const TypedSubject: Self = Self(10);
+  pub const SawEnd: Self = Self(11);
+  pub const Handled: Self = Self(12);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 12;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Back,
+    Self::Pressed,
+    Self::Picked,
+    Self::Searched,
+    Self::Touching,
+    Self::AddRule,
+    Self::RemoveRule,
+    Self::TypedFrom,
+    Self::EndedFrom,
+    Self::RemoveFrom,
+    Self::TypedSubject,
+    Self::SawEnd,
+    Self::Handled,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Back => Some("Back"),
+      Self::Pressed => Some("Pressed"),
+      Self::Picked => Some("Picked"),
+      Self::Searched => Some("Searched"),
+      Self::Touching => Some("Touching"),
+      Self::AddRule => Some("AddRule"),
+      Self::RemoveRule => Some("RemoveRule"),
+      Self::TypedFrom => Some("TypedFrom"),
+      Self::EndedFrom => Some("EndedFrom"),
+      Self::RemoveFrom => Some("RemoveFrom"),
+      Self::TypedSubject => Some("TypedSubject"),
+      Self::SawEnd => Some("SawEnd"),
+      Self::Handled => Some("Handled"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InMailOnMailVariant {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InMailOnMailVariant {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InMailOnMailVariant {
+    type Output = InMailOnMailVariant;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InMailOnMailVariant {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InMailOnMailVariant {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InMailOnMailVariant {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_ANSWER_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -109932,28 +112126,29 @@ impl<'a> Content<'a> {
   pub const VT_OPENED: flatbuffers::VOffsetT = 36;
   pub const VT_APPROVAL_PAGE: flatbuffers::VOffsetT = 38;
   pub const VT_WORDS: flatbuffers::VOffsetT = 40;
-  pub const VT_FACE: flatbuffers::VOffsetT = 42;
-  pub const VT_TEXT: flatbuffers::VOffsetT = 44;
-  pub const VT_COMPUTER_REFUSES_PHONE: flatbuffers::VOffsetT = 46;
-  pub const VT_NOTES_NEWS: flatbuffers::VOffsetT = 48;
-  pub const VT_VERSION_PAGE: flatbuffers::VOffsetT = 50;
-  pub const VT_DOCUMENT_NEWS: flatbuffers::VOffsetT = 52;
-  pub const VT_ACCOUNT_FACTS: flatbuffers::VOffsetT = 54;
-  pub const VT_BATCH: flatbuffers::VOffsetT = 56;
-  pub const VT_CHAT_PICTURES_ROWS: flatbuffers::VOffsetT = 58;
-  pub const VT_FACES: flatbuffers::VOffsetT = 60;
-  pub const VT_CHAT_LINKS_LINKS: flatbuffers::VOffsetT = 62;
-  pub const VT_COMMANDS_FACTS: flatbuffers::VOffsetT = 64;
-  pub const VT_STEP_NEWS: flatbuffers::VOffsetT = 66;
-  pub const VT_SEARCH_NEWS: flatbuffers::VOffsetT = 68;
-  pub const VT_PERMISSIONS_FACTS: flatbuffers::VOffsetT = 70;
-  pub const VT_SHARE_FACTS: flatbuffers::VOffsetT = 72;
-  pub const VT_FIELDS_FACTS: flatbuffers::VOffsetT = 74;
-  pub const VT_CALLS_FACTS: flatbuffers::VOffsetT = 76;
-  pub const VT_SHORTCUTS: flatbuffers::VOffsetT = 78;
-  pub const VT_RECORD_FACTS: flatbuffers::VOffsetT = 80;
-  pub const VT_STORAGE_FACTS: flatbuffers::VOffsetT = 82;
-  pub const VT_IS_OVER: flatbuffers::VOffsetT = 84;
+  pub const VT_VAULT_HOLD: flatbuffers::VOffsetT = 42;
+  pub const VT_FACE: flatbuffers::VOffsetT = 44;
+  pub const VT_TEXT: flatbuffers::VOffsetT = 46;
+  pub const VT_COMPUTER_REFUSES_PHONE: flatbuffers::VOffsetT = 48;
+  pub const VT_NOTES_NEWS: flatbuffers::VOffsetT = 50;
+  pub const VT_VERSION_PAGE: flatbuffers::VOffsetT = 52;
+  pub const VT_DOCUMENT_NEWS: flatbuffers::VOffsetT = 54;
+  pub const VT_ACCOUNT_FACTS: flatbuffers::VOffsetT = 56;
+  pub const VT_BATCH: flatbuffers::VOffsetT = 58;
+  pub const VT_CHAT_PICTURES_ROWS: flatbuffers::VOffsetT = 60;
+  pub const VT_FACES: flatbuffers::VOffsetT = 62;
+  pub const VT_CHAT_LINKS_LINKS: flatbuffers::VOffsetT = 64;
+  pub const VT_COMMANDS_FACTS: flatbuffers::VOffsetT = 66;
+  pub const VT_STEP_NEWS: flatbuffers::VOffsetT = 68;
+  pub const VT_SEARCH_NEWS: flatbuffers::VOffsetT = 70;
+  pub const VT_PERMISSIONS_FACTS: flatbuffers::VOffsetT = 72;
+  pub const VT_SHARE_FACTS: flatbuffers::VOffsetT = 74;
+  pub const VT_FIELDS_FACTS: flatbuffers::VOffsetT = 76;
+  pub const VT_CALLS_FACTS: flatbuffers::VOffsetT = 78;
+  pub const VT_SHORTCUTS: flatbuffers::VOffsetT = 80;
+  pub const VT_RECORD_FACTS: flatbuffers::VOffsetT = 82;
+  pub const VT_STORAGE_FACTS: flatbuffers::VOffsetT = 84;
+  pub const VT_IS_OVER: flatbuffers::VOffsetT = 86;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -109986,6 +112181,7 @@ impl<'a> Content<'a> {
     if let Some(x) = args.notes_news { builder.add_notes_news(x); }
     if let Some(x) = args.text { builder.add_text(x); }
     if let Some(x) = args.face { builder.add_face(x); }
+    if let Some(x) = args.vault_hold { builder.add_vault_hold(x); }
     if let Some(x) = args.words { builder.add_words(x); }
     if let Some(x) = args.approval_page { builder.add_approval_page(x); }
     if let Some(x) = args.opened { builder.add_opened(x); }
@@ -110142,6 +112338,13 @@ impl<'a> Content<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalwordsShown>>(Content::VT_WORDS, None)}
+  }
+  #[inline]
+  pub fn vault_hold(&self) -> Option<InApprovalwordsVaultHoldWords<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalwordsVaultHoldWords>>(Content::VT_VAULT_HOLD, None)}
   }
   #[inline]
   pub fn face(&self) -> Option<Face<'a>> {
@@ -110325,6 +112528,7 @@ impl flatbuffers::Verifiable for Content<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<ApprovalKey>>("opened", Self::VT_OPENED, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalPage>>("approval_page", Self::VT_APPROVAL_PAGE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalwordsShown>>("words", Self::VT_WORDS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalwordsVaultHoldWords>>("vault_hold", Self::VT_VAULT_HOLD, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<Face>>("face", Self::VT_FACE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InApprovalOpenedText>>("text", Self::VT_TEXT, false)?
      .visit_field::<bool>("computer_refuses_phone", Self::VT_COMPUTER_REFUSES_PHONE, false)?
@@ -110371,6 +112575,7 @@ pub struct ContentArgs<'a> {
     pub opened: Option<flatbuffers::WIPOffset<ApprovalKey<'a>>>,
     pub approval_page: Option<flatbuffers::WIPOffset<InApprovalPage<'a>>>,
     pub words: Option<flatbuffers::WIPOffset<InApprovalwordsShown<'a>>>,
+    pub vault_hold: Option<flatbuffers::WIPOffset<InApprovalwordsVaultHoldWords<'a>>>,
     pub face: Option<flatbuffers::WIPOffset<Face<'a>>>,
     pub text: Option<flatbuffers::WIPOffset<InApprovalOpenedText<'a>>>,
     pub computer_refuses_phone: bool,
@@ -110417,6 +112622,7 @@ impl<'a> Default for ContentArgs<'a> {
       opened: None,
       approval_page: None,
       words: None,
+      vault_hold: None,
       face: None,
       text: None,
       computer_refuses_phone: false,
@@ -110523,6 +112729,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> ContentBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_words(&mut self, words: flatbuffers::WIPOffset<InApprovalwordsShown<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalwordsShown>>(Content::VT_WORDS, words);
+  }
+  #[inline]
+  pub fn add_vault_hold(&mut self, vault_hold: flatbuffers::WIPOffset<InApprovalwordsVaultHoldWords<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalwordsVaultHoldWords>>(Content::VT_VAULT_HOLD, vault_hold);
   }
   #[inline]
   pub fn add_face(&mut self, face: flatbuffers::WIPOffset<Face<'b >>) {
@@ -110649,6 +112859,7 @@ impl core::fmt::Debug for Content<'_> {
       ds.field("opened", &self.opened());
       ds.field("approval_page", &self.approval_page());
       ds.field("words", &self.words());
+      ds.field("vault_hold", &self.vault_hold());
       ds.field("face", &self.face());
       ds.field("text", &self.text());
       ds.field("computer_refuses_phone", &self.computer_refuses_phone());
@@ -110693,28 +112904,29 @@ impl<'a> AppFacts<'a> {
   pub const VT_STAGE: flatbuffers::VOffsetT = 4;
   pub const VT_COMPUTERS: flatbuffers::VOffsetT = 6;
   pub const VT_LACKS: flatbuffers::VOffsetT = 8;
-  pub const VT_STORAGE_FULL: flatbuffers::VOffsetT = 10;
-  pub const VT_LOST: flatbuffers::VOffsetT = 12;
-  pub const VT_JOINING: flatbuffers::VOffsetT = 14;
-  pub const VT_OWN_DEVICE: flatbuffers::VOffsetT = 16;
-  pub const VT_OWN_NAME: flatbuffers::VOffsetT = 18;
-  pub const VT_ACCOUNT_ADDRESS: flatbuffers::VOffsetT = 20;
-  pub const VT_ACCOUNT_COMPUTERS: flatbuffers::VOffsetT = 22;
-  pub const VT_UNFINISHED: flatbuffers::VOffsetT = 24;
-  pub const VT_OFFER: flatbuffers::VOffsetT = 26;
-  pub const VT_OFFERS_DEMO: flatbuffers::VOffsetT = 28;
-  pub const VT_LEAVING: flatbuffers::VOffsetT = 30;
-  pub const VT_REMOVAL: flatbuffers::VOffsetT = 32;
-  pub const VT_ADDING: flatbuffers::VOffsetT = 34;
-  pub const VT_ACCOUNT_TROUBLE: flatbuffers::VOffsetT = 36;
-  pub const VT_SIGNED_OUT: flatbuffers::VOffsetT = 38;
-  pub const VT_ALERTS_CANT_REACH: flatbuffers::VOffsetT = 40;
-  pub const VT_UNTOLD: flatbuffers::VOffsetT = 42;
-  pub const VT_WAITS: flatbuffers::VOffsetT = 44;
-  pub const VT_DEPARTURE_WORK: flatbuffers::VOffsetT = 46;
-  pub const VT_SETTLED: flatbuffers::VOffsetT = 48;
-  pub const VT_DONE: flatbuffers::VOffsetT = 50;
-  pub const VT_TOLD: flatbuffers::VOffsetT = 52;
+  pub const VT_HAS_VAULT_HOLD: flatbuffers::VOffsetT = 10;
+  pub const VT_STORAGE_FULL: flatbuffers::VOffsetT = 12;
+  pub const VT_LOST: flatbuffers::VOffsetT = 14;
+  pub const VT_JOINING: flatbuffers::VOffsetT = 16;
+  pub const VT_OWN_DEVICE: flatbuffers::VOffsetT = 18;
+  pub const VT_OWN_NAME: flatbuffers::VOffsetT = 20;
+  pub const VT_ACCOUNT_ADDRESS: flatbuffers::VOffsetT = 22;
+  pub const VT_ACCOUNT_COMPUTERS: flatbuffers::VOffsetT = 24;
+  pub const VT_UNFINISHED: flatbuffers::VOffsetT = 26;
+  pub const VT_OFFER: flatbuffers::VOffsetT = 28;
+  pub const VT_OFFERS_DEMO: flatbuffers::VOffsetT = 30;
+  pub const VT_LEAVING: flatbuffers::VOffsetT = 32;
+  pub const VT_REMOVAL: flatbuffers::VOffsetT = 34;
+  pub const VT_ADDING: flatbuffers::VOffsetT = 36;
+  pub const VT_ACCOUNT_TROUBLE: flatbuffers::VOffsetT = 38;
+  pub const VT_SIGNED_OUT: flatbuffers::VOffsetT = 40;
+  pub const VT_ALERTS_CANT_REACH: flatbuffers::VOffsetT = 42;
+  pub const VT_UNTOLD: flatbuffers::VOffsetT = 44;
+  pub const VT_WAITS: flatbuffers::VOffsetT = 46;
+  pub const VT_DEPARTURE_WORK: flatbuffers::VOffsetT = 48;
+  pub const VT_SETTLED: flatbuffers::VOffsetT = 50;
+  pub const VT_DONE: flatbuffers::VOffsetT = 52;
+  pub const VT_TOLD: flatbuffers::VOffsetT = 54;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -110751,6 +112963,7 @@ impl<'a> AppFacts<'a> {
     builder.add_offers_demo(args.offers_demo);
     if let Some(x) = args.lost { builder.add_lost(x); }
     builder.add_storage_full(args.storage_full);
+    builder.add_has_vault_hold(args.has_vault_hold);
     builder.finish()
   }
 
@@ -110775,6 +112988,13 @@ impl<'a> AppFacts<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<Lacks>>>>(AppFacts::VT_LACKS, None)}
+  }
+  #[inline]
+  pub fn has_vault_hold(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(AppFacts::VT_HAS_VAULT_HOLD, Some(false)).unwrap()}
   }
   #[inline]
   pub fn storage_full(&self) -> bool {
@@ -110942,6 +113162,7 @@ impl flatbuffers::Verifiable for AppFacts<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<Stage>>("stage", Self::VT_STAGE, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<PairedRow>>>>("computers", Self::VT_COMPUTERS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<Lacks>>>>("lacks", Self::VT_LACKS, false)?
+     .visit_field::<bool>("has_vault_hold", Self::VT_HAS_VAULT_HOLD, false)?
      .visit_field::<bool>("storage_full", Self::VT_STORAGE_FULL, false)?
      .visit_field::<Reason>("lost", Self::VT_LOST, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InJoinPage>>("joining", Self::VT_JOINING, false)?
@@ -110972,6 +113193,7 @@ pub struct AppFactsArgs<'a> {
     pub stage: Option<flatbuffers::WIPOffset<Stage<'a>>>,
     pub computers: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairedRow<'a>>>>>,
     pub lacks: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<Lacks<'a>>>>>,
+    pub has_vault_hold: bool,
     pub storage_full: bool,
     pub lost: Option<Reason>,
     pub joining: Option<flatbuffers::WIPOffset<InJoinPage<'a>>>,
@@ -111002,6 +113224,7 @@ impl<'a> Default for AppFactsArgs<'a> {
       stage: None, // required field
       computers: None,
       lacks: None,
+      has_vault_hold: false,
       storage_full: false,
       lost: None,
       joining: None,
@@ -111044,6 +113267,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> AppFactsBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_lacks(&mut self, lacks: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<Lacks<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(AppFacts::VT_LACKS, lacks);
+  }
+  #[inline]
+  pub fn add_has_vault_hold(&mut self, has_vault_hold: bool) {
+    self.fbb_.push_slot::<bool>(AppFacts::VT_HAS_VAULT_HOLD, has_vault_hold, false);
   }
   #[inline]
   pub fn add_storage_full(&mut self, storage_full: bool) {
@@ -111158,6 +113385,7 @@ impl core::fmt::Debug for AppFacts<'_> {
       ds.field("stage", &self.stage());
       ds.field("computers", &self.computers());
       ds.field("lacks", &self.lacks());
+      ds.field("has_vault_hold", &self.has_vault_hold());
       ds.field("storage_full", &self.storage_full());
       ds.field("lost", &self.lost());
       ds.field("joining", &self.joining());
@@ -178321,6 +180549,122 @@ impl core::fmt::Debug for InApprovalwordsNoteWords<'_> {
       ds.finish()
   }
 }
+pub enum InApprovalwordsVaultHoldWordsOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InApprovalwordsVaultHoldWords<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InApprovalwordsVaultHoldWords<'a> {
+  type Inner = InApprovalwordsVaultHoldWords<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InApprovalwordsVaultHoldWords<'a> {
+  pub const VT_TEXT: flatbuffers::VOffsetT = 4;
+  pub const VT_COMMAND: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InApprovalwordsVaultHoldWords { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InApprovalwordsVaultHoldWordsArgs<'args>
+  ) -> flatbuffers::WIPOffset<InApprovalwordsVaultHoldWords<'bldr>> {
+    let mut builder = InApprovalwordsVaultHoldWordsBuilder::new(_fbb);
+    if let Some(x) = args.command { builder.add_command(x); }
+    if let Some(x) = args.text { builder.add_text(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn text(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InApprovalwordsVaultHoldWords::VT_TEXT, None).unwrap()}
+  }
+  #[inline]
+  pub fn command(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InApprovalwordsVaultHoldWords::VT_COMMAND, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InApprovalwordsVaultHoldWords<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("text", Self::VT_TEXT, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("command", Self::VT_COMMAND, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InApprovalwordsVaultHoldWordsArgs<'a> {
+    pub text: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub command: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InApprovalwordsVaultHoldWordsArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InApprovalwordsVaultHoldWordsArgs {
+      text: None, // required field
+      command: None, // required field
+    }
+  }
+}
+
+pub struct InApprovalwordsVaultHoldWordsBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InApprovalwordsVaultHoldWordsBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InApprovalwordsVaultHoldWords::VT_TEXT, text);
+  }
+  #[inline]
+  pub fn add_command(&mut self, command: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InApprovalwordsVaultHoldWords::VT_COMMAND, command);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InApprovalwordsVaultHoldWordsBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InApprovalwordsVaultHoldWordsBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InApprovalwordsVaultHoldWords<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InApprovalwordsVaultHoldWords::VT_TEXT,"text");
+    self.fbb_.required(o, InApprovalwordsVaultHoldWords::VT_COMMAND,"command");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InApprovalwordsVaultHoldWords<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InApprovalwordsVaultHoldWords");
+      ds.field("text", &self.text());
+      ds.field("command", &self.command());
+      ds.finish()
+  }
+}
 pub enum InApprovalOpenedTextOffset {}
 #[derive(Copy, Clone, PartialEq)]
 
@@ -231406,6 +233750,7 @@ impl<'a> InFeaturesPage<'a> {
   pub const VT_WORKER_PAGE: flatbuffers::VOffsetT = 62;
   pub const VT_RESTORE_PAGE: flatbuffers::VOffsetT = 64;
   pub const VT_COMPUTER_DEVICES_PAGE: flatbuffers::VOffsetT = 66;
+  pub const VT_MAIL_PAGE: flatbuffers::VOffsetT = 68;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -231417,6 +233762,7 @@ impl<'a> InFeaturesPage<'a> {
     args: &'args InFeaturesPageArgs<'args>
   ) -> flatbuffers::WIPOffset<InFeaturesPage<'bldr>> {
     let mut builder = InFeaturesPageBuilder::new(_fbb);
+    if let Some(x) = args.mail_page { builder.add_mail_page(x); }
     if let Some(x) = args.computer_devices_page { builder.add_computer_devices_page(x); }
     if let Some(x) = args.restore_page { builder.add_restore_page(x); }
     if let Some(x) = args.worker_page { builder.add_worker_page(x); }
@@ -231677,6 +234023,13 @@ impl<'a> InFeaturesPage<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesComputerDevicesPage>>(InFeaturesPage::VT_COMPUTER_DEVICES_PAGE, None)}
   }
+  #[inline]
+  pub fn mail_page(&self) -> Option<InMailMailContent<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailMailContent>>(InFeaturesPage::VT_MAIL_PAGE, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for InFeaturesPage<'_> {
@@ -231718,6 +234071,7 @@ impl flatbuffers::Verifiable for InFeaturesPage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesWorkerPage>>("worker_page", Self::VT_WORKER_PAGE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesRestorePage>>("restore_page", Self::VT_RESTORE_PAGE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesComputerDevicesPage>>("computer_devices_page", Self::VT_COMPUTER_DEVICES_PAGE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailMailContent>>("mail_page", Self::VT_MAIL_PAGE, false)?
      .finish();
     Ok(())
   }
@@ -231755,6 +234109,7 @@ pub struct InFeaturesPageArgs<'a> {
     pub worker_page: Option<flatbuffers::WIPOffset<InFeaturesWorkerPage<'a>>>,
     pub restore_page: Option<flatbuffers::WIPOffset<InFeaturesRestorePage<'a>>>,
     pub computer_devices_page: Option<flatbuffers::WIPOffset<InFeaturesComputerDevicesPage<'a>>>,
+    pub mail_page: Option<flatbuffers::WIPOffset<InMailMailContent<'a>>>,
 }
 impl<'a> Default for InFeaturesPageArgs<'a> {
   #[inline]
@@ -231792,6 +234147,7 @@ impl<'a> Default for InFeaturesPageArgs<'a> {
       worker_page: None,
       restore_page: None,
       computer_devices_page: None,
+      mail_page: None,
     }
   }
 }
@@ -231930,6 +234286,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesPageBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesComputerDevicesPage>>(InFeaturesPage::VT_COMPUTER_DEVICES_PAGE, computer_devices_page);
   }
   #[inline]
+  pub fn add_mail_page(&mut self, mail_page: flatbuffers::WIPOffset<InMailMailContent<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailMailContent>>(InFeaturesPage::VT_MAIL_PAGE, mail_page);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesPageBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InFeaturesPageBuilder {
@@ -231979,6 +234339,7 @@ impl core::fmt::Debug for InFeaturesPage<'_> {
       ds.field("worker_page", &self.worker_page());
       ds.field("restore_page", &self.restore_page());
       ds.field("computer_devices_page", &self.computer_devices_page());
+      ds.field("mail_page", &self.mail_page());
       ds.finish()
   }
 }
@@ -241245,17 +243606,19 @@ impl<'a> InFeaturesSignInsPage<'a> {
   pub const VT_SEARCH: flatbuffers::VOffsetT = 6;
   pub const VT_LIST: flatbuffers::VOffsetT = 8;
   pub const VT_LIST_SAME: flatbuffers::VOffsetT = 10;
-  pub const VT_FOCUS: flatbuffers::VOffsetT = 12;
-  pub const VT_ROW: flatbuffers::VOffsetT = 14;
-  pub const VT_ROW_SAME: flatbuffers::VOffsetT = 16;
-  pub const VT_ONE: flatbuffers::VOffsetT = 18;
-  pub const VT_ONE_SAME: flatbuffers::VOffsetT = 20;
-  pub const VT_ACCESS: flatbuffers::VOffsetT = 22;
-  pub const VT_SHEET: flatbuffers::VOffsetT = 24;
-  pub const VT_SHEET_SAME: flatbuffers::VOffsetT = 26;
-  pub const VT_LINKED_SERVICES: flatbuffers::VOffsetT = 28;
-  pub const VT_TROUBLES: flatbuffers::VOffsetT = 30;
-  pub const VT_TROUBLES_SAME: flatbuffers::VOffsetT = 32;
+  pub const VT_VAULT_HOLDS: flatbuffers::VOffsetT = 12;
+  pub const VT_VAULT_HOLDS_SAME: flatbuffers::VOffsetT = 14;
+  pub const VT_FOCUS: flatbuffers::VOffsetT = 16;
+  pub const VT_ROW: flatbuffers::VOffsetT = 18;
+  pub const VT_ROW_SAME: flatbuffers::VOffsetT = 20;
+  pub const VT_ONE: flatbuffers::VOffsetT = 22;
+  pub const VT_ONE_SAME: flatbuffers::VOffsetT = 24;
+  pub const VT_ACCESS: flatbuffers::VOffsetT = 26;
+  pub const VT_SHEET: flatbuffers::VOffsetT = 28;
+  pub const VT_SHEET_SAME: flatbuffers::VOffsetT = 30;
+  pub const VT_LINKED_SERVICES: flatbuffers::VOffsetT = 32;
+  pub const VT_TROUBLES: flatbuffers::VOffsetT = 34;
+  pub const VT_TROUBLES_SAME: flatbuffers::VOffsetT = 36;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -241274,6 +243637,7 @@ impl<'a> InFeaturesSignInsPage<'a> {
     if let Some(x) = args.one { builder.add_one(x); }
     if let Some(x) = args.row { builder.add_row(x); }
     if let Some(x) = args.focus { builder.add_focus(x); }
+    if let Some(x) = args.vault_holds { builder.add_vault_holds(x); }
     if let Some(x) = args.list { builder.add_list(x); }
     if let Some(x) = args.search { builder.add_search(x); }
     if let Some(x) = args.at { builder.add_at(x); }
@@ -241281,6 +243645,7 @@ impl<'a> InFeaturesSignInsPage<'a> {
     builder.add_sheet_same(args.sheet_same);
     builder.add_one_same(args.one_same);
     builder.add_row_same(args.row_same);
+    builder.add_vault_holds_same(args.vault_holds_same);
     builder.add_list_same(args.list_same);
     builder.finish()
   }
@@ -241313,6 +243678,20 @@ impl<'a> InFeaturesSignInsPage<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<bool>(InFeaturesSignInsPage::VT_LIST_SAME, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn vault_holds(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InFeaturesVaultHold<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InFeaturesVaultHold>>>>(InFeaturesSignInsPage::VT_VAULT_HOLDS, None)}
+  }
+  #[inline]
+  pub fn vault_holds_same(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InFeaturesSignInsPage::VT_VAULT_HOLDS_SAME, Some(false)).unwrap()}
   }
   #[inline]
   pub fn focus(&self) -> Option<InSigninsPlace<'a>> {
@@ -241404,6 +243783,8 @@ impl flatbuffers::Verifiable for InFeaturesSignInsPage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("search", Self::VT_SEARCH, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSigninsPage>>("list", Self::VT_LIST, false)?
      .visit_field::<bool>("list_same", Self::VT_LIST_SAME, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InFeaturesVaultHold>>>>("vault_holds", Self::VT_VAULT_HOLDS, false)?
+     .visit_field::<bool>("vault_holds_same", Self::VT_VAULT_HOLDS_SAME, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSigninsPlace>>("focus", Self::VT_FOCUS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSigninsRow>>("row", Self::VT_ROW, false)?
      .visit_field::<bool>("row_same", Self::VT_ROW_SAME, false)?
@@ -241424,6 +243805,8 @@ pub struct InFeaturesSignInsPageArgs<'a> {
     pub search: Option<flatbuffers::WIPOffset<&'a str>>,
     pub list: Option<flatbuffers::WIPOffset<InSigninsPage<'a>>>,
     pub list_same: bool,
+    pub vault_holds: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InFeaturesVaultHold<'a>>>>>,
+    pub vault_holds_same: bool,
     pub focus: Option<flatbuffers::WIPOffset<InSigninsPlace<'a>>>,
     pub row: Option<flatbuffers::WIPOffset<InSigninsRow<'a>>>,
     pub row_same: bool,
@@ -241444,6 +243827,8 @@ impl<'a> Default for InFeaturesSignInsPageArgs<'a> {
       search: None, // required field
       list: None,
       list_same: false,
+      vault_holds: None,
+      vault_holds_same: false,
       focus: None,
       row: None,
       row_same: false,
@@ -241479,6 +243864,14 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesSignInsPageBuilder<'a
   #[inline]
   pub fn add_list_same(&mut self, list_same: bool) {
     self.fbb_.push_slot::<bool>(InFeaturesSignInsPage::VT_LIST_SAME, list_same, false);
+  }
+  #[inline]
+  pub fn add_vault_holds(&mut self, vault_holds: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InFeaturesVaultHold<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InFeaturesSignInsPage::VT_VAULT_HOLDS, vault_holds);
+  }
+  #[inline]
+  pub fn add_vault_holds_same(&mut self, vault_holds_same: bool) {
+    self.fbb_.push_slot::<bool>(InFeaturesSignInsPage::VT_VAULT_HOLDS_SAME, vault_holds_same, false);
   }
   #[inline]
   pub fn add_focus(&mut self, focus: flatbuffers::WIPOffset<InSigninsPlace<'b >>) {
@@ -241548,6 +243941,8 @@ impl core::fmt::Debug for InFeaturesSignInsPage<'_> {
       ds.field("search", &self.search());
       ds.field("list", &self.list());
       ds.field("list_same", &self.list_same());
+      ds.field("vault_holds", &self.vault_holds());
+      ds.field("vault_holds_same", &self.vault_holds_same());
       ds.field("focus", &self.focus());
       ds.field("row", &self.row());
       ds.field("row_same", &self.row_same());
@@ -243974,6 +246369,122 @@ impl core::fmt::Debug for InSigninsNote<'_> {
       ds.field("computer", &self.computer());
       ds.field("since", &self.since());
       ds.field("count", &self.count());
+      ds.finish()
+  }
+}
+pub enum InFeaturesVaultHoldOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InFeaturesVaultHold<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InFeaturesVaultHold<'a> {
+  type Inner = InFeaturesVaultHold<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InFeaturesVaultHold<'a> {
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 4;
+  pub const VT_WORDS: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InFeaturesVaultHold { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InFeaturesVaultHoldArgs<'args>
+  ) -> flatbuffers::WIPOffset<InFeaturesVaultHold<'bldr>> {
+    let mut builder = InFeaturesVaultHoldBuilder::new(_fbb);
+    if let Some(x) = args.words { builder.add_words(x); }
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn computer(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InFeaturesVaultHold::VT_COMPUTER, None).unwrap()}
+  }
+  #[inline]
+  pub fn words(&self) -> InApprovalwordsVaultHoldWords<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalwordsVaultHoldWords>>(InFeaturesVaultHold::VT_WORDS, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InFeaturesVaultHold<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("computer", Self::VT_COMPUTER, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalwordsVaultHoldWords>>("words", Self::VT_WORDS, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InFeaturesVaultHoldArgs<'a> {
+    pub computer: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub words: Option<flatbuffers::WIPOffset<InApprovalwordsVaultHoldWords<'a>>>,
+}
+impl<'a> Default for InFeaturesVaultHoldArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InFeaturesVaultHoldArgs {
+      computer: None, // required field
+      words: None, // required field
+    }
+  }
+}
+
+pub struct InFeaturesVaultHoldBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesVaultHoldBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InFeaturesVaultHold::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn add_words(&mut self, words: flatbuffers::WIPOffset<InApprovalwordsVaultHoldWords<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalwordsVaultHoldWords>>(InFeaturesVaultHold::VT_WORDS, words);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesVaultHoldBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InFeaturesVaultHoldBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InFeaturesVaultHold<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InFeaturesVaultHold::VT_COMPUTER,"computer");
+    self.fbb_.required(o, InFeaturesVaultHold::VT_WORDS,"words");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InFeaturesVaultHold<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InFeaturesVaultHold");
+      ds.field("computer", &self.computer());
+      ds.field("words", &self.words());
       ds.finish()
   }
 }
@@ -247336,18 +249847,20 @@ impl<'a> flatbuffers::Follow<'a> for InFeaturesSecretsPage<'a> {
 impl<'a> InFeaturesSecretsPage<'a> {
   pub const VT_LIST: flatbuffers::VOffsetT = 4;
   pub const VT_LIST_SAME: flatbuffers::VOffsetT = 6;
-  pub const VT_SEARCH: flatbuffers::VOffsetT = 8;
-  pub const VT_SHEET: flatbuffers::VOffsetT = 10;
-  pub const VT_SHEET_SAME: flatbuffers::VOffsetT = 12;
-  pub const VT_FONSOS: flatbuffers::VOffsetT = 14;
-  pub const VT_FONSOS_SAME: flatbuffers::VOffsetT = 16;
-  pub const VT_COMPUTERS: flatbuffers::VOffsetT = 18;
-  pub const VT_COMPUTERS_SAME: flatbuffers::VOffsetT = 20;
-  pub const VT_CANT_SIGN: flatbuffers::VOffsetT = 22;
-  pub const VT_CANT_SIGN_BESIDE: flatbuffers::VOffsetT = 24;
-  pub const VT_CANT_SIGN_BESIDE_SAME: flatbuffers::VOffsetT = 26;
-  pub const VT_SAVED_PROGRAMS: flatbuffers::VOffsetT = 28;
-  pub const VT_SAVED_PROGRAMS_SAME: flatbuffers::VOffsetT = 30;
+  pub const VT_VAULT_HOLDS: flatbuffers::VOffsetT = 8;
+  pub const VT_VAULT_HOLDS_SAME: flatbuffers::VOffsetT = 10;
+  pub const VT_SEARCH: flatbuffers::VOffsetT = 12;
+  pub const VT_SHEET: flatbuffers::VOffsetT = 14;
+  pub const VT_SHEET_SAME: flatbuffers::VOffsetT = 16;
+  pub const VT_FONSOS: flatbuffers::VOffsetT = 18;
+  pub const VT_FONSOS_SAME: flatbuffers::VOffsetT = 20;
+  pub const VT_COMPUTERS: flatbuffers::VOffsetT = 22;
+  pub const VT_COMPUTERS_SAME: flatbuffers::VOffsetT = 24;
+  pub const VT_CANT_SIGN: flatbuffers::VOffsetT = 26;
+  pub const VT_CANT_SIGN_BESIDE: flatbuffers::VOffsetT = 28;
+  pub const VT_CANT_SIGN_BESIDE_SAME: flatbuffers::VOffsetT = 30;
+  pub const VT_SAVED_PROGRAMS: flatbuffers::VOffsetT = 32;
+  pub const VT_SAVED_PROGRAMS_SAME: flatbuffers::VOffsetT = 34;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -247366,12 +249879,14 @@ impl<'a> InFeaturesSecretsPage<'a> {
     if let Some(x) = args.fonsos { builder.add_fonsos(x); }
     if let Some(x) = args.sheet { builder.add_sheet(x); }
     if let Some(x) = args.search { builder.add_search(x); }
+    if let Some(x) = args.vault_holds { builder.add_vault_holds(x); }
     if let Some(x) = args.list { builder.add_list(x); }
     builder.add_saved_programs_same(args.saved_programs_same);
     builder.add_cant_sign_beside_same(args.cant_sign_beside_same);
     builder.add_computers_same(args.computers_same);
     builder.add_fonsos_same(args.fonsos_same);
     builder.add_sheet_same(args.sheet_same);
+    builder.add_vault_holds_same(args.vault_holds_same);
     builder.add_list_same(args.list_same);
     builder.finish()
   }
@@ -247390,6 +249905,20 @@ impl<'a> InFeaturesSecretsPage<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<bool>(InFeaturesSecretsPage::VT_LIST_SAME, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn vault_holds(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InFeaturesVaultHold<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InFeaturesVaultHold>>>>(InFeaturesSecretsPage::VT_VAULT_HOLDS, None)}
+  }
+  #[inline]
+  pub fn vault_holds_same(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InFeaturesSecretsPage::VT_VAULT_HOLDS_SAME, Some(false)).unwrap()}
   }
   #[inline]
   pub fn search(&self) -> &'a str {
@@ -247486,6 +250015,8 @@ impl flatbuffers::Verifiable for InFeaturesSecretsPage<'_> {
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSecretsPage>>("list", Self::VT_LIST, false)?
      .visit_field::<bool>("list_same", Self::VT_LIST_SAME, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InFeaturesVaultHold>>>>("vault_holds", Self::VT_VAULT_HOLDS, false)?
+     .visit_field::<bool>("vault_holds_same", Self::VT_VAULT_HOLDS_SAME, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("search", Self::VT_SEARCH, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSecretsSheet>>("sheet", Self::VT_SHEET, false)?
      .visit_field::<bool>("sheet_same", Self::VT_SHEET_SAME, false)?
@@ -247505,6 +250036,8 @@ impl flatbuffers::Verifiable for InFeaturesSecretsPage<'_> {
 pub struct InFeaturesSecretsPageArgs<'a> {
     pub list: Option<flatbuffers::WIPOffset<InSecretsPage<'a>>>,
     pub list_same: bool,
+    pub vault_holds: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InFeaturesVaultHold<'a>>>>>,
+    pub vault_holds_same: bool,
     pub search: Option<flatbuffers::WIPOffset<&'a str>>,
     pub sheet: Option<flatbuffers::WIPOffset<InSecretsSheet<'a>>>,
     pub sheet_same: bool,
@@ -247524,6 +250057,8 @@ impl<'a> Default for InFeaturesSecretsPageArgs<'a> {
     InFeaturesSecretsPageArgs {
       list: None,
       list_same: false,
+      vault_holds: None,
+      vault_holds_same: false,
       search: None, // required field
       sheet: None,
       sheet_same: false,
@@ -247552,6 +250087,14 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesSecretsPageBuilder<'a
   #[inline]
   pub fn add_list_same(&mut self, list_same: bool) {
     self.fbb_.push_slot::<bool>(InFeaturesSecretsPage::VT_LIST_SAME, list_same, false);
+  }
+  #[inline]
+  pub fn add_vault_holds(&mut self, vault_holds: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InFeaturesVaultHold<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InFeaturesSecretsPage::VT_VAULT_HOLDS, vault_holds);
+  }
+  #[inline]
+  pub fn add_vault_holds_same(&mut self, vault_holds_same: bool) {
+    self.fbb_.push_slot::<bool>(InFeaturesSecretsPage::VT_VAULT_HOLDS_SAME, vault_holds_same, false);
   }
   #[inline]
   pub fn add_search(&mut self, search: flatbuffers::WIPOffset<&'b  str>) {
@@ -247622,6 +250165,8 @@ impl core::fmt::Debug for InFeaturesSecretsPage<'_> {
     let mut ds = f.debug_struct("InFeaturesSecretsPage");
       ds.field("list", &self.list());
       ds.field("list_same", &self.list_same());
+      ds.field("vault_holds", &self.vault_holds());
+      ds.field("vault_holds_same", &self.vault_holds_same());
       ds.field("search", &self.search());
       ds.field("sheet", &self.sheet());
       ds.field("sheet_same", &self.sheet_same());
@@ -348981,11 +351526,11 @@ impl<'a> InPackagewordsComputerSays<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPackagewordsVersionSays>>>>(InPackagewordsComputerSays::VT_VERSIONS, None)}
   }
   #[inline]
-  pub fn check(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndMaybeNamed1627<'a>>>> {
+  pub fn check(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndMaybeNamed1629<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndMaybeNamed1627>>>>(InPackagewordsComputerSays::VT_CHECK, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndMaybeNamed1629>>>>(InPackagewordsComputerSays::VT_CHECK, None)}
   }
 }
 
@@ -349003,7 +351548,7 @@ impl flatbuffers::Verifiable for InPackagewordsComputerSays<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("review", Self::VT_REVIEW, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("chosen", Self::VT_CHOSEN, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InPackagewordsVersionSays>>>>("versions", Self::VT_VERSIONS, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndMaybeNamed1627>>>>("check", Self::VT_CHECK, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndMaybeNamed1629>>>>("check", Self::VT_CHECK, false)?
      .finish();
     Ok(())
   }
@@ -349016,7 +351561,7 @@ pub struct InPackagewordsComputerSaysArgs<'a> {
     pub review: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub chosen: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub versions: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPackagewordsVersionSays<'a>>>>>,
-    pub check: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndMaybeNamed1627<'a>>>>>,
+    pub check: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndMaybeNamed1629<'a>>>>>,
 }
 impl<'a> Default for InPackagewordsComputerSaysArgs<'a> {
   #[inline]
@@ -349068,7 +351613,7 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InPackagewordsComputerSaysBuild
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InPackagewordsComputerSays::VT_VERSIONS, versions);
   }
   #[inline]
-  pub fn add_check(&mut self, check: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndMaybeNamed1627<'b >>>>) {
+  pub fn add_check(&mut self, check: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndMaybeNamed1629<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InPackagewordsComputerSays::VT_CHECK, check);
   }
   #[inline]
@@ -349205,11 +351750,11 @@ impl<'a> InPackagewordsVersionSays<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InPackagewordsVersionSays::VT_CAME_BY_ITSELF, None)}
   }
   #[inline]
-  pub fn needed(&self) -> Option<PairOfInSentencesSentenceAndListNamed1627InOrder<'a>> {
+  pub fn needed(&self) -> Option<PairOfInSentencesSentenceAndListNamed1629InOrder<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed1627InOrder>>(InPackagewordsVersionSays::VT_NEEDED, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed1629InOrder>>(InPackagewordsVersionSays::VT_NEEDED, None)}
   }
   #[inline]
   pub fn memory(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPackagewordsLine<'a>>>> {
@@ -349248,7 +351793,7 @@ impl flatbuffers::Verifiable for InPackagewordsVersionSays<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("state", Self::VT_STATE, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>("update", Self::VT_UPDATE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("came_by_itself", Self::VT_CAME_BY_ITSELF, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed1627InOrder>>("needed", Self::VT_NEEDED, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed1629InOrder>>("needed", Self::VT_NEEDED, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InPackagewordsLine>>>>("memory", Self::VT_MEMORY, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InPackagewordsFact>>>>("github", Self::VT_GITHUB, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InPackagewordsUsersSays>>("users", Self::VT_USERS, false)?
@@ -349264,7 +351809,7 @@ pub struct InPackagewordsVersionSaysArgs<'a> {
     pub state: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub update: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>>>,
     pub came_by_itself: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
-    pub needed: Option<flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1627InOrder<'a>>>,
+    pub needed: Option<flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1629InOrder<'a>>>,
     pub memory: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPackagewordsLine<'a>>>>>,
     pub github: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPackagewordsFact<'a>>>>>,
     pub users: Option<flatbuffers::WIPOffset<InPackagewordsUsersSays<'a>>>,
@@ -349322,8 +351867,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InPackagewordsVersionSaysBuilde
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InPackagewordsVersionSays::VT_CAME_BY_ITSELF, came_by_itself);
   }
   #[inline]
-  pub fn add_needed(&mut self, needed: flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1627InOrder<'b >>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1627InOrder>>(InPackagewordsVersionSays::VT_NEEDED, needed);
+  pub fn add_needed(&mut self, needed: flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1629InOrder<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1629InOrder>>(InPackagewordsVersionSays::VT_NEEDED, needed);
   }
   #[inline]
   pub fn add_memory(&mut self, memory: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InPackagewordsLine<'b >>>>) {
@@ -352250,11 +354795,11 @@ impl<'a> InPackagewordsPluginSays<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InPackagewordsScopesSays>>(InPackagewordsPluginSays::VT_SCOPES, None)}
   }
   #[inline]
-  pub fn changes(&self) -> Option<PairOfInSentencesSentenceAndListNamed1943InOrder<'a>> {
+  pub fn changes(&self) -> Option<PairOfInSentencesSentenceAndListNamed1945InOrder<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed1943InOrder>>(InPackagewordsPluginSays::VT_CHANGES, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed1945InOrder>>(InPackagewordsPluginSays::VT_CHANGES, None)}
   }
   #[inline]
   pub fn keeps_access(&self) -> Option<InSentencesSentence<'a>> {
@@ -352277,7 +354822,7 @@ impl flatbuffers::Verifiable for InPackagewordsPluginSays<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("no_service", Self::VT_NO_SERVICE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InPackagewordsFact>>("sign_ins", Self::VT_SIGN_INS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InPackagewordsScopesSays>>("scopes", Self::VT_SCOPES, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed1943InOrder>>("changes", Self::VT_CHANGES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndListNamed1945InOrder>>("changes", Self::VT_CHANGES, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("keeps_access", Self::VT_KEEPS_ACCESS, false)?
      .finish();
     Ok(())
@@ -352289,7 +354834,7 @@ pub struct InPackagewordsPluginSaysArgs<'a> {
     pub no_service: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub sign_ins: Option<flatbuffers::WIPOffset<InPackagewordsFact<'a>>>,
     pub scopes: Option<flatbuffers::WIPOffset<InPackagewordsScopesSays<'a>>>,
-    pub changes: Option<flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1943InOrder<'a>>>,
+    pub changes: Option<flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1945InOrder<'a>>>,
     pub keeps_access: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
 }
 impl<'a> Default for InPackagewordsPluginSaysArgs<'a> {
@@ -352333,8 +354878,8 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InPackagewordsPluginSaysBuilder
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InPackagewordsScopesSays>>(InPackagewordsPluginSays::VT_SCOPES, scopes);
   }
   #[inline]
-  pub fn add_changes(&mut self, changes: flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1943InOrder<'b >>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1943InOrder>>(InPackagewordsPluginSays::VT_CHANGES, changes);
+  pub fn add_changes(&mut self, changes: flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1945InOrder<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1945InOrder>>(InPackagewordsPluginSays::VT_CHANGES, changes);
   }
   #[inline]
   pub fn add_keeps_access(&mut self, keeps_access: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
@@ -352856,11 +355401,11 @@ impl<'a> InPackagewordsNotesSays<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InPackagewordsNotesSays::VT_BY, None).unwrap()}
   }
   #[inline]
-  pub fn versions(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInPackagewordsLineAndListNamed1628InOrder<'a>>>> {
+  pub fn versions(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInPackagewordsLineAndListNamed1630InOrder<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInPackagewordsLineAndListNamed1628InOrder>>>>(InPackagewordsNotesSays::VT_VERSIONS, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInPackagewordsLineAndListNamed1630InOrder>>>>(InPackagewordsNotesSays::VT_VERSIONS, None)}
   }
   #[inline]
   pub fn missing(&self) -> Option<InSentencesSentence<'a>> {
@@ -352880,7 +355425,7 @@ impl flatbuffers::Verifiable for InPackagewordsNotesSays<'_> {
     v.visit_table(pos)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("title", Self::VT_TITLE, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("by", Self::VT_BY, true)?
-     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<PairOfInPackagewordsLineAndListNamed1628InOrder>>>>("versions", Self::VT_VERSIONS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<PairOfInPackagewordsLineAndListNamed1630InOrder>>>>("versions", Self::VT_VERSIONS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("missing", Self::VT_MISSING, false)?
      .finish();
     Ok(())
@@ -352889,7 +355434,7 @@ impl flatbuffers::Verifiable for InPackagewordsNotesSays<'_> {
 pub struct InPackagewordsNotesSaysArgs<'a> {
     pub title: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub by: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
-    pub versions: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInPackagewordsLineAndListNamed1628InOrder<'a>>>>>,
+    pub versions: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<PairOfInPackagewordsLineAndListNamed1630InOrder<'a>>>>>,
     pub missing: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
 }
 impl<'a> Default for InPackagewordsNotesSaysArgs<'a> {
@@ -352918,7 +355463,7 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InPackagewordsNotesSaysBuilder<
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InPackagewordsNotesSays::VT_BY, by);
   }
   #[inline]
-  pub fn add_versions(&mut self, versions: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<PairOfInPackagewordsLineAndListNamed1628InOrder<'b >>>>) {
+  pub fn add_versions(&mut self, versions: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<PairOfInPackagewordsLineAndListNamed1630InOrder<'b >>>>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InPackagewordsNotesSays::VT_VERSIONS, versions);
   }
   #[inline]
@@ -374724,6 +377269,7374 @@ impl core::fmt::Debug for InFeaturesDevicesResult<'_> {
       ds.finish()
   }
 }
+pub enum InMailMailContentOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailMailContent<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailMailContent<'a> {
+  type Inner = InMailMailContent<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailMailContent<'a> {
+  pub const VT_ROW: flatbuffers::VOffsetT = 4;
+  pub const VT_ROW_WORDS: flatbuffers::VOffsetT = 6;
+  pub const VT_PAGE: flatbuffers::VOffsetT = 8;
+  pub const VT_PAGE_SAME: flatbuffers::VOffsetT = 10;
+  pub const VT_WORDS: flatbuffers::VOffsetT = 12;
+  pub const VT_WORDS_SAME: flatbuffers::VOffsetT = 14;
+  pub const VT_EFFECT: flatbuffers::VOffsetT = 16;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailMailContent { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailMailContentArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailMailContent<'bldr>> {
+    let mut builder = InMailMailContentBuilder::new(_fbb);
+    if let Some(x) = args.effect { builder.add_effect(x); }
+    if let Some(x) = args.words { builder.add_words(x); }
+    if let Some(x) = args.page { builder.add_page(x); }
+    if let Some(x) = args.row_words { builder.add_row_words(x); }
+    if let Some(x) = args.row { builder.add_row(x); }
+    builder.add_words_same(args.words_same);
+    builder.add_page_same(args.page_same);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn row(&self) -> InMailrulesRow<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesRow>>(InMailMailContent::VT_ROW, None).unwrap()}
+  }
+  #[inline]
+  pub fn row_words(&self) -> InMailrulesRowWords<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesRowWords>>(InMailMailContent::VT_ROW_WORDS, None).unwrap()}
+  }
+  #[inline]
+  pub fn page(&self) -> Option<InMailContent<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailContent>>(InMailMailContent::VT_PAGE, None)}
+  }
+  #[inline]
+  pub fn page_same(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailMailContent::VT_PAGE_SAME, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn words(&self) -> Option<InMailrulesPageWords<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesPageWords>>(InMailMailContent::VT_WORDS, None)}
+  }
+  #[inline]
+  pub fn words_same(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailMailContent::VT_WORDS_SAME, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn effect(&self) -> Option<PairOfU64AndInMailSideEffect<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PairOfU64AndInMailSideEffect>>(InMailMailContent::VT_EFFECT, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailMailContent<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesRow>>("row", Self::VT_ROW, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesRowWords>>("row_words", Self::VT_ROW_WORDS, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailContent>>("page", Self::VT_PAGE, false)?
+     .visit_field::<bool>("page_same", Self::VT_PAGE_SAME, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesPageWords>>("words", Self::VT_WORDS, false)?
+     .visit_field::<bool>("words_same", Self::VT_WORDS_SAME, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<PairOfU64AndInMailSideEffect>>("effect", Self::VT_EFFECT, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailMailContentArgs<'a> {
+    pub row: Option<flatbuffers::WIPOffset<InMailrulesRow<'a>>>,
+    pub row_words: Option<flatbuffers::WIPOffset<InMailrulesRowWords<'a>>>,
+    pub page: Option<flatbuffers::WIPOffset<InMailContent<'a>>>,
+    pub page_same: bool,
+    pub words: Option<flatbuffers::WIPOffset<InMailrulesPageWords<'a>>>,
+    pub words_same: bool,
+    pub effect: Option<flatbuffers::WIPOffset<PairOfU64AndInMailSideEffect<'a>>>,
+}
+impl<'a> Default for InMailMailContentArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailMailContentArgs {
+      row: None, // required field
+      row_words: None, // required field
+      page: None,
+      page_same: false,
+      words: None,
+      words_same: false,
+      effect: None,
+    }
+  }
+}
+
+pub struct InMailMailContentBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailMailContentBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_row(&mut self, row: flatbuffers::WIPOffset<InMailrulesRow<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesRow>>(InMailMailContent::VT_ROW, row);
+  }
+  #[inline]
+  pub fn add_row_words(&mut self, row_words: flatbuffers::WIPOffset<InMailrulesRowWords<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesRowWords>>(InMailMailContent::VT_ROW_WORDS, row_words);
+  }
+  #[inline]
+  pub fn add_page(&mut self, page: flatbuffers::WIPOffset<InMailContent<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailContent>>(InMailMailContent::VT_PAGE, page);
+  }
+  #[inline]
+  pub fn add_page_same(&mut self, page_same: bool) {
+    self.fbb_.push_slot::<bool>(InMailMailContent::VT_PAGE_SAME, page_same, false);
+  }
+  #[inline]
+  pub fn add_words(&mut self, words: flatbuffers::WIPOffset<InMailrulesPageWords<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesPageWords>>(InMailMailContent::VT_WORDS, words);
+  }
+  #[inline]
+  pub fn add_words_same(&mut self, words_same: bool) {
+    self.fbb_.push_slot::<bool>(InMailMailContent::VT_WORDS_SAME, words_same, false);
+  }
+  #[inline]
+  pub fn add_effect(&mut self, effect: flatbuffers::WIPOffset<PairOfU64AndInMailSideEffect<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PairOfU64AndInMailSideEffect>>(InMailMailContent::VT_EFFECT, effect);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailMailContentBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailMailContentBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailMailContent<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailMailContent::VT_ROW,"row");
+    self.fbb_.required(o, InMailMailContent::VT_ROW_WORDS,"row_words");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailMailContent<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailMailContent");
+      ds.field("row", &self.row());
+      ds.field("row_words", &self.row_words());
+      ds.field("page", &self.page());
+      ds.field("page_same", &self.page_same());
+      ds.field("words", &self.words());
+      ds.field("words_same", &self.words_same());
+      ds.field("effect", &self.effect());
+      ds.finish()
+  }
+}
+pub enum InMailrulesRowOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesRow<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesRow<'a> {
+  type Inner = InMailrulesRow<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesRow<'a> {
+  pub const VT_IS_SHOWN: flatbuffers::VOffsetT = 4;
+  pub const VT_ADDRESSES: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesRow { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesRowArgs
+  ) -> flatbuffers::WIPOffset<InMailrulesRow<'bldr>> {
+    let mut builder = InMailrulesRowBuilder::new(_fbb);
+    if let Some(x) = args.addresses { builder.add_addresses(x); }
+    builder.add_is_shown(args.is_shown);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn is_shown(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailrulesRow::VT_IS_SHOWN, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn addresses(&self) -> Option<u64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InMailrulesRow::VT_ADDRESSES, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesRow<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<bool>("is_shown", Self::VT_IS_SHOWN, false)?
+     .visit_field::<u64>("addresses", Self::VT_ADDRESSES, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesRowArgs {
+    pub is_shown: bool,
+    pub addresses: Option<u64>,
+}
+impl<'a> Default for InMailrulesRowArgs {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesRowArgs {
+      is_shown: false,
+      addresses: None,
+    }
+  }
+}
+
+pub struct InMailrulesRowBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesRowBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_is_shown(&mut self, is_shown: bool) {
+    self.fbb_.push_slot::<bool>(InMailrulesRow::VT_IS_SHOWN, is_shown, false);
+  }
+  #[inline]
+  pub fn add_addresses(&mut self, addresses: u64) {
+    self.fbb_.push_slot_always::<u64>(InMailrulesRow::VT_ADDRESSES, addresses);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesRowBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesRowBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesRow<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesRow<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesRow");
+      ds.field("is_shown", &self.is_shown());
+      ds.field("addresses", &self.addresses());
+      ds.finish()
+  }
+}
+pub enum InMailrulesRowWordsOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesRowWords<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesRowWords<'a> {
+  type Inner = InMailrulesRowWords<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesRowWords<'a> {
+  pub const VT_LABEL: flatbuffers::VOffsetT = 4;
+  pub const VT_VALUE: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesRowWords { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesRowWordsArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesRowWords<'bldr>> {
+    let mut builder = InMailrulesRowWordsBuilder::new(_fbb);
+    if let Some(x) = args.value { builder.add_value(x); }
+    if let Some(x) = args.label { builder.add_label(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn label(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRowWords::VT_LABEL, None).unwrap()}
+  }
+  #[inline]
+  pub fn value(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRowWords::VT_VALUE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesRowWords<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("label", Self::VT_LABEL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("value", Self::VT_VALUE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesRowWordsArgs<'a> {
+    pub label: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub value: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+}
+impl<'a> Default for InMailrulesRowWordsArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesRowWordsArgs {
+      label: None, // required field
+      value: None,
+    }
+  }
+}
+
+pub struct InMailrulesRowWordsBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesRowWordsBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRowWords::VT_LABEL, label);
+  }
+  #[inline]
+  pub fn add_value(&mut self, value: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRowWords::VT_VALUE, value);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesRowWordsBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesRowWordsBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesRowWords<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesRowWords::VT_LABEL,"label");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesRowWords<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesRowWords");
+      ds.field("label", &self.label());
+      ds.field("value", &self.value());
+      ds.finish()
+  }
+}
+pub enum InMailContentOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailContent<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailContent<'a> {
+  type Inner = InMailContent<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailContent<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_LIST: flatbuffers::VOffsetT = 6;
+  pub const VT_PICK: flatbuffers::VOffsetT = 8;
+  pub const VT_RULE: flatbuffers::VOffsetT = 10;
+  pub const VT_UNASSIGN: flatbuffers::VOffsetT = 12;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailContent { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailContentArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailContent<'bldr>> {
+    let mut builder = InMailContentBuilder::new(_fbb);
+    if let Some(x) = args.unassign { builder.add_unassign(x); }
+    if let Some(x) = args.rule { builder.add_rule(x); }
+    if let Some(x) = args.pick { builder.add_pick(x); }
+    if let Some(x) = args.list { builder.add_list(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InMailContentVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailContentVariant>(InMailContent::VT_VARIANT, Some(InMailContentVariant::List)).unwrap()}
+  }
+  #[inline]
+  pub fn list(&self) -> Option<InMailList<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailList>>(InMailContent::VT_LIST, None)}
+  }
+  #[inline]
+  pub fn pick(&self) -> Option<InMailPick<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailPick>>(InMailContent::VT_PICK, None)}
+  }
+  #[inline]
+  pub fn rule(&self) -> Option<InMailRule<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailRule>>(InMailContent::VT_RULE, None)}
+  }
+  #[inline]
+  pub fn unassign(&self) -> Option<InMailUnassign<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailUnassign>>(InMailContent::VT_UNASSIGN, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailContent<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InMailContentVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailList>>("list", Self::VT_LIST, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailPick>>("pick", Self::VT_PICK, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailRule>>("rule", Self::VT_RULE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailUnassign>>("unassign", Self::VT_UNASSIGN, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailContentArgs<'a> {
+    pub variant: InMailContentVariant,
+    pub list: Option<flatbuffers::WIPOffset<InMailList<'a>>>,
+    pub pick: Option<flatbuffers::WIPOffset<InMailPick<'a>>>,
+    pub rule: Option<flatbuffers::WIPOffset<InMailRule<'a>>>,
+    pub unassign: Option<flatbuffers::WIPOffset<InMailUnassign<'a>>>,
+}
+impl<'a> Default for InMailContentArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailContentArgs {
+      variant: InMailContentVariant::List,
+      list: None,
+      pick: None,
+      rule: None,
+      unassign: None,
+    }
+  }
+}
+
+pub struct InMailContentBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailContentBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InMailContentVariant) {
+    self.fbb_.push_slot::<InMailContentVariant>(InMailContent::VT_VARIANT, variant, InMailContentVariant::List);
+  }
+  #[inline]
+  pub fn add_list(&mut self, list: flatbuffers::WIPOffset<InMailList<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailList>>(InMailContent::VT_LIST, list);
+  }
+  #[inline]
+  pub fn add_pick(&mut self, pick: flatbuffers::WIPOffset<InMailPick<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailPick>>(InMailContent::VT_PICK, pick);
+  }
+  #[inline]
+  pub fn add_rule(&mut self, rule: flatbuffers::WIPOffset<InMailRule<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailRule>>(InMailContent::VT_RULE, rule);
+  }
+  #[inline]
+  pub fn add_unassign(&mut self, unassign: flatbuffers::WIPOffset<InMailUnassign<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailUnassign>>(InMailContent::VT_UNASSIGN, unassign);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailContentBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailContentBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailContent<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailContent<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailContent");
+      ds.field("variant", &self.variant());
+      ds.field("list", &self.list());
+      ds.field("pick", &self.pick());
+      ds.field("rule", &self.rule());
+      ds.field("unassign", &self.unassign());
+      ds.finish()
+  }
+}
+pub enum InMailListOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailList<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailList<'a> {
+  type Inner = InMailList<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailList<'a> {
+  pub const VT_FONSO: flatbuffers::VOffsetT = 4;
+  pub const VT_READING: flatbuffers::VOffsetT = 6;
+  pub const VT_LIMIT: flatbuffers::VOffsetT = 8;
+  pub const VT_ROWS: flatbuffers::VOffsetT = 10;
+  pub const VT_NOTE: flatbuffers::VOffsetT = 12;
+  pub const VT_FULL: flatbuffers::VOffsetT = 14;
+  pub const VT_CHECK_AGAIN: flatbuffers::VOffsetT = 16;
+  pub const VT_TRY_AGAIN: flatbuffers::VOffsetT = 18;
+  pub const VT_ASSIGN: flatbuffers::VOffsetT = 20;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailList { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailListArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailList<'bldr>> {
+    let mut builder = InMailListBuilder::new(_fbb);
+    if let Some(x) = args.full { builder.add_full(x); }
+    if let Some(x) = args.assign { builder.add_assign(x); }
+    if let Some(x) = args.try_again { builder.add_try_again(x); }
+    if let Some(x) = args.check_again { builder.add_check_again(x); }
+    if let Some(x) = args.note { builder.add_note(x); }
+    if let Some(x) = args.rows { builder.add_rows(x); }
+    if let Some(x) = args.limit { builder.add_limit(x); }
+    if let Some(x) = args.reading { builder.add_reading(x); }
+    if let Some(x) = args.fonso { builder.add_fonso(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn fonso(&self) -> InMailrulesFonso<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesFonso>>(InMailList::VT_FONSO, None).unwrap()}
+  }
+  #[inline]
+  pub fn reading(&self) -> InMailrulesReading<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesReading>>(InMailList::VT_READING, None).unwrap()}
+  }
+  #[inline]
+  pub fn limit(&self) -> InMailrulesLimit<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesLimit>>(InMailList::VT_LIMIT, None).unwrap()}
+  }
+  #[inline]
+  pub fn rows(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailAssignedRow<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailAssignedRow>>>>(InMailList::VT_ROWS, None)}
+  }
+  #[inline]
+  pub fn note(&self) -> Option<InMailrulesNote<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesNote>>(InMailList::VT_NOTE, None)}
+  }
+  #[inline]
+  pub fn full(&self) -> Option<u64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InMailList::VT_FULL, None)}
+  }
+  #[inline]
+  pub fn check_again(&self) -> Option<InMailButton<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailButton>>(InMailList::VT_CHECK_AGAIN, None)}
+  }
+  #[inline]
+  pub fn try_again(&self) -> Option<InMailButton<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailButton>>(InMailList::VT_TRY_AGAIN, None)}
+  }
+  #[inline]
+  pub fn assign(&self) -> InMailButton<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailButton>>(InMailList::VT_ASSIGN, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailList<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesFonso>>("fonso", Self::VT_FONSO, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesReading>>("reading", Self::VT_READING, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesLimit>>("limit", Self::VT_LIMIT, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailAssignedRow>>>>("rows", Self::VT_ROWS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesNote>>("note", Self::VT_NOTE, false)?
+     .visit_field::<u64>("full", Self::VT_FULL, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailButton>>("check_again", Self::VT_CHECK_AGAIN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailButton>>("try_again", Self::VT_TRY_AGAIN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailButton>>("assign", Self::VT_ASSIGN, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailListArgs<'a> {
+    pub fonso: Option<flatbuffers::WIPOffset<InMailrulesFonso<'a>>>,
+    pub reading: Option<flatbuffers::WIPOffset<InMailrulesReading<'a>>>,
+    pub limit: Option<flatbuffers::WIPOffset<InMailrulesLimit<'a>>>,
+    pub rows: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailAssignedRow<'a>>>>>,
+    pub note: Option<flatbuffers::WIPOffset<InMailrulesNote<'a>>>,
+    pub full: Option<u64>,
+    pub check_again: Option<flatbuffers::WIPOffset<InMailButton<'a>>>,
+    pub try_again: Option<flatbuffers::WIPOffset<InMailButton<'a>>>,
+    pub assign: Option<flatbuffers::WIPOffset<InMailButton<'a>>>,
+}
+impl<'a> Default for InMailListArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailListArgs {
+      fonso: None, // required field
+      reading: None, // required field
+      limit: None, // required field
+      rows: None,
+      note: None,
+      full: None,
+      check_again: None,
+      try_again: None,
+      assign: None, // required field
+    }
+  }
+}
+
+pub struct InMailListBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailListBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_fonso(&mut self, fonso: flatbuffers::WIPOffset<InMailrulesFonso<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesFonso>>(InMailList::VT_FONSO, fonso);
+  }
+  #[inline]
+  pub fn add_reading(&mut self, reading: flatbuffers::WIPOffset<InMailrulesReading<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesReading>>(InMailList::VT_READING, reading);
+  }
+  #[inline]
+  pub fn add_limit(&mut self, limit: flatbuffers::WIPOffset<InMailrulesLimit<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesLimit>>(InMailList::VT_LIMIT, limit);
+  }
+  #[inline]
+  pub fn add_rows(&mut self, rows: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailAssignedRow<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailList::VT_ROWS, rows);
+  }
+  #[inline]
+  pub fn add_note(&mut self, note: flatbuffers::WIPOffset<InMailrulesNote<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesNote>>(InMailList::VT_NOTE, note);
+  }
+  #[inline]
+  pub fn add_full(&mut self, full: u64) {
+    self.fbb_.push_slot_always::<u64>(InMailList::VT_FULL, full);
+  }
+  #[inline]
+  pub fn add_check_again(&mut self, check_again: flatbuffers::WIPOffset<InMailButton<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailButton>>(InMailList::VT_CHECK_AGAIN, check_again);
+  }
+  #[inline]
+  pub fn add_try_again(&mut self, try_again: flatbuffers::WIPOffset<InMailButton<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailButton>>(InMailList::VT_TRY_AGAIN, try_again);
+  }
+  #[inline]
+  pub fn add_assign(&mut self, assign: flatbuffers::WIPOffset<InMailButton<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailButton>>(InMailList::VT_ASSIGN, assign);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailListBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailListBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailList<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailList::VT_FONSO,"fonso");
+    self.fbb_.required(o, InMailList::VT_READING,"reading");
+    self.fbb_.required(o, InMailList::VT_LIMIT,"limit");
+    self.fbb_.required(o, InMailList::VT_ASSIGN,"assign");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailList<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailList");
+      ds.field("fonso", &self.fonso());
+      ds.field("reading", &self.reading());
+      ds.field("limit", &self.limit());
+      ds.field("rows", &self.rows());
+      ds.field("note", &self.note());
+      ds.field("full", &self.full());
+      ds.field("check_again", &self.check_again());
+      ds.field("try_again", &self.try_again());
+      ds.field("assign", &self.assign());
+      ds.finish()
+  }
+}
+pub enum InMailrulesFonsoOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesFonso<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesFonso<'a> {
+  type Inner = InMailrulesFonso<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesFonso<'a> {
+  pub const VT_ID: flatbuffers::VOffsetT = 4;
+  pub const VT_NAME: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesFonso { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesFonsoArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesFonso<'bldr>> {
+    let mut builder = InMailrulesFonsoBuilder::new(_fbb);
+    if let Some(x) = args.name { builder.add_name(x); }
+    if let Some(x) = args.id { builder.add_id(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn id(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesFonso::VT_ID, None).unwrap()}
+  }
+  #[inline]
+  pub fn name(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesFonso::VT_NAME, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesFonso<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("id", Self::VT_ID, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("name", Self::VT_NAME, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesFonsoArgs<'a> {
+    pub id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub name: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InMailrulesFonsoArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesFonsoArgs {
+      id: None, // required field
+      name: None, // required field
+    }
+  }
+}
+
+pub struct InMailrulesFonsoBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesFonsoBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_id(&mut self, id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesFonso::VT_ID, id);
+  }
+  #[inline]
+  pub fn add_name(&mut self, name: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesFonso::VT_NAME, name);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesFonsoBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesFonsoBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesFonso<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesFonso::VT_ID,"id");
+    self.fbb_.required(o, InMailrulesFonso::VT_NAME,"name");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesFonso<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesFonso");
+      ds.field("id", &self.id());
+      ds.field("name", &self.name());
+      ds.finish()
+  }
+}
+pub enum InMailrulesReadingOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesReading<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesReading<'a> {
+  type Inner = InMailrulesReading<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesReading<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_AT: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesReading { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesReadingArgs
+  ) -> flatbuffers::WIPOffset<InMailrulesReading<'bldr>> {
+    let mut builder = InMailrulesReadingBuilder::new(_fbb);
+    builder.add_at(args.at);
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InMailrulesReadingVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesReadingVariant>(InMailrulesReading::VT_VARIANT, Some(InMailrulesReadingVariant::Current)).unwrap()}
+  }
+  #[inline]
+  pub fn at(&self) -> i64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<i64>(InMailrulesReading::VT_AT, Some(0)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesReading<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InMailrulesReadingVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<i64>("at", Self::VT_AT, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesReadingArgs {
+    pub variant: InMailrulesReadingVariant,
+    pub at: i64,
+}
+impl<'a> Default for InMailrulesReadingArgs {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesReadingArgs {
+      variant: InMailrulesReadingVariant::Current,
+      at: 0,
+    }
+  }
+}
+
+pub struct InMailrulesReadingBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesReadingBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InMailrulesReadingVariant) {
+    self.fbb_.push_slot::<InMailrulesReadingVariant>(InMailrulesReading::VT_VARIANT, variant, InMailrulesReadingVariant::Current);
+  }
+  #[inline]
+  pub fn add_at(&mut self, at: i64) {
+    self.fbb_.push_slot::<i64>(InMailrulesReading::VT_AT, at, 0);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesReadingBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesReadingBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesReading<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesReading<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesReading");
+      ds.field("variant", &self.variant());
+      ds.field("at", &self.at());
+      ds.finish()
+  }
+}
+pub enum InMailrulesLimitOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesLimit<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesLimit<'a> {
+  type Inner = InMailrulesLimit<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesLimit<'a> {
+  pub const VT_ACTIVE: flatbuffers::VOffsetT = 4;
+  pub const VT_REVISION: flatbuffers::VOffsetT = 6;
+  pub const VT_WAITING: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesLimit { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesLimitArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesLimit<'bldr>> {
+    let mut builder = InMailrulesLimitBuilder::new(_fbb);
+    if let Some(x) = args.waiting { builder.add_waiting(x); }
+    if let Some(x) = args.revision { builder.add_revision(x); }
+    builder.add_active(args.active);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn active(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailrulesLimit::VT_ACTIVE, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn revision(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesLimit::VT_REVISION, None).unwrap()}
+  }
+  #[inline]
+  pub fn waiting(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesWaiting<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesWaiting>>>>(InMailrulesLimit::VT_WAITING, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesLimit<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<bool>("active", Self::VT_ACTIVE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("revision", Self::VT_REVISION, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailrulesWaiting>>>>("waiting", Self::VT_WAITING, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesLimitArgs<'a> {
+    pub active: bool,
+    pub revision: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub waiting: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesWaiting<'a>>>>>,
+}
+impl<'a> Default for InMailrulesLimitArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesLimitArgs {
+      active: false,
+      revision: None, // required field
+      waiting: None,
+    }
+  }
+}
+
+pub struct InMailrulesLimitBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesLimitBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_active(&mut self, active: bool) {
+    self.fbb_.push_slot::<bool>(InMailrulesLimit::VT_ACTIVE, active, false);
+  }
+  #[inline]
+  pub fn add_revision(&mut self, revision: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesLimit::VT_REVISION, revision);
+  }
+  #[inline]
+  pub fn add_waiting(&mut self, waiting: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailrulesWaiting<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesLimit::VT_WAITING, waiting);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesLimitBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesLimitBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesLimit<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesLimit::VT_REVISION,"revision");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesLimit<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesLimit");
+      ds.field("active", &self.active());
+      ds.field("revision", &self.revision());
+      ds.field("waiting", &self.waiting());
+      ds.finish()
+  }
+}
+pub enum InMailrulesWaitingOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesWaiting<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesWaiting<'a> {
+  type Inner = InMailrulesWaiting<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesWaiting<'a> {
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 4;
+  pub const VT_FOR_WHAT: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesWaiting { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesWaitingArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesWaiting<'bldr>> {
+    let mut builder = InMailrulesWaitingBuilder::new(_fbb);
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    builder.add_for_what(args.for_what);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn computer(&self) -> InMailrulesComputer<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>(InMailrulesWaiting::VT_COMPUTER, None).unwrap()}
+  }
+  #[inline]
+  pub fn for_what(&self) -> InMailrulesWaitingFor {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesWaitingFor>(InMailrulesWaiting::VT_FOR_WHAT, Some(InMailrulesWaitingFor::Update)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesWaiting<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>("computer", Self::VT_COMPUTER, true)?
+     .visit_field::<InMailrulesWaitingFor>("for_what", Self::VT_FOR_WHAT, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesWaitingArgs<'a> {
+    pub computer: Option<flatbuffers::WIPOffset<InMailrulesComputer<'a>>>,
+    pub for_what: InMailrulesWaitingFor,
+}
+impl<'a> Default for InMailrulesWaitingArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesWaitingArgs {
+      computer: None, // required field
+      for_what: InMailrulesWaitingFor::Update,
+    }
+  }
+}
+
+pub struct InMailrulesWaitingBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesWaitingBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<InMailrulesComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesComputer>>(InMailrulesWaiting::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn add_for_what(&mut self, for_what: InMailrulesWaitingFor) {
+    self.fbb_.push_slot::<InMailrulesWaitingFor>(InMailrulesWaiting::VT_FOR_WHAT, for_what, InMailrulesWaitingFor::Update);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesWaitingBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesWaitingBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesWaiting<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesWaiting::VT_COMPUTER,"computer");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesWaiting<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesWaiting");
+      ds.field("computer", &self.computer());
+      ds.field("for_what", &self.for_what());
+      ds.finish()
+  }
+}
+pub enum InMailrulesComputerOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesComputer<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesComputer<'a> {
+  type Inner = InMailrulesComputer<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesComputer<'a> {
+  pub const VT_ID: flatbuffers::VOffsetT = 4;
+  pub const VT_NAME: flatbuffers::VOffsetT = 6;
+  pub const VT_MARK: flatbuffers::VOffsetT = 8;
+  pub const VT_HERE: flatbuffers::VOffsetT = 10;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesComputer { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesComputerArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesComputer<'bldr>> {
+    let mut builder = InMailrulesComputerBuilder::new(_fbb);
+    if let Some(x) = args.mark { builder.add_mark(x); }
+    if let Some(x) = args.name { builder.add_name(x); }
+    if let Some(x) = args.id { builder.add_id(x); }
+    builder.add_here(args.here);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn id(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesComputer::VT_ID, None).unwrap()}
+  }
+  #[inline]
+  pub fn name(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesComputer::VT_NAME, None).unwrap()}
+  }
+  #[inline]
+  pub fn mark(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesComputer::VT_MARK, None)}
+  }
+  #[inline]
+  pub fn here(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailrulesComputer::VT_HERE, Some(false)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesComputer<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("id", Self::VT_ID, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("name", Self::VT_NAME, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("mark", Self::VT_MARK, false)?
+     .visit_field::<bool>("here", Self::VT_HERE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesComputerArgs<'a> {
+    pub id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub name: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub mark: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub here: bool,
+}
+impl<'a> Default for InMailrulesComputerArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesComputerArgs {
+      id: None, // required field
+      name: None, // required field
+      mark: None,
+      here: false,
+    }
+  }
+}
+
+pub struct InMailrulesComputerBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesComputerBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_id(&mut self, id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesComputer::VT_ID, id);
+  }
+  #[inline]
+  pub fn add_name(&mut self, name: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesComputer::VT_NAME, name);
+  }
+  #[inline]
+  pub fn add_mark(&mut self, mark: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesComputer::VT_MARK, mark);
+  }
+  #[inline]
+  pub fn add_here(&mut self, here: bool) {
+    self.fbb_.push_slot::<bool>(InMailrulesComputer::VT_HERE, here, false);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesComputerBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesComputerBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesComputer<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesComputer::VT_ID,"id");
+    self.fbb_.required(o, InMailrulesComputer::VT_NAME,"name");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesComputer<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesComputer");
+      ds.field("id", &self.id());
+      ds.field("name", &self.name());
+      ds.field("mark", &self.mark());
+      ds.field("here", &self.here());
+      ds.finish()
+  }
+}
+pub enum InMailAssignedRowOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailAssignedRow<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailAssignedRow<'a> {
+  type Inner = InMailAssignedRow<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailAssignedRow<'a> {
+  pub const VT_ASSIGNMENT: flatbuffers::VOffsetT = 4;
+  pub const VT_OPEN: flatbuffers::VOffsetT = 6;
+  pub const VT_ACTIONS: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailAssignedRow { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailAssignedRowArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailAssignedRow<'bldr>> {
+    let mut builder = InMailAssignedRowBuilder::new(_fbb);
+    if let Some(x) = args.actions { builder.add_actions(x); }
+    if let Some(x) = args.open { builder.add_open(x); }
+    if let Some(x) = args.assignment { builder.add_assignment(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn assignment(&self) -> InMailrulesAssignment<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesAssignment>>(InMailAssignedRow::VT_ASSIGNMENT, None).unwrap()}
+  }
+  #[inline]
+  pub fn open(&self) -> InMailButton<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailButton>>(InMailAssignedRow::VT_OPEN, None).unwrap()}
+  }
+  #[inline]
+  pub fn actions(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailButton<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailButton>>>>(InMailAssignedRow::VT_ACTIONS, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailAssignedRow<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesAssignment>>("assignment", Self::VT_ASSIGNMENT, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailButton>>("open", Self::VT_OPEN, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailButton>>>>("actions", Self::VT_ACTIONS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailAssignedRowArgs<'a> {
+    pub assignment: Option<flatbuffers::WIPOffset<InMailrulesAssignment<'a>>>,
+    pub open: Option<flatbuffers::WIPOffset<InMailButton<'a>>>,
+    pub actions: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailButton<'a>>>>>,
+}
+impl<'a> Default for InMailAssignedRowArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailAssignedRowArgs {
+      assignment: None, // required field
+      open: None, // required field
+      actions: None,
+    }
+  }
+}
+
+pub struct InMailAssignedRowBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailAssignedRowBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_assignment(&mut self, assignment: flatbuffers::WIPOffset<InMailrulesAssignment<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesAssignment>>(InMailAssignedRow::VT_ASSIGNMENT, assignment);
+  }
+  #[inline]
+  pub fn add_open(&mut self, open: flatbuffers::WIPOffset<InMailButton<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailButton>>(InMailAssignedRow::VT_OPEN, open);
+  }
+  #[inline]
+  pub fn add_actions(&mut self, actions: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailButton<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailAssignedRow::VT_ACTIONS, actions);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailAssignedRowBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailAssignedRowBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailAssignedRow<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailAssignedRow::VT_ASSIGNMENT,"assignment");
+    self.fbb_.required(o, InMailAssignedRow::VT_OPEN,"open");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailAssignedRow<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailAssignedRow");
+      ds.field("assignment", &self.assignment());
+      ds.field("open", &self.open());
+      ds.field("actions", &self.actions());
+      ds.finish()
+  }
+}
+pub enum InMailrulesAssignmentOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesAssignment<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesAssignment<'a> {
+  type Inner = InMailrulesAssignment<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesAssignment<'a> {
+  pub const VT_KEY: flatbuffers::VOffsetT = 4;
+  pub const VT_MAILBOX: flatbuffers::VOffsetT = 6;
+  pub const VT_RULE: flatbuffers::VOffsetT = 8;
+  pub const VT_LAST_CHECKED: flatbuffers::VOffsetT = 10;
+  pub const VT_CHECKS_LESS_OFTEN: flatbuffers::VOffsetT = 12;
+  pub const VT_STATE: flatbuffers::VOffsetT = 14;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesAssignment { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesAssignmentArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesAssignment<'bldr>> {
+    let mut builder = InMailrulesAssignmentBuilder::new(_fbb);
+    if let Some(x) = args.last_checked { builder.add_last_checked(x); }
+    if let Some(x) = args.state { builder.add_state(x); }
+    if let Some(x) = args.rule { builder.add_rule(x); }
+    if let Some(x) = args.mailbox { builder.add_mailbox(x); }
+    if let Some(x) = args.key { builder.add_key(x); }
+    builder.add_checks_less_often(args.checks_less_often);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn key(&self) -> InMailrulesRevision<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesRevision>>(InMailrulesAssignment::VT_KEY, None).unwrap()}
+  }
+  #[inline]
+  pub fn mailbox(&self) -> InMailrulesMailbox<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesMailbox>>(InMailrulesAssignment::VT_MAILBOX, None).unwrap()}
+  }
+  #[inline]
+  pub fn rule(&self) -> InMailrulesRule<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesRule>>(InMailrulesAssignment::VT_RULE, None).unwrap()}
+  }
+  #[inline]
+  pub fn last_checked(&self) -> Option<i64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<i64>(InMailrulesAssignment::VT_LAST_CHECKED, None)}
+  }
+  #[inline]
+  pub fn checks_less_often(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailrulesAssignment::VT_CHECKS_LESS_OFTEN, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn state(&self) -> Option<InMailrulesStatus<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesStatus>>(InMailrulesAssignment::VT_STATE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesAssignment<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesRevision>>("key", Self::VT_KEY, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesMailbox>>("mailbox", Self::VT_MAILBOX, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesRule>>("rule", Self::VT_RULE, true)?
+     .visit_field::<i64>("last_checked", Self::VT_LAST_CHECKED, false)?
+     .visit_field::<bool>("checks_less_often", Self::VT_CHECKS_LESS_OFTEN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesStatus>>("state", Self::VT_STATE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesAssignmentArgs<'a> {
+    pub key: Option<flatbuffers::WIPOffset<InMailrulesRevision<'a>>>,
+    pub mailbox: Option<flatbuffers::WIPOffset<InMailrulesMailbox<'a>>>,
+    pub rule: Option<flatbuffers::WIPOffset<InMailrulesRule<'a>>>,
+    pub last_checked: Option<i64>,
+    pub checks_less_often: bool,
+    pub state: Option<flatbuffers::WIPOffset<InMailrulesStatus<'a>>>,
+}
+impl<'a> Default for InMailrulesAssignmentArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesAssignmentArgs {
+      key: None, // required field
+      mailbox: None, // required field
+      rule: None, // required field
+      last_checked: None,
+      checks_less_often: false,
+      state: None,
+    }
+  }
+}
+
+pub struct InMailrulesAssignmentBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesAssignmentBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_key(&mut self, key: flatbuffers::WIPOffset<InMailrulesRevision<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesRevision>>(InMailrulesAssignment::VT_KEY, key);
+  }
+  #[inline]
+  pub fn add_mailbox(&mut self, mailbox: flatbuffers::WIPOffset<InMailrulesMailbox<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesMailbox>>(InMailrulesAssignment::VT_MAILBOX, mailbox);
+  }
+  #[inline]
+  pub fn add_rule(&mut self, rule: flatbuffers::WIPOffset<InMailrulesRule<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesRule>>(InMailrulesAssignment::VT_RULE, rule);
+  }
+  #[inline]
+  pub fn add_last_checked(&mut self, last_checked: i64) {
+    self.fbb_.push_slot_always::<i64>(InMailrulesAssignment::VT_LAST_CHECKED, last_checked);
+  }
+  #[inline]
+  pub fn add_checks_less_often(&mut self, checks_less_often: bool) {
+    self.fbb_.push_slot::<bool>(InMailrulesAssignment::VT_CHECKS_LESS_OFTEN, checks_less_often, false);
+  }
+  #[inline]
+  pub fn add_state(&mut self, state: flatbuffers::WIPOffset<InMailrulesStatus<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesStatus>>(InMailrulesAssignment::VT_STATE, state);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesAssignmentBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesAssignmentBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesAssignment<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesAssignment::VT_KEY,"key");
+    self.fbb_.required(o, InMailrulesAssignment::VT_MAILBOX,"mailbox");
+    self.fbb_.required(o, InMailrulesAssignment::VT_RULE,"rule");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesAssignment<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesAssignment");
+      ds.field("key", &self.key());
+      ds.field("mailbox", &self.mailbox());
+      ds.field("rule", &self.rule());
+      ds.field("last_checked", &self.last_checked());
+      ds.field("checks_less_often", &self.checks_less_often());
+      ds.field("state", &self.state());
+      ds.finish()
+  }
+}
+pub enum InMailrulesRevisionOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesRevision<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesRevision<'a> {
+  type Inner = InMailrulesRevision<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesRevision<'a> {
+  pub const VT_ASSIGNMENT_ID: flatbuffers::VOffsetT = 4;
+  pub const VT_REVISION: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesRevision { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesRevisionArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesRevision<'bldr>> {
+    let mut builder = InMailrulesRevisionBuilder::new(_fbb);
+    if let Some(x) = args.revision { builder.add_revision(x); }
+    if let Some(x) = args.assignment_id { builder.add_assignment_id(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn assignment_id(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesRevision::VT_ASSIGNMENT_ID, None).unwrap()}
+  }
+  #[inline]
+  pub fn revision(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesRevision::VT_REVISION, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesRevision<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("assignment_id", Self::VT_ASSIGNMENT_ID, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("revision", Self::VT_REVISION, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesRevisionArgs<'a> {
+    pub assignment_id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub revision: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InMailrulesRevisionArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesRevisionArgs {
+      assignment_id: None, // required field
+      revision: None, // required field
+    }
+  }
+}
+
+pub struct InMailrulesRevisionBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesRevisionBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_assignment_id(&mut self, assignment_id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesRevision::VT_ASSIGNMENT_ID, assignment_id);
+  }
+  #[inline]
+  pub fn add_revision(&mut self, revision: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesRevision::VT_REVISION, revision);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesRevisionBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesRevisionBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesRevision<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesRevision::VT_ASSIGNMENT_ID,"assignment_id");
+    self.fbb_.required(o, InMailrulesRevision::VT_REVISION,"revision");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesRevision<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesRevision");
+      ds.field("assignment_id", &self.assignment_id());
+      ds.field("revision", &self.revision());
+      ds.finish()
+  }
+}
+pub enum InMailrulesMailboxOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesMailbox<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesMailbox<'a> {
+  type Inner = InMailrulesMailbox<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesMailbox<'a> {
+  pub const VT_ADDRESS: flatbuffers::VOffsetT = 4;
+  pub const VT_SOURCE: flatbuffers::VOffsetT = 6;
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesMailbox { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesMailboxArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesMailbox<'bldr>> {
+    let mut builder = InMailrulesMailboxBuilder::new(_fbb);
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    if let Some(x) = args.address { builder.add_address(x); }
+    builder.add_source(args.source);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn address(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesMailbox::VT_ADDRESS, None).unwrap()}
+  }
+  #[inline]
+  pub fn source(&self) -> InMailrulesSource {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesSource>(InMailrulesMailbox::VT_SOURCE, Some(InMailrulesSource::Gmail)).unwrap()}
+  }
+  #[inline]
+  pub fn computer(&self) -> InMailrulesComputer<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>(InMailrulesMailbox::VT_COMPUTER, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesMailbox<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("address", Self::VT_ADDRESS, true)?
+     .visit_field::<InMailrulesSource>("source", Self::VT_SOURCE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>("computer", Self::VT_COMPUTER, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesMailboxArgs<'a> {
+    pub address: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub source: InMailrulesSource,
+    pub computer: Option<flatbuffers::WIPOffset<InMailrulesComputer<'a>>>,
+}
+impl<'a> Default for InMailrulesMailboxArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesMailboxArgs {
+      address: None, // required field
+      source: InMailrulesSource::Gmail,
+      computer: None, // required field
+    }
+  }
+}
+
+pub struct InMailrulesMailboxBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesMailboxBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_address(&mut self, address: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesMailbox::VT_ADDRESS, address);
+  }
+  #[inline]
+  pub fn add_source(&mut self, source: InMailrulesSource) {
+    self.fbb_.push_slot::<InMailrulesSource>(InMailrulesMailbox::VT_SOURCE, source, InMailrulesSource::Gmail);
+  }
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<InMailrulesComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesComputer>>(InMailrulesMailbox::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesMailboxBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesMailboxBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesMailbox<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesMailbox::VT_ADDRESS,"address");
+    self.fbb_.required(o, InMailrulesMailbox::VT_COMPUTER,"computer");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesMailbox<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesMailbox");
+      ds.field("address", &self.address());
+      ds.field("source", &self.source());
+      ds.field("computer", &self.computer());
+      ds.finish()
+  }
+}
+pub enum InMailrulesRuleOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesRule<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesRule<'a> {
+  type Inner = InMailrulesRule<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesRule<'a> {
+  pub const VT_FROM: flatbuffers::VOffsetT = 4;
+  pub const VT_SUBJECT: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesRule { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesRuleArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesRule<'bldr>> {
+    let mut builder = InMailrulesRuleBuilder::new(_fbb);
+    if let Some(x) = args.subject { builder.add_subject(x); }
+    if let Some(x) = args.from { builder.add_from(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn from(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InMailrulesRule::VT_FROM, None)}
+  }
+  #[inline]
+  pub fn subject(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesRule::VT_SUBJECT, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesRule<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("from", Self::VT_FROM, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("subject", Self::VT_SUBJECT, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesRuleArgs<'a> {
+    pub from: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub subject: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InMailrulesRuleArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesRuleArgs {
+      from: None,
+      subject: None,
+    }
+  }
+}
+
+pub struct InMailrulesRuleBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesRuleBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_from(&mut self, from: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesRule::VT_FROM, from);
+  }
+  #[inline]
+  pub fn add_subject(&mut self, subject: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesRule::VT_SUBJECT, subject);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesRuleBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesRuleBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesRule<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesRule<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesRule");
+      ds.field("from", &self.from());
+      ds.field("subject", &self.subject());
+      ds.finish()
+  }
+}
+pub enum InMailrulesStatusOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesStatus<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesStatus<'a> {
+  type Inner = InMailrulesStatus<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesStatus<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_SIGN_IN: flatbuffers::VOffsetT = 6;
+  pub const VT_RESUMES: flatbuffers::VOffsetT = 8;
+  pub const VT_GAP: flatbuffers::VOffsetT = 10;
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 12;
+  pub const VT_PERMISSION_STATE: flatbuffers::VOffsetT = 14;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesStatus { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesStatusArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesStatus<'bldr>> {
+    let mut builder = InMailrulesStatusBuilder::new(_fbb);
+    if let Some(x) = args.resumes { builder.add_resumes(x); }
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    if let Some(x) = args.gap { builder.add_gap(x); }
+    if let Some(x) = args.sign_in { builder.add_sign_in(x); }
+    if let Some(x) = args.permission_state { builder.add_permission_state(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InMailrulesStatusVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesStatusVariant>(InMailrulesStatus::VT_VARIANT, Some(InMailrulesStatusVariant::Ok)).unwrap()}
+  }
+  #[inline]
+  pub fn sign_in(&self) -> Option<InMailrulesSignIn<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesSignIn>>(InMailrulesStatus::VT_SIGN_IN, None)}
+  }
+  #[inline]
+  pub fn resumes(&self) -> Option<i64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<i64>(InMailrulesStatus::VT_RESUMES, None)}
+  }
+  #[inline]
+  pub fn gap(&self) -> Option<InMailrulesGap<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesGap>>(InMailrulesStatus::VT_GAP, None)}
+  }
+  #[inline]
+  pub fn computer(&self) -> Option<InMailrulesComputer<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>(InMailrulesStatus::VT_COMPUTER, None)}
+  }
+  #[inline]
+  pub fn permission_state(&self) -> Option<InMailrulesPermissionState> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesPermissionState>(InMailrulesStatus::VT_PERMISSION_STATE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesStatus<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InMailrulesStatusVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesSignIn>>("sign_in", Self::VT_SIGN_IN, false)?
+     .visit_field::<i64>("resumes", Self::VT_RESUMES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesGap>>("gap", Self::VT_GAP, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>("computer", Self::VT_COMPUTER, false)?
+     .visit_field::<InMailrulesPermissionState>("permission_state", Self::VT_PERMISSION_STATE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesStatusArgs<'a> {
+    pub variant: InMailrulesStatusVariant,
+    pub sign_in: Option<flatbuffers::WIPOffset<InMailrulesSignIn<'a>>>,
+    pub resumes: Option<i64>,
+    pub gap: Option<flatbuffers::WIPOffset<InMailrulesGap<'a>>>,
+    pub computer: Option<flatbuffers::WIPOffset<InMailrulesComputer<'a>>>,
+    pub permission_state: Option<InMailrulesPermissionState>,
+}
+impl<'a> Default for InMailrulesStatusArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesStatusArgs {
+      variant: InMailrulesStatusVariant::Ok,
+      sign_in: None,
+      resumes: None,
+      gap: None,
+      computer: None,
+      permission_state: None,
+    }
+  }
+}
+
+pub struct InMailrulesStatusBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesStatusBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InMailrulesStatusVariant) {
+    self.fbb_.push_slot::<InMailrulesStatusVariant>(InMailrulesStatus::VT_VARIANT, variant, InMailrulesStatusVariant::Ok);
+  }
+  #[inline]
+  pub fn add_sign_in(&mut self, sign_in: flatbuffers::WIPOffset<InMailrulesSignIn<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesSignIn>>(InMailrulesStatus::VT_SIGN_IN, sign_in);
+  }
+  #[inline]
+  pub fn add_resumes(&mut self, resumes: i64) {
+    self.fbb_.push_slot_always::<i64>(InMailrulesStatus::VT_RESUMES, resumes);
+  }
+  #[inline]
+  pub fn add_gap(&mut self, gap: flatbuffers::WIPOffset<InMailrulesGap<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesGap>>(InMailrulesStatus::VT_GAP, gap);
+  }
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<InMailrulesComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesComputer>>(InMailrulesStatus::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn add_permission_state(&mut self, permission_state: InMailrulesPermissionState) {
+    self.fbb_.push_slot_always::<InMailrulesPermissionState>(InMailrulesStatus::VT_PERMISSION_STATE, permission_state);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesStatusBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesStatusBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesStatus<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesStatus<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesStatus");
+      ds.field("variant", &self.variant());
+      ds.field("sign_in", &self.sign_in());
+      ds.field("resumes", &self.resumes());
+      ds.field("gap", &self.gap());
+      ds.field("computer", &self.computer());
+      ds.field("permission_state", &self.permission_state());
+      ds.finish()
+  }
+}
+pub enum InMailrulesSignInOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesSignIn<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesSignIn<'a> {
+  type Inner = InMailrulesSignIn<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesSignIn<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_ON: flatbuffers::VOffsetT = 6;
+  pub const VT_CREDENTIAL: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesSignIn { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesSignInArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesSignIn<'bldr>> {
+    let mut builder = InMailrulesSignInBuilder::new(_fbb);
+    if let Some(x) = args.credential { builder.add_credential(x); }
+    if let Some(x) = args.on { builder.add_on(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InMailrulesSignInVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesSignInVariant>(InMailrulesSignIn::VT_VARIANT, Some(InMailrulesSignInVariant::Again)).unwrap()}
+  }
+  #[inline]
+  pub fn on(&self) -> Option<InMailrulesComputer<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>(InMailrulesSignIn::VT_ON, None)}
+  }
+  #[inline]
+  pub fn credential(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesSignIn::VT_CREDENTIAL, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesSignIn<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InMailrulesSignInVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>("on", Self::VT_ON, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("credential", Self::VT_CREDENTIAL, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesSignInArgs<'a> {
+    pub variant: InMailrulesSignInVariant,
+    pub on: Option<flatbuffers::WIPOffset<InMailrulesComputer<'a>>>,
+    pub credential: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InMailrulesSignInArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesSignInArgs {
+      variant: InMailrulesSignInVariant::Again,
+      on: None,
+      credential: None,
+    }
+  }
+}
+
+pub struct InMailrulesSignInBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesSignInBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InMailrulesSignInVariant) {
+    self.fbb_.push_slot::<InMailrulesSignInVariant>(InMailrulesSignIn::VT_VARIANT, variant, InMailrulesSignInVariant::Again);
+  }
+  #[inline]
+  pub fn add_on(&mut self, on: flatbuffers::WIPOffset<InMailrulesComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesComputer>>(InMailrulesSignIn::VT_ON, on);
+  }
+  #[inline]
+  pub fn add_credential(&mut self, credential: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesSignIn::VT_CREDENTIAL, credential);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesSignInBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesSignInBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesSignIn<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesSignIn<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesSignIn");
+      ds.field("variant", &self.variant());
+      ds.field("on", &self.on());
+      ds.field("credential", &self.credential());
+      ds.finish()
+  }
+}
+pub enum InMailrulesGapOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesGap<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesGap<'a> {
+  type Inner = InMailrulesGap<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesGap<'a> {
+  pub const VT_ID: flatbuffers::VOffsetT = 4;
+  pub const VT_SPAN: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesGap { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesGapArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesGap<'bldr>> {
+    let mut builder = InMailrulesGapBuilder::new(_fbb);
+    if let Some(x) = args.span { builder.add_span(x); }
+    if let Some(x) = args.id { builder.add_id(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn id(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesGap::VT_ID, None).unwrap()}
+  }
+  #[inline]
+  pub fn span(&self) -> Option<PairOfI64AndI64<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PairOfI64AndI64>>(InMailrulesGap::VT_SPAN, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesGap<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("id", Self::VT_ID, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<PairOfI64AndI64>>("span", Self::VT_SPAN, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesGapArgs<'a> {
+    pub id: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub span: Option<flatbuffers::WIPOffset<PairOfI64AndI64<'a>>>,
+}
+impl<'a> Default for InMailrulesGapArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesGapArgs {
+      id: None, // required field
+      span: None,
+    }
+  }
+}
+
+pub struct InMailrulesGapBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesGapBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_id(&mut self, id: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesGap::VT_ID, id);
+  }
+  #[inline]
+  pub fn add_span(&mut self, span: flatbuffers::WIPOffset<PairOfI64AndI64<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PairOfI64AndI64>>(InMailrulesGap::VT_SPAN, span);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesGapBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesGapBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesGap<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesGap::VT_ID,"id");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesGap<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesGap");
+      ds.field("id", &self.id());
+      ds.field("span", &self.span());
+      ds.finish()
+  }
+}
+pub enum InMailButtonOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailButton<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailButton<'a> {
+  type Inner = InMailButton<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailButton<'a> {
+  pub const VT_KEY: flatbuffers::VOffsetT = 4;
+  pub const VT_PRESS: flatbuffers::VOffsetT = 6;
+  pub const VT_WORKS: flatbuffers::VOffsetT = 8;
+  pub const VT_WAITS: flatbuffers::VOffsetT = 10;
+  pub const VT_CHECKS: flatbuffers::VOffsetT = 12;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailButton { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailButtonArgs
+  ) -> flatbuffers::WIPOffset<InMailButton<'bldr>> {
+    let mut builder = InMailButtonBuilder::new(_fbb);
+    builder.add_key(args.key);
+    builder.add_checks(args.checks);
+    builder.add_waits(args.waits);
+    builder.add_works(args.works);
+    builder.add_press(args.press);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn key(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InMailButton::VT_KEY, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn press(&self) -> InMailrulesPress {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesPress>(InMailButton::VT_PRESS, Some(InMailrulesPress::AssignAddress)).unwrap()}
+  }
+  #[inline]
+  pub fn works(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailButton::VT_WORKS, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn waits(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailButton::VT_WAITS, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn checks(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailButton::VT_CHECKS, Some(false)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailButton<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<u64>("key", Self::VT_KEY, false)?
+     .visit_field::<InMailrulesPress>("press", Self::VT_PRESS, false)?
+     .visit_field::<bool>("works", Self::VT_WORKS, false)?
+     .visit_field::<bool>("waits", Self::VT_WAITS, false)?
+     .visit_field::<bool>("checks", Self::VT_CHECKS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailButtonArgs {
+    pub key: u64,
+    pub press: InMailrulesPress,
+    pub works: bool,
+    pub waits: bool,
+    pub checks: bool,
+}
+impl<'a> Default for InMailButtonArgs {
+  #[inline]
+  fn default() -> Self {
+    InMailButtonArgs {
+      key: 0,
+      press: InMailrulesPress::AssignAddress,
+      works: false,
+      waits: false,
+      checks: false,
+    }
+  }
+}
+
+pub struct InMailButtonBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailButtonBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_key(&mut self, key: u64) {
+    self.fbb_.push_slot::<u64>(InMailButton::VT_KEY, key, 0);
+  }
+  #[inline]
+  pub fn add_press(&mut self, press: InMailrulesPress) {
+    self.fbb_.push_slot::<InMailrulesPress>(InMailButton::VT_PRESS, press, InMailrulesPress::AssignAddress);
+  }
+  #[inline]
+  pub fn add_works(&mut self, works: bool) {
+    self.fbb_.push_slot::<bool>(InMailButton::VT_WORKS, works, false);
+  }
+  #[inline]
+  pub fn add_waits(&mut self, waits: bool) {
+    self.fbb_.push_slot::<bool>(InMailButton::VT_WAITS, waits, false);
+  }
+  #[inline]
+  pub fn add_checks(&mut self, checks: bool) {
+    self.fbb_.push_slot::<bool>(InMailButton::VT_CHECKS, checks, false);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailButtonBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailButtonBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailButton<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailButton<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailButton");
+      ds.field("key", &self.key());
+      ds.field("press", &self.press());
+      ds.field("works", &self.works());
+      ds.field("waits", &self.waits());
+      ds.field("checks", &self.checks());
+      ds.finish()
+  }
+}
+pub enum InMailrulesNoteOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesNote<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesNote<'a> {
+  type Inner = InMailrulesNote<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesNote<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_REFUSAL: flatbuffers::VOffsetT = 6;
+  pub const VT_CONFLICT: flatbuffers::VOffsetT = 8;
+  pub const VT_WHY: flatbuffers::VOffsetT = 10;
+  pub const VT_ON: flatbuffers::VOffsetT = 12;
+  pub const VT_SOURCE: flatbuffers::VOffsetT = 14;
+  pub const VT_AT: flatbuffers::VOffsetT = 16;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesNote { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesNoteArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesNote<'bldr>> {
+    let mut builder = InMailrulesNoteBuilder::new(_fbb);
+    builder.add_at(args.at);
+    if let Some(x) = args.on { builder.add_on(x); }
+    if let Some(x) = args.why { builder.add_why(x); }
+    if let Some(x) = args.refusal { builder.add_refusal(x); }
+    builder.add_source(args.source);
+    builder.add_conflict(args.conflict);
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InMailrulesNoteVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesNoteVariant>(InMailrulesNote::VT_VARIANT, Some(InMailrulesNoteVariant::Changing)).unwrap()}
+  }
+  #[inline]
+  pub fn refusal(&self) -> Option<InMailrulesRefusal<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesRefusal>>(InMailrulesNote::VT_REFUSAL, None)}
+  }
+  #[inline]
+  pub fn conflict(&self) -> InMailrulesConflict {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesConflict>(InMailrulesNote::VT_CONFLICT, Some(InMailrulesConflict::AddressChanged)).unwrap()}
+  }
+  #[inline]
+  pub fn why(&self) -> Option<InMailrulesWhyNot<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesWhyNot>>(InMailrulesNote::VT_WHY, None)}
+  }
+  #[inline]
+  pub fn on(&self) -> Option<InMailrulesComputer<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>(InMailrulesNote::VT_ON, None)}
+  }
+  #[inline]
+  pub fn source(&self) -> InMailrulesSource {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesSource>(InMailrulesNote::VT_SOURCE, Some(InMailrulesSource::Gmail)).unwrap()}
+  }
+  #[inline]
+  pub fn at(&self) -> i64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<i64>(InMailrulesNote::VT_AT, Some(0)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesNote<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InMailrulesNoteVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesRefusal>>("refusal", Self::VT_REFUSAL, false)?
+     .visit_field::<InMailrulesConflict>("conflict", Self::VT_CONFLICT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesWhyNot>>("why", Self::VT_WHY, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>("on", Self::VT_ON, false)?
+     .visit_field::<InMailrulesSource>("source", Self::VT_SOURCE, false)?
+     .visit_field::<i64>("at", Self::VT_AT, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesNoteArgs<'a> {
+    pub variant: InMailrulesNoteVariant,
+    pub refusal: Option<flatbuffers::WIPOffset<InMailrulesRefusal<'a>>>,
+    pub conflict: InMailrulesConflict,
+    pub why: Option<flatbuffers::WIPOffset<InMailrulesWhyNot<'a>>>,
+    pub on: Option<flatbuffers::WIPOffset<InMailrulesComputer<'a>>>,
+    pub source: InMailrulesSource,
+    pub at: i64,
+}
+impl<'a> Default for InMailrulesNoteArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesNoteArgs {
+      variant: InMailrulesNoteVariant::Changing,
+      refusal: None,
+      conflict: InMailrulesConflict::AddressChanged,
+      why: None,
+      on: None,
+      source: InMailrulesSource::Gmail,
+      at: 0,
+    }
+  }
+}
+
+pub struct InMailrulesNoteBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesNoteBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InMailrulesNoteVariant) {
+    self.fbb_.push_slot::<InMailrulesNoteVariant>(InMailrulesNote::VT_VARIANT, variant, InMailrulesNoteVariant::Changing);
+  }
+  #[inline]
+  pub fn add_refusal(&mut self, refusal: flatbuffers::WIPOffset<InMailrulesRefusal<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesRefusal>>(InMailrulesNote::VT_REFUSAL, refusal);
+  }
+  #[inline]
+  pub fn add_conflict(&mut self, conflict: InMailrulesConflict) {
+    self.fbb_.push_slot::<InMailrulesConflict>(InMailrulesNote::VT_CONFLICT, conflict, InMailrulesConflict::AddressChanged);
+  }
+  #[inline]
+  pub fn add_why(&mut self, why: flatbuffers::WIPOffset<InMailrulesWhyNot<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesWhyNot>>(InMailrulesNote::VT_WHY, why);
+  }
+  #[inline]
+  pub fn add_on(&mut self, on: flatbuffers::WIPOffset<InMailrulesComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesComputer>>(InMailrulesNote::VT_ON, on);
+  }
+  #[inline]
+  pub fn add_source(&mut self, source: InMailrulesSource) {
+    self.fbb_.push_slot::<InMailrulesSource>(InMailrulesNote::VT_SOURCE, source, InMailrulesSource::Gmail);
+  }
+  #[inline]
+  pub fn add_at(&mut self, at: i64) {
+    self.fbb_.push_slot::<i64>(InMailrulesNote::VT_AT, at, 0);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesNoteBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesNoteBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesNote<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesNote<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesNote");
+      ds.field("variant", &self.variant());
+      ds.field("refusal", &self.refusal());
+      ds.field("conflict", &self.conflict());
+      ds.field("why", &self.why());
+      ds.field("on", &self.on());
+      ds.field("source", &self.source());
+      ds.field("at", &self.at());
+      ds.finish()
+  }
+}
+pub enum InMailrulesRefusalOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesRefusal<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesRefusal<'a> {
+  type Inner = InMailrulesRefusal<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesRefusal<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_OWNER: flatbuffers::VOffsetT = 6;
+  pub const VT_NUMBER: flatbuffers::VOffsetT = 8;
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 10;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesRefusal { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesRefusalArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesRefusal<'bldr>> {
+    let mut builder = InMailrulesRefusalBuilder::new(_fbb);
+    builder.add_number(args.number);
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    if let Some(x) = args.owner { builder.add_owner(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InMailrulesRefusalVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesRefusalVariant>(InMailrulesRefusal::VT_VARIANT, Some(InMailrulesRefusalVariant::AddressTaken)).unwrap()}
+  }
+  #[inline]
+  pub fn owner(&self) -> Option<InMailrulesFonso<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesFonso>>(InMailrulesRefusal::VT_OWNER, None)}
+  }
+  #[inline]
+  pub fn number(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InMailrulesRefusal::VT_NUMBER, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn computer(&self) -> Option<InMailrulesComputer<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>(InMailrulesRefusal::VT_COMPUTER, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesRefusal<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InMailrulesRefusalVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesFonso>>("owner", Self::VT_OWNER, false)?
+     .visit_field::<u64>("number", Self::VT_NUMBER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>("computer", Self::VT_COMPUTER, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesRefusalArgs<'a> {
+    pub variant: InMailrulesRefusalVariant,
+    pub owner: Option<flatbuffers::WIPOffset<InMailrulesFonso<'a>>>,
+    pub number: u64,
+    pub computer: Option<flatbuffers::WIPOffset<InMailrulesComputer<'a>>>,
+}
+impl<'a> Default for InMailrulesRefusalArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesRefusalArgs {
+      variant: InMailrulesRefusalVariant::AddressTaken,
+      owner: None,
+      number: 0,
+      computer: None,
+    }
+  }
+}
+
+pub struct InMailrulesRefusalBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesRefusalBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InMailrulesRefusalVariant) {
+    self.fbb_.push_slot::<InMailrulesRefusalVariant>(InMailrulesRefusal::VT_VARIANT, variant, InMailrulesRefusalVariant::AddressTaken);
+  }
+  #[inline]
+  pub fn add_owner(&mut self, owner: flatbuffers::WIPOffset<InMailrulesFonso<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesFonso>>(InMailrulesRefusal::VT_OWNER, owner);
+  }
+  #[inline]
+  pub fn add_number(&mut self, number: u64) {
+    self.fbb_.push_slot::<u64>(InMailrulesRefusal::VT_NUMBER, number, 0);
+  }
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<InMailrulesComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesComputer>>(InMailrulesRefusal::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesRefusalBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesRefusalBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesRefusal<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesRefusal<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesRefusal");
+      ds.field("variant", &self.variant());
+      ds.field("owner", &self.owner());
+      ds.field("number", &self.number());
+      ds.field("computer", &self.computer());
+      ds.finish()
+  }
+}
+pub enum InMailrulesWhyNotOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesWhyNot<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesWhyNot<'a> {
+  type Inner = InMailrulesWhyNot<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesWhyNot<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 6;
+  pub const VT_HOME: flatbuffers::VOffsetT = 8;
+  pub const VT_AVAILABILITY: flatbuffers::VOffsetT = 10;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesWhyNot { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesWhyNotArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesWhyNot<'bldr>> {
+    let mut builder = InMailrulesWhyNotBuilder::new(_fbb);
+    if let Some(x) = args.availability { builder.add_availability(x); }
+    if let Some(x) = args.home { builder.add_home(x); }
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InMailrulesWhyNotVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesWhyNotVariant>(InMailrulesWhyNot::VT_VARIANT, Some(InMailrulesWhyNotVariant::Has)).unwrap()}
+  }
+  #[inline]
+  pub fn computer(&self) -> Option<InMailrulesComputer<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>(InMailrulesWhyNot::VT_COMPUTER, None)}
+  }
+  #[inline]
+  pub fn home(&self) -> Option<InMailrulesComputer<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>(InMailrulesWhyNot::VT_HOME, None)}
+  }
+  #[inline]
+  pub fn availability(&self) -> Option<InMailrulesAvailability<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesAvailability>>(InMailrulesWhyNot::VT_AVAILABILITY, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesWhyNot<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InMailrulesWhyNotVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>("computer", Self::VT_COMPUTER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>("home", Self::VT_HOME, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesAvailability>>("availability", Self::VT_AVAILABILITY, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesWhyNotArgs<'a> {
+    pub variant: InMailrulesWhyNotVariant,
+    pub computer: Option<flatbuffers::WIPOffset<InMailrulesComputer<'a>>>,
+    pub home: Option<flatbuffers::WIPOffset<InMailrulesComputer<'a>>>,
+    pub availability: Option<flatbuffers::WIPOffset<InMailrulesAvailability<'a>>>,
+}
+impl<'a> Default for InMailrulesWhyNotArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesWhyNotArgs {
+      variant: InMailrulesWhyNotVariant::Has,
+      computer: None,
+      home: None,
+      availability: None,
+    }
+  }
+}
+
+pub struct InMailrulesWhyNotBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesWhyNotBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InMailrulesWhyNotVariant) {
+    self.fbb_.push_slot::<InMailrulesWhyNotVariant>(InMailrulesWhyNot::VT_VARIANT, variant, InMailrulesWhyNotVariant::Has);
+  }
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<InMailrulesComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesComputer>>(InMailrulesWhyNot::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn add_home(&mut self, home: flatbuffers::WIPOffset<InMailrulesComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesComputer>>(InMailrulesWhyNot::VT_HOME, home);
+  }
+  #[inline]
+  pub fn add_availability(&mut self, availability: flatbuffers::WIPOffset<InMailrulesAvailability<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesAvailability>>(InMailrulesWhyNot::VT_AVAILABILITY, availability);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesWhyNotBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesWhyNotBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesWhyNot<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesWhyNot<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesWhyNot");
+      ds.field("variant", &self.variant());
+      ds.field("computer", &self.computer());
+      ds.field("home", &self.home());
+      ds.field("availability", &self.availability());
+      ds.finish()
+  }
+}
+pub enum InMailrulesAvailabilityOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesAvailability<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesAvailability<'a> {
+  type Inner = InMailrulesAvailability<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesAvailability<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_ACCOUNTS: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesAvailability { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesAvailabilityArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesAvailability<'bldr>> {
+    let mut builder = InMailrulesAvailabilityBuilder::new(_fbb);
+    if let Some(x) = args.accounts { builder.add_accounts(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InMailrulesAvailabilityVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesAvailabilityVariant>(InMailrulesAvailability::VT_VARIANT, Some(InMailrulesAvailabilityVariant::Available)).unwrap()}
+  }
+  #[inline]
+  pub fn accounts(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InMailrulesAvailability::VT_ACCOUNTS, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesAvailability<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InMailrulesAvailabilityVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("accounts", Self::VT_ACCOUNTS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesAvailabilityArgs<'a> {
+    pub variant: InMailrulesAvailabilityVariant,
+    pub accounts: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+}
+impl<'a> Default for InMailrulesAvailabilityArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesAvailabilityArgs {
+      variant: InMailrulesAvailabilityVariant::Available,
+      accounts: None,
+    }
+  }
+}
+
+pub struct InMailrulesAvailabilityBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesAvailabilityBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InMailrulesAvailabilityVariant) {
+    self.fbb_.push_slot::<InMailrulesAvailabilityVariant>(InMailrulesAvailability::VT_VARIANT, variant, InMailrulesAvailabilityVariant::Available);
+  }
+  #[inline]
+  pub fn add_accounts(&mut self, accounts: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesAvailability::VT_ACCOUNTS, accounts);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesAvailabilityBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesAvailabilityBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesAvailability<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesAvailability<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesAvailability");
+      ds.field("variant", &self.variant());
+      ds.field("accounts", &self.accounts());
+      ds.finish()
+  }
+}
+pub enum InMailPickOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailPick<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailPick<'a> {
+  type Inner = InMailPick<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailPick<'a> {
+  pub const VT_FONSO: flatbuffers::VOffsetT = 4;
+  pub const VT_QUERY: flatbuffers::VOffsetT = 6;
+  pub const VT_ROWS: flatbuffers::VOffsetT = 8;
+  pub const VT_HAS_ANY: flatbuffers::VOffsetT = 10;
+  pub const VT_IS_READING: flatbuffers::VOffsetT = 12;
+  pub const VT_IS_HOME_UNKNOWN: flatbuffers::VOffsetT = 14;
+  pub const VT_NOT_ANSWERING: flatbuffers::VOffsetT = 16;
+  pub const VT_MAIL_CLOSED: flatbuffers::VOffsetT = 18;
+  pub const VT_NOT_ALLOWED: flatbuffers::VOffsetT = 20;
+  pub const VT_INCOMPLETE: flatbuffers::VOffsetT = 22;
+  pub const VT_TWICE: flatbuffers::VOffsetT = 24;
+  pub const VT_CONNECT: flatbuffers::VOffsetT = 26;
+  pub const VT_ADD_THERE: flatbuffers::VOffsetT = 28;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailPick { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailPickArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailPick<'bldr>> {
+    let mut builder = InMailPickBuilder::new(_fbb);
+    if let Some(x) = args.add_there { builder.add_add_there(x); }
+    if let Some(x) = args.connect { builder.add_connect(x); }
+    if let Some(x) = args.twice { builder.add_twice(x); }
+    if let Some(x) = args.incomplete { builder.add_incomplete(x); }
+    if let Some(x) = args.not_allowed { builder.add_not_allowed(x); }
+    if let Some(x) = args.mail_closed { builder.add_mail_closed(x); }
+    if let Some(x) = args.not_answering { builder.add_not_answering(x); }
+    if let Some(x) = args.rows { builder.add_rows(x); }
+    if let Some(x) = args.query { builder.add_query(x); }
+    if let Some(x) = args.fonso { builder.add_fonso(x); }
+    builder.add_is_home_unknown(args.is_home_unknown);
+    builder.add_is_reading(args.is_reading);
+    builder.add_has_any(args.has_any);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn fonso(&self) -> InMailrulesFonso<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesFonso>>(InMailPick::VT_FONSO, None).unwrap()}
+  }
+  #[inline]
+  pub fn query(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailPick::VT_QUERY, None).unwrap()}
+  }
+  #[inline]
+  pub fn rows(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailPickRow<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailPickRow>>>>(InMailPick::VT_ROWS, None)}
+  }
+  #[inline]
+  pub fn has_any(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailPick::VT_HAS_ANY, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn is_reading(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailPick::VT_IS_READING, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn is_home_unknown(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailPick::VT_IS_HOME_UNKNOWN, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn not_answering(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer>>>>(InMailPick::VT_NOT_ANSWERING, None)}
+  }
+  #[inline]
+  pub fn mail_closed(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer>>>>(InMailPick::VT_MAIL_CLOSED, None)}
+  }
+  #[inline]
+  pub fn not_allowed(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer>>>>(InMailPick::VT_NOT_ALLOWED, None)}
+  }
+  #[inline]
+  pub fn incomplete(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer>>>>(InMailPick::VT_INCOMPLETE, None)}
+  }
+  #[inline]
+  pub fn twice(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesTwice<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesTwice>>>>(InMailPick::VT_TWICE, None)}
+  }
+  #[inline]
+  pub fn connect(&self) -> InMailButton<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailButton>>(InMailPick::VT_CONNECT, None).unwrap()}
+  }
+  #[inline]
+  pub fn add_there(&self) -> Option<InMailrulesComputer<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>(InMailPick::VT_ADD_THERE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailPick<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesFonso>>("fonso", Self::VT_FONSO, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("query", Self::VT_QUERY, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailPickRow>>>>("rows", Self::VT_ROWS, false)?
+     .visit_field::<bool>("has_any", Self::VT_HAS_ANY, false)?
+     .visit_field::<bool>("is_reading", Self::VT_IS_READING, false)?
+     .visit_field::<bool>("is_home_unknown", Self::VT_IS_HOME_UNKNOWN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailrulesComputer>>>>("not_answering", Self::VT_NOT_ANSWERING, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailrulesComputer>>>>("mail_closed", Self::VT_MAIL_CLOSED, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailrulesComputer>>>>("not_allowed", Self::VT_NOT_ALLOWED, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailrulesComputer>>>>("incomplete", Self::VT_INCOMPLETE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailrulesTwice>>>>("twice", Self::VT_TWICE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailButton>>("connect", Self::VT_CONNECT, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>("add_there", Self::VT_ADD_THERE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailPickArgs<'a> {
+    pub fonso: Option<flatbuffers::WIPOffset<InMailrulesFonso<'a>>>,
+    pub query: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub rows: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailPickRow<'a>>>>>,
+    pub has_any: bool,
+    pub is_reading: bool,
+    pub is_home_unknown: bool,
+    pub not_answering: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer<'a>>>>>,
+    pub mail_closed: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer<'a>>>>>,
+    pub not_allowed: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer<'a>>>>>,
+    pub incomplete: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer<'a>>>>>,
+    pub twice: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesTwice<'a>>>>>,
+    pub connect: Option<flatbuffers::WIPOffset<InMailButton<'a>>>,
+    pub add_there: Option<flatbuffers::WIPOffset<InMailrulesComputer<'a>>>,
+}
+impl<'a> Default for InMailPickArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailPickArgs {
+      fonso: None, // required field
+      query: None, // required field
+      rows: None,
+      has_any: false,
+      is_reading: false,
+      is_home_unknown: false,
+      not_answering: None,
+      mail_closed: None,
+      not_allowed: None,
+      incomplete: None,
+      twice: None,
+      connect: None, // required field
+      add_there: None,
+    }
+  }
+}
+
+pub struct InMailPickBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailPickBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_fonso(&mut self, fonso: flatbuffers::WIPOffset<InMailrulesFonso<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesFonso>>(InMailPick::VT_FONSO, fonso);
+  }
+  #[inline]
+  pub fn add_query(&mut self, query: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailPick::VT_QUERY, query);
+  }
+  #[inline]
+  pub fn add_rows(&mut self, rows: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailPickRow<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailPick::VT_ROWS, rows);
+  }
+  #[inline]
+  pub fn add_has_any(&mut self, has_any: bool) {
+    self.fbb_.push_slot::<bool>(InMailPick::VT_HAS_ANY, has_any, false);
+  }
+  #[inline]
+  pub fn add_is_reading(&mut self, is_reading: bool) {
+    self.fbb_.push_slot::<bool>(InMailPick::VT_IS_READING, is_reading, false);
+  }
+  #[inline]
+  pub fn add_is_home_unknown(&mut self, is_home_unknown: bool) {
+    self.fbb_.push_slot::<bool>(InMailPick::VT_IS_HOME_UNKNOWN, is_home_unknown, false);
+  }
+  #[inline]
+  pub fn add_not_answering(&mut self, not_answering: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailrulesComputer<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailPick::VT_NOT_ANSWERING, not_answering);
+  }
+  #[inline]
+  pub fn add_mail_closed(&mut self, mail_closed: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailrulesComputer<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailPick::VT_MAIL_CLOSED, mail_closed);
+  }
+  #[inline]
+  pub fn add_not_allowed(&mut self, not_allowed: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailrulesComputer<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailPick::VT_NOT_ALLOWED, not_allowed);
+  }
+  #[inline]
+  pub fn add_incomplete(&mut self, incomplete: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailrulesComputer<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailPick::VT_INCOMPLETE, incomplete);
+  }
+  #[inline]
+  pub fn add_twice(&mut self, twice: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailrulesTwice<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailPick::VT_TWICE, twice);
+  }
+  #[inline]
+  pub fn add_connect(&mut self, connect: flatbuffers::WIPOffset<InMailButton<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailButton>>(InMailPick::VT_CONNECT, connect);
+  }
+  #[inline]
+  pub fn add_add_there(&mut self, add_there: flatbuffers::WIPOffset<InMailrulesComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesComputer>>(InMailPick::VT_ADD_THERE, add_there);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailPickBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailPickBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailPick<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailPick::VT_FONSO,"fonso");
+    self.fbb_.required(o, InMailPick::VT_QUERY,"query");
+    self.fbb_.required(o, InMailPick::VT_CONNECT,"connect");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailPick<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailPick");
+      ds.field("fonso", &self.fonso());
+      ds.field("query", &self.query());
+      ds.field("rows", &self.rows());
+      ds.field("has_any", &self.has_any());
+      ds.field("is_reading", &self.is_reading());
+      ds.field("is_home_unknown", &self.is_home_unknown());
+      ds.field("not_answering", &self.not_answering());
+      ds.field("mail_closed", &self.mail_closed());
+      ds.field("not_allowed", &self.not_allowed());
+      ds.field("incomplete", &self.incomplete());
+      ds.field("twice", &self.twice());
+      ds.field("connect", &self.connect());
+      ds.field("add_there", &self.add_there());
+      ds.finish()
+  }
+}
+pub enum InMailPickRowOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailPickRow<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailPickRow<'a> {
+  type Inner = InMailPickRow<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailPickRow<'a> {
+  pub const VT_KEY: flatbuffers::VOffsetT = 4;
+  pub const VT_MAILBOX: flatbuffers::VOffsetT = 6;
+  pub const VT_ACCOUNT: flatbuffers::VOffsetT = 8;
+  pub const VT_OWNER: flatbuffers::VOffsetT = 10;
+  pub const VT_WHY_NOT: flatbuffers::VOffsetT = 12;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailPickRow { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailPickRowArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailPickRow<'bldr>> {
+    let mut builder = InMailPickRowBuilder::new(_fbb);
+    builder.add_key(args.key);
+    if let Some(x) = args.why_not { builder.add_why_not(x); }
+    if let Some(x) = args.owner { builder.add_owner(x); }
+    if let Some(x) = args.account { builder.add_account(x); }
+    if let Some(x) = args.mailbox { builder.add_mailbox(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn key(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InMailPickRow::VT_KEY, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn mailbox(&self) -> InMailrulesMailbox<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesMailbox>>(InMailPickRow::VT_MAILBOX, None).unwrap()}
+  }
+  #[inline]
+  pub fn account(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailPickRow::VT_ACCOUNT, None)}
+  }
+  #[inline]
+  pub fn owner(&self) -> Option<InMailrulesFonso<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesFonso>>(InMailPickRow::VT_OWNER, None)}
+  }
+  #[inline]
+  pub fn why_not(&self) -> Option<InMailrulesWhyNot<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesWhyNot>>(InMailPickRow::VT_WHY_NOT, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailPickRow<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<u64>("key", Self::VT_KEY, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesMailbox>>("mailbox", Self::VT_MAILBOX, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("account", Self::VT_ACCOUNT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesFonso>>("owner", Self::VT_OWNER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesWhyNot>>("why_not", Self::VT_WHY_NOT, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailPickRowArgs<'a> {
+    pub key: u64,
+    pub mailbox: Option<flatbuffers::WIPOffset<InMailrulesMailbox<'a>>>,
+    pub account: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub owner: Option<flatbuffers::WIPOffset<InMailrulesFonso<'a>>>,
+    pub why_not: Option<flatbuffers::WIPOffset<InMailrulesWhyNot<'a>>>,
+}
+impl<'a> Default for InMailPickRowArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailPickRowArgs {
+      key: 0,
+      mailbox: None, // required field
+      account: None,
+      owner: None,
+      why_not: None,
+    }
+  }
+}
+
+pub struct InMailPickRowBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailPickRowBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_key(&mut self, key: u64) {
+    self.fbb_.push_slot::<u64>(InMailPickRow::VT_KEY, key, 0);
+  }
+  #[inline]
+  pub fn add_mailbox(&mut self, mailbox: flatbuffers::WIPOffset<InMailrulesMailbox<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesMailbox>>(InMailPickRow::VT_MAILBOX, mailbox);
+  }
+  #[inline]
+  pub fn add_account(&mut self, account: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailPickRow::VT_ACCOUNT, account);
+  }
+  #[inline]
+  pub fn add_owner(&mut self, owner: flatbuffers::WIPOffset<InMailrulesFonso<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesFonso>>(InMailPickRow::VT_OWNER, owner);
+  }
+  #[inline]
+  pub fn add_why_not(&mut self, why_not: flatbuffers::WIPOffset<InMailrulesWhyNot<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesWhyNot>>(InMailPickRow::VT_WHY_NOT, why_not);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailPickRowBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailPickRowBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailPickRow<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailPickRow::VT_MAILBOX,"mailbox");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailPickRow<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailPickRow");
+      ds.field("key", &self.key());
+      ds.field("mailbox", &self.mailbox());
+      ds.field("account", &self.account());
+      ds.field("owner", &self.owner());
+      ds.field("why_not", &self.why_not());
+      ds.finish()
+  }
+}
+pub enum InMailrulesTwiceOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesTwice<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesTwice<'a> {
+  type Inner = InMailrulesTwice<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesTwice<'a> {
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 4;
+  pub const VT_NAME: flatbuffers::VOffsetT = 6;
+  pub const VT_COUNT: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesTwice { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesTwiceArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesTwice<'bldr>> {
+    let mut builder = InMailrulesTwiceBuilder::new(_fbb);
+    builder.add_count(args.count);
+    if let Some(x) = args.name { builder.add_name(x); }
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn computer(&self) -> InMailrulesComputer<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>(InMailrulesTwice::VT_COMPUTER, None).unwrap()}
+  }
+  #[inline]
+  pub fn name(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesTwice::VT_NAME, None)}
+  }
+  #[inline]
+  pub fn count(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InMailrulesTwice::VT_COUNT, Some(0)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesTwice<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>("computer", Self::VT_COMPUTER, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("name", Self::VT_NAME, false)?
+     .visit_field::<u64>("count", Self::VT_COUNT, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesTwiceArgs<'a> {
+    pub computer: Option<flatbuffers::WIPOffset<InMailrulesComputer<'a>>>,
+    pub name: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub count: u64,
+}
+impl<'a> Default for InMailrulesTwiceArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesTwiceArgs {
+      computer: None, // required field
+      name: None,
+      count: 0,
+    }
+  }
+}
+
+pub struct InMailrulesTwiceBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesTwiceBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<InMailrulesComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesComputer>>(InMailrulesTwice::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn add_name(&mut self, name: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesTwice::VT_NAME, name);
+  }
+  #[inline]
+  pub fn add_count(&mut self, count: u64) {
+    self.fbb_.push_slot::<u64>(InMailrulesTwice::VT_COUNT, count, 0);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesTwiceBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesTwiceBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesTwice<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesTwice::VT_COMPUTER,"computer");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesTwice<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesTwice");
+      ds.field("computer", &self.computer());
+      ds.field("name", &self.name());
+      ds.field("count", &self.count());
+      ds.finish()
+  }
+}
+pub enum InMailRuleOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailRule<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailRule<'a> {
+  type Inner = InMailRule<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailRule<'a> {
+  pub const VT_FONSO: flatbuffers::VOffsetT = 4;
+  pub const VT_MAILBOX: flatbuffers::VOffsetT = 6;
+  pub const VT_KEY: flatbuffers::VOffsetT = 8;
+  pub const VT_IS_NEW: flatbuffers::VOffsetT = 10;
+  pub const VT_NOT_COUNTED: flatbuffers::VOffsetT = 12;
+  pub const VT_MOVES_FROM: flatbuffers::VOffsetT = 14;
+  pub const VT_LIMIT: flatbuffers::VOffsetT = 16;
+  pub const VT_BOXES: flatbuffers::VOffsetT = 18;
+  pub const VT_ASSIGNMENT: flatbuffers::VOffsetT = 20;
+  pub const VT_CONFIRMATION: flatbuffers::VOffsetT = 22;
+  pub const VT_ACTIONS: flatbuffers::VOffsetT = 24;
+  pub const VT_EDITS: flatbuffers::VOffsetT = 26;
+  pub const VT_FROM: flatbuffers::VOffsetT = 28;
+  pub const VT_SUBJECT: flatbuffers::VOffsetT = 30;
+  pub const VT_MISSING: flatbuffers::VOffsetT = 32;
+  pub const VT_RULE: flatbuffers::VOffsetT = 34;
+  pub const VT_ONLY_WHILE_OPEN: flatbuffers::VOffsetT = 36;
+  pub const VT_ALSO_ON: flatbuffers::VOffsetT = 38;
+  pub const VT_IS_WIDER: flatbuffers::VOffsetT = 40;
+  pub const VT_NOTE: flatbuffers::VOffsetT = 42;
+  pub const VT_CHECK_AGAIN: flatbuffers::VOffsetT = 44;
+  pub const VT_WHAT_COUNTS: flatbuffers::VOffsetT = 46;
+  pub const VT_MAIN: flatbuffers::VOffsetT = 48;
+  pub const VT_UNASSIGN: flatbuffers::VOffsetT = 50;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailRule { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailRuleArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailRule<'bldr>> {
+    let mut builder = InMailRuleBuilder::new(_fbb);
+    if let Some(x) = args.boxes { builder.add_boxes(x); }
+    if let Some(x) = args.unassign { builder.add_unassign(x); }
+    if let Some(x) = args.main { builder.add_main(x); }
+    if let Some(x) = args.what_counts { builder.add_what_counts(x); }
+    if let Some(x) = args.check_again { builder.add_check_again(x); }
+    if let Some(x) = args.note { builder.add_note(x); }
+    if let Some(x) = args.also_on { builder.add_also_on(x); }
+    if let Some(x) = args.only_while_open { builder.add_only_while_open(x); }
+    if let Some(x) = args.rule { builder.add_rule(x); }
+    if let Some(x) = args.missing { builder.add_missing(x); }
+    if let Some(x) = args.subject { builder.add_subject(x); }
+    if let Some(x) = args.from { builder.add_from(x); }
+    if let Some(x) = args.actions { builder.add_actions(x); }
+    if let Some(x) = args.confirmation { builder.add_confirmation(x); }
+    if let Some(x) = args.assignment { builder.add_assignment(x); }
+    if let Some(x) = args.limit { builder.add_limit(x); }
+    if let Some(x) = args.moves_from { builder.add_moves_from(x); }
+    if let Some(x) = args.not_counted { builder.add_not_counted(x); }
+    if let Some(x) = args.key { builder.add_key(x); }
+    if let Some(x) = args.mailbox { builder.add_mailbox(x); }
+    if let Some(x) = args.fonso { builder.add_fonso(x); }
+    builder.add_is_wider(args.is_wider);
+    builder.add_edits(args.edits);
+    builder.add_is_new(args.is_new);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn fonso(&self) -> InMailrulesFonso<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesFonso>>(InMailRule::VT_FONSO, None).unwrap()}
+  }
+  #[inline]
+  pub fn mailbox(&self) -> InMailrulesMailbox<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesMailbox>>(InMailRule::VT_MAILBOX, None).unwrap()}
+  }
+  #[inline]
+  pub fn key(&self) -> Option<InMailrulesRevision<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesRevision>>(InMailRule::VT_KEY, None)}
+  }
+  #[inline]
+  pub fn is_new(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailRule::VT_IS_NEW, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn not_counted(&self) -> Option<InMailrulesNotCounted<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesNotCounted>>(InMailRule::VT_NOT_COUNTED, None)}
+  }
+  #[inline]
+  pub fn moves_from(&self) -> Option<InMailrulesFonso<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesFonso>>(InMailRule::VT_MOVES_FROM, None)}
+  }
+  #[inline]
+  pub fn limit(&self) -> Option<InMailrulesAccessLimit<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesAccessLimit>>(InMailRule::VT_LIMIT, None)}
+  }
+  #[inline]
+  pub fn boxes(&self) -> Option<u64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InMailRule::VT_BOXES, None)}
+  }
+  #[inline]
+  pub fn assignment(&self) -> Option<InMailrulesAssignment<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesAssignment>>(InMailRule::VT_ASSIGNMENT, None)}
+  }
+  #[inline]
+  pub fn confirmation(&self) -> InMailrulesLimit<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesLimit>>(InMailRule::VT_CONFIRMATION, None).unwrap()}
+  }
+  #[inline]
+  pub fn actions(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailButton<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailButton>>>>(InMailRule::VT_ACTIONS, None)}
+  }
+  #[inline]
+  pub fn edits(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailRule::VT_EDITS, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn from(&self) -> Option<InMailrulesFromField<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesFromField>>(InMailRule::VT_FROM, None)}
+  }
+  #[inline]
+  pub fn subject(&self) -> Option<InMailrulesSubjectField<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesSubjectField>>(InMailRule::VT_SUBJECT, None)}
+  }
+  #[inline]
+  pub fn missing(&self) -> Option<flatbuffers::Vector<'a, InMailrulesField>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, InMailrulesField>>>(InMailRule::VT_MISSING, None)}
+  }
+  #[inline]
+  pub fn rule(&self) -> InMailrulesRule<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesRule>>(InMailRule::VT_RULE, None).unwrap()}
+  }
+  #[inline]
+  pub fn only_while_open(&self) -> Option<InMailrulesComputer<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>(InMailRule::VT_ONLY_WHILE_OPEN, None)}
+  }
+  #[inline]
+  pub fn also_on(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer>>>>(InMailRule::VT_ALSO_ON, None)}
+  }
+  #[inline]
+  pub fn is_wider(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailRule::VT_IS_WIDER, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn note(&self) -> Option<InMailrulesNote<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesNote>>(InMailRule::VT_NOTE, None)}
+  }
+  #[inline]
+  pub fn check_again(&self) -> Option<InMailButton<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailButton>>(InMailRule::VT_CHECK_AGAIN, None)}
+  }
+  #[inline]
+  pub fn what_counts(&self) -> InMailButton<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailButton>>(InMailRule::VT_WHAT_COUNTS, None).unwrap()}
+  }
+  #[inline]
+  pub fn main(&self) -> Option<InMailButton<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailButton>>(InMailRule::VT_MAIN, None)}
+  }
+  #[inline]
+  pub fn unassign(&self) -> Option<InMailButton<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailButton>>(InMailRule::VT_UNASSIGN, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailRule<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesFonso>>("fonso", Self::VT_FONSO, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesMailbox>>("mailbox", Self::VT_MAILBOX, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesRevision>>("key", Self::VT_KEY, false)?
+     .visit_field::<bool>("is_new", Self::VT_IS_NEW, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesNotCounted>>("not_counted", Self::VT_NOT_COUNTED, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesFonso>>("moves_from", Self::VT_MOVES_FROM, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesAccessLimit>>("limit", Self::VT_LIMIT, false)?
+     .visit_field::<u64>("boxes", Self::VT_BOXES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesAssignment>>("assignment", Self::VT_ASSIGNMENT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesLimit>>("confirmation", Self::VT_CONFIRMATION, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailButton>>>>("actions", Self::VT_ACTIONS, false)?
+     .visit_field::<bool>("edits", Self::VT_EDITS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesFromField>>("from", Self::VT_FROM, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesSubjectField>>("subject", Self::VT_SUBJECT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, InMailrulesField>>>("missing", Self::VT_MISSING, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesRule>>("rule", Self::VT_RULE, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>("only_while_open", Self::VT_ONLY_WHILE_OPEN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailrulesComputer>>>>("also_on", Self::VT_ALSO_ON, false)?
+     .visit_field::<bool>("is_wider", Self::VT_IS_WIDER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesNote>>("note", Self::VT_NOTE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailButton>>("check_again", Self::VT_CHECK_AGAIN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailButton>>("what_counts", Self::VT_WHAT_COUNTS, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailButton>>("main", Self::VT_MAIN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailButton>>("unassign", Self::VT_UNASSIGN, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailRuleArgs<'a> {
+    pub fonso: Option<flatbuffers::WIPOffset<InMailrulesFonso<'a>>>,
+    pub mailbox: Option<flatbuffers::WIPOffset<InMailrulesMailbox<'a>>>,
+    pub key: Option<flatbuffers::WIPOffset<InMailrulesRevision<'a>>>,
+    pub is_new: bool,
+    pub not_counted: Option<flatbuffers::WIPOffset<InMailrulesNotCounted<'a>>>,
+    pub moves_from: Option<flatbuffers::WIPOffset<InMailrulesFonso<'a>>>,
+    pub limit: Option<flatbuffers::WIPOffset<InMailrulesAccessLimit<'a>>>,
+    pub boxes: Option<u64>,
+    pub assignment: Option<flatbuffers::WIPOffset<InMailrulesAssignment<'a>>>,
+    pub confirmation: Option<flatbuffers::WIPOffset<InMailrulesLimit<'a>>>,
+    pub actions: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailButton<'a>>>>>,
+    pub edits: bool,
+    pub from: Option<flatbuffers::WIPOffset<InMailrulesFromField<'a>>>,
+    pub subject: Option<flatbuffers::WIPOffset<InMailrulesSubjectField<'a>>>,
+    pub missing: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, InMailrulesField>>>,
+    pub rule: Option<flatbuffers::WIPOffset<InMailrulesRule<'a>>>,
+    pub only_while_open: Option<flatbuffers::WIPOffset<InMailrulesComputer<'a>>>,
+    pub also_on: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesComputer<'a>>>>>,
+    pub is_wider: bool,
+    pub note: Option<flatbuffers::WIPOffset<InMailrulesNote<'a>>>,
+    pub check_again: Option<flatbuffers::WIPOffset<InMailButton<'a>>>,
+    pub what_counts: Option<flatbuffers::WIPOffset<InMailButton<'a>>>,
+    pub main: Option<flatbuffers::WIPOffset<InMailButton<'a>>>,
+    pub unassign: Option<flatbuffers::WIPOffset<InMailButton<'a>>>,
+}
+impl<'a> Default for InMailRuleArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailRuleArgs {
+      fonso: None, // required field
+      mailbox: None, // required field
+      key: None,
+      is_new: false,
+      not_counted: None,
+      moves_from: None,
+      limit: None,
+      boxes: None,
+      assignment: None,
+      confirmation: None, // required field
+      actions: None,
+      edits: false,
+      from: None,
+      subject: None,
+      missing: None,
+      rule: None, // required field
+      only_while_open: None,
+      also_on: None,
+      is_wider: false,
+      note: None,
+      check_again: None,
+      what_counts: None, // required field
+      main: None,
+      unassign: None,
+    }
+  }
+}
+
+pub struct InMailRuleBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailRuleBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_fonso(&mut self, fonso: flatbuffers::WIPOffset<InMailrulesFonso<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesFonso>>(InMailRule::VT_FONSO, fonso);
+  }
+  #[inline]
+  pub fn add_mailbox(&mut self, mailbox: flatbuffers::WIPOffset<InMailrulesMailbox<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesMailbox>>(InMailRule::VT_MAILBOX, mailbox);
+  }
+  #[inline]
+  pub fn add_key(&mut self, key: flatbuffers::WIPOffset<InMailrulesRevision<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesRevision>>(InMailRule::VT_KEY, key);
+  }
+  #[inline]
+  pub fn add_is_new(&mut self, is_new: bool) {
+    self.fbb_.push_slot::<bool>(InMailRule::VT_IS_NEW, is_new, false);
+  }
+  #[inline]
+  pub fn add_not_counted(&mut self, not_counted: flatbuffers::WIPOffset<InMailrulesNotCounted<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesNotCounted>>(InMailRule::VT_NOT_COUNTED, not_counted);
+  }
+  #[inline]
+  pub fn add_moves_from(&mut self, moves_from: flatbuffers::WIPOffset<InMailrulesFonso<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesFonso>>(InMailRule::VT_MOVES_FROM, moves_from);
+  }
+  #[inline]
+  pub fn add_limit(&mut self, limit: flatbuffers::WIPOffset<InMailrulesAccessLimit<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesAccessLimit>>(InMailRule::VT_LIMIT, limit);
+  }
+  #[inline]
+  pub fn add_boxes(&mut self, boxes: u64) {
+    self.fbb_.push_slot_always::<u64>(InMailRule::VT_BOXES, boxes);
+  }
+  #[inline]
+  pub fn add_assignment(&mut self, assignment: flatbuffers::WIPOffset<InMailrulesAssignment<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesAssignment>>(InMailRule::VT_ASSIGNMENT, assignment);
+  }
+  #[inline]
+  pub fn add_confirmation(&mut self, confirmation: flatbuffers::WIPOffset<InMailrulesLimit<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesLimit>>(InMailRule::VT_CONFIRMATION, confirmation);
+  }
+  #[inline]
+  pub fn add_actions(&mut self, actions: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailButton<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailRule::VT_ACTIONS, actions);
+  }
+  #[inline]
+  pub fn add_edits(&mut self, edits: bool) {
+    self.fbb_.push_slot::<bool>(InMailRule::VT_EDITS, edits, false);
+  }
+  #[inline]
+  pub fn add_from(&mut self, from: flatbuffers::WIPOffset<InMailrulesFromField<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesFromField>>(InMailRule::VT_FROM, from);
+  }
+  #[inline]
+  pub fn add_subject(&mut self, subject: flatbuffers::WIPOffset<InMailrulesSubjectField<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesSubjectField>>(InMailRule::VT_SUBJECT, subject);
+  }
+  #[inline]
+  pub fn add_missing(&mut self, missing: flatbuffers::WIPOffset<flatbuffers::Vector<'b , InMailrulesField>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailRule::VT_MISSING, missing);
+  }
+  #[inline]
+  pub fn add_rule(&mut self, rule: flatbuffers::WIPOffset<InMailrulesRule<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesRule>>(InMailRule::VT_RULE, rule);
+  }
+  #[inline]
+  pub fn add_only_while_open(&mut self, only_while_open: flatbuffers::WIPOffset<InMailrulesComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesComputer>>(InMailRule::VT_ONLY_WHILE_OPEN, only_while_open);
+  }
+  #[inline]
+  pub fn add_also_on(&mut self, also_on: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailrulesComputer<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailRule::VT_ALSO_ON, also_on);
+  }
+  #[inline]
+  pub fn add_is_wider(&mut self, is_wider: bool) {
+    self.fbb_.push_slot::<bool>(InMailRule::VT_IS_WIDER, is_wider, false);
+  }
+  #[inline]
+  pub fn add_note(&mut self, note: flatbuffers::WIPOffset<InMailrulesNote<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesNote>>(InMailRule::VT_NOTE, note);
+  }
+  #[inline]
+  pub fn add_check_again(&mut self, check_again: flatbuffers::WIPOffset<InMailButton<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailButton>>(InMailRule::VT_CHECK_AGAIN, check_again);
+  }
+  #[inline]
+  pub fn add_what_counts(&mut self, what_counts: flatbuffers::WIPOffset<InMailButton<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailButton>>(InMailRule::VT_WHAT_COUNTS, what_counts);
+  }
+  #[inline]
+  pub fn add_main(&mut self, main: flatbuffers::WIPOffset<InMailButton<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailButton>>(InMailRule::VT_MAIN, main);
+  }
+  #[inline]
+  pub fn add_unassign(&mut self, unassign: flatbuffers::WIPOffset<InMailButton<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailButton>>(InMailRule::VT_UNASSIGN, unassign);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailRuleBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailRuleBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailRule<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailRule::VT_FONSO,"fonso");
+    self.fbb_.required(o, InMailRule::VT_MAILBOX,"mailbox");
+    self.fbb_.required(o, InMailRule::VT_CONFIRMATION,"confirmation");
+    self.fbb_.required(o, InMailRule::VT_RULE,"rule");
+    self.fbb_.required(o, InMailRule::VT_WHAT_COUNTS,"what_counts");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailRule<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailRule");
+      ds.field("fonso", &self.fonso());
+      ds.field("mailbox", &self.mailbox());
+      ds.field("key", &self.key());
+      ds.field("is_new", &self.is_new());
+      ds.field("not_counted", &self.not_counted());
+      ds.field("moves_from", &self.moves_from());
+      ds.field("limit", &self.limit());
+      ds.field("boxes", &self.boxes());
+      ds.field("assignment", &self.assignment());
+      ds.field("confirmation", &self.confirmation());
+      ds.field("actions", &self.actions());
+      ds.field("edits", &self.edits());
+      ds.field("from", &self.from());
+      ds.field("subject", &self.subject());
+      ds.field("missing", &self.missing());
+      ds.field("rule", &self.rule());
+      ds.field("only_while_open", &self.only_while_open());
+      ds.field("also_on", &self.also_on());
+      ds.field("is_wider", &self.is_wider());
+      ds.field("note", &self.note());
+      ds.field("check_again", &self.check_again());
+      ds.field("what_counts", &self.what_counts());
+      ds.field("main", &self.main());
+      ds.field("unassign", &self.unassign());
+      ds.finish()
+  }
+}
+pub enum InMailrulesNotCountedOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesNotCounted<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesNotCounted<'a> {
+  type Inner = InMailrulesNotCounted<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesNotCounted<'a> {
+  pub const VT_WHY: flatbuffers::VOffsetT = 4;
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 6;
+  pub const VT_DEVICE: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesNotCounted { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesNotCountedArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesNotCounted<'bldr>> {
+    let mut builder = InMailrulesNotCountedBuilder::new(_fbb);
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    builder.add_device(args.device);
+    builder.add_why(args.why);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn why(&self) -> InApprovalstandingNote {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InApprovalstandingNote>(InMailrulesNotCounted::VT_WHY, Some(InApprovalstandingNote::Waits)).unwrap()}
+  }
+  #[inline]
+  pub fn computer(&self) -> InMailrulesComputer<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>(InMailrulesNotCounted::VT_COMPUTER, None).unwrap()}
+  }
+  #[inline]
+  pub fn device(&self) -> InApprovalwordsDevice {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InApprovalwordsDevice>(InMailrulesNotCounted::VT_DEVICE, Some(InApprovalwordsDevice::AndroidPhone)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesNotCounted<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InApprovalstandingNote>("why", Self::VT_WHY, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>("computer", Self::VT_COMPUTER, true)?
+     .visit_field::<InApprovalwordsDevice>("device", Self::VT_DEVICE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesNotCountedArgs<'a> {
+    pub why: InApprovalstandingNote,
+    pub computer: Option<flatbuffers::WIPOffset<InMailrulesComputer<'a>>>,
+    pub device: InApprovalwordsDevice,
+}
+impl<'a> Default for InMailrulesNotCountedArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesNotCountedArgs {
+      why: InApprovalstandingNote::Waits,
+      computer: None, // required field
+      device: InApprovalwordsDevice::AndroidPhone,
+    }
+  }
+}
+
+pub struct InMailrulesNotCountedBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesNotCountedBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_why(&mut self, why: InApprovalstandingNote) {
+    self.fbb_.push_slot::<InApprovalstandingNote>(InMailrulesNotCounted::VT_WHY, why, InApprovalstandingNote::Waits);
+  }
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<InMailrulesComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesComputer>>(InMailrulesNotCounted::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn add_device(&mut self, device: InApprovalwordsDevice) {
+    self.fbb_.push_slot::<InApprovalwordsDevice>(InMailrulesNotCounted::VT_DEVICE, device, InApprovalwordsDevice::AndroidPhone);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesNotCountedBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesNotCountedBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesNotCounted<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesNotCounted::VT_COMPUTER,"computer");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesNotCounted<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesNotCounted");
+      ds.field("why", &self.why());
+      ds.field("computer", &self.computer());
+      ds.field("device", &self.device());
+      ds.finish()
+  }
+}
+pub enum InMailrulesAccessLimitOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesAccessLimit<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesAccessLimit<'a> {
+  type Inner = InMailrulesAccessLimit<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesAccessLimit<'a> {
+  pub const VT_TO: flatbuffers::VOffsetT = 4;
+  pub const VT_FROM_MS: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesAccessLimit { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesAccessLimitArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesAccessLimit<'bldr>> {
+    let mut builder = InMailrulesAccessLimitBuilder::new(_fbb);
+    if let Some(x) = args.from_ms { builder.add_from_ms(x); }
+    if let Some(x) = args.to { builder.add_to(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn to(&self) -> Option<flatbuffers::Vector<'a, InMailrulesSource>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, InMailrulesSource>>>(InMailrulesAccessLimit::VT_TO, None)}
+  }
+  #[inline]
+  pub fn from_ms(&self) -> Option<i64> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<i64>(InMailrulesAccessLimit::VT_FROM_MS, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesAccessLimit<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, InMailrulesSource>>>("to", Self::VT_TO, false)?
+     .visit_field::<i64>("from_ms", Self::VT_FROM_MS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesAccessLimitArgs<'a> {
+    pub to: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, InMailrulesSource>>>,
+    pub from_ms: Option<i64>,
+}
+impl<'a> Default for InMailrulesAccessLimitArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesAccessLimitArgs {
+      to: None,
+      from_ms: None,
+    }
+  }
+}
+
+pub struct InMailrulesAccessLimitBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesAccessLimitBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_to(&mut self, to: flatbuffers::WIPOffset<flatbuffers::Vector<'b , InMailrulesSource>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesAccessLimit::VT_TO, to);
+  }
+  #[inline]
+  pub fn add_from_ms(&mut self, from_ms: i64) {
+    self.fbb_.push_slot_always::<i64>(InMailrulesAccessLimit::VT_FROM_MS, from_ms);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesAccessLimitBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesAccessLimitBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesAccessLimit<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesAccessLimit<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesAccessLimit");
+      ds.field("to", &self.to());
+      ds.field("from_ms", &self.from_ms());
+      ds.finish()
+  }
+}
+pub enum InMailrulesFromFieldOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesFromField<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesFromField<'a> {
+  type Inner = InMailrulesFromField<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesFromField<'a> {
+  pub const VT_ADDRESSES: flatbuffers::VOffsetT = 4;
+  pub const VT_TYPED: flatbuffers::VOffsetT = 6;
+  pub const VT_ISSUE: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesFromField { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesFromFieldArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesFromField<'bldr>> {
+    let mut builder = InMailrulesFromFieldBuilder::new(_fbb);
+    if let Some(x) = args.issue { builder.add_issue(x); }
+    if let Some(x) = args.typed { builder.add_typed(x); }
+    if let Some(x) = args.addresses { builder.add_addresses(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn addresses(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>(InMailrulesFromField::VT_ADDRESSES, None)}
+  }
+  #[inline]
+  pub fn typed(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesFromField::VT_TYPED, None).unwrap()}
+  }
+  #[inline]
+  pub fn issue(&self) -> Option<InMailrulesIssue<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesIssue>>(InMailrulesFromField::VT_ISSUE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesFromField<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<&'_ str>>>>("addresses", Self::VT_ADDRESSES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("typed", Self::VT_TYPED, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesIssue>>("issue", Self::VT_ISSUE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesFromFieldArgs<'a> {
+    pub addresses: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub typed: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub issue: Option<flatbuffers::WIPOffset<InMailrulesIssue<'a>>>,
+}
+impl<'a> Default for InMailrulesFromFieldArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesFromFieldArgs {
+      addresses: None,
+      typed: None, // required field
+      issue: None,
+    }
+  }
+}
+
+pub struct InMailrulesFromFieldBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesFromFieldBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_addresses(&mut self, addresses: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<&'b  str>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesFromField::VT_ADDRESSES, addresses);
+  }
+  #[inline]
+  pub fn add_typed(&mut self, typed: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesFromField::VT_TYPED, typed);
+  }
+  #[inline]
+  pub fn add_issue(&mut self, issue: flatbuffers::WIPOffset<InMailrulesIssue<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesIssue>>(InMailrulesFromField::VT_ISSUE, issue);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesFromFieldBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesFromFieldBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesFromField<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesFromField::VT_TYPED,"typed");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesFromField<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesFromField");
+      ds.field("addresses", &self.addresses());
+      ds.field("typed", &self.typed());
+      ds.field("issue", &self.issue());
+      ds.finish()
+  }
+}
+pub enum InMailrulesIssueOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesIssue<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesIssue<'a> {
+  type Inner = InMailrulesIssue<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesIssue<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_INVALID: flatbuffers::VOffsetT = 6;
+  pub const VT_REFUSAL: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesIssue { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesIssueArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesIssue<'bldr>> {
+    let mut builder = InMailrulesIssueBuilder::new(_fbb);
+    if let Some(x) = args.refusal { builder.add_refusal(x); }
+    if let Some(x) = args.invalid { builder.add_invalid(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InMailrulesIssueVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesIssueVariant>(InMailrulesIssue::VT_VARIANT, Some(InMailrulesIssueVariant::Invalid)).unwrap()}
+  }
+  #[inline]
+  pub fn invalid(&self) -> Option<InMailrulesInvalid<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesInvalid>>(InMailrulesIssue::VT_INVALID, None)}
+  }
+  #[inline]
+  pub fn refusal(&self) -> Option<InMailrulesRefusal<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesRefusal>>(InMailrulesIssue::VT_REFUSAL, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesIssue<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InMailrulesIssueVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesInvalid>>("invalid", Self::VT_INVALID, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesRefusal>>("refusal", Self::VT_REFUSAL, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesIssueArgs<'a> {
+    pub variant: InMailrulesIssueVariant,
+    pub invalid: Option<flatbuffers::WIPOffset<InMailrulesInvalid<'a>>>,
+    pub refusal: Option<flatbuffers::WIPOffset<InMailrulesRefusal<'a>>>,
+}
+impl<'a> Default for InMailrulesIssueArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesIssueArgs {
+      variant: InMailrulesIssueVariant::Invalid,
+      invalid: None,
+      refusal: None,
+    }
+  }
+}
+
+pub struct InMailrulesIssueBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesIssueBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InMailrulesIssueVariant) {
+    self.fbb_.push_slot::<InMailrulesIssueVariant>(InMailrulesIssue::VT_VARIANT, variant, InMailrulesIssueVariant::Invalid);
+  }
+  #[inline]
+  pub fn add_invalid(&mut self, invalid: flatbuffers::WIPOffset<InMailrulesInvalid<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesInvalid>>(InMailrulesIssue::VT_INVALID, invalid);
+  }
+  #[inline]
+  pub fn add_refusal(&mut self, refusal: flatbuffers::WIPOffset<InMailrulesRefusal<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesRefusal>>(InMailrulesIssue::VT_REFUSAL, refusal);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesIssueBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesIssueBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesIssue<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesIssue<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesIssue");
+      ds.field("variant", &self.variant());
+      ds.field("invalid", &self.invalid());
+      ds.field("refusal", &self.refusal());
+      ds.finish()
+  }
+}
+pub enum InMailrulesInvalidOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesInvalid<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesInvalid<'a> {
+  type Inner = InMailrulesInvalid<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesInvalid<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_NUMBER: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesInvalid { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesInvalidArgs
+  ) -> flatbuffers::WIPOffset<InMailrulesInvalid<'bldr>> {
+    let mut builder = InMailrulesInvalidBuilder::new(_fbb);
+    builder.add_number(args.number);
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InMailrulesInvalidVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesInvalidVariant>(InMailrulesInvalid::VT_VARIANT, Some(InMailrulesInvalidVariant::From)).unwrap()}
+  }
+  #[inline]
+  pub fn number(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InMailrulesInvalid::VT_NUMBER, Some(0)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesInvalid<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InMailrulesInvalidVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<u64>("number", Self::VT_NUMBER, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesInvalidArgs {
+    pub variant: InMailrulesInvalidVariant,
+    pub number: u64,
+}
+impl<'a> Default for InMailrulesInvalidArgs {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesInvalidArgs {
+      variant: InMailrulesInvalidVariant::From,
+      number: 0,
+    }
+  }
+}
+
+pub struct InMailrulesInvalidBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesInvalidBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InMailrulesInvalidVariant) {
+    self.fbb_.push_slot::<InMailrulesInvalidVariant>(InMailrulesInvalid::VT_VARIANT, variant, InMailrulesInvalidVariant::From);
+  }
+  #[inline]
+  pub fn add_number(&mut self, number: u64) {
+    self.fbb_.push_slot::<u64>(InMailrulesInvalid::VT_NUMBER, number, 0);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesInvalidBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesInvalidBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesInvalid<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesInvalid<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesInvalid");
+      ds.field("variant", &self.variant());
+      ds.field("number", &self.number());
+      ds.finish()
+  }
+}
+pub enum InMailrulesSubjectFieldOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesSubjectField<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesSubjectField<'a> {
+  type Inner = InMailrulesSubjectField<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesSubjectField<'a> {
+  pub const VT_TYPED: flatbuffers::VOffsetT = 4;
+  pub const VT_ISSUE: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesSubjectField { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesSubjectFieldArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesSubjectField<'bldr>> {
+    let mut builder = InMailrulesSubjectFieldBuilder::new(_fbb);
+    if let Some(x) = args.issue { builder.add_issue(x); }
+    if let Some(x) = args.typed { builder.add_typed(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn typed(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailrulesSubjectField::VT_TYPED, None).unwrap()}
+  }
+  #[inline]
+  pub fn issue(&self) -> Option<InMailrulesIssue<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesIssue>>(InMailrulesSubjectField::VT_ISSUE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesSubjectField<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("typed", Self::VT_TYPED, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesIssue>>("issue", Self::VT_ISSUE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesSubjectFieldArgs<'a> {
+    pub typed: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub issue: Option<flatbuffers::WIPOffset<InMailrulesIssue<'a>>>,
+}
+impl<'a> Default for InMailrulesSubjectFieldArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesSubjectFieldArgs {
+      typed: None, // required field
+      issue: None,
+    }
+  }
+}
+
+pub struct InMailrulesSubjectFieldBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesSubjectFieldBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_typed(&mut self, typed: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesSubjectField::VT_TYPED, typed);
+  }
+  #[inline]
+  pub fn add_issue(&mut self, issue: flatbuffers::WIPOffset<InMailrulesIssue<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesIssue>>(InMailrulesSubjectField::VT_ISSUE, issue);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesSubjectFieldBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesSubjectFieldBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesSubjectField<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesSubjectField::VT_TYPED,"typed");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesSubjectField<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesSubjectField");
+      ds.field("typed", &self.typed());
+      ds.field("issue", &self.issue());
+      ds.finish()
+  }
+}
+pub enum InMailUnassignOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailUnassign<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailUnassign<'a> {
+  type Inner = InMailUnassign<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailUnassign<'a> {
+  pub const VT_FONSO: flatbuffers::VOffsetT = 4;
+  pub const VT_MAILBOX: flatbuffers::VOffsetT = 6;
+  pub const VT_HEARS_LATER: flatbuffers::VOffsetT = 8;
+  pub const VT_NOT_COUNTED: flatbuffers::VOffsetT = 10;
+  pub const VT_NOTE: flatbuffers::VOffsetT = 12;
+  pub const VT_CHECK_AGAIN: flatbuffers::VOffsetT = 14;
+  pub const VT_UNASSIGN: flatbuffers::VOffsetT = 16;
+  pub const VT_CANCEL: flatbuffers::VOffsetT = 18;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailUnassign { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailUnassignArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailUnassign<'bldr>> {
+    let mut builder = InMailUnassignBuilder::new(_fbb);
+    if let Some(x) = args.cancel { builder.add_cancel(x); }
+    if let Some(x) = args.unassign { builder.add_unassign(x); }
+    if let Some(x) = args.check_again { builder.add_check_again(x); }
+    if let Some(x) = args.note { builder.add_note(x); }
+    if let Some(x) = args.not_counted { builder.add_not_counted(x); }
+    if let Some(x) = args.hears_later { builder.add_hears_later(x); }
+    if let Some(x) = args.mailbox { builder.add_mailbox(x); }
+    if let Some(x) = args.fonso { builder.add_fonso(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn fonso(&self) -> InMailrulesFonso<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesFonso>>(InMailUnassign::VT_FONSO, None).unwrap()}
+  }
+  #[inline]
+  pub fn mailbox(&self) -> InMailrulesMailbox<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesMailbox>>(InMailUnassign::VT_MAILBOX, None).unwrap()}
+  }
+  #[inline]
+  pub fn hears_later(&self) -> Option<InMailrulesComputer<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>(InMailUnassign::VT_HEARS_LATER, None)}
+  }
+  #[inline]
+  pub fn not_counted(&self) -> Option<InMailrulesNotCounted<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesNotCounted>>(InMailUnassign::VT_NOT_COUNTED, None)}
+  }
+  #[inline]
+  pub fn note(&self) -> Option<InMailrulesNote<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesNote>>(InMailUnassign::VT_NOTE, None)}
+  }
+  #[inline]
+  pub fn check_again(&self) -> Option<InMailButton<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailButton>>(InMailUnassign::VT_CHECK_AGAIN, None)}
+  }
+  #[inline]
+  pub fn unassign(&self) -> Option<InMailButton<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailButton>>(InMailUnassign::VT_UNASSIGN, None)}
+  }
+  #[inline]
+  pub fn cancel(&self) -> InMailButton<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailButton>>(InMailUnassign::VT_CANCEL, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailUnassign<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesFonso>>("fonso", Self::VT_FONSO, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesMailbox>>("mailbox", Self::VT_MAILBOX, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesComputer>>("hears_later", Self::VT_HEARS_LATER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesNotCounted>>("not_counted", Self::VT_NOT_COUNTED, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesNote>>("note", Self::VT_NOTE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailButton>>("check_again", Self::VT_CHECK_AGAIN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailButton>>("unassign", Self::VT_UNASSIGN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailButton>>("cancel", Self::VT_CANCEL, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailUnassignArgs<'a> {
+    pub fonso: Option<flatbuffers::WIPOffset<InMailrulesFonso<'a>>>,
+    pub mailbox: Option<flatbuffers::WIPOffset<InMailrulesMailbox<'a>>>,
+    pub hears_later: Option<flatbuffers::WIPOffset<InMailrulesComputer<'a>>>,
+    pub not_counted: Option<flatbuffers::WIPOffset<InMailrulesNotCounted<'a>>>,
+    pub note: Option<flatbuffers::WIPOffset<InMailrulesNote<'a>>>,
+    pub check_again: Option<flatbuffers::WIPOffset<InMailButton<'a>>>,
+    pub unassign: Option<flatbuffers::WIPOffset<InMailButton<'a>>>,
+    pub cancel: Option<flatbuffers::WIPOffset<InMailButton<'a>>>,
+}
+impl<'a> Default for InMailUnassignArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailUnassignArgs {
+      fonso: None, // required field
+      mailbox: None, // required field
+      hears_later: None,
+      not_counted: None,
+      note: None,
+      check_again: None,
+      unassign: None,
+      cancel: None, // required field
+    }
+  }
+}
+
+pub struct InMailUnassignBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailUnassignBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_fonso(&mut self, fonso: flatbuffers::WIPOffset<InMailrulesFonso<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesFonso>>(InMailUnassign::VT_FONSO, fonso);
+  }
+  #[inline]
+  pub fn add_mailbox(&mut self, mailbox: flatbuffers::WIPOffset<InMailrulesMailbox<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesMailbox>>(InMailUnassign::VT_MAILBOX, mailbox);
+  }
+  #[inline]
+  pub fn add_hears_later(&mut self, hears_later: flatbuffers::WIPOffset<InMailrulesComputer<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesComputer>>(InMailUnassign::VT_HEARS_LATER, hears_later);
+  }
+  #[inline]
+  pub fn add_not_counted(&mut self, not_counted: flatbuffers::WIPOffset<InMailrulesNotCounted<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesNotCounted>>(InMailUnassign::VT_NOT_COUNTED, not_counted);
+  }
+  #[inline]
+  pub fn add_note(&mut self, note: flatbuffers::WIPOffset<InMailrulesNote<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesNote>>(InMailUnassign::VT_NOTE, note);
+  }
+  #[inline]
+  pub fn add_check_again(&mut self, check_again: flatbuffers::WIPOffset<InMailButton<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailButton>>(InMailUnassign::VT_CHECK_AGAIN, check_again);
+  }
+  #[inline]
+  pub fn add_unassign(&mut self, unassign: flatbuffers::WIPOffset<InMailButton<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailButton>>(InMailUnassign::VT_UNASSIGN, unassign);
+  }
+  #[inline]
+  pub fn add_cancel(&mut self, cancel: flatbuffers::WIPOffset<InMailButton<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailButton>>(InMailUnassign::VT_CANCEL, cancel);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailUnassignBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailUnassignBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailUnassign<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailUnassign::VT_FONSO,"fonso");
+    self.fbb_.required(o, InMailUnassign::VT_MAILBOX,"mailbox");
+    self.fbb_.required(o, InMailUnassign::VT_CANCEL,"cancel");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailUnassign<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailUnassign");
+      ds.field("fonso", &self.fonso());
+      ds.field("mailbox", &self.mailbox());
+      ds.field("hears_later", &self.hears_later());
+      ds.field("not_counted", &self.not_counted());
+      ds.field("note", &self.note());
+      ds.field("check_again", &self.check_again());
+      ds.field("unassign", &self.unassign());
+      ds.field("cancel", &self.cancel());
+      ds.finish()
+  }
+}
+pub enum InMailrulesPageWordsOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesPageWords<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesPageWords<'a> {
+  type Inner = InMailrulesPageWords<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesPageWords<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_LIST_WORDS: flatbuffers::VOffsetT = 6;
+  pub const VT_PICK_WORDS: flatbuffers::VOffsetT = 8;
+  pub const VT_RULE_WORDS: flatbuffers::VOffsetT = 10;
+  pub const VT_UNASSIGN_WORDS: flatbuffers::VOffsetT = 12;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesPageWords { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesPageWordsArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesPageWords<'bldr>> {
+    let mut builder = InMailrulesPageWordsBuilder::new(_fbb);
+    if let Some(x) = args.unassign_words { builder.add_unassign_words(x); }
+    if let Some(x) = args.rule_words { builder.add_rule_words(x); }
+    if let Some(x) = args.pick_words { builder.add_pick_words(x); }
+    if let Some(x) = args.list_words { builder.add_list_words(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InMailrulesPageWordsVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesPageWordsVariant>(InMailrulesPageWords::VT_VARIANT, Some(InMailrulesPageWordsVariant::List)).unwrap()}
+  }
+  #[inline]
+  pub fn list_words(&self) -> Option<InMailrulesListWords<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesListWords>>(InMailrulesPageWords::VT_LIST_WORDS, None)}
+  }
+  #[inline]
+  pub fn pick_words(&self) -> Option<InMailrulesPickWords<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesPickWords>>(InMailrulesPageWords::VT_PICK_WORDS, None)}
+  }
+  #[inline]
+  pub fn rule_words(&self) -> Option<InMailrulesRuleWords<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesRuleWords>>(InMailrulesPageWords::VT_RULE_WORDS, None)}
+  }
+  #[inline]
+  pub fn unassign_words(&self) -> Option<InMailrulesUnassignWords<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesUnassignWords>>(InMailrulesPageWords::VT_UNASSIGN_WORDS, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesPageWords<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InMailrulesPageWordsVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesListWords>>("list_words", Self::VT_LIST_WORDS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesPickWords>>("pick_words", Self::VT_PICK_WORDS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesRuleWords>>("rule_words", Self::VT_RULE_WORDS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesUnassignWords>>("unassign_words", Self::VT_UNASSIGN_WORDS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesPageWordsArgs<'a> {
+    pub variant: InMailrulesPageWordsVariant,
+    pub list_words: Option<flatbuffers::WIPOffset<InMailrulesListWords<'a>>>,
+    pub pick_words: Option<flatbuffers::WIPOffset<InMailrulesPickWords<'a>>>,
+    pub rule_words: Option<flatbuffers::WIPOffset<InMailrulesRuleWords<'a>>>,
+    pub unassign_words: Option<flatbuffers::WIPOffset<InMailrulesUnassignWords<'a>>>,
+}
+impl<'a> Default for InMailrulesPageWordsArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesPageWordsArgs {
+      variant: InMailrulesPageWordsVariant::List,
+      list_words: None,
+      pick_words: None,
+      rule_words: None,
+      unassign_words: None,
+    }
+  }
+}
+
+pub struct InMailrulesPageWordsBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesPageWordsBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InMailrulesPageWordsVariant) {
+    self.fbb_.push_slot::<InMailrulesPageWordsVariant>(InMailrulesPageWords::VT_VARIANT, variant, InMailrulesPageWordsVariant::List);
+  }
+  #[inline]
+  pub fn add_list_words(&mut self, list_words: flatbuffers::WIPOffset<InMailrulesListWords<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesListWords>>(InMailrulesPageWords::VT_LIST_WORDS, list_words);
+  }
+  #[inline]
+  pub fn add_pick_words(&mut self, pick_words: flatbuffers::WIPOffset<InMailrulesPickWords<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesPickWords>>(InMailrulesPageWords::VT_PICK_WORDS, pick_words);
+  }
+  #[inline]
+  pub fn add_rule_words(&mut self, rule_words: flatbuffers::WIPOffset<InMailrulesRuleWords<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesRuleWords>>(InMailrulesPageWords::VT_RULE_WORDS, rule_words);
+  }
+  #[inline]
+  pub fn add_unassign_words(&mut self, unassign_words: flatbuffers::WIPOffset<InMailrulesUnassignWords<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesUnassignWords>>(InMailrulesPageWords::VT_UNASSIGN_WORDS, unassign_words);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesPageWordsBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesPageWordsBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesPageWords<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesPageWords<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesPageWords");
+      ds.field("variant", &self.variant());
+      ds.field("list_words", &self.list_words());
+      ds.field("pick_words", &self.pick_words());
+      ds.field("rule_words", &self.rule_words());
+      ds.field("unassign_words", &self.unassign_words());
+      ds.finish()
+  }
+}
+pub enum InMailrulesListWordsOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesListWords<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesListWords<'a> {
+  type Inner = InMailrulesListWords<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesListWords<'a> {
+  pub const VT_TITLE: flatbuffers::VOffsetT = 4;
+  pub const VT_TOLD: flatbuffers::VOffsetT = 6;
+  pub const VT_LIMIT: flatbuffers::VOffsetT = 8;
+  pub const VT_READING: flatbuffers::VOffsetT = 10;
+  pub const VT_NOTE: flatbuffers::VOffsetT = 12;
+  pub const VT_FULL: flatbuffers::VOffsetT = 14;
+  pub const VT_ROWS: flatbuffers::VOffsetT = 16;
+  pub const VT_EMPTY: flatbuffers::VOffsetT = 18;
+  pub const VT_CHECK_AGAIN: flatbuffers::VOffsetT = 20;
+  pub const VT_TRY_AGAIN: flatbuffers::VOffsetT = 22;
+  pub const VT_ASSIGN: flatbuffers::VOffsetT = 24;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesListWords { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesListWordsArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesListWords<'bldr>> {
+    let mut builder = InMailrulesListWordsBuilder::new(_fbb);
+    if let Some(x) = args.assign { builder.add_assign(x); }
+    if let Some(x) = args.try_again { builder.add_try_again(x); }
+    if let Some(x) = args.check_again { builder.add_check_again(x); }
+    if let Some(x) = args.empty { builder.add_empty(x); }
+    if let Some(x) = args.rows { builder.add_rows(x); }
+    if let Some(x) = args.full { builder.add_full(x); }
+    if let Some(x) = args.note { builder.add_note(x); }
+    if let Some(x) = args.reading { builder.add_reading(x); }
+    if let Some(x) = args.limit { builder.add_limit(x); }
+    if let Some(x) = args.told { builder.add_told(x); }
+    if let Some(x) = args.title { builder.add_title(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn title(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesListWords::VT_TITLE, None).unwrap()}
+  }
+  #[inline]
+  pub fn told(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesListWords::VT_TOLD, None)}
+  }
+  #[inline]
+  pub fn limit(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesListWords::VT_LIMIT, None)}
+  }
+  #[inline]
+  pub fn reading(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesListWords::VT_READING, None)}
+  }
+  #[inline]
+  pub fn note(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesListWords::VT_NOTE, None)}
+  }
+  #[inline]
+  pub fn full(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesListWords::VT_FULL, None)}
+  }
+  #[inline]
+  pub fn rows(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesAssignedWords<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesAssignedWords>>>>(InMailrulesListWords::VT_ROWS, None)}
+  }
+  #[inline]
+  pub fn empty(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesListWords::VT_EMPTY, None)}
+  }
+  #[inline]
+  pub fn check_again(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesListWords::VT_CHECK_AGAIN, None)}
+  }
+  #[inline]
+  pub fn try_again(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesListWords::VT_TRY_AGAIN, None)}
+  }
+  #[inline]
+  pub fn assign(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesListWords::VT_ASSIGN, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesListWords<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("title", Self::VT_TITLE, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("told", Self::VT_TOLD, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("limit", Self::VT_LIMIT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("reading", Self::VT_READING, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("note", Self::VT_NOTE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("full", Self::VT_FULL, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailrulesAssignedWords>>>>("rows", Self::VT_ROWS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("empty", Self::VT_EMPTY, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("check_again", Self::VT_CHECK_AGAIN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("try_again", Self::VT_TRY_AGAIN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("assign", Self::VT_ASSIGN, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesListWordsArgs<'a> {
+    pub title: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub told: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub limit: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub reading: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub note: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub full: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub rows: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesAssignedWords<'a>>>>>,
+    pub empty: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub check_again: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub try_again: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub assign: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+}
+impl<'a> Default for InMailrulesListWordsArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesListWordsArgs {
+      title: None, // required field
+      told: None,
+      limit: None,
+      reading: None,
+      note: None,
+      full: None,
+      rows: None,
+      empty: None,
+      check_again: None,
+      try_again: None,
+      assign: None, // required field
+    }
+  }
+}
+
+pub struct InMailrulesListWordsBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesListWordsBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesListWords::VT_TITLE, title);
+  }
+  #[inline]
+  pub fn add_told(&mut self, told: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesListWords::VT_TOLD, told);
+  }
+  #[inline]
+  pub fn add_limit(&mut self, limit: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesListWords::VT_LIMIT, limit);
+  }
+  #[inline]
+  pub fn add_reading(&mut self, reading: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesListWords::VT_READING, reading);
+  }
+  #[inline]
+  pub fn add_note(&mut self, note: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesListWords::VT_NOTE, note);
+  }
+  #[inline]
+  pub fn add_full(&mut self, full: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesListWords::VT_FULL, full);
+  }
+  #[inline]
+  pub fn add_rows(&mut self, rows: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailrulesAssignedWords<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesListWords::VT_ROWS, rows);
+  }
+  #[inline]
+  pub fn add_empty(&mut self, empty: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesListWords::VT_EMPTY, empty);
+  }
+  #[inline]
+  pub fn add_check_again(&mut self, check_again: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesListWords::VT_CHECK_AGAIN, check_again);
+  }
+  #[inline]
+  pub fn add_try_again(&mut self, try_again: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesListWords::VT_TRY_AGAIN, try_again);
+  }
+  #[inline]
+  pub fn add_assign(&mut self, assign: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesListWords::VT_ASSIGN, assign);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesListWordsBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesListWordsBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesListWords<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesListWords::VT_TITLE,"title");
+    self.fbb_.required(o, InMailrulesListWords::VT_ASSIGN,"assign");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesListWords<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesListWords");
+      ds.field("title", &self.title());
+      ds.field("told", &self.told());
+      ds.field("limit", &self.limit());
+      ds.field("reading", &self.reading());
+      ds.field("note", &self.note());
+      ds.field("full", &self.full());
+      ds.field("rows", &self.rows());
+      ds.field("empty", &self.empty());
+      ds.field("check_again", &self.check_again());
+      ds.field("try_again", &self.try_again());
+      ds.field("assign", &self.assign());
+      ds.finish()
+  }
+}
+pub enum InMailrulesAssignedWordsOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesAssignedWords<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesAssignedWords<'a> {
+  type Inner = InMailrulesAssignedWords<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesAssignedWords<'a> {
+  pub const VT_ADDRESS: flatbuffers::VOffsetT = 4;
+  pub const VT_LINES: flatbuffers::VOffsetT = 6;
+  pub const VT_ACTIONS: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesAssignedWords { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesAssignedWordsArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesAssignedWords<'bldr>> {
+    let mut builder = InMailrulesAssignedWordsBuilder::new(_fbb);
+    if let Some(x) = args.actions { builder.add_actions(x); }
+    if let Some(x) = args.lines { builder.add_lines(x); }
+    if let Some(x) = args.address { builder.add_address(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn address(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesAssignedWords::VT_ADDRESS, None).unwrap()}
+  }
+  #[inline]
+  pub fn lines(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesLine<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesLine>>>>(InMailrulesAssignedWords::VT_LINES, None)}
+  }
+  #[inline]
+  pub fn actions(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>(InMailrulesAssignedWords::VT_ACTIONS, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesAssignedWords<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("address", Self::VT_ADDRESS, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailrulesLine>>>>("lines", Self::VT_LINES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>("actions", Self::VT_ACTIONS, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesAssignedWordsArgs<'a> {
+    pub address: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub lines: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesLine<'a>>>>>,
+    pub actions: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>>>,
+}
+impl<'a> Default for InMailrulesAssignedWordsArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesAssignedWordsArgs {
+      address: None, // required field
+      lines: None,
+      actions: None,
+    }
+  }
+}
+
+pub struct InMailrulesAssignedWordsBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesAssignedWordsBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_address(&mut self, address: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesAssignedWords::VT_ADDRESS, address);
+  }
+  #[inline]
+  pub fn add_lines(&mut self, lines: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailrulesLine<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesAssignedWords::VT_LINES, lines);
+  }
+  #[inline]
+  pub fn add_actions(&mut self, actions: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSentencesSentence<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesAssignedWords::VT_ACTIONS, actions);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesAssignedWordsBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesAssignedWordsBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesAssignedWords<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesAssignedWords::VT_ADDRESS,"address");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesAssignedWords<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesAssignedWords");
+      ds.field("address", &self.address());
+      ds.field("lines", &self.lines());
+      ds.field("actions", &self.actions());
+      ds.finish()
+  }
+}
+pub enum InMailrulesLineOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesLine<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesLine<'a> {
+  type Inner = InMailrulesLine<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesLine<'a> {
+  pub const VT_TEXT: flatbuffers::VOffsetT = 4;
+  pub const VT_TONE: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesLine { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesLineArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesLine<'bldr>> {
+    let mut builder = InMailrulesLineBuilder::new(_fbb);
+    if let Some(x) = args.text { builder.add_text(x); }
+    builder.add_tone(args.tone);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn text(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesLine::VT_TEXT, None).unwrap()}
+  }
+  #[inline]
+  pub fn tone(&self) -> InMailrulesTone {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesTone>(InMailrulesLine::VT_TONE, Some(InMailrulesTone::Quiet)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesLine<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("text", Self::VT_TEXT, true)?
+     .visit_field::<InMailrulesTone>("tone", Self::VT_TONE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesLineArgs<'a> {
+    pub text: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub tone: InMailrulesTone,
+}
+impl<'a> Default for InMailrulesLineArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesLineArgs {
+      text: None, // required field
+      tone: InMailrulesTone::Quiet,
+    }
+  }
+}
+
+pub struct InMailrulesLineBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesLineBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesLine::VT_TEXT, text);
+  }
+  #[inline]
+  pub fn add_tone(&mut self, tone: InMailrulesTone) {
+    self.fbb_.push_slot::<InMailrulesTone>(InMailrulesLine::VT_TONE, tone, InMailrulesTone::Quiet);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesLineBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesLineBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesLine<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesLine::VT_TEXT,"text");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesLine<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesLine");
+      ds.field("text", &self.text());
+      ds.field("tone", &self.tone());
+      ds.finish()
+  }
+}
+pub enum InMailrulesPickWordsOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesPickWords<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesPickWords<'a> {
+  type Inner = InMailrulesPickWords<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesPickWords<'a> {
+  pub const VT_TITLE: flatbuffers::VOffsetT = 4;
+  pub const VT_SEARCH: flatbuffers::VOffsetT = 6;
+  pub const VT_ROWS: flatbuffers::VOffsetT = 8;
+  pub const VT_NO_MATCH: flatbuffers::VOffsetT = 10;
+  pub const VT_BELOW: flatbuffers::VOffsetT = 12;
+  pub const VT_CONNECT: flatbuffers::VOffsetT = 14;
+  pub const VT_ADD_THERE: flatbuffers::VOffsetT = 16;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesPickWords { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesPickWordsArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesPickWords<'bldr>> {
+    let mut builder = InMailrulesPickWordsBuilder::new(_fbb);
+    if let Some(x) = args.add_there { builder.add_add_there(x); }
+    if let Some(x) = args.connect { builder.add_connect(x); }
+    if let Some(x) = args.below { builder.add_below(x); }
+    if let Some(x) = args.no_match { builder.add_no_match(x); }
+    if let Some(x) = args.rows { builder.add_rows(x); }
+    if let Some(x) = args.search { builder.add_search(x); }
+    if let Some(x) = args.title { builder.add_title(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn title(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesPickWords::VT_TITLE, None).unwrap()}
+  }
+  #[inline]
+  pub fn search(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesPickWords::VT_SEARCH, None).unwrap()}
+  }
+  #[inline]
+  pub fn rows(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesPickRowWords<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesPickRowWords>>>>(InMailrulesPickWords::VT_ROWS, None)}
+  }
+  #[inline]
+  pub fn no_match(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesPickWords::VT_NO_MATCH, None)}
+  }
+  #[inline]
+  pub fn below(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>(InMailrulesPickWords::VT_BELOW, None)}
+  }
+  #[inline]
+  pub fn connect(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesPickWords::VT_CONNECT, None).unwrap()}
+  }
+  #[inline]
+  pub fn add_there(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesPickWords::VT_ADD_THERE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesPickWords<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("title", Self::VT_TITLE, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("search", Self::VT_SEARCH, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailrulesPickRowWords>>>>("rows", Self::VT_ROWS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("no_match", Self::VT_NO_MATCH, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>("below", Self::VT_BELOW, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("connect", Self::VT_CONNECT, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("add_there", Self::VT_ADD_THERE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesPickWordsArgs<'a> {
+    pub title: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub search: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub rows: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesPickRowWords<'a>>>>>,
+    pub no_match: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub below: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>>>,
+    pub connect: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub add_there: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+}
+impl<'a> Default for InMailrulesPickWordsArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesPickWordsArgs {
+      title: None, // required field
+      search: None, // required field
+      rows: None,
+      no_match: None,
+      below: None,
+      connect: None, // required field
+      add_there: None,
+    }
+  }
+}
+
+pub struct InMailrulesPickWordsBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesPickWordsBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesPickWords::VT_TITLE, title);
+  }
+  #[inline]
+  pub fn add_search(&mut self, search: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesPickWords::VT_SEARCH, search);
+  }
+  #[inline]
+  pub fn add_rows(&mut self, rows: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailrulesPickRowWords<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesPickWords::VT_ROWS, rows);
+  }
+  #[inline]
+  pub fn add_no_match(&mut self, no_match: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesPickWords::VT_NO_MATCH, no_match);
+  }
+  #[inline]
+  pub fn add_below(&mut self, below: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSentencesSentence<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesPickWords::VT_BELOW, below);
+  }
+  #[inline]
+  pub fn add_connect(&mut self, connect: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesPickWords::VT_CONNECT, connect);
+  }
+  #[inline]
+  pub fn add_add_there(&mut self, add_there: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesPickWords::VT_ADD_THERE, add_there);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesPickWordsBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesPickWordsBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesPickWords<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesPickWords::VT_TITLE,"title");
+    self.fbb_.required(o, InMailrulesPickWords::VT_SEARCH,"search");
+    self.fbb_.required(o, InMailrulesPickWords::VT_CONNECT,"connect");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesPickWords<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesPickWords");
+      ds.field("title", &self.title());
+      ds.field("search", &self.search());
+      ds.field("rows", &self.rows());
+      ds.field("no_match", &self.no_match());
+      ds.field("below", &self.below());
+      ds.field("connect", &self.connect());
+      ds.field("add_there", &self.add_there());
+      ds.finish()
+  }
+}
+pub enum InMailrulesPickRowWordsOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesPickRowWords<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesPickRowWords<'a> {
+  type Inner = InMailrulesPickRowWords<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesPickRowWords<'a> {
+  pub const VT_ADDRESS: flatbuffers::VOffsetT = 4;
+  pub const VT_LINE: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesPickRowWords { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesPickRowWordsArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesPickRowWords<'bldr>> {
+    let mut builder = InMailrulesPickRowWordsBuilder::new(_fbb);
+    if let Some(x) = args.line { builder.add_line(x); }
+    if let Some(x) = args.address { builder.add_address(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn address(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesPickRowWords::VT_ADDRESS, None).unwrap()}
+  }
+  #[inline]
+  pub fn line(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesPickRowWords::VT_LINE, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesPickRowWords<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("address", Self::VT_ADDRESS, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("line", Self::VT_LINE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesPickRowWordsArgs<'a> {
+    pub address: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub line: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+}
+impl<'a> Default for InMailrulesPickRowWordsArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesPickRowWordsArgs {
+      address: None, // required field
+      line: None,
+    }
+  }
+}
+
+pub struct InMailrulesPickRowWordsBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesPickRowWordsBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_address(&mut self, address: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesPickRowWords::VT_ADDRESS, address);
+  }
+  #[inline]
+  pub fn add_line(&mut self, line: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesPickRowWords::VT_LINE, line);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesPickRowWordsBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesPickRowWordsBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesPickRowWords<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesPickRowWords::VT_ADDRESS,"address");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesPickRowWords<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesPickRowWords");
+      ds.field("address", &self.address());
+      ds.field("line", &self.line());
+      ds.finish()
+  }
+}
+pub enum InMailrulesRuleWordsOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesRuleWords<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesRuleWords<'a> {
+  type Inner = InMailrulesRuleWords<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesRuleWords<'a> {
+  pub const VT_TITLE: flatbuffers::VOffsetT = 4;
+  pub const VT_ADDRESS: flatbuffers::VOffsetT = 6;
+  pub const VT_NOT_COUNTED: flatbuffers::VOffsetT = 8;
+  pub const VT_STATUS: flatbuffers::VOffsetT = 10;
+  pub const VT_ACTIONS: flatbuffers::VOffsetT = 12;
+  pub const VT_MOVES_FROM: flatbuffers::VOffsetT = 14;
+  pub const VT_LIMIT: flatbuffers::VOffsetT = 16;
+  pub const VT_RECEIVING: flatbuffers::VOffsetT = 18;
+  pub const VT_WHAT_COUNTS: flatbuffers::VOffsetT = 20;
+  pub const VT_FROM: flatbuffers::VOffsetT = 22;
+  pub const VT_ADD_ADDRESS: flatbuffers::VOffsetT = 24;
+  pub const VT_REMOVE_ADDRESSES: flatbuffers::VOffsetT = 26;
+  pub const VT_SUBJECT: flatbuffers::VOffsetT = 28;
+  pub const VT_ADD_RULE: flatbuffers::VOffsetT = 30;
+  pub const VT_MISSING: flatbuffers::VOffsetT = 32;
+  pub const VT_MEANS: flatbuffers::VOffsetT = 34;
+  pub const VT_BELOW: flatbuffers::VOffsetT = 36;
+  pub const VT_NOTE: flatbuffers::VOffsetT = 38;
+  pub const VT_CHECK_AGAIN: flatbuffers::VOffsetT = 40;
+  pub const VT_MAIN: flatbuffers::VOffsetT = 42;
+  pub const VT_VERIFY: flatbuffers::VOffsetT = 44;
+  pub const VT_UNASSIGN: flatbuffers::VOffsetT = 46;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesRuleWords { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesRuleWordsArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesRuleWords<'bldr>> {
+    let mut builder = InMailrulesRuleWordsBuilder::new(_fbb);
+    if let Some(x) = args.unassign { builder.add_unassign(x); }
+    if let Some(x) = args.verify { builder.add_verify(x); }
+    if let Some(x) = args.main { builder.add_main(x); }
+    if let Some(x) = args.check_again { builder.add_check_again(x); }
+    if let Some(x) = args.note { builder.add_note(x); }
+    if let Some(x) = args.below { builder.add_below(x); }
+    if let Some(x) = args.means { builder.add_means(x); }
+    if let Some(x) = args.missing { builder.add_missing(x); }
+    if let Some(x) = args.add_rule { builder.add_add_rule(x); }
+    if let Some(x) = args.subject { builder.add_subject(x); }
+    if let Some(x) = args.remove_addresses { builder.add_remove_addresses(x); }
+    if let Some(x) = args.add_address { builder.add_add_address(x); }
+    if let Some(x) = args.from { builder.add_from(x); }
+    if let Some(x) = args.what_counts { builder.add_what_counts(x); }
+    if let Some(x) = args.receiving { builder.add_receiving(x); }
+    if let Some(x) = args.limit { builder.add_limit(x); }
+    if let Some(x) = args.moves_from { builder.add_moves_from(x); }
+    if let Some(x) = args.actions { builder.add_actions(x); }
+    if let Some(x) = args.status { builder.add_status(x); }
+    if let Some(x) = args.not_counted { builder.add_not_counted(x); }
+    if let Some(x) = args.address { builder.add_address(x); }
+    if let Some(x) = args.title { builder.add_title(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn title(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_TITLE, None).unwrap()}
+  }
+  #[inline]
+  pub fn address(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_ADDRESS, None).unwrap()}
+  }
+  #[inline]
+  pub fn not_counted(&self) -> Option<InApprovalwordsHeading<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalwordsHeading>>(InMailrulesRuleWords::VT_NOT_COUNTED, None)}
+  }
+  #[inline]
+  pub fn status(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesLine<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesLine>>>>(InMailrulesRuleWords::VT_STATUS, None)}
+  }
+  #[inline]
+  pub fn actions(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>(InMailrulesRuleWords::VT_ACTIONS, None)}
+  }
+  #[inline]
+  pub fn moves_from(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_MOVES_FROM, None)}
+  }
+  #[inline]
+  pub fn limit(&self) -> Option<PairOfInSentencesSentenceAndInSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndInSentencesSentence>>(InMailrulesRuleWords::VT_LIMIT, None)}
+  }
+  #[inline]
+  pub fn receiving(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_RECEIVING, None).unwrap()}
+  }
+  #[inline]
+  pub fn what_counts(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_WHAT_COUNTS, None).unwrap()}
+  }
+  #[inline]
+  pub fn from(&self) -> Option<InMailrulesFieldWords<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesFieldWords>>(InMailrulesRuleWords::VT_FROM, None)}
+  }
+  #[inline]
+  pub fn add_address(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_ADD_ADDRESS, None).unwrap()}
+  }
+  #[inline]
+  pub fn remove_addresses(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>(InMailrulesRuleWords::VT_REMOVE_ADDRESSES, None)}
+  }
+  #[inline]
+  pub fn subject(&self) -> Option<InMailrulesFieldWords<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailrulesFieldWords>>(InMailrulesRuleWords::VT_SUBJECT, None)}
+  }
+  #[inline]
+  pub fn add_rule(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_ADD_RULE, None)}
+  }
+  #[inline]
+  pub fn missing(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>(InMailrulesRuleWords::VT_MISSING, None)}
+  }
+  #[inline]
+  pub fn means(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_MEANS, None).unwrap()}
+  }
+  #[inline]
+  pub fn below(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>(InMailrulesRuleWords::VT_BELOW, None)}
+  }
+  #[inline]
+  pub fn note(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_NOTE, None)}
+  }
+  #[inline]
+  pub fn check_again(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_CHECK_AGAIN, None)}
+  }
+  #[inline]
+  pub fn main(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_MAIN, None)}
+  }
+  #[inline]
+  pub fn verify(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_VERIFY, None)}
+  }
+  #[inline]
+  pub fn unassign(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_UNASSIGN, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesRuleWords<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("title", Self::VT_TITLE, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("address", Self::VT_ADDRESS, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalwordsHeading>>("not_counted", Self::VT_NOT_COUNTED, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InMailrulesLine>>>>("status", Self::VT_STATUS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>("actions", Self::VT_ACTIONS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("moves_from", Self::VT_MOVES_FROM, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<PairOfInSentencesSentenceAndInSentencesSentence>>("limit", Self::VT_LIMIT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("receiving", Self::VT_RECEIVING, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("what_counts", Self::VT_WHAT_COUNTS, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesFieldWords>>("from", Self::VT_FROM, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("add_address", Self::VT_ADD_ADDRESS, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>("remove_addresses", Self::VT_REMOVE_ADDRESSES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailrulesFieldWords>>("subject", Self::VT_SUBJECT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("add_rule", Self::VT_ADD_RULE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>("missing", Self::VT_MISSING, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("means", Self::VT_MEANS, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>("below", Self::VT_BELOW, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("note", Self::VT_NOTE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("check_again", Self::VT_CHECK_AGAIN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("main", Self::VT_MAIN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("verify", Self::VT_VERIFY, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("unassign", Self::VT_UNASSIGN, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesRuleWordsArgs<'a> {
+    pub title: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub address: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub not_counted: Option<flatbuffers::WIPOffset<InApprovalwordsHeading<'a>>>,
+    pub status: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InMailrulesLine<'a>>>>>,
+    pub actions: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>>>,
+    pub moves_from: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub limit: Option<flatbuffers::WIPOffset<PairOfInSentencesSentenceAndInSentencesSentence<'a>>>,
+    pub receiving: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub what_counts: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub from: Option<flatbuffers::WIPOffset<InMailrulesFieldWords<'a>>>,
+    pub add_address: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub remove_addresses: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>>>,
+    pub subject: Option<flatbuffers::WIPOffset<InMailrulesFieldWords<'a>>>,
+    pub add_rule: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub missing: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>>>,
+    pub means: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub below: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>>>,
+    pub note: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub check_again: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub main: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub verify: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub unassign: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+}
+impl<'a> Default for InMailrulesRuleWordsArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesRuleWordsArgs {
+      title: None, // required field
+      address: None, // required field
+      not_counted: None,
+      status: None,
+      actions: None,
+      moves_from: None,
+      limit: None,
+      receiving: None, // required field
+      what_counts: None, // required field
+      from: None,
+      add_address: None, // required field
+      remove_addresses: None,
+      subject: None,
+      add_rule: None,
+      missing: None,
+      means: None, // required field
+      below: None,
+      note: None,
+      check_again: None,
+      main: None,
+      verify: None,
+      unassign: None,
+    }
+  }
+}
+
+pub struct InMailrulesRuleWordsBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesRuleWordsBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_TITLE, title);
+  }
+  #[inline]
+  pub fn add_address(&mut self, address: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_ADDRESS, address);
+  }
+  #[inline]
+  pub fn add_not_counted(&mut self, not_counted: flatbuffers::WIPOffset<InApprovalwordsHeading<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalwordsHeading>>(InMailrulesRuleWords::VT_NOT_COUNTED, not_counted);
+  }
+  #[inline]
+  pub fn add_status(&mut self, status: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InMailrulesLine<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesRuleWords::VT_STATUS, status);
+  }
+  #[inline]
+  pub fn add_actions(&mut self, actions: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSentencesSentence<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesRuleWords::VT_ACTIONS, actions);
+  }
+  #[inline]
+  pub fn add_moves_from(&mut self, moves_from: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_MOVES_FROM, moves_from);
+  }
+  #[inline]
+  pub fn add_limit(&mut self, limit: flatbuffers::WIPOffset<PairOfInSentencesSentenceAndInSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<PairOfInSentencesSentenceAndInSentencesSentence>>(InMailrulesRuleWords::VT_LIMIT, limit);
+  }
+  #[inline]
+  pub fn add_receiving(&mut self, receiving: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_RECEIVING, receiving);
+  }
+  #[inline]
+  pub fn add_what_counts(&mut self, what_counts: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_WHAT_COUNTS, what_counts);
+  }
+  #[inline]
+  pub fn add_from(&mut self, from: flatbuffers::WIPOffset<InMailrulesFieldWords<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesFieldWords>>(InMailrulesRuleWords::VT_FROM, from);
+  }
+  #[inline]
+  pub fn add_add_address(&mut self, add_address: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_ADD_ADDRESS, add_address);
+  }
+  #[inline]
+  pub fn add_remove_addresses(&mut self, remove_addresses: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSentencesSentence<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesRuleWords::VT_REMOVE_ADDRESSES, remove_addresses);
+  }
+  #[inline]
+  pub fn add_subject(&mut self, subject: flatbuffers::WIPOffset<InMailrulesFieldWords<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailrulesFieldWords>>(InMailrulesRuleWords::VT_SUBJECT, subject);
+  }
+  #[inline]
+  pub fn add_add_rule(&mut self, add_rule: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_ADD_RULE, add_rule);
+  }
+  #[inline]
+  pub fn add_missing(&mut self, missing: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSentencesSentence<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesRuleWords::VT_MISSING, missing);
+  }
+  #[inline]
+  pub fn add_means(&mut self, means: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_MEANS, means);
+  }
+  #[inline]
+  pub fn add_below(&mut self, below: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSentencesSentence<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesRuleWords::VT_BELOW, below);
+  }
+  #[inline]
+  pub fn add_note(&mut self, note: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_NOTE, note);
+  }
+  #[inline]
+  pub fn add_check_again(&mut self, check_again: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_CHECK_AGAIN, check_again);
+  }
+  #[inline]
+  pub fn add_main(&mut self, main: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_MAIN, main);
+  }
+  #[inline]
+  pub fn add_verify(&mut self, verify: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_VERIFY, verify);
+  }
+  #[inline]
+  pub fn add_unassign(&mut self, unassign: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesRuleWords::VT_UNASSIGN, unassign);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesRuleWordsBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesRuleWordsBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesRuleWords<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesRuleWords::VT_TITLE,"title");
+    self.fbb_.required(o, InMailrulesRuleWords::VT_ADDRESS,"address");
+    self.fbb_.required(o, InMailrulesRuleWords::VT_RECEIVING,"receiving");
+    self.fbb_.required(o, InMailrulesRuleWords::VT_WHAT_COUNTS,"what_counts");
+    self.fbb_.required(o, InMailrulesRuleWords::VT_ADD_ADDRESS,"add_address");
+    self.fbb_.required(o, InMailrulesRuleWords::VT_MEANS,"means");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesRuleWords<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesRuleWords");
+      ds.field("title", &self.title());
+      ds.field("address", &self.address());
+      ds.field("not_counted", &self.not_counted());
+      ds.field("status", &self.status());
+      ds.field("actions", &self.actions());
+      ds.field("moves_from", &self.moves_from());
+      ds.field("limit", &self.limit());
+      ds.field("receiving", &self.receiving());
+      ds.field("what_counts", &self.what_counts());
+      ds.field("from", &self.from());
+      ds.field("add_address", &self.add_address());
+      ds.field("remove_addresses", &self.remove_addresses());
+      ds.field("subject", &self.subject());
+      ds.field("add_rule", &self.add_rule());
+      ds.field("missing", &self.missing());
+      ds.field("means", &self.means());
+      ds.field("below", &self.below());
+      ds.field("note", &self.note());
+      ds.field("check_again", &self.check_again());
+      ds.field("main", &self.main());
+      ds.field("verify", &self.verify());
+      ds.field("unassign", &self.unassign());
+      ds.finish()
+  }
+}
+pub enum InMailrulesFieldWordsOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesFieldWords<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesFieldWords<'a> {
+  type Inner = InMailrulesFieldWords<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesFieldWords<'a> {
+  pub const VT_LABEL: flatbuffers::VOffsetT = 4;
+  pub const VT_ISSUE: flatbuffers::VOffsetT = 6;
+  pub const VT_REMOVE: flatbuffers::VOffsetT = 8;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesFieldWords { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesFieldWordsArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesFieldWords<'bldr>> {
+    let mut builder = InMailrulesFieldWordsBuilder::new(_fbb);
+    if let Some(x) = args.remove { builder.add_remove(x); }
+    if let Some(x) = args.issue { builder.add_issue(x); }
+    if let Some(x) = args.label { builder.add_label(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn label(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesFieldWords::VT_LABEL, None).unwrap()}
+  }
+  #[inline]
+  pub fn issue(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesFieldWords::VT_ISSUE, None)}
+  }
+  #[inline]
+  pub fn remove(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesFieldWords::VT_REMOVE, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesFieldWords<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("label", Self::VT_LABEL, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("issue", Self::VT_ISSUE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("remove", Self::VT_REMOVE, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesFieldWordsArgs<'a> {
+    pub label: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub issue: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub remove: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+}
+impl<'a> Default for InMailrulesFieldWordsArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesFieldWordsArgs {
+      label: None, // required field
+      issue: None,
+      remove: None, // required field
+    }
+  }
+}
+
+pub struct InMailrulesFieldWordsBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesFieldWordsBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_label(&mut self, label: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesFieldWords::VT_LABEL, label);
+  }
+  #[inline]
+  pub fn add_issue(&mut self, issue: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesFieldWords::VT_ISSUE, issue);
+  }
+  #[inline]
+  pub fn add_remove(&mut self, remove: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesFieldWords::VT_REMOVE, remove);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesFieldWordsBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesFieldWordsBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesFieldWords<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesFieldWords::VT_LABEL,"label");
+    self.fbb_.required(o, InMailrulesFieldWords::VT_REMOVE,"remove");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesFieldWords<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesFieldWords");
+      ds.field("label", &self.label());
+      ds.field("issue", &self.issue());
+      ds.field("remove", &self.remove());
+      ds.finish()
+  }
+}
+pub enum InMailrulesUnassignWordsOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailrulesUnassignWords<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailrulesUnassignWords<'a> {
+  type Inner = InMailrulesUnassignWords<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailrulesUnassignWords<'a> {
+  pub const VT_TITLE: flatbuffers::VOffsetT = 4;
+  pub const VT_TEXTS: flatbuffers::VOffsetT = 6;
+  pub const VT_NOT_COUNTED: flatbuffers::VOffsetT = 8;
+  pub const VT_NOTE: flatbuffers::VOffsetT = 10;
+  pub const VT_CHECK_AGAIN: flatbuffers::VOffsetT = 12;
+  pub const VT_UNASSIGN: flatbuffers::VOffsetT = 14;
+  pub const VT_CANCEL: flatbuffers::VOffsetT = 16;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailrulesUnassignWords { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailrulesUnassignWordsArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailrulesUnassignWords<'bldr>> {
+    let mut builder = InMailrulesUnassignWordsBuilder::new(_fbb);
+    if let Some(x) = args.cancel { builder.add_cancel(x); }
+    if let Some(x) = args.unassign { builder.add_unassign(x); }
+    if let Some(x) = args.check_again { builder.add_check_again(x); }
+    if let Some(x) = args.note { builder.add_note(x); }
+    if let Some(x) = args.not_counted { builder.add_not_counted(x); }
+    if let Some(x) = args.texts { builder.add_texts(x); }
+    if let Some(x) = args.title { builder.add_title(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn title(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesUnassignWords::VT_TITLE, None).unwrap()}
+  }
+  #[inline]
+  pub fn texts(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>(InMailrulesUnassignWords::VT_TEXTS, None)}
+  }
+  #[inline]
+  pub fn not_counted(&self) -> Option<InApprovalwordsHeading<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InApprovalwordsHeading>>(InMailrulesUnassignWords::VT_NOT_COUNTED, None)}
+  }
+  #[inline]
+  pub fn note(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesUnassignWords::VT_NOTE, None)}
+  }
+  #[inline]
+  pub fn check_again(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesUnassignWords::VT_CHECK_AGAIN, None)}
+  }
+  #[inline]
+  pub fn unassign(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesUnassignWords::VT_UNASSIGN, None)}
+  }
+  #[inline]
+  pub fn cancel(&self) -> InSentencesSentence<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InMailrulesUnassignWords::VT_CANCEL, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailrulesUnassignWords<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("title", Self::VT_TITLE, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>("texts", Self::VT_TEXTS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InApprovalwordsHeading>>("not_counted", Self::VT_NOT_COUNTED, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("note", Self::VT_NOTE, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("check_again", Self::VT_CHECK_AGAIN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("unassign", Self::VT_UNASSIGN, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("cancel", Self::VT_CANCEL, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailrulesUnassignWordsArgs<'a> {
+    pub title: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub texts: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>>>,
+    pub not_counted: Option<flatbuffers::WIPOffset<InApprovalwordsHeading<'a>>>,
+    pub note: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub check_again: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub unassign: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub cancel: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+}
+impl<'a> Default for InMailrulesUnassignWordsArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailrulesUnassignWordsArgs {
+      title: None, // required field
+      texts: None,
+      not_counted: None,
+      note: None,
+      check_again: None,
+      unassign: None,
+      cancel: None, // required field
+    }
+  }
+}
+
+pub struct InMailrulesUnassignWordsBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailrulesUnassignWordsBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_title(&mut self, title: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesUnassignWords::VT_TITLE, title);
+  }
+  #[inline]
+  pub fn add_texts(&mut self, texts: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSentencesSentence<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailrulesUnassignWords::VT_TEXTS, texts);
+  }
+  #[inline]
+  pub fn add_not_counted(&mut self, not_counted: flatbuffers::WIPOffset<InApprovalwordsHeading<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InApprovalwordsHeading>>(InMailrulesUnassignWords::VT_NOT_COUNTED, not_counted);
+  }
+  #[inline]
+  pub fn add_note(&mut self, note: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesUnassignWords::VT_NOTE, note);
+  }
+  #[inline]
+  pub fn add_check_again(&mut self, check_again: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesUnassignWords::VT_CHECK_AGAIN, check_again);
+  }
+  #[inline]
+  pub fn add_unassign(&mut self, unassign: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesUnassignWords::VT_UNASSIGN, unassign);
+  }
+  #[inline]
+  pub fn add_cancel(&mut self, cancel: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InMailrulesUnassignWords::VT_CANCEL, cancel);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailrulesUnassignWordsBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailrulesUnassignWordsBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailrulesUnassignWords<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InMailrulesUnassignWords::VT_TITLE,"title");
+    self.fbb_.required(o, InMailrulesUnassignWords::VT_CANCEL,"cancel");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailrulesUnassignWords<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailrulesUnassignWords");
+      ds.field("title", &self.title());
+      ds.field("texts", &self.texts());
+      ds.field("not_counted", &self.not_counted());
+      ds.field("note", &self.note());
+      ds.field("check_again", &self.check_again());
+      ds.field("unassign", &self.unassign());
+      ds.field("cancel", &self.cancel());
+      ds.finish()
+  }
+}
+pub enum InMailSideEffectOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailSideEffect<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailSideEffect<'a> {
+  type Inner = InMailSideEffect<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailSideEffect<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_PARAGRAPHS: flatbuffers::VOffsetT = 6;
+  pub const VT_ADDRESS: flatbuffers::VOffsetT = 8;
+  pub const VT_URL: flatbuffers::VOffsetT = 10;
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 12;
+  pub const VT_CREDENTIAL: flatbuffers::VOffsetT = 14;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailSideEffect { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailSideEffectArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailSideEffect<'bldr>> {
+    let mut builder = InMailSideEffectBuilder::new(_fbb);
+    if let Some(x) = args.credential { builder.add_credential(x); }
+    if let Some(x) = args.computer { builder.add_computer(x); }
+    if let Some(x) = args.url { builder.add_url(x); }
+    if let Some(x) = args.address { builder.add_address(x); }
+    if let Some(x) = args.paragraphs { builder.add_paragraphs(x); }
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InMailSideEffectVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailSideEffectVariant>(InMailSideEffect::VT_VARIANT, Some(InMailSideEffectVariant::Help)).unwrap()}
+  }
+  #[inline]
+  pub fn paragraphs(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>(InMailSideEffect::VT_PARAGRAPHS, None)}
+  }
+  #[inline]
+  pub fn address(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailSideEffect::VT_ADDRESS, None)}
+  }
+  #[inline]
+  pub fn url(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailSideEffect::VT_URL, None)}
+  }
+  #[inline]
+  pub fn computer(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailSideEffect::VT_COMPUTER, None)}
+  }
+  #[inline]
+  pub fn credential(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailSideEffect::VT_CREDENTIAL, None)}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailSideEffect<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InMailSideEffectVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InSentencesSentence>>>>("paragraphs", Self::VT_PARAGRAPHS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("address", Self::VT_ADDRESS, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("url", Self::VT_URL, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("computer", Self::VT_COMPUTER, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("credential", Self::VT_CREDENTIAL, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailSideEffectArgs<'a> {
+    pub variant: InMailSideEffectVariant,
+    pub paragraphs: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InSentencesSentence<'a>>>>>,
+    pub address: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub url: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub computer: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub credential: Option<flatbuffers::WIPOffset<&'a str>>,
+}
+impl<'a> Default for InMailSideEffectArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailSideEffectArgs {
+      variant: InMailSideEffectVariant::Help,
+      paragraphs: None,
+      address: None,
+      url: None,
+      computer: None,
+      credential: None,
+    }
+  }
+}
+
+pub struct InMailSideEffectBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailSideEffectBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InMailSideEffectVariant) {
+    self.fbb_.push_slot::<InMailSideEffectVariant>(InMailSideEffect::VT_VARIANT, variant, InMailSideEffectVariant::Help);
+  }
+  #[inline]
+  pub fn add_paragraphs(&mut self, paragraphs: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InSentencesSentence<'b >>>>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailSideEffect::VT_PARAGRAPHS, paragraphs);
+  }
+  #[inline]
+  pub fn add_address(&mut self, address: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailSideEffect::VT_ADDRESS, address);
+  }
+  #[inline]
+  pub fn add_url(&mut self, url: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailSideEffect::VT_URL, url);
+  }
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailSideEffect::VT_COMPUTER, computer);
+  }
+  #[inline]
+  pub fn add_credential(&mut self, credential: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailSideEffect::VT_CREDENTIAL, credential);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailSideEffectBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailSideEffectBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailSideEffect<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailSideEffect<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailSideEffect");
+      ds.field("variant", &self.variant());
+      ds.field("paragraphs", &self.paragraphs());
+      ds.field("address", &self.address());
+      ds.field("url", &self.url());
+      ds.field("computer", &self.computer());
+      ds.field("credential", &self.credential());
+      ds.finish()
+  }
+}
 pub enum InFeaturesOpenOffset {}
 #[derive(Copy, Clone, PartialEq)]
 
@@ -374771,6 +384684,7 @@ impl<'a> InFeaturesOpen<'a> {
   pub const VT_OPEN_WORKER: flatbuffers::VOffsetT = 60;
   pub const VT_OPEN_RESTORE: flatbuffers::VOffsetT = 62;
   pub const VT_OPEN_COMPUTER_DEVICES: flatbuffers::VOffsetT = 64;
+  pub const VT_OPEN_MAIL: flatbuffers::VOffsetT = 66;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -374782,6 +384696,7 @@ impl<'a> InFeaturesOpen<'a> {
     args: &'args InFeaturesOpenArgs<'args>
   ) -> flatbuffers::WIPOffset<InFeaturesOpen<'bldr>> {
     let mut builder = InFeaturesOpenBuilder::new(_fbb);
+    if let Some(x) = args.open_mail { builder.add_open_mail(x); }
     if let Some(x) = args.open_computer_devices { builder.add_open_computer_devices(x); }
     if let Some(x) = args.open_restore { builder.add_open_restore(x); }
     if let Some(x) = args.open_worker { builder.add_open_worker(x); }
@@ -375034,6 +384949,13 @@ impl<'a> InFeaturesOpen<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesOpenComputerDevices>>(InFeaturesOpen::VT_OPEN_COMPUTER_DEVICES, None)}
   }
+  #[inline]
+  pub fn open_mail(&self) -> Option<InFeaturesOpenMail<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesOpenMail>>(InFeaturesOpen::VT_OPEN_MAIL, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for InFeaturesOpen<'_> {
@@ -375074,6 +384996,7 @@ impl flatbuffers::Verifiable for InFeaturesOpen<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOpenWorker>>("open_worker", Self::VT_OPEN_WORKER, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOpenRestore>>("open_restore", Self::VT_OPEN_RESTORE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOpenComputerDevices>>("open_computer_devices", Self::VT_OPEN_COMPUTER_DEVICES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOpenMail>>("open_mail", Self::VT_OPEN_MAIL, false)?
      .finish();
     Ok(())
   }
@@ -375110,6 +385033,7 @@ pub struct InFeaturesOpenArgs<'a> {
     pub open_worker: Option<flatbuffers::WIPOffset<InFeaturesOpenWorker<'a>>>,
     pub open_restore: Option<flatbuffers::WIPOffset<InFeaturesOpenRestore<'a>>>,
     pub open_computer_devices: Option<flatbuffers::WIPOffset<InFeaturesOpenComputerDevices<'a>>>,
+    pub open_mail: Option<flatbuffers::WIPOffset<InFeaturesOpenMail<'a>>>,
 }
 impl<'a> Default for InFeaturesOpenArgs<'a> {
   #[inline]
@@ -375146,6 +385070,7 @@ impl<'a> Default for InFeaturesOpenArgs<'a> {
       open_worker: None,
       open_restore: None,
       open_computer_devices: None,
+      open_mail: None,
     }
   }
 }
@@ -375280,6 +385205,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesOpenBuilder<'a, 'b, A
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesOpenComputerDevices>>(InFeaturesOpen::VT_OPEN_COMPUTER_DEVICES, open_computer_devices);
   }
   #[inline]
+  pub fn add_open_mail(&mut self, open_mail: flatbuffers::WIPOffset<InFeaturesOpenMail<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesOpenMail>>(InFeaturesOpen::VT_OPEN_MAIL, open_mail);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesOpenBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InFeaturesOpenBuilder {
@@ -375328,6 +385257,7 @@ impl core::fmt::Debug for InFeaturesOpen<'_> {
       ds.field("open_worker", &self.open_worker());
       ds.field("open_restore", &self.open_restore());
       ds.field("open_computer_devices", &self.open_computer_devices());
+      ds.field("open_mail", &self.open_mail());
       ds.finish()
   }
 }
@@ -378895,6 +388825,121 @@ impl core::fmt::Debug for InFeaturesOpenComputerDevices<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InFeaturesOpenComputerDevices");
       ds.field("computer", &self.computer());
+      ds.finish()
+  }
+}
+pub enum InFeaturesOpenMailOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InFeaturesOpenMail<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InFeaturesOpenMail<'a> {
+  type Inner = InFeaturesOpenMail<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InFeaturesOpenMail<'a> {
+  pub const VT_FONSO: flatbuffers::VOffsetT = 4;
+  pub const VT_PLACE: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InFeaturesOpenMail { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InFeaturesOpenMailArgs<'args>
+  ) -> flatbuffers::WIPOffset<InFeaturesOpenMail<'bldr>> {
+    let mut builder = InFeaturesOpenMailBuilder::new(_fbb);
+    if let Some(x) = args.fonso { builder.add_fonso(x); }
+    builder.add_place(args.place);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn fonso(&self) -> &'a str {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InFeaturesOpenMail::VT_FONSO, None).unwrap()}
+  }
+  #[inline]
+  pub fn place(&self) -> InFeaturesMailPlace {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InFeaturesMailPlace>(InFeaturesOpenMail::VT_PLACE, Some(InFeaturesMailPlace::Row)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InFeaturesOpenMail<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("fonso", Self::VT_FONSO, true)?
+     .visit_field::<InFeaturesMailPlace>("place", Self::VT_PLACE, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InFeaturesOpenMailArgs<'a> {
+    pub fonso: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub place: InFeaturesMailPlace,
+}
+impl<'a> Default for InFeaturesOpenMailArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InFeaturesOpenMailArgs {
+      fonso: None, // required field
+      place: InFeaturesMailPlace::Row,
+    }
+  }
+}
+
+pub struct InFeaturesOpenMailBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesOpenMailBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_fonso(&mut self, fonso: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InFeaturesOpenMail::VT_FONSO, fonso);
+  }
+  #[inline]
+  pub fn add_place(&mut self, place: InFeaturesMailPlace) {
+    self.fbb_.push_slot::<InFeaturesMailPlace>(InFeaturesOpenMail::VT_PLACE, place, InFeaturesMailPlace::Row);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesOpenMailBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InFeaturesOpenMailBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InFeaturesOpenMail<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, InFeaturesOpenMail::VT_FONSO,"fonso");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InFeaturesOpenMail<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InFeaturesOpenMail");
+      ds.field("fonso", &self.fonso());
+      ds.field("place", &self.place());
       ds.finish()
   }
 }
@@ -393787,6 +403832,7 @@ impl<'a> InFeaturesInput<'a> {
   pub const VT_ON_WORKER: flatbuffers::VOffsetT = 62;
   pub const VT_ON_RESTORE: flatbuffers::VOffsetT = 64;
   pub const VT_ON_COMPUTER_DEVICES: flatbuffers::VOffsetT = 66;
+  pub const VT_ON_MAIL: flatbuffers::VOffsetT = 68;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -393798,6 +403844,7 @@ impl<'a> InFeaturesInput<'a> {
     args: &'args InFeaturesInputArgs<'args>
   ) -> flatbuffers::WIPOffset<InFeaturesInput<'bldr>> {
     let mut builder = InFeaturesInputBuilder::new(_fbb);
+    if let Some(x) = args.on_mail { builder.add_on_mail(x); }
     if let Some(x) = args.on_computer_devices { builder.add_on_computer_devices(x); }
     if let Some(x) = args.on_restore { builder.add_on_restore(x); }
     if let Some(x) = args.on_worker { builder.add_on_worker(x); }
@@ -394058,6 +404105,13 @@ impl<'a> InFeaturesInput<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InFeaturesOnComputerDevices>>(InFeaturesInput::VT_ON_COMPUTER_DEVICES, None)}
   }
+  #[inline]
+  pub fn on_mail(&self) -> Option<InMailOnMail<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailOnMail>>(InFeaturesInput::VT_ON_MAIL, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for InFeaturesInput<'_> {
@@ -394099,6 +404153,7 @@ impl flatbuffers::Verifiable for InFeaturesInput<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOnWorker>>("on_worker", Self::VT_ON_WORKER, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOnRestore>>("on_restore", Self::VT_ON_RESTORE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesOnComputerDevices>>("on_computer_devices", Self::VT_ON_COMPUTER_DEVICES, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailOnMail>>("on_mail", Self::VT_ON_MAIL, false)?
      .finish();
     Ok(())
   }
@@ -394136,6 +404191,7 @@ pub struct InFeaturesInputArgs<'a> {
     pub on_worker: Option<flatbuffers::WIPOffset<InFeaturesOnWorker<'a>>>,
     pub on_restore: Option<flatbuffers::WIPOffset<InFeaturesOnRestore<'a>>>,
     pub on_computer_devices: Option<flatbuffers::WIPOffset<InFeaturesOnComputerDevices<'a>>>,
+    pub on_mail: Option<flatbuffers::WIPOffset<InMailOnMail<'a>>>,
 }
 impl<'a> Default for InFeaturesInputArgs<'a> {
   #[inline]
@@ -394173,6 +404229,7 @@ impl<'a> Default for InFeaturesInputArgs<'a> {
       on_worker: None,
       on_restore: None,
       on_computer_devices: None,
+      on_mail: None,
     }
   }
 }
@@ -394311,6 +404368,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesInputBuilder<'a, 'b, 
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InFeaturesOnComputerDevices>>(InFeaturesInput::VT_ON_COMPUTER_DEVICES, on_computer_devices);
   }
   #[inline]
+  pub fn add_on_mail(&mut self, on_mail: flatbuffers::WIPOffset<InMailOnMail<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailOnMail>>(InFeaturesInput::VT_ON_MAIL, on_mail);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesInputBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InFeaturesInputBuilder {
@@ -394360,6 +404421,7 @@ impl core::fmt::Debug for InFeaturesInput<'_> {
       ds.field("on_worker", &self.on_worker());
       ds.field("on_restore", &self.on_restore());
       ds.field("on_computer_devices", &self.on_computer_devices());
+      ds.field("on_mail", &self.on_mail());
       ds.finish()
   }
 }
@@ -394943,16 +405005,17 @@ impl<'a> flatbuffers::Follow<'a> for InFeaturesOnSignIns<'a> {
 
 impl<'a> InFeaturesOnSignIns<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
-  pub const VT_TEXT: flatbuffers::VOffsetT = 6;
-  pub const VT_SIGN_INS_AT: flatbuffers::VOffsetT = 8;
-  pub const VT_SEEN: flatbuffers::VOffsetT = 10;
-  pub const VT_ACTION: flatbuffers::VOffsetT = 12;
-  pub const VT_SHEET: flatbuffers::VOffsetT = 14;
-  pub const VT_PLAN: flatbuffers::VOffsetT = 16;
-  pub const VT_COST: flatbuffers::VOffsetT = 18;
-  pub const VT_VERSION: flatbuffers::VOffsetT = 20;
-  pub const VT_KEY: flatbuffers::VOffsetT = 22;
-  pub const VT_OPEN_SERVICE_SEEN: flatbuffers::VOffsetT = 24;
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 6;
+  pub const VT_TEXT: flatbuffers::VOffsetT = 8;
+  pub const VT_SIGN_INS_AT: flatbuffers::VOffsetT = 10;
+  pub const VT_SEEN: flatbuffers::VOffsetT = 12;
+  pub const VT_ACTION: flatbuffers::VOffsetT = 14;
+  pub const VT_SHEET: flatbuffers::VOffsetT = 16;
+  pub const VT_PLAN: flatbuffers::VOffsetT = 18;
+  pub const VT_COST: flatbuffers::VOffsetT = 20;
+  pub const VT_VERSION: flatbuffers::VOffsetT = 22;
+  pub const VT_KEY: flatbuffers::VOffsetT = 24;
+  pub const VT_OPEN_SERVICE_SEEN: flatbuffers::VOffsetT = 26;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -394973,6 +405036,7 @@ impl<'a> InFeaturesOnSignIns<'a> {
     if let Some(x) = args.seen { builder.add_seen(x); }
     if let Some(x) = args.sign_ins_at { builder.add_sign_ins_at(x); }
     if let Some(x) = args.text { builder.add_text(x); }
+    if let Some(x) = args.computer { builder.add_computer(x); }
     builder.add_cost(args.cost);
     builder.add_variant(args.variant);
     builder.finish()
@@ -394985,6 +405049,13 @@ impl<'a> InFeaturesOnSignIns<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<InFeaturesOnSignInsVariant>(InFeaturesOnSignIns::VT_VARIANT, Some(InFeaturesOnSignInsVariant::Read)).unwrap()}
+  }
+  #[inline]
+  pub fn computer(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InFeaturesOnSignIns::VT_COMPUTER, None)}
   }
   #[inline]
   pub fn text(&self) -> Option<&'a str> {
@@ -395066,6 +405137,7 @@ impl flatbuffers::Verifiable for InFeaturesOnSignIns<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InFeaturesOnSignInsVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("computer", Self::VT_COMPUTER, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InFeaturesSignInsAt>>("sign_ins_at", Self::VT_SIGN_INS_AT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSigninsSeen>>("seen", Self::VT_SEEN, false)?
@@ -395082,6 +405154,7 @@ impl flatbuffers::Verifiable for InFeaturesOnSignIns<'_> {
 }
 pub struct InFeaturesOnSignInsArgs<'a> {
     pub variant: InFeaturesOnSignInsVariant,
+    pub computer: Option<flatbuffers::WIPOffset<&'a str>>,
     pub text: Option<flatbuffers::WIPOffset<&'a str>>,
     pub sign_ins_at: Option<flatbuffers::WIPOffset<InFeaturesSignInsAt<'a>>>,
     pub seen: Option<flatbuffers::WIPOffset<InSigninsSeen<'a>>>,
@@ -395098,6 +405171,7 @@ impl<'a> Default for InFeaturesOnSignInsArgs<'a> {
   fn default() -> Self {
     InFeaturesOnSignInsArgs {
       variant: InFeaturesOnSignInsVariant::Read,
+      computer: None,
       text: None,
       sign_ins_at: None,
       seen: None,
@@ -395120,6 +405194,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesOnSignInsBuilder<'a, 
   #[inline]
   pub fn add_variant(&mut self, variant: InFeaturesOnSignInsVariant) {
     self.fbb_.push_slot::<InFeaturesOnSignInsVariant>(InFeaturesOnSignIns::VT_VARIANT, variant, InFeaturesOnSignInsVariant::Read);
+  }
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InFeaturesOnSignIns::VT_COMPUTER, computer);
   }
   #[inline]
   pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
@@ -395180,6 +405258,7 @@ impl core::fmt::Debug for InFeaturesOnSignIns<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InFeaturesOnSignIns");
       ds.field("variant", &self.variant());
+      ds.field("computer", &self.computer());
       ds.field("text", &self.text());
       ds.field("sign_ins_at", &self.sign_ins_at());
       ds.field("seen", &self.seen());
@@ -395210,13 +405289,13 @@ impl<'a> flatbuffers::Follow<'a> for InFeaturesOnSecrets<'a> {
 
 impl<'a> InFeaturesOnSecrets<'a> {
   pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
-  pub const VT_TEXT: flatbuffers::VOffsetT = 6;
-  pub const VT_NUMBER: flatbuffers::VOffsetT = 8;
-  pub const VT_ROW: flatbuffers::VOffsetT = 10;
-  pub const VT_REPORT: flatbuffers::VOffsetT = 12;
-  pub const VT_CARD: flatbuffers::VOffsetT = 14;
-  pub const VT_KEY: flatbuffers::VOffsetT = 16;
-  pub const VT_COMPUTER: flatbuffers::VOffsetT = 18;
+  pub const VT_COMPUTER: flatbuffers::VOffsetT = 6;
+  pub const VT_TEXT: flatbuffers::VOffsetT = 8;
+  pub const VT_NUMBER: flatbuffers::VOffsetT = 10;
+  pub const VT_ROW: flatbuffers::VOffsetT = 12;
+  pub const VT_REPORT: flatbuffers::VOffsetT = 14;
+  pub const VT_CARD: flatbuffers::VOffsetT = 16;
+  pub const VT_KEY: flatbuffers::VOffsetT = 18;
   pub const VT_SHEET: flatbuffers::VOffsetT = 20;
   pub const VT_SEEN_EDIT: flatbuffers::VOffsetT = 22;
   pub const VT_ON_EDIT: flatbuffers::VOffsetT = 24;
@@ -395243,12 +405322,12 @@ impl<'a> InFeaturesOnSecrets<'a> {
     if let Some(x) = args.edit { builder.add_edit(x); }
     if let Some(x) = args.on_edit { builder.add_on_edit(x); }
     if let Some(x) = args.seen_edit { builder.add_seen_edit(x); }
-    if let Some(x) = args.computer { builder.add_computer(x); }
     if let Some(x) = args.key { builder.add_key(x); }
     if let Some(x) = args.card { builder.add_card(x); }
     if let Some(x) = args.report { builder.add_report(x); }
     if let Some(x) = args.row { builder.add_row(x); }
     if let Some(x) = args.text { builder.add_text(x); }
+    if let Some(x) = args.computer { builder.add_computer(x); }
     builder.add_variant(args.variant);
     builder.finish()
   }
@@ -395260,6 +405339,13 @@ impl<'a> InFeaturesOnSecrets<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<InFeaturesOnSecretsVariant>(InFeaturesOnSecrets::VT_VARIANT, Some(InFeaturesOnSecretsVariant::Read)).unwrap()}
+  }
+  #[inline]
+  pub fn computer(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InFeaturesOnSecrets::VT_COMPUTER, None)}
   }
   #[inline]
   pub fn text(&self) -> Option<&'a str> {
@@ -395302,13 +405388,6 @@ impl<'a> InFeaturesOnSecrets<'a> {
     // Created from valid Table for this object
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSecretsElsewhereKey>>(InFeaturesOnSecrets::VT_KEY, None)}
-  }
-  #[inline]
-  pub fn computer(&self) -> Option<&'a str> {
-    // Safety:
-    // Created from valid Table for this object
-    // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InFeaturesOnSecrets::VT_COMPUTER, None)}
   }
   #[inline]
   pub fn sheet(&self) -> u64 {
@@ -395369,13 +405448,13 @@ impl flatbuffers::Verifiable for InFeaturesOnSecrets<'_> {
     use self::flatbuffers::Verifiable;
     v.visit_table(pos)?
      .visit_field::<InFeaturesOnSecretsVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("computer", Self::VT_COMPUTER, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, false)?
      .visit_field::<u64>("number", Self::VT_NUMBER, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSecretsRowKey>>("row", Self::VT_ROW, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSecretsReportKey>>("report", Self::VT_REPORT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSecretsCardKey>>("card", Self::VT_CARD, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSecretsElsewhereKey>>("key", Self::VT_KEY, false)?
-     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("computer", Self::VT_COMPUTER, false)?
      .visit_field::<u64>("sheet", Self::VT_SHEET, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSecretsSeenEdit>>("seen_edit", Self::VT_SEEN_EDIT, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSecretsOnEdit>>("on_edit", Self::VT_ON_EDIT, false)?
@@ -395389,13 +405468,13 @@ impl flatbuffers::Verifiable for InFeaturesOnSecrets<'_> {
 }
 pub struct InFeaturesOnSecretsArgs<'a> {
     pub variant: InFeaturesOnSecretsVariant,
+    pub computer: Option<flatbuffers::WIPOffset<&'a str>>,
     pub text: Option<flatbuffers::WIPOffset<&'a str>>,
     pub number: u64,
     pub row: Option<flatbuffers::WIPOffset<InSecretsRowKey<'a>>>,
     pub report: Option<flatbuffers::WIPOffset<InSecretsReportKey<'a>>>,
     pub card: Option<flatbuffers::WIPOffset<InSecretsCardKey<'a>>>,
     pub key: Option<flatbuffers::WIPOffset<InSecretsElsewhereKey<'a>>>,
-    pub computer: Option<flatbuffers::WIPOffset<&'a str>>,
     pub sheet: u64,
     pub seen_edit: Option<flatbuffers::WIPOffset<InSecretsSeenEdit<'a>>>,
     pub on_edit: Option<flatbuffers::WIPOffset<InSecretsOnEdit<'a>>>,
@@ -395409,13 +405488,13 @@ impl<'a> Default for InFeaturesOnSecretsArgs<'a> {
   fn default() -> Self {
     InFeaturesOnSecretsArgs {
       variant: InFeaturesOnSecretsVariant::Read,
+      computer: None,
       text: None,
       number: 0,
       row: None,
       report: None,
       card: None,
       key: None,
-      computer: None,
       sheet: 0,
       seen_edit: None,
       on_edit: None,
@@ -395435,6 +405514,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesOnSecretsBuilder<'a, 
   #[inline]
   pub fn add_variant(&mut self, variant: InFeaturesOnSecretsVariant) {
     self.fbb_.push_slot::<InFeaturesOnSecretsVariant>(InFeaturesOnSecrets::VT_VARIANT, variant, InFeaturesOnSecretsVariant::Read);
+  }
+  #[inline]
+  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InFeaturesOnSecrets::VT_COMPUTER, computer);
   }
   #[inline]
   pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
@@ -395459,10 +405542,6 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesOnSecretsBuilder<'a, 
   #[inline]
   pub fn add_key(&mut self, key: flatbuffers::WIPOffset<InSecretsElsewhereKey<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSecretsElsewhereKey>>(InFeaturesOnSecrets::VT_KEY, key);
-  }
-  #[inline]
-  pub fn add_computer(&mut self, computer: flatbuffers::WIPOffset<&'b  str>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InFeaturesOnSecrets::VT_COMPUTER, computer);
   }
   #[inline]
   pub fn add_sheet(&mut self, sheet: u64) {
@@ -395511,13 +405590,13 @@ impl core::fmt::Debug for InFeaturesOnSecrets<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("InFeaturesOnSecrets");
       ds.field("variant", &self.variant());
+      ds.field("computer", &self.computer());
       ds.field("text", &self.text());
       ds.field("number", &self.number());
       ds.field("row", &self.row());
       ds.field("report", &self.report());
       ds.field("card", &self.card());
       ds.field("key", &self.key());
-      ds.field("computer", &self.computer());
       ds.field("sheet", &self.sheet());
       ds.field("seen_edit", &self.seen_edit());
       ds.field("on_edit", &self.on_edit());
@@ -401201,6 +411280,205 @@ impl core::fmt::Debug for InFeaturesOnComputerDevices<'_> {
       ds.finish()
   }
 }
+pub enum InMailOnMailOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct InMailOnMail<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for InMailOnMail<'a> {
+  type Inner = InMailOnMail<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> InMailOnMail<'a> {
+  pub const VT_VARIANT: flatbuffers::VOffsetT = 4;
+  pub const VT_KEY: flatbuffers::VOffsetT = 6;
+  pub const VT_TEXT: flatbuffers::VOffsetT = 8;
+  pub const VT_TOUCHES: flatbuffers::VOffsetT = 10;
+  pub const VT_FIELD: flatbuffers::VOffsetT = 12;
+  pub const VT_ADDRESS: flatbuffers::VOffsetT = 14;
+  pub const VT_NUMBER: flatbuffers::VOffsetT = 16;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    InMailOnMail { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args InMailOnMailArgs<'args>
+  ) -> flatbuffers::WIPOffset<InMailOnMail<'bldr>> {
+    let mut builder = InMailOnMailBuilder::new(_fbb);
+    builder.add_number(args.number);
+    builder.add_key(args.key);
+    if let Some(x) = args.address { builder.add_address(x); }
+    if let Some(x) = args.text { builder.add_text(x); }
+    builder.add_field(args.field);
+    builder.add_touches(args.touches);
+    builder.add_variant(args.variant);
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn variant(&self) -> InMailOnMailVariant {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailOnMailVariant>(InMailOnMail::VT_VARIANT, Some(InMailOnMailVariant::Back)).unwrap()}
+  }
+  #[inline]
+  pub fn key(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InMailOnMail::VT_KEY, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn text(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailOnMail::VT_TEXT, None)}
+  }
+  #[inline]
+  pub fn touches(&self) -> bool {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<bool>(InMailOnMail::VT_TOUCHES, Some(false)).unwrap()}
+  }
+  #[inline]
+  pub fn field(&self) -> InMailrulesField {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InMailrulesField>(InMailOnMail::VT_FIELD, Some(InMailrulesField::From)).unwrap()}
+  }
+  #[inline]
+  pub fn address(&self) -> Option<&'a str> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InMailOnMail::VT_ADDRESS, None)}
+  }
+  #[inline]
+  pub fn number(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(InMailOnMail::VT_NUMBER, Some(0)).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for InMailOnMail<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<InMailOnMailVariant>("variant", Self::VT_VARIANT, false)?
+     .visit_field::<u64>("key", Self::VT_KEY, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, false)?
+     .visit_field::<bool>("touches", Self::VT_TOUCHES, false)?
+     .visit_field::<InMailrulesField>("field", Self::VT_FIELD, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<&str>>("address", Self::VT_ADDRESS, false)?
+     .visit_field::<u64>("number", Self::VT_NUMBER, false)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct InMailOnMailArgs<'a> {
+    pub variant: InMailOnMailVariant,
+    pub key: u64,
+    pub text: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub touches: bool,
+    pub field: InMailrulesField,
+    pub address: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub number: u64,
+}
+impl<'a> Default for InMailOnMailArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    InMailOnMailArgs {
+      variant: InMailOnMailVariant::Back,
+      key: 0,
+      text: None,
+      touches: false,
+      field: InMailrulesField::From,
+      address: None,
+      number: 0,
+    }
+  }
+}
+
+pub struct InMailOnMailBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InMailOnMailBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_variant(&mut self, variant: InMailOnMailVariant) {
+    self.fbb_.push_slot::<InMailOnMailVariant>(InMailOnMail::VT_VARIANT, variant, InMailOnMailVariant::Back);
+  }
+  #[inline]
+  pub fn add_key(&mut self, key: u64) {
+    self.fbb_.push_slot::<u64>(InMailOnMail::VT_KEY, key, 0);
+  }
+  #[inline]
+  pub fn add_text(&mut self, text: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailOnMail::VT_TEXT, text);
+  }
+  #[inline]
+  pub fn add_touches(&mut self, touches: bool) {
+    self.fbb_.push_slot::<bool>(InMailOnMail::VT_TOUCHES, touches, false);
+  }
+  #[inline]
+  pub fn add_field(&mut self, field: InMailrulesField) {
+    self.fbb_.push_slot::<InMailrulesField>(InMailOnMail::VT_FIELD, field, InMailrulesField::From);
+  }
+  #[inline]
+  pub fn add_address(&mut self, address: flatbuffers::WIPOffset<&'b  str>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InMailOnMail::VT_ADDRESS, address);
+  }
+  #[inline]
+  pub fn add_number(&mut self, number: u64) {
+    self.fbb_.push_slot::<u64>(InMailOnMail::VT_NUMBER, number, 0);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InMailOnMailBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    InMailOnMailBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<InMailOnMail<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for InMailOnMail<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("InMailOnMail");
+      ds.field("variant", &self.variant());
+      ds.field("key", &self.key());
+      ds.field("text", &self.text());
+      ds.field("touches", &self.touches());
+      ds.field("field", &self.field());
+      ds.field("address", &self.address());
+      ds.field("number", &self.number());
+      ds.finish()
+  }
+}
 pub enum AnswerOffset {}
 #[derive(Copy, Clone, PartialEq)]
 
@@ -405674,35 +415952,35 @@ impl core::fmt::Debug for PairOfInPackagewordsLineAndListNamed14InOrder<'_> {
       ds.finish()
   }
 }
-pub enum PairOfInPackagewordsLineAndListNamed1628InOrderOffset {}
+pub enum PairOfInPackagewordsLineAndListNamed1630InOrderOffset {}
 #[derive(Copy, Clone, PartialEq)]
 
-pub struct PairOfInPackagewordsLineAndListNamed1628InOrder<'a> {
+pub struct PairOfInPackagewordsLineAndListNamed1630InOrder<'a> {
   pub _tab: flatbuffers::Table<'a>,
 }
 
-impl<'a> flatbuffers::Follow<'a> for PairOfInPackagewordsLineAndListNamed1628InOrder<'a> {
-  type Inner = PairOfInPackagewordsLineAndListNamed1628InOrder<'a>;
+impl<'a> flatbuffers::Follow<'a> for PairOfInPackagewordsLineAndListNamed1630InOrder<'a> {
+  type Inner = PairOfInPackagewordsLineAndListNamed1630InOrder<'a>;
   #[inline]
   unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
     Self { _tab: flatbuffers::Table::new(buf, loc) }
   }
 }
 
-impl<'a> PairOfInPackagewordsLineAndListNamed1628InOrder<'a> {
+impl<'a> PairOfInPackagewordsLineAndListNamed1630InOrder<'a> {
   pub const VT_FIRST: flatbuffers::VOffsetT = 4;
   pub const VT_SECOND: flatbuffers::VOffsetT = 6;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
-    PairOfInPackagewordsLineAndListNamed1628InOrder { _tab: table }
+    PairOfInPackagewordsLineAndListNamed1630InOrder { _tab: table }
   }
   #[allow(unused_mut)]
   pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
     _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
-    args: &'args PairOfInPackagewordsLineAndListNamed1628InOrderArgs<'args>
-  ) -> flatbuffers::WIPOffset<PairOfInPackagewordsLineAndListNamed1628InOrder<'bldr>> {
-    let mut builder = PairOfInPackagewordsLineAndListNamed1628InOrderBuilder::new(_fbb);
+    args: &'args PairOfInPackagewordsLineAndListNamed1630InOrderArgs<'args>
+  ) -> flatbuffers::WIPOffset<PairOfInPackagewordsLineAndListNamed1630InOrder<'bldr>> {
+    let mut builder = PairOfInPackagewordsLineAndListNamed1630InOrderBuilder::new(_fbb);
     if let Some(x) = args.second { builder.add_second(x); }
     if let Some(x) = args.first { builder.add_first(x); }
     builder.finish()
@@ -405714,18 +415992,18 @@ impl<'a> PairOfInPackagewordsLineAndListNamed1628InOrder<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InPackagewordsLine>>(PairOfInPackagewordsLineAndListNamed1628InOrder::VT_FIRST, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InPackagewordsLine>>(PairOfInPackagewordsLineAndListNamed1630InOrder::VT_FIRST, None).unwrap()}
   }
   #[inline]
   pub fn second(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InInstallProse<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InInstallProse>>>>(PairOfInPackagewordsLineAndListNamed1628InOrder::VT_SECOND, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InInstallProse>>>>(PairOfInPackagewordsLineAndListNamed1630InOrder::VT_SECOND, None)}
   }
 }
 
-impl flatbuffers::Verifiable for PairOfInPackagewordsLineAndListNamed1628InOrder<'_> {
+impl flatbuffers::Verifiable for PairOfInPackagewordsLineAndListNamed1630InOrder<'_> {
   #[inline]
   fn run_verifier(
     v: &mut flatbuffers::Verifier, pos: usize
@@ -405738,52 +416016,52 @@ impl flatbuffers::Verifiable for PairOfInPackagewordsLineAndListNamed1628InOrder
     Ok(())
   }
 }
-pub struct PairOfInPackagewordsLineAndListNamed1628InOrderArgs<'a> {
+pub struct PairOfInPackagewordsLineAndListNamed1630InOrderArgs<'a> {
     pub first: Option<flatbuffers::WIPOffset<InPackagewordsLine<'a>>>,
     pub second: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InInstallProse<'a>>>>>,
 }
-impl<'a> Default for PairOfInPackagewordsLineAndListNamed1628InOrderArgs<'a> {
+impl<'a> Default for PairOfInPackagewordsLineAndListNamed1630InOrderArgs<'a> {
   #[inline]
   fn default() -> Self {
-    PairOfInPackagewordsLineAndListNamed1628InOrderArgs {
+    PairOfInPackagewordsLineAndListNamed1630InOrderArgs {
       first: None, // required field
       second: None,
     }
   }
 }
 
-pub struct PairOfInPackagewordsLineAndListNamed1628InOrderBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+pub struct PairOfInPackagewordsLineAndListNamed1630InOrderBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
   fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
   start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
 }
-impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfInPackagewordsLineAndListNamed1628InOrderBuilder<'a, 'b, A> {
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfInPackagewordsLineAndListNamed1630InOrderBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_first(&mut self, first: flatbuffers::WIPOffset<InPackagewordsLine<'b >>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InPackagewordsLine>>(PairOfInPackagewordsLineAndListNamed1628InOrder::VT_FIRST, first);
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InPackagewordsLine>>(PairOfInPackagewordsLineAndListNamed1630InOrder::VT_FIRST, first);
   }
   #[inline]
   pub fn add_second(&mut self, second: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InInstallProse<'b >>>>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PairOfInPackagewordsLineAndListNamed1628InOrder::VT_SECOND, second);
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PairOfInPackagewordsLineAndListNamed1630InOrder::VT_SECOND, second);
   }
   #[inline]
-  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PairOfInPackagewordsLineAndListNamed1628InOrderBuilder<'a, 'b, A> {
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PairOfInPackagewordsLineAndListNamed1630InOrderBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
-    PairOfInPackagewordsLineAndListNamed1628InOrderBuilder {
+    PairOfInPackagewordsLineAndListNamed1630InOrderBuilder {
       fbb_: _fbb,
       start_: start,
     }
   }
   #[inline]
-  pub fn finish(self) -> flatbuffers::WIPOffset<PairOfInPackagewordsLineAndListNamed1628InOrder<'a>> {
+  pub fn finish(self) -> flatbuffers::WIPOffset<PairOfInPackagewordsLineAndListNamed1630InOrder<'a>> {
     let o = self.fbb_.end_table(self.start_);
-    self.fbb_.required(o, PairOfInPackagewordsLineAndListNamed1628InOrder::VT_FIRST,"first");
+    self.fbb_.required(o, PairOfInPackagewordsLineAndListNamed1630InOrder::VT_FIRST,"first");
     flatbuffers::WIPOffset::new(o.value())
   }
 }
 
-impl core::fmt::Debug for PairOfInPackagewordsLineAndListNamed1628InOrder<'_> {
+impl core::fmt::Debug for PairOfInPackagewordsLineAndListNamed1630InOrder<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-    let mut ds = f.debug_struct("PairOfInPackagewordsLineAndListNamed1628InOrder");
+    let mut ds = f.debug_struct("PairOfInPackagewordsLineAndListNamed1630InOrder");
       ds.field("first", &self.first());
       ds.field("second", &self.second());
       ds.finish()
@@ -406020,35 +416298,35 @@ impl core::fmt::Debug for PairOfInSentencesSentenceAndListNamed14InOrder<'_> {
       ds.finish()
   }
 }
-pub enum PairOfInSentencesSentenceAndListNamed1627InOrderOffset {}
+pub enum PairOfInSentencesSentenceAndListNamed1629InOrderOffset {}
 #[derive(Copy, Clone, PartialEq)]
 
-pub struct PairOfInSentencesSentenceAndListNamed1627InOrder<'a> {
+pub struct PairOfInSentencesSentenceAndListNamed1629InOrder<'a> {
   pub _tab: flatbuffers::Table<'a>,
 }
 
-impl<'a> flatbuffers::Follow<'a> for PairOfInSentencesSentenceAndListNamed1627InOrder<'a> {
-  type Inner = PairOfInSentencesSentenceAndListNamed1627InOrder<'a>;
+impl<'a> flatbuffers::Follow<'a> for PairOfInSentencesSentenceAndListNamed1629InOrder<'a> {
+  type Inner = PairOfInSentencesSentenceAndListNamed1629InOrder<'a>;
   #[inline]
   unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
     Self { _tab: flatbuffers::Table::new(buf, loc) }
   }
 }
 
-impl<'a> PairOfInSentencesSentenceAndListNamed1627InOrder<'a> {
+impl<'a> PairOfInSentencesSentenceAndListNamed1629InOrder<'a> {
   pub const VT_FIRST: flatbuffers::VOffsetT = 4;
   pub const VT_SECOND: flatbuffers::VOffsetT = 6;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
-    PairOfInSentencesSentenceAndListNamed1627InOrder { _tab: table }
+    PairOfInSentencesSentenceAndListNamed1629InOrder { _tab: table }
   }
   #[allow(unused_mut)]
   pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
     _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
-    args: &'args PairOfInSentencesSentenceAndListNamed1627InOrderArgs<'args>
-  ) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1627InOrder<'bldr>> {
-    let mut builder = PairOfInSentencesSentenceAndListNamed1627InOrderBuilder::new(_fbb);
+    args: &'args PairOfInSentencesSentenceAndListNamed1629InOrderArgs<'args>
+  ) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1629InOrder<'bldr>> {
+    let mut builder = PairOfInSentencesSentenceAndListNamed1629InOrderBuilder::new(_fbb);
     if let Some(x) = args.second { builder.add_second(x); }
     if let Some(x) = args.first { builder.add_first(x); }
     builder.finish()
@@ -406060,18 +416338,18 @@ impl<'a> PairOfInSentencesSentenceAndListNamed1627InOrder<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndListNamed1627InOrder::VT_FIRST, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndListNamed1629InOrder::VT_FIRST, None).unwrap()}
   }
   #[inline]
   pub fn second(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPackagewordsLine<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPackagewordsLine>>>>(PairOfInSentencesSentenceAndListNamed1627InOrder::VT_SECOND, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPackagewordsLine>>>>(PairOfInSentencesSentenceAndListNamed1629InOrder::VT_SECOND, None)}
   }
 }
 
-impl flatbuffers::Verifiable for PairOfInSentencesSentenceAndListNamed1627InOrder<'_> {
+impl flatbuffers::Verifiable for PairOfInSentencesSentenceAndListNamed1629InOrder<'_> {
   #[inline]
   fn run_verifier(
     v: &mut flatbuffers::Verifier, pos: usize
@@ -406084,86 +416362,86 @@ impl flatbuffers::Verifiable for PairOfInSentencesSentenceAndListNamed1627InOrde
     Ok(())
   }
 }
-pub struct PairOfInSentencesSentenceAndListNamed1627InOrderArgs<'a> {
+pub struct PairOfInSentencesSentenceAndListNamed1629InOrderArgs<'a> {
     pub first: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub second: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPackagewordsLine<'a>>>>>,
 }
-impl<'a> Default for PairOfInSentencesSentenceAndListNamed1627InOrderArgs<'a> {
+impl<'a> Default for PairOfInSentencesSentenceAndListNamed1629InOrderArgs<'a> {
   #[inline]
   fn default() -> Self {
-    PairOfInSentencesSentenceAndListNamed1627InOrderArgs {
+    PairOfInSentencesSentenceAndListNamed1629InOrderArgs {
       first: None, // required field
       second: None,
     }
   }
 }
 
-pub struct PairOfInSentencesSentenceAndListNamed1627InOrderBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+pub struct PairOfInSentencesSentenceAndListNamed1629InOrderBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
   fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
   start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
 }
-impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfInSentencesSentenceAndListNamed1627InOrderBuilder<'a, 'b, A> {
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfInSentencesSentenceAndListNamed1629InOrderBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_first(&mut self, first: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndListNamed1627InOrder::VT_FIRST, first);
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndListNamed1629InOrder::VT_FIRST, first);
   }
   #[inline]
   pub fn add_second(&mut self, second: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InPackagewordsLine<'b >>>>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PairOfInSentencesSentenceAndListNamed1627InOrder::VT_SECOND, second);
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PairOfInSentencesSentenceAndListNamed1629InOrder::VT_SECOND, second);
   }
   #[inline]
-  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PairOfInSentencesSentenceAndListNamed1627InOrderBuilder<'a, 'b, A> {
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PairOfInSentencesSentenceAndListNamed1629InOrderBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
-    PairOfInSentencesSentenceAndListNamed1627InOrderBuilder {
+    PairOfInSentencesSentenceAndListNamed1629InOrderBuilder {
       fbb_: _fbb,
       start_: start,
     }
   }
   #[inline]
-  pub fn finish(self) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1627InOrder<'a>> {
+  pub fn finish(self) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1629InOrder<'a>> {
     let o = self.fbb_.end_table(self.start_);
-    self.fbb_.required(o, PairOfInSentencesSentenceAndListNamed1627InOrder::VT_FIRST,"first");
+    self.fbb_.required(o, PairOfInSentencesSentenceAndListNamed1629InOrder::VT_FIRST,"first");
     flatbuffers::WIPOffset::new(o.value())
   }
 }
 
-impl core::fmt::Debug for PairOfInSentencesSentenceAndListNamed1627InOrder<'_> {
+impl core::fmt::Debug for PairOfInSentencesSentenceAndListNamed1629InOrder<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-    let mut ds = f.debug_struct("PairOfInSentencesSentenceAndListNamed1627InOrder");
+    let mut ds = f.debug_struct("PairOfInSentencesSentenceAndListNamed1629InOrder");
       ds.field("first", &self.first());
       ds.field("second", &self.second());
       ds.finish()
   }
 }
-pub enum PairOfInSentencesSentenceAndListNamed1943InOrderOffset {}
+pub enum PairOfInSentencesSentenceAndListNamed1945InOrderOffset {}
 #[derive(Copy, Clone, PartialEq)]
 
-pub struct PairOfInSentencesSentenceAndListNamed1943InOrder<'a> {
+pub struct PairOfInSentencesSentenceAndListNamed1945InOrder<'a> {
   pub _tab: flatbuffers::Table<'a>,
 }
 
-impl<'a> flatbuffers::Follow<'a> for PairOfInSentencesSentenceAndListNamed1943InOrder<'a> {
-  type Inner = PairOfInSentencesSentenceAndListNamed1943InOrder<'a>;
+impl<'a> flatbuffers::Follow<'a> for PairOfInSentencesSentenceAndListNamed1945InOrder<'a> {
+  type Inner = PairOfInSentencesSentenceAndListNamed1945InOrder<'a>;
   #[inline]
   unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
     Self { _tab: flatbuffers::Table::new(buf, loc) }
   }
 }
 
-impl<'a> PairOfInSentencesSentenceAndListNamed1943InOrder<'a> {
+impl<'a> PairOfInSentencesSentenceAndListNamed1945InOrder<'a> {
   pub const VT_FIRST: flatbuffers::VOffsetT = 4;
   pub const VT_SECOND: flatbuffers::VOffsetT = 6;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
-    PairOfInSentencesSentenceAndListNamed1943InOrder { _tab: table }
+    PairOfInSentencesSentenceAndListNamed1945InOrder { _tab: table }
   }
   #[allow(unused_mut)]
   pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
     _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
-    args: &'args PairOfInSentencesSentenceAndListNamed1943InOrderArgs<'args>
-  ) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1943InOrder<'bldr>> {
-    let mut builder = PairOfInSentencesSentenceAndListNamed1943InOrderBuilder::new(_fbb);
+    args: &'args PairOfInSentencesSentenceAndListNamed1945InOrderArgs<'args>
+  ) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1945InOrder<'bldr>> {
+    let mut builder = PairOfInSentencesSentenceAndListNamed1945InOrderBuilder::new(_fbb);
     if let Some(x) = args.second { builder.add_second(x); }
     if let Some(x) = args.first { builder.add_first(x); }
     builder.finish()
@@ -406175,18 +416453,18 @@ impl<'a> PairOfInSentencesSentenceAndListNamed1943InOrder<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndListNamed1943InOrder::VT_FIRST, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndListNamed1945InOrder::VT_FIRST, None).unwrap()}
   }
   #[inline]
   pub fn second(&self) -> Option<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPackagewordsChangeSays<'a>>>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPackagewordsChangeSays>>>>(PairOfInSentencesSentenceAndListNamed1943InOrder::VT_SECOND, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPackagewordsChangeSays>>>>(PairOfInSentencesSentenceAndListNamed1945InOrder::VT_SECOND, None)}
   }
 }
 
-impl flatbuffers::Verifiable for PairOfInSentencesSentenceAndListNamed1943InOrder<'_> {
+impl flatbuffers::Verifiable for PairOfInSentencesSentenceAndListNamed1945InOrder<'_> {
   #[inline]
   fn run_verifier(
     v: &mut flatbuffers::Verifier, pos: usize
@@ -406199,52 +416477,52 @@ impl flatbuffers::Verifiable for PairOfInSentencesSentenceAndListNamed1943InOrde
     Ok(())
   }
 }
-pub struct PairOfInSentencesSentenceAndListNamed1943InOrderArgs<'a> {
+pub struct PairOfInSentencesSentenceAndListNamed1945InOrderArgs<'a> {
     pub first: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub second: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InPackagewordsChangeSays<'a>>>>>,
 }
-impl<'a> Default for PairOfInSentencesSentenceAndListNamed1943InOrderArgs<'a> {
+impl<'a> Default for PairOfInSentencesSentenceAndListNamed1945InOrderArgs<'a> {
   #[inline]
   fn default() -> Self {
-    PairOfInSentencesSentenceAndListNamed1943InOrderArgs {
+    PairOfInSentencesSentenceAndListNamed1945InOrderArgs {
       first: None, // required field
       second: None,
     }
   }
 }
 
-pub struct PairOfInSentencesSentenceAndListNamed1943InOrderBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+pub struct PairOfInSentencesSentenceAndListNamed1945InOrderBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
   fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
   start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
 }
-impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfInSentencesSentenceAndListNamed1943InOrderBuilder<'a, 'b, A> {
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfInSentencesSentenceAndListNamed1945InOrderBuilder<'a, 'b, A> {
   #[inline]
   pub fn add_first(&mut self, first: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndListNamed1943InOrder::VT_FIRST, first);
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndListNamed1945InOrder::VT_FIRST, first);
   }
   #[inline]
   pub fn add_second(&mut self, second: flatbuffers::WIPOffset<flatbuffers::Vector<'b , flatbuffers::ForwardsUOffset<InPackagewordsChangeSays<'b >>>>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PairOfInSentencesSentenceAndListNamed1943InOrder::VT_SECOND, second);
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(PairOfInSentencesSentenceAndListNamed1945InOrder::VT_SECOND, second);
   }
   #[inline]
-  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PairOfInSentencesSentenceAndListNamed1943InOrderBuilder<'a, 'b, A> {
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PairOfInSentencesSentenceAndListNamed1945InOrderBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
-    PairOfInSentencesSentenceAndListNamed1943InOrderBuilder {
+    PairOfInSentencesSentenceAndListNamed1945InOrderBuilder {
       fbb_: _fbb,
       start_: start,
     }
   }
   #[inline]
-  pub fn finish(self) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1943InOrder<'a>> {
+  pub fn finish(self) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndListNamed1945InOrder<'a>> {
     let o = self.fbb_.end_table(self.start_);
-    self.fbb_.required(o, PairOfInSentencesSentenceAndListNamed1943InOrder::VT_FIRST,"first");
+    self.fbb_.required(o, PairOfInSentencesSentenceAndListNamed1945InOrder::VT_FIRST,"first");
     flatbuffers::WIPOffset::new(o.value())
   }
 }
 
-impl core::fmt::Debug for PairOfInSentencesSentenceAndListNamed1943InOrder<'_> {
+impl core::fmt::Debug for PairOfInSentencesSentenceAndListNamed1945InOrder<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-    let mut ds = f.debug_struct("PairOfInSentencesSentenceAndListNamed1943InOrder");
+    let mut ds = f.debug_struct("PairOfInSentencesSentenceAndListNamed1945InOrder");
       ds.field("first", &self.first());
       ds.field("second", &self.second());
       ds.finish()
@@ -406365,35 +416643,35 @@ impl core::fmt::Debug for PairOfInSentencesSentenceAndMaybeNamed14<'_> {
       ds.finish()
   }
 }
-pub enum PairOfInSentencesSentenceAndMaybeNamed1627Offset {}
+pub enum PairOfInSentencesSentenceAndMaybeNamed1629Offset {}
 #[derive(Copy, Clone, PartialEq)]
 
-pub struct PairOfInSentencesSentenceAndMaybeNamed1627<'a> {
+pub struct PairOfInSentencesSentenceAndMaybeNamed1629<'a> {
   pub _tab: flatbuffers::Table<'a>,
 }
 
-impl<'a> flatbuffers::Follow<'a> for PairOfInSentencesSentenceAndMaybeNamed1627<'a> {
-  type Inner = PairOfInSentencesSentenceAndMaybeNamed1627<'a>;
+impl<'a> flatbuffers::Follow<'a> for PairOfInSentencesSentenceAndMaybeNamed1629<'a> {
+  type Inner = PairOfInSentencesSentenceAndMaybeNamed1629<'a>;
   #[inline]
   unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
     Self { _tab: flatbuffers::Table::new(buf, loc) }
   }
 }
 
-impl<'a> PairOfInSentencesSentenceAndMaybeNamed1627<'a> {
+impl<'a> PairOfInSentencesSentenceAndMaybeNamed1629<'a> {
   pub const VT_FIRST: flatbuffers::VOffsetT = 4;
   pub const VT_SECOND: flatbuffers::VOffsetT = 6;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
-    PairOfInSentencesSentenceAndMaybeNamed1627 { _tab: table }
+    PairOfInSentencesSentenceAndMaybeNamed1629 { _tab: table }
   }
   #[allow(unused_mut)]
   pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
     _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
-    args: &'args PairOfInSentencesSentenceAndMaybeNamed1627Args<'args>
-  ) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndMaybeNamed1627<'bldr>> {
-    let mut builder = PairOfInSentencesSentenceAndMaybeNamed1627Builder::new(_fbb);
+    args: &'args PairOfInSentencesSentenceAndMaybeNamed1629Args<'args>
+  ) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndMaybeNamed1629<'bldr>> {
+    let mut builder = PairOfInSentencesSentenceAndMaybeNamed1629Builder::new(_fbb);
     if let Some(x) = args.second { builder.add_second(x); }
     if let Some(x) = args.first { builder.add_first(x); }
     builder.finish()
@@ -406405,18 +416683,18 @@ impl<'a> PairOfInSentencesSentenceAndMaybeNamed1627<'a> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndMaybeNamed1627::VT_FIRST, None).unwrap()}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndMaybeNamed1629::VT_FIRST, None).unwrap()}
   }
   #[inline]
   pub fn second(&self) -> Option<InPackagewordsLine<'a>> {
     // Safety:
     // Created from valid Table for this object
     // which contains a valid value in this slot
-    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InPackagewordsLine>>(PairOfInSentencesSentenceAndMaybeNamed1627::VT_SECOND, None)}
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InPackagewordsLine>>(PairOfInSentencesSentenceAndMaybeNamed1629::VT_SECOND, None)}
   }
 }
 
-impl flatbuffers::Verifiable for PairOfInSentencesSentenceAndMaybeNamed1627<'_> {
+impl flatbuffers::Verifiable for PairOfInSentencesSentenceAndMaybeNamed1629<'_> {
   #[inline]
   fn run_verifier(
     v: &mut flatbuffers::Verifier, pos: usize
@@ -406429,52 +416707,52 @@ impl flatbuffers::Verifiable for PairOfInSentencesSentenceAndMaybeNamed1627<'_> 
     Ok(())
   }
 }
-pub struct PairOfInSentencesSentenceAndMaybeNamed1627Args<'a> {
+pub struct PairOfInSentencesSentenceAndMaybeNamed1629Args<'a> {
     pub first: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub second: Option<flatbuffers::WIPOffset<InPackagewordsLine<'a>>>,
 }
-impl<'a> Default for PairOfInSentencesSentenceAndMaybeNamed1627Args<'a> {
+impl<'a> Default for PairOfInSentencesSentenceAndMaybeNamed1629Args<'a> {
   #[inline]
   fn default() -> Self {
-    PairOfInSentencesSentenceAndMaybeNamed1627Args {
+    PairOfInSentencesSentenceAndMaybeNamed1629Args {
       first: None, // required field
       second: None,
     }
   }
 }
 
-pub struct PairOfInSentencesSentenceAndMaybeNamed1627Builder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+pub struct PairOfInSentencesSentenceAndMaybeNamed1629Builder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
   fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
   start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
 }
-impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfInSentencesSentenceAndMaybeNamed1627Builder<'a, 'b, A> {
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfInSentencesSentenceAndMaybeNamed1629Builder<'a, 'b, A> {
   #[inline]
   pub fn add_first(&mut self, first: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndMaybeNamed1627::VT_FIRST, first);
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(PairOfInSentencesSentenceAndMaybeNamed1629::VT_FIRST, first);
   }
   #[inline]
   pub fn add_second(&mut self, second: flatbuffers::WIPOffset<InPackagewordsLine<'b >>) {
-    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InPackagewordsLine>>(PairOfInSentencesSentenceAndMaybeNamed1627::VT_SECOND, second);
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InPackagewordsLine>>(PairOfInSentencesSentenceAndMaybeNamed1629::VT_SECOND, second);
   }
   #[inline]
-  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PairOfInSentencesSentenceAndMaybeNamed1627Builder<'a, 'b, A> {
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PairOfInSentencesSentenceAndMaybeNamed1629Builder<'a, 'b, A> {
     let start = _fbb.start_table();
-    PairOfInSentencesSentenceAndMaybeNamed1627Builder {
+    PairOfInSentencesSentenceAndMaybeNamed1629Builder {
       fbb_: _fbb,
       start_: start,
     }
   }
   #[inline]
-  pub fn finish(self) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndMaybeNamed1627<'a>> {
+  pub fn finish(self) -> flatbuffers::WIPOffset<PairOfInSentencesSentenceAndMaybeNamed1629<'a>> {
     let o = self.fbb_.end_table(self.start_);
-    self.fbb_.required(o, PairOfInSentencesSentenceAndMaybeNamed1627::VT_FIRST,"first");
+    self.fbb_.required(o, PairOfInSentencesSentenceAndMaybeNamed1629::VT_FIRST,"first");
     flatbuffers::WIPOffset::new(o.value())
   }
 }
 
-impl core::fmt::Debug for PairOfInSentencesSentenceAndMaybeNamed1627<'_> {
+impl core::fmt::Debug for PairOfInSentencesSentenceAndMaybeNamed1629<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-    let mut ds = f.debug_struct("PairOfInSentencesSentenceAndMaybeNamed1627");
+    let mut ds = f.debug_struct("PairOfInSentencesSentenceAndMaybeNamed1629");
       ds.field("first", &self.first());
       ds.field("second", &self.second());
       ds.finish()
@@ -408091,6 +418369,121 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfU64AndInDevicesPageBuilde
 impl core::fmt::Debug for PairOfU64AndInDevicesPage<'_> {
   fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
     let mut ds = f.debug_struct("PairOfU64AndInDevicesPage");
+      ds.field("first", &self.first());
+      ds.field("second", &self.second());
+      ds.finish()
+  }
+}
+pub enum PairOfU64AndInMailSideEffectOffset {}
+#[derive(Copy, Clone, PartialEq)]
+
+pub struct PairOfU64AndInMailSideEffect<'a> {
+  pub _tab: flatbuffers::Table<'a>,
+}
+
+impl<'a> flatbuffers::Follow<'a> for PairOfU64AndInMailSideEffect<'a> {
+  type Inner = PairOfU64AndInMailSideEffect<'a>;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    Self { _tab: flatbuffers::Table::new(buf, loc) }
+  }
+}
+
+impl<'a> PairOfU64AndInMailSideEffect<'a> {
+  pub const VT_FIRST: flatbuffers::VOffsetT = 4;
+  pub const VT_SECOND: flatbuffers::VOffsetT = 6;
+
+  #[inline]
+  pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
+    PairOfU64AndInMailSideEffect { _tab: table }
+  }
+  #[allow(unused_mut)]
+  pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: flatbuffers::Allocator + 'bldr>(
+    _fbb: &'mut_bldr mut flatbuffers::FlatBufferBuilder<'bldr, A>,
+    args: &'args PairOfU64AndInMailSideEffectArgs<'args>
+  ) -> flatbuffers::WIPOffset<PairOfU64AndInMailSideEffect<'bldr>> {
+    let mut builder = PairOfU64AndInMailSideEffectBuilder::new(_fbb);
+    builder.add_first(args.first);
+    if let Some(x) = args.second { builder.add_second(x); }
+    builder.finish()
+  }
+
+
+  #[inline]
+  pub fn first(&self) -> u64 {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<u64>(PairOfU64AndInMailSideEffect::VT_FIRST, Some(0)).unwrap()}
+  }
+  #[inline]
+  pub fn second(&self) -> InMailSideEffect<'a> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InMailSideEffect>>(PairOfU64AndInMailSideEffect::VT_SECOND, None).unwrap()}
+  }
+}
+
+impl flatbuffers::Verifiable for PairOfU64AndInMailSideEffect<'_> {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    v.visit_table(pos)?
+     .visit_field::<u64>("first", Self::VT_FIRST, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InMailSideEffect>>("second", Self::VT_SECOND, true)?
+     .finish();
+    Ok(())
+  }
+}
+pub struct PairOfU64AndInMailSideEffectArgs<'a> {
+    pub first: u64,
+    pub second: Option<flatbuffers::WIPOffset<InMailSideEffect<'a>>>,
+}
+impl<'a> Default for PairOfU64AndInMailSideEffectArgs<'a> {
+  #[inline]
+  fn default() -> Self {
+    PairOfU64AndInMailSideEffectArgs {
+      first: 0,
+      second: None, // required field
+    }
+  }
+}
+
+pub struct PairOfU64AndInMailSideEffectBuilder<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> {
+  fbb_: &'b mut flatbuffers::FlatBufferBuilder<'a, A>,
+  start_: flatbuffers::WIPOffset<flatbuffers::TableUnfinishedWIPOffset>,
+}
+impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> PairOfU64AndInMailSideEffectBuilder<'a, 'b, A> {
+  #[inline]
+  pub fn add_first(&mut self, first: u64) {
+    self.fbb_.push_slot::<u64>(PairOfU64AndInMailSideEffect::VT_FIRST, first, 0);
+  }
+  #[inline]
+  pub fn add_second(&mut self, second: flatbuffers::WIPOffset<InMailSideEffect<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InMailSideEffect>>(PairOfU64AndInMailSideEffect::VT_SECOND, second);
+  }
+  #[inline]
+  pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> PairOfU64AndInMailSideEffectBuilder<'a, 'b, A> {
+    let start = _fbb.start_table();
+    PairOfU64AndInMailSideEffectBuilder {
+      fbb_: _fbb,
+      start_: start,
+    }
+  }
+  #[inline]
+  pub fn finish(self) -> flatbuffers::WIPOffset<PairOfU64AndInMailSideEffect<'a>> {
+    let o = self.fbb_.end_table(self.start_);
+    self.fbb_.required(o, PairOfU64AndInMailSideEffect::VT_SECOND,"second");
+    flatbuffers::WIPOffset::new(o.value())
+  }
+}
+
+impl core::fmt::Debug for PairOfU64AndInMailSideEffect<'_> {
+  fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+    let mut ds = f.debug_struct("PairOfU64AndInMailSideEffect");
       ds.field("first", &self.first());
       ds.field("second", &self.second());
       ds.finish()

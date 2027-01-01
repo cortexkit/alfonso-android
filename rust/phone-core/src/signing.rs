@@ -553,6 +553,11 @@ impl Signers {
         }
     }
 
+    /// Repeat vault registration without making any other operation wait for its result.
+    pub fn repeats_vault_registration(&mut self, number: Number, now: Millis) {
+        self.registers_once_more(number, now);
+    }
+
     /// `None` when the phone can't register anything there.
     fn registers_once_more(&mut self, number: Number, now: Millis) -> Option<&mut InSession> {
         let has_keys = matches!(self.key, Key::There(_)) && self.deposit.is_some();

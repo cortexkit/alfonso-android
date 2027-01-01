@@ -2482,3 +2482,38 @@ fn a_computer_without_a_vault_is_not_asked() {
     assert_eq!(hand.list().kept, Kept::Nowhere);
     assert!(hand.vaults.served.is_empty());
 }
+
+#[test]
+fn a_vault_hold_stands_below_any_secrets_that_can_be_read() {
+    let mut hand = ByHand::new();
+    let unavailable = phone_feature::Computer {
+        offers: Offers::new([], true),
+        vault_held: true,
+        ..studio(Some(5))
+    };
+    let other = phone_feature::Computer {
+        vault_held: true,
+        offers: Offers::new([], true),
+        ..computer(2, "attic", Some(6))
+    };
+    let learns = |hand: &mut ByHand, computers: &[phone_feature::Computer]| {
+        hand.phone.facts = Arc::new(Facts {
+            own_device: Some("fictional-phone".into()),
+            ..facts(computers)
+        });
+        hand.hears(Event::Facts);
+    };
+    learns(&mut hand, &[unavailable]);
+    assert_eq!(hand.list().kept, Kept::Nowhere);
+    assert_eq!(hand.phone.page().vault_holds[0].computer, key(1));
+    hand.others.clear();
+    hand.does(OnSecrets::RetryVault(key(1)));
+    assert!(
+        matches!(&hand.others[..], [Order::ReadVaultHold(crate::by_hand::PAGE, which)] if *which == key(1))
+    );
+
+    learns(&mut hand, &[studio(Some(5)), other]);
+    assert_eq!(hand.phone.page().vault_holds.len(), 1);
+    assert_eq!(hand.phone.page().vault_holds[0].computer, key(2));
+    assert_eq!(hand.list().list.as_ref().unwrap().cards.len(), 1);
+}

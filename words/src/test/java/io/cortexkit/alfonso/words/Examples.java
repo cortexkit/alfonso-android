@@ -181,9 +181,13 @@ final class Examples {
         }
     }
 
-    /** TODO: nobody has written words for these yet. Whoever does takes the page out of here and gives it a function in one of the Takers. */
+    /**
+     * Mail's sentences come finished from the core, so the app has no words for it.
+     *
+     * <p>TODO: nobody has written words for the others yet. Whoever does takes the page out of here and gives it a function in one of the Takers.
+     */
     static boolean hasNoWordsYet(Page page) {
-        return page instanceof Page.Notices || page instanceof Page.Panel
+        return page instanceof Page.Mail || page instanceof Page.Notices || page instanceof Page.Panel
                 || page instanceof Page.Threads || page instanceof Page.Artifacts || page instanceof Page.Members || page instanceof Page.Restore;
     }
 

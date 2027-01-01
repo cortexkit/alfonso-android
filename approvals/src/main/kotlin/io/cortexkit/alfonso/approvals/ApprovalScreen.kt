@@ -40,6 +40,7 @@ import io.cortexkit.alfonso.bridge.approval.TicksAllow
 import io.cortexkit.alfonso.bridge.approval.Version
 import io.cortexkit.alfonso.bridge.approval.Who
 import io.cortexkit.alfonso.bridge.approvalwords.Shown
+import io.cortexkit.alfonso.bridge.approvalwords.VaultHoldWords
 import io.cortexkit.alfonso.bridge.signed.Lasts
 import io.cortexkit.alfonso.ui.Asking
 import io.cortexkit.alfonso.ui.Failed
@@ -99,6 +100,7 @@ fun ApprovalScreen(
     page: Page, text: OpenedText?, face: Face, means: Means?, faces: (String) -> Face?, does: (OnApproval) -> Unit, goes: (ToApproval) -> Unit,
     words: Shown,
     computerRefusesPhone: Boolean = false,
+    vaultHold: VaultHoldWords? = null,
 ) {
     OnlyThisWindow()
     // From the moment on in which such a text could come, and not only when it's there: Android draws its picture for the list of apps at any time.
@@ -107,7 +109,7 @@ fun ApprovalScreen(
         val now by rememberUpdatedState(does)
         val taps = remember(seen) { Taps(seen) { now(it) } }
         CompositionLocalProvider(LocalApprovalCard provides words.card) {
-            Approval(page, words, text, face, means, faces, taps, goes, computerRefusesPhone)
+            Approval(page, words, text, face, means, faces, taps, goes, computerRefusesPhone, vaultHold)
         }
     }
 }
@@ -168,7 +170,7 @@ internal val Page.computer: ComputerName
 @Composable
 private fun Approval(
     page: Page, words: Shown, text: OpenedText?, face: Face, means: Means?, faces: (String) -> Face?, taps: Taps, goes: (ToApproval) -> Unit,
-    computerRefusesPhone: Boolean,
+    computerRefusesPhone: Boolean, vaultHold: VaultHoldWords?,
 ) {
     // A newer settings request or a different language needs another look from the top.
     val language = LocalResources.current.getString(R.string.app_language) to words.head.title.language
@@ -182,7 +184,7 @@ private fun Approval(
     val field = page.what?.field
     val editor = remember(page.id, field?.version) { field?.let { SecretEditor() } }
     val end = endOfAsked(page)
-    val foot = Foot(page, taps, goes, !state.waitsFor(end), { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) }, words, means, computerRefusesPhone)
+    val foot = Foot(page, taps, goes, !state.waitsFor(end), { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) }, words, means, computerRefusesPhone, vaultHold)
     io.cortexkit.alfonso.ui.Page(
         title = null, onBack = { goes(ToApproval.Close) }, back = say(R.string.page_close), asks = asking(page, words, face, faces),
         foot = if (hasCard && foot.hasFoot) ({ foot.Answers() }) else null,

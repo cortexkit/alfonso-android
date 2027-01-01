@@ -837,6 +837,7 @@ impl Desk {
             DevicesAction::LookAtKey
             | DevicesAction::MakeKey(_)
             | DevicesAction::KeepRegistration(_)
+            | DevicesAction::RemovalKeyed(..)
             | DevicesAction::KeepDeletion(_)
             | DevicesAction::ForgetRegistration
             | DevicesAction::ForgetKey

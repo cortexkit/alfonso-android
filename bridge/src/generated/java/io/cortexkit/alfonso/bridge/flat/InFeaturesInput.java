@@ -89,6 +89,8 @@ public final class InFeaturesInput extends Table {
   public io.cortexkit.alfonso.bridge.flat.InFeaturesOnRestore onRestore(io.cortexkit.alfonso.bridge.flat.InFeaturesOnRestore obj) { int o = __offset(64); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesOnComputerDevices onComputerDevices() { return onComputerDevices(new io.cortexkit.alfonso.bridge.flat.InFeaturesOnComputerDevices()); }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesOnComputerDevices onComputerDevices(io.cortexkit.alfonso.bridge.flat.InFeaturesOnComputerDevices obj) { int o = __offset(66); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InMailOnMail onMail() { return onMail(new io.cortexkit.alfonso.bridge.flat.InMailOnMail()); }
+  public io.cortexkit.alfonso.bridge.flat.InMailOnMail onMail(io.cortexkit.alfonso.bridge.flat.InMailOnMail obj) { int o = __offset(68); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInFeaturesInput(FlatBufferBuilder builder,
       int variant,
@@ -122,8 +124,10 @@ public final class InFeaturesInput extends Table {
       int didOffset,
       int onWorkerOffset,
       int onRestoreOffset,
-      int onComputerDevicesOffset) {
-    builder.startTable(32);
+      int onComputerDevicesOffset,
+      int onMailOffset) {
+    builder.startTable(33);
+    InFeaturesInput.addOnMail(builder, onMailOffset);
     InFeaturesInput.addOnComputerDevices(builder, onComputerDevicesOffset);
     InFeaturesInput.addOnRestore(builder, onRestoreOffset);
     InFeaturesInput.addOnWorker(builder, onWorkerOffset);
@@ -159,7 +163,7 @@ public final class InFeaturesInput extends Table {
     return InFeaturesInput.endInFeaturesInput(builder);
   }
 
-  public static void startInFeaturesInput(FlatBufferBuilder builder) { builder.startTable(32); }
+  public static void startInFeaturesInput(FlatBufferBuilder builder) { builder.startTable(33); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addOnPrograms(FlatBufferBuilder builder, int onProgramsOffset) { builder.addOffset(1, onProgramsOffset, 0); }
   public static void addOnRun(FlatBufferBuilder builder, int onRunOffset) { builder.addOffset(2, onRunOffset, 0); }
@@ -192,6 +196,7 @@ public final class InFeaturesInput extends Table {
   public static void addOnWorker(FlatBufferBuilder builder, int onWorkerOffset) { builder.addOffset(29, onWorkerOffset, 0); }
   public static void addOnRestore(FlatBufferBuilder builder, int onRestoreOffset) { builder.addOffset(30, onRestoreOffset, 0); }
   public static void addOnComputerDevices(FlatBufferBuilder builder, int onComputerDevicesOffset) { builder.addOffset(31, onComputerDevicesOffset, 0); }
+  public static void addOnMail(FlatBufferBuilder builder, int onMailOffset) { builder.addOffset(32, onMailOffset, 0); }
   public static int endInFeaturesInput(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

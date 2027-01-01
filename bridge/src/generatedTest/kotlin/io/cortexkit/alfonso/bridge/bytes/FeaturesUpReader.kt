@@ -16,6 +16,7 @@ import io.cortexkit.alfonso.bridge.features.ConnectionsAt as ConnectionsAtOfFeat
 import io.cortexkit.alfonso.bridge.features.ContextView as ContextViewOfFeatures
 import io.cortexkit.alfonso.bridge.features.Drawn as DrawnOfFeatures
 import io.cortexkit.alfonso.bridge.features.Input as InputOfFeatures
+import io.cortexkit.alfonso.bridge.features.MailPlace as MailPlaceOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnArtifacts as OnArtifactsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnAutomations as OnAutomationsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnBudgets as OnBudgetsOfFeatures
@@ -52,6 +53,7 @@ import io.cortexkit.alfonso.bridge.features.OpenContext as OpenContextOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenHiring as OpenHiringOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenHistory as OpenHistoryOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenJourney as OpenJourneyOfFeatures
+import io.cortexkit.alfonso.bridge.features.OpenMail as OpenMailOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenMakeup as OpenMakeupOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenMakeupPreview as OpenMakeupPreviewOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenNotices as OpenNoticesOfFeatures
@@ -151,6 +153,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenHiring as FlatInFeaturesOp
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenHiringVariant as FlatInFeaturesOpenHiringVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenHistory as FlatInFeaturesOpenHistory
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenJourney as FlatInFeaturesOpenJourney
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenMail as FlatInFeaturesOpenMail
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenMakeup as FlatInFeaturesOpenMakeup
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenMakeupPreview as FlatInFeaturesOpenMakeupPreview
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenNotices as FlatInFeaturesOpenNotices
@@ -183,6 +186,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesSignInsAt as FlatInFeaturesSig
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSignInsAtVariant as FlatInFeaturesSignInsAtVariant
 import io.cortexkit.alfonso.bridge.flat.InHiringPersonaPreview as FlatInHiringPersonaPreview
 import io.cortexkit.alfonso.bridge.flat.InInstallAsked as FlatInInstallAsked
+import io.cortexkit.alfonso.bridge.flat.InMailOnMail as FlatInMailOnMail
 import io.cortexkit.alfonso.bridge.flat.InMakeupTap as FlatInMakeupTap
 import io.cortexkit.alfonso.bridge.flat.InMembersDid as FlatInMembersDid
 import io.cortexkit.alfonso.bridge.flat.InMembersOpen as FlatInMembersOpen
@@ -248,6 +252,7 @@ internal class FeaturesUpReader(private val all: UpReader) {
     private val inFeaturesInputHiringOnHiring = FlatInFeaturesOnHiring()
     private val inFeaturesInputHistoryOnHistory = FlatInFeaturesOnHistory()
     private val inFeaturesInputJourneyOnJourney = FlatInFeaturesOnJourney()
+    private val inFeaturesInputMailOnMail = FlatInMailOnMail()
     private val inFeaturesInputMakeupOnMakeup = FlatInFeaturesOnMakeup()
     private val inFeaturesInputMakeupPreviewOnMakeupPreview = FlatInFeaturesOnMakeupPreview()
     private val inFeaturesInputMembersDid = FlatInMembersDid()
@@ -326,6 +331,7 @@ internal class FeaturesUpReader(private val all: UpReader) {
     private val inFeaturesOpenHiringOpenHiring = FlatInFeaturesOpenHiring()
     private val inFeaturesOpenHistoryOpenHistory = FlatInFeaturesOpenHistory()
     private val inFeaturesOpenJourneyOpenJourney = FlatInFeaturesOpenJourney()
+    private val inFeaturesOpenMailOpenMail = FlatInFeaturesOpenMail()
     private val inFeaturesOpenMakeupOpenMakeup = FlatInFeaturesOpenMakeup()
     private val inFeaturesOpenMakeupPreviewOpenMakeupPreview = FlatInFeaturesOpenMakeupPreview()
     private val inFeaturesOpenMakeupPreviewPersona = FlatInHiringPersonaPreview()
@@ -518,6 +524,9 @@ internal class FeaturesUpReader(private val all: UpReader) {
         FlatInFeaturesOpenVariant.ComputerDevices -> OpenOfFeatures.ComputerDevices(
             openComputerDevices = inFeaturesOpenComputerDevices(from.openComputerDevices(inFeaturesOpenComputerDevicesOpenComputerDevices)),
         )
+        FlatInFeaturesOpenVariant.Mail -> OpenOfFeatures.Mail(
+            openMail = inFeaturesOpenMail(from.openMail(inFeaturesOpenMailOpenMail)),
+        )
         else -> throw BadBytes("OpenOfFeatures $variant")
     }
 
@@ -664,6 +673,13 @@ internal class FeaturesUpReader(private val all: UpReader) {
         computer = ComputerKey(from.computer()),
     )
 
+    fun inFeaturesOpenMail(from: FlatInFeaturesOpenMail): OpenMailOfFeatures = OpenMailOfFeatures(
+        fonso = FonsoId(from.fonso()),
+        place = inFeaturesMailPlace(from.place()),
+    )
+
+    fun inFeaturesMailPlace(number: Int): MailPlaceOfFeatures = MailPlaceOfFeatures.entries[number]
+
     fun inFeaturesInput(from: FlatInFeaturesInput): InputOfFeatures = when (val variant = from.variant()) {
         FlatInFeaturesInputVariant.Programs -> InputOfFeatures.Programs(
             onPrograms = inFeaturesOnPrograms(from.onPrograms(inFeaturesInputProgramsOnPrograms)),
@@ -752,6 +768,9 @@ internal class FeaturesUpReader(private val all: UpReader) {
         FlatInFeaturesInputVariant.ComputerDevices -> InputOfFeatures.ComputerDevices(
             onComputerDevices = inFeaturesOnComputerDevices(from.onComputerDevices(inFeaturesInputComputerDevicesOnComputerDevices)),
         )
+        FlatInFeaturesInputVariant.Mail -> InputOfFeatures.Mail(
+            onMail = all.mail.inMailOnMail(from.onMail(inFeaturesInputMailOnMail)),
+        )
         else -> throw BadBytes("InputOfFeatures $variant")
     }
 
@@ -796,6 +815,7 @@ internal class FeaturesUpReader(private val all: UpReader) {
 
     fun inFeaturesOnSignIns(from: FlatInFeaturesOnSignIns): OnSignInsOfFeatures = when (val variant = from.variant()) {
         FlatInFeaturesOnSignInsVariant.Read -> OnSignInsOfFeatures.Read
+        FlatInFeaturesOnSignInsVariant.RetryVault -> OnSignInsOfFeatures.RetryVault(computer = ComputerKey(from.computer()))
         FlatInFeaturesOnSignInsVariant.Search -> OnSignInsOfFeatures.Search(text = from.text())
         FlatInFeaturesOnSignInsVariant.Goes -> OnSignInsOfFeatures.Goes(
             signInsAt = inFeaturesSignInsAt(from.signInsAt(inFeaturesOnSignInsGoesSignInsAt)),
@@ -829,6 +849,7 @@ internal class FeaturesUpReader(private val all: UpReader) {
 
     fun inFeaturesOnSecrets(from: FlatInFeaturesOnSecrets): OnSecretsOfFeatures = when (val variant = from.variant()) {
         FlatInFeaturesOnSecretsVariant.Read -> OnSecretsOfFeatures.Read
+        FlatInFeaturesOnSecretsVariant.RetryVault -> OnSecretsOfFeatures.RetryVault(computer = ComputerKey(from.computer()))
         FlatInFeaturesOnSecretsVariant.Search -> OnSecretsOfFeatures.Search(text = from.text())
         FlatInFeaturesOnSecretsVariant.PutAway -> OnSecretsOfFeatures.PutAway(number = from.number())
         FlatInFeaturesOnSecretsVariant.Revoke -> OnSecretsOfFeatures.Revoke(

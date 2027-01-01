@@ -41,6 +41,7 @@ import io.cortexkit.alfonso.bridge.features.OpenContext as OpenContextOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenHiring as OpenHiringOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenHistory as OpenHistoryOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenJourney as OpenJourneyOfFeatures
+import io.cortexkit.alfonso.bridge.features.OpenMail as OpenMailOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenMakeup as OpenMakeupOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenMakeupPreview as OpenMakeupPreviewOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenNotices as OpenNoticesOfFeatures
@@ -130,6 +131,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenHiring as FlatInFeaturesOp
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenHiringVariant as FlatInFeaturesOpenHiringVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenHistory as FlatInFeaturesOpenHistory
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenJourney as FlatInFeaturesOpenJourney
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenMail as FlatInFeaturesOpenMail
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenMakeup as FlatInFeaturesOpenMakeup
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenMakeupPreview as FlatInFeaturesOpenMakeupPreview
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenNotices as FlatInFeaturesOpenNotices
@@ -534,6 +536,13 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesOpen.addOpenComputerDevices(to, openComputerDevices)
             FlatInFeaturesOpen.endInFeaturesOpen(to)
         }
+        is OpenOfFeatures.Mail -> {
+            val openMail = inFeaturesOpenMail(from.openMail)
+            FlatInFeaturesOpen.startInFeaturesOpen(to)
+            FlatInFeaturesOpen.addVariant(to, FlatInFeaturesOpenVariant.Mail)
+            FlatInFeaturesOpen.addOpenMail(to, openMail)
+            FlatInFeaturesOpen.endInFeaturesOpen(to)
+        }
     }
 
     fun inFeaturesOpenPrograms(from: OpenProgramsOfFeatures): Int {
@@ -798,6 +807,14 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
         return FlatInFeaturesOpenComputerDevices.endInFeaturesOpenComputerDevices(to)
     }
 
+    fun inFeaturesOpenMail(from: OpenMailOfFeatures): Int {
+        val fonso = text(from.fonso.text)
+        FlatInFeaturesOpenMail.startInFeaturesOpenMail(to)
+        FlatInFeaturesOpenMail.addFonso(to, fonso)
+        FlatInFeaturesOpenMail.addPlace(to, from.place.ordinal)
+        return FlatInFeaturesOpenMail.endInFeaturesOpenMail(to)
+    }
+
     fun inFeaturesInput(from: InputOfFeatures): Int = when (from) {
         is InputOfFeatures.Programs -> {
             val onPrograms = inFeaturesOnPrograms(from.onPrograms)
@@ -1015,6 +1032,13 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesInput.addOnComputerDevices(to, onComputerDevices)
             FlatInFeaturesInput.endInFeaturesInput(to)
         }
+        is InputOfFeatures.Mail -> {
+            val onMail = all.mail.inMailOnMail(from.onMail)
+            FlatInFeaturesInput.startInFeaturesInput(to)
+            FlatInFeaturesInput.addVariant(to, FlatInFeaturesInputVariant.Mail)
+            FlatInFeaturesInput.addOnMail(to, onMail)
+            FlatInFeaturesInput.endInFeaturesInput(to)
+        }
     }
 
     fun inFeaturesOnPrograms(from: OnProgramsOfFeatures): Int = when (from) {
@@ -1130,6 +1154,13 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesOnSignIns.addVariant(to, FlatInFeaturesOnSignInsVariant.Read)
             FlatInFeaturesOnSignIns.endInFeaturesOnSignIns(to)
         }
+        is OnSignInsOfFeatures.RetryVault -> {
+            val computer = text(from.computer.text)
+            FlatInFeaturesOnSignIns.startInFeaturesOnSignIns(to)
+            FlatInFeaturesOnSignIns.addVariant(to, FlatInFeaturesOnSignInsVariant.RetryVault)
+            FlatInFeaturesOnSignIns.addComputer(to, computer)
+            FlatInFeaturesOnSignIns.endInFeaturesOnSignIns(to)
+        }
         is OnSignInsOfFeatures.Search -> {
             val text = text(from.text)
             FlatInFeaturesOnSignIns.startInFeaturesOnSignIns(to)
@@ -1217,6 +1248,13 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
         OnSecretsOfFeatures.Read -> {
             FlatInFeaturesOnSecrets.startInFeaturesOnSecrets(to)
             FlatInFeaturesOnSecrets.addVariant(to, FlatInFeaturesOnSecretsVariant.Read)
+            FlatInFeaturesOnSecrets.endInFeaturesOnSecrets(to)
+        }
+        is OnSecretsOfFeatures.RetryVault -> {
+            val computer = text(from.computer.text)
+            FlatInFeaturesOnSecrets.startInFeaturesOnSecrets(to)
+            FlatInFeaturesOnSecrets.addVariant(to, FlatInFeaturesOnSecretsVariant.RetryVault)
+            FlatInFeaturesOnSecrets.addComputer(to, computer)
             FlatInFeaturesOnSecrets.endInFeaturesOnSecrets(to)
         }
         is OnSecretsOfFeatures.Search -> {

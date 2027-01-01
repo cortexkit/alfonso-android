@@ -1224,6 +1224,8 @@ pub enum Content {
         page: Box<phone_approval::Page>,
         /// The app's wording, separate from the page's facts and actions.
         words: Box<approval_words::Shown>,
+        /// How to allow this phone to use the vault, when the approval needs that first.
+        vault_hold: Option<approval_words::standing::VaultWords>,
         /// The face of the Fonso that asks, or for whose worker it is. It has nothing to do with the version of the page, so
         /// a new face never refuses a tap.
         face: Face,

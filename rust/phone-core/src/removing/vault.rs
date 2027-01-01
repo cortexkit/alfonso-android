@@ -325,18 +325,32 @@ impl Work {
         }
     }
 
-    /// The list belongs to one session of one pairing, and it's over with either. Once the account has confirmed the removal, the names
-    /// are asked for, once.
+    fn vault_home_is_live(&self, home: &VaultHome) -> bool {
+        self.vault_sessions().any(|its| {
+            its.computer.as_str() == home.device_key.0
+                && its.session.0 == home.session.0
+                && its.pairing.cast_unsigned() == home.pairing.0
+        })
+    }
+
+    pub(super) fn retells_the_vault_our_keys(&mut self, home: &VaultHome, now: Time) {
+        if self.vault_home_is_live(home) {
+            let key = home.device_key.0.as_str().into();
+            self.doing(|doing| doing.repeats_vault_registration(&key, now.now()));
+        }
+    }
+
+    /// Only the same session and pairing can retry a CHECK or name the keys after a confirmed removal.
     pub(super) fn look_at_the_vault(&mut self, now: Time) {
         let Some(home) = self.home_of_the_vault() else {
             return;
         };
-        let is_there = self.vault_sessions().any(|its| {
-            its.computer.as_str() == home.vault.device_key.0
-                && its.session.0 == home.vault.session.0
-                && its.pairing.cast_unsigned() == home.vault.pairing.0
-        });
+        let is_there = self.vault_home_is_live(&home.vault);
         let ready = self.removing.rules.vault_names_ready(super::elapsed(now));
+        let retry = self
+            .removing
+            .rules
+            .vault_check_retry_due(super::elapsed(now));
         let Some(vault) = &mut self.removing.vault else {
             return;
         };
@@ -348,6 +362,11 @@ impl Work {
                 home: None,
             };
             return self.tell_removal(nobody, now);
+        }
+        if let Some(preparation) =
+            retry.filter(|preparation| *preparation == vault.scope.preparation)
+        {
+            return self.tell_removal(Event::ChecklistCheckNow { preparation, home }, now);
         }
         if let Some(scope) = ready.filter(|scope| vault.asked_names != Some(*scope)) {
             vault.asked_names = Some(scope);

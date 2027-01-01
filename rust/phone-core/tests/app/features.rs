@@ -30,6 +30,7 @@ use crate::world::member_of;
 
 mod content_reporting;
 mod linked_services;
+mod mail;
 mod makeup;
 mod tap_signing;
 mod the_panel;
@@ -410,6 +411,12 @@ impl Scene {
                             .push((feature, what.open().expect("it's a word")));
                     }
                     Given::Stopped { why, .. } => panic!("the core has stopped: {why}"),
+                    Given::StartOver => {
+                        // Android discards all views of the old account along with their core.
+                        self.registered_pages.clear();
+                        self.core = None;
+                        return;
+                    }
                     given => {
                         if let Some(answer) = self.screens.take(given) {
                             core.command(answer);
@@ -821,6 +828,105 @@ fn what_a_computer_offers_ends_with_its_session() {
     scene.settle();
     assert_eq!(offer(&scene), Offer::NotKnownYet);
     assert_eq!(announces(&scene), Some((false, false, false)));
+}
+
+#[test]
+fn vault_hold_is_read_again_after_an_offer_change_or_a_retry() {
+    let mut scene = Scene::new();
+    let page = scene.open(0);
+    let studio = ComputerKey::from(key_of(0));
+    let session = SessionId(scene.session(0));
+    let reads = |scene: &Scene| {
+        std::mem::take(&mut scene.driver().orders)
+            .into_iter()
+            .filter_map(|order| match order {
+                Order::Read {
+                    reading,
+                    session,
+                    calls,
+                    ..
+                } if calls
+                    .iter()
+                    .any(|call| service_of(call).0 == Service::OwnProof) =>
+                {
+                    Some((session, reading))
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    let tell = |scene: &mut Scene, reading, held| {
+        let body = if held {
+            json!({"state": "none", "vault_held": true})
+        } else {
+            json!({"state": "none"})
+        };
+        scene.says(Report::Answered(
+            reading,
+            vec![serde_json::to_vec(&body).unwrap()],
+        ));
+    };
+    let held = |scene: &Scene| {
+        scene
+            .facts()
+            .computers
+            .iter()
+            .filter(|its| its.vault_held)
+            .map(|its| its.key.clone())
+            .collect::<Vec<_>>()
+    };
+    let initial = reads(&scene);
+    let initial = initial
+        .into_iter()
+        .find(|(its, _)| *its == session)
+        .expect("initial own-proof read");
+    tell(&mut scene, initial.1, true);
+    assert_eq!(held(&scene), std::slice::from_ref(&studio));
+    assert!(scene.screens.app.as_ref().unwrap().has_vault_hold);
+
+    scene.orders(page, vec![Does::ReadVaultHold(page, studio.clone())]);
+    scene.clock.advance(2 * SECOND);
+    scene.settle();
+    let retry = reads(&scene);
+    assert_eq!(
+        retry
+            .iter()
+            .map(|(session, _)| *session)
+            .collect::<Vec<_>>(),
+        [session]
+    );
+    tell(&mut scene, retry[0].1, true);
+
+    scene.says(Report::Offers(
+        session,
+        Announced {
+            offers: Offers::new([], true).with_vault_operation(true),
+            ..Announced::default()
+        },
+    ));
+    assert!(
+        held(&scene).is_empty(),
+        "the catalog is newer than the held answer"
+    );
+    assert!(!scene.screens.app.as_ref().unwrap().has_vault_hold);
+    scene.clock.advance(2 * SECOND);
+    scene.settle();
+    let next = reads(&scene);
+    assert_eq!(next.len(), 1);
+    assert_eq!(next[0].0, session);
+    tell(&mut scene, next[0].1, false);
+
+    scene.says(Report::Offers(
+        session,
+        Announced {
+            offers: Offers::new([], true),
+            ..Announced::default()
+        },
+    ));
+    assert!(
+        held(&scene).is_empty(),
+        "the newest proof answer no longer says the vault is held"
+    );
 }
 
 #[test]

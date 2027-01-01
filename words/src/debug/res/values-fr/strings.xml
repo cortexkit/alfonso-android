@@ -1574,8 +1574,6 @@
     <string name="here_no_phones">L’accès depuis un téléphone est désactivé pour le coffre sur %1$s.</string>
     <string name="here_no_phones_unknown">L’accès depuis un téléphone est désactivé pour le coffre sur l’ordinateur.</string>
     <string name="here_refused">Ce téléphone ne peut pas approuver pour ce coffre. Utilisez un ordinateur.</string>
-    <string name="here_confirm">Confirmez d’abord ce téléphone sur %1$s. D’ici là, les secrets de cet ordinateur ne peuvent pas être utilisés depuis ce téléphone. Sur %1$s, ouvrez « Ordinateurs » et autorisez ce téléphone à utiliser le coffre, ou exécutez la commande ci-dessous.</string>
-    <string name="here_confirm_unknown">Confirmez d’abord ce téléphone sur l’ordinateur. D’ici là, les secrets de cet ordinateur ne peuvent pas être utilisés depuis ce téléphone. Sur l’ordinateur, ouvrez « Ordinateurs » et autorisez ce téléphone à utiliser le coffre, ou exécutez la commande ci-dessous.</string>
     <string name="here_elsewhere">Cela concerne un ordinateur auquel ce téléphone n’est pas associé. Répondez sur un ordinateur.</string>
     <string name="here_away">%1$s est injoignable.</string>
     <string name="here_away_unknown">L’ordinateur est injoignable.</string>

@@ -1407,6 +1407,7 @@ pub(crate) fn content<'a>(
             opened: its_opened,
             page: its_page,
             words: its_words,
+            vault_hold: its_vault_hold,
             face: its_face,
             text: its_text,
             computer_refuses_phone: its_computer_refuses_phone,
@@ -1416,6 +1417,10 @@ pub(crate) fn content<'a>(
             args.opened = Some(approval_key(to, its_opened));
             args.approval_page = Some(in_approval_page(to, (&**its_page)));
             args.words = Some(in_approvalwords_shown(to, (&**its_words)));
+            args.vault_hold = match its_vault_hold {
+                Some(it) => Some(in_approvalwords_vault_hold_words(to, it)),
+                None => None,
+            };
             args.face = Some(face(to, its_face));
             args.text = match its_text {
                 Some(it) => Some(in_approval_opened_text(to, (&**it))),
@@ -1536,6 +1541,7 @@ pub(crate) fn app_facts<'a>(
         stage: its_stage,
         computers: its_computers,
         lacks: its_lacks,
+        has_vault_hold: its_has_vault_hold,
         storage_full: its_storage_full,
         lost: its_lost,
         joining: its_joining,
@@ -1573,6 +1579,7 @@ pub(crate) fn app_facts<'a>(
         } else {
             Some(vector(to, its_lacks.iter(), |to, it| lacks(to, it)))
         },
+        has_vault_hold: *its_has_vault_hold,
         storage_full: *its_storage_full,
         lost: its_lost.as_ref().map(|it| reason(it)),
         joining: match its_joining {
@@ -15753,6 +15760,21 @@ pub(crate) fn in_approvalwords_note_words<'a>(
     flat::InApprovalwordsNoteWords::create(to, &args)
 }
 
+pub(crate) fn in_approvalwords_vault_hold_words<'a>(
+    to: &mut To<'a>,
+    from: &approval_words::standing::VaultWords,
+) -> WIPOffset<flat::InApprovalwordsVaultHoldWords<'a>> {
+    let approval_words::standing::VaultWords {
+        text: its_text,
+        command: its_command,
+    } = from;
+    let args = flat::InApprovalwordsVaultHoldWordsArgs {
+        text: Some(in_sentences_sentence(to, its_text)),
+        command: Some(to.create_string(its_command)),
+    };
+    flat::InApprovalwordsVaultHoldWords::create(to, &args)
+}
+
 pub(crate) fn in_approval_opened_text<'a>(
     to: &mut To<'a>,
     from: &phone_approval::OpenedText,
@@ -27070,6 +27092,14 @@ pub(crate) fn in_features_page<'a>(
                 last_computer_devices_page,
             ));
         }
+        phone_all::Page::Mail(its_mail_page) => {
+            args.variant = flat::InFeaturesPageVariant::Mail;
+            let (last_mail_page,) = match last {
+                Some(phone_all::Page::Mail(last_mail_page, ..)) => (Some(last_mail_page),),
+                _ => (None,),
+            };
+            args.mail_page = Some(in_mail_mail_content(to, its_mail_page, last_mail_page));
+        }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
     }
@@ -29151,6 +29181,7 @@ pub(crate) fn in_features_sign_ins_page<'a>(
         at: its_at,
         search: its_search,
         list: its_list,
+        vault_holds: its_vault_holds,
         focus: its_focus,
         row: its_row,
         one: its_one,
@@ -29159,9 +29190,10 @@ pub(crate) fn in_features_sign_ins_page<'a>(
         linked_services: its_linked_services,
         troubles: its_troubles,
     } = from;
-    let (last_list, last_row, last_one, last_sheet, last_troubles) = match last {
+    let (last_list, last_vault_holds, last_row, last_one, last_sheet, last_troubles) = match last {
         Some(phone_all::SignInsPage {
             list: last_list,
+            vault_holds: last_vault_holds,
             row: last_row,
             one: last_one,
             sheet: last_sheet,
@@ -29169,12 +29201,13 @@ pub(crate) fn in_features_sign_ins_page<'a>(
             ..
         }) => (
             Some(last_list),
+            Some(last_vault_holds),
             Some(last_row),
             Some(last_one),
             Some(last_sheet),
             Some(last_troubles),
         ),
-        _ => (None, None, None, None, None),
+        _ => (None, None, None, None, None, None),
     };
     let args = flat::InFeaturesSignInsPageArgs {
         at: Some(in_features_sign_ins_at(to, its_at)),
@@ -29185,6 +29218,21 @@ pub(crate) fn in_features_sign_ins_page<'a>(
             Some(in_signins_page(to, (&**its_list)))
         },
         list_same: last_list.is_some_and(|last| std::sync::Arc::ptr_eq(its_list, last)),
+        vault_holds: if last_vault_holds
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_vault_holds, last))
+        {
+            None
+        } else {
+            if its_vault_holds.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_vault_holds.iter(), |to, it| {
+                    in_features_vault_hold(to, it)
+                }))
+            }
+        },
+        vault_holds_same: last_vault_holds
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_vault_holds, last)),
         focus: match its_focus {
             Some(it) => Some(in_signins_place(to, it)),
             None => None,
@@ -29835,6 +29883,21 @@ pub(crate) fn in_signins_note<'a>(
     flat::InSigninsNote::create(to, &args)
 }
 
+pub(crate) fn in_features_vault_hold<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::VaultHold,
+) -> WIPOffset<flat::InFeaturesVaultHold<'a>> {
+    let phone_all::VaultHold {
+        computer: its_computer,
+        words: its_words,
+    } = from;
+    let args = flat::InFeaturesVaultHoldArgs {
+        computer: Some(to.create_string(its_computer.as_str())),
+        words: Some(in_approvalwords_vault_hold_words(to, its_words)),
+    };
+    flat::InFeaturesVaultHold::create(to, &args)
+}
+
 pub(crate) fn in_signins_sign_in_page<'a>(
     to: &mut To<'a>,
     from: &phone_signins::SignInPage,
@@ -30451,6 +30514,7 @@ pub(crate) fn in_features_secrets_page<'a>(
 ) -> WIPOffset<flat::InFeaturesSecretsPage<'a>> {
     let phone_all::SecretsPage {
         list: its_list,
+        vault_holds: its_vault_holds,
         search: its_search,
         sheet: its_sheet,
         fonsos: its_fonsos,
@@ -30461,6 +30525,7 @@ pub(crate) fn in_features_secrets_page<'a>(
     } = from;
     let (
         last_list,
+        last_vault_holds,
         last_sheet,
         last_fonsos,
         last_computers,
@@ -30469,6 +30534,7 @@ pub(crate) fn in_features_secrets_page<'a>(
     ) = match last {
         Some(phone_all::SecretsPage {
             list: last_list,
+            vault_holds: last_vault_holds,
             sheet: last_sheet,
             fonsos: last_fonsos,
             computers: last_computers,
@@ -30477,13 +30543,14 @@ pub(crate) fn in_features_secrets_page<'a>(
             ..
         }) => (
             Some(last_list),
+            Some(last_vault_holds),
             Some(last_sheet),
             Some(last_fonsos),
             Some(last_computers),
             Some(last_cant_sign_beside),
             Some(last_saved_programs),
         ),
-        _ => (None, None, None, None, None, None),
+        _ => (None, None, None, None, None, None, None),
     };
     let args = flat::InFeaturesSecretsPageArgs {
         list: if matches!((its_list, last_list), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
@@ -30496,6 +30563,21 @@ pub(crate) fn in_features_secrets_page<'a>(
             }
         },
         list_same: matches!((its_list, last_list), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        vault_holds: if last_vault_holds
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_vault_holds, last))
+        {
+            None
+        } else {
+            if its_vault_holds.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_vault_holds.iter(), |to, it| {
+                    in_features_vault_hold(to, it)
+                }))
+            }
+        },
+        vault_holds_same: last_vault_holds
+            .is_some_and(|last| std::sync::Arc::ptr_eq(its_vault_holds, last)),
         search: Some(to.create_string(its_search)),
         sheet: if matches!((its_sheet, last_sheet), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
         {
@@ -52287,7 +52369,7 @@ pub(crate) fn in_packagewords_computer_says<'a>(
             None
         } else {
             Some(vector(to, its_check.iter(), |to, it| {
-                pair_of_in_sentences_sentence_and_maybe_named1627(to, (&it.0), (&it.1))
+                pair_of_in_sentences_sentence_and_maybe_named1629(to, (&it.0), (&it.1))
             }))
         },
     };
@@ -52335,7 +52417,7 @@ pub(crate) fn in_packagewords_version_says<'a>(
             None => None,
         },
         needed: match its_needed {
-            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1627_in_order(
+            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1629_in_order(
                 to,
                 (&it.0),
                 (&it.1),
@@ -53001,7 +53083,7 @@ pub(crate) fn in_packagewords_plugin_says<'a>(
             None => None,
         },
         changes: match its_changes {
-            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1943_in_order(
+            Some(it) => Some(pair_of_in_sentences_sentence_and_list_named1945_in_order(
                 to,
                 (&it.0),
                 (&it.1),
@@ -53106,7 +53188,7 @@ pub(crate) fn in_packagewords_notes_says<'a>(
             None
         } else {
             Some(vector(to, its_versions.iter(), |to, it| {
-                pair_of_in_packagewords_line_and_list_named1628_in_order(to, (&it.0), (&it.1))
+                pair_of_in_packagewords_line_and_list_named1630_in_order(to, (&it.0), (&it.1))
             }))
         },
         missing: match its_missing {
@@ -57813,6 +57895,1561 @@ pub(crate) fn in_features_devices_refusal(
     }
 }
 
+pub(crate) fn in_mail_mail_content<'a>(
+    to: &mut To<'a>,
+    from: &phone_mail::MailPage,
+    last: Option<&phone_mail::MailPage>,
+) -> WIPOffset<flat::InMailMailContent<'a>> {
+    let phone_mail::MailPage {
+        row: its_row,
+        row_words: its_row_words,
+        page: its_page,
+        words: its_words,
+        effect: its_effect,
+    } = from;
+    let (last_page, last_words) = match last {
+        Some(phone_mail::MailPage {
+            page: last_page,
+            words: last_words,
+            ..
+        }) => (Some(last_page), Some(last_words)),
+        _ => (None, None),
+    };
+    let args = flat::InMailMailContentArgs {
+        row: Some(in_mailrules_row(to, its_row)),
+        row_words: Some(in_mailrules_row_words(to, its_row_words)),
+        page: if matches!((its_page, last_page), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_page {
+                Some(it) => Some(in_mail_content(to, (&**it))),
+                None => None,
+            }
+        },
+        page_same: matches!((its_page, last_page), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        words: if matches!((its_words, last_words), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other))
+        {
+            None
+        } else {
+            match its_words {
+                Some(it) => Some(in_mailrules_page_words(to, (&**it))),
+                None => None,
+            }
+        },
+        words_same: matches!((its_words, last_words), (Some(one), Some(Some(other))) if std::sync::Arc::ptr_eq(one, other)),
+        effect: match its_effect {
+            Some(it) => Some(pair_of_u64_and_in_mail_side_effect(to, (&it.0), (&it.1))),
+            None => None,
+        },
+    };
+    flat::InMailMailContent::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_row<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::Row,
+) -> WIPOffset<flat::InMailrulesRow<'a>> {
+    let mail_page::Row {
+        is_shown: its_is_shown,
+        addresses: its_addresses,
+    } = from;
+    let args = flat::InMailrulesRowArgs {
+        is_shown: *its_is_shown,
+        addresses: its_addresses.as_ref().map(|it| (*it as u64)),
+    };
+    flat::InMailrulesRow::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_row_words<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::words::RowWords,
+) -> WIPOffset<flat::InMailrulesRowWords<'a>> {
+    let mail_page::words::RowWords {
+        label: its_label,
+        value: its_value,
+    } = from;
+    let args = flat::InMailrulesRowWordsArgs {
+        label: Some(in_sentences_sentence(to, its_label)),
+        value: match its_value {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InMailrulesRowWords::create(to, &args)
+}
+
+pub(crate) fn in_mail_content<'a>(
+    to: &mut To<'a>,
+    from: &phone_mail::view::Content,
+) -> WIPOffset<flat::InMailContent<'a>> {
+    let mut args = flat::InMailContentArgs::default();
+    match from {
+        phone_mail::view::Content::List(its_list) => {
+            args.variant = flat::InMailContentVariant::List;
+            args.list = Some(in_mail_list(to, its_list));
+        }
+        phone_mail::view::Content::Pick(its_pick) => {
+            args.variant = flat::InMailContentVariant::Pick;
+            args.pick = Some(in_mail_pick(to, its_pick));
+        }
+        phone_mail::view::Content::Rule(its_rule) => {
+            args.variant = flat::InMailContentVariant::Rule;
+            args.rule = Some(in_mail_rule(to, (&**its_rule)));
+        }
+        phone_mail::view::Content::Unassign(its_unassign) => {
+            args.variant = flat::InMailContentVariant::Unassign;
+            args.unassign = Some(in_mail_unassign(to, its_unassign));
+        }
+    }
+    flat::InMailContent::create(to, &args)
+}
+
+pub(crate) fn in_mail_list<'a>(
+    to: &mut To<'a>,
+    from: &phone_mail::view::List,
+) -> WIPOffset<flat::InMailList<'a>> {
+    let phone_mail::view::List {
+        fonso: its_fonso,
+        reading: its_reading,
+        limit: its_limit,
+        rows: its_rows,
+        note: its_note,
+        full: its_full,
+        check_again: its_check_again,
+        try_again: its_try_again,
+        assign: its_assign,
+    } = from;
+    let args = flat::InMailListArgs {
+        fonso: Some(in_mailrules_fonso(to, its_fonso)),
+        reading: Some(in_mailrules_reading(to, its_reading)),
+        limit: Some(in_mailrules_limit(to, its_limit)),
+        rows: match its_rows {
+            Some(it) => Some(vector(to, it.iter(), |to, it| in_mail_assigned_row(to, it))),
+            None => None,
+        },
+        note: match its_note {
+            Some(it) => Some(in_mailrules_note(to, it)),
+            None => None,
+        },
+        full: its_full.as_ref().map(|it| (*it as u64)),
+        check_again: match its_check_again {
+            Some(it) => Some(in_mail_button(to, it)),
+            None => None,
+        },
+        try_again: match its_try_again {
+            Some(it) => Some(in_mail_button(to, it)),
+            None => None,
+        },
+        assign: Some(in_mail_button(to, its_assign)),
+    };
+    flat::InMailList::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_fonso<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::Fonso,
+) -> WIPOffset<flat::InMailrulesFonso<'a>> {
+    let mail_page::facts::Fonso {
+        id: its_id,
+        name: its_name,
+    } = from;
+    let args = flat::InMailrulesFonsoArgs {
+        id: Some(to.create_string(its_id)),
+        name: Some(to.create_string(its_name.as_str())),
+    };
+    flat::InMailrulesFonso::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_reading<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::page::Reading,
+) -> WIPOffset<flat::InMailrulesReading<'a>> {
+    let mut args = flat::InMailrulesReadingArgs::default();
+    match from {
+        mail_page::page::Reading::Current => {
+            args.variant = flat::InMailrulesReadingVariant::Current;
+        }
+        mail_page::page::Reading::Now => {
+            args.variant = flat::InMailrulesReadingVariant::Now;
+        }
+        mail_page::page::Reading::Failed => {
+            args.variant = flat::InMailrulesReadingVariant::Failed;
+        }
+        mail_page::page::Reading::Since(its_at) => {
+            args.variant = flat::InMailrulesReadingVariant::Since;
+            args.at = *its_at;
+        }
+    }
+    flat::InMailrulesReading::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_limit<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::Limit,
+) -> WIPOffset<flat::InMailrulesLimit<'a>> {
+    let mail_page::facts::Limit {
+        active: its_active,
+        revision: its_revision,
+        waiting: its_waiting,
+    } = from;
+    let args = flat::InMailrulesLimitArgs {
+        active: *its_active,
+        revision: Some(to.create_string(its_revision)),
+        waiting: if its_waiting.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_waiting.iter(), |to, it| {
+                in_mailrules_waiting(to, it)
+            }))
+        },
+    };
+    flat::InMailrulesLimit::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_waiting<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::Waiting,
+) -> WIPOffset<flat::InMailrulesWaiting<'a>> {
+    let mail_page::facts::Waiting {
+        computer: its_computer,
+        for_what: its_for_what,
+    } = from;
+    let args = flat::InMailrulesWaitingArgs {
+        computer: Some(in_mailrules_computer(to, its_computer)),
+        for_what: in_mailrules_waiting_for(its_for_what),
+    };
+    flat::InMailrulesWaiting::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_computer<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::Computer,
+) -> WIPOffset<flat::InMailrulesComputer<'a>> {
+    let mail_page::facts::Computer {
+        id: its_id,
+        name: its_name,
+        mark: its_mark,
+        here: its_here,
+    } = from;
+    let args = flat::InMailrulesComputerArgs {
+        id: Some(to.create_string(its_id)),
+        name: Some(to.create_string(its_name.as_str())),
+        mark: match its_mark {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        here: *its_here,
+    };
+    flat::InMailrulesComputer::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_waiting_for(
+    from: &mail_page::facts::WaitingFor,
+) -> flat::InMailrulesWaitingFor {
+    match from {
+        mail_page::facts::WaitingFor::Update => flat::InMailrulesWaitingFor::Update,
+        mail_page::facts::WaitingFor::Unreachable => flat::InMailrulesWaitingFor::Unreachable,
+        mail_page::facts::WaitingFor::Confirmation => flat::InMailrulesWaitingFor::Confirmation,
+    }
+}
+
+pub(crate) fn in_mail_assigned_row<'a>(
+    to: &mut To<'a>,
+    from: &phone_mail::view::AssignedRow,
+) -> WIPOffset<flat::InMailAssignedRow<'a>> {
+    let phone_mail::view::AssignedRow {
+        assignment: its_assignment,
+        open: its_open,
+        actions: its_actions,
+    } = from;
+    let args = flat::InMailAssignedRowArgs {
+        assignment: Some(in_mailrules_assignment(to, its_assignment)),
+        open: Some(in_mail_button(to, its_open)),
+        actions: if its_actions.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_actions.iter(), |to, it| {
+                in_mail_button(to, it)
+            }))
+        },
+    };
+    flat::InMailAssignedRow::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_assignment<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::Assignment,
+) -> WIPOffset<flat::InMailrulesAssignment<'a>> {
+    let mail_page::facts::Assignment {
+        key: its_key,
+        mailbox: its_mailbox,
+        rule: its_rule,
+        last_checked: its_last_checked,
+        checks_less_often: its_checks_less_often,
+        state: its_state,
+    } = from;
+    let args = flat::InMailrulesAssignmentArgs {
+        key: Some(in_mailrules_revision(to, its_key)),
+        mailbox: Some(in_mailrules_mailbox(to, its_mailbox)),
+        rule: Some(in_mailrules_rule(to, its_rule)),
+        last_checked: its_last_checked.as_ref().map(|it| *it),
+        checks_less_often: *its_checks_less_often,
+        state: match its_state {
+            Some(it) => Some(in_mailrules_status(to, it)),
+            None => None,
+        },
+    };
+    flat::InMailrulesAssignment::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_revision<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::Revision,
+) -> WIPOffset<flat::InMailrulesRevision<'a>> {
+    let mail_page::facts::Revision {
+        assignment_id: its_assignment_id,
+        revision: its_revision,
+    } = from;
+    let args = flat::InMailrulesRevisionArgs {
+        assignment_id: Some(to.create_string(its_assignment_id)),
+        revision: Some(to.create_string(its_revision)),
+    };
+    flat::InMailrulesRevision::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_mailbox<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::Mailbox,
+) -> WIPOffset<flat::InMailrulesMailbox<'a>> {
+    let mail_page::facts::Mailbox {
+        address: its_address,
+        source: its_source,
+        computer: its_computer,
+    } = from;
+    let args = flat::InMailrulesMailboxArgs {
+        address: Some(to.create_string(its_address.as_str())),
+        source: in_mailrules_source(its_source),
+        computer: Some(in_mailrules_computer(to, its_computer)),
+    };
+    flat::InMailrulesMailbox::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_source(from: &mail_page::facts::Source) -> flat::InMailrulesSource {
+    match from {
+        mail_page::facts::Source::Gmail => flat::InMailrulesSource::Gmail,
+        mail_page::facts::Source::AppleMail => flat::InMailrulesSource::AppleMail,
+    }
+}
+
+pub(crate) fn in_mailrules_rule<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::Rule,
+) -> WIPOffset<flat::InMailrulesRule<'a>> {
+    let mail_page::facts::Rule {
+        from: its_from,
+        subject: its_subject,
+    } = from;
+    let args = flat::InMailrulesRuleArgs {
+        from: if its_from.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_from.iter(), |to, it| {
+                to.create_string(it.as_str())
+            }))
+        },
+        subject: match its_subject {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+    };
+    flat::InMailrulesRule::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_status<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::Status,
+) -> WIPOffset<flat::InMailrulesStatus<'a>> {
+    let mut args = flat::InMailrulesStatusArgs::default();
+    match from {
+        mail_page::facts::Status::Ok => {
+            args.variant = flat::InMailrulesStatusVariant::Ok;
+        }
+        mail_page::facts::Status::Pending => {
+            args.variant = flat::InMailrulesStatusVariant::Pending;
+        }
+        mail_page::facts::Status::Starting => {
+            args.variant = flat::InMailrulesStatusVariant::Starting;
+        }
+        mail_page::facts::Status::Unknown => {
+            args.variant = flat::InMailrulesStatusVariant::Unknown;
+        }
+        mail_page::facts::Status::MailClosed => {
+            args.variant = flat::InMailrulesStatusVariant::MailClosed;
+        }
+        mail_page::facts::Status::SignInNeeded(its_sign_in) => {
+            args.variant = flat::InMailrulesStatusVariant::SignInNeeded;
+            args.sign_in = Some(in_mailrules_sign_in(to, its_sign_in));
+        }
+        mail_page::facts::Status::LimitReached {
+            resumes: its_resumes,
+        } => {
+            args.variant = flat::InMailrulesStatusVariant::LimitReached;
+            args.resumes = its_resumes.as_ref().map(|it| *it);
+        }
+        mail_page::facts::Status::Unreachable => {
+            args.variant = flat::InMailrulesStatusVariant::Unreachable;
+        }
+        mail_page::facts::Status::NotAnswering => {
+            args.variant = flat::InMailrulesStatusVariant::NotAnswering;
+        }
+        mail_page::facts::Status::Missed(its_gap) => {
+            args.variant = flat::InMailrulesStatusVariant::Missed;
+            args.gap = Some(in_mailrules_gap(to, its_gap));
+        }
+        mail_page::facts::Status::FonsoElsewhere(its_computer) => {
+            args.variant = flat::InMailrulesStatusVariant::FonsoElsewhere;
+            args.computer = Some(in_mailrules_computer(to, its_computer));
+        }
+        mail_page::facts::Status::PermissionMissing(its_permission_state) => {
+            args.variant = flat::InMailrulesStatusVariant::PermissionMissing;
+            args.permission_state = its_permission_state
+                .as_ref()
+                .map(|it| in_mailrules_permission_state(it));
+        }
+        mail_page::facts::Status::TooOld => {
+            args.variant = flat::InMailrulesStatusVariant::TooOld;
+        }
+        mail_page::facts::Status::ClockWrong => {
+            args.variant = flat::InMailrulesStatusVariant::ClockWrong;
+        }
+    }
+    flat::InMailrulesStatus::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_sign_in<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::SignIn,
+) -> WIPOffset<flat::InMailrulesSignIn<'a>> {
+    let mut args = flat::InMailrulesSignInArgs::default();
+    match from {
+        mail_page::facts::SignIn::Again {
+            on: its_on,
+            credential: its_credential,
+        } => {
+            args.variant = flat::InMailrulesSignInVariant::Again;
+            args.on = Some(in_mailrules_computer(to, its_on));
+            args.credential = Some(to.create_string(its_credential.as_str()));
+        }
+        mail_page::facts::SignIn::Removed => {
+            args.variant = flat::InMailrulesSignInVariant::Removed;
+        }
+    }
+    flat::InMailrulesSignIn::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_gap<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::Gap,
+) -> WIPOffset<flat::InMailrulesGap<'a>> {
+    let mail_page::facts::Gap {
+        id: its_id,
+        span: its_span,
+    } = from;
+    let args = flat::InMailrulesGapArgs {
+        id: Some(to.create_string(its_id)),
+        span: match its_span {
+            Some(it) => Some(pair_of_i64_and_i64(to, (&it.0), (&it.1))),
+            None => None,
+        },
+    };
+    flat::InMailrulesGap::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_permission_state(
+    from: &mail_page::facts::PermissionState,
+) -> flat::InMailrulesPermissionState {
+    match from {
+        mail_page::facts::PermissionState::NotRequested => {
+            flat::InMailrulesPermissionState::NotRequested
+        }
+        mail_page::facts::PermissionState::Denied => flat::InMailrulesPermissionState::Denied,
+    }
+}
+
+pub(crate) fn in_mail_button<'a>(
+    to: &mut To<'a>,
+    from: &phone_mail::view::Button,
+) -> WIPOffset<flat::InMailButton<'a>> {
+    let phone_mail::view::Button {
+        key: its_key,
+        press: its_press,
+        works: its_works,
+        waits: its_waits,
+        checks: its_checks,
+    } = from;
+    let args = flat::InMailButtonArgs {
+        key: *its_key,
+        press: in_mailrules_press(its_press),
+        works: *its_works,
+        waits: *its_waits,
+        checks: *its_checks,
+    };
+    flat::InMailButton::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_press(from: &mail_page::page::Press) -> flat::InMailrulesPress {
+    match from {
+        mail_page::page::Press::AssignAddress => flat::InMailrulesPress::AssignAddress,
+        mail_page::page::Press::Open => flat::InMailrulesPress::Open,
+        mail_page::page::Press::Assign => flat::InMailrulesPress::Assign,
+        mail_page::page::Press::LimitAndAssign => flat::InMailrulesPress::LimitAndAssign,
+        mail_page::page::Press::Move => flat::InMailrulesPress::Move,
+        mail_page::page::Press::Save => flat::InMailrulesPress::Save,
+        mail_page::page::Press::AskUnassign => flat::InMailrulesPress::AskUnassign,
+        mail_page::page::Press::Unassign => flat::InMailrulesPress::Unassign,
+        mail_page::page::Press::Cancel => flat::InMailrulesPress::Cancel,
+        mail_page::page::Press::SignIn => flat::InMailrulesPress::SignIn,
+        mail_page::page::Press::ConnectGmail => flat::InMailrulesPress::ConnectGmail,
+        mail_page::page::Press::OpenGmail => flat::InMailrulesPress::OpenGmail,
+        mail_page::page::Press::Checked => flat::InMailrulesPress::Checked,
+        mail_page::page::Press::ConnectAccount => flat::InMailrulesPress::ConnectAccount,
+        mail_page::page::Press::WhatCounts => flat::InMailrulesPress::WhatCounts,
+        mail_page::page::Press::CheckAgain => flat::InMailrulesPress::CheckAgain,
+        mail_page::page::Press::TryAgain => flat::InMailrulesPress::TryAgain,
+    }
+}
+
+pub(crate) fn in_mailrules_note<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::page::Note,
+) -> WIPOffset<flat::InMailrulesNote<'a>> {
+    let mut args = flat::InMailrulesNoteArgs::default();
+    match from {
+        mail_page::page::Note::Changing => {
+            args.variant = flat::InMailrulesNoteVariant::Changing;
+        }
+        mail_page::page::Note::Uncertain => {
+            args.variant = flat::InMailrulesNoteVariant::Uncertain;
+        }
+        mail_page::page::Note::ResultUnknown => {
+            args.variant = flat::InMailrulesNoteVariant::ResultUnknown;
+        }
+        mail_page::page::Note::Refused(its_refusal) => {
+            args.variant = flat::InMailrulesNoteVariant::Refused;
+            args.refusal = Some(in_mailrules_refusal(to, its_refusal));
+        }
+        mail_page::page::Note::Conflict(its_conflict) => {
+            args.variant = flat::InMailrulesNoteVariant::Conflict;
+            args.conflict = in_mailrules_conflict(its_conflict);
+        }
+        mail_page::page::Note::WhyNot {
+            why: its_why,
+            on: its_on,
+            source: its_source,
+        } => {
+            args.variant = flat::InMailrulesNoteVariant::WhyNot;
+            args.why = Some(in_mailrules_why_not(to, its_why));
+            args.on = Some(in_mailrules_computer(to, its_on));
+            args.source = in_mailrules_source(its_source);
+        }
+        mail_page::page::Note::NotCheckedSince(its_at) => {
+            args.variant = flat::InMailrulesNoteVariant::NotCheckedSince;
+            args.at = *its_at;
+        }
+    }
+    flat::InMailrulesNote::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_refusal<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::Refusal,
+) -> WIPOffset<flat::InMailrulesRefusal<'a>> {
+    let mut args = flat::InMailrulesRefusalArgs::default();
+    match from {
+        mail_page::facts::Refusal::AddressTaken { owner: its_owner } => {
+            args.variant = flat::InMailrulesRefusalVariant::AddressTaken;
+            args.owner = Some(in_mailrules_fonso(to, its_owner));
+        }
+        mail_page::facts::Refusal::Changed => {
+            args.variant = flat::InMailrulesRefusalVariant::Changed;
+        }
+        mail_page::facts::Refusal::Expired => {
+            args.variant = flat::InMailrulesRefusalVariant::Expired;
+        }
+        mail_page::facts::Refusal::NotVerified => {
+            args.variant = flat::InMailrulesRefusalVariant::NotVerified;
+        }
+        mail_page::facts::Refusal::TooMany(its_number) => {
+            args.variant = flat::InMailrulesRefusalVariant::TooMany;
+            args.number = (*its_number as u64);
+        }
+        mail_page::facts::Refusal::NotAnAddress => {
+            args.variant = flat::InMailrulesRefusalVariant::NotAnAddress;
+        }
+        mail_page::facts::Refusal::SubjectTooLong(its_number) => {
+            args.variant = flat::InMailrulesRefusalVariant::SubjectTooLong;
+            args.number = (*its_number as u64);
+        }
+        mail_page::facts::Refusal::Unreachable(its_computer) => {
+            args.variant = flat::InMailrulesRefusalVariant::Unreachable;
+            args.computer = Some(in_mailrules_computer(to, its_computer));
+        }
+        mail_page::facts::Refusal::CantReachOthers(its_computer) => {
+            args.variant = flat::InMailrulesRefusalVariant::CantReachOthers;
+            args.computer = Some(in_mailrules_computer(to, its_computer));
+        }
+        mail_page::facts::Refusal::TooOld(its_computer) => {
+            args.variant = flat::InMailrulesRefusalVariant::TooOld;
+            args.computer = Some(in_mailrules_computer(to, its_computer));
+        }
+        mail_page::facts::Refusal::Other => {
+            args.variant = flat::InMailrulesRefusalVariant::Other;
+        }
+    }
+    flat::InMailrulesRefusal::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_conflict(
+    from: &mail_page::facts::Conflict,
+) -> flat::InMailrulesConflict {
+    match from {
+        mail_page::facts::Conflict::AddressChanged => flat::InMailrulesConflict::AddressChanged,
+        mail_page::facts::Conflict::AssignmentChanged => {
+            flat::InMailrulesConflict::AssignmentChanged
+        }
+        mail_page::facts::Conflict::Ended => flat::InMailrulesConflict::Ended,
+    }
+}
+
+pub(crate) fn in_mailrules_why_not<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::WhyNot,
+) -> WIPOffset<flat::InMailrulesWhyNot<'a>> {
+    let mut args = flat::InMailrulesWhyNotArgs::default();
+    match from {
+        mail_page::facts::WhyNot::Has => {
+            args.variant = flat::InMailrulesWhyNotVariant::Has;
+        }
+        mail_page::facts::WhyNot::UseGmail => {
+            args.variant = flat::InMailrulesWhyNotVariant::UseGmail;
+        }
+        mail_page::facts::WhyNot::UseHome(its_computer) => {
+            args.variant = flat::InMailrulesWhyNotVariant::UseHome;
+            args.computer = Some(in_mailrules_computer(to, its_computer));
+        }
+        mail_page::facts::WhyNot::Elsewhere { home: its_home } => {
+            args.variant = flat::InMailrulesWhyNotVariant::Elsewhere;
+            args.home = Some(in_mailrules_computer(to, its_home));
+        }
+        mail_page::facts::WhyNot::HomeUnknown => {
+            args.variant = flat::InMailrulesWhyNotVariant::HomeUnknown;
+        }
+        mail_page::facts::WhyNot::Source(its_availability) => {
+            args.variant = flat::InMailrulesWhyNotVariant::Source;
+            args.availability = Some(in_mailrules_availability(to, its_availability));
+        }
+    }
+    flat::InMailrulesWhyNot::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_availability<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::Availability,
+) -> WIPOffset<flat::InMailrulesAvailability<'a>> {
+    let mut args = flat::InMailrulesAvailabilityArgs::default();
+    match from {
+        mail_page::facts::Availability::Available => {
+            args.variant = flat::InMailrulesAvailabilityVariant::Available;
+        }
+        mail_page::facts::Availability::UseGmail => {
+            args.variant = flat::InMailrulesAvailabilityVariant::UseGmail;
+        }
+        mail_page::facts::Availability::Twice {
+            accounts: its_accounts,
+        } => {
+            args.variant = flat::InMailrulesAvailabilityVariant::Twice;
+            args.accounts = if its_accounts.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_accounts.iter(), |to, it| {
+                    to.create_string(it.as_str())
+                }))
+            };
+        }
+        mail_page::facts::Availability::MailClosed => {
+            args.variant = flat::InMailrulesAvailabilityVariant::MailClosed;
+        }
+        mail_page::facts::Availability::NotReadable => {
+            args.variant = flat::InMailrulesAvailabilityVariant::NotReadable;
+        }
+        mail_page::facts::Availability::Unreachable => {
+            args.variant = flat::InMailrulesAvailabilityVariant::Unreachable;
+        }
+        mail_page::facts::Availability::TooOld => {
+            args.variant = flat::InMailrulesAvailabilityVariant::TooOld;
+        }
+        mail_page::facts::Availability::NotYet => {
+            args.variant = flat::InMailrulesAvailabilityVariant::NotYet;
+        }
+        mail_page::facts::Availability::Unknown => {
+            args.variant = flat::InMailrulesAvailabilityVariant::Unknown;
+        }
+    }
+    flat::InMailrulesAvailability::create(to, &args)
+}
+
+pub(crate) fn in_mail_pick<'a>(
+    to: &mut To<'a>,
+    from: &phone_mail::view::Pick,
+) -> WIPOffset<flat::InMailPick<'a>> {
+    let phone_mail::view::Pick {
+        fonso: its_fonso,
+        query: its_query,
+        rows: its_rows,
+        has_any: its_has_any,
+        is_reading: its_is_reading,
+        is_home_unknown: its_is_home_unknown,
+        not_answering: its_not_answering,
+        mail_closed: its_mail_closed,
+        not_allowed: its_not_allowed,
+        incomplete: its_incomplete,
+        twice: its_twice,
+        connect: its_connect,
+        add_there: its_add_there,
+    } = from;
+    let args = flat::InMailPickArgs {
+        fonso: Some(in_mailrules_fonso(to, its_fonso)),
+        query: Some(to.create_string(its_query.as_str())),
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                in_mail_pick_row(to, it)
+            }))
+        },
+        has_any: *its_has_any,
+        is_reading: *its_is_reading,
+        is_home_unknown: *its_is_home_unknown,
+        not_answering: if its_not_answering.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_not_answering.iter(), |to, it| {
+                in_mailrules_computer(to, it)
+            }))
+        },
+        mail_closed: if its_mail_closed.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_mail_closed.iter(), |to, it| {
+                in_mailrules_computer(to, it)
+            }))
+        },
+        not_allowed: if its_not_allowed.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_not_allowed.iter(), |to, it| {
+                in_mailrules_computer(to, it)
+            }))
+        },
+        incomplete: if its_incomplete.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_incomplete.iter(), |to, it| {
+                in_mailrules_computer(to, it)
+            }))
+        },
+        twice: if its_twice.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_twice.iter(), |to, it| {
+                in_mailrules_twice(to, it)
+            }))
+        },
+        connect: Some(in_mail_button(to, its_connect)),
+        add_there: match its_add_there {
+            Some(it) => Some(in_mailrules_computer(to, it)),
+            None => None,
+        },
+    };
+    flat::InMailPick::create(to, &args)
+}
+
+pub(crate) fn in_mail_pick_row<'a>(
+    to: &mut To<'a>,
+    from: &phone_mail::view::PickRow,
+) -> WIPOffset<flat::InMailPickRow<'a>> {
+    let phone_mail::view::PickRow {
+        key: its_key,
+        mailbox: its_mailbox,
+        account: its_account,
+        owner: its_owner,
+        why_not: its_why_not,
+    } = from;
+    let args = flat::InMailPickRowArgs {
+        key: *its_key,
+        mailbox: Some(in_mailrules_mailbox(to, its_mailbox)),
+        account: match its_account {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+        owner: match its_owner {
+            Some(it) => Some(in_mailrules_fonso(to, it)),
+            None => None,
+        },
+        why_not: match its_why_not {
+            Some(it) => Some(in_mailrules_why_not(to, it)),
+            None => None,
+        },
+    };
+    flat::InMailPickRow::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_twice<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::page::Twice,
+) -> WIPOffset<flat::InMailrulesTwice<'a>> {
+    let mail_page::page::Twice {
+        computer: its_computer,
+        name: its_name,
+        count: its_count,
+    } = from;
+    let args = flat::InMailrulesTwiceArgs {
+        computer: Some(in_mailrules_computer(to, its_computer)),
+        name: match its_name {
+            Some(it) => Some(to.create_string(it.as_str())),
+            None => None,
+        },
+        count: (*its_count as u64),
+    };
+    flat::InMailrulesTwice::create(to, &args)
+}
+
+pub(crate) fn in_mail_rule<'a>(
+    to: &mut To<'a>,
+    from: &phone_mail::view::Rule,
+) -> WIPOffset<flat::InMailRule<'a>> {
+    let phone_mail::view::Rule {
+        fonso: its_fonso,
+        mailbox: its_mailbox,
+        key: its_key,
+        is_new: its_is_new,
+        not_counted: its_not_counted,
+        moves_from: its_moves_from,
+        limit: its_limit,
+        boxes: its_boxes,
+        assignment: its_assignment,
+        confirmation: its_confirmation,
+        actions: its_actions,
+        edits: its_edits,
+        from: its_from,
+        subject: its_subject,
+        missing: its_missing,
+        rule: its_rule,
+        only_while_open: its_only_while_open,
+        also_on: its_also_on,
+        is_wider: its_is_wider,
+        note: its_note,
+        check_again: its_check_again,
+        what_counts: its_what_counts,
+        main: its_main,
+        unassign: its_unassign,
+    } = from;
+    let args = flat::InMailRuleArgs {
+        fonso: Some(in_mailrules_fonso(to, its_fonso)),
+        mailbox: Some(in_mailrules_mailbox(to, its_mailbox)),
+        key: match its_key {
+            Some(it) => Some(in_mailrules_revision(to, it)),
+            None => None,
+        },
+        is_new: *its_is_new,
+        not_counted: match its_not_counted {
+            Some(it) => Some(in_mailrules_not_counted(to, it)),
+            None => None,
+        },
+        moves_from: match its_moves_from {
+            Some(it) => Some(in_mailrules_fonso(to, it)),
+            None => None,
+        },
+        limit: match its_limit {
+            Some(it) => Some(in_mailrules_access_limit(to, it)),
+            None => None,
+        },
+        boxes: its_boxes.as_ref().map(|it| *it),
+        assignment: match its_assignment {
+            Some(it) => Some(in_mailrules_assignment(to, it)),
+            None => None,
+        },
+        confirmation: Some(in_mailrules_limit(to, its_confirmation)),
+        actions: if its_actions.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_actions.iter(), |to, it| {
+                in_mail_button(to, it)
+            }))
+        },
+        edits: *its_edits,
+        from: match its_from {
+            Some(it) => Some(in_mailrules_from_field(to, it)),
+            None => None,
+        },
+        subject: match its_subject {
+            Some(it) => Some(in_mailrules_subject_field(to, it)),
+            None => None,
+        },
+        missing: if its_missing.is_empty() {
+            None
+        } else {
+            Some({
+                let them: Vec<_> = its_missing
+                    .iter()
+                    .map(|it| in_mailrules_field(it))
+                    .collect();
+                to.create_vector(&them)
+            })
+        },
+        rule: Some(in_mailrules_rule(to, its_rule)),
+        only_while_open: match its_only_while_open {
+            Some(it) => Some(in_mailrules_computer(to, it)),
+            None => None,
+        },
+        also_on: if its_also_on.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_also_on.iter(), |to, it| {
+                in_mailrules_computer(to, it)
+            }))
+        },
+        is_wider: *its_is_wider,
+        note: match its_note {
+            Some(it) => Some(in_mailrules_note(to, it)),
+            None => None,
+        },
+        check_again: match its_check_again {
+            Some(it) => Some(in_mail_button(to, it)),
+            None => None,
+        },
+        what_counts: Some(in_mail_button(to, its_what_counts)),
+        main: match its_main {
+            Some(it) => Some(in_mail_button(to, it)),
+            None => None,
+        },
+        unassign: match its_unassign {
+            Some(it) => Some(in_mail_button(to, it)),
+            None => None,
+        },
+    };
+    flat::InMailRule::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_not_counted<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::page::NotCounted,
+) -> WIPOffset<flat::InMailrulesNotCounted<'a>> {
+    let mail_page::page::NotCounted {
+        why: its_why,
+        computer: its_computer,
+        device: its_device,
+    } = from;
+    let args = flat::InMailrulesNotCountedArgs {
+        why: in_approvalstanding_note(its_why),
+        computer: Some(in_mailrules_computer(to, its_computer)),
+        device: in_approvalwords_device(its_device),
+    };
+    flat::InMailrulesNotCounted::create(to, &args)
+}
+
+pub(crate) fn in_approvalwords_device(
+    from: &approval_words::Device,
+) -> flat::InApprovalwordsDevice {
+    match from {
+        approval_words::Device::AndroidPhone => flat::InApprovalwordsDevice::AndroidPhone,
+        approval_words::Device::IPhone => flat::InApprovalwordsDevice::IPhone,
+        approval_words::Device::IPad => flat::InApprovalwordsDevice::IPad,
+        approval_words::Device::Computer => flat::InApprovalwordsDevice::Computer,
+    }
+}
+
+pub(crate) fn in_mailrules_access_limit<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::AccessLimit,
+) -> WIPOffset<flat::InMailrulesAccessLimit<'a>> {
+    let mail_page::facts::AccessLimit {
+        to: its_to,
+        from_ms: its_from_ms,
+    } = from;
+    let args = flat::InMailrulesAccessLimitArgs {
+        to: if its_to.is_empty() {
+            None
+        } else {
+            Some({
+                let them: Vec<_> = its_to.iter().map(|it| in_mailrules_source(it)).collect();
+                to.create_vector(&them)
+            })
+        },
+        from_ms: its_from_ms.as_ref().map(|it| *it),
+    };
+    flat::InMailrulesAccessLimit::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_from_field<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::page::FromField,
+) -> WIPOffset<flat::InMailrulesFromField<'a>> {
+    let mail_page::page::FromField {
+        addresses: its_addresses,
+        typed: its_typed,
+        issue: its_issue,
+    } = from;
+    let args = flat::InMailrulesFromFieldArgs {
+        addresses: if its_addresses.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_addresses.iter(), |to, it| {
+                to.create_string(it.as_str())
+            }))
+        },
+        typed: Some(to.create_string(its_typed.as_str())),
+        issue: match its_issue {
+            Some(it) => Some(in_mailrules_issue(to, it)),
+            None => None,
+        },
+    };
+    flat::InMailrulesFromField::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_issue<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::page::Issue,
+) -> WIPOffset<flat::InMailrulesIssue<'a>> {
+    let mut args = flat::InMailrulesIssueArgs::default();
+    match from {
+        mail_page::page::Issue::Invalid(its_invalid) => {
+            args.variant = flat::InMailrulesIssueVariant::Invalid;
+            args.invalid = Some(in_mailrules_invalid(to, its_invalid));
+        }
+        mail_page::page::Issue::Refused(its_refusal) => {
+            args.variant = flat::InMailrulesIssueVariant::Refused;
+            args.refusal = Some(in_mailrules_refusal(to, its_refusal));
+        }
+    }
+    flat::InMailrulesIssue::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_invalid<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::facts::Invalid,
+) -> WIPOffset<flat::InMailrulesInvalid<'a>> {
+    let mut args = flat::InMailrulesInvalidArgs::default();
+    match from {
+        mail_page::facts::Invalid::From => {
+            args.variant = flat::InMailrulesInvalidVariant::From;
+        }
+        mail_page::facts::Invalid::TooMany(its_number) => {
+            args.variant = flat::InMailrulesInvalidVariant::TooMany;
+            args.number = (*its_number as u64);
+        }
+        mail_page::facts::Invalid::SubjectTooLong(its_number) => {
+            args.variant = flat::InMailrulesInvalidVariant::SubjectTooLong;
+            args.number = (*its_number as u64);
+        }
+    }
+    flat::InMailrulesInvalid::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_subject_field<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::page::SubjectField,
+) -> WIPOffset<flat::InMailrulesSubjectField<'a>> {
+    let mail_page::page::SubjectField {
+        typed: its_typed,
+        issue: its_issue,
+    } = from;
+    let args = flat::InMailrulesSubjectFieldArgs {
+        typed: Some(to.create_string(its_typed.as_str())),
+        issue: match its_issue {
+            Some(it) => Some(in_mailrules_issue(to, it)),
+            None => None,
+        },
+    };
+    flat::InMailrulesSubjectField::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_field(from: &mail_page::facts::Field) -> flat::InMailrulesField {
+    match from {
+        mail_page::facts::Field::From => flat::InMailrulesField::From,
+        mail_page::facts::Field::Subject => flat::InMailrulesField::Subject,
+    }
+}
+
+pub(crate) fn in_mail_unassign<'a>(
+    to: &mut To<'a>,
+    from: &phone_mail::view::Unassign,
+) -> WIPOffset<flat::InMailUnassign<'a>> {
+    let phone_mail::view::Unassign {
+        fonso: its_fonso,
+        mailbox: its_mailbox,
+        hears_later: its_hears_later,
+        not_counted: its_not_counted,
+        note: its_note,
+        check_again: its_check_again,
+        unassign: its_unassign,
+        cancel: its_cancel,
+    } = from;
+    let args = flat::InMailUnassignArgs {
+        fonso: Some(in_mailrules_fonso(to, its_fonso)),
+        mailbox: Some(in_mailrules_mailbox(to, its_mailbox)),
+        hears_later: match its_hears_later {
+            Some(it) => Some(in_mailrules_computer(to, it)),
+            None => None,
+        },
+        not_counted: match its_not_counted {
+            Some(it) => Some(in_mailrules_not_counted(to, it)),
+            None => None,
+        },
+        note: match its_note {
+            Some(it) => Some(in_mailrules_note(to, it)),
+            None => None,
+        },
+        check_again: match its_check_again {
+            Some(it) => Some(in_mail_button(to, it)),
+            None => None,
+        },
+        unassign: match its_unassign {
+            Some(it) => Some(in_mail_button(to, it)),
+            None => None,
+        },
+        cancel: Some(in_mail_button(to, its_cancel)),
+    };
+    flat::InMailUnassign::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_page_words<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::words::PageWords,
+) -> WIPOffset<flat::InMailrulesPageWords<'a>> {
+    let mut args = flat::InMailrulesPageWordsArgs::default();
+    match from {
+        mail_page::words::PageWords::List(its_list_words) => {
+            args.variant = flat::InMailrulesPageWordsVariant::List;
+            args.list_words = Some(in_mailrules_list_words(to, its_list_words));
+        }
+        mail_page::words::PageWords::Pick(its_pick_words) => {
+            args.variant = flat::InMailrulesPageWordsVariant::Pick;
+            args.pick_words = Some(in_mailrules_pick_words(to, its_pick_words));
+        }
+        mail_page::words::PageWords::Rule(its_rule_words) => {
+            args.variant = flat::InMailrulesPageWordsVariant::Rule;
+            args.rule_words = Some(in_mailrules_rule_words(to, (&**its_rule_words)));
+        }
+        mail_page::words::PageWords::Unassign(its_unassign_words) => {
+            args.variant = flat::InMailrulesPageWordsVariant::Unassign;
+            args.unassign_words = Some(in_mailrules_unassign_words(to, its_unassign_words));
+        }
+    }
+    flat::InMailrulesPageWords::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_list_words<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::words::ListWords,
+) -> WIPOffset<flat::InMailrulesListWords<'a>> {
+    let mail_page::words::ListWords {
+        title: its_title,
+        told: its_told,
+        limit: its_limit,
+        reading: its_reading,
+        note: its_note,
+        full: its_full,
+        rows: its_rows,
+        empty: its_empty,
+        check_again: its_check_again,
+        try_again: its_try_again,
+        assign: its_assign,
+    } = from;
+    let args = flat::InMailrulesListWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        told: match its_told {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        limit: match its_limit {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        reading: match its_reading {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        note: match its_note {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        full: match its_full {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                in_mailrules_assigned_words(to, it)
+            }))
+        },
+        empty: match its_empty {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        check_again: match its_check_again {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        try_again: match its_try_again {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        assign: Some(in_sentences_sentence(to, its_assign)),
+    };
+    flat::InMailrulesListWords::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_assigned_words<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::words::AssignedWords,
+) -> WIPOffset<flat::InMailrulesAssignedWords<'a>> {
+    let mail_page::words::AssignedWords {
+        address: its_address,
+        lines: its_lines,
+        actions: its_actions,
+    } = from;
+    let args = flat::InMailrulesAssignedWordsArgs {
+        address: Some(in_sentences_sentence(to, its_address)),
+        lines: if its_lines.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_lines.iter(), |to, it| {
+                in_mailrules_line(to, it)
+            }))
+        },
+        actions: if its_actions.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_actions.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+    };
+    flat::InMailrulesAssignedWords::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_line<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::words::Line,
+) -> WIPOffset<flat::InMailrulesLine<'a>> {
+    let mail_page::words::Line {
+        text: its_text,
+        tone: its_tone,
+    } = from;
+    let args = flat::InMailrulesLineArgs {
+        text: Some(in_sentences_sentence(to, its_text)),
+        tone: in_mailrules_tone(its_tone),
+    };
+    flat::InMailrulesLine::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_tone(from: &mail_page::words::Tone) -> flat::InMailrulesTone {
+    match from {
+        mail_page::words::Tone::Quiet => flat::InMailrulesTone::Quiet,
+        mail_page::words::Tone::Warning => flat::InMailrulesTone::Warning,
+        mail_page::words::Tone::Stopped => flat::InMailrulesTone::Stopped,
+    }
+}
+
+pub(crate) fn in_mailrules_pick_words<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::words::PickWords,
+) -> WIPOffset<flat::InMailrulesPickWords<'a>> {
+    let mail_page::words::PickWords {
+        title: its_title,
+        search: its_search,
+        rows: its_rows,
+        no_match: its_no_match,
+        below: its_below,
+        connect: its_connect,
+        add_there: its_add_there,
+    } = from;
+    let args = flat::InMailrulesPickWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        search: Some(in_sentences_sentence(to, its_search)),
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                in_mailrules_pick_row_words(to, it)
+            }))
+        },
+        no_match: match its_no_match {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        below: if its_below.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_below.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        connect: Some(in_sentences_sentence(to, its_connect)),
+        add_there: match its_add_there {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InMailrulesPickWords::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_pick_row_words<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::words::PickRowWords,
+) -> WIPOffset<flat::InMailrulesPickRowWords<'a>> {
+    let mail_page::words::PickRowWords {
+        address: its_address,
+        line: its_line,
+    } = from;
+    let args = flat::InMailrulesPickRowWordsArgs {
+        address: Some(in_sentences_sentence(to, its_address)),
+        line: match its_line {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InMailrulesPickRowWords::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_rule_words<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::words::RuleWords,
+) -> WIPOffset<flat::InMailrulesRuleWords<'a>> {
+    let mail_page::words::RuleWords {
+        title: its_title,
+        address: its_address,
+        not_counted: its_not_counted,
+        status: its_status,
+        actions: its_actions,
+        moves_from: its_moves_from,
+        limit: its_limit,
+        receiving: its_receiving,
+        what_counts: its_what_counts,
+        from: its_from,
+        add_address: its_add_address,
+        remove_addresses: its_remove_addresses,
+        subject: its_subject,
+        add_rule: its_add_rule,
+        missing: its_missing,
+        means: its_means,
+        below: its_below,
+        note: its_note,
+        check_again: its_check_again,
+        main: its_main,
+        verify: its_verify,
+        unassign: its_unassign,
+    } = from;
+    let args = flat::InMailrulesRuleWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        address: Some(in_sentences_sentence(to, its_address)),
+        not_counted: match its_not_counted {
+            Some(it) => Some(in_approvalwords_heading(to, it)),
+            None => None,
+        },
+        status: if its_status.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_status.iter(), |to, it| {
+                in_mailrules_line(to, it)
+            }))
+        },
+        actions: if its_actions.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_actions.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        moves_from: match its_moves_from {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        limit: match its_limit {
+            Some(it) => Some(pair_of_in_sentences_sentence_and_in_sentences_sentence(
+                to,
+                (&it.0),
+                (&it.1),
+            )),
+            None => None,
+        },
+        receiving: Some(in_sentences_sentence(to, its_receiving)),
+        what_counts: Some(in_sentences_sentence(to, its_what_counts)),
+        from: match its_from {
+            Some(it) => Some(in_mailrules_field_words(to, it)),
+            None => None,
+        },
+        add_address: Some(in_sentences_sentence(to, its_add_address)),
+        remove_addresses: if its_remove_addresses.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_remove_addresses.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        subject: match its_subject {
+            Some(it) => Some(in_mailrules_field_words(to, it)),
+            None => None,
+        },
+        add_rule: match its_add_rule {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        missing: if its_missing.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_missing.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        means: Some(in_sentences_sentence(to, its_means)),
+        below: if its_below.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_below.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        note: match its_note {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        check_again: match its_check_again {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        main: match its_main {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        verify: match its_verify {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        unassign: match its_unassign {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InMailrulesRuleWords::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_field_words<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::words::FieldWords,
+) -> WIPOffset<flat::InMailrulesFieldWords<'a>> {
+    let mail_page::words::FieldWords {
+        label: its_label,
+        issue: its_issue,
+        remove: its_remove,
+    } = from;
+    let args = flat::InMailrulesFieldWordsArgs {
+        label: Some(in_sentences_sentence(to, its_label)),
+        issue: match its_issue {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        remove: Some(in_sentences_sentence(to, its_remove)),
+    };
+    flat::InMailrulesFieldWords::create(to, &args)
+}
+
+pub(crate) fn in_mailrules_unassign_words<'a>(
+    to: &mut To<'a>,
+    from: &mail_page::words::UnassignWords,
+) -> WIPOffset<flat::InMailrulesUnassignWords<'a>> {
+    let mail_page::words::UnassignWords {
+        title: its_title,
+        texts: its_texts,
+        not_counted: its_not_counted,
+        note: its_note,
+        check_again: its_check_again,
+        unassign: its_unassign,
+        cancel: its_cancel,
+    } = from;
+    let args = flat::InMailrulesUnassignWordsArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        texts: if its_texts.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_texts.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        not_counted: match its_not_counted {
+            Some(it) => Some(in_approvalwords_heading(to, it)),
+            None => None,
+        },
+        note: match its_note {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        check_again: match its_check_again {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        unassign: match its_unassign {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        cancel: Some(in_sentences_sentence(to, its_cancel)),
+    };
+    flat::InMailrulesUnassignWords::create(to, &args)
+}
+
+pub(crate) fn in_mail_side_effect<'a>(
+    to: &mut To<'a>,
+    from: &phone_mail::SideEffect,
+) -> WIPOffset<flat::InMailSideEffect<'a>> {
+    let mut args = flat::InMailSideEffectArgs::default();
+    match from {
+        phone_mail::SideEffect::Help(its_paragraphs) => {
+            args.variant = flat::InMailSideEffectVariant::Help;
+            args.paragraphs = if its_paragraphs.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_paragraphs.iter(), |to, it| {
+                    in_sentences_sentence(to, it)
+                }))
+            };
+        }
+        phone_mail::SideEffect::Gmail {
+            address: its_address,
+            url: its_url,
+        } => {
+            args.variant = flat::InMailSideEffectVariant::Gmail;
+            args.address = Some(to.create_string(its_address.as_str()));
+            args.url = Some(to.create_string(its_url.as_str()));
+        }
+        phone_mail::SideEffect::SignIns {
+            computer: its_computer,
+            credential: its_credential,
+        } => {
+            args.variant = flat::InMailSideEffectVariant::SignIns;
+            args.computer = Some(to.create_string(its_computer.as_str()));
+            args.credential = match its_credential {
+                Some(it) => Some(to.create_string(it.as_str())),
+                None => None,
+            };
+        }
+    }
+    flat::InMailSideEffect::create(to, &args)
+}
+
 pub(crate) fn in_features_open<'a>(
     to: &mut To<'a>,
     from: &phone_all::Open,
@@ -57945,6 +59582,10 @@ pub(crate) fn in_features_open<'a>(
                 to,
                 its_open_computer_devices,
             ));
+        }
+        phone_all::Open::Mail(its_open_mail) => {
+            args.variant = flat::InFeaturesOpenVariant::Mail;
+            args.open_mail = Some(in_features_open_mail(to, its_open_mail));
         }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
@@ -58506,6 +60147,28 @@ pub(crate) fn in_features_open_computer_devices<'a>(
     flat::InFeaturesOpenComputerDevices::create(to, &args)
 }
 
+pub(crate) fn in_features_open_mail<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::OpenMail,
+) -> WIPOffset<flat::InFeaturesOpenMail<'a>> {
+    let phone_all::OpenMail {
+        fonso: its_fonso,
+        place: its_place,
+    } = from;
+    let args = flat::InFeaturesOpenMailArgs {
+        fonso: Some(to.create_string(its_fonso.as_str())),
+        place: in_features_mail_place(its_place),
+    };
+    flat::InFeaturesOpenMail::create(to, &args)
+}
+
+pub(crate) fn in_features_mail_place(from: &phone_all::MailPlace) -> flat::InFeaturesMailPlace {
+    match from {
+        phone_all::MailPlace::Row => flat::InFeaturesMailPlace::Row,
+        phone_all::MailPlace::Page => flat::InFeaturesMailPlace::Page,
+    }
+}
+
 pub(crate) fn alert_says<'a>(
     to: &mut To<'a>,
     from: &crate::AlertSays,
@@ -58798,12 +60461,12 @@ fn pair_of_in_packagewords_line_and_list_named14_in_order<'a>(
     flat::PairOfInPackagewordsLineAndListNamed14InOrder::create(to, &args)
 }
 
-fn pair_of_in_packagewords_line_and_list_named1628_in_order<'a>(
+fn pair_of_in_packagewords_line_and_list_named1630_in_order<'a>(
     to: &mut To<'a>,
     first: &package_words::Line,
     second: &Vec<phone_install::Prose>,
-) -> WIPOffset<flat::PairOfInPackagewordsLineAndListNamed1628InOrder<'a>> {
-    let args = flat::PairOfInPackagewordsLineAndListNamed1628InOrderArgs {
+) -> WIPOffset<flat::PairOfInPackagewordsLineAndListNamed1630InOrder<'a>> {
+    let args = flat::PairOfInPackagewordsLineAndListNamed1630InOrderArgs {
         first: Some(in_packagewords_line(to, first)),
         second: if second.is_empty() {
             None
@@ -58811,7 +60474,7 @@ fn pair_of_in_packagewords_line_and_list_named1628_in_order<'a>(
             Some(vector(to, second.iter(), |to, it| in_install_prose(to, it)))
         },
     };
-    flat::PairOfInPackagewordsLineAndListNamed1628InOrder::create(to, &args)
+    flat::PairOfInPackagewordsLineAndListNamed1630InOrder::create(to, &args)
 }
 
 fn pair_of_in_sentences_sentence_and_in_sentences_sentence<'a>(
@@ -58844,12 +60507,12 @@ fn pair_of_in_sentences_sentence_and_list_named14_in_order<'a>(
     flat::PairOfInSentencesSentenceAndListNamed14InOrder::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_list_named1627_in_order<'a>(
+fn pair_of_in_sentences_sentence_and_list_named1629_in_order<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Vec<package_words::Line>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1627InOrder<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndListNamed1627InOrderArgs {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1629InOrder<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndListNamed1629InOrderArgs {
         first: Some(in_sentences_sentence(to, first)),
         second: if second.is_empty() {
             None
@@ -58859,15 +60522,15 @@ fn pair_of_in_sentences_sentence_and_list_named1627_in_order<'a>(
             }))
         },
     };
-    flat::PairOfInSentencesSentenceAndListNamed1627InOrder::create(to, &args)
+    flat::PairOfInSentencesSentenceAndListNamed1629InOrder::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_list_named1943_in_order<'a>(
+fn pair_of_in_sentences_sentence_and_list_named1945_in_order<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Vec<package_words::install::ChangeSays>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1943InOrder<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndListNamed1943InOrderArgs {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndListNamed1945InOrder<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndListNamed1945InOrderArgs {
         first: Some(in_sentences_sentence(to, first)),
         second: if second.is_empty() {
             None
@@ -58877,7 +60540,7 @@ fn pair_of_in_sentences_sentence_and_list_named1943_in_order<'a>(
             }))
         },
     };
-    flat::PairOfInSentencesSentenceAndListNamed1943InOrder::create(to, &args)
+    flat::PairOfInSentencesSentenceAndListNamed1945InOrder::create(to, &args)
 }
 
 fn pair_of_in_sentences_sentence_and_maybe_named14<'a>(
@@ -58895,19 +60558,19 @@ fn pair_of_in_sentences_sentence_and_maybe_named14<'a>(
     flat::PairOfInSentencesSentenceAndMaybeNamed14::create(to, &args)
 }
 
-fn pair_of_in_sentences_sentence_and_maybe_named1627<'a>(
+fn pair_of_in_sentences_sentence_and_maybe_named1629<'a>(
     to: &mut To<'a>,
     first: &sentences::Sentence,
     second: &Option<package_words::Line>,
-) -> WIPOffset<flat::PairOfInSentencesSentenceAndMaybeNamed1627<'a>> {
-    let args = flat::PairOfInSentencesSentenceAndMaybeNamed1627Args {
+) -> WIPOffset<flat::PairOfInSentencesSentenceAndMaybeNamed1629<'a>> {
+    let args = flat::PairOfInSentencesSentenceAndMaybeNamed1629Args {
         first: Some(in_sentences_sentence(to, first)),
         second: match second {
             Some(it) => Some(in_packagewords_line(to, it)),
             None => None,
         },
     };
-    flat::PairOfInSentencesSentenceAndMaybeNamed1627::create(to, &args)
+    flat::PairOfInSentencesSentenceAndMaybeNamed1629::create(to, &args)
 }
 
 fn pair_of_in_setup_model_and_in_setup_model<'a>(
@@ -59082,6 +60745,18 @@ fn pair_of_u64_and_in_devices_page<'a>(
         second: Some(in_devices_page(to, second)),
     };
     flat::PairOfU64AndInDevicesPage::create(to, &args)
+}
+
+fn pair_of_u64_and_in_mail_side_effect<'a>(
+    to: &mut To<'a>,
+    first: &u64,
+    second: &phone_mail::SideEffect,
+) -> WIPOffset<flat::PairOfU64AndInMailSideEffect<'a>> {
+    let args = flat::PairOfU64AndInMailSideEffectArgs {
+        first: *first,
+        second: Some(in_mail_side_effect(to, second)),
+    };
+    flat::PairOfU64AndInMailSideEffect::create(to, &args)
 }
 
 fn pair_of_u64_and_maybe_wholeu64<'a>(

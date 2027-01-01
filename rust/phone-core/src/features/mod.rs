@@ -79,6 +79,7 @@ const AGAIN: Millis = 1_000;
 /// Something for the rest of the core.
 pub(super) enum Does {
     AskApprovalKeyAgain(ComputerKey),
+    ReadVaultHold(ComputerKey),
     Order(ForDriver),
     /// Whether a computer has said something, for the keeper of the connections.
     Life(Life),
@@ -504,8 +505,12 @@ impl Features {
     }
 
     pub fn offered_in(&self, session: Option<Session>) -> Announced {
-        let its = session.and_then(|session| self.offers.get(&session));
+        let its = session.and_then(|session| self.announced_in(session));
         its.cloned().unwrap_or_default()
+    }
+
+    pub fn announced_in(&self, session: Session) -> Option<&Announced> {
+        self.offers.get(&session)
     }
 
     pub fn service_words(
@@ -1108,6 +1113,13 @@ impl Features {
                 if !self.is_held && page.is_some_and(|page| page.number == number && !page.is_over)
                 {
                     self.does.push(Does::AskApprovalKeyAgain(computer));
+                }
+            }
+            Order::ReadVaultHold(number, computer) => {
+                let page = self.all[at].page.as_ref();
+                if !self.is_held && page.is_some_and(|page| page.number == number && !page.is_over)
+                {
+                    self.does.push(Does::ReadVaultHold(computer));
                 }
             }
             Order::ServiceRules(number, computer) => {

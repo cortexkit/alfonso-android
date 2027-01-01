@@ -63,6 +63,7 @@ pub fn computer(number: u32, name: &str, session: Option<Session>) -> Computer {
         session_proven: false,
         tap_key: None,
         signs_at_vault: SigningHere::Not(NotHere::Preparing),
+        vault_held: false,
         clock_ahead: None,
         key,
     }

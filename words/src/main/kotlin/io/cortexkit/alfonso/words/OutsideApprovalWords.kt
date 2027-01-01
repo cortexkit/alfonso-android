@@ -74,7 +74,8 @@ object OutsideApprovalWords {
         NotHere.VaultTakesNoPhones -> aboutComputer(vault ?: computer, R.string.here_no_phones, R.string.here_no_phones_unknown)
         NotHere.VaultRefusesThisPhone -> say(R.string.here_refused)
         // The command for it stands below, with this phone's fingerprint.
-        is NotHere.VaultWantsAWord -> aboutComputer(vault ?: computer, R.string.here_confirm, R.string.here_confirm_unknown)
+        // Pages without the vault command shouldn't tell the person to run it.
+        is NotHere.VaultWantsAWord -> aboutComputer(vault ?: computer, R.string.here_not_accepted, R.string.here_not_accepted_unknown)
         NotHere.VaultIsElsewhere -> say(R.string.here_elsewhere)
         NotHere.VaultIsAway -> aboutComputer(vault, R.string.here_away, R.string.here_away_unknown)
     }

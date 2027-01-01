@@ -62,7 +62,9 @@ pub(super) async fn prepare(
         row,
     } = way(shared, session, Some(&target))
         .await
-        .map_err(prepare_failed)?;
+        .map_err(prepare_failed)?
+        // The SDK requires a registration even to prepare. Don't send an unchecked challenge request.
+        .ok_or(PrepareFailure::Refused(Refusal::NoKey))?;
     let row = row.ok_or(PrepareFailure::Refused(Refusal::Gone))?;
     let reviewed = removal_row(&row).as_ref().map(ReviewedTarget::from);
     if reviewed.as_ref() != Some(&target) {
@@ -106,7 +108,9 @@ pub(super) async fn confirm(
             registration,
             token,
             ..
-        } = way(shared, session, None).await?;
+        } = way(shared, session, None)
+            .await?
+            .ok_or(ApprovalError::InvalidRegistration)?;
         let key = registration
             .validate()
             .map_err(|_| ApprovalError::InvalidRegistration)?;
@@ -137,12 +141,12 @@ pub(super) async fn retry(
     session: &Session,
     retry: OtherRemovalRetry,
 ) -> (DecisionResult, Option<OtherRemovalRetry>) {
-    let Ok(Way {
+    let Ok(Some(Way {
         client,
         registration,
         token,
         ..
-    }) = way(shared, session, None).await
+    })) = way(shared, session, None).await
     else {
         // Nothing was sent, so the signed request can still be repeated. A replaced registration drops it, see `invalidate`.
         return (DecisionResult::Unknown, Some(retry));
@@ -260,7 +264,7 @@ async fn way(
     shared: &Shared,
     session: &Session,
     target: Option<&ReviewedTarget>,
-) -> Result<Way, ApprovalError> {
+) -> Result<Option<Way>, ApprovalError> {
     if lock(&shared.proxy).is_none() {
         return Err(ApprovalError::Transport);
     }
@@ -270,12 +274,15 @@ async fn way(
         .with_store(move |store| {
             let pin = store.account_pin().map_err(|_| ApprovalError::Transport)?;
             let Some((account, pin)) = pin.filter(|(account, _)| *account == id) else {
-                return Ok(None);
+                return Err(ApprovalError::InvalidRegistration);
             };
             let registration = store.approval_key().map_err(|_| ApprovalError::Transport)?;
-            let Some(registration) = registration.filter(|key| key.account == account) else {
+            let Some(registration) = registration else {
                 return Ok(None);
             };
+            if registration.account != account {
+                return Err(ApprovalError::InvalidRegistration);
+            }
             let own = store
                 .device_keys()
                 .map_err(|_| ApprovalError::DeviceKey)?
@@ -304,14 +311,22 @@ async fn way(
             Ok(Some((own, registration, row, Zeroizing::new(token))))
         })
         .await
-        .ok_or(ApprovalError::Transport)??;
+        .ok_or(ApprovalError::Transport)?;
     let mut state = lock(&session.inner);
     if session.ended.is_cancelled() {
         return Err(ApprovalError::Signer(SignerError::Cancelled));
     }
-    let Some((own, registration, row, token)) = read else {
-        state.invalidate();
-        return Err(ApprovalError::InvalidRegistration);
+    let (own, registration, row, token) = match read {
+        Ok(None) => {
+            state.invalidate();
+            return Ok(None);
+        }
+        Err(ApprovalError::InvalidRegistration) => {
+            state.invalidate();
+            return Err(ApprovalError::InvalidRegistration);
+        }
+        Err(error) => return Err(error),
+        Ok(Some(way)) => way,
     };
     if state.replaced
         || state
@@ -330,12 +345,12 @@ async fn way(
             client
         }
     };
-    Ok(Way {
+    Ok(Some(Way {
         client,
         registration,
         token,
         row,
-    })
+    }))
 }
 
 impl super::SessionState {

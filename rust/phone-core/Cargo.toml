@@ -81,6 +81,7 @@ p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"]
 cortexkit-fed-client.workspace = true
 # Some tests open the same registered features as the app.
 phone-all = { path = "../phone-all" }
+phone-mail = { path = "../phone-mail" }
 phone-board = { path = "../phone-board" }
 phone-makeup = { path = "../phone-makeup" }
 phone-setup = { path = "../phone-setup" }

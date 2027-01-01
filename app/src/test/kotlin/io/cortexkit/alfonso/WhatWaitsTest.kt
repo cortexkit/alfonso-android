@@ -119,7 +119,7 @@ class WhatWaitsTest {
     private val phone = Phone()
 
     private val noWork = AppFacts(
-        stage = Stage.NoComputer, computers = emptyList(), lacks = emptyList(), storageFull = false, lost = null, joining = null,
+        stage = Stage.NoComputer, computers = emptyList(), lacks = emptyList(), hasVaultHold = false, storageFull = false, lost = null, joining = null,
         ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null,
         offersDemo = false, leaving = null, removal = noRemoval, adding = AddingFacts(false, null, null, emptyList(), emptyList(), null, before = null), accountTrouble = null, signedOut = null, alertsCantReach = false, untold = emptyList(),
         waits = null, departureWork = null, settled = emptyList(), done = emptyList(), told = AllTold(null, emptyList(), emptyList()),

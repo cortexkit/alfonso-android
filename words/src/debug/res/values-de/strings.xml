@@ -1514,8 +1514,6 @@
     <string name="here_no_phones">Auf %1$s ist der Zugriff auf den Tresor vom Telefon aus ausgeschaltet.</string>
     <string name="here_no_phones_unknown">Auf dem Computer ist der Zugriff auf den Tresor vom Telefon aus ausgeschaltet.</string>
     <string name="here_refused">Dieses Telefon kann für diesen Tresor nichts genehmigen. Verwende einen Computer.</string>
-    <string name="here_confirm">Bestätige dieses Telefon zuerst auf %1$s. Bis dahin können die Geheimnisse dort nicht von diesem Telefon aus verwendet werden. Öffne auf %1$s die Seite „Computer“ und erlaube diesem Telefon, den Tresor zu verwenden, oder führe den Befehl unten aus.</string>
-    <string name="here_confirm_unknown">Bestätige dieses Telefon zuerst auf dem Computer. Bis dahin können die Geheimnisse dort nicht von diesem Telefon aus verwendet werden. Öffne auf dem Computer die Seite „Computer“ und erlaube diesem Telefon, den Tresor zu verwenden, oder führe den Befehl unten aus.</string>
     <string name="here_elsewhere">Das liegt auf einem Computer, mit dem dieses Telefon nicht gekoppelt ist. Antworte auf einem Computer.</string>
     <string name="here_away">%1$s ist nicht erreichbar.</string>
     <string name="here_away_unknown">Der Computer ist nicht erreichbar.</string>

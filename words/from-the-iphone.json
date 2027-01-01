@@ -1439,8 +1439,6 @@
   {"key": "here_no_phones", "file": null, "iphone": null, "same": false, "why": "from our design page about signed cards"},
    {"key": "here_no_phones_unknown", "file": null, "iphone": null, "same": false, "why": "Android can show this without knowing the computer’s name"},
   {"key": "here_refused", "file": null, "iphone": null, "same": false, "why": "from our design page about signed cards"},
-  {"key": "here_confirm", "file": "Alfonso/Secrets/RemotePairingVaultHold.swift", "iphone": "Confirm this phone on {computer} first. Until then, its secrets can't be used from this phone. On {computer}, open Computers and allow vault use for this phone, or run the command below.", "same": true},
-   {"key": "here_confirm_unknown", "file": null, "iphone": null, "same": false, "why": "Android can show this without knowing the computer’s name"},
   {"key": "here_elsewhere", "file": null, "iphone": null, "same": false, "why": "from our design page about signed cards: also for other things than keys"},
   {"key": "here_away", "file": null, "iphone": null, "same": false, "why": "from our design page about signed cards"},
    {"key": "here_away_unknown", "file": null, "iphone": null, "same": false, "why": "Android can show this without knowing the computer’s name"},

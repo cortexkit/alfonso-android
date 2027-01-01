@@ -118,6 +118,12 @@ internal class DownReader() {
     private var cachedKeyedit: KeyeditReader? = null
     internal val keyedit: KeyeditReader
         get() = cachedKeyedit ?: KeyeditReader(this).also { cachedKeyedit = it }
+    private var cachedMail: MailReader? = null
+    internal val mail: MailReader
+        get() = cachedMail ?: MailReader(this).also { cachedMail = it }
+    private var cachedMailrules: MailrulesReader? = null
+    internal val mailrules: MailrulesReader
+        get() = cachedMailrules ?: MailrulesReader(this).also { cachedMailrules = it }
     private var cachedMakeup: MakeupReader? = null
     internal val makeup: MakeupReader
         get() = cachedMakeup ?: MakeupReader(this).also { cachedMakeup = it }

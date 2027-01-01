@@ -39,6 +39,9 @@ sealed interface OnSecrets {
     /** They pull the page down to read everything anew. */
     data object Read : OnSecrets
 
+    /** They have tried to allow vault use and want this computer to be asked again. */
+    data class RetryVault(val computer: ComputerKey) : OnSecrets
+
     /** They want only the rows with these words. An empty text brings all of them back. */
     data class Search(val text: String) : OnSecrets
 
@@ -130,6 +133,8 @@ data class SecretsFonso(
 data class SecretsPage(
     /** The list with everything around it. `null` on the page for the key of an automation. */
     val list: io.cortexkit.alfonso.bridge.secrets.Page?,
+    /** The paired computers that keep their vaults from this phone, on the list only. */
+    val vaultHolds: List<VaultHold>,
     /** The words that the list was searched for. */
     val search: String,
     /**

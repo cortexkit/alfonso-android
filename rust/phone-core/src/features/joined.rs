@@ -31,7 +31,11 @@ impl Work {
         self.features.are_held(self.is_leaving());
         let mut replayed = self.replays_feature_speech();
         if let Some(facts) = self.facts_for_features(now) {
+            self.page.change().has_vault_hold =
+                facts.own_device.is_some() && facts.computers.iter().any(|its| its.vault_held);
             self.features.knows(facts);
+        } else {
+            self.page.change().has_vault_hold = false;
         }
         if self.features.need_nothing() {
             self.sweeps_feature_speech(now);
@@ -124,6 +128,7 @@ impl Work {
         for computer in &mut computers {
             let announced = self.features.offered_in(computer.session);
             computer.offers = announced.offers;
+            computer.vault_held &= !computer.offers.has_vault_operation();
             computer.reviews_presence = announced.reviews_presence;
             computer.marks_presence = announced.marks_presence;
             computer.words_presence = announced.words_presence;
@@ -219,6 +224,13 @@ impl Work {
     fn does_for_a_feature(&mut self, what: Does, now: Time) {
         match what {
             Does::AskApprovalKeyAgain(computer) => self.ask_approval_key_again(computer, now),
+            Does::ReadVaultHold(computer) => {
+                if let Some(meeting) = &mut self.meeting
+                    && let Some(session) = meeting.session_with(&computer)
+                {
+                    meeting.reads_own_proof_again(session, now.now());
+                }
+            }
             Does::Order(order) => self.order(order),
             Does::Life(sign) => {
                 if let Some(meeting) = &mut self.meeting {

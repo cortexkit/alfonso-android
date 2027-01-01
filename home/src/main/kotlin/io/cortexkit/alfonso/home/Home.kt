@@ -118,10 +118,12 @@ enum class Way(internal val words: Int, internal val sign: Sign, internal val pa
  * @property ways the entries that lead somewhere. The menu has no others: nothing grey, and nothing that is still to come.
  */
 @Immutable
-data class Around(val ways: Set<Way>)
+data class Around(val ways: Set<Way>, val hasVaultHold: Boolean = false)
 
 /** The entries of the menu for what the paired computers offer. */
-fun Around.shown(offers: Offers): List<Way> = Way.entries.filter { it in ways && (it.part == null || offers.has(it.part)) }
+fun Around.shown(offers: Offers): List<Way> = Way.entries.filter {
+    it in ways && (it.part == null || offers.has(it.part) || it == Way.SignIns && hasVaultHold)
+}
 
 /**
  * What the details get of the home page. Bar, color and dock stand around them already, as around the board, and the same dock turns both.

@@ -215,11 +215,13 @@ impl Doing {
                     Box::new(reading.page().clone()),
                     self.approvals.face.clone(),
                 );
+                let vault_hold = self.vault_hold_words(&page);
                 Content::Approval {
                     number,
                     opened: self.approvals.opened()?.clone(),
                     page,
                     words,
+                    vault_hold,
                     face,
                     text: self.approvals.take_text(),
                     computer_refuses_phone: self.approvals.computer_refuses_phone(),

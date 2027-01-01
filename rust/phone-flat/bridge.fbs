@@ -3856,6 +3856,7 @@ enum InFeaturesPageVariant : ubyte {
   Worker,
   Restore,
   ComputerDevices,
+  Mail,
 }
 
 enum InProgramsSaysVariant : ubyte {
@@ -7677,6 +7678,171 @@ enum InFeaturesDevicesRefusal : ubyte {
   PairingChanged,
 }
 
+enum InMailContentVariant : ubyte {
+  List,
+  Pick,
+  Rule,
+  Unassign,
+}
+
+enum InMailrulesReadingVariant : ubyte {
+  Current,
+  Now,
+  Failed,
+  Since,
+}
+
+enum InMailrulesWaitingFor : ubyte {
+  Update,
+  Unreachable,
+  Confirmation,
+}
+
+enum InMailrulesSource : ubyte {
+  Gmail,
+  AppleMail,
+}
+
+enum InMailrulesStatusVariant : ubyte {
+  Ok,
+  Pending,
+  Starting,
+  Unknown,
+  MailClosed,
+  SignInNeeded,
+  LimitReached,
+  Unreachable,
+  NotAnswering,
+  Missed,
+  FonsoElsewhere,
+  PermissionMissing,
+  TooOld,
+  ClockWrong,
+}
+
+enum InMailrulesSignInVariant : ubyte {
+  Again,
+  Removed,
+}
+
+enum InMailrulesPermissionState : ubyte {
+  NotRequested,
+  Denied,
+}
+
+enum InMailrulesPress : ubyte {
+  AssignAddress,
+  Open,
+  Assign,
+  LimitAndAssign,
+  Move,
+  Save,
+  AskUnassign,
+  Unassign,
+  Cancel,
+  SignIn,
+  ConnectGmail,
+  OpenGmail,
+  Checked,
+  ConnectAccount,
+  WhatCounts,
+  CheckAgain,
+  TryAgain,
+}
+
+enum InMailrulesNoteVariant : ubyte {
+  Changing,
+  Uncertain,
+  ResultUnknown,
+  Refused,
+  Conflict,
+  WhyNot,
+  NotCheckedSince,
+}
+
+enum InMailrulesRefusalVariant : ubyte {
+  AddressTaken,
+  Changed,
+  Expired,
+  NotVerified,
+  TooMany,
+  NotAnAddress,
+  SubjectTooLong,
+  Unreachable,
+  CantReachOthers,
+  TooOld,
+  Other,
+}
+
+enum InMailrulesConflict : ubyte {
+  AddressChanged,
+  AssignmentChanged,
+  Ended,
+}
+
+enum InMailrulesWhyNotVariant : ubyte {
+  Has,
+  UseGmail,
+  UseHome,
+  Elsewhere,
+  HomeUnknown,
+  Source,
+}
+
+enum InMailrulesAvailabilityVariant : ubyte {
+  Available,
+  UseGmail,
+  Twice,
+  MailClosed,
+  NotReadable,
+  Unreachable,
+  TooOld,
+  NotYet,
+  Unknown,
+}
+
+enum InApprovalwordsDevice : ubyte {
+  AndroidPhone,
+  IPhone,
+  IPad,
+  Computer,
+}
+
+enum InMailrulesIssueVariant : ubyte {
+  Invalid,
+  Refused,
+}
+
+enum InMailrulesInvalidVariant : ubyte {
+  From,
+  TooMany,
+  SubjectTooLong,
+}
+
+enum InMailrulesField : ubyte {
+  From,
+  Subject,
+}
+
+enum InMailrulesPageWordsVariant : ubyte {
+  List,
+  Pick,
+  Rule,
+  Unassign,
+}
+
+enum InMailrulesTone : ubyte {
+  Quiet,
+  Warning,
+  Stopped,
+}
+
+enum InMailSideEffectVariant : ubyte {
+  Help,
+  Gmail,
+  SignIns,
+}
+
 enum InFeaturesOpenVariant : ubyte {
   Programs,
   Run,
@@ -7709,6 +7875,7 @@ enum InFeaturesOpenVariant : ubyte {
   Worker,
   Restore,
   ComputerDevices,
+  Mail,
 }
 
 enum InProgramsShownVariant : ubyte {
@@ -7760,6 +7927,11 @@ enum InFeaturesOpenRecoveryVariant : ubyte {
 enum InMembersOpenVariant : ubyte {
   NewRoom,
   Room,
+}
+
+enum InFeaturesMailPlace : ubyte {
+  Row,
+  Page,
 }
 
 enum DoesVariant : ubyte {
@@ -8322,6 +8494,7 @@ enum InFeaturesInputVariant : ubyte {
   Worker,
   Restore,
   ComputerDevices,
+  Mail,
 }
 
 enum InFeaturesOnProgramsVariant : ubyte {
@@ -8349,6 +8522,7 @@ enum InFeaturesOnBudgetsVariant : ubyte {
 
 enum InFeaturesOnSignInsVariant : ubyte {
   Read,
+  RetryVault,
   Search,
   Goes,
   Does,
@@ -8364,6 +8538,7 @@ enum InFeaturesOnSignInsVariant : ubyte {
 
 enum InFeaturesOnSecretsVariant : ubyte {
   Read,
+  RetryVault,
   Search,
   PutAway,
   Revoke,
@@ -8751,6 +8926,22 @@ enum InFeaturesOnComputerDevicesVariant : ubyte {
   Refresh,
   Visible,
   AskAgain,
+}
+
+enum InMailOnMailVariant : ubyte {
+  Back,
+  Pressed,
+  Picked,
+  Searched,
+  Touching,
+  AddRule,
+  RemoveRule,
+  TypedFrom,
+  EndedFrom,
+  RemoveFrom,
+  TypedSubject,
+  SawEnd,
+  Handled,
 }
 
 enum AnswerVariant : ubyte {
@@ -9209,6 +9400,7 @@ table Content {
   opened: ApprovalKey;
   approval_page: InApprovalPage;
   words: InApprovalwordsShown;
+  vault_hold: InApprovalwordsVaultHoldWords;
   face: Face;
   text: InApprovalOpenedText;
   computer_refuses_phone: bool;
@@ -9237,6 +9429,7 @@ table AppFacts {
   stage: Stage (required);
   computers: [PairedRow];
   lacks: [Lacks];
+  has_vault_hold: bool;
   storage_full: bool;
   lost: Reason = null;
   joining: InJoinPage;
@@ -12467,6 +12660,11 @@ table InApprovalwordsNoteWords {
   open_computer: InSentencesSentence;
 }
 
+table InApprovalwordsVaultHoldWords {
+  text: InSentencesSentence (required);
+  command: string (required);
+}
+
 table InApprovalOpenedText {
   number: ulong;
   paragraphs: [InApprovalParagraph];
@@ -15044,6 +15242,7 @@ table InFeaturesPage {
   worker_page: InFeaturesWorkerPage;
   restore_page: InFeaturesRestorePage;
   computer_devices_page: InFeaturesComputerDevicesPage;
+  mail_page: InMailMailContent;
 }
 
 table InFeaturesProgramsPage {
@@ -15491,6 +15690,8 @@ table InFeaturesSignInsPage {
   search: string (required);
   list: InSigninsPage;
   list_same: bool;
+  vault_holds: [InFeaturesVaultHold];
+  vault_holds_same: bool;
   focus: InSigninsPlace;
   row: InSigninsRow;
   row_same: bool;
@@ -15616,6 +15817,11 @@ table InSigninsNote {
   computer: InSigninsComputerName;
   since: long = null;
   count: uint;
+}
+
+table InFeaturesVaultHold {
+  computer: string (required);
+  words: InApprovalwordsVaultHoldWords (required);
 }
 
 table InSigninsSignInPage {
@@ -15780,6 +15986,8 @@ table CauseOn {
 table InFeaturesSecretsPage {
   list: InSecretsPage;
   list_same: bool;
+  vault_holds: [InFeaturesVaultHold];
+  vault_holds_same: bool;
   search: string (required);
   sheet: InSecretsSheet;
   sheet_same: bool;
@@ -20613,7 +20821,7 @@ table InPackagewordsComputerSays {
   review: InSentencesSentence;
   chosen: InSentencesSentence;
   versions: [InPackagewordsVersionSays];
-  check: [PairOfInSentencesSentenceAndMaybeNamed1627];
+  check: [PairOfInSentencesSentenceAndMaybeNamed1629];
 }
 
 table InPackagewordsVersionSays {
@@ -20624,7 +20832,7 @@ table InPackagewordsVersionSays {
   state: InSentencesSentence (required);
   update: [InSentencesSentence];
   came_by_itself: InSentencesSentence;
-  needed: PairOfInSentencesSentenceAndListNamed1627InOrder;
+  needed: PairOfInSentencesSentenceAndListNamed1629InOrder;
   memory: [InPackagewordsLine];
   github: [InPackagewordsFact];
   users: InPackagewordsUsersSays;
@@ -20773,7 +20981,7 @@ table InPackagewordsPluginSays {
   no_service: InSentencesSentence;
   sign_ins: InPackagewordsFact;
   scopes: InPackagewordsScopesSays;
-  changes: PairOfInSentencesSentenceAndListNamed1943InOrder;
+  changes: PairOfInSentencesSentenceAndListNamed1945InOrder;
   keeps_access: InSentencesSentence;
 }
 
@@ -20800,7 +21008,7 @@ table InPackagewordsScopeSays {
 table InPackagewordsNotesSays {
   title: InSentencesSentence (required);
   by: InSentencesSentence (required);
-  versions: [PairOfInPackagewordsLineAndListNamed1628InOrder];
+  versions: [PairOfInPackagewordsLineAndListNamed1630InOrder];
   missing: InSentencesSentence;
 }
 
@@ -21843,6 +22051,361 @@ table InFeaturesDevicesResult {
   devices_refusal: InFeaturesDevicesRefusal;
 }
 
+table InMailMailContent {
+  row: InMailrulesRow (required);
+  row_words: InMailrulesRowWords (required);
+  page: InMailContent;
+  page_same: bool;
+  words: InMailrulesPageWords;
+  words_same: bool;
+  effect: PairOfU64AndInMailSideEffect;
+}
+
+table InMailrulesRow {
+  is_shown: bool;
+  addresses: ulong = null;
+}
+
+table InMailrulesRowWords {
+  label: InSentencesSentence (required);
+  value: InSentencesSentence;
+}
+
+table InMailContent {
+  variant: InMailContentVariant;
+  list: InMailList;
+  pick: InMailPick;
+  rule: InMailRule;
+  unassign: InMailUnassign;
+}
+
+table InMailList {
+  fonso: InMailrulesFonso (required);
+  reading: InMailrulesReading (required);
+  limit: InMailrulesLimit (required);
+  rows: [InMailAssignedRow];
+  note: InMailrulesNote;
+  full: ulong = null;
+  check_again: InMailButton;
+  try_again: InMailButton;
+  assign: InMailButton (required);
+}
+
+table InMailrulesFonso {
+  id: string (required);
+  name: string (required);
+}
+
+table InMailrulesReading {
+  variant: InMailrulesReadingVariant;
+  at: long;
+}
+
+table InMailrulesLimit {
+  active: bool;
+  revision: string (required);
+  waiting: [InMailrulesWaiting];
+}
+
+table InMailrulesWaiting {
+  computer: InMailrulesComputer (required);
+  for_what: InMailrulesWaitingFor;
+}
+
+table InMailrulesComputer {
+  id: string (required);
+  name: string (required);
+  mark: string;
+  here: bool;
+}
+
+table InMailAssignedRow {
+  assignment: InMailrulesAssignment (required);
+  open: InMailButton (required);
+  actions: [InMailButton];
+}
+
+table InMailrulesAssignment {
+  key: InMailrulesRevision (required);
+  mailbox: InMailrulesMailbox (required);
+  rule: InMailrulesRule (required);
+  last_checked: long = null;
+  checks_less_often: bool;
+  state: InMailrulesStatus;
+}
+
+table InMailrulesRevision {
+  assignment_id: string (required);
+  revision: string (required);
+}
+
+table InMailrulesMailbox {
+  address: string (required);
+  source: InMailrulesSource;
+  computer: InMailrulesComputer (required);
+}
+
+table InMailrulesRule {
+  from: [string];
+  subject: string;
+}
+
+table InMailrulesStatus {
+  variant: InMailrulesStatusVariant;
+  sign_in: InMailrulesSignIn;
+  resumes: long = null;
+  gap: InMailrulesGap;
+  computer: InMailrulesComputer;
+  permission_state: InMailrulesPermissionState = null;
+}
+
+table InMailrulesSignIn {
+  variant: InMailrulesSignInVariant;
+  on: InMailrulesComputer;
+  credential: string;
+}
+
+table InMailrulesGap {
+  id: string (required);
+  span: PairOfI64AndI64;
+}
+
+table InMailButton {
+  key: ulong;
+  press: InMailrulesPress;
+  works: bool;
+  waits: bool;
+  checks: bool;
+}
+
+table InMailrulesNote {
+  variant: InMailrulesNoteVariant;
+  refusal: InMailrulesRefusal;
+  conflict: InMailrulesConflict;
+  why: InMailrulesWhyNot;
+  on: InMailrulesComputer;
+  source: InMailrulesSource;
+  at: long;
+}
+
+table InMailrulesRefusal {
+  variant: InMailrulesRefusalVariant;
+  owner: InMailrulesFonso;
+  number: ulong;
+  computer: InMailrulesComputer;
+}
+
+table InMailrulesWhyNot {
+  variant: InMailrulesWhyNotVariant;
+  computer: InMailrulesComputer;
+  home: InMailrulesComputer;
+  availability: InMailrulesAvailability;
+}
+
+table InMailrulesAvailability {
+  variant: InMailrulesAvailabilityVariant;
+  accounts: [string];
+}
+
+table InMailPick {
+  fonso: InMailrulesFonso (required);
+  query: string (required);
+  rows: [InMailPickRow];
+  has_any: bool;
+  is_reading: bool;
+  is_home_unknown: bool;
+  not_answering: [InMailrulesComputer];
+  mail_closed: [InMailrulesComputer];
+  not_allowed: [InMailrulesComputer];
+  incomplete: [InMailrulesComputer];
+  twice: [InMailrulesTwice];
+  connect: InMailButton (required);
+  add_there: InMailrulesComputer;
+}
+
+table InMailPickRow {
+  key: ulong;
+  mailbox: InMailrulesMailbox (required);
+  account: string;
+  owner: InMailrulesFonso;
+  why_not: InMailrulesWhyNot;
+}
+
+table InMailrulesTwice {
+  computer: InMailrulesComputer (required);
+  name: string;
+  count: ulong;
+}
+
+table InMailRule {
+  fonso: InMailrulesFonso (required);
+  mailbox: InMailrulesMailbox (required);
+  key: InMailrulesRevision;
+  is_new: bool;
+  not_counted: InMailrulesNotCounted;
+  moves_from: InMailrulesFonso;
+  limit: InMailrulesAccessLimit;
+  boxes: ulong = null;
+  assignment: InMailrulesAssignment;
+  confirmation: InMailrulesLimit (required);
+  actions: [InMailButton];
+  edits: bool;
+  from: InMailrulesFromField;
+  subject: InMailrulesSubjectField;
+  missing: [InMailrulesField];
+  rule: InMailrulesRule (required);
+  only_while_open: InMailrulesComputer;
+  also_on: [InMailrulesComputer];
+  is_wider: bool;
+  note: InMailrulesNote;
+  check_again: InMailButton;
+  what_counts: InMailButton (required);
+  main: InMailButton;
+  unassign: InMailButton;
+}
+
+table InMailrulesNotCounted {
+  why: InApprovalstandingNote;
+  computer: InMailrulesComputer (required);
+  device: InApprovalwordsDevice;
+}
+
+table InMailrulesAccessLimit {
+  to: [InMailrulesSource];
+  from_ms: long = null;
+}
+
+table InMailrulesFromField {
+  addresses: [string];
+  typed: string (required);
+  issue: InMailrulesIssue;
+}
+
+table InMailrulesIssue {
+  variant: InMailrulesIssueVariant;
+  invalid: InMailrulesInvalid;
+  refusal: InMailrulesRefusal;
+}
+
+table InMailrulesInvalid {
+  variant: InMailrulesInvalidVariant;
+  number: ulong;
+}
+
+table InMailrulesSubjectField {
+  typed: string (required);
+  issue: InMailrulesIssue;
+}
+
+table InMailUnassign {
+  fonso: InMailrulesFonso (required);
+  mailbox: InMailrulesMailbox (required);
+  hears_later: InMailrulesComputer;
+  not_counted: InMailrulesNotCounted;
+  note: InMailrulesNote;
+  check_again: InMailButton;
+  unassign: InMailButton;
+  cancel: InMailButton (required);
+}
+
+table InMailrulesPageWords {
+  variant: InMailrulesPageWordsVariant;
+  list_words: InMailrulesListWords;
+  pick_words: InMailrulesPickWords;
+  rule_words: InMailrulesRuleWords;
+  unassign_words: InMailrulesUnassignWords;
+}
+
+table InMailrulesListWords {
+  title: InSentencesSentence (required);
+  told: InSentencesSentence;
+  limit: InSentencesSentence;
+  reading: InSentencesSentence;
+  note: InSentencesSentence;
+  full: InSentencesSentence;
+  rows: [InMailrulesAssignedWords];
+  empty: InSentencesSentence;
+  check_again: InSentencesSentence;
+  try_again: InSentencesSentence;
+  assign: InSentencesSentence (required);
+}
+
+table InMailrulesAssignedWords {
+  address: InSentencesSentence (required);
+  lines: [InMailrulesLine];
+  actions: [InSentencesSentence];
+}
+
+table InMailrulesLine {
+  text: InSentencesSentence (required);
+  tone: InMailrulesTone;
+}
+
+table InMailrulesPickWords {
+  title: InSentencesSentence (required);
+  search: InSentencesSentence (required);
+  rows: [InMailrulesPickRowWords];
+  no_match: InSentencesSentence;
+  below: [InSentencesSentence];
+  connect: InSentencesSentence (required);
+  add_there: InSentencesSentence;
+}
+
+table InMailrulesPickRowWords {
+  address: InSentencesSentence (required);
+  line: InSentencesSentence;
+}
+
+table InMailrulesRuleWords {
+  title: InSentencesSentence (required);
+  address: InSentencesSentence (required);
+  not_counted: InApprovalwordsHeading;
+  status: [InMailrulesLine];
+  actions: [InSentencesSentence];
+  moves_from: InSentencesSentence;
+  limit: PairOfInSentencesSentenceAndInSentencesSentence;
+  receiving: InSentencesSentence (required);
+  what_counts: InSentencesSentence (required);
+  from: InMailrulesFieldWords;
+  add_address: InSentencesSentence (required);
+  remove_addresses: [InSentencesSentence];
+  subject: InMailrulesFieldWords;
+  add_rule: InSentencesSentence;
+  missing: [InSentencesSentence];
+  means: InSentencesSentence (required);
+  below: [InSentencesSentence];
+  note: InSentencesSentence;
+  check_again: InSentencesSentence;
+  main: InSentencesSentence;
+  verify: InSentencesSentence;
+  unassign: InSentencesSentence;
+}
+
+table InMailrulesFieldWords {
+  label: InSentencesSentence (required);
+  issue: InSentencesSentence;
+  remove: InSentencesSentence (required);
+}
+
+table InMailrulesUnassignWords {
+  title: InSentencesSentence (required);
+  texts: [InSentencesSentence];
+  not_counted: InApprovalwordsHeading;
+  note: InSentencesSentence;
+  check_again: InSentencesSentence;
+  unassign: InSentencesSentence;
+  cancel: InSentencesSentence (required);
+}
+
+table InMailSideEffect {
+  variant: InMailSideEffectVariant;
+  paragraphs: [InSentencesSentence];
+  address: string;
+  url: string;
+  computer: string;
+  credential: string;
+}
+
 table InFeaturesOpen {
   variant: InFeaturesOpenVariant;
   open_programs: InFeaturesOpenPrograms;
@@ -21875,6 +22438,7 @@ table InFeaturesOpen {
   open_worker: InFeaturesOpenWorker;
   open_restore: InFeaturesOpenRestore;
   open_computer_devices: InFeaturesOpenComputerDevices;
+  open_mail: InFeaturesOpenMail;
 }
 
 table InFeaturesOpenPrograms {
@@ -22034,6 +22598,11 @@ table InFeaturesOpenRestore {
 
 table InFeaturesOpenComputerDevices {
   computer: string (required);
+}
+
+table InFeaturesOpenMail {
+  fonso: string (required);
+  place: InFeaturesMailPlace;
 }
 
 table AlertSays {
@@ -22788,6 +23357,7 @@ table InFeaturesInput {
   on_worker: InFeaturesOnWorker;
   on_restore: InFeaturesOnRestore;
   on_computer_devices: InFeaturesOnComputerDevices;
+  on_mail: InMailOnMail;
 }
 
 table InFeaturesOnPrograms {
@@ -22820,6 +23390,7 @@ table InFeaturesOnBudgets {
 
 table InFeaturesOnSignIns {
   variant: InFeaturesOnSignInsVariant;
+  computer: string;
   text: string;
   sign_ins_at: InFeaturesSignInsAt;
   seen: InSigninsSeen;
@@ -22834,13 +23405,13 @@ table InFeaturesOnSignIns {
 
 table InFeaturesOnSecrets {
   variant: InFeaturesOnSecretsVariant;
+  computer: string;
   text: string;
   number: ulong;
   row: InSecretsRowKey;
   report: InSecretsReportKey;
   card: InSecretsCardKey;
   key: InSecretsElsewhereKey;
-  computer: string;
   sheet: ulong;
   seen_edit: InSecretsSeenEdit;
   on_edit: InSecretsOnEdit;
@@ -23129,6 +23700,16 @@ table InFeaturesOnComputerDevices {
   visible: bool;
 }
 
+table InMailOnMail {
+  variant: InMailOnMailVariant;
+  key: ulong;
+  text: string;
+  touches: bool;
+  field: InMailrulesField;
+  address: string;
+  number: ulong;
+}
+
 table Answer {
   variant: AnswerVariant;
   key: [ubyte];
@@ -23332,7 +23913,7 @@ table PairOfInPackagewordsLineAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInPackagewordsLineAndListNamed1628InOrder {
+table PairOfInPackagewordsLineAndListNamed1630InOrder {
   first: InPackagewordsLine (required);
   second: [InInstallProse];
 }
@@ -23347,12 +23928,12 @@ table PairOfInSentencesSentenceAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInSentencesSentenceAndListNamed1627InOrder {
+table PairOfInSentencesSentenceAndListNamed1629InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsLine];
 }
 
-table PairOfInSentencesSentenceAndListNamed1943InOrder {
+table PairOfInSentencesSentenceAndListNamed1945InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsChangeSays];
 }
@@ -23362,7 +23943,7 @@ table PairOfInSentencesSentenceAndMaybeNamed14 {
   second: InSentencesSentence;
 }
 
-table PairOfInSentencesSentenceAndMaybeNamed1627 {
+table PairOfInSentencesSentenceAndMaybeNamed1629 {
   first: InSentencesSentence (required);
   second: InPackagewordsLine;
 }
@@ -23435,6 +24016,11 @@ table PairOfU32AndU32 {
 table PairOfU64AndInDevicesPage {
   first: ulong;
   second: InDevicesPage (required);
+}
+
+table PairOfU64AndInMailSideEffect {
+  first: ulong;
+  second: InMailSideEffect (required);
 }
 
 table PairOfU64AndMaybeWholeu64 {

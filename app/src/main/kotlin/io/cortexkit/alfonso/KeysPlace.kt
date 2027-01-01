@@ -2,7 +2,10 @@ package io.cortexkit.alfonso
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.OnRemoval
@@ -16,11 +19,15 @@ import io.cortexkit.alfonso.keys.ToKeys
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
 import io.cortexkit.alfonso.navigation.ProgramPlace
+import io.cortexkit.alfonso.ui.Said
+import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.words.R
 
 /** The sign-ins, the keys and the secrets. */
 @Composable
 internal fun KeysPlace(page: Destination.SignIns, core: Core, navigator: Navigator, open: OpenPages, says: AndroidSays, facts: AppFacts?, isTop: Boolean) {
     val activity = LocalActivity.current
+    var isCopied by remember { mutableStateOf(false) }
     AtFeature(core, open, signInsOf(page), core.pages.signIns) { its, does ->
         AtFeature(core, open, secrets, core.pages.secrets) { theirs, doesSecrets ->
             AtFeature(core, open, programsOfSignIns, core.pages.programs) { state, _ ->
@@ -38,6 +45,7 @@ internal fun KeysPlace(page: Destination.SignIns, core: Core, navigator: Navigat
                         ToKeys.Back -> navigator.back()
                         is ToKeys.List -> navigator.turnsInto(page.copy(isSecrets = to.isSecrets, hasLooked = page.hasLooked || to.isSecrets))
                         is ToKeys.Web -> (activity?.application as? AlfonsoApplication)?.let { it.exchange.follow(it, to.address) }
+                        is ToKeys.Copy -> isCopied = activity?.copies(to.text) == true
                         // To all of them: the core opens a single flow only from its list, and a secret names nothing but the flow's id.
                         is ToKeys.Flow -> navigator.open(Destination.Flows(allFlows))
                         ToKeys.Connections -> navigator.open(Destination.Connections(ConnectionsAt.List))
@@ -48,4 +56,5 @@ internal fun KeysPlace(page: Destination.SignIns, core: Core, navigator: Navigat
             }
         }
     }
+    if (isCopied) Said(say(R.string.copied)) { isCopied = false }
 }

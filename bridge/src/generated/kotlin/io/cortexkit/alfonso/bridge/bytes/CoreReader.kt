@@ -228,6 +228,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalOpenedText as FlatInApprovalOp
 import io.cortexkit.alfonso.bridge.flat.InApprovalPage as FlatInApprovalPage
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsCheckWords as FlatInApprovalwordsCheckWords
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsShown as FlatInApprovalwordsShown
+import io.cortexkit.alfonso.bridge.flat.InApprovalwordsVaultHoldWords as FlatInApprovalwordsVaultHoldWords
 import io.cortexkit.alfonso.bridge.flat.InCallCameraPage as FlatInCallCameraPage
 import io.cortexkit.alfonso.bridge.flat.InCallSaid as FlatInCallSaid
 import io.cortexkit.alfonso.bridge.flat.InCallState as FlatInCallState
@@ -538,6 +539,7 @@ internal class CoreReader(private val all: DownReader) {
     private val contentApprovalFace = FlatFace()
     private val contentApprovalOpened = FlatApprovalKey()
     private val contentApprovalText = FlatInApprovalOpenedText()
+    private val contentApprovalVaultHold = FlatInApprovalwordsVaultHoldWords()
     private val contentApprovalWords = FlatInApprovalwordsShown()
     private val contentBellBellFacts = FlatBellFacts()
     private val contentBellBellRows = FlatNeedsRowRows()
@@ -1038,6 +1040,7 @@ internal class CoreReader(private val all: DownReader) {
             opened = all.merge.approvalKey(from.opened(contentApprovalOpened)),
             page = all.approval.inApprovalPage(from.approvalPage(contentApprovalApprovalPage)),
             words = all.approvalwords.inApprovalwordsShown(from.words(contentApprovalWords)),
+            vaultHold = from.vaultHold(contentApprovalVaultHold)?.let { all.approvalwords.inApprovalwordsVaultHoldWords(it) },
             face = all.views.face(from.face(contentApprovalFace)),
             text = from.text(contentApprovalText)?.let { all.approval.inApprovalOpenedText(it) },
             computerRefusesPhone = from.computerRefusesPhone(),
@@ -1088,6 +1091,7 @@ internal class CoreReader(private val all: DownReader) {
         stage = stage(from.stage(appFactsStage)),
         computers = list(from.computersLength()) { pairedRow(from.computers(appFactsComputers, it)) },
         lacks = list(from.lacksLength()) { lacks(from.lacks(appFactsLacks, it)) },
+        hasVaultHold = from.hasVaultHold(),
         storageFull = from.storageFull(),
         lost = if (from.hasLost()) all.store.reason(from.lost()) else null,
         joining = from.joining(appFactsJoining)?.let { all.join.inJoinPage(it) },

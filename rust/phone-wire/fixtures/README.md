@@ -46,6 +46,7 @@ Only the files that the tests of this crate read are here.
 | `cingulate-presence-v1` | cingulate, `presence-v2` | none told, Cingulate 0.15.0 | see its `SHA256SUMS` | `presence.report` |
 | `android-approval-key-v1` | callosum | the folder's name | see its `SHA256SUMS` | `callosum.consent_key_status`, `callosum.consent_key_register` |
 | `android-proof-v1.1` | callosum | `android-proof-vectors-v1.1` | `7c9d10f716717bffd964b4e40bd498e4d44b3dd6` | `callosum.own_proof_read` |
+| `android-proof-v1.2` | callosum | none yet, recorded as `android-proof-v1.2-pretag` | see its `SHA256SUMS` | `callosum.own_proof_read` with `vault_held` |
 | `restore-status-v1` | Connected Devices | none | see its `SHA256SUMS` | paired-phone restore reads, ticks and catalog |
 | `restore-run-v1` | CortexKit service (`subconscious`) | none | `1873219f3e96731a524d5b4258d8f1ee584891e0` | undoing status and a watch's snapshots |
 | `restore-run-v1-before-0.25.56` | CortexKit service (`subconscious`) | none | earlier Android copy | undoing status that still carries a cause on the run |

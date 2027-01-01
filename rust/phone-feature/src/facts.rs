@@ -15,6 +15,7 @@ use phone_views::{
 };
 use phone_wire::FleetRow;
 use phone_wire::parts::{PARTS, Part};
+use phone_wire::services::CLAUSTRUM;
 
 use crate::events::{PageNumber, Session};
 use crate::hires::OpenHire;
@@ -251,6 +252,8 @@ pub struct Computer {
     pub reach: Reach,
     /// What it offers this phone.
     pub offers: Offers,
+    /// Its latest answer says the phone needs permission to use this vault, and it offers no vault operations yet.
+    pub vault_held: bool,
     /// What the services announced beyond the operations they offer this phone.
     pub extras: phone_wire::services::Extras,
     /// In this session it announces that a phone may review what it asks the person for. `false` without a session.
@@ -428,6 +431,7 @@ pub struct StandIn {
 pub struct Offers {
     known: Arc<BTreeSet<(&'static str, &'static str)>>,
     is_settled: bool,
+    has_vault_operation: bool,
 }
 
 /// Whether a computer offers something.
@@ -448,10 +452,19 @@ impl Offers {
         known: impl IntoIterator<Item = (&'static str, &'static str)>,
         is_settled: bool,
     ) -> Self {
+        let known: BTreeSet<_> = known.into_iter().collect();
+        let has_vault_operation = known.iter().any(|(service, _)| *service == CLAUSTRUM);
         Self {
-            known: Arc::new(known.into_iter().collect()),
+            known: Arc::new(known),
             is_settled,
+            has_vault_operation,
         }
+    }
+
+    /// The full catalog can offer vault operations that this app doesn't know how to call yet.
+    pub fn with_vault_operation(mut self, is_offered: bool) -> Self {
+        self.has_vault_operation |= is_offered;
+        self
     }
 
     /// Whether it offers this operation of this service, in the kind in which this app calls it.
@@ -462,6 +475,16 @@ impl Offers {
             false if self.is_settled => Offer::No,
             false => Offer::NotKnownYet,
         }
+    }
+
+    /// Whether at least one operation of the vault is offered to the phone.
+    pub fn has_vault_operation(&self) -> bool {
+        self.has_vault_operation
+    }
+
+    /// Settling a catalog doesn't itself change what a computer offered.
+    pub fn same_operations(&self, other: &Self) -> bool {
+        self.known == other.known && self.has_vault_operation == other.has_vault_operation
     }
 
     /// The computer has said everything. What isn't in the list it doesn't offer.

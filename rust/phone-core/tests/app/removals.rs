@@ -89,6 +89,7 @@ pub struct Removals {
     pub offer: DeviceRecordOffer,
     /// A removal takes all entries of a computer.
     pub is_whole: bool,
+    pub last_approver: bool,
     /// Those that are in the account, each with the number of its enrollment.
     pub listed: BTreeMap<At, u32>,
     /// More entries: apps that take no phones.
@@ -122,6 +123,7 @@ impl Default for Removals {
             is_on: false,
             offer: DeviceRecordOffer::Advertised,
             is_whole: true,
+            last_approver: false,
             listed: BTreeMap::new(),
             apps: Vec::new(),
             challenges: VecDeque::new(),
@@ -308,7 +310,6 @@ impl World {
                 let library = self.net.library().expect("there is a driver");
                 let id = library.own_account().expect("it can be read");
                 assert_eq!(id.as_deref(), Some(account.id.0.as_str()));
-                assert!(library.approval_key().expect("it can be read").is_some());
                 self.removals.driver_is_gone();
                 self.removals.driver.started = Some((registration, account));
                 self.tells_the_registry();
@@ -381,6 +382,16 @@ impl World {
                     Some(Challenge::NoAnswer) => PrepareResult::Unreachable,
                     Some(Challenge::Refused(why)) => PrepareResult::Refused(why),
                     Some(Challenge::IsWithdrawn) => PrepareResult::ServiceWithdrawn,
+                    None if self
+                        .net
+                        .library()
+                        .unwrap()
+                        .approval_key()
+                        .unwrap()
+                        .is_none() =>
+                    {
+                        PrepareResult::Refused(Refusal::NoKey)
+                    }
                     None if !self.removals.is_listed(&target) => {
                         PrepareResult::Refused(Refusal::Gone)
                     }
@@ -396,7 +407,7 @@ impl World {
                                 prepared: handle.number(),
                                 whole: self.removals.is_whole,
                                 entries,
-                                last_approver: false,
+                                last_approver: self.removals.last_approver,
                             }),
                         })
                     }

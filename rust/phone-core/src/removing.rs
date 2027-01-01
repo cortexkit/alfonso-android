@@ -10,9 +10,11 @@
 //! | [`Effect`] | Goes to |
 //! |---|---|
 //! | `Driver` | the driver, as [`Order::Removing`]. `ClosePrompt` also closes Android's prompt |
+//! | `MakeKey`, `CancelMakeKey` | the shared setup for this phone's approval key |
 //! | `CheckLoss`, `CheckCleanup` | the storage, for what would be lost now |
 //! | `Cleanup` | the storage: the pairing goes in one step, if it's still the one that the person has read about. **The computer hears nothing of it:** somebody else has it |
 //! | `ChecklistScope`, `VaultCheck`, `VaultNames` | the vault that stays, in one session of one pairing, see `vault` |
+//! | `RegisterVaultKeys` | the signers that already tell the vault this phone's keys |
 //! | `ReadChecklist`, `SaveChecklist` | the storage, in this order |
 //! | `CloseAndRefresh` | the driver, for the account's list. The sheet is closed already |
 //! | `ServiceWithdrawn` | nobody. The sheet and all offers are gone |
@@ -51,10 +53,12 @@ use phone_devices::account_removal::{
 use phone_devices::checklist::{
     CloseSaved, EditSaved, OpenSaved, ReadReply, ReadState, SaveResult, SaveState, SaveTicket,
 };
-use phone_devices::{Key, PhoneRegistration, Private, PromptFor, RosterDevice, SignerError};
+use phone_devices::{
+    CallId, Key, PhoneRegistration, Private, PromptFor, RosterDevice, SignerError,
+};
 use phone_store::{Error, ExactPairing, LossMark};
 use phone_views::ComputerKey;
-use remove_computer::{Offer, offer};
+use remove_computer::{Keyed, Offer, offer};
 use sentences::Language;
 
 use crate::clock::Time;
@@ -97,6 +101,7 @@ pub(crate) struct Removing {
     /// What the driver works with.
     started: Option<(AccountLifetime, RegistrationRevision)>,
     key: Option<ApprovalKey>,
+    making_key: Option<MakingKey>,
     is_front: bool,
     last_registry: u64,
     /// The account's list has come since the sign-in.
@@ -135,6 +140,13 @@ struct OpenedSheet {
     target: ReviewedTarget,
     /// The account's service has promised that nothing of the computer stays.
     is_whole: bool,
+}
+
+struct MakingKey {
+    correlation: Correlation,
+    end: Option<Keyed>,
+    /// Keep Android's setup prompt marked as covering the app until it comes back to the front.
+    returning_from: Option<CallId>,
 }
 
 /// The state of a pairing at one moment.
@@ -214,6 +226,7 @@ impl Removing {
             to_keep: VecDeque::new(),
             started: None,
             key: None,
+            making_key: None,
             is_front: false,
             last_registry: 0,
             has_list: false,
@@ -243,7 +256,7 @@ impl Removing {
 
     /// The registration that stands on the storage now, or none.
     fn has_registration(&mut self, registration: Option<PhoneRegistration>) {
-        if registration.is_some() && registration != self.registration {
+        if registration != self.registration {
             self.revision += 1;
         }
         self.registration = registration;
@@ -258,11 +271,15 @@ impl Removing {
         let registration = self.to_keep.pop_front();
         if is_kept {
             self.has_registration(registration);
+        } else if let Some(key) = &mut self.making_key
+            && key.end == Some(Keyed::Made)
+        {
+            key.end = Some(Keyed::Unreached);
         }
     }
 
     pub fn registration_is_gone(&mut self) {
-        self.registration = None;
+        self.has_registration(None);
     }
 
     /// What the storage has said about this phone at the start of a sign-in.
@@ -372,6 +389,10 @@ impl Work {
         while let Some(event) = self.removing.events.pop_front() {
             let needs_the_list = is_about_what_was_read(&event);
             let is_the_end = matches!(event, Event::AccountChanged(_));
+            let opening = match &event {
+                Event::Open(open) => Some((open.sheet, open.local.target.clone())),
+                _ => None,
+            };
             let effects = self.removing.rules.apply(Input {
                 now: elapsed(now),
                 event,
@@ -382,11 +403,18 @@ impl Work {
                 refreshes |= matches!(effect, Effect::CloseAndRefresh(_));
                 self.does_for_removal(effect, now);
             }
-            if self.removing.sheet.is_none() {
-                continue;
-            }
             self.removing.page = self.removing.rules.page();
-            if self.removing.page.is_none() {
+            if self.removing.sheet.is_none()
+                && let Some((sheet, target)) = opening
+                && self
+                    .removing
+                    .page
+                    .as_ref()
+                    .is_some_and(|page| page.actions.sheet == sheet)
+            {
+                self.has_another_sheet(sheet, target, now);
+            }
+            if self.removing.sheet.is_some() && self.removing.page.is_none() {
                 self.sheet_is_over();
                 refreshes |= needs_the_list && !is_the_end;
             }
@@ -414,8 +442,38 @@ impl Work {
     fn does_for_removal(&mut self, effect: Effect, now: Time) {
         match effect {
             Effect::Driver(request) => self.hands_to_the_driver(request, now),
+            Effect::MakeKey {
+                correlation,
+                refused_registration,
+            } => {
+                self.removing.making_key = Some(MakingKey {
+                    correlation,
+                    end: None,
+                    returning_from: None,
+                });
+                let register_again = !self.is_setting_up()
+                    && (self.removing.registration.is_none()
+                        || refused_registration
+                            == Some(RegistrationRevision(self.removing.revision)));
+                self.tell_devices(
+                    phone_devices::Event::SetUpForRemoval(correlation, register_again),
+                    now,
+                );
+            }
+            Effect::CancelMakeKey(correlation) => {
+                if let Some(key) = self
+                    .removing
+                    .making_key
+                    .take_if(|key| key.correlation == correlation)
+                    && let Some(call) = key.returning_from
+                {
+                    self.devices.is_free_of(Standing::Call(call));
+                }
+                self.tell_devices(phone_devices::Event::LeaveRemovalSetup(correlation), now);
+            }
             Effect::ChecklistScope(scope) => self.looks_for_the_vault(scope, now),
             Effect::VaultCheck(check) => self.asks_what_it_had(check, now),
+            Effect::RegisterVaultKeys(home) => self.retells_the_vault_our_keys(&home, now),
             Effect::VaultNames(names) => self.asks_for_the_names(names, now),
             Effect::ReadChecklist(request) => self.job(Job::ReadChecklists(request)),
             Effect::SaveChecklist(request) => self.job(Job::SaveChecklists(request)),
@@ -600,6 +658,35 @@ impl Work {
     }
 
     // The signature
+
+    pub(crate) fn waits_for_setup_return(
+        &mut self,
+        correlation: Correlation,
+        call: CallId,
+    ) -> bool {
+        if let Some(making) = self
+            .removing
+            .making_key
+            .as_mut()
+            .filter(|key| key.correlation == correlation)
+        {
+            making.returning_from = Some(call);
+            true
+        } else {
+            false
+        }
+    }
+
+    pub(crate) fn removal_keyed(&mut self, correlation: Correlation, end: Keyed) {
+        if let Some(key) = self
+            .removing
+            .making_key
+            .as_mut()
+            .filter(|key| key.correlation == correlation)
+        {
+            key.end = Some(end);
+        }
+    }
 
     fn removal_is_to_be_signed(
         &mut self,
@@ -1043,6 +1130,15 @@ impl Work {
         }
         self.removal_follows_the_account(now);
         self.removal_follows_the_key(now);
+        if (self.is_in_front() || !self.counts_as_front())
+            && let Some(call) = self
+                .removing
+                .making_key
+                .as_mut()
+                .and_then(|key| key.returning_from.take())
+        {
+            self.devices.is_free_of(Standing::Call(call));
+        }
         let is_front = self.counts_as_front() || self.devices.is_asking();
         if self.removing.is_front != is_front {
             self.removing.is_front = is_front;
@@ -1057,6 +1153,7 @@ impl Work {
             // It couldn't be closed when the person began to sign out.
             self.removal_gives_way(now);
         }
+        self.removal_follows_setup(now);
         self.looks_for_new_losses(now);
         self.look_at_the_vault(now);
         self.shows_the_removal();
@@ -1097,7 +1194,7 @@ impl Work {
         };
         let registration = RegistrationRevision(self.removing.revision);
         let is_registered = self.removing.registration.is_some();
-        if is_registered && self.has_driver() {
+        if self.has_driver() {
             let start = (account.lifetime, registration);
             if self.removing.started != Some(start) {
                 self.removing.started = Some(start);
@@ -1107,22 +1204,18 @@ impl Work {
                     account,
                 });
             }
-        } else if !is_registered && self.removing.started.take().is_some() {
-            self.removing_order(RemovingOrder::End);
-        }
-        if !is_registered && self.removing.key.is_none() {
-            // There has never been one.
-            return;
+        } else {
+            self.removing.started = None;
         }
         let status = match self.devices.key_stands() {
-            _ if !is_registered => KeyStatus::ReplacedOrGone,
+            Key::NotLooked => KeyStatus::NotLooked,
             // Another one is just being written.
-            _ if self.is_setting_up() => KeyStatus::TemporarilyUnavailable,
+            Key::Ready if self.registrations_to_keep != 0 => KeyStatus::TemporarilyUnavailable,
+            Key::Elsewhere => KeyStatus::ReplacedOrGone,
+            _ if !is_registered => KeyStatus::Missing,
             Key::Ready => KeyStatus::Usable,
-            Key::ToSetUp | Key::Elsewhere => KeyStatus::ReplacedOrGone,
-            Key::NotLooked | Key::NoScreenLock | Key::NoFinger | Key::NoSensor => {
-                KeyStatus::TemporarilyUnavailable
-            }
+            Key::ToSetUp => KeyStatus::ReplacedOrGone,
+            Key::NoScreenLock | Key::NoFinger | Key::NoSensor => KeyStatus::TemporarilyUnavailable,
         };
         let key = ApprovalKey {
             account: account.lifetime,
@@ -1133,6 +1226,19 @@ impl Work {
             self.removing.key = Some(key);
             self.tell_removal(Event::ApprovalKey(key), now);
         }
+    }
+
+    fn removal_follows_setup(&mut self, now: Time) {
+        let Some(key) = &self.removing.making_key else {
+            return;
+        };
+        let Some(end) = key.end else { return };
+        if key.returning_from.is_some() || (end == Keyed::Made && self.registrations_to_keep != 0) {
+            return;
+        }
+        let correlation = key.correlation;
+        self.removing.making_key = None;
+        self.tell_removal(Event::KeyMade(correlation, end), now);
     }
 
     /// The person is back, and the storage may have room again.

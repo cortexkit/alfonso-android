@@ -62,9 +62,15 @@ struct ActiveSheet {
     target_current: bool,
     enrollment_replaced: bool,
     last_operation: u64,
+    needs_key: bool,
+    refused_registration: Option<RegistrationRevision>,
+    pending_key: Option<PendingPrepare>,
+    /// Local facts shown before the key was requested. Changed facts need a new press.
+    key_consent: Option<LocalFacts>,
     pending_prepare: Option<PendingPrepare>,
     prepared: Option<HeldHandle>,
     checklist: Option<ChecklistExchange>,
+    vault_key_registration_requested: bool,
     confirmed_checklist: Option<Correlation>,
     question_since: ElapsedMillis,
     last_read: u64,
@@ -85,6 +91,8 @@ struct PendingLoss {
     read: LocalRead,
     revision: ActionRevision,
     number: u64,
+    /// The rules already accepted the press when asking the account after registering a key.
+    auto_confirm: Option<u64>,
 }
 
 struct PendingDecision {
@@ -138,7 +146,7 @@ impl AccountRemoval {
     }
 
     /// The rows for which a removal question could be opened now, in registry order: none while anything is missing for it, such as a
-    /// current reading, the service's offer or the phone's key. An open sheet changes nothing here, although no second one opens.
+    /// current reading or the service's offer. An open sheet changes nothing here, although no second one opens.
     pub fn offers(&self) -> Vec<&RosterDevice> {
         let roster = self.roster.as_ref().filter(|_| self.eligible());
         roster

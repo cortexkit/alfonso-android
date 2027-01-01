@@ -48,6 +48,7 @@ import io.cortexkit.alfonso.bridge.approvalwords.SpendsFor as SpendsForOfApprova
 import io.cortexkit.alfonso.bridge.approvalwords.StartWords as StartWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.TextWords as TextWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.TicksWords as TicksWordsOfApprovalwords
+import io.cortexkit.alfonso.bridge.approvalwords.VaultHoldWords as VaultHoldWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.approvalwords.VaultWords as VaultWordsOfApprovalwords
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsAskAgainWords as FlatInApprovalwordsAskAgainWords
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsAuthorWords as FlatInApprovalwordsAuthorWords
@@ -99,6 +100,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalwordsSpendsFor as FlatInApprov
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsStartWords as FlatInApprovalwordsStartWords
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsTextWords as FlatInApprovalwordsTextWords
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsTicksWords as FlatInApprovalwordsTicksWords
+import io.cortexkit.alfonso.bridge.flat.InApprovalwordsVaultHoldWords as FlatInApprovalwordsVaultHoldWords
 import io.cortexkit.alfonso.bridge.flat.InApprovalwordsVaultWords as FlatInApprovalwordsVaultWords
 import io.cortexkit.alfonso.bridge.flat.PairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue as FlatPairOfInApprovalwordsSettingValueAndInApprovalwordsSettingValue
 import io.cortexkit.alfonso.bridge.flat.PairOfInSentencesSentenceAndInSentencesSentence as FlatPairOfInSentencesSentenceAndInSentencesSentence
@@ -850,6 +852,15 @@ internal class ApprovalwordsDownWriter(private val all: DownWriter, to: FlatBuff
         FlatInApprovalwordsNoteWords.addNote(to, note)
         FlatInApprovalwordsNoteWords.addOpenComputer(to, openComputer)
         return FlatInApprovalwordsNoteWords.endInApprovalwordsNoteWords(to)
+    }
+
+    fun inApprovalwordsVaultHoldWords(from: VaultHoldWordsOfApprovalwords): Int {
+        val text = all.sentences.inSentencesSentence(from.text)
+        val command = text(from.command)
+        FlatInApprovalwordsVaultHoldWords.startInApprovalwordsVaultHoldWords(to)
+        FlatInApprovalwordsVaultHoldWords.addText(to, text)
+        FlatInApprovalwordsVaultHoldWords.addCommand(to, command)
+        return FlatInApprovalwordsVaultHoldWords.endInApprovalwordsVaultHoldWords(to)
     }
 
     fun inApprovalwordsAskAgainWords(from: AskAgainWordsOfApprovalwords): Int {

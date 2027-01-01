@@ -20,12 +20,12 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
 @SuppressWarnings("unused")
-public final class PairOfInPackagewordsLineAndListNamed1628InOrder extends Table {
+public final class PairOfInPackagewordsLineAndListNamed1630InOrder extends Table {
   public static void ValidateVersion() { Constants.FLATBUFFERS_25_2_10(); }
-  public static PairOfInPackagewordsLineAndListNamed1628InOrder getRootAsPairOfInPackagewordsLineAndListNamed1628InOrder(ByteBuffer _bb) { return getRootAsPairOfInPackagewordsLineAndListNamed1628InOrder(_bb, new PairOfInPackagewordsLineAndListNamed1628InOrder()); }
-  public static PairOfInPackagewordsLineAndListNamed1628InOrder getRootAsPairOfInPackagewordsLineAndListNamed1628InOrder(ByteBuffer _bb, PairOfInPackagewordsLineAndListNamed1628InOrder obj) { _bb.order(ByteOrder.LITTLE_ENDIAN); return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb)); }
+  public static PairOfInPackagewordsLineAndListNamed1630InOrder getRootAsPairOfInPackagewordsLineAndListNamed1630InOrder(ByteBuffer _bb) { return getRootAsPairOfInPackagewordsLineAndListNamed1630InOrder(_bb, new PairOfInPackagewordsLineAndListNamed1630InOrder()); }
+  public static PairOfInPackagewordsLineAndListNamed1630InOrder getRootAsPairOfInPackagewordsLineAndListNamed1630InOrder(ByteBuffer _bb, PairOfInPackagewordsLineAndListNamed1630InOrder obj) { _bb.order(ByteOrder.LITTLE_ENDIAN); return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb)); }
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
-  public PairOfInPackagewordsLineAndListNamed1628InOrder __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
+  public PairOfInPackagewordsLineAndListNamed1630InOrder __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public io.cortexkit.alfonso.bridge.flat.InPackagewordsLine first() { return first(new io.cortexkit.alfonso.bridge.flat.InPackagewordsLine()); }
   public io.cortexkit.alfonso.bridge.flat.InPackagewordsLine first(io.cortexkit.alfonso.bridge.flat.InPackagewordsLine obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
@@ -35,21 +35,21 @@ public final class PairOfInPackagewordsLineAndListNamed1628InOrder extends Table
   public io.cortexkit.alfonso.bridge.flat.InInstallProse.Vector secondVector() { return secondVector(new io.cortexkit.alfonso.bridge.flat.InInstallProse.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InInstallProse.Vector secondVector(io.cortexkit.alfonso.bridge.flat.InInstallProse.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
-  public static int createPairOfInPackagewordsLineAndListNamed1628InOrder(FlatBufferBuilder builder,
+  public static int createPairOfInPackagewordsLineAndListNamed1630InOrder(FlatBufferBuilder builder,
       int firstOffset,
       int secondOffset) {
     builder.startTable(2);
-    PairOfInPackagewordsLineAndListNamed1628InOrder.addSecond(builder, secondOffset);
-    PairOfInPackagewordsLineAndListNamed1628InOrder.addFirst(builder, firstOffset);
-    return PairOfInPackagewordsLineAndListNamed1628InOrder.endPairOfInPackagewordsLineAndListNamed1628InOrder(builder);
+    PairOfInPackagewordsLineAndListNamed1630InOrder.addSecond(builder, secondOffset);
+    PairOfInPackagewordsLineAndListNamed1630InOrder.addFirst(builder, firstOffset);
+    return PairOfInPackagewordsLineAndListNamed1630InOrder.endPairOfInPackagewordsLineAndListNamed1630InOrder(builder);
   }
 
-  public static void startPairOfInPackagewordsLineAndListNamed1628InOrder(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startPairOfInPackagewordsLineAndListNamed1630InOrder(FlatBufferBuilder builder) { builder.startTable(2); }
   public static void addFirst(FlatBufferBuilder builder, int firstOffset) { builder.addOffset(0, firstOffset, 0); }
   public static void addSecond(FlatBufferBuilder builder, int secondOffset) { builder.addOffset(1, secondOffset, 0); }
   public static int createSecondVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSecondVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static int endPairOfInPackagewordsLineAndListNamed1628InOrder(FlatBufferBuilder builder) {
+  public static int endPairOfInPackagewordsLineAndListNamed1630InOrder(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // first
     return o;
@@ -58,8 +58,8 @@ public final class PairOfInPackagewordsLineAndListNamed1628InOrder extends Table
   public static final class Vector extends BaseVector {
     public Vector __assign(int _vector, int _element_size, ByteBuffer _bb) { __reset(_vector, _element_size, _bb); return this; }
 
-    public PairOfInPackagewordsLineAndListNamed1628InOrder get(int j) { return get(new PairOfInPackagewordsLineAndListNamed1628InOrder(), j); }
-    public PairOfInPackagewordsLineAndListNamed1628InOrder get(PairOfInPackagewordsLineAndListNamed1628InOrder obj, int j) {  return obj.__assign(__indirect(__element(j), bb), bb); }
+    public PairOfInPackagewordsLineAndListNamed1630InOrder get(int j) { return get(new PairOfInPackagewordsLineAndListNamed1630InOrder(), j); }
+    public PairOfInPackagewordsLineAndListNamed1630InOrder get(PairOfInPackagewordsLineAndListNamed1630InOrder obj, int j) {  return obj.__assign(__indirect(__element(j), bb), bb); }
   }
 }
 

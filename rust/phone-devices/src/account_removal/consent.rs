@@ -53,12 +53,20 @@ impl ActiveSheet {
     }
 
     pub(super) fn question_expired(&self, now: ElapsedMillis) -> bool {
-        now.0 >= self.question_since.0.saturating_add(QUESTION_HOLD_MS)
+        now.0 >= self.question_deadline()
+    }
+
+    pub(super) fn question_deadline(&self) -> i64 {
+        self.question_since.0.saturating_add(QUESTION_HOLD_MS)
     }
 
     pub(super) fn expire_question(&mut self, now: ElapsedMillis) -> Option<Effect> {
         if self.pending_decision.is_some()
             || self.post_handoff_result
+            || self
+                .loss_check
+                .as_ref()
+                .is_some_and(|check| check.auto_confirm.is_some())
             || !self.question_expired(now)
         {
             return None;
@@ -153,17 +161,11 @@ impl ActiveSheet {
             press,
             self.effective_action(page.button.as_ref(), true, status),
         ) {
-            (Press::Remove, EffectiveAction::Remove) if !self.question_expired(now) => {
+            (Press::Remove, EffectiveAction::Remove)
+                if !self.needs_key && !self.question_expired(now) =>
+            {
                 self.prepared.as_ref()?;
-                let reviewed = self.local.clone()?;
-                let read = self.next_local_read();
-                self.bump_revision();
-                self.loss_check = Some(PendingLoss {
-                    read,
-                    revision: self.actions.revision,
-                    number,
-                });
-                Some(Effect::CheckLoss(LossCheck { read, reviewed }))
+                self.check_loss_before_confirm(number, None)
             }
             // The library cannot revoke a handle after the adapter has discarded it.
             (Press::TryAgain, EffectiveAction::TryAgain)
@@ -177,6 +179,18 @@ impl ActiveSheet {
             {
                 self.bump_revision();
                 match self.managed.next_step(now.0)? {
+                    Operation::MakeKey(number) => {
+                        let correlation = self.next_operation();
+                        self.pending_key = Some(PendingPrepare {
+                            correlation,
+                            number,
+                        });
+                        self.key_consent = self.local.clone();
+                        Some(Effect::MakeKey {
+                            correlation,
+                            refused_registration: self.refused_registration,
+                        })
+                    }
                     Operation::Prepare(number) => Some(self.prepare_request(number, now)),
                     Operation::Retry(number, handle) => Some(self.take_retry(number, handle)),
                     Operation::RefreshList => Some(Effect::CloseAndRefresh(self.actions.sheet)),
@@ -187,18 +201,43 @@ impl ActiveSheet {
         }
     }
 
-    fn take_confirm(&mut self, number: u64, now: ElapsedMillis) -> Option<Effect> {
+    pub(super) fn check_loss_before_confirm(
+        &mut self,
+        number: u64,
+        auto_confirm: Option<u64>,
+    ) -> Option<Effect> {
         let reviewed = self.local.clone()?;
+        let read = self.next_local_read();
+        self.bump_revision();
+        self.loss_check = Some(PendingLoss {
+            read,
+            revision: self.actions.revision,
+            number,
+            auto_confirm,
+        });
+        Some(Effect::CheckLoss(LossCheck { read, reviewed }))
+    }
+
+    fn take_confirm(&mut self, pending: PendingLoss, now: ElapsedMillis) -> Option<Effect> {
+        if let Some(handle) = pending.auto_confirm {
+            return self.confirm(pending.number, handle);
+        }
         if self.question_expired(now)
             || self.prepared.is_none()
-            || !self.managed.press(number, now.0)
+            || !self.managed.press(pending.number, now.0)
         {
             return None;
         }
         let Some(Operation::Confirm(number, library_handle)) = self.managed.next_step(now.0) else {
             unreachable!("an unexpired checked question can only confirm");
         };
+        self.confirm(number, library_handle)
+    }
+
+    fn confirm(&mut self, number: u64, library_handle: u64) -> Option<Effect> {
+        let reviewed = self.local.clone()?;
         let prepared = self.prepared.take()?.consume();
+        self.discard_waiting_check_retry();
         assert!(
             prepared.number() == library_handle,
             "managed preparation differs from the held handle"
@@ -216,6 +255,17 @@ impl ActiveSheet {
             registration: self.registration,
             prepared,
         }))
+    }
+
+    pub(super) fn renew_without_consent(
+        &mut self,
+        number: u64,
+        now: ElapsedMillis,
+        effects: &mut Vec<Effect>,
+    ) {
+        effects.extend(self.prepared.take().map(|handle| handle.discard()));
+        self.managed.decided(number, Decision::Cancelled, now.0);
+        effects.extend(self.take_prepare(now));
     }
 
     fn take_retry(&mut self, number: u64, library_handle: u64) -> Effect {
@@ -292,9 +342,9 @@ impl AccountRemoval {
             && active.target_current
             && !active.registration_lost
             && self.is_current(active.actions.sheet.account)
-            && self
-                .key
-                .is_some_and(|key| key.registration == active.registration)
+            && self.key.is_some_and(|key| {
+                key.registration == active.registration && key.status == KeyStatus::Usable
+            })
     }
 
     pub(super) fn loss_checked(
@@ -304,7 +354,10 @@ impl AccountRemoval {
         now: ElapsedMillis,
         effects: &mut Vec<Effect>,
     ) {
-        let eligible = self.eligible();
+        let eligible = self
+            .active
+            .as_ref()
+            .is_some_and(|active| self.can_prepare_before_handoff(active));
         let Some(active) = &mut self.active else {
             return;
         };
@@ -318,15 +371,21 @@ impl AccountRemoval {
         let pending = active.loss_check.take().unwrap();
         let still_reviewed = pending.revision == active.actions.revision;
         active.bump_revision();
+        let same = matches!(&result, LocalReadResult::Facts(facts) if active.local.as_ref() == Some(facts));
+        let can_confirm = still_reviewed && eligible && same && !active.question_expired(now);
+        let renew = (!can_confirm && pending.auto_confirm.is_some()).then_some(pending.number);
         // A late answer still informs the question but cannot authorize the earlier tap.
         match result {
-            LocalReadResult::Facts(facts)
-                if still_reviewed && eligible && active.local.as_ref() == Some(&facts) =>
-            {
-                effects.extend(active.take_confirm(pending.number, now));
+            LocalReadResult::Facts(_) if can_confirm => {
+                effects.extend(active.take_confirm(pending, now));
             }
             LocalReadResult::Facts(facts) => self.update_local(read.sheet, facts, effects),
             LocalReadResult::Unavailable => active.loss_unavailable = true,
+        }
+        if let Some(number) = renew
+            && let Some(active) = &mut self.active
+        {
+            active.renew_without_consent(number, now, effects);
         }
     }
 }

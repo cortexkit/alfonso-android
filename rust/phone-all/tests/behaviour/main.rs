@@ -16,6 +16,7 @@ mod hiring;
 mod history;
 mod journey;
 mod list;
+mod mail;
 mod makeup;
 mod makeup_preview;
 mod members;

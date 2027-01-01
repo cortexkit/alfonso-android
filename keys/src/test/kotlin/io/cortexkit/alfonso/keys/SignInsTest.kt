@@ -32,6 +32,7 @@ import io.cortexkit.alfonso.bridge.features.LinkedServices
 import io.cortexkit.alfonso.bridge.features.OnSignIns
 import io.cortexkit.alfonso.bridge.features.SignInsAt
 import io.cortexkit.alfonso.bridge.features.SignInsPage
+import io.cortexkit.alfonso.bridge.sentences.Language
 import io.cortexkit.alfonso.bridge.signins.Access
 import io.cortexkit.alfonso.bridge.signins.AccessPage
 import io.cortexkit.alfonso.bridge.signins.Action
@@ -77,6 +78,31 @@ class SignInsTest : ScreenTest() {
     fun `the list`() {
         list("101-sign-ins", all.list, on = Display.all)
         looks("101-sign-ins-end", before = { onRoot().performTouchInput { swipeUp() } }) { SignInsScreen(signIns(all.list), {}, {}) }
+    }
+
+    @Test
+    fun `a vault hold on the sign-ins page`() {
+        val noList = signIns(nothing.copy(nothing = false))
+        val page = noList.copy(vaultHolds = listOf(studioVaultHold()))
+        looks("101-sign-ins-vault-hold", listOf(Display.Light, Display.Large, Display.Dark)) { SignInsScreen(page, {}, {}) }
+        looksInLanguage("101-sign-ins-vault-hold", "tr") {
+            SignInsScreen(noList.copy(vaultHolds = listOf(studioVaultHold(Language.Turkish))), {}, {})
+        }
+    }
+
+    @Test
+    fun `a vault hold can be copied and retried on the sign-ins page`() {
+        val card = studioVaultHold()
+        val page = signIns(nothing.copy(nothing = false)).copy(vaultHolds = listOf(card))
+        val went = ArrayList<ToKeys>()
+        val heard = ArrayList<OnSignIns>()
+        screen({ SignInsScreen(page, { heard += it }, { went += it }) }) {
+            onNodeWithText("Confirm this phone on", substring = true).assertExists()
+            onNodeWithText("Copy").performTouchInput { click() }
+            onNodeWithText("Try again").performTouchInput { click() }
+            assertEquals(listOf(ToKeys.Copy(card.words.command)), went)
+            assertEquals(listOf(OnSignIns.RetryVault(studio.key)), heard)
+        }
     }
 
     @Test

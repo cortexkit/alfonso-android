@@ -3,6 +3,8 @@ package io.cortexkit.alfonso.bridge.features
 
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.automations.View
+import io.cortexkit.alfonso.bridge.mail.MailContent
+import io.cortexkit.alfonso.bridge.mail.OnMail
 import io.cortexkit.alfonso.bridge.members.Did
 import io.cortexkit.alfonso.bridge.notices.Does
 import io.cortexkit.alfonso.bridge.panel.OnPanel
@@ -102,6 +104,9 @@ sealed interface Input {
 
     /** Of `pages.computerDevices`. */
     data class ComputerDevices(val onComputerDevices: OnComputerDevices) : Input
+
+    /** Of `pages.mail`. */
+    data class Mail(val onMail: OnMail) : Input
 }
 
 /** Opens the page of a feature: a page that the core carries without knowing it. */
@@ -198,6 +203,9 @@ sealed interface Open {
 
     /** Of `pages.computerDevices`. */
     data class ComputerDevices(val openComputerDevices: OpenComputerDevices) : Open
+
+    /** Of `pages.mail`. */
+    data class Mail(val openMail: OpenMail) : Open
 }
 
 /** The page of a feature, always whole. */
@@ -294,4 +302,7 @@ internal sealed interface Page {
 
     /** Of `pages.computerDevices`. */
     data class ComputerDevices(val computerDevicesPage: ComputerDevicesPage) : Page
+
+    /** Of `pages.mail`. */
+    data class Mail(val mailPage: MailContent) : Page
 }
