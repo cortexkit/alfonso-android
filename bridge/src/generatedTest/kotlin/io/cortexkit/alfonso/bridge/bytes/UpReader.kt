@@ -40,6 +40,9 @@ internal class UpReader() {
     private var cachedCommands: CommandsUpReader? = null
     internal val commands: CommandsUpReader
         get() = cachedCommands ?: CommandsUpReader(this).also { cachedCommands = it }
+    private var cachedComputers: ComputersUpReader? = null
+    internal val computers: ComputersUpReader
+        get() = cachedComputers ?: ComputersUpReader(this).also { cachedComputers = it }
     private var cachedConnections: ConnectionsUpReader? = null
     internal val connections: ConnectionsUpReader
         get() = cachedConnections ?: ConnectionsUpReader(this).also { cachedConnections = it }

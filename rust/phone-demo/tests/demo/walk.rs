@@ -734,6 +734,7 @@ impl Walk {
                 view: all::ContextView::Tab,
             }),
             Open::Notices(all::OpenNotices::List),
+            Open::AllComputers(()),
             Open::Quotas(all::OpenQuotas { account: None }),
             Open::Panel(all::OpenPanel {
                 fonso: juniper.clone(),

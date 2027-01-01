@@ -57,6 +57,9 @@ internal class DownWriter(private val to: FlatBufferBuilder) {
     private var cachedCommands: CommandsDownWriter? = null
     internal val commands: CommandsDownWriter
         get() = cachedCommands ?: CommandsDownWriter(this, to).also { cachedCommands = it }
+    private var cachedComputers: ComputersDownWriter? = null
+    internal val computers: ComputersDownWriter
+        get() = cachedComputers ?: ComputersDownWriter(this, to).also { cachedComputers = it }
     private var cachedConnections: ConnectionsDownWriter? = null
     internal val connections: ConnectionsDownWriter
         get() = cachedConnections ?: ConnectionsDownWriter(this, to).also { cachedConnections = it }

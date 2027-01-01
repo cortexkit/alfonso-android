@@ -114,6 +114,12 @@ sealed interface Destination {
     data object Computers : Destination
     data class Computer(val key: ComputerKey) : Destination
 
+    /** Which version of each part of CortexKit runs there. */
+    data class Parts(val computer: ComputerKey) : Destination
+
+    /** The updates for all computers, and what they bring. */
+    data object Updates : Destination
+
     /** Its projects and workspaces, and in which of them Fonsos may work. */
     data class Folders(val computer: ComputerKey) : Destination
 

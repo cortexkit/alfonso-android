@@ -14,6 +14,7 @@ mod automations;
 mod budgets;
 mod catalog;
 mod computer_devices;
+mod computers;
 mod connections;
 mod context;
 mod faces;
@@ -84,6 +85,7 @@ features! {
     Restore: restore::Restore;
     ComputerDevices: computer_devices::ComputerDevices;
     Mail: mail::Mail;
+    AllComputers: computers::AllComputers;
     #[cfg(feature = "small")]
     Small: small::Small;
 }
@@ -107,6 +109,7 @@ pub use computer_devices::view::{
 pub use computer_devices::{
     ApprovalKeyCard, ComputerDevices, ComputerDevicesPage, OnComputerDevices, OpenComputerDevices,
 };
+pub use computers::{AllComputers, OnAllComputers};
 pub use connections::{Connections, ConnectionsAt, ConnectionsPage, OnConnections, OpenConnection};
 pub use context::{
     Context, ContextOf, ContextOn, ContextPage, ContextShown, ContextTab, ContextView, OnContext,

@@ -2,7 +2,7 @@
  "libraries": [
   {
    "name": "add-computer-page",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -50,7 +50,7 @@
   },
   {
    "name": "alfonso-chat",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -58,7 +58,7 @@
   },
   {
    "name": "alfonso-chat-facts",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -66,7 +66,15 @@
   },
   {
    "name": "alfonso-chat-rows",
-   "version": "0.62.0",
+   "version": "0.63.0",
+   "license": "MIT",
+   "texts": [
+    286
+   ]
+  },
+  {
+   "name": "all-computers",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -1115,7 +1123,7 @@
   },
   {
    "name": "approval-marks",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -1123,7 +1131,7 @@
   },
   {
    "name": "approval-standing",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -1131,7 +1139,7 @@
   },
   {
    "name": "approval-words",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -1164,7 +1172,7 @@
   },
   {
    "name": "automation-review",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -1172,7 +1180,7 @@
   },
   {
    "name": "automations-page",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -1294,7 +1302,7 @@
   },
   {
    "name": "card-words",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -1302,7 +1310,7 @@
   },
   {
    "name": "cause-words",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     284
@@ -1350,7 +1358,7 @@
   },
   {
    "name": "chat-files",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -1358,7 +1366,7 @@
   },
   {
    "name": "chat-outbox",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -1366,7 +1374,7 @@
   },
   {
    "name": "chat-own",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -1374,7 +1382,7 @@
   },
   {
    "name": "chat-words",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -2016,7 +2024,7 @@
   },
   {
    "name": "computer-devices",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -2432,7 +2440,7 @@
   },
   {
    "name": "devices-page",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -2995,7 +3003,7 @@
   },
   {
    "name": "key-edit",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3027,14 +3035,14 @@
   },
   {
    "name": "link-words",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT AND MPL-2.0",
    "texts": [
     286,
     293,
     331
    ],
-   "source": "https://github.com/cortexkit/alfonso-rules/tree/ea7969535ad02b00cdd1919d598de9047b161b93"
+   "source": "https://github.com/cortexkit/alfonso-rules/tree/3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
   },
   {
    "name": "linux-raw-sys",
@@ -3070,7 +3078,7 @@
   },
   {
    "name": "mail-page",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3112,7 +3120,7 @@
   },
   {
    "name": "model-change",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3128,7 +3136,7 @@
   },
   {
    "name": "new-fonso",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3304,7 +3312,7 @@
   },
   {
    "name": "outbox-words",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3328,7 +3336,7 @@
   },
   {
    "name": "package-words",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3352,7 +3360,7 @@
   },
   {
    "name": "permission-words",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3360,7 +3368,7 @@
   },
   {
    "name": "phone-approval",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3368,7 +3376,7 @@
   },
   {
    "name": "phone-catalog",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3376,7 +3384,7 @@
   },
   {
    "name": "phone-folders",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3384,7 +3392,7 @@
   },
   {
    "name": "phone-history",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3392,7 +3400,7 @@
   },
   {
    "name": "phone-install",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3400,7 +3408,7 @@
   },
   {
    "name": "phone-merge",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3408,7 +3416,7 @@
   },
   {
    "name": "phone-permissions",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3416,7 +3424,7 @@
   },
   {
    "name": "phone-project",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3424,7 +3432,7 @@
   },
   {
    "name": "phone-restore",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3432,7 +3440,7 @@
   },
   {
    "name": "phone-signed",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3440,7 +3448,7 @@
   },
   {
    "name": "phone-worker",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3608,7 +3616,7 @@
   },
   {
    "name": "remove-computer",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3624,7 +3632,7 @@
   },
   {
    "name": "restore-words",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3640,7 +3648,7 @@
   },
   {
    "name": "review-news",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3878,7 +3886,7 @@
   },
   {
    "name": "sentences",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3926,7 +3934,7 @@
   },
   {
    "name": "service-answers",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3934,7 +3942,7 @@
   },
   {
    "name": "settings-words",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -3974,7 +3982,7 @@
   },
   {
    "name": "signed-answers",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -4062,7 +4070,7 @@
   },
   {
    "name": "speech-hints",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -4158,7 +4166,7 @@
   },
   {
    "name": "tick-list",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286
@@ -4361,7 +4369,7 @@
   },
   {
    "name": "upload-pieces",
-   "version": "0.62.0",
+   "version": "0.63.0",
    "license": "MIT",
    "texts": [
     286

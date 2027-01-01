@@ -27102,6 +27102,10 @@ pub(crate) fn in_features_page<'a>(
             };
             args.mail_page = Some(in_mail_mail_content(to, its_mail_page, last_mail_page));
         }
+        phone_all::Page::AllComputers(its_page) => {
+            args.variant = flat::InFeaturesPageVariant::AllComputers;
+            args.all_computers_page = Some(in_computers_page(to, its_page));
+        }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
     }
@@ -59651,6 +59655,355 @@ pub(crate) fn in_mail_side_effect<'a>(
     flat::InMailSideEffect::create(to, &args)
 }
 
+pub(crate) fn in_computers_page<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::Page,
+) -> WIPOffset<flat::InComputersPage<'a>> {
+    let phone_computers::Page {
+        pulls: its_pulls,
+        updates_row: its_updates_row,
+        list: its_list,
+        computers: its_computers,
+        updates: its_updates,
+    } = from;
+    let args = flat::InComputersPageArgs {
+        pulls: in_computers_pulls(its_pulls),
+        updates_row: match its_updates_row {
+            Some(it) => Some(in_computers_updates_row(to, it)),
+            None => None,
+        },
+        list: if its_list.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_list.iter(), |to, it| {
+                in_computers_in_list(to, it)
+            }))
+        },
+        computers: if its_computers.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_computers.iter(), |to, it| {
+                in_computers_computer_parts(to, it)
+            }))
+        },
+        updates: match its_updates {
+            Some(it) => Some(in_computers_updates_page(to, it)),
+            None => None,
+        },
+    };
+    flat::InComputersPage::create(to, &args)
+}
+
+pub(crate) fn in_computers_pulls(from: &phone_computers::Pulls) -> flat::InComputersPulls {
+    match from {
+        phone_computers::Pulls::Not => flat::InComputersPulls::Not,
+        phone_computers::Pulls::Offered => flat::InComputersPulls::Offered,
+        phone_computers::Pulls::UnderWay => flat::InComputersPulls::UnderWay,
+    }
+}
+
+pub(crate) fn in_computers_updates_row<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::UpdatesRow,
+) -> WIPOffset<flat::InComputersUpdatesRow<'a>> {
+    let phone_computers::UpdatesRow {
+        title: its_title,
+        below: its_below,
+    } = from;
+    let args = flat::InComputersUpdatesRowArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        below: Some(in_sentences_sentence(to, its_below)),
+    };
+    flat::InComputersUpdatesRow::create(to, &args)
+}
+
+pub(crate) fn in_computers_in_list<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::InList,
+) -> WIPOffset<flat::InComputersInList<'a>> {
+    let phone_computers::InList {
+        computer: its_computer,
+        end: its_end,
+    } = from;
+    let args = flat::InComputersInListArgs {
+        computer: Some(to.create_string(its_computer.as_str())),
+        end: Some(in_computers_end_word(to, its_end)),
+    };
+    flat::InComputersInList::create(to, &args)
+}
+
+pub(crate) fn in_computers_end_word<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::EndWord,
+) -> WIPOffset<flat::InComputersEndWord<'a>> {
+    let phone_computers::EndWord {
+        words: its_words,
+        needs_attention: its_needs_attention,
+    } = from;
+    let args = flat::InComputersEndWordArgs {
+        words: Some(in_sentences_sentence(to, its_words)),
+        needs_attention: *its_needs_attention,
+    };
+    flat::InComputersEndWord::create(to, &args)
+}
+
+pub(crate) fn in_computers_computer_parts<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::ComputerParts,
+) -> WIPOffset<flat::InComputersComputerParts<'a>> {
+    let phone_computers::ComputerParts {
+        computer: its_computer,
+        name: its_name,
+        version: its_version,
+        below: its_below,
+        on: its_on,
+        stands: its_stands,
+        groups: its_groups,
+        is_awaited: its_is_awaited,
+    } = from;
+    let args = flat::InComputersComputerPartsArgs {
+        computer: Some(to.create_string(its_computer.as_str())),
+        name: Some(to.create_string(its_name)),
+        version: match its_version {
+            Some(it) => Some(to.create_string(it)),
+            None => None,
+        },
+        below: match its_below {
+            Some(it) => Some(in_computers_end_word(to, it)),
+            None => None,
+        },
+        on: Some(in_sentences_sentence(to, its_on)),
+        stands: match its_stands {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        groups: if its_groups.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_groups.iter(), |to, it| {
+                in_computers_parts_group(to, it)
+            }))
+        },
+        is_awaited: *its_is_awaited,
+    };
+    flat::InComputersComputerParts::create(to, &args)
+}
+
+pub(crate) fn in_computers_parts_group<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::PartsGroup,
+) -> WIPOffset<flat::InComputersPartsGroup<'a>> {
+    let phone_computers::PartsGroup {
+        heading: its_heading,
+        rows: its_rows,
+    } = from;
+    let args = flat::InComputersPartsGroupArgs {
+        heading: Some(in_sentences_sentence(to, its_heading)),
+        rows: if its_rows.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_rows.iter(), |to, it| {
+                in_computers_part_line(to, it)
+            }))
+        },
+    };
+    flat::InComputersPartsGroup::create(to, &args)
+}
+
+pub(crate) fn in_computers_part_line<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::PartLine,
+) -> WIPOffset<flat::InComputersPartLine<'a>> {
+    let phone_computers::PartLine {
+        part: its_part,
+        name: its_name,
+        version: its_version,
+        is_older: its_is_older,
+        newest_on: its_newest_on,
+        wrong: its_wrong,
+        served: its_served,
+    } = from;
+    let args = flat::InComputersPartLineArgs {
+        part: Some(to.create_string(its_part)),
+        name: Some(to.create_string(its_name)),
+        version: match its_version {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        is_older: *its_is_older,
+        newest_on: match its_newest_on {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        wrong: if its_wrong.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_wrong.iter(), |to, it| {
+                in_sentences_sentence(to, it)
+            }))
+        },
+        served: match its_served {
+            Some(it) => Some(in_computers_served(to, it)),
+            None => None,
+        },
+    };
+    flat::InComputersPartLine::create(to, &args)
+}
+
+pub(crate) fn in_computers_served<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::Served,
+) -> WIPOffset<flat::InComputersServed<'a>> {
+    let phone_computers::Served { text: its_text } = from;
+    let args = flat::InComputersServedArgs {
+        text: Some(to.create_string(its_text)),
+    };
+    flat::InComputersServed::create(to, &args)
+}
+
+pub(crate) fn in_computers_updates_page<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::UpdatesPage,
+) -> WIPOffset<flat::InComputersUpdatesPage<'a>> {
+    let phone_computers::UpdatesPage {
+        title: its_title,
+        your_computers: its_your_computers,
+        computers: its_computers,
+        whats_new: its_whats_new,
+        new: its_new,
+    } = from;
+    let args = flat::InComputersUpdatesPageArgs {
+        title: Some(in_sentences_sentence(to, its_title)),
+        your_computers: Some(in_sentences_sentence(to, its_your_computers)),
+        computers: if its_computers.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_computers.iter(), |to, it| {
+                in_computers_updates_of(to, it)
+            }))
+        },
+        whats_new: Some(in_sentences_sentence(to, its_whats_new)),
+        new_it: if its_new.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_new.iter(), |to, it| {
+                in_computers_new_part(to, it)
+            }))
+        },
+    };
+    flat::InComputersUpdatesPage::create(to, &args)
+}
+
+pub(crate) fn in_computers_updates_of<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::UpdatesOf,
+) -> WIPOffset<flat::InComputersUpdatesOf<'a>> {
+    let phone_computers::UpdatesOf {
+        computer: its_computer,
+        end: its_end,
+        below: its_below,
+        served: its_served,
+        is_away: its_is_away,
+    } = from;
+    let args = flat::InComputersUpdatesOfArgs {
+        computer: Some(to.create_string(its_computer.as_str())),
+        end: match its_end {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        below: match its_below {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        served: match its_served {
+            Some(it) => Some(in_computers_served(to, it)),
+            None => None,
+        },
+        is_away: *its_is_away,
+    };
+    flat::InComputersUpdatesOf::create(to, &args)
+}
+
+pub(crate) fn in_computers_new_part<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::NewPart,
+) -> WIPOffset<flat::InComputersNewPart<'a>> {
+    let phone_computers::NewPart {
+        part: its_part,
+        name: its_name,
+        versions: its_versions,
+        comes_with: its_comes_with,
+        opens: its_opens,
+        opened: its_opened,
+    } = from;
+    let args = flat::InComputersNewPartArgs {
+        part: Some(to.create_string(its_part)),
+        name: Some(to.create_string(its_name)),
+        versions: Some(in_sentences_sentence(to, its_versions)),
+        comes_with: match its_comes_with {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        opens: *its_opens,
+        opened: match its_opened {
+            Some(it) => Some(in_computers_opened(to, it)),
+            None => None,
+        },
+    };
+    flat::InComputersNewPart::create(to, &args)
+}
+
+pub(crate) fn in_computers_opened<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::Opened,
+) -> WIPOffset<flat::InComputersOpened<'a>> {
+    let phone_computers::Opened {
+        is_awaited: its_is_awaited,
+        notes: its_notes,
+        older: its_older,
+        comes_with: its_comes_with,
+        others: its_others,
+    } = from;
+    let args = flat::InComputersOpenedArgs {
+        is_awaited: *its_is_awaited,
+        notes: if its_notes.is_empty() {
+            None
+        } else {
+            Some(vector(to, its_notes.iter(), |to, it| {
+                in_computers_version_notes(to, it)
+            }))
+        },
+        older: match its_older {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        comes_with: match its_comes_with {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+        others: match its_others {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
+    };
+    flat::InComputersOpened::create(to, &args)
+}
+
+pub(crate) fn in_computers_version_notes<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::VersionNotes,
+) -> WIPOffset<flat::InComputersVersionNotes<'a>> {
+    let phone_computers::VersionNotes {
+        version: its_version,
+        words: its_words,
+    } = from;
+    let args = flat::InComputersVersionNotesArgs {
+        version: Some(to.create_string(its_version)),
+        words: Some(in_words_written(to, (&**its_words))),
+    };
+    flat::InComputersVersionNotes::create(to, &args)
+}
+
 pub(crate) fn in_features_open<'a>(
     to: &mut To<'a>,
     from: &phone_all::Open,
@@ -59787,6 +60140,9 @@ pub(crate) fn in_features_open<'a>(
         phone_all::Open::Mail(its_open_mail) => {
             args.variant = flat::InFeaturesOpenVariant::Mail;
             args.open_mail = Some(in_features_open_mail(to, its_open_mail));
+        }
+        phone_all::Open::AllComputers(..) => {
+            args.variant = flat::InFeaturesOpenVariant::AllComputers;
         }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),

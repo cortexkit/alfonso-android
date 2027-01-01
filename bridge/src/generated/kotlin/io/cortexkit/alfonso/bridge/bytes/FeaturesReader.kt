@@ -202,6 +202,7 @@ import io.cortexkit.alfonso.bridge.flat.InCatalogPackageId as FlatInCatalogPacka
 import io.cortexkit.alfonso.bridge.flat.InCatalogView as FlatInCatalogView
 import io.cortexkit.alfonso.bridge.flat.InCausesLeads as FlatInCausesLeads
 import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
+import io.cortexkit.alfonso.bridge.flat.InComputersPage as FlatInComputersPage
 import io.cortexkit.alfonso.bridge.flat.InConnectionsConnectionKey as FlatInConnectionsConnectionKey
 import io.cortexkit.alfonso.bridge.flat.InConnectionsConnectionPage as FlatInConnectionsConnectionPage
 import io.cortexkit.alfonso.bridge.flat.InConnectionsDraftPage as FlatInConnectionsDraftPage
@@ -800,6 +801,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesPackagePageIts = FlatInCatalogPackage()
     private val inFeaturesPackagePageReview = FlatInInstallAsked()
     private val inFeaturesPackagePageUnderWay = FlatInInstallUnderWay()
+    private val inFeaturesPageAllComputersAllComputersPage = FlatInComputersPage()
     private val inFeaturesPageArtifactsPage = FlatInArtifactsPage()
     private val inFeaturesPageAutomationsAutomationsPage = FlatInFeaturesAutomationsPage()
     private val inFeaturesPageBudgetsBudgetsPage = FlatInFeaturesBudgetsPage()
@@ -1105,6 +1107,9 @@ internal class FeaturesReader(private val all: DownReader) {
         )
         FlatInFeaturesPageVariant.Mail -> PageOfFeatures.Mail(
             mailPage = all.mail.inMailMailContent(from.mailPage(inFeaturesPageMailMailPage), (last as? PageOfFeatures.Mail)?.mailPage),
+        )
+        FlatInFeaturesPageVariant.AllComputers -> PageOfFeatures.AllComputers(
+            page = all.computers.inComputersPage(from.allComputersPage(inFeaturesPageAllComputersAllComputersPage)),
         )
         else -> throw BadBytes("PageOfFeatures $variant")
     }
@@ -2312,6 +2317,7 @@ internal class FeaturesReader(private val all: DownReader) {
         FlatInFeaturesOpenVariant.Mail -> OpenOfFeatures.Mail(
             openMail = inFeaturesOpenMail(from.openMail(inFeaturesOpenMailOpenMail)),
         )
+        FlatInFeaturesOpenVariant.AllComputers -> OpenOfFeatures.AllComputers
         else -> throw BadBytes("OpenOfFeatures $variant")
     }
 

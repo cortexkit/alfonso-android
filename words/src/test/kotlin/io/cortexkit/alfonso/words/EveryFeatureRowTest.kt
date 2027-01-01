@@ -312,7 +312,9 @@ class EveryFeatureRowTest {
         /** The one of the example, and those that hardly any example has. */
         private fun outcomes(outcome: ResetOutcome): List<ResetOutcome> = when (outcome) {
             is ResetOutcome.ProviderRefused -> ProviderRefusal.entries.map { outcome.copy(why = it) } + outcome.copy(why = ProviderRefusal.Plain, said = "No.")
-            is ResetOutcome.RecentlyReset -> listOf(outcome, outcome.copy(cooldownUntil = null), outcome.copy(lastResetAt = null, cooldownUntil = null), outcome.copy(cooldownUntil = null, againAt = null))
+            is ResetOutcome.RecentlyReset -> listOf(
+                outcome, ResetOutcome.RecentlyReset(lastResetAt = 0, cooldownUntil = null, againAt = 1_800_000), outcome.copy(cooldownUntil = null), outcome.copy(lastResetAt = null, cooldownUntil = null), outcome.copy(cooldownUntil = null, againAt = null),
+            )
             else -> listOf(outcome)
         }
 

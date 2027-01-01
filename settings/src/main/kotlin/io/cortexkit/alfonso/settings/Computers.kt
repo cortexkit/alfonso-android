@@ -19,6 +19,9 @@ import io.cortexkit.alfonso.bridge.PendingAddRemoval
 import io.cortexkit.alfonso.bridge.Reach
 import io.cortexkit.alfonso.bridge.RemovalOffer
 import io.cortexkit.alfonso.bridge.SilentReason
+import io.cortexkit.alfonso.bridge.computers.EndWord
+import io.cortexkit.alfonso.bridge.computers.Page as VersionsPage
+import io.cortexkit.alfonso.bridge.features.OnAllComputers
 import io.cortexkit.alfonso.bridge.features.OnComputerDevices
 import io.cortexkit.alfonso.bridge.features.RestorePage
 import io.cortexkit.alfonso.bridge.join.Proof
@@ -49,6 +52,7 @@ import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.below
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberOneTap
+import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.OnEachVisit
 import io.cortexkit.alfonso.ui.things.TroubleActions
@@ -72,6 +76,9 @@ sealed interface ToComputers {
 
     /** A new one, or one that has removed this phone and has to be paired once more. */
     data object Add : ToComputers
+
+    /** Which updates there are for all of them. */
+    data object Updates : ToComputers
 }
 
 /**
@@ -81,16 +88,30 @@ sealed interface ToComputers {
  * @param unfinished those of which nobody knows whether the pairing has worked. Null when there are none.
  * @param pendingRemovals additions being taken back, not paired computers.
  * @param pressContinue those that were added from this phone and wait until somebody presses "Continue" on them. [continueWords] say so.
+ * @param versions which updates there are, and what is wrong where. Null, or with nothing in it, as long as no computer has told of itself.
+ * @param does what the person does with [versions].
  */
 @Composable
 fun ComputersScreen(
     computers: List<PairedRow>?, unfinished: (@Composable () -> Unit)? = null, pressContinue: List<ComputerKey> = emptyList(), continueWords: Sentence? = null,
-    pendingRemovals: List<PendingAddRemoval> = emptyList(), goes: (ToComputers) -> Unit,
-) =
-    Page(say(R.string.menu_computers), { goes(ToComputers.Back) }, say(R.string.page_back), hasCome = computers != null) {
+    pendingRemovals: List<PendingAddRemoval> = emptyList(), versions: VersionsPage? = null, does: (OnAllComputers) -> Unit = {}, goes: (ToComputers) -> Unit,
+) {
+    val state = rememberPage()
+    val its = steady(state, versions)
+    val updates = its?.updatesRow
+    ShowsWhatComesAbove(state, updates != null)
+    Page(
+        say(R.string.menu_computers), { goes(ToComputers.Back) }, say(R.string.page_back), state = state, hasCome = computers != null, tellsTouch = true,
+        pull = pullOf(its?.pulls, versions?.pulls, does),
+    ) {
         val all = computers.orEmpty().filterNot { one -> pendingRemovals.any { it.computer == one.key } }
+        if (updates != null && all.isNotEmpty()) item("updates") {
+            RowsCard { Row(say(updates.title), say(updates.below), Start.ASign(Sign.Again), End.Arrow, { goes(ToComputers.Updates) }) }
+        }
         if (all.isNotEmpty()) section(say(R.string.computers_paired), all.size.toLong())
-        for (one in all) item("computer ${one.key.text}") { InList(one, continueWords.takeIf { one.key in pressContinue }, goes) }
+        for (one in all) item("computer ${one.key.text}") {
+            InList(one, continueWords.takeIf { one.key in pressContinue }, its?.list?.find { it.computer == one.key }?.end, goes)
+        }
         if (unfinished != null) item("unfinished") { unfinished() }
         for (one in pendingRemovals) item("pending removal ${one.life}") {
             RowsCard { Row(own(one.name), say(one.words), end = End.Arrow, onTap = { goes(ToComputers.PendingRemoval(one.life)) }) }
@@ -100,15 +121,16 @@ fun ComputersScreen(
             RowsCard { Row(say(R.string.scan_title), say(R.string.computers_add_text), Start.ASign(Sign.Plus), End.Arrow, { goes(ToComputers.Add) }) }
         }
     }
+}
 
 @Composable
-private fun InList(computer: PairedRow, waitsFor: Sentence?, goes: (ToComputers) -> Unit) = RowsCard {
+private fun InList(computer: PairedRow, waitsFor: Sentence?, end: EndWord?, goes: (ToComputers) -> Unit) = RowsCard {
     val below = PhoneWords.below(computer)
     // Whether it trusts the phone matters while something could be asked of it. Its page says it at any time.
     val doubt = if (below == null) JoinWords.proof(computer.proof, computer.name)?.title else null
     Row(
-        say(computer.named().name), timed { now -> PhoneWords.computer(computer, now) }, Start.ADot(computer.reach.stands()), End.Arrow,
-        { goes(ToComputers.One(computer.key)) }, note = waitsFor?.let { say(it) } ?: (below ?: doubt)?.let { say(it) },
+        say(computer.named().name), timed { now -> PhoneWords.computer(computer, now) }, Start.ADot(computer.reach.stands()),
+        end?.let { End.Value(say(it.words), it.tone) + End.Arrow } ?: End.Arrow, { goes(ToComputers.One(computer.key)) }, note = waitsFor?.let { say(it) } ?: (below ?: doubt)?.let { say(it) },
         noteTone = if (below != null && waitsFor == null) Tone.Soft else Tone.Amber,
     )
     if (computer.reach is Reach.Refused) PairAgain { goes(ToComputers.Add) }
@@ -117,7 +139,7 @@ private fun InList(computer: PairedRow, waitsFor: Sentence?, goes: (ToComputers)
 @Composable
 private fun PairAgain(pairs: () -> Unit) = Row(say(R.string.computer_pair_again), start = Start.ASign(Sign.Camera), end = End.Arrow, onTap = pairs)
 
-private fun Reach.stands() = when (this) {
+internal fun Reach.stands() = when (this) {
     Reach.Answering -> Stands.Well
     // It comes back by itself.
     is Reach.Connecting, is Reach.Silent, Reach.Updating -> Stands.Off
@@ -136,10 +158,12 @@ private fun Reach.stands() = when (this) {
  * @property devices those that are paired with it. Null where nobody has opened them.
  * @property removal it can also be removed from the account. Null when it can't, and then nothing on the page says so.
  * @property isInFront no other page lies over this one.
+ * @property versions which version of CortexKit runs there. Null, or with nothing in it, as long as no computer has told of itself.
  */
 data class BesideComputer(
     val fonsos: List<String?>, val fingerprint: String?, val program: Sheet?, val trouble: AccountTrouble? = null, val restore: RestorePage? = null,
     val devices: DevicesOnPage? = null, val removal: RemovalOffer? = null, val isInFront: Boolean = false,
+    val versions: VersionsPage? = null,
 )
 
 /** What the person does with a computer. */
@@ -168,6 +192,9 @@ sealed interface OnComputer {
 
     /** Something in the list of its devices. @property computer whose list they saw. */
     data class Devices(val computer: ComputerKey, val what: OnComputerDevices) : OnComputer
+
+    /** They have pulled the page down. */
+    data class Versions(val what: OnAllComputers) : OnComputer
 }
 
 /** Where the page of a computer leads. */
@@ -179,6 +206,9 @@ sealed interface ToComputer {
     data object PairAgain : ToComputer
     data object Folders : ToComputer
     data object Reach : ToComputer
+
+    /** The parts of CortexKit there, each with its version. */
+    data object Parts : ToComputer
     data class Copy(val text: String) : ToComputer
 
     /** The terms of the maker of a program, in the browser. */
@@ -204,9 +234,16 @@ fun ComputerScreen(computer: PairedRow?, beside: BesideComputer, does: (OnComput
     var partsOf by rememberSaveable(computer?.key?.text) { mutableStateOf<String?>(null) }
     val parts = restore?.run?.takeIf { it.hasSheet && it.id == partsOf }
     if (restore != null && parts == null && partsOf != null) LaunchedEffect(restore) { partsOf = null }
-    Page(computer?.let { say(it.named().name) }, { goes(ToComputer.Back) }, say(R.string.page_back), hasCome = computer != null) {
+    val state = rememberPage(computer?.key?.text)
+    val all = steady(state, beside.versions)
+    val versions = all?.computers?.of(computer?.key)?.takeIf { it.groups.isNotEmpty() }
+    Page(
+        computer?.let { say(it.named().name) }, { goes(ToComputer.Back) }, say(R.string.page_back), state = state, hasCome = computer != null, tellsTouch = true,
+        pull = pullOf(all?.pulls, beside.versions?.pulls) { does(OnComputer.Versions(it)) },
+    ) {
         if (computer == null) return@Page
         item("state") { State(computer, beside, does, goes) }
+        if (versions != null) item("versions") { VersionRow(versions) { goes(ToComputer.Parts) } }
         listed?.approvalKey?.let { card ->
             item("approval key") { ComputerApprovalKey(card) { onDevices(OnComputerDevices.AskAgain) } }
         }

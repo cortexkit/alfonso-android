@@ -17,6 +17,7 @@ import io.cortexkit.alfonso.bridge.features.ContextView as ContextViewOfFeatures
 import io.cortexkit.alfonso.bridge.features.Drawn as DrawnOfFeatures
 import io.cortexkit.alfonso.bridge.features.Input as InputOfFeatures
 import io.cortexkit.alfonso.bridge.features.MailPlace as MailPlaceOfFeatures
+import io.cortexkit.alfonso.bridge.features.OnAllComputers as OnAllComputersOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnArtifacts as OnArtifactsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnAutomations as OnAutomationsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnBudgets as OnBudgetsOfFeatures
@@ -83,6 +84,7 @@ import io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey as FlatInAuto
 import io.cortexkit.alfonso.bridge.flat.InAutomationsView as FlatInAutomationsView
 import io.cortexkit.alfonso.bridge.flat.InCatalogPackageId as FlatInCatalogPackageId
 import io.cortexkit.alfonso.bridge.flat.InCatalogView as FlatInCatalogView
+import io.cortexkit.alfonso.bridge.flat.InComputersAt as FlatInComputersAt
 import io.cortexkit.alfonso.bridge.flat.InConnectionsConnectionKey as FlatInConnectionsConnectionKey
 import io.cortexkit.alfonso.bridge.flat.InConnectionsEdit as FlatInConnectionsEdit
 import io.cortexkit.alfonso.bridge.flat.InConnectionsToolKey as FlatInConnectionsToolKey
@@ -92,6 +94,8 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesConnectionsAtVariant as FlatIn
 import io.cortexkit.alfonso.bridge.flat.InFeaturesDrawn as FlatInFeaturesDrawn
 import io.cortexkit.alfonso.bridge.flat.InFeaturesInput as FlatInFeaturesInput
 import io.cortexkit.alfonso.bridge.flat.InFeaturesInputVariant as FlatInFeaturesInputVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOnAllComputers as FlatInFeaturesOnAllComputers
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOnAllComputersVariant as FlatInFeaturesOnAllComputersVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnArtifacts as FlatInFeaturesOnArtifacts
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnArtifactsVariant as FlatInFeaturesOnArtifactsVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnAutomations as FlatInFeaturesOnAutomations
@@ -245,6 +249,7 @@ internal class FeaturesUpReader(private val all: UpReader) {
     private val inFeaturesConnectionsAtHistoryOpenConnection = FlatInFeaturesOpenConnection()
     private val inFeaturesConnectionsAtOneOpenConnection = FlatInFeaturesOpenConnection()
     private val inFeaturesConnectionsAtToolsOpenConnection = FlatInFeaturesOpenConnection()
+    private val inFeaturesInputAllComputersOnAllComputers = FlatInFeaturesOnAllComputers()
     private val inFeaturesInputArtifactsOnArtifacts = FlatInFeaturesOnArtifacts()
     private val inFeaturesInputAutomationsOnAutomations = FlatInFeaturesOnAutomations()
     private val inFeaturesInputBudgetsOnBudgets = FlatInFeaturesOnBudgets()
@@ -276,6 +281,8 @@ internal class FeaturesUpReader(private val all: UpReader) {
     private val inFeaturesInputThreadsOnThread = FlatInThreadsOnThread()
     private val inFeaturesInputVerifyOnVerify = FlatInFeaturesOnVerify()
     private val inFeaturesInputWorkerOnWorker = FlatInFeaturesOnWorker()
+    private val inFeaturesOnAllComputersComesAt = FlatInComputersAt()
+    private val inFeaturesOnAllComputersLeavesAt = FlatInComputersAt()
     private val inFeaturesOnAutomationsLookView = FlatInAutomationsView()
     private val inFeaturesOnAutomationsOpenSheetAutomation = FlatInAutomationsAutomationKey()
     private val inFeaturesOnAutomationsPressAutomation = FlatInAutomationsAutomationKey()
@@ -538,6 +545,7 @@ internal class FeaturesUpReader(private val all: UpReader) {
         FlatInFeaturesOpenVariant.Mail -> OpenOfFeatures.Mail(
             openMail = inFeaturesOpenMail(from.openMail(inFeaturesOpenMailOpenMail)),
         )
+        FlatInFeaturesOpenVariant.AllComputers -> OpenOfFeatures.AllComputers
         else -> throw BadBytes("OpenOfFeatures $variant")
     }
 
@@ -781,6 +789,9 @@ internal class FeaturesUpReader(private val all: UpReader) {
         )
         FlatInFeaturesInputVariant.Mail -> InputOfFeatures.Mail(
             onMail = all.mail.inMailOnMail(from.onMail(inFeaturesInputMailOnMail)),
+        )
+        FlatInFeaturesInputVariant.AllComputers -> InputOfFeatures.AllComputers(
+            onAllComputers = inFeaturesOnAllComputers(from.onAllComputers(inFeaturesInputAllComputersOnAllComputers)),
         )
         else -> throw BadBytes("InputOfFeatures $variant")
     }
@@ -1260,6 +1271,18 @@ internal class FeaturesUpReader(private val all: UpReader) {
         FlatInFeaturesOnComputerDevicesVariant.Visible -> OnComputerDevicesOfFeatures.Visible(visible = from.visible())
         FlatInFeaturesOnComputerDevicesVariant.AskAgain -> OnComputerDevicesOfFeatures.AskAgain
         else -> throw BadBytes("OnComputerDevicesOfFeatures $variant")
+    }
+
+    fun inFeaturesOnAllComputers(from: FlatInFeaturesOnAllComputers): OnAllComputersOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesOnAllComputersVariant.Comes -> OnAllComputersOfFeatures.Comes(
+            at = all.computers.inComputersAt(from.at(inFeaturesOnAllComputersComesAt)),
+        )
+        FlatInFeaturesOnAllComputersVariant.Leaves -> OnAllComputersOfFeatures.Leaves(
+            at = all.computers.inComputersAt(from.at(inFeaturesOnAllComputersLeavesAt)),
+        )
+        FlatInFeaturesOnAllComputersVariant.Refresh -> OnAllComputersOfFeatures.Refresh
+        FlatInFeaturesOnAllComputersVariant.Unfold -> OnAllComputersOfFeatures.Unfold(part = from.part(), isOpen = from.isOpen())
+        else -> throw BadBytes("OnAllComputersOfFeatures $variant")
     }
 
     private fun pairOfComputerKeyAndInProgramsProgram(from: FlatPairOfComputerKeyAndInProgramsProgram) = Pair(ComputerKey(from.first()), all.programs.inProgramsProgram(from.second(pairOfComputerKeyAndInProgramsProgramSecond)))

@@ -699,6 +699,8 @@ class NavigatorTest {
             Destination.History(null),
             Destination.Computers,
             Destination.Computer(ComputerKey(id)),
+            Destination.Parts(ComputerKey(id)),
+            Destination.Updates,
             Destination.Folders(ComputerKey(id)),
             Destination.Reach(ComputerKey(id)),
             Destination.AddComputer,

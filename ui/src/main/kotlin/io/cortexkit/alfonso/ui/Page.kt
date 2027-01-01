@@ -320,8 +320,9 @@ interface PageScope {
      * A card with a row for each of these, and of any length: only the rows that are seen are made.
      *
      * @param key what a row is about. It has to stay the same while the row changes.
+     * @param hasLine whether a line parts a row from the one above it. Not for a piece that belongs to the row above.
      */
-    fun <T> rowsCard(rows: List<T>, key: (T) -> Any, row: @Composable (T) -> Unit)
+    fun <T> rowsCard(rows: List<T>, key: (T) -> Any, hasLine: (T) -> Boolean = { true }, row: @Composable (T) -> Unit)
 
     /**
      * A card of its own for each of these, and any number of them: only those that are seen are made. For things that say too much for a
@@ -473,11 +474,11 @@ internal class OnPage(private val list: LazyListScope, private val texts: Texts)
         else -> Piece.Middle
     }
 
-    override fun <T> rowsCard(rows: List<T>, key: (T) -> Any, row: @Composable (T) -> Unit) {
+    override fun <T> rowsCard(rows: List<T>, key: (T) -> Any, hasLine: (T) -> Boolean, row: @Composable (T) -> Unit) {
         if (rows.isEmpty()) return
         list.items(rows.size, { key(rows[it]) }, { "row" }) { at ->
             val piece = pieceOf(at, rows.size)
-            val line = if (at == 0) Modifier else Modifier.lineAbove(colors.hairline)
+            val line = if (at == 0 || !hasLine(rows[at])) Modifier else Modifier.lineAbove(colors.hairline)
             Box(
                 Modifier.padding(start = 16.dp, end = 16.dp, bottom = if (piece.isLast) 12.dp else 0.dp)
                     .fillMaxWidth().cardBack(LocalLook.current, piece = piece).then(line),

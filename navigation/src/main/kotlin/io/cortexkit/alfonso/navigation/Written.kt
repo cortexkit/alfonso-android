@@ -110,6 +110,8 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             is Destination.CatalogPackage -> listOf("package", page.id.kind, page.id.name)
             Destination.Computers -> listOf("computers")
             is Destination.Computer -> listOf("computer", page.key.text)
+            is Destination.Parts -> listOf("parts", page.computer.text)
+            Destination.Updates -> listOf("updates")
             is Destination.Folders -> listOf("folders", page.computer.text)
             is Destination.Reach -> listOf("reach", page.computer.text)
             Destination.AddComputer -> listOf("add")
@@ -246,6 +248,8 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             "package" -> Destination.CatalogPackage(PackageId(parts[1]!!, parts[2]!!))
             "computers" -> Destination.Computers
             "computer" -> Destination.Computer(ComputerKey(parts[1]!!))
+            "parts" -> Destination.Parts(ComputerKey(parts[1]!!))
+            "updates" -> Destination.Updates
             "folders" -> Destination.Folders(ComputerKey(parts[1]!!))
             "reach" -> Destination.Reach(ComputerKey(parts[1]!!))
             "add" -> Destination.AddComputer

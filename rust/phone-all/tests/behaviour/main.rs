@@ -9,6 +9,7 @@ mod automations;
 mod budgets;
 mod by_hand;
 mod catalog;
+mod computers;
 mod connections;
 mod context;
 mod folders;

@@ -37,6 +37,7 @@ phone-causes = { path = "../phone-causes" }
 phone-changes = { path = "../phone-changes" }
 phone-chat = { path = "../phone-chat" }
 phone-commands = { path = "../phone-commands" }
+phone-computers = { path = "../phone-computers" }
 phone-connections = { path = "../phone-connections" }
 phone-context = { path = "../phone-context" }
 phone-core = { path = "../phone-core" }

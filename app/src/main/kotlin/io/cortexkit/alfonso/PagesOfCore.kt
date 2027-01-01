@@ -82,7 +82,7 @@ internal fun needs(page: Destination): List<Needs> = when (page) {
     is Destination.Run -> listOf(runOf(page))
     is Destination.Permissions -> listOf(itsPermissions)
     is Destination.Removal -> listOf(removalOf(page))
-    is Destination.Computer -> listOf(programsOn(page), restoreOn(page), devicesOn(page))
+    is Destination.Computer -> listOf(programsOn(page), restoreOn(page), devicesOn(page), versionsOfAll.copy(isPart = true))
     is Destination.Folders -> listOf(foldersOf(page))
     is Destination.Reach -> listOf(reachOf(page))
     is Destination.Settings -> when (page.page) {
@@ -95,7 +95,8 @@ internal fun needs(page: Destination): List<Needs> = when (page) {
         SettingsPage.DeleteAccount -> listOf(Needs.OfCore(Kind.Show(View.Account), Kind.Account(OnAccount.Delete(OnDeleting.Open))))
         SettingsPage.LookAndFeel, SettingsPage.Notifications, SettingsPage.Licenses -> emptyList()
     }
-    Destination.Computers, Destination.AddComputer, Destination.ScanCode -> emptyList()
+    Destination.Computers, is Destination.Parts, Destination.Updates -> listOf(versionsOfAll)
+    Destination.AddComputer, Destination.ScanCode -> emptyList()
     is Destination.SearchInChat -> listOf(Needs.OfSearch(page.chat))
     is Destination.FoundInChat -> listOf(Needs.OfChat(page.fonso, page.message), programsOfChat(page.fonso))
     is Destination.WorkTranscript -> listOf(Needs.OfTranscript(page.open))
@@ -154,6 +155,12 @@ internal fun restoreOn(page: Destination.Computer) = Needs.OfFeature(page.key, O
 
 /** The devices that are paired with it are only read, and only listened for, while its page is open. */
 internal fun devicesOn(page: Destination.Computer) = Needs.OfFeature(page.key, Open.ComputerDevices(OpenComputerDevices(page.key)), isPart = true)
+
+/**
+ * The versions and updates of all computers. The list of the computers, the page of each, the one with its parts and the one with the updates share one
+ * page of the core, so that an answer for one of them counts for the others, too. Each says when it's in front: see [AtVersions].
+ */
+internal val versionsOfAll = Needs.OfFeature("versions of all computers", Open.AllComputers)
 
 internal data class ProgramsOfChat(val fonso: FonsoId)
 

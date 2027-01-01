@@ -107,6 +107,9 @@ sealed interface Input {
 
     /** Of `pages.mail`. */
     data class Mail(val onMail: OnMail) : Input
+
+    /** Of `pages.allComputers`. */
+    data class AllComputers(val onAllComputers: OnAllComputers) : Input
 }
 
 /** Opens the page of a feature: a page that the core carries without knowing it. */
@@ -206,6 +209,9 @@ sealed interface Open {
 
     /** Of `pages.mail`. */
     data class Mail(val openMail: OpenMail) : Open
+
+    /** Of `pages.allComputers`. */
+    data object AllComputers : Open
 }
 
 /** The page of a feature, always whole. */
@@ -305,4 +311,7 @@ internal sealed interface Page {
 
     /** Of `pages.mail`. */
     data class Mail(val mailPage: MailContent) : Page
+
+    /** Of `pages.allComputers`. */
+    data class AllComputers(val page: io.cortexkit.alfonso.bridge.computers.Page) : Page
 }

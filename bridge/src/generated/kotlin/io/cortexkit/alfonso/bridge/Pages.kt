@@ -610,6 +610,11 @@ class Pages internal constructor() {
     /** The latest row or page of Mail, always with its finished words. */
     val mail: StateFlow<FeaturePage<MailContent>?> get() = mailNow
 
+    private val allComputersNow = MutableStateFlow<FeaturePage<io.cortexkit.alfonso.bridge.computers.Page>?>(null)
+
+    /** The four pages. They share one answer of each computer, so they're told together. */
+    val allComputers: StateFlow<FeaturePage<io.cortexkit.alfonso.bridge.computers.Page>?> get() = allComputersNow
+
     /** Only for the thread that reads from the core. It throws when a step doesn't fit, and then the page stays as it was. */
     internal fun take(core: Int, batch: Batch) {
         when (val content = batch.content) {
@@ -817,6 +822,7 @@ class Pages internal constructor() {
             is io.cortexkit.alfonso.bridge.features.Open.Restore -> restoreNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Restore?)?.restorePage)
             is io.cortexkit.alfonso.bridge.features.Open.ComputerDevices -> computerDevicesNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.ComputerDevices?)?.computerDevicesPage)
             is io.cortexkit.alfonso.bridge.features.Open.Mail -> mailNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Mail?)?.mailPage)
+            io.cortexkit.alfonso.bridge.features.Open.AllComputers -> allComputersNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.AllComputers?)?.page)
         }
     }
 
@@ -855,6 +861,7 @@ class Pages internal constructor() {
             is io.cortexkit.alfonso.bridge.features.Open.Restore -> restoreNow.value = null
             is io.cortexkit.alfonso.bridge.features.Open.ComputerDevices -> computerDevicesNow.value = null
             is io.cortexkit.alfonso.bridge.features.Open.Mail -> mailNow.value = null
+            io.cortexkit.alfonso.bridge.features.Open.AllComputers -> allComputersNow.value = null
         }
     }
 
@@ -917,5 +924,6 @@ class Pages internal constructor() {
         restoreNow.value = null
         computerDevicesNow.value = null
         mailNow.value = null
+        allComputersNow.value = null
     }
 }

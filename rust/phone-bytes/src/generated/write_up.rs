@@ -3109,6 +3109,10 @@ pub(crate) fn in_features_input<'a>(
             args.variant = flat::InFeaturesInputVariant::Mail;
             args.on_mail = Some(in_mail_on_mail(to, its_on_mail));
         }
+        phone_all::Input::AllComputers(its_on_all_computers) => {
+            args.variant = flat::InFeaturesInputVariant::AllComputers;
+            args.on_all_computers = Some(in_features_on_all_computers(to, its_on_all_computers));
+        }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
     }
@@ -4943,6 +4947,59 @@ pub(crate) fn in_mail_on_mail<'a>(
         }
     }
     flat::InMailOnMail::create(to, &args)
+}
+
+pub(crate) fn in_features_on_all_computers<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::OnAllComputers,
+) -> WIPOffset<flat::InFeaturesOnAllComputers<'a>> {
+    let mut args = flat::InFeaturesOnAllComputersArgs::default();
+    match from {
+        phone_all::OnAllComputers::Comes(its_at) => {
+            args.variant = flat::InFeaturesOnAllComputersVariant::Comes;
+            args.at = Some(in_computers_at(to, its_at));
+        }
+        phone_all::OnAllComputers::Leaves(its_at) => {
+            args.variant = flat::InFeaturesOnAllComputersVariant::Leaves;
+            args.at = Some(in_computers_at(to, its_at));
+        }
+        phone_all::OnAllComputers::Refresh => {
+            args.variant = flat::InFeaturesOnAllComputersVariant::Refresh;
+        }
+        phone_all::OnAllComputers::Unfold {
+            part: its_part,
+            is_open: its_is_open,
+        } => {
+            args.variant = flat::InFeaturesOnAllComputersVariant::Unfold;
+            args.part = Some(to.create_string(its_part));
+            args.is_open = *its_is_open;
+        }
+    }
+    flat::InFeaturesOnAllComputers::create(to, &args)
+}
+
+pub(crate) fn in_computers_at<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::At,
+) -> WIPOffset<flat::InComputersAt<'a>> {
+    let mut args = flat::InComputersAtArgs::default();
+    match from {
+        phone_computers::At::List => {
+            args.variant = flat::InComputersAtVariant::List;
+        }
+        phone_computers::At::Computer(its_computer) => {
+            args.variant = flat::InComputersAtVariant::Computer;
+            args.computer = Some(to.create_string(its_computer.as_str()));
+        }
+        phone_computers::At::Parts(its_computer) => {
+            args.variant = flat::InComputersAtVariant::Parts;
+            args.computer = Some(to.create_string(its_computer.as_str()));
+        }
+        phone_computers::At::Updates => {
+            args.variant = flat::InComputersAtVariant::Updates;
+        }
+    }
+    flat::InComputersAt::create(to, &args)
 }
 
 pub(crate) fn answer<'a>(

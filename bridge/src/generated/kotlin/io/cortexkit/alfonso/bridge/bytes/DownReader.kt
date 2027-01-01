@@ -64,6 +64,9 @@ internal class DownReader() {
     private var cachedCommands: CommandsReader? = null
     internal val commands: CommandsReader
         get() = cachedCommands ?: CommandsReader(this).also { cachedCommands = it }
+    private var cachedComputers: ComputersReader? = null
+    internal val computers: ComputersReader
+        get() = cachedComputers ?: ComputersReader(this).also { cachedComputers = it }
     private var cachedConnections: ConnectionsReader? = null
     internal val connections: ConnectionsReader
         get() = cachedConnections ?: ConnectionsReader(this).also { cachedConnections = it }

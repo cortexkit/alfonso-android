@@ -30,6 +30,9 @@ internal class UpWriter(private val to: FlatBufferBuilder) {
     private var cachedCommands: CommandsWriter? = null
     internal val commands: CommandsWriter
         get() = cachedCommands ?: CommandsWriter(this, to).also { cachedCommands = it }
+    private var cachedComputers: ComputersWriter? = null
+    internal val computers: ComputersWriter
+        get() = cachedComputers ?: ComputersWriter(this, to).also { cachedComputers = it }
     private var cachedConnections: ConnectionsWriter? = null
     internal val connections: ConnectionsWriter
         get() = cachedConnections ?: ConnectionsWriter(this, to).also { cachedConnections = it }

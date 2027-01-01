@@ -3857,6 +3857,7 @@ enum InFeaturesPageVariant : ubyte {
   Restore,
   ComputerDevices,
   Mail,
+  AllComputers,
 }
 
 enum InProgramsSaysVariant : ubyte {
@@ -7876,6 +7877,12 @@ enum InMailSideEffectVariant : ubyte {
   SignIns,
 }
 
+enum InComputersPulls : ubyte {
+  Not,
+  Offered,
+  UnderWay,
+}
+
 enum InFeaturesOpenVariant : ubyte {
   Programs,
   Run,
@@ -7909,6 +7916,7 @@ enum InFeaturesOpenVariant : ubyte {
   Restore,
   ComputerDevices,
   Mail,
+  AllComputers,
 }
 
 enum InProgramsShownVariant : ubyte {
@@ -8528,6 +8536,7 @@ enum InFeaturesInputVariant : ubyte {
   Restore,
   ComputerDevices,
   Mail,
+  AllComputers,
 }
 
 enum InFeaturesOnProgramsVariant : ubyte {
@@ -8978,6 +8987,20 @@ enum InMailOnMailVariant : ubyte {
   TypedSubject,
   SawEnd,
   Handled,
+}
+
+enum InFeaturesOnAllComputersVariant : ubyte {
+  Comes,
+  Leaves,
+  Refresh,
+  Unfold,
+}
+
+enum InComputersAtVariant : ubyte {
+  List,
+  Computer,
+  Parts,
+  Updates,
 }
 
 enum AnswerVariant : ubyte {
@@ -15280,6 +15303,7 @@ table InFeaturesPage {
   restore_page: InFeaturesRestorePage;
   computer_devices_page: InFeaturesComputerDevicesPage;
   mail_page: InMailMailContent;
+  all_computers_page: InComputersPage;
 }
 
 table InFeaturesProgramsPage {
@@ -22487,6 +22511,97 @@ table InMailSideEffect {
   credential: string;
 }
 
+table InComputersPage {
+  pulls: InComputersPulls;
+  updates_row: InComputersUpdatesRow;
+  list: [InComputersInList];
+  computers: [InComputersComputerParts];
+  updates: InComputersUpdatesPage;
+}
+
+table InComputersUpdatesRow {
+  title: InSentencesSentence (required);
+  below: InSentencesSentence (required);
+}
+
+table InComputersInList {
+  computer: string (required);
+  end: InComputersEndWord (required);
+}
+
+table InComputersEndWord {
+  words: InSentencesSentence (required);
+  needs_attention: bool;
+}
+
+table InComputersComputerParts {
+  computer: string (required);
+  name: string (required);
+  version: string;
+  below: InComputersEndWord;
+  on: InSentencesSentence (required);
+  stands: InSentencesSentence;
+  groups: [InComputersPartsGroup];
+  is_awaited: bool;
+}
+
+table InComputersPartsGroup {
+  heading: InSentencesSentence (required);
+  rows: [InComputersPartLine];
+}
+
+table InComputersPartLine {
+  part: string (required);
+  name: string (required);
+  version: InSentencesSentence;
+  is_older: bool;
+  newest_on: InSentencesSentence;
+  wrong: [InSentencesSentence];
+  served: InComputersServed;
+}
+
+table InComputersServed {
+  text: string (required);
+}
+
+table InComputersUpdatesPage {
+  title: InSentencesSentence (required);
+  your_computers: InSentencesSentence (required);
+  computers: [InComputersUpdatesOf];
+  whats_new: InSentencesSentence (required);
+  new_it: [InComputersNewPart];
+}
+
+table InComputersUpdatesOf {
+  computer: string (required);
+  end: InSentencesSentence;
+  below: InSentencesSentence;
+  served: InComputersServed;
+  is_away: bool;
+}
+
+table InComputersNewPart {
+  part: string (required);
+  name: string (required);
+  versions: InSentencesSentence (required);
+  comes_with: InSentencesSentence;
+  opens: bool;
+  opened: InComputersOpened;
+}
+
+table InComputersOpened {
+  is_awaited: bool;
+  notes: [InComputersVersionNotes];
+  older: InSentencesSentence;
+  comes_with: InSentencesSentence;
+  others: InSentencesSentence;
+}
+
+table InComputersVersionNotes {
+  version: string (required);
+  words: InWordsWritten (required);
+}
+
 table InFeaturesOpen {
   variant: InFeaturesOpenVariant;
   open_programs: InFeaturesOpenPrograms;
@@ -23440,6 +23555,7 @@ table InFeaturesInput {
   on_restore: InFeaturesOnRestore;
   on_computer_devices: InFeaturesOnComputerDevices;
   on_mail: InMailOnMail;
+  on_all_computers: InFeaturesOnAllComputers;
 }
 
 table InFeaturesOnPrograms {
@@ -23793,6 +23909,18 @@ table InMailOnMail {
   field: InMailrulesField;
   address: string;
   number: ulong;
+}
+
+table InFeaturesOnAllComputers {
+  variant: InFeaturesOnAllComputersVariant;
+  at: InComputersAt;
+  part: string;
+  is_open: bool;
+}
+
+table InComputersAt {
+  variant: InComputersAtVariant;
+  computer: string;
 }
 
 table Answer {

@@ -2112,6 +2112,7 @@ pub(crate) fn in_features_open(
         flat::InFeaturesOpenVariant::Mail => {
             phone_all::Open::Mail(in_features_open_mail(from.open_mail().ok_or(Malformed)?)?)
         }
+        flat::InFeaturesOpenVariant::AllComputers => phone_all::Open::AllComputers(()),
         _ => return Err(Malformed),
     })
 }
@@ -4472,6 +4473,9 @@ pub(crate) fn in_features_input(
         flat::InFeaturesInputVariant::Mail => {
             phone_all::Input::Mail(in_mail_on_mail(from.on_mail().ok_or(Malformed)?)?)
         }
+        flat::InFeaturesInputVariant::AllComputers => phone_all::Input::AllComputers(
+            in_features_on_all_computers(from.on_all_computers().ok_or(Malformed)?)?,
+        ),
         _ => return Err(Malformed),
     })
 }
@@ -5684,6 +5688,41 @@ pub(crate) fn in_mail_on_mail(
         ),
         flat::InMailOnMailVariant::SawEnd => phone_mail::OnMail::SawEnd(from.key()),
         flat::InMailOnMailVariant::Handled => phone_mail::OnMail::Handled(from.number()),
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_features_on_all_computers(
+    from: flat::InFeaturesOnAllComputers<'_>,
+) -> Result<phone_all::OnAllComputers, Malformed> {
+    Ok(match from.variant() {
+        flat::InFeaturesOnAllComputersVariant::Comes => {
+            phone_all::OnAllComputers::Comes(in_computers_at(from.at().ok_or(Malformed)?)?)
+        }
+        flat::InFeaturesOnAllComputersVariant::Leaves => {
+            phone_all::OnAllComputers::Leaves(in_computers_at(from.at().ok_or(Malformed)?)?)
+        }
+        flat::InFeaturesOnAllComputersVariant::Refresh => phone_all::OnAllComputers::Refresh,
+        flat::InFeaturesOnAllComputersVariant::Unfold => phone_all::OnAllComputers::Unfold {
+            part: from.part().ok_or(Malformed)?.into(),
+            is_open: from.is_open(),
+        },
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_computers_at(
+    from: flat::InComputersAt<'_>,
+) -> Result<phone_computers::At, Malformed> {
+    Ok(match from.variant() {
+        flat::InComputersAtVariant::List => phone_computers::At::List,
+        flat::InComputersAtVariant::Computer => {
+            phone_computers::At::Computer(from.computer().ok_or(Malformed)?.into())
+        }
+        flat::InComputersAtVariant::Parts => {
+            phone_computers::At::Parts(from.computer().ok_or(Malformed)?.into())
+        }
+        flat::InComputersAtVariant::Updates => phone_computers::At::Updates,
         _ => return Err(Malformed),
     })
 }

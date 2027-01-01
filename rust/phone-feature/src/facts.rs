@@ -490,6 +490,12 @@ impl Offers {
         }
     }
 
+    /// Whether it offers any operation of this service that this app calls. Without one, the service isn't there for this phone, whether the
+    /// computer doesn't have it or the person has switched all of it off.
+    pub fn has_any_of(&self, service: &str) -> bool {
+        self.known.iter().any(|(its, _)| *its == service)
+    }
+
     /// Whether at least one operation of the vault is offered to the phone.
     pub fn has_vault_operation(&self) -> bool {
         self.has_vault_operation

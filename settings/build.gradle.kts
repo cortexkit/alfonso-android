@@ -12,5 +12,7 @@ dependencies {
     api(project(":ui"))
     implementation(project(":ui:things"))
     implementation(project(":words"))
+    // For what the new versions bring, which a computer writes in Markdown.
+    implementation(project(":written"))
     implementation(libs.androidx.activity.compose)
 }

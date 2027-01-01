@@ -594,6 +594,13 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInFeaturesPage.addMailPage(to, mailPage)
             FlatInFeaturesPage.endInFeaturesPage(to)
         }
+        is PageOfFeatures.AllComputers -> {
+            val allComputersPage = all.computers.inComputersPage(from.page)
+            FlatInFeaturesPage.startInFeaturesPage(to)
+            FlatInFeaturesPage.addVariant(to, FlatInFeaturesPageVariant.AllComputers)
+            FlatInFeaturesPage.addAllComputersPage(to, allComputersPage)
+            FlatInFeaturesPage.endInFeaturesPage(to)
+        }
     }
 
     fun inFeaturesProgramsPage(from: ProgramsPageOfFeatures): Int {
@@ -2924,6 +2931,11 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInFeaturesOpen.startInFeaturesOpen(to)
             FlatInFeaturesOpen.addVariant(to, FlatInFeaturesOpenVariant.Mail)
             FlatInFeaturesOpen.addOpenMail(to, openMail)
+            FlatInFeaturesOpen.endInFeaturesOpen(to)
+        }
+        OpenOfFeatures.AllComputers -> {
+            FlatInFeaturesOpen.startInFeaturesOpen(to)
+            FlatInFeaturesOpen.addVariant(to, FlatInFeaturesOpenVariant.AllComputers)
             FlatInFeaturesOpen.endInFeaturesOpen(to)
         }
     }

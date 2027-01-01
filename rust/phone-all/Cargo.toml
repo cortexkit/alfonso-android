@@ -34,6 +34,7 @@ phone-makeup = { path = "../phone-makeup" }
 phone-mail = { path = "../phone-mail" }
 # For the use of a saved reset, a tap that it knows by itself.
 phone-connections = { path = "../phone-connections" }
+phone-computers = { path = "../phone-computers" }
 phone-context = { path = "../phone-context" }
 phone-catalog.workspace = true
 phone-notices = { path = "../phone-notices" }

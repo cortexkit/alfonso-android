@@ -147,6 +147,29 @@ class OpenPagesTest {
         assertNull(open.openingOf(restoreOn(second)))
     }
 
+    /** One answer of a computer counts on all pages that show something of it, and what is open on the page with the updates outlives a page over it. */
+    @Test
+    fun `the versions of all computers are one page for as long as any of theirs is open`() {
+        val open = OpenPages({ sent += it; ++number }, ::chat, ::needsAtHomeHere, ::needs)
+        fun visit(vararg pages: Destination) = open.follows(Where(above = pages.toList()), juniper)
+        val list = Destination.Computers
+        val computer = Destination.Computer(ComputerKey("garden"))
+        visit()
+        assertNull(open.openingOf(versionsOfAll))
+        visit(list)
+        val opening = checkNotNull(open.openingOf(versionsOfAll))
+        for (pages in listOf(
+            arrayOf(list, Destination.Updates), arrayOf(list, computer), arrayOf(list, computer, Destination.Parts(computer.key)),
+            arrayOf(list, computer, Destination.Folders(computer.key)), arrayOf(list),
+        )) {
+            visit(*pages)
+            assertEquals(opening, open.openingOf(versionsOfAll))
+        }
+        visit()
+        assertNull(open.openingOf(versionsOfAll))
+        assertTrue(Kind.Feature(OnFeature.Close(opening)) in sent)
+    }
+
     @Test
     fun `only the open computer has its devices read, and an unsaved name goes with its page`() {
         val open = OpenPages({ sent += it; ++number }, ::chat, ::needsAtHomeHere, ::needs)

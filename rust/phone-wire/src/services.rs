@@ -106,6 +106,9 @@ words! {
     MailNotices: PREFRONTAL, MAIL_NOTICES = "mail-notices/v1";
     /// Service Connections can offer Gmail addresses for assignment.
     GmailAddresses: PLEXUS, GMAIL_ADDRESSES = "gmail-addresses/v1";
+    /// Connected Devices can tell which versions of CortexKit's parts run on its computer. It says so also when the person has switched that
+    /// off for this phone.
+    ComputerRead: CALLOSUM, COMPUTER_READ = "computer-read/v1";
 }
 
 fn has(words: &ServiceWords, word: Word) -> bool {
@@ -136,6 +139,8 @@ pub struct Extras {
     pub mail_notices: bool,
     /// Service Connections can offer Gmail addresses for assignment.
     pub gmail_addresses: bool,
+    /// Connected Devices is new enough to tell which versions run on its computer. Whether it tells this phone, its operations say.
+    pub computer_read: bool,
 }
 
 impl Extras {
@@ -152,6 +157,7 @@ impl Extras {
             mail_delivery: has(words, Word::MailDelivery),
             mail_notices: has(words, Word::MailNotices),
             gmail_addresses: has(words, Word::GmailAddresses),
+            computer_read: has(words, Word::ComputerRead),
         }
     }
 }
