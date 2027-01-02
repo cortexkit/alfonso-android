@@ -246,6 +246,8 @@ data class TickRow(
     val isTicked: Boolean,
     /** How many updates it has, at the end of the row, or why it can't be ticked, below its name. */
     val words: Sentence,
+    /** What someone has to do on a computer that can be ticked but doesn't know this phone yet. */
+    val asksFirst: Sentence?,
     /** That reason in the computer's own words. */
     val served: Served?,
 )

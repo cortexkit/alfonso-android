@@ -112,7 +112,7 @@ internal fun UpdateAllSheet(sheet: UpdateSheet, computers: List<PairedRow>, mean
 private fun OneToTick(one: TickRow, computer: PairedRow, isChecking: Boolean, turns: () -> Unit) {
     val box = Start.ACheck(one.isTicked)
     val name = say(computer.named().name)
-    if (one.canBeTicked) Row(name, start = box, end = End.Value(say(one.words)), onTap = if (isChecking) null else turns)
+    if (one.canBeTicked) Row(name, one.asksFirst?.let { say(it) }, box, End.Value(say(one.words)), onTap = if (isChecking) null else turns)
     // Why it can't be ticked can be a long sentence, so it stands below the name.
     else Row(name, say(one.words), box, onTap = {}, press = Press.Not(), more = listOfNotNull(one.served?.asMarked()))
 }

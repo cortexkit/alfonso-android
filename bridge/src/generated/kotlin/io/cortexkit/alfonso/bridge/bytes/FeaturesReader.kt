@@ -969,6 +969,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesSetupPageOn = FlatComputerName()
     private val inFeaturesSetupPageRefused = FlatInFeaturesSetupRefused()
     private val inFeaturesSetupPageStoppedExplanation = FlatInSetupMoveExplanation()
+    private val inFeaturesSetupPageWhyNone = FlatInSentencesSentence()
     private val inFeaturesSetupRefusedTrouble = FlatInCausesTrouble()
     private val inFeaturesShellsPageComputer = FlatComputerName()
     private val inFeaturesShellsPageLines = FlatInFeaturesLines()
@@ -1584,6 +1585,7 @@ internal class FeaturesReader(private val all: DownReader) {
         modelsTrouble = from.modelsTrouble(inFeaturesSetupPageModelsTrouble)?.let { all.causes.inCausesTrouble(it) },
         refused = if (from.refusedSame()) before(last).refused else list(from.refusedLength()) { inFeaturesSetupRefused(from.refused(inFeaturesSetupPageRefused, it)) },
         stoppedExplanation = from.stoppedExplanation(inFeaturesSetupPageStoppedExplanation)?.let { all.setup.inSetupMoveExplanation(it) },
+        whyNone = from.whyNone(inFeaturesSetupPageWhyNone)?.let { all.sentences.inSentencesSentence(it) },
     )
 
     fun inFeaturesNameOfModel(from: FlatInFeaturesNameOfModel): NameOfModelOfFeatures = NameOfModelOfFeatures(

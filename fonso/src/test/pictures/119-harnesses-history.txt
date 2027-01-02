@@ -1,0 +1,12 @@
+sheet “Move to another harness…”  0,454 360x366
+heading “Move to another harness…”  22,480 226.3x25
+    22,480 226.3x25 Move to another harness…
+text “Some of Juniper’s older messages can’t come along to the other program before the chat’s history has been summarized again.”  22,512 316x66
+    22,512 316x66 in 3 lines Some of Juniper’s older messages can’t come along to the other program before the chat’s history has been summarized again.
+one of several “Claude Code”, not chosen, Some of Juniper’s older messages can’t come along to the other program before the chat’s history has been summarized again., can't be pressed  16,594 328x48
+    30,607.7 84.3x21 Claude Code
+one of several “OpenCode, Juniper already runs on OpenCode.”, not chosen, can't be pressed  16,651 328x69
+    30,663 69.3x21 OpenCode
+    30,690 203x18 Juniper already runs on OpenCode.
+one of several “Model Runner”, not chosen, Some of Juniper’s older messages can’t come along to the other program before the chat’s history has been summarized again., can't be pressed  16,729 328x48
+    30,742.7 93.3x21 Model Runner

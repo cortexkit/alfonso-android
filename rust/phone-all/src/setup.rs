@@ -22,6 +22,7 @@ use phone_setup::{
 };
 use phone_wire::OnAMove;
 use phone_wire::services::PREFRONTAL;
+use sentences::Sentence;
 use serde_json::Value;
 
 use crate::faces::{FaceOf, faces_of};
@@ -135,6 +136,8 @@ pub struct SetupPage {
     pub refused: Arc<[SetupRefused]>,
     /// Why the chat move on the Setup tab stopped, if there are words for its cause.
     pub stopped_explanation: Option<MoveExplanation>,
+    /// A reason about the chat that belongs above the list of programs, not under each destination.
+    pub why_none: Option<Sentence>,
 }
 
 /// Why a tap was refused.
@@ -639,11 +642,18 @@ impl Setup {
             }
             Some(MoveExplanation { says, help })
         });
+        let name = fonso.and_then(|its| its.name.clone());
+        let why_none = its.as_ref().and_then(|page| {
+            let reasons = page.shared_history_reason(name.as_deref())?;
+            let names = causes::KnownNames::new(facts, page.computer.as_ref()?);
+            reasons.known_sentence(&names.view(PREFRONTAL))
+        });
         let page = SetupPage {
             refused: self.its.as_ref().map(say).unwrap_or_default().into(),
             stopped_explanation,
             place: open.place,
-            name: fonso.and_then(|its| its.name.clone()),
+            name,
+            why_none,
             face: facts.face(&head),
             on: on.map(|its| its.name.clone()),
             is_starting: on.is_some_and(|its| its.session.is_some() && standing_of(its).is_none()),

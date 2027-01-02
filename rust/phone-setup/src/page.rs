@@ -4,11 +4,12 @@
 
 use std::sync::Arc;
 
-use phone_causes::{Reasons, Sentence};
+use phone_causes::{Cause, CauseValue, Reasons, Sentence};
 use phone_merge::{ComputerKey, FonsoId, Millis};
+use phone_wire::services::PREFRONTAL;
 
 use crate::events::{Model, ModelList, QuestionId, Refusal};
-use crate::moves::{Harness, History, Step, StepName, Target};
+use crate::moves::{Harness, History, Offered, Step, StepName, Target, WhyNot};
 use crate::plan::{ApplyButton, Begins, PlanChanges, PlanRow};
 use crate::quiet::{Quiet, QuietKind, Until};
 use crate::team::Team;
@@ -347,6 +348,38 @@ pub enum MoveSheet {
     },
     /// The question before the move.
     Question(MoveQuestion),
+}
+
+impl Page {
+    /// When the chat itself blocks every destination, the sheet can explain why once. The current program still has its own reason.
+    pub fn shared_history_reason(&self, name: Option<&str>) -> Option<Reasons> {
+        let MoveSheet::Harnesses { targets } = self.setup.move_sheet.as_ref()? else {
+            return None;
+        };
+        let mut others = targets
+            .iter()
+            .map(|target| &target.offer)
+            .filter(|offer| !matches!(offer, Offered::No(WhyNot::RunsOnIt)));
+        let common = others.next()?;
+        let (code, group) = match common {
+            Offered::No(WhyNot::HistoryNeedsSummary) => ("older_messages_need_summary", "wait"),
+            Offered::No(WhyNot::HistoryDamaged) => ("older_messages_damaged", "other"),
+            _ => return None,
+        };
+        if others.next()? != common || others.any(|offer| offer != common) {
+            return None;
+        }
+        // The shared sentence needs the Fonso's identity even when no name is known.
+        let id = self.fonso.as_str();
+        let fonso = name.map_or_else(
+            || CauseValue::thing(id),
+            |name| CauseValue::thing_named(id, name),
+        );
+        let cause = Cause::new(code, group)
+            .with_module(PREFRONTAL)
+            .with_value("fonso", fonso);
+        Some(Reasons::of_cause(cause))
+    }
 }
 
 /// "Move Juniper to Claude Code?"

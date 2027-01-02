@@ -245,6 +245,8 @@ pub struct TickRow {
     pub is_ticked: bool,
     /// How many updates it has, at the end of the row, or why it can't be ticked, below its name.
     pub words: Sentence,
+    /// What someone has to do on a computer that can be ticked but doesn't know this phone yet.
+    pub asks_first: Option<Sentence>,
     /// That reason in the computer's own words.
     pub served: Option<Served>,
 }

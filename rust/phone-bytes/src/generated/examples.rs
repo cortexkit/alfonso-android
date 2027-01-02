@@ -57081,6 +57081,7 @@ pub(crate) fn make_in_features_setup_page(random: &mut Random) -> phone_all::Set
         models_trouble: random.maybe(|random| (make_in_causes_trouble(random)).into()),
         refused: random.some(|random| make_in_features_setup_refused(random)),
         stopped_explanation: random.maybe(|random| make_in_setup_move_explanation(random)),
+        why_none: random.maybe(|random| make_in_sentences_sentence(random)),
     }
 }
 
@@ -57097,6 +57098,7 @@ pub(crate) fn text_in_features_setup_page(out: &mut String, from: &phone_all::Se
         models_trouble: its_models_trouble,
         refused: its_refused,
         stopped_explanation: its_stopped_explanation,
+        why_none: its_why_none,
     } = from;
     out.push_str("SetupPage(");
     out.push_str("place=");
@@ -57149,6 +57151,13 @@ pub(crate) fn text_in_features_setup_page(out: &mut String, from: &phone_all::Se
     match its_stopped_explanation {
         Some(it) => {
             text_in_setup_move_explanation(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", whyNone=");
+    match its_why_none {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -91010,6 +91019,7 @@ pub(crate) fn make_in_computers_tick_row(random: &mut Random) -> phone_computers
         can_be_ticked: random.yes(),
         is_ticked: random.yes(),
         words: make_in_sentences_sentence(random),
+        asks_first: random.maybe(|random| make_in_sentences_sentence(random)),
         served: random.maybe(|random| make_in_computers_served(random)),
     }
 }
@@ -91020,6 +91030,7 @@ pub(crate) fn text_in_computers_tick_row(out: &mut String, from: &phone_computer
         can_be_ticked: its_can_be_ticked,
         is_ticked: its_is_ticked,
         words: its_words,
+        asks_first: its_asks_first,
         served: its_served,
     } = from;
     out.push_str("TickRow(");
@@ -91031,6 +91042,13 @@ pub(crate) fn text_in_computers_tick_row(out: &mut String, from: &phone_computer
     let _ = write!(out, "{}", its_is_ticked);
     out.push_str(", words=");
     text_in_sentences_sentence(out, its_words);
+    out.push_str(", asksFirst=");
+    match its_asks_first {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", served=");
     match its_served {
         Some(it) => {

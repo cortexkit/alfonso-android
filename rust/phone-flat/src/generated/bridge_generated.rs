@@ -283216,6 +283216,7 @@ impl<'a> InFeaturesSetupPage<'a> {
   pub const VT_REFUSED: flatbuffers::VOffsetT = 28;
   pub const VT_REFUSED_SAME: flatbuffers::VOffsetT = 30;
   pub const VT_STOPPED_EXPLANATION: flatbuffers::VOffsetT = 32;
+  pub const VT_WHY_NONE: flatbuffers::VOffsetT = 34;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -283227,6 +283228,7 @@ impl<'a> InFeaturesSetupPage<'a> {
     args: &'args InFeaturesSetupPageArgs<'args>
   ) -> flatbuffers::WIPOffset<InFeaturesSetupPage<'bldr>> {
     let mut builder = InFeaturesSetupPageBuilder::new(_fbb);
+    if let Some(x) = args.why_none { builder.add_why_none(x); }
     if let Some(x) = args.stopped_explanation { builder.add_stopped_explanation(x); }
     if let Some(x) = args.refused { builder.add_refused(x); }
     if let Some(x) = args.models_trouble { builder.add_models_trouble(x); }
@@ -283351,6 +283353,13 @@ impl<'a> InFeaturesSetupPage<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSetupMoveExplanation>>(InFeaturesSetupPage::VT_STOPPED_EXPLANATION, None)}
   }
+  #[inline]
+  pub fn why_none(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InFeaturesSetupPage::VT_WHY_NONE, None)}
+  }
 }
 
 impl flatbuffers::Verifiable for InFeaturesSetupPage<'_> {
@@ -283375,6 +283384,7 @@ impl flatbuffers::Verifiable for InFeaturesSetupPage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InFeaturesSetupRefused>>>>("refused", Self::VT_REFUSED, false)?
      .visit_field::<bool>("refused_same", Self::VT_REFUSED_SAME, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSetupMoveExplanation>>("stopped_explanation", Self::VT_STOPPED_EXPLANATION, false)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("why_none", Self::VT_WHY_NONE, false)?
      .finish();
     Ok(())
   }
@@ -283395,6 +283405,7 @@ pub struct InFeaturesSetupPageArgs<'a> {
     pub refused: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InFeaturesSetupRefused<'a>>>>>,
     pub refused_same: bool,
     pub stopped_explanation: Option<flatbuffers::WIPOffset<InSetupMoveExplanation<'a>>>,
+    pub why_none: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
 }
 impl<'a> Default for InFeaturesSetupPageArgs<'a> {
   #[inline]
@@ -283415,6 +283426,7 @@ impl<'a> Default for InFeaturesSetupPageArgs<'a> {
       refused: None,
       refused_same: false,
       stopped_explanation: None,
+      why_none: None,
     }
   }
 }
@@ -283485,6 +283497,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InFeaturesSetupPageBuilder<'a, 
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSetupMoveExplanation>>(InFeaturesSetupPage::VT_STOPPED_EXPLANATION, stopped_explanation);
   }
   #[inline]
+  pub fn add_why_none(&mut self, why_none: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InFeaturesSetupPage::VT_WHY_NONE, why_none);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InFeaturesSetupPageBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InFeaturesSetupPageBuilder {
@@ -283518,6 +283534,7 @@ impl core::fmt::Debug for InFeaturesSetupPage<'_> {
       ds.field("refused", &self.refused());
       ds.field("refused_same", &self.refused_same());
       ds.field("stopped_explanation", &self.stopped_explanation());
+      ds.field("why_none", &self.why_none());
       ds.finish()
   }
 }
@@ -389423,7 +389440,8 @@ impl<'a> InComputersTickRow<'a> {
   pub const VT_CAN_BE_TICKED: flatbuffers::VOffsetT = 6;
   pub const VT_IS_TICKED: flatbuffers::VOffsetT = 8;
   pub const VT_WORDS: flatbuffers::VOffsetT = 10;
-  pub const VT_SERVED: flatbuffers::VOffsetT = 12;
+  pub const VT_ASKS_FIRST: flatbuffers::VOffsetT = 12;
+  pub const VT_SERVED: flatbuffers::VOffsetT = 14;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -389436,6 +389454,7 @@ impl<'a> InComputersTickRow<'a> {
   ) -> flatbuffers::WIPOffset<InComputersTickRow<'bldr>> {
     let mut builder = InComputersTickRowBuilder::new(_fbb);
     if let Some(x) = args.served { builder.add_served(x); }
+    if let Some(x) = args.asks_first { builder.add_asks_first(x); }
     if let Some(x) = args.words { builder.add_words(x); }
     if let Some(x) = args.computer { builder.add_computer(x); }
     builder.add_is_ticked(args.is_ticked);
@@ -389473,6 +389492,13 @@ impl<'a> InComputersTickRow<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InComputersTickRow::VT_WORDS, None).unwrap()}
   }
   #[inline]
+  pub fn asks_first(&self) -> Option<InSentencesSentence<'a>> {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InSentencesSentence>>(InComputersTickRow::VT_ASKS_FIRST, None)}
+  }
+  #[inline]
   pub fn served(&self) -> Option<InComputersServed<'a>> {
     // Safety:
     // Created from valid Table for this object
@@ -389492,6 +389518,7 @@ impl flatbuffers::Verifiable for InComputersTickRow<'_> {
      .visit_field::<bool>("can_be_ticked", Self::VT_CAN_BE_TICKED, false)?
      .visit_field::<bool>("is_ticked", Self::VT_IS_TICKED, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("words", Self::VT_WORDS, true)?
+     .visit_field::<flatbuffers::ForwardsUOffset<InSentencesSentence>>("asks_first", Self::VT_ASKS_FIRST, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InComputersServed>>("served", Self::VT_SERVED, false)?
      .finish();
     Ok(())
@@ -389502,6 +389529,7 @@ pub struct InComputersTickRowArgs<'a> {
     pub can_be_ticked: bool,
     pub is_ticked: bool,
     pub words: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
+    pub asks_first: Option<flatbuffers::WIPOffset<InSentencesSentence<'a>>>,
     pub served: Option<flatbuffers::WIPOffset<InComputersServed<'a>>>,
 }
 impl<'a> Default for InComputersTickRowArgs<'a> {
@@ -389512,6 +389540,7 @@ impl<'a> Default for InComputersTickRowArgs<'a> {
       can_be_ticked: false,
       is_ticked: false,
       words: None, // required field
+      asks_first: None,
       served: None,
     }
   }
@@ -389537,6 +389566,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InComputersTickRowBuilder<'a, '
   #[inline]
   pub fn add_words(&mut self, words: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InComputersTickRow::VT_WORDS, words);
+  }
+  #[inline]
+  pub fn add_asks_first(&mut self, asks_first: flatbuffers::WIPOffset<InSentencesSentence<'b >>) {
+    self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InSentencesSentence>>(InComputersTickRow::VT_ASKS_FIRST, asks_first);
   }
   #[inline]
   pub fn add_served(&mut self, served: flatbuffers::WIPOffset<InComputersServed<'b >>) {
@@ -389566,6 +389599,7 @@ impl core::fmt::Debug for InComputersTickRow<'_> {
       ds.field("can_be_ticked", &self.can_be_ticked());
       ds.field("is_ticked", &self.is_ticked());
       ds.field("words", &self.words());
+      ds.field("asks_first", &self.asks_first());
       ds.field("served", &self.served());
       ds.finish()
   }

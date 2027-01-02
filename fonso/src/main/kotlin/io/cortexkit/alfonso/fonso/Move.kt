@@ -15,7 +15,9 @@ import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.setup.ModelList
 import io.cortexkit.alfonso.bridge.setup.MoveQuestion
 import io.cortexkit.alfonso.bridge.setup.MoveSheet as OpenMove
+import io.cortexkit.alfonso.bridge.setup.Offered
 import io.cortexkit.alfonso.bridge.setup.Page
+import io.cortexkit.alfonso.bridge.setup.WhyNot
 import io.cortexkit.alfonso.ui.ButtonLook
 import io.cortexkit.alfonso.ui.Card
 import io.cortexkit.alfonso.ui.End
@@ -35,6 +37,7 @@ import io.cortexkit.alfonso.ui.Wash
 import io.cortexkit.alfonso.ui.rememberSheet
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.ProgramModelLine
+import io.cortexkit.alfonso.ui.things.say as sayShared
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.SetupWords
 import kotlinx.coroutines.launch
@@ -45,10 +48,21 @@ internal fun MoveSheet(sheet: OpenMove, page: SetupPage, its: Page, does: (OnSet
     val closes = { does(OnSetup.CloseMove) }
     val title = say(SetupWords.moveSheetTitle(sheet, page.name))
     when (sheet) {
-        is OpenMove.Harnesses -> Sheet(closes, title, SetupWords.targetsNote(its.setup.targets, page.isStarting, page.on)?.takeIf { sheet.targets.isEmpty() }?.let { say(it) }) {
-            for (target in sheet.targets) {
-                val why = SetupWords.targetNote(target, page.name, page.on)
-                Option(say(SetupWords.targetName(target)), false, { does(OnSetup.ChooseHarness(target.harness.id)) }, press = if (why == null) Press.Yes else Press.Not(say(why)))
+        is OpenMove.Harnesses -> {
+            val shared = page.whyNone?.let { sayShared(it) }
+            val note = shared ?: SetupWords.targetsNote(its.setup.targets, page.isStarting, page.on)?.takeIf { sheet.targets.isEmpty() }?.let { say(it) }
+            Sheet(closes, title, note) {
+                for (target in sheet.targets) {
+                    val press = when (val offer = target.offer) {
+                        is Offered.Yes -> Press.Yes
+                        is Offered.No -> if (shared != null && offer.why != WhyNot.RunsOnIt) {
+                            Press.Not(shared, isSaidElsewhere = true)
+                        } else {
+                            Press.Not(SetupWords.targetNote(target, page.name, page.on)?.let { say(it) })
+                        }
+                    }
+                    Option(say(SetupWords.targetName(target)), false, { does(OnSetup.ChooseHarness(target.harness.id)) }, press = press)
+                }
             }
         }
         is OpenMove.Models -> {

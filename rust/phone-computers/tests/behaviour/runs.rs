@@ -86,6 +86,12 @@ impl Life {
             };
             life.heard.insert(one.name, heard);
         }
+        if life.dice.once_in(3) {
+            let name = NAMES[life.dice.below(NAMES.len())];
+            life.home.at(name).requires_permission();
+            life.home.phone.hears(Event::Pulled);
+            life.home.answers_all();
+        }
         life
     }
 
@@ -96,7 +102,7 @@ impl Life {
 
     fn step(&mut self) {
         let name = NAMES[self.dice.below(NAMES.len())];
-        match self.dice.below(44) {
+        match self.dice.below(45) {
             0 if !self.home.at(name).is_paired => {
                 self.home.at(name).is_paired = true;
                 self.home.at(name).pairing += 1;
@@ -115,6 +121,13 @@ impl Life {
             42 if self.dice.once_in(40) && self.home.at(name).is_paired => self.unpairs(name),
             43 if self.dice.once_in(30) && !self.home.at(name).is_at_work() => {
                 self.home.at(name).begins_by_itself();
+            }
+            44 if self.home.at(name).standing == "waits" => {
+                self.home.at(name).standing = if self.dice.once_in(4) {
+                    "not_listed"
+                } else {
+                    "counts"
+                };
             }
             1 => {
                 let is_rare = self.dice.once_in(6);
@@ -567,6 +580,7 @@ impl Life {
         for name in NAMES {
             self.home.at(name).is_looked_for = false;
             self.home.at(name).is_paired = true;
+            self.home.at(name).standing = "counts";
             self.home.goes(name);
             // Also one that has refused to begin and keeps its yes: nothing would go on there.
             if !self.home.at(name).is_at_work() {
@@ -577,7 +591,8 @@ impl Life {
         self.is_in_front = true;
         self.home.phone.hears(Event::InFront(true));
         self.home.opens();
-        for _ in 0..25 {
+        // A permission request can outlive the signed bytes. Give it time to expire and then confirm again.
+        for _ in 0..35 {
             self.home.waits(20 * SECOND);
             let now = self.home.phone.now;
             for name in NAMES {
@@ -623,7 +638,10 @@ impl Life {
 #[test]
 fn no_life_updates_two_at_once_or_what_nobody_has_signed() {
     let mut runs = 0;
-    for seed in 0..280 {
+    let mut permission_questions = 0;
+    let lives = std::env::var("ALFONSO_UPDATE_LIVES")
+        .map_or(280, |count| count.parse().expect("number of lives"));
+    for seed in 0..lives {
         let life = std::panic::catch_unwind(|| {
             let mut life = Life::new(seed);
             for _ in 0..500 {
@@ -631,12 +649,22 @@ fn no_life_updates_two_at_once_or_what_nobody_has_signed() {
             }
             life.comes_to_rest();
             life.home.phone.said.clear();
-            life.runs
+            let asked = life
+                .home
+                .all
+                .iter()
+                .map(|one| one.allowance_questions)
+                .sum::<u32>();
+            (life.runs, asked)
         });
         match life {
-            Ok(its) => runs += its,
+            Ok((its, asked)) => {
+                runs += its;
+                permission_questions += asked;
+            }
             Err(_) => panic!("life {seed} has broken a promise, see above for its last steps"),
         }
     }
     assert!(runs > 300, "only {runs} updates have begun");
+    assert!(permission_questions > 0, "no computer asked for permission");
 }

@@ -1,6 +1,6 @@
 //! One press updates several computers, one after the other.
 
-use phone_computers::{At, Became, Event, Offered, OnUpdate, Signed, UpdatesAll};
+use phone_computers::{At, Became, Event, Offered, OnUpdate, SignId, Signed, UpdatesAll, What};
 use phone_views::Millis;
 use sentences::text;
 use serde_json::json;
@@ -38,6 +38,236 @@ fn tick(home: &mut Home, name: &str, is_ticked: bool) {
         computer: key(name),
         is_ticked,
     });
+}
+
+const ALLOW_ON_ASH: &str =
+    "Ash: Allow this device on Ash first. The question is on its screen now.";
+
+fn waiting_home(names: &[&'static str]) -> Home {
+    let mut home = Home::new(names);
+    home.at("Ash").requires_permission();
+    home.phone.hears(Event::Pulled);
+    home.answers_all();
+    home
+}
+
+fn press_only(home: &mut Home, name: &str) -> SignId {
+    home.does(OnUpdate::Opens);
+    let sheet = home.page().sheet.expect("the sheet is open");
+    for row in sheet.computers {
+        if row.is_ticked && row.computer != key(name) {
+            tick(home, row.computer.as_str(), false);
+        }
+    }
+    home.presses();
+    let (signed, signs, ..) = &home.phone.signs[0];
+    assert_eq!(signs.len(), 1);
+    assert_eq!(signs[0].computer, key(name));
+    let signed = *signed;
+    home.signs();
+    home.answers_all();
+    signed
+}
+
+#[test]
+fn permission_waits_but_the_other_computers_go_on() {
+    let mut home = waiting_home(&["Ash", "Birch", "Cedar"]);
+    home.does(OnUpdate::Opens);
+    let sheet = home.page().sheet.expect("the sheet is open");
+    let ash = &sheet.computers[0];
+    assert_eq!(ash.computer, key("Ash"));
+    assert!(ash.can_be_ticked && ash.is_ticked);
+    assert_eq!(
+        ash.asks_first.as_ref().map(text).as_deref(),
+        Some("You have to allow this device on that computer, too.")
+    );
+    assert!(
+        sheet.computers[1..]
+            .iter()
+            .all(|row| row.asks_first.is_none())
+    );
+    tick(&mut home, "Ash", false);
+    assert!(!home.page().sheet.expect("it's open").computers[0].is_ticked);
+    tick(&mut home, "Ash", true);
+
+    let at = home.phone.now;
+    home.confirms();
+    let approval = home.at("Ash").accepts_at[0].1;
+    assert_eq!(home.lines()[0], ALLOW_ON_ASH);
+    assert_eq!(home.at_work(), ["Birch"], "Ash isn't in the way");
+    home.waits(25 * SECOND);
+    assert_eq!(
+        home.at("Ash").accepts_at,
+        [
+            (at, approval),
+            (at + 10 * SECOND, approval),
+            (at + 20 * SECOND, approval)
+        ]
+    );
+    assert_eq!(home.at("Ash").allowance_questions, 1);
+    home.at("Ash").standing = "counts";
+    home.waits(5 * SECOND);
+    assert_eq!(home.at("Ash").accepts_at[3], (at + 30 * SECOND, approval));
+    assert_eq!(home.at_work(), ["Birch"], "it's not Ash's turn yet");
+    assert!(home.phone.signed.is_empty());
+    home.updates("Birch", Ends::Well);
+    assert_eq!(home.at_work(), ["Ash"]);
+    home.updates("Ash", Ends::Well);
+    assert_eq!(home.at_work(), ["Cedar"]);
+    assert_eq!(home.at("Ash").accepts_at.len(), 4);
+}
+
+#[test]
+fn permission_denied_stops_retrying() {
+    let mut home = waiting_home(&["Ash", "Birch"]);
+    let approval = press_only(&mut home, "Ash");
+    let at = home.phone.now;
+    home.at("Ash").standing = "not_listed";
+    home.waits(10 * SECOND);
+    assert_eq!(
+        home.at("Ash").accepts_at,
+        [(at, approval), (at + 10 * SECOND, approval)]
+    );
+    assert!(home.lines()[0].contains("Ash doesn’t count what you confirm here yet."));
+    assert!(home.phone.signed.is_empty());
+    home.waits(30 * SECOND);
+    assert_eq!(home.at("Ash").accepts_at.len(), 2);
+    assert_eq!(home.at("Ash").begun, 0);
+}
+
+#[test]
+fn permission_untouched_until_expiry_needs_a_new_press() {
+    let mut home = waiting_home(&["Ash", "Birch"]);
+    let approval = press_only(&mut home, "Ash");
+    let at = home.phone.now;
+    home.waits(10 * MINUTE - 1);
+    let expected: Vec<_> = (0..60).map(|n| (at + n * 10 * SECOND, approval)).collect();
+    assert_eq!(home.at("Ash").accepts_at, expected);
+    assert_eq!(home.at("Ash").allowance_questions, 1);
+    assert_eq!(home.lines()[0], ALLOW_ON_ASH);
+    home.waits(1);
+    assert_eq!(home.at("Ash").accepts_at, expected);
+    assert!(home.phone.signed.is_empty());
+    assert!(matches!(home.page().for_all, UpdatesAll::AsksAgain { .. }));
+
+    home.at("Ash").standing = "counts";
+    let new = press_only(&mut home, "Ash");
+    assert_ne!(approval, new);
+    assert_eq!(
+        home.at("Ash").accepts_at.last(),
+        Some(&(at + 10 * MINUTE, new))
+    );
+    assert_eq!(home.at_work(), ["Ash"]);
+}
+
+#[test]
+fn permission_retry_resumes_in_the_foreground() {
+    let mut home = waiting_home(&["Ash", "Birch"]);
+    let approval = press_only(&mut home, "Ash");
+    let at = home.phone.now;
+    home.phone.hears(Event::InFront(false));
+    home.at("Ash").standing = "counts";
+    home.waits(25 * SECOND);
+    assert!(home.phone.changes.is_empty());
+    assert_eq!(home.at("Ash").accepts_at, [(at, approval)]);
+    home.phone.hears(Event::InFront(true));
+    home.answers_all();
+    assert_eq!(
+        home.at("Ash").accepts_at,
+        [(at, approval), (at + 25 * SECOND, approval)]
+    );
+    assert_eq!(home.at_work(), ["Ash"]);
+}
+
+#[test]
+fn permission_retry_forgets_the_signature_on_lock() {
+    let mut home = waiting_home(&["Ash", "Birch"]);
+    press_only(&mut home, "Ash");
+    home.phone.hears(Event::Locked);
+    assert!(home.phone.signed.is_empty());
+    home.at("Ash").standing = "counts";
+    home.waits(MINUTE);
+    assert_eq!(home.at("Ash").accepts_at.len(), 1);
+    assert_eq!(home.lines()[0], ALLOW_ON_ASH);
+    home.waits(9 * MINUTE);
+    assert!(matches!(home.page().for_all, UpdatesAll::AsksAgain { .. }));
+}
+
+#[test]
+fn permission_second_press_replaces_the_old_bytes_for_the_same_computer() {
+    let mut home = waiting_home(&["Ash", "Birch"]);
+    let first = press_only(&mut home, "Ash");
+    let at = home.phone.now;
+    home.waits(3 * SECOND);
+    let second = press_only(&mut home, "Ash");
+    assert!(!home.phone.signed.contains_key(&first));
+    home.waits(10 * SECOND);
+    assert_eq!(
+        home.at("Ash").accepts_at,
+        [
+            (at, first),
+            (at + 3 * SECOND, second),
+            (at + 13 * SECOND, second)
+        ]
+    );
+}
+
+#[test]
+fn permission_second_press_for_another_computer_keeps_only_the_waiting_row() {
+    let mut home = waiting_home(&["Ash", "Birch", "Cedar", "Dogwood"]);
+    home.does(OnUpdate::Opens);
+    tick(&mut home, "Dogwood", false);
+    home.confirms();
+    let first = home.at("Ash").accepts_at[0].1;
+    home.updates("Birch", Ends::Well);
+    home.updates("Cedar", Ends::Well);
+    let second = press_only(&mut home, "Dogwood");
+    assert_ne!(first, second);
+    home.waits(10 * SECOND);
+    assert!(home.phone.signed.contains_key(&first));
+    assert_eq!(home.at("Ash").accepts_at.len(), 6);
+    assert!(home.at("Ash").accepts_at.iter().all(|&(_, id)| id == first));
+    for name in ["Birch", "Cedar"] {
+        assert_eq!(
+            home.at(name)
+                .accepts_at
+                .iter()
+                .map(|&(_, id)| id)
+                .collect::<Vec<_>>(),
+            [first]
+        );
+    }
+    assert_eq!(
+        home.at("Dogwood")
+            .accepts_at
+            .iter()
+            .map(|&(_, id)| id)
+            .collect::<Vec<_>>(),
+        [second]
+    );
+}
+
+#[test]
+fn permission_a_standing_already_asked_for_can_make_the_retry_due_now() {
+    let mut home = waiting_home(&["Ash", "Birch"]);
+    let approval = press_only(&mut home, "Ash");
+    let at = home.phone.now;
+    home.waits(4 * SECOND);
+    assert!(
+        !home
+            .phone
+            .out
+            .iter()
+            .any(|(_, _, what)| *what == What::Standing)
+    );
+    home.at("Ash").standing = "counts";
+    home.phone.hears(Event::Pulled);
+    home.answers_all();
+    assert_eq!(
+        home.at("Ash").accepts_at,
+        [(at, approval), (at + 4 * SECOND, approval)]
+    );
+    assert_eq!(home.at_work(), ["Ash"]);
 }
 
 #[test]

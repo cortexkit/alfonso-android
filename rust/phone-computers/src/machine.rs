@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 use all_computers::{
-    FromHere, Notes, Reach, Seen, Snapshot, Update, Which, ask_notes, updates, words,
+    CountsThere, FromHere, Notes, Reach, Seen, Snapshot, Update, Which, ask_notes, updates, words,
 };
 use approval_standing::Standing;
 use phone_views::ComputerKey;
@@ -98,7 +98,7 @@ struct One {
     /// Something has happened there, so what it has said before, and what it says to a question up to this one, may be out of date.
     news_after: Option<QuestionId>,
     /// Whether what the person confirms here counts there, as it has said in this session, and when.
-    counts: Option<(Option<bool>, Millis)>,
+    counts: Option<(CountsThere, Millis)>,
     /// It couldn't accept what this phone signs, so it isn't asked for that any more in this session.
     takes_no_yes: bool,
     /// How far its clock is ahead of this phone's, by its newest answer.
@@ -253,10 +253,20 @@ impl One {
 
     /// Whether what the person signs counts there. Only what it has said itself in this session says so, and an answer from an earlier one can't
     /// be confirmed.
-    fn counts_there(&self, is_called: bool) -> Option<bool> {
-        let signs = self.its.link.as_ref()?.signs.as_ref();
-        (signs.filter(|_| is_called && self.told.is_some() && !self.takes_no_yes))?;
-        self.counts?.0
+    fn counts_there(&self, is_called: bool) -> CountsThere {
+        let has_key = self
+            .its
+            .link
+            .as_ref()
+            .is_some_and(|link| link.signs.is_some());
+        if !is_called || self.told.is_none() || !has_key {
+            CountsThere::NotKnown
+        } else if self.takes_no_yes {
+            CountsThere::No
+        } else {
+            self.counts
+                .map_or(CountsThere::NotKnown, |(counts, _)| counts)
+        }
     }
 
     /// Takes the first look at what was found.
@@ -586,13 +596,18 @@ impl Computers {
                     };
                     // It counts only for the key with which this phone signs now.
                     let is_ours = reply.fingerprint.as_deref() == Some(&*signs.key);
-                    let counts = match reply.standing {
-                        Standing::Counts => is_ours.then_some(true),
-                        Standing::Waits | Standing::NotListed => is_ours.then_some(false),
-                        Standing::NoKey => Some(false),
-                        Standing::NotKnown => None,
+                    let counts = match (is_ours, reply.standing) {
+                        (true, Standing::Counts) => CountsThere::Yes,
+                        (true, Standing::Waits) => CountsThere::AsksFirst,
+                        // Without a key of this phone there, nothing that it signs can count.
+                        (true, Standing::NotListed) | (_, Standing::NoKey) => CountsThere::No,
+                        _ => CountsThere::NotKnown,
                     };
                     one.counts = Some((counts, now));
+                    if counts == CountsThere::Yes {
+                        one.takes_no_yes = false;
+                        self.updating.was_allowed(&one.its.key, now);
+                    }
                 }
             }
             About::Main => {

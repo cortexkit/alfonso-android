@@ -95,7 +95,7 @@ impl std::fmt::Debug for Statements {
 pub struct AllComputers {
     rules: Rules,
     numbers: Numbers<Ordered>,
-    signed: Option<Statements>,
+    signed: Vec<Statements>,
     own_device: Option<Arc<str>>,
     /// When each question was ordered that is under way.
     asked: Vec<(QuestionId, Millis)>,
@@ -238,18 +238,18 @@ impl AllComputers {
                             bytes: signs.statement.to_vec(),
                             words,
                         }));
-                        self.signed = Some(signs);
+                        self.signed.push(signs);
                     }
                     None => self.tells(Its::Signed(id, Signed::NotPossible), facts, now, orders),
                 }
             }
             Wants::EndSign(id) => {
-                self.signed.take_if(|signed| signed.id == id);
+                self.signed.retain(|signed| signed.id != id);
                 let number = self.numbers.take_its(&Ordered::Sign(id));
                 orders.extend(number.map(Order::Forget));
             }
             Wants::ForgetSigned(id) => {
-                self.signed.take_if(|signed| signed.id == id);
+                self.signed.retain(|signed| signed.id != id);
             }
             Wants::Accept {
                 id,
@@ -257,7 +257,7 @@ impl AllComputers {
                 computer,
                 plan,
             } => {
-                let params = self.signed.as_ref().filter(|its| its.id == signed);
+                let params = self.signed.iter().find(|its| its.id == signed);
                 let params = params.and_then(|its| its.params(&plan));
                 self.changes(id, &computer, (ACCEPT, params), None, (facts, now), orders);
             }
@@ -362,7 +362,7 @@ impl AllComputers {
         let Some(Ordered::Sign(id)) = self.numbers.take(number) else {
             return;
         };
-        let signed = self.signed.as_mut().filter(|signed| signed.id == id);
+        let signed = self.signed.iter_mut().find(|signed| signed.id == id);
         let signed = match (signed, end) {
             // The key can have been replaced since. Then no computer could check it.
             (Some(signed), SignEnd::Signature(signature))
@@ -375,7 +375,7 @@ impl AllComputers {
             _ => Signed::NotPossible,
         };
         if signed != Signed::Yes {
-            self.signed.take_if(|signed| signed.id == id);
+            self.signed.retain(|signed| signed.id != id);
         }
         self.tells(Its::Signed(id, signed), facts, now, orders);
     }

@@ -48,10 +48,15 @@ pub struct Service {
     pub offered: Offered,
     /// What the person confirms on the phone counts here.
     pub standing: &'static str,
+    can_ask_to_allow: bool,
     /// Which updates it has, as a number. 0 for none.
     pub updates: u32,
     /// The yes that it keeps: its plan, when it was signed and when it was taken.
     pub kept: Option<(String, Millis, Millis)>,
+    /// Each delivery, including a retry of the same signature.
+    pub accepts_at: Vec<(Millis, SignId)>,
+    /// The question stays open on the computer even when the phone tries again.
+    pub allowance_questions: u32,
     taken: BTreeSet<SignId>,
     pub update: Option<Update>,
     pub clock: Millis,
@@ -71,8 +76,11 @@ impl Service {
             session: None,
             offered: Offered::Yes,
             standing: "counts",
+            can_ask_to_allow: false,
             updates: 1,
             kept: None,
+            accepts_at: Vec::new(),
+            allowance_questions: 0,
             taken: BTreeSet::new(),
             update: None,
             clock: 0,
@@ -83,6 +91,11 @@ impl Service {
 
     pub fn pairing_id(&self) -> String {
         format!("pairing-{}-{}", self.name, self.pairing)
+    }
+
+    pub fn requires_permission(&mut self) {
+        self.can_ask_to_allow = true;
+        self.standing = "waits";
     }
 
     pub fn plan(&self) -> String {
@@ -179,9 +192,14 @@ impl Service {
         if self.updates > 0 {
             report["plan_digest"] = self.plan().into();
         }
+        // Both have to be new enough: the one asks its person, and the other one passes on that it does.
+        let (version, devices) = match self.can_ask_to_allow {
+            true => ("0.25.84", "0.1.26"),
+            false => ("0.25.82", "0.1.23"),
+        };
         json!({"computer": {
-            "schema": "ck.computer/v1", "read_at_ms": real, "cortexkit": {"version": "0.25.82"},
-            "parts": [aft], "updates": {"report": report, "apply": apply},
+            "schema": "ck.computer/v1", "read_at_ms": real, "cortexkit": {"version": version},
+            "parts": [aft, part("callosum", devices)], "updates": {"report": report, "apply": apply},
             "update_from_here": from_here,
         }})
         .to_string()
@@ -206,6 +224,7 @@ impl Service {
         if *its.pairing_id != *self.pairing_id() || its.plan != plan {
             return Err("bad_approval");
         }
+        self.accepts_at.push((now, id));
         let yes = || {
             let answer = json!({"accepted": true, "plan_digest": plan, "good_until_ms": 1});
             Ok(answer.to_string().into_bytes())
@@ -213,11 +232,18 @@ impl Service {
         if self.taken.contains(&id) {
             return yes();
         }
-        if self.standing != "counts" {
-            return Err("not_an_approver");
-        }
         if REAL + now - issued > 10 * MINUTE {
             return Err("approval_expired");
+        }
+        match self.standing {
+            "counts" => {}
+            "waits" if self.can_ask_to_allow => {
+                if self.allowance_questions == 0 {
+                    self.allowance_questions = 1;
+                }
+                return Err("approver_waiting");
+            }
+            _ => return Err("not_an_approver"),
         }
         // By the same state that it tells when it's read.
         if self.shows_work(now) {

@@ -309,6 +309,47 @@ fn the_recorded_statement() {
     }
 }
 
+#[test]
+fn approver_waiting_retries_the_exact_recorded_accept() {
+    let (mut phone, _) = recorded(true);
+    let (number, original) = {
+        let [tap] = phone.taps()[..] else {
+            panic!("one accept")
+        };
+        (tap.number, call(tap))
+    };
+    assert_eq!(original.0, ACCEPT);
+    phone.orders.clear();
+    phone.hears(Event::Tapped(
+        number,
+        TapEnd::Refused {
+            code: "approver_waiting".to_owned(),
+            detail: None,
+            message: Some("Approval is waiting for permission on this computer".to_owned()),
+        },
+    ));
+    let oak = &phone.updates().computers[0];
+    assert_eq!(
+        oak.below.as_ref().map(text).as_deref(),
+        Some("Allow this device on Oak first. The question is on its screen now.")
+    );
+    assert!(!oak.is_asked && !oak.needs_attention && oak.refusal.is_none());
+    assert!(phone.taps().is_empty());
+
+    phone.now.steady += 9_999;
+    phone.now.real += 9_999;
+    phone.hears(Event::Wakes);
+    assert!(phone.taps().is_empty());
+    phone.now.steady += 1;
+    phone.now.real += 1;
+    phone.hears(Event::Wakes);
+    let [retry] = phone.taps()[..] else {
+        panic!("one retry: {:?}", phone.orders)
+    };
+    assert_ne!(retry.number, number);
+    assert_eq!(call(retry), original);
+}
+
 /// Each recorded case: what the phone asks is what was recorded, and what stands at the computer after the answer.
 #[test]
 fn every_recorded_case() {

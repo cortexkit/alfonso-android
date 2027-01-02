@@ -155,8 +155,8 @@ internal class InventedVersions(private val now: Long, private val language: Lan
     // One press for all of them. Turkish only where the letters need the most room.
 
     private val offered = UpdatesAll.Offered(says("Update all computers…", "Tüm bilgisayarları güncelle…"))
-    private fun tick(computer: PairedRow, words: Sentence, isTicked: Boolean = true, canBeTicked: Boolean = true, served: Served? = null) =
-        TickRow(computer.key, canBeTicked, isTicked, words, served)
+    private fun tick(computer: PairedRow, words: Sentence, isTicked: Boolean = true, canBeTicked: Boolean = true, served: Served? = null, asksFirst: Sentence? = null) =
+        TickRow(computer.key, canBeTicked, isTicked, words, asksFirst = asksFirst, served = served)
 
     fun sheet(
         computers: List<TickRow> = listOf(
@@ -178,6 +178,10 @@ internal class InventedVersions(private val now: Long, private val language: Lan
         listOf(tick(birch, updates(2)), tick(oak, says("It can’t be updated from here at the moment.", ""), isTicked = false, canBeTicked = false, served = Served("An administrator has locked this."))),
         says("Update Birch", ""),
     )
+    val asksFirst = sheet(listOf(
+        tick(birch, updates(2)),
+        tick(oak, updates(4), asksFirst = says("You have to allow this device on that computer, too.", "Bu cihaza o bilgisayarda da izin vermeniz gerekiyor.")),
+    ))
 
     /** More than fit on a small screen. */
     val many = (1..14).map { birch.copy(key = ComputerKey("birch-$it"), name = ComputerName("Birch $it", null)) }
@@ -192,6 +196,11 @@ internal class InventedVersions(private val now: Long, private val language: Lan
         UpdatesAll.GoesOn(says("You can close Alfonso. Open it again for the next computer.", "Alfonso’yu kapatabilirsiniz. Sıradaki bilgisayar için yeniden açın.")),
         of(birch, updated), of(oak, says("Downloading… 42%", "İndiriliyor… %42")), of(willow, null, says("Waits for Oak server", "Oak server bilgisayarını bekliyor")),
     )
+    val allowsThere = goesOn.copy(computers = listOf(
+        of(birch, says("Downloading… 42%", "İndiriliyor… %42")),
+        of(oak, null, says("Allow this device on Oak server first. The question is on its screen now.", "")),
+        of(willow, null, says("Off now. Update it when it’s on.", "")),
+    ))
     val asksToGoOn = run(
         UpdatesAll.AsksToGoOn(says("Birch is updated, but Model Runner doesn’t run there. Update Oak server all the same?", "Birch güncellendi ama Model Runner orada çalışmıyor. Oak server yine de güncellensin mi?"), says("Update Oak server", "Oak server bilgisayarını güncelle"), birchKey, oakKey, stamp = 1),
         of(birch, null, says("Updated, but Model Runner doesn’t run there.", "Güncellendi ama Model Runner orada çalışmıyor.")).copy(needsAttention = true),

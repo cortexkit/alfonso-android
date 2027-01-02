@@ -7,7 +7,7 @@
 //! |---|---|
 //! | The sheet | It has a number for what would be signed. A press with an older number signs nothing. |
 //! | The signature | One for all ticked computers. Each of them gets it at once, for ten minutes at most, and always the same one. |
-//! | Asking | Nothing begins before each computer has answered that and was read anew, or is gone. |
+//! | Asking | Nothing begins before each computer has answered and was read anew, is gone, or asks for permission on its own screen. |
 //! | The run | One computer begins when the shared rules name it. |
 //! | After a start of the app | The run goes on as it was written down. |
 //!
@@ -53,6 +53,8 @@ const RUN_LASTS: Millis = 180 * MINUTE;
 /// The pauses before something is sent once more. Each is twice as long as the one before.
 const FIRST_PAUSE: Millis = 2 * SECOND;
 const LONGEST_PAUSE: Millis = 30 * SECOND;
+/// A computer waiting for permission can take the same yes once somebody has allowed the phone there.
+const ALLOW_PAUSE: Millis = 10 * SECOND;
 /// One signature is for so many computers at most.
 const MOST: usize = 32;
 /// The service for paired devices couldn't pass it on, or has got no answer. So nobody knows whether it has arrived.
@@ -79,7 +81,8 @@ pub(super) struct Updating {
     /// Every number that is given out here comes from this count.
     last: u64,
     sheet: Option<SheetIs>,
-    press: Option<Press>,
+    /// The newest press is last. Earlier ones keep only computers waiting for permission on their own screen.
+    presses: Vec<Press>,
     run: Option<Mine>,
     /// The storage has said whether an earlier start of the app has left a run.
     was_found: bool,
@@ -169,6 +172,15 @@ struct Stands {
     is_known: bool,
 }
 
+impl Stands {
+    fn waits_for_permission(&self, computer: &ComputerKey) -> bool {
+        self.stand
+            .lines
+            .iter()
+            .any(|line| line.id == computer.as_str() && line.state == RunState::AllowThere)
+    }
+}
+
 /// The sheet in which computers are ticked.
 #[derive(Debug)]
 struct SheetIs {
@@ -204,6 +216,7 @@ struct Row {
     pairing: u32,
     state: RowIs,
     was_refused: bool,
+    awaits_permission: bool,
     tries: u32,
     again_at: Millis,
 }
@@ -320,7 +333,7 @@ impl Updating {
     }
 
     fn is_signing(&self) -> bool {
-        self.press.as_ref().is_some_and(|press| !press.is_signed)
+        self.presses.last().is_some_and(|press| !press.is_signed)
     }
 
     /// Only once it's known that it's a run in the name that this phone has now.
@@ -335,11 +348,26 @@ impl Updating {
     }
 
     fn row(&self, computer: &ComputerKey) -> Option<&Row> {
-        let press = self.press.as_ref().filter(|press| press.is_signed)?;
-        press
-            .rows
+        self.presses
             .iter()
+            .filter(|press| press.is_signed)
+            .flat_map(|press| &press.rows)
             .find(|row| row.signs.computer == *computer)
+    }
+
+    /// A standing we already asked for can make the next retry due sooner, without asking for more standings.
+    pub(super) fn was_allowed(&mut self, computer: &ComputerKey, now: Millis) {
+        let mut rows = self
+            .presses
+            .iter_mut()
+            .filter(|press| press.is_signed)
+            .flat_map(|press| &mut press.rows);
+        if let Some(row) = rows.find(|row| row.signs.computer == *computer)
+            && row.awaits_permission
+            && row.state == RowIs::Waits
+        {
+            row.again_at = now;
+        }
     }
 
     /// Nothing of it is left here. What is written down stays.
@@ -422,13 +450,18 @@ impl Updating {
         }
     }
 
+    fn forgets_signatures(&mut self, orders: &mut Vec<Order>) {
+        for press in &mut self.presses {
+            press.forgets_signature(orders);
+        }
+    }
+}
+
+impl Press {
     /// The signature isn't needed any more, or mustn't be used any more.
     fn forgets_signature(&mut self, orders: &mut Vec<Order>) {
-        if let Some(press) = self.press.as_mut()
-            && press.is_signed
-            && !std::mem::replace(&mut press.is_forgotten, true)
-        {
-            orders.push(Order::ForgetSigned(press.id));
+        if self.is_signed && !std::mem::replace(&mut self.is_forgotten, true) {
+            orders.push(Order::ForgetSigned(self.id));
         }
     }
 }
@@ -558,8 +591,9 @@ impl Computers {
         if self.updating.me.as_ref().is_some_and(is_another) {
             // Everything was confirmed in another name.
             self.closes_the_sheet(orders);
-            self.updating.forgets_signature(orders);
-            self.updating.press = None;
+            self.updating.forgets_signatures(orders);
+            self.updating.presses.clear();
+            self.updating.is_asking = false;
             self.updating.ended.clear();
         }
         if name.is_some() {
@@ -585,14 +619,14 @@ impl Computers {
     /// No yes leaves a phone that was locked since. Whoever opens it again may be somebody else.
     pub(super) fn is_locked(&mut self, orders: &mut Vec<Order>) {
         self.ends_the_check(orders);
-        if let Some(press) = &self.updating.press {
+        for press in &self.updating.presses {
             for row in &press.rows {
                 if let RowIs::Out(id) = row.state {
                     orders.push(Order::TakeBack(id));
                 }
             }
         }
-        self.updating.forgets_signature(orders);
+        self.updating.forgets_signatures(orders);
     }
 
     /// The run is shown, and something in it goes on.
@@ -612,7 +646,9 @@ impl Computers {
     }
 
     fn ends_the_check(&mut self, orders: &mut Vec<Order>) {
-        if let Some(press) = self.updating.press.take_if(|press| !press.is_signed) {
+        if self.updating.is_signing()
+            && let Some(press) = self.updating.presses.pop()
+        {
             orders.push(Order::EndSign(press.id));
         }
     }
@@ -770,6 +806,7 @@ impl Computers {
                 pairing: one.its.pairing,
                 state: RowIs::Waits,
                 was_refused: false,
+                awaits_permission: false,
                 tries: 0,
                 again_at: 0,
             })
@@ -781,8 +818,8 @@ impl Computers {
     fn looks_at_the_sheet(&mut self, time: Now, orders: &mut Vec<Order>) {
         if let Some(press) = self
             .updating
-            .press
-            .as_ref()
+            .presses
+            .last()
             .filter(|press| !press.is_signed)
         {
             // One that is another computer by now gets nothing, and the others get what was signed all the same.
@@ -824,14 +861,11 @@ impl Computers {
         }
         let id = SignId(self.updating.number());
         let updating = &mut self.updating;
+        let is_signing = updating.is_signing();
         let its = updating.sheet.as_mut();
         let Some(its) = its.filter(|its| its.id == sheet && its.stamp == stamp) else {
             return;
         };
-        let is_signing = updating
-            .press
-            .as_ref()
-            .is_some_and(|press| !press.is_signed);
         let may_press = !is_signing
             && updating.me.is_some()
             && self.app_is_in_front
@@ -849,16 +883,35 @@ impl Computers {
         let Some(title) = words::update_ticked(language, &computers) else {
             return;
         };
-        // Somebody who is off could still have got the last signature. There's only one at a time, and who doesn't get it is asked for again.
-        updating.forgets_signature(orders);
-        let last = updating.press.take();
-        let unsettled = last.iter().flat_map(|press| &press.rows);
-        for row in unsettled.filter(|row| row.state != RowIs::Settled) {
-            let its = |one: &&mut One| one.its.key == row.signs.computer;
-            if let Some(one) = self.all.iter_mut().find(its) {
-                one.needs_news(self.last_question, time.steady);
+        // A new press replaces the old yes for those it names. Only computers already waiting for permission keep a yes from an earlier press.
+        for press in &mut updating.presses {
+            press.rows.retain(|row| {
+                let is_replaced = rows
+                    .iter()
+                    .any(|new| new.signs.computer == row.signs.computer);
+                if row.awaits_permission
+                    && row.needs_signature()
+                    && !is_replaced
+                    && !press.is_forgotten
+                {
+                    return true;
+                }
+                if let RowIs::Out(id) = row.state {
+                    orders.push(Order::TakeBack(id));
+                }
+                let its = |one: &&mut One| one.its.key == row.signs.computer;
+                if row.state != RowIs::Settled
+                    && let Some(one) = self.all.iter_mut().find(its)
+                {
+                    one.needs_news(self.last_question, time.steady);
+                }
+                false
+            });
+            if press.rows.is_empty() {
+                press.forgets_signature(orders);
             }
         }
+        updating.presses.retain(|press| !press.rows.is_empty());
         orders.push(Order::Sign {
             id,
             computers: rows.iter().map(|row| row.signs.clone()).collect(),
@@ -866,7 +919,7 @@ impl Computers {
             title,
             names: names(language, &computers),
         });
-        updating.press = Some(Press {
+        updating.presses.push(Press {
             id,
             rows,
             issued_at_ms: time.real,
@@ -885,7 +938,7 @@ impl Computers {
         orders: &mut Vec<Order>,
     ) {
         let is_it = |press: &Press| press.id == id && !press.is_signed;
-        if !self.updating.press.as_ref().is_some_and(is_it) {
+        if !self.updating.presses.last().is_some_and(is_it) {
             return;
         }
         // While the person was being checked, a computer can have come back and got its turn.
@@ -895,12 +948,13 @@ impl Computers {
             if let Some(sheet) = &mut updating.sheet {
                 sheet.couldnt_sign = signed == Signed::NotPossible;
             }
-            updating.press = None;
+            updating.presses.pop();
             return;
         };
-        let (Some(joins), Some(press)) = (joins, &mut updating.press) else {
+        let (Some(joins), Some(press)) = (joins, updating.presses.last_mut()) else {
             orders.push(Order::ForgetSigned(id));
-            (updating.press, updating.sheet) = (None, None);
+            updating.presses.pop();
+            updating.sheet = None;
             return;
         };
         press.is_signed = true;
@@ -951,44 +1005,60 @@ impl Computers {
         }
         let last = self.last_question;
         let updating = &mut self.updating;
-        let Some(press) = &mut updating.press else {
-            return;
-        };
         let is_it = |row: &&mut Row| row.state == RowIs::Out(id);
-        let Some(row) = press.rows.iter_mut().find(is_it) else {
+        let mut rows = updating
+            .presses
+            .iter_mut()
+            .flat_map(|press| &mut press.rows);
+        let Some(row) = rows.find(is_it) else {
             return;
         };
         let computer = row.signs.computer.clone();
         let one = self.all.iter_mut().find(|one| one.its.key == computer);
+        let mut refusal = None;
         let is_over = match became {
-            Became::Done(body) => is_taken(body, &row.signs.plan),
+            Became::Done(body) if is_taken(body, &row.signs.plan) => {
+                row.awaits_permission = false;
+                row.was_refused = false;
+                true
+            }
+            Became::Done(_) => false,
             Became::Refused(NOT_READY) | Became::NotKnown | Became::NotSent => false,
             Became::Refused(code) => {
-                if let Some(one) = one {
-                    // Whoever is asked once more would get the same answer.
-                    one.takes_no_yes = refused(code).then() == Then::Stop;
-                }
+                let code = known(code);
+                let then = refused(code).then();
+                refusal = Some((code, then));
                 row.was_refused = true;
-                true
+                row.awaits_permission = then == Then::SendAgain;
+                !row.awaits_permission
             }
             Became::NotStored { is_full } => {
                 updating.not_stored = Some(not_stored(is_full));
                 false
             }
         };
-        if is_over {
-            row.state = RowIs::AwaitsNews;
-            if let Some(one) = self.all.iter_mut().find(|one| one.its.key == computer) {
+        if let Some(one) = one {
+            if let Some((_, then)) = refusal {
+                one.takes_no_yes = then == Then::Stop;
+            }
+            if is_over || row.awaits_permission {
                 one.needs_news(last, time.steady);
             }
+        }
+        if is_over {
+            row.state = RowIs::AwaitsNews;
         } else {
             row.state = RowIs::Waits;
-            row.again_at = time.steady + pause(row.tries);
+            let delay = if row.awaits_permission {
+                ALLOW_PAUSE
+            } else {
+                pause(row.tries)
+            };
+            row.again_at = time.steady + delay;
         }
-        if let (true, Became::Refused(code)) = (is_over, became) {
-            self.updating.changes_the_run(orders, |run| {
-                run.accept_refused(computer.as_str(), known(code))
-            });
+        if let Some((code, _)) = refusal {
+            self.updating
+                .changes_the_run(orders, |run| run.accept_refused(computer.as_str(), code));
         }
     }
 
@@ -1092,66 +1162,84 @@ impl Computers {
         self.looks_at_the_sheet(time, orders);
     }
 
-    /// Each computer gets what was signed, always the same bytes, until it has said something or the time for it is over.
+    /// Each computer gets the same signed bytes until it has answered, unless it asks for permission, or until the signature expires.
     fn hands_out_the_signature(&mut self, time: Now, orders: &mut Vec<Order>) {
         let now = time.steady;
         let last_question = self.last_question;
-        let updating = &mut self.updating;
-        let may_leave = self.app_is_in_front && updating.not_stored.is_none();
-        let kept = updating.run.as_ref().and_then(|mine| mine.kept(time.real));
-        let Some(press) = updating.press.as_mut().filter(|press| press.is_signed) else {
-            return;
-        };
-        let all = &mut self.all;
-        press.rows.retain(|row| {
-            let mut all = all.iter();
-            all.any(|one| one.its.key == row.signs.computer && one.its.pairing == row.pairing)
+        let may_leave = self.app_is_in_front && self.updating.not_stored.is_none();
+        let has_retry = self.updating.presses.iter().any(|press| {
+            press.is_signed
+                && !press.is_forgotten
+                && now < press.until
+                && press.rows.iter().any(|row| {
+                    row.awaits_permission && row.state == RowIs::Waits && row.again_at <= now
+                })
         });
-        for row in &mut press.rows {
-            let Some(one) = all.iter_mut().find(|one| one.its.key == row.signs.computer) else {
-                continue;
-            };
-            if row.state == RowIs::AwaitsNews && one.news_after.is_none() {
-                row.state = RowIs::Settled;
+        let stand = (may_leave && has_retry)
+            .then(|| self.updating.run().and_then(|run| self.stand_of(run, time)))
+            .flatten();
+        let updating = &mut self.updating;
+        let mut kept = None;
+        let all = &mut self.all;
+        for press in updating.presses.iter_mut().filter(|press| press.is_signed) {
+            if now >= press.until {
+                press.forgets_signature(orders);
             }
-            if row.state != RowIs::Waits {
-                continue;
-            }
-            let fits = row.still_fits(one);
-            if press.is_forgotten || now >= press.until || fits == Some(false) {
-                row.state = RowIs::AwaitsNews;
-                one.needs_news(last_question, now);
-            } else if may_leave
-                && fits == Some(true)
-                && row.again_at <= now
-                && one.update_session().is_some()
-            {
-                updating.last += 1;
-                let id = ChangeId(updating.last);
-                row.state = RowIs::Out(id);
-                row.tries += 1;
-                orders.push(Order::KeepRun(kept.clone()));
-                orders.push(Order::Accept {
-                    id,
-                    signed: press.id,
-                    computer: row.signs.computer.clone(),
-                    plan: row.signs.plan.clone(),
-                });
+            press.rows.retain_mut(|row| {
+                let Some(one) = all.iter_mut().find(|one| {
+                    one.its.key == row.signs.computer && one.its.pairing == row.pairing
+                }) else {
+                    return false;
+                };
+                if row.state == RowIs::AwaitsNews && one.news_after.is_none() {
+                    row.state = RowIs::Settled;
+                }
+                if row.state != RowIs::Waits {
+                    return true;
+                }
+                let fits = row.still_fits(one);
+                if press.is_forgotten || fits == Some(false) {
+                    row.state = RowIs::AwaitsNews;
+                    one.needs_news(last_question, now);
+                } else if may_leave
+                    && fits == Some(true)
+                    && row.again_at <= now
+                    && one.update_session().is_some()
+                    && (!row.awaits_permission
+                        || stand
+                            .as_ref()
+                            .is_some_and(|stand| stand.waits_for_permission(&one.its.key)))
+                {
+                    updating.last += 1;
+                    let id = ChangeId(updating.last);
+                    row.state = RowIs::Out(id);
+                    row.tries += 1;
+                    let kept = kept.get_or_insert_with(|| {
+                        updating.run.as_ref().and_then(|mine| mine.kept(time.real))
+                    });
+                    orders.push(Order::KeepRun(kept.clone()));
+                    orders.push(Order::Accept {
+                        id,
+                        signed: press.id,
+                        computer: row.signs.computer.clone(),
+                        plan: row.signs.plan.clone(),
+                    });
+                }
+                true
+            });
+            if !press.rows.iter().any(Row::needs_signature) {
+                press.forgets_signature(orders);
             }
         }
-        if !press.rows.iter().any(Row::needs_signature) {
-            updating.forgets_signature(orders);
-        }
-        let is_settled = |press: &mut Press| {
-            press.is_signed && press.rows.iter().all(|row| row.state == RowIs::Settled)
-        };
-        updating.press.take_if(is_settled);
+        updating.presses.retain(|press| {
+            !press.is_signed || press.rows.iter().any(|row| row.state != RowIs::Settled)
+        });
     }
 
     /// Whether each computer has said something to what was signed and was read anew, or is gone. One that is there and silent holds the others up only
     /// for a moment.
     fn all_have_answered(&self, now: Millis) -> bool {
-        let Some(press) = &self.updating.press else {
+        let Some(press) = self.updating.presses.last() else {
             return true;
         };
         press.rows.iter().all(|row| {
@@ -1160,7 +1248,10 @@ impl Computers {
                 .iter()
                 .find(|one| one.its.key == row.signs.computer);
             let is_gone = one.is_none_or(|one| one.its.can_tell().is_none());
-            row.state == RowIs::Settled || is_gone || now >= press.signed_at + HOLDS_UP
+            row.state == RowIs::Settled
+                || row.awaits_permission
+                || is_gone
+                || now >= press.signed_at + HOLDS_UP
         })
     }
 
@@ -1189,7 +1280,7 @@ impl Computers {
         };
         let updating = &mut self.updating;
         // Who hasn't got yet what was signed can still get its turn.
-        let has_signature = updating.press.as_ref().is_some_and(|press| press.is_signed);
+        let has_signature = updating.presses.iter().any(|press| press.is_signed);
         if stand.next == Next::Over && !has_signature {
             return updating.ends_the_run(stand.lines, orders);
         }
@@ -1263,10 +1354,21 @@ impl Computers {
             let one = self.all.iter().find(|one| one.its.key == *computer)?;
             return one.update_session().filter(|_| may_start);
         }
-        let press = self.updating.press.as_ref()?;
-        let is_over = press.is_forgotten || time.steady >= press.until;
-        let row = press.rows.iter().find(|row| row.state == RowIs::Out(id));
-        let row = row.filter(|_| !is_over && self.app_is_in_front)?;
+        let presses =
+            self.updating.presses.iter().filter(|press| {
+                press.is_signed && !press.is_forgotten && time.steady < press.until
+            });
+        let row = presses
+            .flat_map(|press| &press.rows)
+            .find(|row| row.state == RowIs::Out(id))?;
+        if !self.app_is_in_front
+            || row.awaits_permission
+                && !self
+                    .stand_of(self.updating.run()?, time)?
+                    .waits_for_permission(&row.signs.computer)
+        {
+            return None;
+        }
         let is_it =
             |one: &&One| one.its.key == row.signs.computer && one.its.pairing == row.pairing;
         let one = self.all.iter().find(is_it)?;
@@ -1280,7 +1382,7 @@ impl Computers {
         if !self.app_is_in_front {
             return None;
         }
-        let press = updating.press.iter().filter(|press| press.is_signed);
+        let press = updating.presses.iter().filter(|press| press.is_signed);
         let press = press.flat_map(|press| {
             let needs = press.rows.iter().filter(|row| row.needs_signature());
             let again = needs.map(|row| row.again_at);
@@ -1352,9 +1454,11 @@ impl Computers {
                 | RunState::Working(_)
                 | RunState::Restarting
                 | RunState::Updated => (true, false, None),
-                RunState::Waits(_) | RunState::OffNow | RunState::Busy | RunState::NotStarted => {
-                    (false, false, None)
-                }
+                RunState::Waits(_)
+                | RunState::OffNow
+                | RunState::Busy
+                | RunState::NotStarted
+                | RunState::AllowThere => (false, false, None),
                 RunState::Away { .. } | RunState::DoesntStart | RunState::Trouble { .. } => {
                     (false, true, None)
                 }
@@ -1436,8 +1540,8 @@ impl Computers {
         let language = self.language;
         let signs = match self
             .updating
-            .press
-            .as_ref()
+            .presses
+            .last()
             .filter(|press| !press.is_signed)
         {
             Some(press) => &press.rows,
@@ -1467,6 +1571,7 @@ impl Computers {
                 can_be_ticked: tick.plan_digest.is_some() && can_sign,
                 is_ticked: is_signed(&tick.id),
                 words: words::tick(language, tick),
+                asks_first: words::asks_first(language, tick),
                 served: why,
                 computer,
             }

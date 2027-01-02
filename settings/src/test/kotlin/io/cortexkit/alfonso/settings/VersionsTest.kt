@@ -119,6 +119,7 @@ class VersionsTest : ScreenTest() {
         looksInLanguage("74-update-all-sheet", "tr", listOf(Display.Light, Display.Large)) { updates(inTurkish.with(inTurkish.sheet()), inTurkish.all)() }
         seen("74-update-all-sheet-none") { updates(its.with(its.nothingTicked))() }
         seen("74-update-all-sheet-reason") { updates(its.with(its.withReason))() }
+        seen("74-update-all-sheet-asks-first", usual) { updates(its.with(its.asksFirst))() }
         seen("74-update-all-sheet-checking") { updates(its.with(its.sheet().copy(isChecking = true)))() }
         seen("74-update-all-sheet-not-signed") { updates(its.with(its.sheet().copy(couldntSign = true)))() }
         looks("74-update-all-sheet-many", listOf(Display.Small)) { updates(its.with(its.longSheet), its.many)() }
@@ -129,6 +130,7 @@ class VersionsTest : ScreenTest() {
         looks("75-update-run", Display.all + Display.LargeDark) { updates(its.goesOn)() }
         looksInLanguage("75-update-run", "tr", listOf(Display.Light, Display.Large)) { updates(inTurkish.goesOn, inTurkish.all)() }
         looks("75-update-run-asked") { updates(its.asked)() }
+        looks("75-update-run-allow-there", Display.all + Display.LargeDark) { updates(its.allowsThere)() }
         looks("75-update-run-go-on", Display.all + Display.LargeDark) { updates(its.asksToGoOn)() }
         looksInLanguage("75-update-run-go-on", "tr", listOf(Display.Light, Display.Large)) { updates(inTurkish.asksToGoOn, inTurkish.all)() }
         looks("75-update-run-again", sizes) { updates(its.asksAgain)() }

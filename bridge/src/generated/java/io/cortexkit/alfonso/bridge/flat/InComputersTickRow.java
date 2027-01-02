@@ -34,17 +34,21 @@ public final class InComputersTickRow extends Table {
   public boolean isTicked() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence words() { return words(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence words(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence asksFirst() { return asksFirst(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence asksFirst(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InComputersServed served() { return served(new io.cortexkit.alfonso.bridge.flat.InComputersServed()); }
-  public io.cortexkit.alfonso.bridge.flat.InComputersServed served(io.cortexkit.alfonso.bridge.flat.InComputersServed obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InComputersServed served(io.cortexkit.alfonso.bridge.flat.InComputersServed obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInComputersTickRow(FlatBufferBuilder builder,
       int computerOffset,
       boolean canBeTicked,
       boolean isTicked,
       int wordsOffset,
+      int asksFirstOffset,
       int servedOffset) {
-    builder.startTable(5);
+    builder.startTable(6);
     InComputersTickRow.addServed(builder, servedOffset);
+    InComputersTickRow.addAsksFirst(builder, asksFirstOffset);
     InComputersTickRow.addWords(builder, wordsOffset);
     InComputersTickRow.addComputer(builder, computerOffset);
     InComputersTickRow.addIsTicked(builder, isTicked);
@@ -52,12 +56,13 @@ public final class InComputersTickRow extends Table {
     return InComputersTickRow.endInComputersTickRow(builder);
   }
 
-  public static void startInComputersTickRow(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInComputersTickRow(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(0, computerOffset, 0); }
   public static void addCanBeTicked(FlatBufferBuilder builder, boolean canBeTicked) { builder.addBoolean(1, canBeTicked, false); }
   public static void addIsTicked(FlatBufferBuilder builder, boolean isTicked) { builder.addBoolean(2, isTicked, false); }
   public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(3, wordsOffset, 0); }
-  public static void addServed(FlatBufferBuilder builder, int servedOffset) { builder.addOffset(4, servedOffset, 0); }
+  public static void addAsksFirst(FlatBufferBuilder builder, int asksFirstOffset) { builder.addOffset(4, asksFirstOffset, 0); }
+  public static void addServed(FlatBufferBuilder builder, int servedOffset) { builder.addOffset(5, servedOffset, 0); }
   public static int endInComputersTickRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // computer

@@ -235,12 +235,14 @@ internal class ComputersDownWriter(private val all: DownWriter, to: FlatBufferBu
     fun inComputersTickRow(from: TickRowOfComputers): Int {
         val computer = text(from.computer.text)
         val words = all.sentences.inSentencesSentence(from.words)
+        val asksFirst = from.asksFirst?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val served = from.served?.let { inComputersServed(it) } ?: 0
         FlatInComputersTickRow.startInComputersTickRow(to)
         FlatInComputersTickRow.addComputer(to, computer)
         FlatInComputersTickRow.addCanBeTicked(to, from.canBeTicked)
         FlatInComputersTickRow.addIsTicked(to, from.isTicked)
         FlatInComputersTickRow.addWords(to, words)
+        FlatInComputersTickRow.addAsksFirst(to, asksFirst)
         FlatInComputersTickRow.addServed(to, served)
         return FlatInComputersTickRow.endInComputersTickRow(to)
     }

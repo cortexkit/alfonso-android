@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
@@ -129,7 +130,7 @@ class BehindChatTest : ScreenTest() {
     private val page = SetupPage(
         Place.Setup, "Juniper", Face("juniper.png", Rgb(0x4f9c8a)), ComputerName("studio", null), false, its,
         listOf("juniper", "tally", "wren", "ember").map { FaceOf(FonsoId(it), Face("$it.png", null)) }, names, modelsTrouble = null, refused = emptyList(),
-        stoppedExplanation = null,
+        stoppedExplanation = null, whyNone = null,
     )
     private val madeOf = Summary(24, 3, 2)
 
@@ -212,6 +213,24 @@ class BehindChatTest : ScreenTest() {
         )
         looks("119-models-reading", content = shows(with(tab.copy(moveSheet = MoveSheet.Models(claudeCode, null)))))
         looks("119-move-notice", content = asks(question.copy(notice = LONG, canConfirm = false, hasChanged = true)))
+    }
+
+    @Test
+    fun moveBlockedByChatHistory() {
+        val shared = "Some of Juniper’s older messages can’t come along to the other program before the chat’s history has been summarized again."
+        val blocked = Offered.No(WhyNot.HistoryNeedsSummary)
+        val targets = listOf(
+            Target(claudeCode, "corpus", blocked),
+            Target(Harness("opencode2", "OpenCode", Program.OpenCode), "corpus", Offered.No(WhyNot.RunsOnIt)),
+            Target(Harness("broca", null, Program.ModelRunner), "broca", blocked),
+        )
+        val shown = with(tab.copy(moveSheet = MoveSheet.Harnesses(targets))).copy(whyNone = words(shared))
+        looks("119-harnesses-history", before = {
+            onAllNodesWithText(shared).assertCountEquals(1)
+            onNodeWithText("Claude Code").assertIsNotEnabled()
+            onNodeWithText("Model Runner").assertIsNotEnabled()
+            onNodeWithText("Juniper already runs on OpenCode.").assertIsNotEnabled()
+        }, content = shows(shown))
     }
 
     @Test

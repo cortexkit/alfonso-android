@@ -1,0 +1,27 @@
+button “Back”  14,30 44x44
+heading “Updates”  128.3,42 63.3x19.7
+    128.3,42 63.3x19.7 Updates
+heading “Your computers, YOUR COMPUTERS”  22,100 130x18
+    22,100 130x18 YOUR COMPUTERS
+text “Birch, Downloading… 42%”  16,126 288x50
+    52,140.7 38x21 Birch
+    167.3,141.7 120.7x19 Downloading… 42%
+text “Oak server, Allow this device on Oak server first. The question is on its screen now.”  16,176 288x81
+    52,188 78.3x21 Oak server
+    52,209 236x36 in 2 lines Allow this device on Oak server first. The question is on its screen now.
+text “Willow, Off now. Update it when it’s on.”  16,257 288x63
+    52,269 47.7x21 Willow
+    52,290 179x18 Off now. Update it when it’s on.
+text “You can close Alfonso. Open it again for the next computer.”  24,332 272x36
+    24,332 272x36 in 2 lines You can close Alfonso. Open it again for the next computer.
+heading “What’s new, WHAT’S NEW”  22,398 90.3x18
+    22,398 90.3x18 WHAT’S NEW
+button “CortexKit, 0.25.73 → 0.25.80”, folded  16,424 288x50
+    32,438.7 68x21 CortexKit
+    147.7,439.7 115.3x19 0.25.73 → 0.25.80
+button “Agent Coordination, 0.1.18 → 0.1.22”, folded  16,474 288x66
+    32,486 119.7x42 in 2 lines Agent Coordination
+    163.7,497.3 99.3x19 0.1.18 → 0.1.22
+button “Agent Foundational Toolkit, 0.86.0 → 0.88.0”, folded  16,540 288x52
+    32,552 119.7x63 in 3 lines Agent Foundational Toolkit
+    163.7,574 99.3x19 0.86.0 → 0.88.0

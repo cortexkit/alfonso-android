@@ -17628,6 +17628,7 @@ table InFeaturesSetupPage {
   refused: [InFeaturesSetupRefused];
   refused_same: bool;
   stopped_explanation: InSetupMoveExplanation;
+  why_none: InSentencesSentence;
 }
 
 table InSetupPage {
@@ -22681,6 +22682,7 @@ table InComputersTickRow {
   can_be_ticked: bool;
   is_ticked: bool;
   words: InSentencesSentence (required);
+  asks_first: InSentencesSentence;
   served: InComputersServed;
 }
 

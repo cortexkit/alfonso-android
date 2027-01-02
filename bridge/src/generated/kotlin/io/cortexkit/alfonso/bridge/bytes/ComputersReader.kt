@@ -68,6 +68,7 @@ internal class ComputersReader(private val all: DownReader) {
     private val inComputersPartLineWrong = FlatInSentencesSentence()
     private val inComputersPartsGroupHeading = FlatInSentencesSentence()
     private val inComputersPartsGroupRows = FlatInComputersPartLine()
+    private val inComputersTickRowAsksFirst = FlatInSentencesSentence()
     private val inComputersTickRowServed = FlatInComputersServed()
     private val inComputersTickRowWords = FlatInSentencesSentence()
     private val inComputersUpdateSheetButton = FlatInSentencesSentence()
@@ -212,6 +213,7 @@ internal class ComputersReader(private val all: DownReader) {
         canBeTicked = from.canBeTicked(),
         isTicked = from.isTicked(),
         words = all.sentences.inSentencesSentence(from.words(inComputersTickRowWords)),
+        asksFirst = from.asksFirst(inComputersTickRowAsksFirst)?.let { all.sentences.inSentencesSentence(it) },
         served = from.served(inComputersTickRowServed)?.let { inComputersServed(it) },
     )
 

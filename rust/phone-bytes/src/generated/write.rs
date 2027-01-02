@@ -37392,6 +37392,7 @@ pub(crate) fn in_features_setup_page<'a>(
         models_trouble: its_models_trouble,
         refused: its_refused,
         stopped_explanation: its_stopped_explanation,
+        why_none: its_why_none,
     } = from;
     let (last_its, last_faces, last_models, last_refused) = match last {
         Some(phone_all::SetupPage {
@@ -37475,6 +37476,10 @@ pub(crate) fn in_features_setup_page<'a>(
         refused_same: last_refused.is_some_and(|last| std::sync::Arc::ptr_eq(its_refused, last)),
         stopped_explanation: match its_stopped_explanation {
             Some(it) => Some(in_setup_move_explanation(to, it)),
+            None => None,
+        },
+        why_none: match its_why_none {
+            Some(it) => Some(in_sentences_sentence(to, it)),
             None => None,
         },
     };
@@ -60191,6 +60196,7 @@ pub(crate) fn in_computers_tick_row<'a>(
         can_be_ticked: its_can_be_ticked,
         is_ticked: its_is_ticked,
         words: its_words,
+        asks_first: its_asks_first,
         served: its_served,
     } = from;
     let args = flat::InComputersTickRowArgs {
@@ -60198,6 +60204,10 @@ pub(crate) fn in_computers_tick_row<'a>(
         can_be_ticked: *its_can_be_ticked,
         is_ticked: *its_is_ticked,
         words: Some(in_sentences_sentence(to, its_words)),
+        asks_first: match its_asks_first {
+            Some(it) => Some(in_sentences_sentence(to, it)),
+            None => None,
+        },
         served: match its_served {
             Some(it) => Some(in_computers_served(to, it)),
             None => None,

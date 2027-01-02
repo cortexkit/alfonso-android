@@ -26,8 +26,8 @@ mod pieces;
 #[cfg(test)]
 mod tests;
 
-pub use cause_words::Cause;
 use cause_words::{Asked, Causes, Reader, Started, Step, Told, tell};
+pub use cause_words::{Cause, Value as CauseValue};
 use serde_json::{Value, json};
 
 pub use cause_words::{Names, github_ended, known_name, next_try, on_computer};
@@ -51,9 +51,14 @@ enum Show {
 }
 
 impl Reasons {
+    /// A single cause the phone already has, rather than one to read from a service's answer.
+    pub fn of_cause(cause: Cause) -> Self {
+        Self(cause.into())
+    }
+
     /// A cause that the federation library has made itself, on this phone.
     pub fn of_the_library(cause: Cause) -> Self {
-        Self(cause.with_module(LIBRARY).into())
+        Self::of_cause(cause.with_module(LIBRARY))
     }
 
     /// Puts them into the JSON detail of a refusal, beside what stands there already.

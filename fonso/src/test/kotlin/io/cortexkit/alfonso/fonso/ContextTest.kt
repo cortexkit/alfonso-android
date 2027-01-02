@@ -74,7 +74,7 @@ class ContextTest : ScreenTest() {
             SetupTab(null, null, Model("anthropic", "claude-opus-5-6", null, null), null, false, Known.NotYet, null, null, emptyList(), null, null),
         ),
         emptyList(), listOf(NameOfModel("anthropic/claude-opus-5-6", "Claude Opus 5.6")), modelsTrouble = null, refused = emptyList(),
-        stoppedExplanation = null,
+        stoppedExplanation = null, whyNone = null,
     )
 
     private fun part(part: Part, tokens: Long, isEstimate: Boolean = true, things: Long? = null) = PartRow(part, Tokens(tokens, isEstimate), things)

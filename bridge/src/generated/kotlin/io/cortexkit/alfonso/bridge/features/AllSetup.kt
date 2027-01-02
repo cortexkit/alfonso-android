@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.causes.Trouble
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.setup.ApplyButton
 import io.cortexkit.alfonso.bridge.setup.Model
 import io.cortexkit.alfonso.bridge.setup.MoveExplanation
@@ -132,6 +133,8 @@ data class SetupPage(
     val refused: List<SetupRefused>,
     /** Why the chat move on the Setup tab stopped, if there are words for its cause. */
     val stoppedExplanation: MoveExplanation?,
+    /** A reason about the chat that belongs above the list of programs, not under each destination. */
+    val whyNone: Sentence?,
 )
 
 /** Why a tap was refused. */

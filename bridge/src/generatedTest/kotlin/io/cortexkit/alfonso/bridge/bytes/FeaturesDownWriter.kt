@@ -1514,6 +1514,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val modelsTrouble = from.modelsTrouble?.let { all.causes.inCausesTrouble(it) } ?: 0
         val refused = places(from.refused) { inFeaturesSetupRefused(it) }
         val stoppedExplanation = from.stoppedExplanation?.let { all.setup.inSetupMoveExplanation(it) } ?: 0
+        val whyNone = from.whyNone?.let { all.sentences.inSentencesSentence(it) } ?: 0
         FlatInFeaturesSetupPage.startInFeaturesSetupPage(to)
         FlatInFeaturesSetupPage.addPlace(to, from.place.ordinal)
         FlatInFeaturesSetupPage.addName(to, name)
@@ -1526,6 +1527,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesSetupPage.addModelsTrouble(to, modelsTrouble)
         FlatInFeaturesSetupPage.addRefused(to, refused)
         FlatInFeaturesSetupPage.addStoppedExplanation(to, stoppedExplanation)
+        FlatInFeaturesSetupPage.addWhyNone(to, whyNone)
         return FlatInFeaturesSetupPage.endInFeaturesSetupPage(to)
     }
 

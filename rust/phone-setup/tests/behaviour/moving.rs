@@ -1,10 +1,11 @@
 //! The move to another harness: the sheet, the yes, the way and the end.
 
+use phone_causes::{Language, Piece, Reasons, View};
 use phone_programs::Program;
 use phone_setup::{
     Came, End, Event, History, Model, ModelList, MoveCard, MoveQuestion, MoveSheet, MoveState,
-    Offered, OnItsWay, Order, Place, Refusal, Runner, StartState, StepName, StopNews, Tap, Trouble,
-    WatchId, WhyNot,
+    Offered, OnItsWay, Order, Page, Place, Refusal, Runner, StartState, StepName, StopNews, Tap,
+    Trouble, WatchId, WhyNot,
 };
 use serde_json::{Value, json};
 
@@ -61,6 +62,99 @@ fn at_setup(pi: &Value, last: &Value) -> Phone {
     phone.answers(TARGETS, &targets(pi));
     phone.answers(STATUS, last);
     phone
+}
+
+fn with_move_targets(other_programs: &[(&str, Option<&str>)]) -> Page {
+    let mut phone = Phone::at(Place::Setup, &json!({}));
+    let mut all = vec![target(
+        "opencode2",
+        &json!({"offered": false, "reason": "same_harness"}),
+    )];
+    all.extend(other_programs.iter().map(|(harness, reason)| {
+        target(
+            harness,
+            &json!({"offered": reason.is_none(), "reason": reason}),
+        )
+    }));
+    phone.answers(TARGETS, &json!({ "targets": all }));
+    phone.answers(STATUS, &never());
+    phone.event(Event::OpenMove);
+    phone.page()
+}
+
+const NEEDS_SUMMARY: &str = "sealed_history_needs_summary";
+const DAMAGED: &str = "sealed_history_damaged";
+
+#[test]
+fn shared_history_reason_for_all_destinations() {
+    let view = View {
+        module: "prefrontal",
+        computer: "studio",
+        computer_id: None,
+        clock_ahead: None,
+        app_version: "1.0.0",
+        language: Language::German,
+        names: &(),
+        fonso: None,
+        may_unlock: false,
+        may_install: false,
+        changes: false,
+        same_again: false,
+    };
+    for (wire, code, group) in [
+        (NEEDS_SUMMARY, "older_messages_need_summary", "wait"),
+        (DAMAGED, "older_messages_damaged", "other"),
+    ] {
+        let page = with_move_targets(&[("claude-code", Some(wire)), ("pi", Some(wire))]);
+        let Some(MoveSheet::Harnesses { targets }) = &page.setup.move_sheet else {
+            panic!("the list of programs");
+        };
+        assert_eq!(targets[0].offer, Offered::No(WhyNot::RunsOnIt));
+        for name in [None, Some("Juniper")] {
+            let mut fonso = json!({"id": FAY});
+            if let Some(name) = name {
+                fonso["name"] = json!(name);
+            }
+            let cause = json!({"module": "prefrontal", "code": code, "group": group, "values": {"fonso": fonso}});
+            let reasons = page.shared_history_reason(name).expect(wire);
+            assert_eq!(reasons, Reasons::in_list(&json!([cause])).unwrap());
+            let sentence = reasons.known_sentence(&view).expect(code);
+            assert_eq!(sentence.language, Language::German);
+            assert!(
+                sentence.pieces.iter().any(|piece| match (name, piece) {
+                    (Some(name), Piece::Name { text, .. }) => text == name,
+                    (None, Piece::Words(words)) => words.contains("dieses Fonsos"),
+                    _ => false,
+                }),
+                "{sentence:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn shared_history_reason_requires_two_destinations_and_no_exception() {
+    for others in [
+        &[("claude-code", Some(NEEDS_SUMMARY))][..],
+        &[("claude-code", Some(NEEDS_SUMMARY)), ("pi", Some(DAMAGED))],
+        &[("claude-code", Some(NEEDS_SUMMARY)), ("pi", None)],
+        &[
+            ("claude-code", Some("harness_unsupported")),
+            ("pi", Some("harness_unsupported")),
+        ],
+        &[
+            ("claude-code", Some(DAMAGED)),
+            ("pi", Some(DAMAGED)),
+            ("codex", None),
+        ],
+    ] {
+        let page = with_move_targets(others);
+        assert_eq!(
+            page.shared_history_reason(Some("Juniper")),
+            None,
+            "{others:?}"
+        );
+    }
 }
 
 fn runner(harness: &str) -> Runner {
