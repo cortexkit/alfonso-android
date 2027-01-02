@@ -24,6 +24,8 @@ pub enum Ends {
     Worse,
     Failed,
     NothingChanged,
+    /// Before it has changed anything, because the computer has found a newer release.
+    FoundAnotherList,
 }
 
 #[derive(Clone, Debug)]
@@ -64,6 +66,8 @@ pub struct Service {
     pub gone_at: Millis,
     /// How often an update has begun.
     pub begun: u32,
+    /// How many updates the newest release has, if the computer doesn't know that one yet. It finds it when its update begins.
+    pub newer: Option<u32>,
 }
 
 impl Service {
@@ -86,6 +90,7 @@ impl Service {
             clock: 0,
             gone_at: 1,
             begun: 0,
+            newer: None,
         }
     }
 
@@ -178,11 +183,14 @@ impl Service {
                 Some(Ends::Well | Ends::Worse) => ("succeeded", Value::Null),
                 Some(Ends::Failed) => ("failed", json!("error")),
                 Some(Ends::NothingChanged) => ("failed", json!("nothing_changed")),
+                Some(Ends::FoundAnotherList) => ("failed", json!("failed")),
             };
+            let error = (one.ended == Some(Ends::FoundAnotherList))
+                .then(|| json!({"code": "plan_stale", "sentence": "The list has changed."}));
             let worse = if is_broken { json!(["aft"]) } else { json!([]) };
             json!({
                 "run_id": "run", "plan_digest": one.plan, "state": state, "result": result,
-                "by": one.by, "issued_at_ms": one.issued_at_ms.to_string(),
+                "error": error, "by": one.by, "issued_at_ms": one.issued_at_ms.to_string(),
                 "started_at_ms": REAL + one.shows_at + self.clock, "worse": worse,
             })
         });
@@ -300,6 +308,10 @@ impl Service {
             shows_at: now + takes,
             ended: None,
         });
+        if let Some(newer) = self.newer.take() {
+            self.ends(Ends::FoundAnotherList);
+            self.updates = newer;
+        }
         yes()
     }
 

@@ -623,23 +623,51 @@ fn no_yes_leaves_a_phone_that_was_locked() {
     assert_eq!(home.at_work(), ["Ash"]);
 }
 
+/// One check is enough for all, so they're asked about together before the first one begins.
 #[test]
-fn one_that_refuses_is_asked_for_again_at_the_end() {
+fn one_that_refuses_is_asked_for_again_before_the_others_begin() {
     let mut home = three();
     home.presses();
     // It has found other updates since.
     home.at("Birch").finds_updates(5);
     home.signs();
     home.answers_all();
+    let asks = [
+        "Ash: Waits for Birch",
+        "Birch: Not started. || Birch has different updates now. Look at them and confirm once more.",
+        "Cedar: Waits for Ash",
+        "The updates have changed. Confirm once more for Ash, Birch and Cedar. [Update 3 computers]",
+    ];
+    assert_eq!(home.lines(), asks);
+    assert!(home.at_work().is_empty());
+    home.presses();
+    home.signs();
+    home.answers_all();
+    assert_eq!(home.at_work(), ["Ash"]);
+
+    // It says so only when its update begins.
+    let mut home = three();
+    home.at("Ash").newer = Some(5);
+    home.confirms();
+    home.answers_all();
+    assert!(home.at_work().is_empty());
     assert_eq!(
         home.lines(),
         [
-            "Ash: Updating…",
-            "Birch: Not started. || Birch has different updates now. Look at them and confirm once more.",
-            "Cedar: Waits for Ash",
-            MAY_CLOSE,
+            "Ash: Not started. || Ash has different updates now. Look at them and confirm once more.",
+            "Birch: Waits for Ash",
+            "Cedar: Waits for Birch",
+            "The updates have changed. Confirm once more for Ash, Birch and Cedar. [Update 3 computers]",
         ]
     );
+}
+
+#[test]
+fn one_that_changes_later_is_asked_for_again_at_the_end() {
+    let mut home = three();
+    home.confirms();
+    assert_eq!(home.at_work(), ["Ash"]);
+    home.at("Birch").finds_updates(5);
     home.updates("Ash", Ends::Well);
     home.updates("Cedar", Ends::Well);
     assert_eq!(
@@ -739,9 +767,9 @@ fn a_new_press_takes_the_place_of_the_last_one() {
     let mut home = three();
     home.presses();
     home.goes("Cedar");
-    home.at("Birch").finds_updates(5);
     home.signs();
     home.answers_all();
+    home.at("Birch").finds_updates(5);
     home.updates("Ash", Ends::Well);
     assert_eq!(home.phone.signed.len(), 1);
     assert!(home.lines()[3].ends_with("[Update Birch]"));
@@ -1344,10 +1372,8 @@ fn a_run_at_rest_leaves_the_page_and_comes_back() {
 #[test]
 fn a_question_that_was_left_doesnt_come_back() {
     let mut home = three();
-    home.presses();
+    home.confirms();
     home.at("Cedar").finds_updates(5);
-    home.signs();
-    home.answers_all();
     home.updates("Ash", Ends::Well);
     home.updates("Birch", Ends::Well);
     assert!(matches!(home.page().for_all, UpdatesAll::AsksAgain { .. }));

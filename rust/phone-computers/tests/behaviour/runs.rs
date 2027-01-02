@@ -102,7 +102,7 @@ impl Life {
 
     fn step(&mut self) {
         let name = NAMES[self.dice.below(NAMES.len())];
-        match self.dice.below(45) {
+        match self.dice.below(46) {
             0 if !self.home.at(name).is_paired => {
                 self.home.at(name).is_paired = true;
                 self.home.at(name).pairing += 1;
@@ -119,6 +119,10 @@ impl Life {
                 self.home.facts();
             }
             42 if self.dice.once_in(40) && self.home.at(name).is_paired => self.unpairs(name),
+            45 if self.dice.once_in(3) => {
+                let its = self.home.at(name);
+                its.newer = Some(its.updates + 1);
+            }
             43 if self.dice.once_in(30) && !self.home.at(name).is_at_work() => {
                 self.home.at(name).begins_by_itself();
             }
