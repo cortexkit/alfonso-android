@@ -85855,6 +85855,103 @@ impl<'a> flatbuffers::Verifiable for InConnectionsRefusedBecause {
 
 impl flatbuffers::SimpleToVerifyInSlice for InConnectionsRefusedBecause {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_IN_CONNECTIONS_ENDING: u8 = 0;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_IN_CONNECTIONS_ENDING: u8 = 4;
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_IN_CONNECTIONS_ENDING: [InConnectionsEnding; 5] = [
+  InConnectionsEnding::Completed,
+  InConnectionsEnding::Failed,
+  InConnectionsEnding::NotSent,
+  InConnectionsEnding::NotRecorded,
+  InConnectionsEnding::Unknown,
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct InConnectionsEnding(pub u8);
+#[allow(non_upper_case_globals)]
+impl InConnectionsEnding {
+  pub const Completed: Self = Self(0);
+  pub const Failed: Self = Self(1);
+  pub const NotSent: Self = Self(2);
+  pub const NotRecorded: Self = Self(3);
+  pub const Unknown: Self = Self(4);
+
+  pub const ENUM_MIN: u8 = 0;
+  pub const ENUM_MAX: u8 = 4;
+  pub const ENUM_VALUES: &'static [Self] = &[
+    Self::Completed,
+    Self::Failed,
+    Self::NotSent,
+    Self::NotRecorded,
+    Self::Unknown,
+  ];
+  /// Returns the variant's name or "" if unknown.
+  pub fn variant_name(self) -> Option<&'static str> {
+    match self {
+      Self::Completed => Some("Completed"),
+      Self::Failed => Some("Failed"),
+      Self::NotSent => Some("NotSent"),
+      Self::NotRecorded => Some("NotRecorded"),
+      Self::Unknown => Some("Unknown"),
+      _ => None,
+    }
+  }
+}
+impl core::fmt::Debug for InConnectionsEnding {
+  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
+    if let Some(name) = self.variant_name() {
+      f.write_str(name)
+    } else {
+      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+    }
+  }
+}
+impl<'a> flatbuffers::Follow<'a> for InConnectionsEnding {
+  type Inner = Self;
+  #[inline]
+  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
+    Self(b)
+  }
+}
+
+impl flatbuffers::Push for InConnectionsEnding {
+    type Output = InConnectionsEnding;
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        flatbuffers::emplace_scalar::<u8>(dst, self.0);
+    }
+}
+
+impl flatbuffers::EndianScalar for InConnectionsEnding {
+  type Scalar = u8;
+  #[inline]
+  fn to_little_endian(self) -> u8 {
+    self.0.to_le()
+  }
+  #[inline]
+  #[allow(clippy::wrong_self_convention)]
+  fn from_little_endian(v: u8) -> Self {
+    let b = u8::from_le(v);
+    Self(b)
+  }
+}
+
+impl<'a> flatbuffers::Verifiable for InConnectionsEnding {
+  #[inline]
+  fn run_verifier(
+    v: &mut flatbuffers::Verifier, pos: usize
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    use self::flatbuffers::Verifiable;
+    u8::run_verifier(v, pos)
+  }
+}
+
+impl flatbuffers::SimpleToVerifyInSlice for InConnectionsEnding {}
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_CONNECTIONS_LISTING: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MAX_IN_CONNECTIONS_LISTING: u8 = 3;
@@ -86958,103 +87055,6 @@ impl<'a> flatbuffers::Verifiable for InConnectionsRuleSharingVariant {
 }
 
 impl flatbuffers::SimpleToVerifyInSlice for InConnectionsRuleSharingVariant {}
-#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MIN_IN_CONNECTIONS_ENDING: u8 = 0;
-#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_IN_CONNECTIONS_ENDING: u8 = 4;
-#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-#[allow(non_camel_case_types)]
-pub const ENUM_VALUES_IN_CONNECTIONS_ENDING: [InConnectionsEnding; 5] = [
-  InConnectionsEnding::Completed,
-  InConnectionsEnding::Failed,
-  InConnectionsEnding::NotSent,
-  InConnectionsEnding::NotRecorded,
-  InConnectionsEnding::Unknown,
-];
-
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
-#[repr(transparent)]
-pub struct InConnectionsEnding(pub u8);
-#[allow(non_upper_case_globals)]
-impl InConnectionsEnding {
-  pub const Completed: Self = Self(0);
-  pub const Failed: Self = Self(1);
-  pub const NotSent: Self = Self(2);
-  pub const NotRecorded: Self = Self(3);
-  pub const Unknown: Self = Self(4);
-
-  pub const ENUM_MIN: u8 = 0;
-  pub const ENUM_MAX: u8 = 4;
-  pub const ENUM_VALUES: &'static [Self] = &[
-    Self::Completed,
-    Self::Failed,
-    Self::NotSent,
-    Self::NotRecorded,
-    Self::Unknown,
-  ];
-  /// Returns the variant's name or "" if unknown.
-  pub fn variant_name(self) -> Option<&'static str> {
-    match self {
-      Self::Completed => Some("Completed"),
-      Self::Failed => Some("Failed"),
-      Self::NotSent => Some("NotSent"),
-      Self::NotRecorded => Some("NotRecorded"),
-      Self::Unknown => Some("Unknown"),
-      _ => None,
-    }
-  }
-}
-impl core::fmt::Debug for InConnectionsEnding {
-  fn fmt(&self, f: &mut core::fmt::Formatter) -> core::fmt::Result {
-    if let Some(name) = self.variant_name() {
-      f.write_str(name)
-    } else {
-      f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
-    }
-  }
-}
-impl<'a> flatbuffers::Follow<'a> for InConnectionsEnding {
-  type Inner = Self;
-  #[inline]
-  unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
-    let b = flatbuffers::read_scalar_at::<u8>(buf, loc);
-    Self(b)
-  }
-}
-
-impl flatbuffers::Push for InConnectionsEnding {
-    type Output = InConnectionsEnding;
-    #[inline]
-    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
-        flatbuffers::emplace_scalar::<u8>(dst, self.0);
-    }
-}
-
-impl flatbuffers::EndianScalar for InConnectionsEnding {
-  type Scalar = u8;
-  #[inline]
-  fn to_little_endian(self) -> u8 {
-    self.0.to_le()
-  }
-  #[inline]
-  #[allow(clippy::wrong_self_convention)]
-  fn from_little_endian(v: u8) -> Self {
-    let b = u8::from_le(v);
-    Self(b)
-  }
-}
-
-impl<'a> flatbuffers::Verifiable for InConnectionsEnding {
-  #[inline]
-  fn run_verifier(
-    v: &mut flatbuffers::Verifier, pos: usize
-  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
-    use self::flatbuffers::Verifiable;
-    u8::run_verifier(v, pos)
-  }
-}
-
-impl flatbuffers::SimpleToVerifyInSlice for InConnectionsEnding {}
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_IN_FEATURES_RECOVERY_PAGE_VARIANT: u8 = 0;
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -364840,6 +364840,7 @@ impl<'a> InConnectionsUseRow<'a> {
   pub const VT_VERDICT: flatbuffers::VOffsetT = 14;
   pub const VT_BECAUSE: flatbuffers::VOffsetT = 16;
   pub const VT_REASON: flatbuffers::VOffsetT = 18;
+  pub const VT_ENDING: flatbuffers::VOffsetT = 20;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -364857,6 +364858,7 @@ impl<'a> InConnectionsUseRow<'a> {
     if let Some(x) = args.who { builder.add_who(x); }
     if let Some(x) = args.reached { builder.add_reached(x); }
     if let Some(x) = args.action { builder.add_action(x); }
+    builder.add_ending(args.ending);
     if let Some(x) = args.because { builder.add_because(x); }
     builder.add_verdict(args.verdict);
     builder.finish()
@@ -364919,6 +364921,13 @@ impl<'a> InConnectionsUseRow<'a> {
     // which contains a valid value in this slot
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<&str>>(InConnectionsUseRow::VT_REASON, None)}
   }
+  #[inline]
+  pub fn ending(&self) -> InConnectionsEnding {
+    // Safety:
+    // Created from valid Table for this object
+    // which contains a valid value in this slot
+    unsafe { self._tab.get::<InConnectionsEnding>(InConnectionsUseRow::VT_ENDING, Some(InConnectionsEnding::Completed)).unwrap()}
+  }
 }
 
 impl flatbuffers::Verifiable for InConnectionsUseRow<'_> {
@@ -364936,6 +364945,7 @@ impl flatbuffers::Verifiable for InConnectionsUseRow<'_> {
      .visit_field::<InConnectionsVerdict>("verdict", Self::VT_VERDICT, false)?
      .visit_field::<InConnectionsRefusedBecause>("because", Self::VT_BECAUSE, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("reason", Self::VT_REASON, false)?
+     .visit_field::<InConnectionsEnding>("ending", Self::VT_ENDING, false)?
      .finish();
     Ok(())
   }
@@ -364949,6 +364959,7 @@ pub struct InConnectionsUseRowArgs<'a> {
     pub verdict: InConnectionsVerdict,
     pub because: Option<InConnectionsRefusedBecause>,
     pub reason: Option<flatbuffers::WIPOffset<&'a str>>,
+    pub ending: InConnectionsEnding,
 }
 impl<'a> Default for InConnectionsUseRowArgs<'a> {
   #[inline]
@@ -364962,6 +364973,7 @@ impl<'a> Default for InConnectionsUseRowArgs<'a> {
       verdict: InConnectionsVerdict::Allowed,
       because: None,
       reason: None,
+      ending: InConnectionsEnding::Completed,
     }
   }
 }
@@ -365004,6 +365016,10 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InConnectionsUseRowBuilder<'a, 
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<_>>(InConnectionsUseRow::VT_REASON, reason);
   }
   #[inline]
+  pub fn add_ending(&mut self, ending: InConnectionsEnding) {
+    self.fbb_.push_slot::<InConnectionsEnding>(InConnectionsUseRow::VT_ENDING, ending, InConnectionsEnding::Completed);
+  }
+  #[inline]
   pub fn new(_fbb: &'b mut flatbuffers::FlatBufferBuilder<'a, A>) -> InConnectionsUseRowBuilder<'a, 'b, A> {
     let start = _fbb.start_table();
     InConnectionsUseRowBuilder {
@@ -365032,6 +365048,7 @@ impl core::fmt::Debug for InConnectionsUseRow<'_> {
       ds.field("verdict", &self.verdict());
       ds.field("because", &self.because());
       ds.field("reason", &self.reason());
+      ds.field("ending", &self.ending());
       ds.finish()
   }
 }
@@ -367802,8 +367819,7 @@ impl<'a> InConnectionsUsePage<'a> {
   pub const VT_ROW: flatbuffers::VOffsetT = 4;
   pub const VT_TARGETS: flatbuffers::VOffsetT = 6;
   pub const VT_BY_RULE: flatbuffers::VOffsetT = 8;
-  pub const VT_ENDING: flatbuffers::VOffsetT = 10;
-  pub const VT_CODE: flatbuffers::VOffsetT = 12;
+  pub const VT_CODE: flatbuffers::VOffsetT = 10;
 
   #[inline]
   pub unsafe fn init_from_table(table: flatbuffers::Table<'a>) -> Self {
@@ -367819,7 +367835,6 @@ impl<'a> InConnectionsUsePage<'a> {
     if let Some(x) = args.by_rule { builder.add_by_rule(x); }
     if let Some(x) = args.targets { builder.add_targets(x); }
     if let Some(x) = args.row { builder.add_row(x); }
-    builder.add_ending(args.ending);
     builder.finish()
   }
 
@@ -367846,13 +367861,6 @@ impl<'a> InConnectionsUsePage<'a> {
     unsafe { self._tab.get::<flatbuffers::ForwardsUOffset<InConnectionsByRule>>(InConnectionsUsePage::VT_BY_RULE, None)}
   }
   #[inline]
-  pub fn ending(&self) -> InConnectionsEnding {
-    // Safety:
-    // Created from valid Table for this object
-    // which contains a valid value in this slot
-    unsafe { self._tab.get::<InConnectionsEnding>(InConnectionsUsePage::VT_ENDING, Some(InConnectionsEnding::Completed)).unwrap()}
-  }
-  #[inline]
   pub fn code(&self) -> Option<&'a str> {
     // Safety:
     // Created from valid Table for this object
@@ -367871,7 +367879,6 @@ impl flatbuffers::Verifiable for InConnectionsUsePage<'_> {
      .visit_field::<flatbuffers::ForwardsUOffset<InConnectionsUseRow>>("row", Self::VT_ROW, true)?
      .visit_field::<flatbuffers::ForwardsUOffset<flatbuffers::Vector<'_, flatbuffers::ForwardsUOffset<InConnectionsUseTarget>>>>("targets", Self::VT_TARGETS, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<InConnectionsByRule>>("by_rule", Self::VT_BY_RULE, false)?
-     .visit_field::<InConnectionsEnding>("ending", Self::VT_ENDING, false)?
      .visit_field::<flatbuffers::ForwardsUOffset<&str>>("code", Self::VT_CODE, false)?
      .finish();
     Ok(())
@@ -367881,7 +367888,6 @@ pub struct InConnectionsUsePageArgs<'a> {
     pub row: Option<flatbuffers::WIPOffset<InConnectionsUseRow<'a>>>,
     pub targets: Option<flatbuffers::WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<InConnectionsUseTarget<'a>>>>>,
     pub by_rule: Option<flatbuffers::WIPOffset<InConnectionsByRule<'a>>>,
-    pub ending: InConnectionsEnding,
     pub code: Option<flatbuffers::WIPOffset<&'a str>>,
 }
 impl<'a> Default for InConnectionsUsePageArgs<'a> {
@@ -367891,7 +367897,6 @@ impl<'a> Default for InConnectionsUsePageArgs<'a> {
       row: None, // required field
       targets: None,
       by_rule: None,
-      ending: InConnectionsEnding::Completed,
       code: None,
     }
   }
@@ -367913,10 +367918,6 @@ impl<'a: 'b, 'b, A: flatbuffers::Allocator + 'a> InConnectionsUsePageBuilder<'a,
   #[inline]
   pub fn add_by_rule(&mut self, by_rule: flatbuffers::WIPOffset<InConnectionsByRule<'b >>) {
     self.fbb_.push_slot_always::<flatbuffers::WIPOffset<InConnectionsByRule>>(InConnectionsUsePage::VT_BY_RULE, by_rule);
-  }
-  #[inline]
-  pub fn add_ending(&mut self, ending: InConnectionsEnding) {
-    self.fbb_.push_slot::<InConnectionsEnding>(InConnectionsUsePage::VT_ENDING, ending, InConnectionsEnding::Completed);
   }
   #[inline]
   pub fn add_code(&mut self, code: flatbuffers::WIPOffset<&'b  str>) {
@@ -367944,7 +367945,6 @@ impl core::fmt::Debug for InConnectionsUsePage<'_> {
       ds.field("row", &self.row());
       ds.field("targets", &self.targets());
       ds.field("by_rule", &self.by_rule());
-      ds.field("ending", &self.ending());
       ds.field("code", &self.code());
       ds.finish()
   }

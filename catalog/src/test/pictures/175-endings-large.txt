@@ -1,0 +1,23 @@
+button “Back”  14,38 44x44
+heading “Done in your name”  93.3,47.7 173.3x24.3
+    93.3,47.7 173.3x24.3 Done in your name
+text “Gmail · mila@harbour.example”  22,92 316x74.7
+    22,92 316x74.7 in 2 lines Gmail · mila@harbour.example
+heading “Today, TODAY”  22,188.7 93.3x35.3
+    22,188.7 93.3x35.3 TODAY
+button “Send mail, Juniper, 2:00 PM”  16,232 328x95.7
+    66,244 124.7x37 Send mail
+    66,281 82.7x34.7 Juniper
+    232.3,262 95.7x35.3 2:00 PM
+button “Send mail, Wren · Allowed, but the service reported an error, 1:57 PM”  16,327.7 328x234.3
+    66,339.7 124.7x37 Send mail
+    66,376.7 154.3x173.3 in 5 lines Wren · Allowed, but the service reported an error
+    232.3,427 95.7x35.3 1:57 PM
+button “Write drafts, Juniper · Allowed, but not sent, 1:52 PM”  16,562 328x165
+    66,574 147.7x37 Write drafts
+    66,611 154.3x104 in 3 lines Juniper · Allowed, but not sent
+    232.3,626.7 95.7x35.3 1:52 PM
+button “Read mail, Wren · Allowed, 1:45 PM”  16,727 328x93
+    66,739 124.7x37 Read mail
+    66,776 154.3x69.3 in 2 lines Wren · Allowed
+    232.3,774.3 95.7x35.3 1:45 PM

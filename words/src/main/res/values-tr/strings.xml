@@ -4557,6 +4557,7 @@
     <string name="conn_prev_may_not_for_anyone_at">%1$s, “%3$s” alan adındaki hiçbir e-posta adresi için “%2$s” işlemini kullanamaz.</string>
     <string name="conn_prev_may_not_for_site_below">%1$s, “%3$s” ve alt alan adları için “%2$s” işlemini kullanamaz.</string>
     <string name="conn_prev_may_not_for_unknown">%1$s, bilinmeyen bir hedef için “%2$s” işlemini kullanamaz.</string>
+    <string name="conn_verdict_allowed">İzin verildi</string>
     <string name="conn_verdict_waits">Cevabınız bekleniyor</string>
     <string name="conn_verdict_refused">Reddedildi</string>
     <string name="conn_because_rule">Bir kural izin vermiyor</string>
@@ -4568,6 +4569,8 @@
     <string name="conn_ending_failed">Başarısız oldu</string>
     <string name="conn_ending_not_sent">Gönderilmedi</string>
     <string name="conn_ending_not_recorded">Sonuç kaydedilmemiş</string>
+    <string name="conn_allowed_service_error">İzin verildi, ama hizmet hata bildirdi</string>
+    <string name="conn_allowed_not_sent">İzin verildi, ama gönderilmedi</string>
     <plurals name="conn_reached_addresses">
         <item quantity="one">%1$d adres</item>
         <item quantity="other">%1$d adres</item>

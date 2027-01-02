@@ -1,0 +1,32 @@
+button “Back”  14,30 44x44
+heading “Done in your name”  88,42 144x19.7
+    88,42 144x19.7 Done in your name
+text “Gmail · mila@harbour.example”  22,84 276x20
+    22,84 276x20 Gmail · mila@harbour.example
+heading “Today, TODAY”  22,126 46.7x18
+    22,126 46.7x18 TODAY
+button “Send mail, Juniper, 2:00 PM”  16,152 288x63
+    66,164 72x21 Send mail
+    66,185 43.7x18 Juniper
+    236,174 52x19 2:00 PM
+button “Send mail, Wren · Allowed, but the service reported an error, 1:57 PM”  16,215 288x81
+    66,227 72x21 Send mail
+    66,248 158x36 in 2 lines Wren · Allowed, but the service reported an error
+    236,246 52x19 1:57 PM
+button “Write drafts, Juniper · Allowed, but not sent, 1:52 PM”  16,296 288x81
+    66,308 85x21 Write drafts
+    66,329 158x36 in 2 lines Juniper · Allowed, but not sent
+    236,327 52x19 1:52 PM
+button “Read mail, Wren · Allowed, 1:45 PM”  16,377 288x63
+    66,389 72x21 Read mail
+    66,410 86x18 Wren · Allowed
+    236,399 52x19 1:45 PM
+button “Read mail, Juniper · Allowed, 1:33 PM”  16,440 288x63
+    66,452 72x21 Read mail
+    66,473 99.3x18 Juniper · Allowed
+    236,462 52x19 1:33 PM
+button “Send mail, Juniper · Waiting for your answer, 1:26 PM”  16,503 288x81
+    66,515 72x21 Send mail
+    66,536 158x36 in 2 lines Juniper · Waiting for your answer
+    236,534 52x19 1:26 PM
+button “Delete mail, Wren · Blocked by the setting, 1:14 PM”  16,584 288x8

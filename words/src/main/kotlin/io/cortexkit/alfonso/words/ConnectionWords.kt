@@ -663,7 +663,7 @@ object ConnectionWords {
     // ---- Done in your name ----
 
     fun verdict(verdict: Verdict): Sentence = when (verdict) {
-        Verdict.Allowed -> say(R.string.conn_rule_allowed)
+        Verdict.Allowed -> say(R.string.conn_verdict_allowed)
         Verdict.Waits -> say(R.string.conn_verdict_waits)
         Verdict.Refused -> say(R.string.conn_verdict_refused)
         Verdict.Unknown -> say(R.string.conn_unknown)
@@ -703,14 +703,25 @@ object ConnectionWords {
         is Reached.Several -> listOf(Line.Ours(count(R.plurals.conn_reached_several, reached.count)))
     }
 
-    /** Who did it, and why it didn't go through or waits. Segments separated by " · ". */
+    /**
+     * Who did it, and what there is to say beyond "it was done": why it didn't go through, what it waits for, or that it was let through and then
+     * didn't work. Segments separated by " · ".
+     */
     fun useSubtitleLines(row: UseRow): List<Line> {
         val extra = when (row.verdict) {
-            Verdict.Allowed -> null
+            Verdict.Allowed -> allowedBut(row.ending)?.let(Line::Ours)
             Verdict.Waits, Verdict.Unknown -> Line.Ours(verdict(row.verdict))
             Verdict.Refused -> useReason(row) ?: Line.Ours(verdict(Verdict.Refused))
         }
         return listOfNotNull(whoLine(row.who), extra)
+    }
+
+    /** What a row says about something that was let through. Null only for what was really done, because then the tick says it all. */
+    private fun allowedBut(ending: Ending): Sentence? = when (ending) {
+        Ending.Completed -> null
+        Ending.Failed -> say(R.string.conn_allowed_service_error)
+        Ending.NotSent -> say(R.string.conn_allowed_not_sent)
+        Ending.NotRecorded, Ending.Unknown -> verdict(Verdict.Allowed)
     }
 
     /** When it was, at the end of its row: "13:48", "Mon 13:48", "23 Dec". */
@@ -733,7 +744,7 @@ object ConnectionWords {
         return listOf(actionLine(now.action), reachLine(now.reach))
     }
 
-    fun useEnding(use: UsePage): Sentence = ending(use.ending)
+    fun useEnding(use: UsePage): Sentence = ending(use.row.ending)
 
     fun useCodeLine(use: UsePage): Line? = own(use.code?.text)
     fun refusalCodeLabel(): Sentence = say(R.string.conn_label_code)

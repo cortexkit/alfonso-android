@@ -4557,6 +4557,7 @@
     <string name="conn_prev_may_not_for_anyone_at">%1$s darf „%2$s“ für keine E-Mail-Adresse unter „%3$s“ verwenden.</string>
     <string name="conn_prev_may_not_for_site_below">%1$s darf „%2$s“ weder für „%3$s“ noch für eine zugehörige Subdomain verwenden.</string>
     <string name="conn_prev_may_not_for_unknown">%1$s darf „%2$s“ nicht für ein unbekanntes Ziel verwenden.</string>
+    <string name="conn_verdict_allowed">Erlaubt</string>
     <string name="conn_verdict_waits">Wartet auf deine Antwort</string>
     <string name="conn_verdict_refused">Abgelehnt</string>
     <string name="conn_because_rule">Eine Regel verbietet es</string>
@@ -4568,6 +4569,8 @@
     <string name="conn_ending_failed">Fehlgeschlagen</string>
     <string name="conn_ending_not_sent">Nicht gesendet</string>
     <string name="conn_ending_not_recorded">Kein Ergebnis gespeichert</string>
+    <string name="conn_allowed_service_error">Erlaubt, aber der Dienst hat einen Fehler gemeldet</string>
+    <string name="conn_allowed_not_sent">Erlaubt, aber nicht gesendet</string>
     <plurals name="conn_reached_addresses">
         <item quantity="one">%1$d Adresse</item>
         <item quantity="other">%1$d Adressen</item>

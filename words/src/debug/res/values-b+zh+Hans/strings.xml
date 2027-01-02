@@ -4426,6 +4426,7 @@
     <string name="conn_prev_may_not_for_anyone_at">对于“%3$s”域名下的任何人，%1$s 都不得执行“%2$s”。</string>
     <string name="conn_prev_may_not_for_site_below">%1$s 不得对“%3$s”及其子域名执行“%2$s”。</string>
     <string name="conn_prev_may_not_for_unknown">%1$s 不得对一个未知目标执行“%2$s”。</string>
+    <string name="conn_verdict_allowed">已允许</string>
     <string name="conn_verdict_waits">等待你回答</string>
     <string name="conn_verdict_refused">已拒绝</string>
     <string name="conn_because_rule">有规则不允许</string>
@@ -4437,6 +4438,8 @@
     <string name="conn_ending_failed">失败</string>
     <string name="conn_ending_not_sent">未发送</string>
     <string name="conn_ending_not_recorded">没有记录结果</string>
+    <string name="conn_allowed_service_error">已允许，但服务报告了错误</string>
+    <string name="conn_allowed_not_sent">已允许，但未发送</string>
     <plurals name="conn_reached_addresses">
         <item quantity="other">%1$d 个邮箱地址</item>
     </plurals>

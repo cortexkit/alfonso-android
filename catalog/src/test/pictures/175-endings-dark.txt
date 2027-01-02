@@ -1,0 +1,41 @@
+button “Back”  14,38 44x44
+heading “Done in your name”  108,50 144x19.7
+    108,50 144x19.7 Done in your name
+text “Gmail · mila@harbour.example”  22,92 316x20
+    22,92 316x20 Gmail · mila@harbour.example
+heading “Today, TODAY”  22,134 46.7x18
+    22,134 46.7x18 TODAY
+button “Send mail, Juniper, 2:00 PM”  16,160 328x63
+    66,172 72x21 Send mail
+    66,193 43.7x18 Juniper
+    276,182 52x19 2:00 PM
+button “Send mail, Wren · Allowed, but the service reported an error, 1:57 PM”  16,223 328x81
+    66,235 72x21 Send mail
+    66,256 198x36 in 2 lines Wren · Allowed, but the service reported an error
+    276,254 52x19 1:57 PM
+button “Write drafts, Juniper · Allowed, but not sent, 1:52 PM”  16,304 328x63
+    66,316 85x21 Write drafts
+    66,337 175.3x18 Juniper · Allowed, but not sent
+    276,326 52x19 1:52 PM
+button “Read mail, Wren · Allowed, 1:45 PM”  16,367 328x63
+    66,379 72x21 Read mail
+    66,400 86x18 Wren · Allowed
+    276,389 52x19 1:45 PM
+button “Read mail, Juniper · Allowed, 1:33 PM”  16,430 328x63
+    66,442 72x21 Read mail
+    66,463 99.3x18 Juniper · Allowed
+    276,452 52x19 1:33 PM
+button “Send mail, Juniper · Waiting for your answer, 1:26 PM”  16,493 328x63
+    66,505 72x21 Send mail
+    66,526 190.7x18 Juniper · Waiting for your answer
+    276,515 52x19 1:26 PM
+button “Delete mail, Wren · Blocked by the setting, 1:14 PM”  16,556 328x63
+    66,568 81.3x21 Delete mail
+    66,589 167.7x18 Wren · Blocked by the setting
+    276,578 52x19 1:14 PM
+button “Write drafts, Juniper · Unknown, 1:08 PM”  16,619 328x63
+    66,631 85x21 Write drafts
+    66,652 107.7x18 Juniper · Unknown
+    276,641 52x19 1:08 PM
+text “What was written isn’t kept, only that it was done.”  24,694 284.3x18
+    24,694 284.3x18 What was written isn’t kept, only that it was done.

@@ -1067,6 +1067,8 @@ pub struct UseRow {
     pub because: Option<RefusedBecause>,
     /// The computer's sentence when it says an approval expired or was withdrawn.
     pub reason: Option<TheirWords>,
+    /// How it ended. To be let through isn't to be done: the service can still answer with an error.
+    pub ending: Ending,
 }
 
 /// One use whole.
@@ -1078,8 +1080,6 @@ pub struct UsePage {
     pub targets: Vec<UseTarget>,
     /// The rule that decided about the whole of it.
     pub by_rule: Option<ByRule>,
-    /// How it ended.
-    pub ending: Ending,
     /// The computer's code for why it was refused.
     pub code: Option<TheirWords>,
 }

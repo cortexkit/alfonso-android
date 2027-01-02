@@ -559,6 +559,7 @@ internal class ConnectionsReader(private val all: DownReader) {
         verdict = inConnectionsVerdict(from.verdict()),
         because = if (from.hasBecause()) inConnectionsRefusedBecause(from.because()) else null,
         reason = from.reason()?.let { TheirWordsOfConnections(it) },
+        ending = inConnectionsEnding(from.ending()),
     )
 
     fun inConnectionsReached(from: FlatInConnectionsReached): ReachedOfConnections = when (val variant = from.variant()) {
@@ -573,6 +574,8 @@ internal class ConnectionsReader(private val all: DownReader) {
     fun inConnectionsVerdict(number: Int): VerdictOfConnections = VerdictOfConnections.entries[number]
 
     fun inConnectionsRefusedBecause(number: Int): RefusedBecauseOfConnections = RefusedBecauseOfConnections.entries[number]
+
+    fun inConnectionsEnding(number: Int): EndingOfConnections = EndingOfConnections.entries[number]
 
     fun inConnectionsUsesState(from: FlatInConnectionsUsesState): UsesStateOfConnections = UsesStateOfConnections(
         reading = from.reading(),
@@ -738,7 +741,6 @@ internal class ConnectionsReader(private val all: DownReader) {
         row = inConnectionsUseRow(from.row(inConnectionsUsePageRow)),
         targets = list(from.targetsLength()) { inConnectionsUseTarget(from.targets(inConnectionsUsePageTargets, it)) },
         byRule = from.byRule(inConnectionsUsePageByRule)?.let { inConnectionsByRule(it) },
-        ending = inConnectionsEnding(from.ending()),
         code = from.code()?.let { TheirWordsOfConnections(it) },
     )
 
@@ -752,6 +754,4 @@ internal class ConnectionsReader(private val all: DownReader) {
         id = from.id(),
         now = from.now(FlatInConnectionsRuleRow())?.let { inConnectionsRuleRow(it) },
     )
-
-    fun inConnectionsEnding(number: Int): EndingOfConnections = EndingOfConnections.entries[number]
 }

@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.connections.ConnectionPage
+import io.cortexkit.alfonso.bridge.connections.Ending
 import io.cortexkit.alfonso.bridge.connections.ListRow
 import io.cortexkit.alfonso.bridge.connections.Note
 import io.cortexkit.alfonso.bridge.connections.Reach
@@ -131,7 +132,8 @@ internal fun startOf(who: Who, faces: List<FaceOf>): Start = when (who) {
 internal fun AUse(use: UseRow, withDay: Boolean, onTap: () -> Unit) {
     val clock = clock()
     val sign = when (use.verdict) {
-        Verdict.Allowed -> Start.ASign(Sign.Good, Tone.Moss)
+        // A tick is for what was done. "Allowed" alone can also end with an error of the service, or with an outcome that nobody knows.
+        Verdict.Allowed -> if (use.ending == Ending.Completed) Start.ASign(Sign.Good, Tone.Moss) else Start.ASign(Sign.Ring, Tone.Soft)
         Verdict.Waits -> Start.ASign(Sign.Clock, Tone.Amber)
         Verdict.Refused -> Start.ASign(Sign.Bad, Tone.Brick)
         Verdict.Unknown -> Start.ASign(Sign.Ring, Tone.Soft)

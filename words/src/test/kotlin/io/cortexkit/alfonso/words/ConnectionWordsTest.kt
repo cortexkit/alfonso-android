@@ -77,11 +77,29 @@ import org.junit.Test
 class ConnectionWordsTest {
     @Test
     fun `a consent refusal uses the computer's words before the fallback`() {
-        val expired = UseRow(UseId(7), TheirWords("Send mail"), Reached.Nothing, Who.AnyFonso, 0, Verdict.Refused, RefusedBecause.ConsentExpired, null)
+        val expired = UseRow(UseId(7), TheirWords("Send mail"), Reached.Nothing, Who.AnyFonso, 0, Verdict.Refused, RefusedBecause.ConsentExpired, null, Ending.NotRecorded)
         assertEquals("The approval expired", ConnectionWords.useReason(expired)?.let(Finished::text))
         assertEquals("The approval was withdrawn", ConnectionWords.useReason(expired.copy(because = RefusedBecause.ConsentWithdrawn))?.let(Finished::text))
         assertEquals("[The approval expired before it could be used]", ConnectionWords.useReason(expired.copy(reason = TheirWords("The approval expired before it could be used")))?.let(Finished::text))
     }
+
+    @Test
+    fun `a row says that something was allowed and didn't work`() {
+        fun says(verdict: Verdict, ending: Ending, because: RefusedBecause? = null) = ConnectionWords.useSubtitleLines(
+            UseRow(UseId(7), TheirWords("Send mail"), Reached.Nothing, Who.AnyFonso, 0, verdict, because, null, ending),
+        ).map(Finished::text)
+        assertEquals(listOf("Any Fonso"), says(Verdict.Allowed, Ending.Completed))
+        assertEquals(listOf("Any Fonso", "Allowed, but the service reported an error"), says(Verdict.Allowed, Ending.Failed))
+        assertEquals(listOf("Any Fonso", "Allowed, but not sent"), says(Verdict.Allowed, Ending.NotSent))
+        assertEquals(listOf("Any Fonso", "Allowed"), says(Verdict.Allowed, Ending.NotRecorded))
+        assertEquals(listOf("Any Fonso", "Allowed"), says(Verdict.Allowed, Ending.Unknown))
+        for (ending in Ending.entries) {
+            assertEquals(listOf("Any Fonso", "Waiting for your answer"), says(Verdict.Waits, ending))
+            assertEquals(listOf("Any Fonso", "Blocked by the setting"), says(Verdict.Refused, ending, RefusedBecause.Setting))
+            assertEquals(listOf("Any Fonso", "Unknown"), says(Verdict.Unknown, ending))
+        }
+    }
+
     private val studio = ComputerName(ComputerKey("ck-studio"), "studio", null)
 
     private val sharings = mapOf(
@@ -456,8 +474,8 @@ class ConnectionWordsTest {
         )
         reachedCases.forEach { r -> out.showLines("Reached $r", ConnectionWords.reachedLines(r)) }
 
-        for (v in Verdict.values()) {
-            val ur = UseRow(UseId(7), TheirWords("Send mail"), Reached.Addresses(2), Who.Fonso(FonsoId("f1"), "Juniper"), now(), v, if (v == Verdict.Refused) RefusedBecause.Setting else null, null)
+        for (v in Verdict.values()) for (e in Ending.entries) {
+            val ur = UseRow(UseId(7), TheirWords("Send mail"), Reached.Addresses(2), Who.Fonso(FonsoId("f1"), "Juniper"), now(), v, if (v == Verdict.Refused) RefusedBecause.Setting else null, null, e)
             out.showLines("Use title lines", ConnectionWords.useTitleLines(ur))
             out.showLines("Use subtitle lines", ConnectionWords.useSubtitleLines(ur))
             out.show("Use verdict", ConnectionWords.useVerdict(ur))
@@ -473,7 +491,7 @@ class ConnectionWordsTest {
         }
         assertNull(ConnectionWords.targetKindLabel(null))
 
-        val usePage = UsePage(UseRow(UseId(7), TheirWords("Send mail"), Reached.Nothing, Who.AnyFonso, now(), Verdict.Refused, RefusedBecause.Rule, null), listOf(target1, target2), byRuleNow, Ending.Failed, TheirWords("mail_rule_required"))
+        val usePage = UsePage(UseRow(UseId(7), TheirWords("Send mail"), Reached.Nothing, Who.AnyFonso, now(), Verdict.Refused, RefusedBecause.Rule, null, Ending.Failed), listOf(target1, target2), byRuleNow, TheirWords("mail_rule_required"))
         out.show("Use ending", ConnectionWords.useEnding(usePage))
         out.showLine("Use code line", ConnectionWords.useCodeLine(usePage))
         out.show("Refusal code label", ConnectionWords.refusalCodeLabel())
@@ -483,7 +501,7 @@ class ConnectionWordsTest {
             ConnectionWords.usesNotes(UsesState(reading, cantRead, someUn, nothing)).forEach { out.show("UsesState", it) }
         }
         MoreState.values().forEach { ms -> out.show("MoreState $ms", ConnectionWords.moreNote(ms)) }
-        val historyRow = UseRow(UseId(8), TheirWords("List issues"), Reached.One(TheirWords("repo")), Who.Module, now(), Verdict.Allowed, null, null)
+        val historyRow = UseRow(UseId(8), TheirWords("List issues"), Reached.One(TheirWords("repo")), Who.Module, now(), Verdict.Allowed, null, null, Ending.Completed)
         assertNull(ConnectionWords.historyMore(HistoryItem.Use(historyRow)))
         MoreState.values().forEach { ms -> out.show("HistoryItem More $ms", ConnectionWords.historyMore(HistoryItem.More(null, ms))) }
         val hp = HistoryPage(listOf(HistoryItem.Use(historyRow)), UsesState(false, false, false, true))

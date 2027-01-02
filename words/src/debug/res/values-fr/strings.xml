@@ -4688,6 +4688,7 @@
     <string name="conn_prev_may_not_for_anyone_at">%1$s ne peut pas utiliser « %2$s » pour les adresses du domaine « %3$s ».</string>
     <string name="conn_prev_may_not_for_site_below">%1$s ne peut pas utiliser « %2$s » pour « %3$s » ni pour ses sous-domaines.</string>
     <string name="conn_prev_may_not_for_unknown">%1$s ne peut pas utiliser « %2$s » pour une cible inconnue.</string>
+    <string name="conn_verdict_allowed">Autorisé</string>
     <string name="conn_verdict_waits">En attente de votre réponse</string>
     <string name="conn_verdict_refused">Refusé</string>
     <string name="conn_because_rule">Une règle l’interdit</string>
@@ -4699,6 +4700,8 @@
     <string name="conn_ending_failed">Échec</string>
     <string name="conn_ending_not_sent">Non envoyé</string>
     <string name="conn_ending_not_recorded">Aucun résultat enregistré</string>
+    <string name="conn_allowed_service_error">Autorisé, mais le service a signalé une erreur</string>
+    <string name="conn_allowed_not_sent">Autorisé, mais non envoyé</string>
     <plurals name="conn_reached_addresses">
         <item quantity="one">%1$d adresse</item>
         <item quantity="many">%1$d d’adresses</item>

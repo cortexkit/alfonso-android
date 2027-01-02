@@ -880,6 +880,7 @@ internal class ConnectionsDownWriter(private val all: DownWriter, to: FlatBuffer
         FlatInConnectionsUseRow.addVerdict(to, from.verdict.ordinal)
         from.because?.let { present { FlatInConnectionsUseRow.addBecause(to, it.ordinal) } }
         FlatInConnectionsUseRow.addReason(to, reason)
+        FlatInConnectionsUseRow.addEnding(to, from.ending.ordinal)
         return FlatInConnectionsUseRow.endInConnectionsUseRow(to)
     }
 
@@ -1201,7 +1202,6 @@ internal class ConnectionsDownWriter(private val all: DownWriter, to: FlatBuffer
         FlatInConnectionsUsePage.addRow(to, row)
         FlatInConnectionsUsePage.addTargets(to, targets)
         FlatInConnectionsUsePage.addByRule(to, byRule)
-        FlatInConnectionsUsePage.addEnding(to, from.ending.ordinal)
         FlatInConnectionsUsePage.addCode(to, code)
         return FlatInConnectionsUsePage.endInConnectionsUsePage(to)
     }

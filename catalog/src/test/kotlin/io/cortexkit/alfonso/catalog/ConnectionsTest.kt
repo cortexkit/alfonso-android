@@ -33,7 +33,6 @@ import io.cortexkit.alfonso.bridge.connections.ChangeShown
 import io.cortexkit.alfonso.bridge.connections.ChangeState
 import io.cortexkit.alfonso.bridge.connections.Edit
 import io.cortexkit.alfonso.bridge.connections.Effect
-import io.cortexkit.alfonso.bridge.connections.Ending
 import io.cortexkit.alfonso.bridge.connections.HistoryItem
 import io.cortexkit.alfonso.bridge.connections.LacksAccess
 import io.cortexkit.alfonso.bridge.connections.ListPage
@@ -104,6 +103,7 @@ class ConnectionsTest : ScreenTest() {
     @Test fun `the end of one`() = looks("173-connection-end", before = { scrollsTo("See all") }, content = area(connections(gmail)))
     @Test fun rule() = looks("174-rule", Display.all, content = area(connections(webreader).copy(draft = draft)))
     @Test fun history() = looks("175-history", Display.all, content = area(historyPage()))
+    @Test fun endings() = looks("175-endings", Display.all, content = area(historyPage(endings.map { HistoryItem.Use(it) })))
     @Test fun tools() = looks("176-tools", Display.all, content = area(toolsPage()))
 
     private val german = System.getProperty("alfonso.language") == "de"
@@ -192,7 +192,7 @@ class ConnectionsTest : ScreenTest() {
         looks("173-setting", before = { taps("Write drafts") }, content = area(connections(gmail)))
         looks("173-rule", before = { taps("Juniper · Send mail") }, content = area(connections(gmail)))
         looks("173-rule-every-time", before = { taps("Juniper · Read mail") }, content = area(connections(readsEveryTime)))
-        val use = UsePage(uses[0], listOf(UseTarget(TargetKind.Address, words("orders@harbour-print.example"), ByRule("rule-1", mayMail))), null, Ending.Completed, null)
+        val use = UsePage(uses[0], listOf(UseTarget(TargetKind.Address, words("orders@harbour-print.example"), ByRule("rule-1", mayMail))), null, null)
         looks("173-use", content = area(connections(gmail).copy(oneUse = use)))
     }
 

@@ -7285,6 +7285,14 @@ enum InConnectionsRefusedBecause : ubyte {
   Other,
 }
 
+enum InConnectionsEnding : ubyte {
+  Completed,
+  Failed,
+  NotSent,
+  NotRecorded,
+  Unknown,
+}
+
 enum InConnectionsListing : ubyte {
   Pending,
   Failed,
@@ -7364,14 +7372,6 @@ enum InConnectionsRuleSharingVariant : ubyte {
   NotPublished,
   PublishNotSent,
   PublishNotKnown,
-}
-
-enum InConnectionsEnding : ubyte {
-  Completed,
-  Failed,
-  NotSent,
-  NotRecorded,
-  Unknown,
 }
 
 enum InFeaturesRecoveryPageVariant : ubyte {
@@ -21510,6 +21510,7 @@ table InConnectionsUseRow {
   verdict: InConnectionsVerdict;
   because: InConnectionsRefusedBecause = null;
   reason: string;
+  ending: InConnectionsEnding;
 }
 
 table InConnectionsReached {
@@ -21646,7 +21647,6 @@ table InConnectionsUsePage {
   row: InConnectionsUseRow (required);
   targets: [InConnectionsUseTarget];
   by_rule: InConnectionsByRule;
-  ending: InConnectionsEnding;
   code: string;
 }
 

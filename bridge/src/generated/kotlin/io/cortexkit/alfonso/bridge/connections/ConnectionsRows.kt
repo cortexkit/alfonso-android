@@ -1166,6 +1166,8 @@ data class UseRow(
     val because: RefusedBecause?,
     /** The computer's sentence when it says an approval expired or was withdrawn. */
     val reason: TheirWords?,
+    /** How it ended. To be let through isn't to be done: the service can still answer with an error. */
+    val ending: Ending,
 )
 
 /** One use whole. */
@@ -1176,8 +1178,6 @@ data class UsePage(
     val targets: List<UseTarget>,
     /** The rule that decided about the whole of it. */
     val byRule: ByRule?,
-    /** How it ended. */
-    val ending: Ending,
     /** The computer's code for why it was refused. */
     val code: TheirWords?,
 )

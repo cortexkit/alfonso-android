@@ -124,13 +124,13 @@ fn what_the_computer_has_forgotten_stays_while_the_page_is_open() {
 fn a_use_shows_the_end_that_was_read_last() {
     let mut bench = history(&uses([1], None));
     assert_eq!(
-        bench.all.one_use(UseId(1)).unwrap().ending,
+        bench.all.one_use(UseId(1)).unwrap().row.ending,
         Ending::NotRecorded
     );
     let done = with(one_use(1), json!({"outcome_code": "completed"}));
     pull(&mut bench, &json!({"entries": [done], "next_cursor": null}));
     assert_eq!(
-        bench.all.one_use(UseId(1)).unwrap().ending,
+        bench.all.one_use(UseId(1)).unwrap().row.ending,
         Ending::Completed
     );
     assert_eq!(bench.history(), [Some(1)]);
@@ -186,6 +186,46 @@ fn nothing_was_done_only_when_the_computer_says_so() {
     assert!(state.cant_read && !state.nothing);
 }
 
+/// That a call was let through says nothing about what the service answered, so the row says both.
+#[test]
+fn a_row_says_how_its_use_has_ended() {
+    let one = |id, verdict: &str, outcome: Value| {
+        let codes = json!({"verdict_code": verdict, "outcome_code": outcome});
+        with(one_use(id), codes)
+    };
+    let entries = [
+        one(7, "allowed", json!("completed")),
+        one(6, "allowed", json!("failed")),
+        one(5, "allowed", json!("not_sent")),
+        one(4, "allowed", json!(null)),
+        one(3, "allowed", json!("a word of a later version")),
+        one(2, "refused", json!(null)),
+        // What wasn't let through can't have been done, whatever the computer says.
+        one(1, "refused", json!("completed")),
+    ];
+    let mut bench = history(&json!({"entries": entries, "next_cursor": null}));
+    let of = |row: &UseRow| (row.verdict, row.ending);
+    let items = bench.all.history().unwrap().items;
+    let rows = items.iter().map(|item| match item {
+        HistoryItem::Use(row) => of(row),
+        HistoryItem::More { .. } => panic!("the computer has no older ones"),
+    });
+    let expected = [
+        (Verdict::Allowed, Ending::Completed),
+        (Verdict::Allowed, Ending::Failed),
+        (Verdict::Allowed, Ending::NotSent),
+        (Verdict::Allowed, Ending::NotRecorded),
+        (Verdict::Allowed, Ending::Unknown),
+        (Verdict::Refused, Ending::NotRecorded),
+        (Verdict::Refused, Ending::Unknown),
+    ];
+    assert_eq!(rows.collect::<Vec<_>>(), expected);
+    // The last five on the page of the connection are the same rows.
+    bench.does(Event::Front(Some(Front::Connection)));
+    let five: Vec<_> = bench.page().uses.iter().map(of).collect();
+    assert_eq!(five, expected[..5]);
+}
+
 /// Only codes are read. The texts that the computer makes of them can name more than the page shows.
 #[test]
 fn one_use_whole() {
@@ -216,7 +256,7 @@ fn one_use_whole() {
     assert_eq!(page.row.because, Some(RefusedBecause::Rule));
     assert_eq!(words(page.code.as_ref()), Some("target_denied"));
     assert_eq!(
-        page.ending,
+        page.row.ending,
         Ending::Unknown,
         "what was refused can't have been done"
     );

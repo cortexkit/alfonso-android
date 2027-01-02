@@ -4688,6 +4688,7 @@
     <string name="conn_prev_may_not_for_anyone_at">%1$s no puede usar «%2$s» con ninguna dirección de «%3$s».</string>
     <string name="conn_prev_may_not_for_site_below">%1$s no puede usar «%2$s» ni con «%3$s» ni con sus subdominios.</string>
     <string name="conn_prev_may_not_for_unknown">%1$s no puede usar «%2$s» con un destino desconocido.</string>
+    <string name="conn_verdict_allowed">Permitido</string>
     <string name="conn_verdict_waits">En espera de tu respuesta</string>
     <string name="conn_verdict_refused">Rechazado</string>
     <string name="conn_because_rule">Una regla no lo permite</string>
@@ -4699,6 +4700,8 @@
     <string name="conn_ending_failed">Falló</string>
     <string name="conn_ending_not_sent">No enviado</string>
     <string name="conn_ending_not_recorded">Sin resultado registrado</string>
+    <string name="conn_allowed_service_error">Permitido, pero el servicio devolvió un error</string>
+    <string name="conn_allowed_not_sent">Permitido, pero no se envió</string>
     <plurals name="conn_reached_addresses">
         <item quantity="one">%1$d dirección</item>
         <item quantity="many">%1$d de direcciones</item>

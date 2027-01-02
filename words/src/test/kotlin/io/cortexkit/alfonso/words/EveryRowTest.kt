@@ -1333,7 +1333,7 @@ class EveryRowTest : RowChecks(seed = 1) {
             }
             page.oneUse?.let { use ->
                 ours(ConnectionWords.useEnding(use))
-                ours(ConnectionWords.ending(use.ending))
+                ours(ConnectionWords.ending(use.row.ending))
                 ours(ConnectionWords.refusedBecause(use.row.because))
                 use.targets.forEach { target ->
                     ours(ConnectionWords.targetLine(target))

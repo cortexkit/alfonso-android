@@ -532,6 +532,7 @@ impl Connections {
             verdict: one.verdict,
             because: one.because(),
             reason: one.reason.clone(),
+            ending: one.ending,
         }
     }
 
@@ -561,7 +562,6 @@ impl Connections {
             row: self.use_row(one),
             targets: targets.collect(),
             by_rule: by_rule(&one.rule),
-            ending: one.ending,
             code: code.and_then(|code| crate::words::TheirWords::of(code, limits::NAME)),
         })
     }

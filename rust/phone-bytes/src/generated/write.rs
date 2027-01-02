@@ -54984,6 +54984,7 @@ pub(crate) fn in_connections_use_row<'a>(
         verdict: its_verdict,
         because: its_because,
         reason: its_reason,
+        ending: its_ending,
     } = from;
     let args = flat::InConnectionsUseRowArgs {
         id: *(&its_id.0),
@@ -54999,6 +55000,7 @@ pub(crate) fn in_connections_use_row<'a>(
             Some(it) => Some(to.create_string(it.as_str())),
             None => None,
         },
+        ending: in_connections_ending(its_ending),
     };
     flat::InConnectionsUseRow::create(to, &args)
 }
@@ -55060,6 +55062,16 @@ pub(crate) fn in_connections_refused_because(
             flat::InConnectionsRefusedBecause::ConsentWithdrawn
         }
         phone_connections::RefusedBecause::Other => flat::InConnectionsRefusedBecause::Other,
+    }
+}
+
+pub(crate) fn in_connections_ending(from: &phone_connections::Ending) -> flat::InConnectionsEnding {
+    match from {
+        phone_connections::Ending::Completed => flat::InConnectionsEnding::Completed,
+        phone_connections::Ending::Failed => flat::InConnectionsEnding::Failed,
+        phone_connections::Ending::NotSent => flat::InConnectionsEnding::NotSent,
+        phone_connections::Ending::NotRecorded => flat::InConnectionsEnding::NotRecorded,
+        phone_connections::Ending::Unknown => flat::InConnectionsEnding::Unknown,
     }
 }
 
@@ -55598,7 +55610,6 @@ pub(crate) fn in_connections_use_page<'a>(
         row: its_row,
         targets: its_targets,
         by_rule: its_by_rule,
-        ending: its_ending,
         code: its_code,
     } = from;
     let args = flat::InConnectionsUsePageArgs {
@@ -55614,7 +55625,6 @@ pub(crate) fn in_connections_use_page<'a>(
             Some(it) => Some(in_connections_by_rule(to, it)),
             None => None,
         },
-        ending: in_connections_ending(its_ending),
         code: match its_code {
             Some(it) => Some(to.create_string(it.as_str())),
             None => None,
@@ -55662,16 +55672,6 @@ pub(crate) fn in_connections_by_rule<'a>(
         },
     };
     flat::InConnectionsByRule::create(to, &args)
-}
-
-pub(crate) fn in_connections_ending(from: &phone_connections::Ending) -> flat::InConnectionsEnding {
-    match from {
-        phone_connections::Ending::Completed => flat::InConnectionsEnding::Completed,
-        phone_connections::Ending::Failed => flat::InConnectionsEnding::Failed,
-        phone_connections::Ending::NotSent => flat::InConnectionsEnding::NotSent,
-        phone_connections::Ending::NotRecorded => flat::InConnectionsEnding::NotRecorded,
-        phone_connections::Ending::Unknown => flat::InConnectionsEnding::Unknown,
-    }
 }
 
 pub(crate) fn in_features_recovery_page<'a>(

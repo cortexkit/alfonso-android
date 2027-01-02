@@ -7586,6 +7586,8 @@
     <string name="conn_prev_may_not_for_site_below"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use “<xliff:g id="action" example="Read pages">%2$s</xliff:g>” for “<xliff:g id="site" example="example.com">%3$s</xliff:g>” and its subdomains.</string>
     <!-- “Target”: an address or a website. -->
     <string name="conn_prev_may_not_for_unknown"><xliff:g id="fonso" example="Mila">%1$s</xliff:g> may not use “<xliff:g id="action" example="Send email">%2$s</xliff:g>” for an unknown target.</string>
+    <!-- Whether something was allowed. On the page of one thing that was done with a service, and in the list of all of them below its name, when nobody knows how it ended. -->
+    <string name="conn_verdict_allowed">Allowed</string>
     <!-- Whether something was allowed: not decided yet. -->
     <string name="conn_verdict_waits">Waiting for your answer</string>
     <!-- Whether something was allowed. -->
@@ -7605,6 +7607,10 @@
     <string name="conn_ending_not_sent">Not sent</string>
     <!-- How something ended. -->
     <string name="conn_ending_not_recorded">No outcome recorded</string>
+    <!-- In the list of what was done with a service such as Gmail, below the name of the action and behind who did it. It was allowed, but it didn’t work. -->
+    <string name="conn_allowed_service_error">Allowed, but the service reported an error</string>
+    <!-- In the list of what was done with a service such as Gmail, below the name of the action and behind who did it. The service never got it. -->
+    <string name="conn_allowed_not_sent">Allowed, but not sent</string>
     <!-- To how many addresses something went. -->
     <plurals name="conn_reached_addresses">
         <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> address</item>

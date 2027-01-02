@@ -36,34 +36,30 @@ public final class InConnectionsUsePage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InConnectionsUseTarget.Vector targetsVector(io.cortexkit.alfonso.bridge.flat.InConnectionsUseTarget.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InConnectionsByRule byRule() { return byRule(new io.cortexkit.alfonso.bridge.flat.InConnectionsByRule()); }
   public io.cortexkit.alfonso.bridge.flat.InConnectionsByRule byRule(io.cortexkit.alfonso.bridge.flat.InConnectionsByRule obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public int ending() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String code() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer codeAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer codeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public String code() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer codeAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer codeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
 
   public static int createInConnectionsUsePage(FlatBufferBuilder builder,
       int rowOffset,
       int targetsOffset,
       int byRuleOffset,
-      int ending,
       int codeOffset) {
-    builder.startTable(5);
+    builder.startTable(4);
     InConnectionsUsePage.addCode(builder, codeOffset);
     InConnectionsUsePage.addByRule(builder, byRuleOffset);
     InConnectionsUsePage.addTargets(builder, targetsOffset);
     InConnectionsUsePage.addRow(builder, rowOffset);
-    InConnectionsUsePage.addEnding(builder, ending);
     return InConnectionsUsePage.endInConnectionsUsePage(builder);
   }
 
-  public static void startInConnectionsUsePage(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInConnectionsUsePage(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addRow(FlatBufferBuilder builder, int rowOffset) { builder.addOffset(0, rowOffset, 0); }
   public static void addTargets(FlatBufferBuilder builder, int targetsOffset) { builder.addOffset(1, targetsOffset, 0); }
   public static int createTargetsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startTargetsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addByRule(FlatBufferBuilder builder, int byRuleOffset) { builder.addOffset(2, byRuleOffset, 0); }
-  public static void addEnding(FlatBufferBuilder builder, int ending) { builder.addByte(3, (byte) ending, (byte) 0); }
-  public static void addCode(FlatBufferBuilder builder, int codeOffset) { builder.addOffset(4, codeOffset, 0); }
+  public static void addCode(FlatBufferBuilder builder, int codeOffset) { builder.addOffset(3, codeOffset, 0); }
   public static int endInConnectionsUsePage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // row

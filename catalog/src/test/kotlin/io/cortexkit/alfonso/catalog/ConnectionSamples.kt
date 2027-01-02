@@ -8,6 +8,7 @@ import io.cortexkit.alfonso.bridge.connections.ConnectionKey
 import io.cortexkit.alfonso.bridge.connections.ConnectionPage
 import io.cortexkit.alfonso.bridge.connections.DraftPage
 import io.cortexkit.alfonso.bridge.connections.Effect
+import io.cortexkit.alfonso.bridge.connections.Ending
 import io.cortexkit.alfonso.bridge.connections.Facts
 import io.cortexkit.alfonso.bridge.connections.HistoryItem
 import io.cortexkit.alfonso.bridge.connections.HistoryPage
@@ -107,8 +108,8 @@ internal val policies = Policies(
 
 private const val MINUTE = 60_000L
 private const val HOUR = 60 * MINUTE
-internal fun use(id: Long, action: String, at: Long, who: Who = juniper, to: Reached = Reached.Nothing, verdict: Verdict = Verdict.Allowed, because: RefusedBecause? = null) =
-    UseRow(UseId(id), words(action), to, who, at, verdict, because, null)
+internal fun use(id: Long, action: String, at: Long, who: Who = juniper, to: Reached = Reached.Nothing, verdict: Verdict = Verdict.Allowed, because: RefusedBecause? = null, ending: Ending = if (verdict == Verdict.Allowed) Ending.Completed else Ending.NotRecorded) =
+    UseRow(UseId(id), words(action), to, who, at, verdict, because, null, ending)
 private val print = Reached.One(words("orders@harbour-print.example"))
 
 /** 14:06 is now in every picture. */
@@ -116,6 +117,14 @@ internal val uses = listOf(
     use(9, "Send mail", AT - 18 * MINUTE, to = print), use(8, "Send mail", AT - 25 * MINUTE, to = Reached.Addresses(2), verdict = Verdict.Waits), use(7, "Read mail", AT - 166 * MINUTE, wren),
     use(6, "Delete mail", AT - 20 * HOUR - 4 * MINUTE, wren, verdict = Verdict.Refused, because = RefusedBecause.Setting), use(5, "Write drafts", AT - 21 * HOUR - 36 * MINUTE),
     use(4, "Send mail", AT - 28 * HOUR - 54 * MINUTE, to = Reached.One(words("news@tickets.example")), verdict = Verdict.Refused, because = RefusedBecause.Person),
+)
+
+/** One of each kind: first all that was allowed, by how it ended, and then the others. */
+internal val endings = listOf(
+    use(19, "Send mail", AT - 6 * MINUTE, ending = Ending.Completed), use(18, "Send mail", AT - 9 * MINUTE, wren, ending = Ending.Failed),
+    use(17, "Write drafts", AT - 14 * MINUTE, ending = Ending.NotSent), use(16, "Read mail", AT - 21 * MINUTE, wren, ending = Ending.NotRecorded),
+    use(15, "Read mail", AT - 33 * MINUTE, ending = Ending.Unknown), use(14, "Send mail", AT - 40 * MINUTE, verdict = Verdict.Waits),
+    use(13, "Delete mail", AT - 52 * MINUTE, wren, verdict = Verdict.Refused, because = RefusedBecause.Setting), use(12, "Write drafts", AT - 58 * MINUTE, verdict = Verdict.Unknown),
 )
 internal val allIsRead = UsesState(reading = false, cantRead = false, someUnreadable = false, nothing = false)
 

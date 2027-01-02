@@ -83798,6 +83798,7 @@ pub(crate) fn make_in_connections_use_row(random: &mut Random) -> phone_connecti
         verdict: make_in_connections_verdict(random),
         because: random.maybe(|random| make_in_connections_refused_because(random)),
         reason: random.maybe(|random| make_in_connections_their_words(random)),
+        ending: make_in_connections_ending(random),
     }
 }
 
@@ -83811,6 +83812,7 @@ pub(crate) fn text_in_connections_use_row(out: &mut String, from: &phone_connect
         verdict: its_verdict,
         because: its_because,
         reason: its_reason,
+        ending: its_ending,
     } = from;
     out.push_str("UseRow(");
     out.push_str("id=");
@@ -83839,6 +83841,8 @@ pub(crate) fn text_in_connections_use_row(out: &mut String, from: &phone_connect
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", ending=");
+    text_in_connections_ending(out, its_ending);
     out.push(')');
 }
 
@@ -83968,6 +83972,36 @@ pub(crate) fn text_in_connections_refused_because(
         }
         phone_connections::RefusedBecause::Other => {
             out.push_str("Other");
+        }
+    }
+}
+
+pub(crate) fn make_in_connections_ending(random: &mut Random) -> phone_connections::Ending {
+    match random.variant("phone_connections::Ending", 5) {
+        0 => phone_connections::Ending::Completed,
+        1 => phone_connections::Ending::Failed,
+        2 => phone_connections::Ending::NotSent,
+        3 => phone_connections::Ending::NotRecorded,
+        _ => phone_connections::Ending::Unknown,
+    }
+}
+
+pub(crate) fn text_in_connections_ending(out: &mut String, from: &phone_connections::Ending) {
+    match from {
+        phone_connections::Ending::Completed => {
+            out.push_str("Completed");
+        }
+        phone_connections::Ending::Failed => {
+            out.push_str("Failed");
+        }
+        phone_connections::Ending::NotSent => {
+            out.push_str("NotSent");
+        }
+        phone_connections::Ending::NotRecorded => {
+            out.push_str("NotRecorded");
+        }
+        phone_connections::Ending::Unknown => {
+            out.push_str("Unknown");
         }
     }
 }
@@ -84868,7 +84902,6 @@ pub(crate) fn make_in_connections_use_page(random: &mut Random) -> phone_connect
         row: make_in_connections_use_row(random),
         targets: random.some(|random| make_in_connections_use_target(random)),
         by_rule: random.maybe(|random| make_in_connections_by_rule(random)),
-        ending: make_in_connections_ending(random),
         code: random.maybe(|random| make_in_connections_their_words(random)),
     }
 }
@@ -84878,7 +84911,6 @@ pub(crate) fn text_in_connections_use_page(out: &mut String, from: &phone_connec
         row: its_row,
         targets: its_targets,
         by_rule: its_by_rule,
-        ending: its_ending,
         code: its_code,
     } = from;
     out.push_str("UsePage(");
@@ -84895,8 +84927,6 @@ pub(crate) fn text_in_connections_use_page(out: &mut String, from: &phone_connec
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", ending=");
-    text_in_connections_ending(out, its_ending);
     out.push_str(", code=");
     match its_code {
         Some(it) => {
@@ -84972,36 +85002,6 @@ pub(crate) fn text_in_connections_by_rule(out: &mut String, from: &phone_connect
         _ => out.push_str("null"),
     }
     out.push(')');
-}
-
-pub(crate) fn make_in_connections_ending(random: &mut Random) -> phone_connections::Ending {
-    match random.variant("phone_connections::Ending", 5) {
-        0 => phone_connections::Ending::Completed,
-        1 => phone_connections::Ending::Failed,
-        2 => phone_connections::Ending::NotSent,
-        3 => phone_connections::Ending::NotRecorded,
-        _ => phone_connections::Ending::Unknown,
-    }
-}
-
-pub(crate) fn text_in_connections_ending(out: &mut String, from: &phone_connections::Ending) {
-    match from {
-        phone_connections::Ending::Completed => {
-            out.push_str("Completed");
-        }
-        phone_connections::Ending::Failed => {
-            out.push_str("Failed");
-        }
-        phone_connections::Ending::NotSent => {
-            out.push_str("NotSent");
-        }
-        phone_connections::Ending::NotRecorded => {
-            out.push_str("NotRecorded");
-        }
-        phone_connections::Ending::Unknown => {
-            out.push_str("Unknown");
-        }
-    }
 }
 
 pub(crate) fn make_in_features_recovery_page(random: &mut Random) -> phone_all::RecoveryPage {
