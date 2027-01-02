@@ -23,6 +23,17 @@
 //! Answers in which only the measurements are others aren't written down, and the others at most once a minute while a page is in front. When no page is, the newest one
 //! is written at once, because nobody says when the app ends.
 //!
+//! # Updating several computers
+//!
+//! The page with the updates has a button, a sheet with a box for each computer, and then how far each one is. The person signs once for all
+//! of them. What begins when, and why it goes no further, `all-computers` decides from what the computers say and from what its `Run` remembers.
+//! This crate sees to it that only what stood in the sheet is signed, that each computer gets it, and that everything is written down before
+//! it's sent, so that no two are updated at a time, also when an answer is lost or the app ends in between. `machine/updating.rs` says how.
+//!
+//! - Two things are written down, and neither holds a statement or a signature: the last answers, and the run of this phone. Nothing that
+//!   belongs to a run leaves the phone before the run is written down with it.
+//! - While a run goes on and the app is in front, its computers are asked also without one of the pages, and the next one begins there, too.
+//!
 //! # What comes from a computer
 //!
 //! It isn't trusted to be small or well-formed. `all-computers` reads it, and an answer that is too large isn't read at all. What a new version
@@ -38,17 +49,30 @@ mod notes;
 mod page;
 
 pub use all_computers;
-pub use events::{At, Came, Computer, Event, Link, Offered, Order, QuestionId, What};
+pub use events::{
+    At, Became, Came, ChangeId, Computer, Event, Link, Offered, OnUpdate, Order, QuestionId,
+    SignId, Signed, Signs, SignsAs, What,
+};
 pub use machine::Computers;
 pub use page::{
-    ComputerParts, EndWord, InList, NewPart, Opened, Page, PartLine, PartsGroup, Pulls, Served,
-    UpdatesOf, UpdatesPage, UpdatesRow, VersionNotes,
+    ComputerParts, EndWord, InList, NewPart, NotStored, Opened, Page, PartLine, PartsGroup, Pulls,
+    Served, TickRow, UpdateSheet, UpdatesAll, UpdatesOf, UpdatesPage, UpdatesRow, VersionNotes,
 };
 
 /// The operation with which a computer tells about itself. It belongs to the service `callosum` and takes `{}`.
 pub const READ: &str = "callosum.computer_read";
 /// The operation for what the new versions of one part bring. It belongs to the service `callosum` and takes `{"part": …}`.
 pub const NOTES: &str = "callosum.computer_notes";
+/// The operation with which a computer says whether what the person confirms on this phone counts there. It takes `{}`.
+pub const STANDING: &str = approval_standing::STANDING;
+/// The operation that says, among other things, which one is the account's main computer. It takes `{}`.
+pub const MAIN: &str = "callosum.computer_page_read";
+/// The operation that hands a computer what the person has signed for its update.
+pub const ACCEPT: &str = "callosum.computer_update_accept";
+/// The operation that begins an update which the computer has accepted.
+pub const START: &str = "callosum.computer_update_start";
 
 /// An answer about a computer that is kept is no larger than this. The service never sends a larger one.
 pub const KEPT: usize = 128 * 1_024;
+/// A run that is kept is no larger than this: about 480 bytes for each of 32 computers.
+pub const RUN: usize = 16 * 1_024;

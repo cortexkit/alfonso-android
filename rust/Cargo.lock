@@ -4,8 +4,8 @@ version = 4
 
 [[package]]
 name = "add-computer-page"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "approval-words",
  "chrono",
@@ -66,8 +66,8 @@ dependencies = [
 
 [[package]]
 name = "alfonso-chat"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "alfonso-chat-facts",
  "alfonso-chat-rows",
@@ -83,8 +83,8 @@ dependencies = [
 
 [[package]]
 name = "alfonso-chat-facts"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "cause-words",
  "chat-words",
@@ -100,8 +100,8 @@ dependencies = [
 
 [[package]]
 name = "alfonso-chat-rows"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "alfonso-chat-facts",
  "chat-words",
@@ -111,14 +111,15 @@ dependencies = [
 
 [[package]]
 name = "all-computers"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "cause-words",
  "chrono",
  "phone-catalog",
  "sentences",
  "sentences-build",
+ "serde",
  "serde_json",
  "service-answers",
  "unicode-normalization",
@@ -135,13 +136,13 @@ dependencies = [
 
 [[package]]
 name = "approval-marks"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 
 [[package]]
 name = "approval-standing"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "serde",
  "serde_json",
@@ -149,8 +150,8 @@ dependencies = [
 
 [[package]]
 name = "approval-words"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "approval-standing",
  "card-words",
@@ -200,8 +201,8 @@ checksum = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"
 
 [[package]]
 name = "automation-review"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "serde_json",
  "service-answers",
@@ -209,8 +210,8 @@ dependencies = [
 
 [[package]]
 name = "automations-page"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "chat-words",
  "chrono",
@@ -343,8 +344,8 @@ checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
 name = "card-words"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "cause-words",
  "cortexkit-causes",
@@ -356,8 +357,8 @@ dependencies = [
 
 [[package]]
 name = "cause-words"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "cortexkit-causes",
  "sentences",
@@ -434,8 +435,8 @@ dependencies = [
 
 [[package]]
 name = "chat-files"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "chat-outbox",
  "serde",
@@ -445,8 +446,8 @@ dependencies = [
 
 [[package]]
 name = "chat-files-fakes"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "chat-outbox",
  "serde_json",
@@ -454,8 +455,8 @@ dependencies = [
 
 [[package]]
 name = "chat-outbox"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "serde",
  "serde_json",
@@ -464,8 +465,8 @@ dependencies = [
 
 [[package]]
 name = "chat-own"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "chat-outbox",
  "cortexkit-occipital-chat-list",
@@ -474,8 +475,8 @@ dependencies = [
 
 [[package]]
 name = "chat-words"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "sentences",
  "sentences-build",
@@ -589,8 +590,8 @@ checksum = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"
 
 [[package]]
 name = "computer-devices"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
@@ -678,6 +679,19 @@ dependencies = [
  "cortexkit-project-identity",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "cortexkit-approval-statement"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a14bf45350c6baff451fdf5e16122426447258b6d7362d5fa877b3289703ebb8"
+dependencies = [
+ "p256 0.13.2",
+ "ring",
+ "serde_jcs",
+ "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]
@@ -940,9 +954,9 @@ dependencies = [
 
 [[package]]
 name = "cortexkit-occipital-call-view"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f614e33ca6077a1060752a16856f67337b1c73f4614d8463de193d11d4b86f3"
+checksum = "535723f65157125f30e5ff5efd6fc8c476672670081b3faabd8824df4190409c"
 dependencies = [
  "chrono",
  "regex",
@@ -952,9 +966,9 @@ dependencies = [
 
 [[package]]
 name = "cortexkit-occipital-chat-list"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9ac42d6a8e0974b61049a394bb02355a5db3c195776551f30be1b79052e0a994"
+checksum = "92b897995c15c49f513235a95d9800010198c23c4e949abece80b41f6d0bb705"
 dependencies = [
  "serde",
  "serde_json",
@@ -1293,8 +1307,8 @@ dependencies = [
 
 [[package]]
 name = "devices-page"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "computer-devices",
  "sentences",
@@ -2157,8 +2171,8 @@ dependencies = [
 
 [[package]]
 name = "key-edit"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "aft-secret-rules",
  "cause-words",
@@ -2200,8 +2214,8 @@ dependencies = [
 
 [[package]]
 name = "link-words"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "url",
 ]
@@ -2226,8 +2240,8 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "mail-page"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "approval-standing",
  "approval-words",
@@ -2278,8 +2292,8 @@ dependencies = [
 
 [[package]]
 name = "model-change"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "cause-words",
  "sentences",
@@ -2290,8 +2304,8 @@ dependencies = [
 
 [[package]]
 name = "new-fonso"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "sentences",
  "sentences-build",
@@ -2328,8 +2342,8 @@ checksum = "7e036b411754132fd6b74e94b74e9a13c5cf606fa93d1885c35860d3060820b1"
 
 [[package]]
 name = "outbox-words"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "cause-words",
  "chat-outbox",
@@ -2377,8 +2391,8 @@ dependencies = [
 
 [[package]]
 name = "package-words"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "approval-words",
  "cause-words",
@@ -2406,8 +2420,8 @@ checksum = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
 
 [[package]]
 name = "permission-words"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "approval-words",
  "card-words",
@@ -2465,6 +2479,7 @@ dependencies = [
  "cause-words",
  "cingulate-grant",
  "computer-devices",
+ "cortexkit-approval-statement",
  "cortexkit-fleet-records",
  "cortexkit-recovery-file",
  "devices-page",
@@ -2527,8 +2542,8 @@ dependencies = [
 
 [[package]]
 name = "phone-approval"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "approval-marks",
  "approval-standing",
@@ -2543,8 +2558,8 @@ dependencies = [
 
 [[package]]
 name = "phone-approval-fakes"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
@@ -2707,8 +2722,8 @@ dependencies = [
 
 [[package]]
 name = "phone-catalog"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "phone-merge",
  "serde",
@@ -2801,9 +2816,11 @@ name = "phone-computers"
 version = "0.1.0"
 dependencies = [
  "all-computers",
+ "approval-standing",
  "phone-views",
  "phone-words",
  "sentences",
+ "serde",
  "serde_json",
 ]
 
@@ -2879,6 +2896,7 @@ dependencies = [
  "phone-makeup",
  "phone-merge",
  "phone-notes",
+ "phone-panel",
  "phone-permissions",
  "phone-pictures",
  "phone-question",
@@ -3033,8 +3051,8 @@ dependencies = [
 
 [[package]]
 name = "phone-folders"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "phone-approval",
  "phone-merge",
@@ -3064,8 +3082,8 @@ dependencies = [
 
 [[package]]
 name = "phone-history"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "card-words",
  "phone-approval",
@@ -3077,8 +3095,8 @@ dependencies = [
 
 [[package]]
 name = "phone-install"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
@@ -3183,8 +3201,8 @@ dependencies = [
 
 [[package]]
 name = "phone-merge"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 
 [[package]]
 name = "phone-mirror"
@@ -3279,8 +3297,8 @@ dependencies = [
 
 [[package]]
 name = "phone-permissions"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "card-words",
  "phone-merge",
@@ -3343,8 +3361,8 @@ dependencies = [
 
 [[package]]
 name = "phone-project"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "phone-merge",
  "serde",
@@ -3418,8 +3436,8 @@ dependencies = [
 
 [[package]]
 name = "phone-restore"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "serde",
  "serde_json",
@@ -3511,8 +3529,8 @@ dependencies = [
 
 [[package]]
 name = "phone-signed"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
@@ -3526,8 +3544,8 @@ dependencies = [
 
 [[package]]
 name = "phone-signed-fakes"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "base64 0.22.1",
  "cingulate-grant",
@@ -3670,8 +3688,8 @@ dependencies = [
 
 [[package]]
 name = "phone-worker"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "serde_json",
 ]
@@ -3927,8 +3945,8 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "remove-computer"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "sentences",
  "sentences-build",
@@ -3975,8 +3993,8 @@ dependencies = [
 
 [[package]]
 name = "restore-words"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "automation-review",
  "cause-words",
@@ -4002,8 +4020,8 @@ dependencies = [
 
 [[package]]
 name = "review-news"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "sentences",
  "sentences-build",
@@ -4247,16 +4265,16 @@ checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
 
 [[package]]
 name = "sentences"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "chrono",
 ]
 
 [[package]]
 name = "sentences-build"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "fluent-syntax",
  "sentences",
@@ -4343,8 +4361,8 @@ dependencies = [
 
 [[package]]
 name = "service-answers"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "serde",
  "serde_json",
@@ -4352,8 +4370,8 @@ dependencies = [
 
 [[package]]
 name = "settings-words"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "sentences",
  "sentences-build",
@@ -4420,8 +4438,8 @@ dependencies = [
 
 [[package]]
 name = "signed-answers"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "serde",
  "serde_json",
@@ -4506,8 +4524,8 @@ dependencies = [
 
 [[package]]
 name = "speech-hints"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "sentences",
  "serde",
@@ -4696,8 +4714,8 @@ dependencies = [
 
 [[package]]
 name = "tick-list"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 
 [[package]]
 name = "tiny-skia"
@@ -4987,8 +5005,8 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "upload-pieces"
-version = "0.63.0"
-source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e#3f5691a56e006ce5be2a569a7c2f4d9a76c9dd6e"
+version = "0.66.0"
+source = "git+https://github.com/cortexkit/alfonso-rules.git?rev=02d80df833e2aab96907c1ec145b6c176856b5ff#02d80df833e2aab96907c1ec145b6c176856b5ff"
 dependencies = [
  "chat-outbox",
  "serde",

@@ -837,6 +837,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesPanelPageFace = FlatFace()
     private val inFeaturesPanelPageIts = FlatInPanelPage()
     private val inFeaturesPanelPageOn = FlatComputerName()
+    private val inFeaturesPanelPageRefused = FlatInCausesTrouble()
     private val inFeaturesPanelPageTrouble = FlatInCausesTrouble()
     private val inFeaturesPickerPageComputers = FlatInFeaturesComputerOfPlaces()
     private val inFeaturesPickerPageHint = FlatInSentencesSentence()
@@ -1843,6 +1844,7 @@ internal class FeaturesReader(private val all: DownReader) {
         on = from.on(inFeaturesPanelPageOn)?.let { all.views.computerName(it) },
         its = if (from.itsSame()) before(last).its else all.panel.inPanelPage(from.its(inFeaturesPanelPageIts), last?.its),
         trouble = from.trouble(inFeaturesPanelPageTrouble)?.let { all.causes.inCausesTrouble(it) },
+        refused = from.refused(inFeaturesPanelPageRefused)?.let { all.causes.inCausesTrouble(it) },
     )
 
     fun inFeaturesCatalogPage(from: FlatInFeaturesCatalogPage, last: CatalogPageOfFeatures? = null): CatalogPageOfFeatures = CatalogPageOfFeatures(

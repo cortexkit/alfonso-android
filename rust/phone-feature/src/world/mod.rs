@@ -23,7 +23,7 @@ use phone_changes::{Call, Owed, Tap as KnownTap};
 use phone_recovery::AskPasskey;
 use phone_rooms::OpenRoom;
 use phone_views::{ComputerKey, FonsoId, Now, QuestionId, RoomId, WhereNow};
-use phone_wire::FleetRow;
+use phone_wire::{FleetRow, ImportIs};
 
 use crate::events::{Fetched, PageNumber};
 use crate::facts::{Facts, NextModel, OpenReview, Removable};
@@ -185,6 +185,12 @@ pub trait Toy {
     fn row(&self, fonso: &FonsoId) -> Option<Arc<FleetRow>> {
         let _ = fonso;
         None
+    }
+
+    /// Whether this Fonso was imported and its chat hasn't started yet, by its computer's row. Only a feature that looks at it needs it.
+    fn import(&self, fonso: &FonsoId) -> ImportIs {
+        let _ = fonso;
+        ImportIs::NotSaid
     }
 
     /// What the open chat of this Fonso says about its next message. Only a feature that looks at it needs it.

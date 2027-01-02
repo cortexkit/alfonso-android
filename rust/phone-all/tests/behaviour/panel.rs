@@ -9,10 +9,11 @@ use std::sync::Arc;
 use phone_all::{OpenPanel, Panel, PanelPage};
 use phone_feature::world::{Dice, Said, Toy, run};
 use phone_feature::{
-    Call, ComputerKey, Event, Facts, Failure, Feature, FleetRow, FonsoId, NextModel, Offers, Order,
-    Random, StandIn, TapEnd,
+    Call, ComputerKey, Event, Facts, Failure, Feature, FleetRow, FonsoId, ImportIs, NextModel,
+    Offer, Offers, Order, Random, StandIn, TapEnd,
 };
 use phone_panel::{Below, Choice, Line, ListIs, ModelsWhy, NotChanged, OnPanel, Page};
+use phone_wire::ImportedRow;
 use serde_json::{Value, json};
 
 use crate::answers;
@@ -39,6 +40,52 @@ struct Runs {
     applied: Option<Choice>,
     /// Its row in the list is another one with each change.
     changes: i64,
+    import: Import,
+}
+
+/// How it stands with the chat that somebody has brought over from another program.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Import {
+    /// It was none, or it runs by now.
+    None,
+    /// Its program can't use the model. The number is another one when somebody has brought the same chat once more.
+    Stopped(u32),
+    Starting(u32),
+}
+
+impl Import {
+    fn row(number: u32) -> ImportedRow {
+        ImportedRow {
+            import_id: format!("import-{number}"),
+            row_id: format!("row-{number}"),
+        }
+    }
+
+    fn is(self) -> ImportIs {
+        match self {
+            Self::None => ImportIs::No,
+            Self::Stopped(number) => ImportIs::Stopped(Self::row(number)),
+            Self::Starting(_) => ImportIs::Starting,
+        }
+    }
+
+    /// What stands in the details.
+    fn status(self) -> Value {
+        let ids = |number| {
+            let row = Self::row(number);
+            json!({"importId": row.import_id, "rowId": row.row_id})
+        };
+        match self {
+            Self::None => Value::Null,
+            Self::Stopped(number) => json!({
+                "state": "failed", "code": "invalid_params", "text": "It can't use the model.", "import": ids(number),
+                "causes": [{"code": "import_model_not_usable", "group": "limit"}],
+            }),
+            Self::Starting(number) => json!({
+                "state": "waiting", "code": "import_starting", "text": "It starts again.", "import": ids(number),
+            }),
+        }
+    }
 }
 
 struct Computers {
@@ -47,6 +94,12 @@ struct Computers {
     /// Every model that some answer has named, by the Fonso and what the screen can call it.
     said: BTreeSet<(FonsoId, String)>,
     reached: Reached,
+    /// In half of the lives the first or the second Fonso was imported and didn't start.
+    imported: Option<usize>,
+    /// Every page on which the import that had stopped could be started with a tap, by its Fonso and its number.
+    offered: RefCell<BTreeSet<(FonsoId, u32)>>,
+    /// The computers that have said that they don't let this phone start an import. There the list is as it always was.
+    without_retry: RefCell<BTreeSet<ComputerKey>>,
 }
 
 fn number(fonso: &FonsoId) -> usize {
@@ -76,6 +129,7 @@ impl Runs {
             model: model.map(choice),
             applied: None,
             changes: 0,
+            import: Import::None,
         }
     }
 
@@ -101,8 +155,12 @@ fn body(value: &Value) -> Said {
 }
 
 impl Computers {
-    fn new(reached: &Reached) -> Self {
+    fn new(reached: &Reached, dice: &mut Dice) -> Self {
+        let imported = dice.once_in(2).then(|| dice.below(2));
         Self {
+            imported,
+            offered: RefCell::default(),
+            without_retry: RefCell::default(),
             runs: RefCell::default(),
             rows: RefCell::default(),
             said: BTreeSet::new(),
@@ -117,13 +175,67 @@ impl Computers {
     fn of(&self, fonso: &FonsoId) -> Runs {
         let mut runs = self.runs.borrow_mut();
         let its = runs.entry(fonso.clone());
-        its.or_insert_with(|| Runs::begins(fonso)).clone()
+        let begins = || {
+            let is_imported = self.imported == Some(number(fonso));
+            Runs {
+                import: if is_imported {
+                    Import::Stopped(0)
+                } else {
+                    Import::None
+                },
+                ..Runs::begins(fonso)
+            }
+        };
+        its.or_insert_with(begins).clone()
     }
 
     fn change(&mut self, fonso: &FonsoId, how: impl FnOnce(&mut Runs)) {
         let mut runs = self.of(fonso);
         how(&mut runs);
         self.runs.borrow_mut().insert(fonso.clone(), runs);
+    }
+}
+
+impl Computers {
+    /// Starts the imported chat again, if it's still the one that has stopped.
+    fn retries(&mut self, call: &Call) -> Said {
+        let params: Value = serde_json::from_str(&call.params).expect("it's JSON");
+        let wish: Choice = serde_json::from_value(params["model"].clone()).expect("a model");
+        assert_eq!(wish.service_tier, None, "it has no word for the speed");
+        let fonso = self.imported.expect("somebody was imported");
+        let fonso = FonsoId::from(format!("fonso-{fonso}").as_str());
+        let row = params["rowId"].as_str().expect("an id");
+        let number: u32 = row
+            .strip_prefix("row-")
+            .and_then(|its| its.parse().ok())
+            .expect("a row");
+        assert_eq!(params["importId"], format!("import-{number}"));
+        let was_offered = self.offered.borrow().contains(&(fonso.clone(), number));
+        assert!(was_offered, "nobody has seen a list for {params}");
+        self.reaches("a try");
+        let runs = self.of(&fonso);
+        if runs.import != Import::Stopped(number) {
+            self.reaches("a try for another import");
+            return Said::Refused("import_not_stopped");
+        }
+        let changes = runs.changes;
+        // Some fail so fast that no list of the Fonsos ever says that they were being started.
+        let fails_at_once = changes % 3 == 0;
+        if fails_at_once {
+            self.reaches("a try that fails at once");
+        }
+        self.change(&fonso, |runs| {
+            runs.model = Some(wish);
+            runs.import = match fails_at_once {
+                true => Import::Stopped(number),
+                false => Import::Starting(number),
+            };
+            runs.changes += 1;
+        });
+        let recorded =
+            include_str!("../../../phone-panel/fixtures/import-retry-v1/retry-model-accepted.json");
+        let recorded: Value = serde_json::from_str(recorded).expect("it's JSON");
+        body(&recorded["replies"][0])
     }
 }
 
@@ -199,6 +311,7 @@ impl Toy for Computers {
             all.insert(name.to_owned(), value);
             all.retain(|_, value| !value.is_null());
         }
+        all.insert("status".to_owned(), runs.import.status());
         for name in runs.model.iter().flat_map(called) {
             self.said.insert((fonso.clone(), name));
         }
@@ -209,12 +322,20 @@ impl Toy for Computers {
         panic!("nothing is watched, and not {}", call.operation);
     }
 
-    fn changes(&mut self, _: &ComputerKey, call: &Call) -> Said {
+    fn changes(&mut self, computer: &ComputerKey, call: &Call) -> Said {
+        if call.operation == "import.retry" {
+            return self.retries(call);
+        }
         assert_eq!(call.operation, "runner_head.set_model");
         let params: Value = serde_json::from_str(&call.params).expect("it's JSON");
         let fonso: FonsoId = params["agent_id"].as_str().expect("an id").into();
         let wish: Choice = serde_json::from_value(params["model"].clone()).expect("a model");
         let runs = self.of(&fonso);
+        if runs.import != Import::None {
+            let is_older = self.without_retry.borrow().contains(computer);
+            assert!(is_older, "nobody runs there who could change the model");
+            return Said::Refused("runner_head_scope_mismatch");
+        }
         if runs.model.is_none() {
             return Said::Refused("runner_head_not_runner_head");
         }
@@ -246,6 +367,15 @@ impl Toy for Computers {
         Some(row)
     }
 
+    fn import(&self, fonso: &FonsoId) -> ImportIs {
+        self.of(fonso).import.is()
+    }
+
+    // Somebody has to find out what came of a choice while the person looks at the card in the chat.
+    fn works_alone(&self) -> bool {
+        self.imported.is_some()
+    }
+
     fn next_model(&self, fonso: &FonsoId) -> Option<Arc<NextModel>> {
         let runs = self.of(fonso);
         // The chat of some says nothing yet.
@@ -271,6 +401,32 @@ impl Toy for Computers {
         if runs.model.is_none() {
             return;
         }
+        // The computer hears from the program, or somebody does something with the import on another device.
+        let import = match runs.import {
+            Import::None => None,
+            Import::Stopped(number) => Some(match dice.below(6) {
+                0 => Import::Stopped(number + 1),
+                1 => Import::Starting(number),
+                _ => return,
+            }),
+            Import::Starting(number) => Some(match dice.below(3) {
+                0 => {
+                    self.reaches("another failure");
+                    Import::Stopped(number)
+                }
+                1 => {
+                    self.reaches("an import that runs");
+                    Import::None
+                }
+                _ => return,
+            }),
+        };
+        if let Some(import) = import {
+            return self.change(&fonso, |runs| {
+                runs.import = import;
+                runs.changes += 1;
+            });
+        }
         if dice.once_in(2) {
             // The next message has gone.
             return self.change(&fonso, |runs| {
@@ -284,8 +440,26 @@ impl Toy for Computers {
         }
     }
 
-    fn holds(&self, page: Option<&PanelPage>, _: &Facts) -> Result<(), String> {
+    fn holds(&self, page: Option<&PanelPage>, facts: &Facts) -> Result<(), String> {
+        for computer in facts.computers.iter() {
+            if computer.offers.of("prefrontal", "import.retry") == Offer::No {
+                self.without_retry.borrow_mut().insert(computer.key.clone());
+            }
+        }
         let Some(page) = page else { return Ok(()) };
+        let its = facts.fonso(&page.fonso).map(|its| &its.import);
+        if let Some(ImportIs::Stopped(row)) = its
+            && page.its.list.is_open
+        {
+            let number = row
+                .row_id
+                .strip_prefix("row-")
+                .and_then(|its| its.parse().ok());
+            let number = number.ok_or("a row of this world")?;
+            self.offered
+                .borrow_mut()
+                .insert((page.fonso.clone(), number));
+        }
         let checked = page.its.list.rows.iter().filter(|row| row.is_current);
         if checked.count() > 1 {
             return Err("two models are checked".to_owned());
@@ -315,6 +489,22 @@ impl Toy for Computers {
                 .then_some(())
                 .ok_or_else(|| format!("its program chooses, and the page says {its:?}"));
         };
+        let without = self.without_retry.borrow();
+        let on = on.and_then(|on| facts.computer(on));
+        let is_ordinary = on.is_some_and(|on| without.contains(&on.key));
+        if matches!(runs.import, Import::Starting(_)) {
+            let is_quiet = matches!(its.line, Line::Fixed(Some(_))) && !its.list.is_open;
+            return (is_quiet && its.below != Below::Changing)
+                .then_some(())
+                .ok_or_else(|| format!("its chat is being started, and the page says {its:?}"));
+        }
+        if matches!(runs.import, Import::Stopped(_)) && !is_ordinary {
+            // Whatever has happened to the last try, the person can choose again.
+            self.reaches("a stopped import that can be started");
+            if its.list.rows.iter().any(|row| !row.speeds.is_empty()) {
+                return Err("nobody can say a speed there".to_owned());
+            }
+        }
         let Line::Chosen(shown) = &its.line else {
             return Err(format!(
                 "{model:?} is chosen, and the page says {:?}",
@@ -367,7 +557,7 @@ impl Toy for Computers {
 #[test]
 fn it_keeps_every_promise() {
     let reached = Reached::default();
-    run(|_| Computers::new(&reached), 0..1_000);
+    run(|dice| Computers::new(&reached, dice), 0..1_500);
     let reached = reached.borrow();
     // A page that never opens would keep every promise, too.
     for (what, times) in [
@@ -376,6 +566,12 @@ fn it_keeps_every_promise() {
         ("a right line", 200),
         ("a right list", 150),
         ("nobody knows", 1),
+        ("a try", 80),
+        ("a try for another import", 1),
+        ("a try that fails at once", 30),
+        ("another failure", 30),
+        ("an import that runs", 30),
+        ("a stopped import that can be started", 20),
     ] {
         let its = reached.get(what).copied().unwrap_or_default();
         assert!(its >= times, "{what}: {its} times, {reached:?}");
@@ -767,4 +963,140 @@ fn the_model_picker_redraws_a_program_cause_without_another_status_reply() {
     let (after, german) = shown(&phone);
     assert_eq!(before, after);
     assert_ne!(english, german);
+}
+
+/// Moss was imported, and the list of its panel is open.
+fn stopped_import() -> Phone<Panel> {
+    let mut facts = moss(None);
+    Arc::make_mut(&mut facts.computers)[0].offers = Offers::new(
+        [
+            ("prefrontal", "agent.details"),
+            ("prefrontal", "runner_head.set_model"),
+            ("prefrontal", "import.retry"),
+            ("striatum", "route.head_choices"),
+            ("occipital", "display.model_names"),
+        ],
+        true,
+    );
+    Arc::make_mut(&mut facts.fonsos)[0].import = Import::Stopped(4).is();
+    let mut phone = Phone::new(Panel::new(Random::system()), facts);
+    let open = OpenPanel {
+        fonso: "moss".into(),
+    };
+    let orders = phone.hears(Event::Opened(PAGE, open));
+    let details = json!({"runnerHeadModel": {"provider": "openai", "model": "a-head"},
+        "runnerModule": "thalamus-pi", "status": Import::Stopped(4).status()});
+    let orders = says(&mut phone, asked(&orders)[0].1, &details);
+    let list = serde_json::from_str(answers::CHOICES).unwrap();
+    says(&mut phone, asked(&orders)[0].1, &list);
+    let names = json!({"models": {"openai/a-head": {"name": "Head"}}});
+    says(&mut phone, asked(&orders)[1].1, &names);
+    phone.hears(Event::Input(PAGE, OnPanel::OpensList));
+    assert!(page(&phone).list.is_open);
+    phone
+}
+
+fn taps_pinned(phone: &mut Phone<Panel>) -> phone_feature::Tap {
+    let tap = OnPanel::TapsEffort {
+        provider: "openai".into(),
+        model: "pinned".into(),
+        effort: "low".into(),
+    };
+    let orders = phone.hears(Event::Input(PAGE, tap));
+    let [Order::Tap(tap)] = &orders[..] else {
+        panic!("{orders:?}");
+    };
+    tap.clone()
+}
+
+#[test]
+fn a_choice_for_an_import_is_one_call_and_the_cards_hear_of_it() {
+    let mut phone = stopped_import();
+    let imported = |phone: &Phone<Panel>| phone.feature.imported_chats().unwrap().clone();
+    let before = imported(&phone);
+    assert!(before.under_way.is_empty());
+    assert_eq!(before.models["openai/a-head"].as_ref(), "Head");
+    let tap = taps_pinned(&mut phone);
+    let phone_feature::Change::Call { call, .. } = &tap.change else {
+        panic!("it's a call of its own");
+    };
+    assert_eq!(
+        (call.service, call.operation),
+        ("prefrontal", "import.retry")
+    );
+    let sent: Value = serde_json::from_str(&call.params).unwrap();
+    let model = json!({"provider": "openai", "model": "pinned", "variant": "low"});
+    assert_eq!(
+        sent,
+        json!({"importId": "import-4", "rowId": "row-4", "model": model})
+    );
+    assert!(imported(&phone).under_way.contains(&"moss".into()));
+    assert!(phone.feature.may_dispatch(tap.number));
+
+    // While it waits for a connection, somebody imports the chat once more at the computer.
+    let mut facts = Facts::clone(&phone.facts);
+    Arc::make_mut(&mut facts.fonsos)[0].import = Import::Stopped(5).is();
+    phone.learns(facts);
+    assert!(!phone.feature.may_dispatch(tap.number));
+    phone.hears(Event::Tapped(tap.number, TapEnd::NotSent));
+    assert!(imported(&phone).under_way.is_empty());
+    assert!(matches!(
+        page(&phone).below,
+        Below::Nothing | Below::Apart(_)
+    ));
+}
+
+/// The list of the shared sentences has one for most reasons. For a code that it doesn't know, the panel has its general one.
+#[test]
+fn a_refused_start_says_why_where_there_is_a_sentence() {
+    let refusal = |code: &str, causes: Option<Value>| TapEnd::Refused {
+        code: code.to_owned(),
+        detail: causes.map(|its| json!({ "causes": its }).to_string().into_bytes()),
+        message: Some("Not the words on the screen".to_owned()),
+    };
+    let running = json!([{"code": "import_running", "group": "wait"}]);
+    for (end, expected) in [
+        (
+            refusal("import_running", Some(running)),
+            Some("An import is already running."),
+        ),
+        (
+            refusal("import_gone", None),
+            Some("This import isn’t there any more."),
+        ),
+        (refusal("something_new", None), None),
+    ] {
+        let mut phone = stopped_import();
+        let tap = taps_pinned(&mut phone);
+        phone.hears(Event::Tapped(tap.number, end));
+        let refused = phone.page().refused.as_deref().map(words);
+        assert_eq!(refused.as_deref(), expected);
+        assert_eq!(page(&phone).below, Below::NotChanged(NotChanged::Refused));
+        // It goes with the next choice.
+        phone.hears(Event::Input(PAGE, OnPanel::OpensList));
+        taps_pinned(&mut phone);
+        assert_eq!(phone.page().refused, None);
+    }
+}
+
+/// The card stands in the chat, and not in the panel. So it has to be found out without one, too.
+#[test]
+fn what_came_of_a_lost_start_is_read_while_the_panel_is_closed() {
+    let mut phone = stopped_import();
+    let tap = taps_pinned(&mut phone);
+    phone.hears(Event::Closed(PAGE));
+    let orders = phone.hears(Event::Tapped(tap.number, TapEnd::MayHaveRun));
+    let [("agent.details", details)] = asked(&orders)[..] else {
+        panic!("{orders:?}");
+    };
+    let under_way = |phone: &Phone<Panel>| {
+        let imported = phone.feature.imported_chats().unwrap();
+        imported.under_way.len()
+    };
+    assert_eq!(under_way(&phone), 1);
+    let its = json!({"runnerModule": "thalamus-pi", "status": Import::Stopped(4).status()});
+    let orders = says(&mut phone, details, &its);
+    assert_eq!(under_way(&phone), 0);
+    assert!(orders.is_empty(), "{orders:?}");
+    assert_eq!(phone.feature.wake_at(), None);
 }

@@ -21,13 +21,17 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.PairedRow
 import io.cortexkit.alfonso.bridge.computers.ComputerParts
+import io.cortexkit.alfonso.bridge.computers.NotStored
+import io.cortexkit.alfonso.bridge.computers.OnUpdate
 import io.cortexkit.alfonso.bridge.computers.Page
 import io.cortexkit.alfonso.bridge.computers.Pulls
 import io.cortexkit.alfonso.bridge.computers.Served
@@ -36,6 +40,7 @@ import io.cortexkit.alfonso.bridge.features.OnAllComputers
 import io.cortexkit.alfonso.bridge.sentences.Language
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.words.Means
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,7 +54,7 @@ class VersionsTest : ScreenTest() {
     private fun one(computer: PairedRow, versions: Page?): @Composable () -> Unit =
         { ComputerScreen(computer, BesideComputer(listOf("Moss", "Tally"), null, null, versions = versions), {}, {}) }
     private fun parts(parts: ComputerParts?): @Composable () -> Unit = { PartsScreen(parts, Pulls.Offered, {}, {}) }
-    private fun updates(page: UpdatesPage?, computers: List<PairedRow> = its.all): @Composable () -> Unit = { UpdatesScreen(page, computers, Pulls.Offered, true, {}, {}) }
+    private fun updates(page: UpdatesPage?, computers: List<PairedRow> = its.all): @Composable () -> Unit = { UpdatesScreen(page, computers, Pulls.Offered, true, Means.Fingerprint, {}, {}) }
 
     @Test
     fun `the list of the computers`() {
@@ -97,6 +102,105 @@ class VersionsTest : ScreenTest() {
         looks("73-updates-one-computer") { updates(its.updates(its.open("prefrontal", alone), listOf(its.of(its.oak, its.page.list[1].end.words))))() }
     }
 
+    /** Waits until the sheet has risen and was drawn. Only then it counts its last row as seen, if that one fits on the screen. */
+    private fun AndroidComposeUiTest<ComponentActivity>.sheetIsSeen() {
+        mainClock.advanceTimeBy(1_000)
+        draw()
+        waitForIdle()
+    }
+
+    private fun seen(name: String, on: List<Display> = listOf(Display.Light), content: @Composable () -> Unit) = looks(name, on, { sheetIsSeen() }, content)
+
+    @Test
+    fun `updating all of them`() {
+        val usual = Display.all + Display.LargeDark
+        looks("74-update-all", usual) { updates(its.with(null))() }
+        seen("74-update-all-sheet", usual) { updates(its.with(its.sheet()))() }
+        looksInLanguage("74-update-all-sheet", "tr", listOf(Display.Light, Display.Large)) { updates(inTurkish.with(inTurkish.sheet()), inTurkish.all)() }
+        seen("74-update-all-sheet-none") { updates(its.with(its.nothingTicked))() }
+        seen("74-update-all-sheet-reason") { updates(its.with(its.withReason))() }
+        seen("74-update-all-sheet-checking") { updates(its.with(its.sheet().copy(isChecking = true)))() }
+        seen("74-update-all-sheet-not-signed") { updates(its.with(its.sheet().copy(couldntSign = true)))() }
+        looks("74-update-all-sheet-many", listOf(Display.Small)) { updates(its.with(its.longSheet), its.many)() }
+    }
+
+    @Test
+    fun `computers that are being updated`() {
+        looks("75-update-run", Display.all + Display.LargeDark) { updates(its.goesOn)() }
+        looksInLanguage("75-update-run", "tr", listOf(Display.Light, Display.Large)) { updates(inTurkish.goesOn, inTurkish.all)() }
+        looks("75-update-run-asked") { updates(its.asked)() }
+        looks("75-update-run-go-on", Display.all + Display.LargeDark) { updates(its.asksToGoOn)() }
+        looksInLanguage("75-update-run-go-on", "tr", listOf(Display.Light, Display.Large)) { updates(inTurkish.asksToGoOn, inTurkish.all)() }
+        looks("75-update-run-again", sizes) { updates(its.asksAgain)() }
+        looks("75-update-run-failed", sizes) { updates(its.failed)() }
+        looks("75-update-run-not-stored") { updates(its.goesOn.copy(notStored = NotStored.Full))() }
+    }
+
+    @Test
+    fun `what is pressed for all of them`() {
+        val heard = mutableListOf<OnAllComputers>()
+        var page by mutableStateOf(its.with(null))
+        fun last() = (heard.last() as OnAllComputers.Update).onUpdate
+        screen({ UpdatesScreen(page, its.all, Pulls.Offered, true, null, { heard += it }, {}) }) {
+            onNodeWithText("Update all computers…").performTouchInput { click() }
+            assertEquals(OnUpdate.Opens, last())
+            page = its.with(its.sheet())
+            waitForIdle()
+            sheetIsSeen()
+            onNode(hasText("4 updates") and isToggleable()).performTouchInput { click() }
+            assertEquals(OnUpdate.Ticks(1, oakKey, isTicked = false), last())
+            val before = heard.size
+            onNode(hasText("Off now. Update it when it’s on.") and isToggleable()).performTouchInput { click() }
+            assertEquals("one that can't be updated isn't ticked", before, heard.size)
+            onNodeWithText("Update 2 computers").performTouchInput { click() }
+            assertEquals(OnUpdate.Presses(1, 1), last())
+            onNodeWithText("Cancel").performTouchInput { click() }
+            waitForIdle()
+            assertEquals(OnUpdate.Cancels(1), last())
+            page = its.asksToGoOn
+            waitForIdle()
+            onNodeWithText("Update Oak server").performTouchInput { click() }
+            assertEquals(OnUpdate.GoesOn(birchKey, oakKey, 1), last())
+        }
+    }
+
+    /** The plans have changed between the moment at which the finger came down and the one at which it's lifted. The button says the same. */
+    @Test
+    fun `a finger that came down on something else presses nothing`() {
+        val heard = mutableListOf<OnAllComputers>()
+        var page by mutableStateOf(its.with(its.sheet()))
+        screen({ UpdatesScreen(page, its.all, Pulls.Offered, true, null, { heard += it }, {}) }) {
+            sheetIsSeen()
+            onNodeWithText("Update 2 computers").performTouchInput { down(center) }
+            page = its.with(its.sheet(stamp = 2))
+            waitForIdle()
+            onRoot().performTouchInput { up() }
+            waitForIdle()
+            assertEquals(emptyList<OnAllComputers>(), heard)
+            onNodeWithText("Update 2 computers").performTouchInput { click() }
+            assertEquals(listOf(OnAllComputers.Update(OnUpdate.Presses(1, 2))), heard)
+        }
+    }
+
+    /** What is signed has been in front of the person, every row of it. */
+    @Test
+    fun `nothing is signed before the last row was seen`() {
+        val heard = mutableListOf<OnAllComputers>()
+        screen({ UpdatesScreen(its.with(its.longSheet), its.many, Pulls.Offered, true, null, { heard += it }, {}) }, Display.Small) {
+            sheetIsSeen()
+            var presses = 0
+            while (onAllNodesWithText("Scroll down to update").fetchSemanticsNodes().isNotEmpty() && presses < 9) {
+                onAllNodesWithText("Update 14 computers").assertCountEquals(0)
+                onNodeWithText("Scroll down to update").performTouchInput { click() }
+                sheetIsSeen()
+                presses++
+            }
+            assertEquals(emptyList<OnAllComputers>(), heard)
+            onNodeWithText("Update 14 computers").performTouchInput { click() }
+            assertEquals(listOf(OnAllComputers.Update(OnUpdate.Presses(1, 1))), heard)
+        }
+    }
+
     /** That's how it is as long as no computer is new enough. Each of these has to look as it does without the whole thing. */
     @Test
     fun `nothing changes when no computer tells of itself`() {
@@ -139,7 +243,7 @@ class VersionsTest : ScreenTest() {
     fun `a row with what is new opens and closes`() {
         val heard = mutableListOf<OnAllComputers>()
         var open by mutableStateOf<String?>(null)
-        screen({ UpdatesScreen(its.updates(its.open(open)), its.all, Pulls.Offered, true, { heard += it }, {}) }, Display.Long) {
+        screen({ UpdatesScreen(its.updates(its.open(open)), its.all, Pulls.Offered, true, null, { heard += it }, {}) }, Display.Long) {
             val row = hasText("Agent Coordination") and hasClickAction()
             fun state() = onNode(row).fetchSemanticsNode().config
             assertTrue(SemanticsActions.Expand in state())
@@ -160,7 +264,7 @@ class VersionsTest : ScreenTest() {
     @Test
     fun `nothing jumps when another row opens`() {
         var open by mutableStateOf<String?>("prefrontal")
-        screen({ UpdatesScreen(its.updates(its.open(open)), its.all, Pulls.Offered, true, {}, {}) }, Display.Small) {
+        screen({ UpdatesScreen(its.updates(its.open(open)), its.all, Pulls.Offered, true, null, {}, {}) }, Display.Small) {
             val tapped = hasText("Model Runner") and hasClickAction()
             onNode(hasScrollToNodeAction()).performScrollToNode(tapped)
             val before = onNode(tapped).getUnclippedBoundsInRoot().top
@@ -216,7 +320,7 @@ class VersionsTest : ScreenTest() {
             onNode(isHeading() and hasContentDescription("Older than on another computer")).fetchSemanticsNode()
             refreshes()
         }
-        screen({ UpdatesScreen(its.updates(), its.all, Pulls.Offered, true, { heard += it }, {}) }) {
+        screen({ UpdatesScreen(its.updates(), its.all, Pulls.Offered, true, null, { heard += it }, {}) }) {
             onNode(isHeading() and hasContentDescription("What’s new")).fetchSemanticsNode()
             refreshes()
         }
@@ -227,7 +331,7 @@ class VersionsTest : ScreenTest() {
     /** Somebody who can't see the page would otherwise hear of something that does nothing. */
     @Test
     fun `nothing is refreshed when no computer can be asked`() {
-        for (page in listOf<@Composable () -> Unit>({ PartsScreen(its.ofWillow, Pulls.Not, {}, {}) }, { UpdatesScreen(its.updates(), its.all, Pulls.Not, true, {}, {}) })) {
+        for (page in listOf<@Composable () -> Unit>({ PartsScreen(its.ofWillow, Pulls.Not, {}, {}) }, { UpdatesScreen(its.updates(), its.all, Pulls.Not, true, null, {}, {}) })) {
             screen(page) { assertTrue("Refresh" !in all()) }
         }
     }

@@ -554,6 +554,102 @@ fn admission_changes_without_reopening_the_chat_or_replacing_older_messages() {
     }
 }
 
+/// The empty chat of an imported Fonso has a card of its own. Where the computer doesn't let this phone start the import again, nothing is
+/// other than before.
+#[test]
+fn an_imported_chat_that_didnt_start_has_a_card_with_a_way_to_the_models() {
+    use phone_chat::Admission;
+    use phone_core::{Announced, SessionId, Standing};
+    use phone_feature::Feature;
+
+    let (mut world, ids) = about_to_talk(1, 1, 1);
+    // The core looks at what a computer offers only for somebody who needs it.
+    world.features = Arc::new(|| {
+        let all = phone_all::all().into_iter();
+        all.filter(|its| its.name == phone_all::Panel::NAME)
+            .collect()
+    });
+    world.open();
+    world.run(10 * SECOND);
+    let ada = ids[0].as_str();
+    world.opens_the_chat(ada);
+    world.run(2 * SECOND);
+    let offers = |world: &mut World, operations: &[&'static str]| {
+        let at = world.truth.fonsos[ada].at;
+        let session: SessionId = world.living_session(at).expect("session");
+        let offers = operations.iter().map(|its| ("prefrontal", *its));
+        world.report(Report::Offers(
+            session,
+            Announced {
+                offers: phone_feature::Offers::new(offers, true),
+                ..Announced::default()
+            },
+        ));
+        world.run(SECOND);
+    };
+    let change = |world: &mut World, status: Option<serde_json::Value>| {
+        world.change_truth(|truth| truth.fonsos.get_mut(ada).unwrap().status = status);
+        world.run(3 * SECOND);
+    };
+    let card = |world: &World| world.screens.chat.as_ref().unwrap().facts.admission.clone();
+    let import = json!({"importId": "import-1", "rowId": "row-1"});
+    let stopped = json!({"state": "failed", "code": "invalid_params", "retrying": false, "import": import,
+        "text": "Not the words on the screen",
+        "causes": [{"code": "import_model_not_usable", "group": "limit", "values": {"model": {"id": "claude"}}}]});
+    let starting = json!({"state": "waiting", "code": "import_starting", "import": import,
+        "text": "Not the words on the screen"});
+
+    change(&mut world, Some(stopped.clone()));
+    offers(&mut world, &["agent.details"]);
+    assert_eq!(card(&world), None, "the computer doesn't take a try");
+    let held = world.screens.home.rows[0].standing.clone();
+    assert!(matches!(held, Standing::Held { .. }));
+
+    offers(&mut world, &["import.retry"]);
+    let shown = card(&world).expect("the card");
+    let Admission::ImportStopped {
+        says,
+        offers_models: true,
+    } = &*shown
+    else {
+        panic!("{shown:?}");
+    };
+    assert_eq!(
+        sentences::text(says),
+        "The chat’s program can’t use claude here."
+    );
+    assert_eq!(world.screens.home.rows[0].standing, held);
+
+    change(&mut world, Some(starting));
+    assert_eq!(card(&world).as_deref(), Some(&Admission::ImportStarting));
+    // Another reason has no card, and neither has an import that nobody can name.
+    let mut other = stopped.clone();
+    other["causes"][0]["code"] = json!("import_summaries_stopped");
+    change(&mut world, Some(other));
+    assert_eq!(card(&world), None);
+    let mut nameless = stopped.clone();
+    nameless["import"] = json!(null);
+    change(&mut world, Some(nameless));
+    assert_eq!(card(&world), None);
+
+    // The app ends and comes back, and the card stands there as soon as the computer has said it again.
+    change(&mut world, Some(stopped));
+    assert!(card(&world).is_some());
+    ends_and_opens(&mut world);
+    world.opens_the_chat(ada);
+    world.run(2 * SECOND);
+    offers(&mut world, &["import.retry"]);
+    assert!(matches!(
+        card(&world).as_deref(),
+        Some(Admission::ImportStopped {
+            offers_models: true,
+            ..
+        })
+    ));
+    change(&mut world, None);
+    assert_eq!(card(&world), None, "its chat runs");
+}
+
 #[test]
 fn a_failed_turn_is_marked_until_its_chat_is_seen() {
     use crate::truth::Doing;

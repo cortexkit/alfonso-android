@@ -1,0 +1,4 @@
+{
+  // Each public state is one commit. This local branch of the maintainer has the work behind them.
+  "release_branches": ["released"]
+}

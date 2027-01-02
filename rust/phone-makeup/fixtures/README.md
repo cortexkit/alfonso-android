@@ -6,7 +6,7 @@ checksums. The services have made them with their real handlers. All names, addr
 | Folder | Repository | Commit | What is in it |
 |---|---|---|---|
 | `agent-persona-v1` | `prefrontal` | `d6735e8abb234815c97058490159ba0a51fb3b1e` | the unchanged persona that works now beside the one that waits |
-| `agent-configuration-v1` | `prefrontal` | the same | tools and flows of a Fonso, changing them, and every refusal |
+| `agent-configuration-v1` | `prefrontal` | `agent-configuration-v1.16` (0.1.23) | tools and flows of a Fonso, changing them, and every refusal; `always-on.json` has rows of the tools that every Fonso has without a choice |
 | `agent-configuration-skills-v1` | `prefrontal` | after 0.1.2, before the next release tag | skill choices, refusals with `causes`, and watch hints as the inventory changes between saves |
 | `worker-roles-v1` | `prefrontal` | `e4355ad1bd` (0.1.1, not under a tag yet) | whose roles the workers have |
 | `plugin-access-v1` | `plexus`, there in `crates/plexus-module/tests/fixtures` | `7ef22befbfe035d9d80acca011d12903792410f9` | which plugins a Fonso may use, and turning one on; `check.json` still comes from the `plugin-access-v1.7` folder |

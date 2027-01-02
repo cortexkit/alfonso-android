@@ -89,6 +89,7 @@ trait Hidden: Send {
     fn listed_artifact_is_page(&self, computer: &ComputerKey, id: &str) -> Option<bool>;
     fn words_of_message(&self, page: PageNumber, message: &str) -> Option<MessageWords<'_>>;
     fn outbox_model_names(&self) -> Option<&Arc<crate::causes::outbox::ModelNames>>;
+    fn imported_chats(&self) -> Option<&Arc<crate::ImportedChats>>;
 }
 
 impl Boxed {
@@ -157,6 +158,11 @@ impl Boxed {
     pub fn outbox_model_names(&self) -> Option<&Arc<crate::causes::outbox::ModelNames>> {
         self.feature.outbox_model_names()
     }
+
+    /// See [`Feature::imported_chats`].
+    pub fn imported_chats(&self) -> Option<&Arc<crate::ImportedChats>> {
+        self.feature.imported_chats()
+    }
 }
 
 impl<F: Feature> Hidden for Held<F> {
@@ -193,6 +199,10 @@ impl<F: Feature> Hidden for Held<F> {
 
     fn outbox_model_names(&self) -> Option<&Arc<crate::causes::outbox::ModelNames>> {
         self.its.outbox_model_names()
+    }
+
+    fn imported_chats(&self) -> Option<&Arc<crate::ImportedChats>> {
+        self.its.imported_chats()
     }
 
     fn waits(&mut self) -> &Arc<[Waits<Parcel>]> {
@@ -294,6 +304,7 @@ where
             bytes,
             sentence,
         },
+        Order::SignAbout(sign) => Order::SignAbout(sign),
         Order::SignByTap {
             number,
             computer,

@@ -230,7 +230,45 @@ data class Held(
     val cardId: String?,
     /** Only `fonso_admission_wait` distinguishes a restored chat from a first start with the same status code. */
     val admissionReason: String?,
+    /** The chat's program can't use the chat's model. It stands here whether or not the chat came from an import. */
+    val unusableModel: UnusableModel?,
+    /** The import that stopped before its chat was taken over, or that is starting it again. */
+    val import: ImportedRow?,
 )
+
+/** The model that a chat's program can't use on this computer. */
+data class UnusableModel(
+    /** Its id, without the one who offers it. `null` when the computer names none. */
+    val id: String?,
+)
+
+/** One imported chat, by the names that its computer has for it. Both are needed to start it again. */
+data class ImportedRow(
+    /** The import. It can have brought several chats. */
+    val importId: String,
+    /** This chat in it. */
+    val rowId: String,
+)
+
+/** Whether a Fonso came from a chat of another program that hasn't started yet. */
+sealed interface ImportIs {
+    /**
+     * No computer has said anything about this Fonso since the start of the app, and what was kept from before can be
+     * over.
+     */
+    data object NotSaid : ImportIs
+
+    /** Nothing that another model could help: its chat runs, or it waits or stopped for another reason. */
+    data object No : ImportIs
+
+    /**
+     * It stopped because its program can't use the model. It can be started again with another one, or with the same.
+     */
+    data class Stopped(val importedRow: ImportedRow) : ImportIs
+
+    /** Its computer is starting it again. */
+    data object Starting : ImportIs
+}
 
 /** How the last turn of a Fonso's chat failed. One that waits, was stopped or was cancelled doesn't count. */
 data class LastTurnFailed(

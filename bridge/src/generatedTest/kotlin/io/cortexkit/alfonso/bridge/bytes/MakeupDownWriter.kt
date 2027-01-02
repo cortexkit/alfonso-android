@@ -5,6 +5,7 @@ import com.google.flatbuffers.FlatBufferBuilder
 import io.cortexkit.alfonso.bridge.flat.InMakeupAbilityNote as FlatInMakeupAbilityNote
 import io.cortexkit.alfonso.bridge.flat.InMakeupAbilityNoteVariant as FlatInMakeupAbilityNoteVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupAbilityRow as FlatInMakeupAbilityRow
+import io.cortexkit.alfonso.bridge.flat.InMakeupAlwaysOnRow as FlatInMakeupAlwaysOnRow
 import io.cortexkit.alfonso.bridge.flat.InMakeupBar as FlatInMakeupBar
 import io.cortexkit.alfonso.bridge.flat.InMakeupCantSave as FlatInMakeupCantSave
 import io.cortexkit.alfonso.bridge.flat.InMakeupChoiceRow as FlatInMakeupChoiceRow
@@ -61,6 +62,7 @@ import io.cortexkit.alfonso.bridge.flat.PairOfTextAndBool as FlatPairOfTextAndBo
 import io.cortexkit.alfonso.bridge.flat.PairOfTextAndText as FlatPairOfTextAndText
 import io.cortexkit.alfonso.bridge.makeup.AbilityNote as AbilityNoteOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.AbilityRow as AbilityRowOfMakeup
+import io.cortexkit.alfonso.bridge.makeup.AlwaysOnRow as AlwaysOnRowOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Bar as BarOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.CantSave as CantSaveOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.ChoiceRow as ChoiceRowOfMakeup
@@ -198,6 +200,13 @@ internal class MakeupDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInMakeupKey.addTag(to, tag)
             FlatInMakeupKey.endInMakeupKey(to)
         }
+        is KeyOfMakeup.AlwaysOn -> {
+            val tag = text(from.tag)
+            FlatInMakeupKey.startInMakeupKey(to)
+            FlatInMakeupKey.addVariant(to, FlatInMakeupKeyVariant.AlwaysOn)
+            FlatInMakeupKey.addTag(to, tag)
+            FlatInMakeupKey.endInMakeupKey(to)
+        }
         is KeyOfMakeup.Running -> {
             val id = text(from.id)
             FlatInMakeupKey.startInMakeupKey(to)
@@ -280,6 +289,11 @@ internal class MakeupDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInMakeupGroup.startInMakeupGroup(to)
             FlatInMakeupGroup.addVariant(to, FlatInMakeupGroupVariant.Tools)
             FlatInMakeupGroup.addNeed(to, need)
+            FlatInMakeupGroup.endInMakeupGroup(to)
+        }
+        GroupOfMakeup.AlwaysOn -> {
+            FlatInMakeupGroup.startInMakeupGroup(to)
+            FlatInMakeupGroup.addVariant(to, FlatInMakeupGroupVariant.AlwaysOn)
             FlatInMakeupGroup.endInMakeupGroup(to)
         }
         GroupOfMakeup.OtherTools -> {
@@ -387,6 +401,13 @@ internal class MakeupDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInMakeupRow.startInMakeupRow(to)
             FlatInMakeupRow.addVariant(to, FlatInMakeupRowVariant.Tool)
             FlatInMakeupRow.addToolRow(to, toolRow)
+            FlatInMakeupRow.endInMakeupRow(to)
+        }
+        is RowOfMakeup.AlwaysOn -> {
+            val alwaysOnRow = inMakeupAlwaysOnRow(from.alwaysOnRow)
+            FlatInMakeupRow.startInMakeupRow(to)
+            FlatInMakeupRow.addVariant(to, FlatInMakeupRowVariant.AlwaysOn)
+            FlatInMakeupRow.addAlwaysOnRow(to, alwaysOnRow)
             FlatInMakeupRow.endInMakeupRow(to)
         }
         is RowOfMakeup.Running -> {
@@ -591,6 +612,17 @@ internal class MakeupDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInMakeupState.addWord(to, word)
             FlatInMakeupState.endInMakeupState(to)
         }
+    }
+
+    fun inMakeupAlwaysOnRow(from: AlwaysOnRowOfMakeup): Int {
+        val name = text(from.name)
+        val summary = from.summary?.let { text(it) } ?: 0
+        val missing = places(from.missing) { text(it) }
+        FlatInMakeupAlwaysOnRow.startInMakeupAlwaysOnRow(to)
+        FlatInMakeupAlwaysOnRow.addName(to, name)
+        FlatInMakeupAlwaysOnRow.addSummary(to, summary)
+        FlatInMakeupAlwaysOnRow.addMissing(to, missing)
+        return FlatInMakeupAlwaysOnRow.endInMakeupAlwaysOnRow(to)
     }
 
     fun inMakeupRunningFlow(from: RunningFlowOfMakeup): Int {

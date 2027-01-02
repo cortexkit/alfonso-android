@@ -1,0 +1,24 @@
+button “Back”  14,30 44x44
+heading “Updates”  128.3,42 63.3x19.7
+    128.3,42 63.3x19.7 Updates
+heading “Your computers, YOUR COMPUTERS”  22,100 130x18
+    22,100 130x18 YOUR COMPUTERS
+text “Birch, Updated, but Model Runner doesn’t run there.”  16,126 288x81
+    52,138 38x21 Birch
+    52,159 236x36 in 2 lines Updated, but Model Runner doesn’t run there.
+text “Oak server, Waits for Birch”  16,207 288x63
+    52,219 78.3x21 Oak server
+    52,240 84.7x18 Waits for Birch
+text “Willow, Waits for Oak server”  16,270 288x63
+    52,282 47.7x21 Willow
+    52,303 117.3x18 Waits for Oak server
+text “Birch is updated, but Model Runner doesn’t run there. Update Oak server all the same?”  30,357 260x60
+    30,357 260x60 in 3 lines Birch is updated, but Model Runner doesn’t run there. Update Oak server all the same?
+button “Update Oak server”  30,427 159.7x44
+    48,439 123.7x20 Update Oak server
+heading “What’s new, WHAT’S NEW”  22,513 90.3x18
+    22,513 90.3x18 WHAT’S NEW
+button “CortexKit, 0.25.73 → 0.25.80”, folded  16,539 288x50
+    32,553.7 68x21 CortexKit
+    147.7,554.7 115.3x19 0.25.73 → 0.25.80
+button “Agent Coordination, 0.1.18 → 0.1.22”, folded  16,589 288x3

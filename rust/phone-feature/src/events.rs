@@ -307,6 +307,24 @@ impl fmt::Debug for TapGrant {
     }
 }
 
+/// Something that the person signs, with its own words in Android's prompt.
+#[derive(Clone, PartialEq)]
+pub struct SignAbout {
+    /// For the signature.
+    pub number: Number,
+    /// Exactly what is signed, with ECDSA on P-256 and SHA-256.
+    pub bytes: Vec<u8>,
+    /// Both lines of the prompt.
+    pub words: approval_words::CheckWords,
+}
+
+/// Without what is signed, and without the names.
+impl fmt::Debug for SignAbout {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{:?}, {} bytes", self.number, self.bytes.len())
+    }
+}
+
 /// Something to do.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Order<O, P> {
@@ -363,6 +381,9 @@ pub enum Order<O, P> {
         /// What Android's prompt says. Nothing in it comes from outside.
         sentence: Sentence,
     },
+    /// The same as [`Sign`](Self::Sign), with words of its own in Android's prompt: for one signature that counts on several computers, so that
+    /// the person reads there, too, which ones they are. The names in them are those that this phone has for its computers.
+    SignAbout(SignAbout),
     /// Sign one everyday permission for the visible page using a second key already registered in this session.
     /// Ends with [`Event::Signed`]. It never introduces a key or falls back to [`Self::Sign`].
     SignByTap {

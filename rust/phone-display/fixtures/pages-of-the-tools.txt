@@ -435,7 +435,7 @@ FACTS
     Will say: Check the next reading.
     Ends by itself: 8 December 2026, 17:19:22 UTC
 HINT
-    When it fires, the flow wakes the Fonso with the note.
+    When it runs, the automation wakes the Fonso with the note.
 
 
 ===== glob

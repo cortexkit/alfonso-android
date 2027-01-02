@@ -9,6 +9,7 @@ use phone_changes::{Answer, Call, ChangeId, CommandId, Outcome, StorageTrouble, 
 use phone_link::ComputerId;
 use phone_recovery::Which;
 use phone_views::{ChatOf, ComputerKey, ComputerName, Face, FonsoId, Millis, Now, Reach};
+use phone_wire::ImportIs;
 use phone_wire::operations::{Kind, OPERATIONS, kind_of};
 
 use super::hiring::{Hiring, Wanted};
@@ -17,7 +18,7 @@ use super::{Dice, InputOf, OpenOf, Page, PageOf, Promise, Said, Toy, made};
 use crate::android::{AndroidEnd, AskAndroid, PasskeyGave, WipedBytes};
 use crate::events::{
     Change, DepositSecret, Event, Failure, Fetched, Found, GoTo, Key, Number, Order, PageNumber,
-    Place, Session, SignEnd, Tap, TapEnd,
+    Place, Session, SignAbout, SignEnd, Tap, TapEnd,
 };
 use crate::facts::{Computer, Facts, Fonso, Offered, Offers, Portrait, Removable, ServiceRules};
 use crate::feature::Feature;
@@ -745,6 +746,7 @@ impl<T: Toy> World<T> {
                     // Some computers have a newer Tracker than others, and that comes with each session anew.
                     budget_screen: its.session.is_some_and(|session| session % 2 == 0),
                     computer_read: its.session.is_some_and(|session| session % 3 != 0),
+                    computer_update: its.session.is_some_and(|session| session % 3 != 0),
                     ..phone_wire::services::Extras::default()
                 },
                 // It comes with the first word about what the computer offers, and so after the session itself.
@@ -754,6 +756,7 @@ impl<T: Toy> World<T> {
                 // in `phone-verify`, in a random world of its own.
                 marks_presence: false,
                 words_presence: false,
+                pairing_id: None,
                 session_proven: its.session.is_some_and(|session| session % 3 != 0),
                 tap_key: its
                     .session
@@ -798,6 +801,10 @@ impl<T: Toy> World<T> {
                         .toy
                         .row(&id)
                         .filter(|_| on.is_paired && on.session.is_some()),
+                    import: match on.is_paired && on.session.is_some() {
+                        true => self.toy.import(&id),
+                        false => ImportIs::NotSaid,
+                    },
                     next_model: self.toy.next_model(&id),
                     pause: None,
                     model_change: None,
@@ -1304,7 +1311,8 @@ impl<T: Toy> World<T> {
                     return Err(Promise::ThePageIsTheOpenOne);
                 }
             }
-            Order::Sign { number, bytes, .. } => {
+            Order::Sign { number, bytes, .. }
+            | Order::SignAbout(SignAbout { number, bytes, .. }) => {
                 self.notes(format!("wants a signature {number:?}"));
                 self.is_new(number)?;
                 self.under_way.insert(number);

@@ -748,6 +748,16 @@ internal class SetupDownWriter(private val all: DownWriter, to: FlatBufferBuilde
             FlatInSetupWhyNot.addVariant(to, FlatInSetupWhyNotVariant.HistoryUnreadable)
             FlatInSetupWhyNot.endInSetupWhyNot(to)
         }
+        WhyNotOfSetup.HistoryNeedsSummary -> {
+            FlatInSetupWhyNot.startInSetupWhyNot(to)
+            FlatInSetupWhyNot.addVariant(to, FlatInSetupWhyNotVariant.HistoryNeedsSummary)
+            FlatInSetupWhyNot.endInSetupWhyNot(to)
+        }
+        WhyNotOfSetup.HistoryDamaged -> {
+            FlatInSetupWhyNot.startInSetupWhyNot(to)
+            FlatInSetupWhyNot.addVariant(to, FlatInSetupWhyNotVariant.HistoryDamaged)
+            FlatInSetupWhyNot.endInSetupWhyNot(to)
+        }
         WhyNotOfSetup.MemoryCannotFollow -> {
             FlatInSetupWhyNot.startInSetupWhyNot(to)
             FlatInSetupWhyNot.addVariant(to, FlatInSetupWhyNotVariant.MemoryCannotFollow)

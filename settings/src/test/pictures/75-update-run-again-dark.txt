@@ -1,0 +1,39 @@
+button “Back”  14,38 44x44
+heading “Updates”  148.3,50 63.3x19.7
+    148.3,50 63.3x19.7 Updates
+heading “Your computers, YOUR COMPUTERS”  22,108 130x18
+    22,108 130x18 YOUR COMPUTERS
+text “Birch, Updated”  16,134 328x50
+    52,148.7 38x21 Birch
+    275.3,149.7 52.7x19 Updated
+text “Oak server, Not started., Oak server has different updates now. Look at them and confirm once more.”  16,184 328x99
+    52,196 78.3x21 Oak server
+    52,217 69x18 Not started.
+    52,235 276x36 in 2 lines Oak server has different updates now. Look at them and confirm once more.
+text “Willow, Not answering · last seen 21h ago, Updated”  16,283 328x63
+    52,295 47.7x21 Willow
+    52,316 196.3x18 Not answering · last seen 21h ago
+    275.3,305 52.7x19 Updated
+text “The updates have changed. Confirm once more for Oak server.”  30,370 300x40
+    30,370 300x40 in 2 lines The updates have changed. Confirm once more for Oak server.
+button “Update Oak server”  30,420 159.7x44
+    48,432 123.7x20 Update Oak server
+heading “What’s new, WHAT’S NEW”  22,506 90.3x18
+    22,506 90.3x18 WHAT’S NEW
+button “CortexKit, 0.25.73 → 0.25.80”, folded  16,532 328x50
+    32,546.7 68x21 CortexKit
+    187.7,547.7 115.3x19 0.25.73 → 0.25.80
+button “Agent Coordination, 0.1.18 → 0.1.22”, folded  16,582 328x50
+    32,596.7 139.7x21 Agent Coordination
+    203.7,597.7 99.3x19 0.1.18 → 0.1.22
+button “Agent Foundational Toolkit, 0.86.0 → 0.88.0”, folded  16,632 328x66
+    32,644 159.7x42 in 2 lines Agent Foundational Toolkit
+    203.7,655.3 99.3x19 0.86.0 → 0.88.0
+button “Model Runner, 0.4.304 → 0.4.306”, folded  16,698 328x50
+    32,712.7 101x21 Model Runner
+    187.7,713.7 115.3x19 0.4.304 → 0.4.306
+text “Local MCP Servers, Released with CortexKit., 1.0.0 → 2.0.0”  16,748 328x63
+    32,760 137.7x21 Local MCP Servers
+    32,781 140.3x18 Released with CortexKit.
+    244.7,770 83.3x19 1.0.0 → 2.0.0
+text “Service Connections, 0.1.5 → 0.1.6”  16,811 328x9

@@ -34,13 +34,17 @@ public final class InFeaturesOnAllComputers extends Table {
   public ByteBuffer partAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
   public ByteBuffer partInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
   public boolean isOpen() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InComputersOnUpdate onUpdate() { return onUpdate(new io.cortexkit.alfonso.bridge.flat.InComputersOnUpdate()); }
+  public io.cortexkit.alfonso.bridge.flat.InComputersOnUpdate onUpdate(io.cortexkit.alfonso.bridge.flat.InComputersOnUpdate obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInFeaturesOnAllComputers(FlatBufferBuilder builder,
       int variant,
       int atOffset,
       int partOffset,
-      boolean isOpen) {
-    builder.startTable(4);
+      boolean isOpen,
+      int onUpdateOffset) {
+    builder.startTable(5);
+    InFeaturesOnAllComputers.addOnUpdate(builder, onUpdateOffset);
     InFeaturesOnAllComputers.addPart(builder, partOffset);
     InFeaturesOnAllComputers.addAt(builder, atOffset);
     InFeaturesOnAllComputers.addIsOpen(builder, isOpen);
@@ -48,11 +52,12 @@ public final class InFeaturesOnAllComputers extends Table {
     return InFeaturesOnAllComputers.endInFeaturesOnAllComputers(builder);
   }
 
-  public static void startInFeaturesOnAllComputers(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInFeaturesOnAllComputers(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addAt(FlatBufferBuilder builder, int atOffset) { builder.addOffset(1, atOffset, 0); }
   public static void addPart(FlatBufferBuilder builder, int partOffset) { builder.addOffset(2, partOffset, 0); }
   public static void addIsOpen(FlatBufferBuilder builder, boolean isOpen) { builder.addBoolean(3, isOpen, false); }
+  public static void addOnUpdate(FlatBufferBuilder builder, int onUpdateOffset) { builder.addOffset(4, onUpdateOffset, 0); }
   public static int endInFeaturesOnAllComputers(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

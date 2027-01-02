@@ -5707,6 +5707,9 @@ pub(crate) fn in_features_on_all_computers(
             part: from.part().ok_or(Malformed)?.into(),
             is_open: from.is_open(),
         },
+        flat::InFeaturesOnAllComputersVariant::Update => phone_all::OnAllComputers::Update(
+            in_computers_on_update(from.on_update().ok_or(Malformed)?)?,
+        ),
         _ => return Err(Malformed),
     })
 }
@@ -5723,6 +5726,32 @@ pub(crate) fn in_computers_at(
             phone_computers::At::Parts(from.computer().ok_or(Malformed)?.into())
         }
         flat::InComputersAtVariant::Updates => phone_computers::At::Updates,
+        _ => return Err(Malformed),
+    })
+}
+
+pub(crate) fn in_computers_on_update(
+    from: flat::InComputersOnUpdate<'_>,
+) -> Result<phone_computers::OnUpdate, Malformed> {
+    Ok(match from.variant() {
+        flat::InComputersOnUpdateVariant::Opens => phone_computers::OnUpdate::Opens,
+        flat::InComputersOnUpdateVariant::Ticks => phone_computers::OnUpdate::Ticks {
+            sheet: from.sheet(),
+            computer: from.computer().ok_or(Malformed)?.into(),
+            is_ticked: from.is_ticked(),
+        },
+        flat::InComputersOnUpdateVariant::Presses => phone_computers::OnUpdate::Presses {
+            sheet: from.sheet(),
+            stamp: from.stamp(),
+        },
+        flat::InComputersOnUpdateVariant::Cancels => {
+            phone_computers::OnUpdate::Cancels(from.number())
+        }
+        flat::InComputersOnUpdateVariant::GoesOn => phone_computers::OnUpdate::GoesOn {
+            about: from.about().ok_or(Malformed)?.into(),
+            then: from.then().ok_or(Malformed)?.into(),
+            stamp: from.stamp(),
+        },
         _ => return Err(Malformed),
     })
 }

@@ -114,7 +114,7 @@ pub use input::{
     KeptBoard, NoticesRead, Now, Older, Output, PairedComputer, Part, Reach, Saved, SilentReason,
     StoreAction, Unread, UnreadKind, ViewId, Whereabouts,
 };
-pub use looks::{ChatOf, KnownFonso, ListedQuestion, Runs, WholeList};
+pub use looks::{ChatOf, ImportCard, KnownFonso, ListedQuestion, Runs, WholeList};
 pub use now::{OnTheWay, WhereNow};
 pub use page::{Batch, Content, ListChange};
 pub use review_news::{ReadDocument, ReadReview, ReviewSeen};

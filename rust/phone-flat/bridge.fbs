@@ -3137,6 +3137,8 @@ enum InChatLooking : ubyte {
 enum InChatAdmissionVariant : ubyte {
   Explained,
   Status,
+  ImportStopped,
+  ImportStarting,
 }
 
 enum InChatAdmissionPageVariant : ubyte {
@@ -5457,6 +5459,8 @@ enum InSetupWhyNotVariant : ubyte {
   HistoryCannotLeave,
   HistoryCannotArrive,
   HistoryUnreadable,
+  HistoryNeedsSummary,
+  HistoryDamaged,
   MemoryCannotFollow,
   Other,
 }
@@ -5945,6 +5949,13 @@ enum HeldStateVariant : ubyte {
   Other,
 }
 
+enum ImportIsVariant : ubyte {
+  NotSaid,
+  No,
+  Stopped,
+  Starting,
+}
+
 enum InFeaturesReviewNoticeKind : ubyte {
   UnderWay,
   Recorded,
@@ -6112,6 +6123,7 @@ enum InMakeupKeyVariant : ubyte {
   Remark,
   Source,
   Tool,
+  AlwaysOn,
   Running,
   Flow,
   Skill,
@@ -6126,6 +6138,7 @@ enum InMakeupKeyVariant : ubyte {
 
 enum InMakeupGroupVariant : ubyte {
   Tools,
+  AlwaysOn,
   OtherTools,
   Active,
   NotActive,
@@ -6162,6 +6175,7 @@ enum InMakeupRowVariant : ubyte {
   Remark,
   Source,
   Tool,
+  AlwaysOn,
   Running,
   Flow,
   Skill,
@@ -7883,6 +7897,19 @@ enum InComputersPulls : ubyte {
   UnderWay,
 }
 
+enum InComputersUpdatesAllVariant : ubyte {
+  Nothing,
+  Offered,
+  GoesOn,
+  AsksToGoOn,
+  AsksAgain,
+}
+
+enum InComputersNotStored : ubyte {
+  Full,
+  Refused,
+}
+
 enum InFeaturesOpenVariant : ubyte {
   Programs,
   Run,
@@ -8994,6 +9021,7 @@ enum InFeaturesOnAllComputersVariant : ubyte {
   Leaves,
   Refresh,
   Unfold,
+  Update,
 }
 
 enum InComputersAtVariant : ubyte {
@@ -9001,6 +9029,14 @@ enum InComputersAtVariant : ubyte {
   Computer,
   Parts,
   Updates,
+}
+
+enum InComputersOnUpdateVariant : ubyte {
+  Opens,
+  Ticks,
+  Presses,
+  Cancels,
+  GoesOn,
 }
 
 enum AnswerVariant : ubyte {
@@ -13987,6 +14023,7 @@ table InChatAdmission {
   help: InSentencesSentence;
   opens: InChatAdmissionPage;
   temporary: bool;
+  offers_models: bool;
 }
 
 table InChatAdmissionPage {
@@ -18473,6 +18510,7 @@ table Fonso {
   project_id: string;
   leads: bool;
   row: FleetRow;
+  import_it: ImportIs (required);
   pause: PauseWords;
   next_model: NextModel;
 }
@@ -18661,6 +18699,8 @@ table Held {
   text: string (required);
   card_id: string;
   admission_reason: string;
+  unusable_model: UnusableModel;
+  import_it: ImportedRow;
 }
 
 table HeldState {
@@ -18668,11 +18708,25 @@ table HeldState {
   word: string;
 }
 
+table UnusableModel {
+  id: string;
+}
+
+table ImportedRow {
+  import_id: string (required);
+  row_id: string (required);
+}
+
 table LastTurnFailed {
   at_ms: long;
   in_a_row: ulong;
   code: string;
   message: string;
+}
+
+table ImportIs {
+  variant: ImportIsVariant;
+  imported_row: ImportedRow;
 }
 
 table NextModel {
@@ -19088,6 +19142,7 @@ table InMakeupRow {
   remark: InMakeupRemark;
   silent_source: InMakeupSilentSource;
   tool_row: InMakeupToolRow;
+  always_on_row: InMakeupAlwaysOnRow;
   running_flow: InMakeupRunningFlow;
   flow_row: InMakeupFlowRow;
   skill_row: InMakeupSkillRow;
@@ -19133,6 +19188,12 @@ table InMakeupToolRow {
 table InMakeupState {
   variant: InMakeupStateVariant;
   word: string;
+}
+
+table InMakeupAlwaysOnRow {
+  name: string (required);
+  summary: string;
+  missing: [string];
 }
 
 table InMakeupRunningFlow {
@@ -19899,6 +19960,7 @@ table InFeaturesPanelPage {
   its: InPanelPage;
   its_same: bool;
   trouble: InCausesTrouble;
+  refused: InCausesTrouble;
 }
 
 table InPanelPage {
@@ -20273,11 +20335,18 @@ table InCatalogGitHub {
 table InCatalogBlocker {
   what: InCatalogTrouble (required);
   module: InCatalogModule;
+  package_it: InCatalogWhichPackage;
 }
 
 table InCatalogTrouble {
   variant: InCatalogTroubleVariant;
   word: string;
+}
+
+table InCatalogWhichPackage {
+  name: string (required);
+  title: InCatalogTitle (required);
+  version: string;
 }
 
 table InCatalogUpdateCheck {
@@ -20925,7 +20994,7 @@ table InPackagewordsComputerSays {
   review: InSentencesSentence;
   chosen: InSentencesSentence;
   versions: [InPackagewordsVersionSays];
-  check: [PairOfInSentencesSentenceAndMaybeNamed1635];
+  check: [PairOfInSentencesSentenceAndMaybeNamed1638];
 }
 
 table InPackagewordsVersionSays {
@@ -20936,7 +21005,7 @@ table InPackagewordsVersionSays {
   state: InSentencesSentence (required);
   update: [InSentencesSentence];
   came_by_itself: InSentencesSentence;
-  needed: PairOfInSentencesSentenceAndListNamed1635InOrder;
+  needed: PairOfInSentencesSentenceAndListNamed1638InOrder;
   memory: [InPackagewordsLine];
   github: [InPackagewordsFact];
   users: InPackagewordsUsersSays;
@@ -21085,7 +21154,7 @@ table InPackagewordsPluginSays {
   no_service: InSentencesSentence;
   sign_ins: InPackagewordsFact;
   scopes: InPackagewordsScopesSays;
-  changes: PairOfInSentencesSentenceAndListNamed1951InOrder;
+  changes: PairOfInSentencesSentenceAndListNamed1956InOrder;
   keeps_access: InSentencesSentence;
 }
 
@@ -21112,7 +21181,7 @@ table InPackagewordsScopeSays {
 table InPackagewordsNotesSays {
   title: InSentencesSentence (required);
   by: InSentencesSentence (required);
-  versions: [PairOfInPackagewordsLineAndListNamed1636InOrder];
+  versions: [PairOfInPackagewordsLineAndListNamed1639InOrder];
   missing: InSentencesSentence;
 }
 
@@ -22568,6 +22637,9 @@ table InComputersUpdatesPage {
   title: InSentencesSentence (required);
   your_computers: InSentencesSentence (required);
   computers: [InComputersUpdatesOf];
+  for_all: InComputersUpdatesAll (required);
+  not_stored: InComputersNotStored = null;
+  sheet: InComputersUpdateSheet;
   whats_new: InSentencesSentence (required);
   new_it: [InComputersNewPart];
 }
@@ -22576,8 +22648,40 @@ table InComputersUpdatesOf {
   computer: string (required);
   end: InSentencesSentence;
   below: InSentencesSentence;
+  refusal: InSentencesSentence;
   served: InComputersServed;
   is_away: bool;
+  needs_attention: bool;
+  is_asked: bool;
+}
+
+table InComputersUpdatesAll {
+  variant: InComputersUpdatesAllVariant;
+  button: InSentencesSentence;
+  may_close: InSentencesSentence;
+  question: InSentencesSentence;
+  about: string;
+  then: string;
+  stamp: ulong;
+}
+
+table InComputersUpdateSheet {
+  id: ulong;
+  stamp: ulong;
+  title: InSentencesSentence (required);
+  what_happens: InSentencesSentence (required);
+  computers: [InComputersTickRow];
+  button: InSentencesSentence;
+  is_checking: bool;
+  couldnt_sign: bool;
+}
+
+table InComputersTickRow {
+  computer: string (required);
+  can_be_ticked: bool;
+  is_ticked: bool;
+  words: InSentencesSentence (required);
+  served: InComputersServed;
 }
 
 table InComputersNewPart {
@@ -23916,11 +24020,23 @@ table InFeaturesOnAllComputers {
   at: InComputersAt;
   part: string;
   is_open: bool;
+  on_update: InComputersOnUpdate;
 }
 
 table InComputersAt {
   variant: InComputersAtVariant;
   computer: string;
+}
+
+table InComputersOnUpdate {
+  variant: InComputersOnUpdateVariant;
+  sheet: ulong;
+  computer: string;
+  is_ticked: bool;
+  stamp: ulong;
+  number: ulong;
+  about: string;
+  then: string;
 }
 
 table Answer {
@@ -24126,7 +24242,7 @@ table PairOfInPackagewordsLineAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInPackagewordsLineAndListNamed1636InOrder {
+table PairOfInPackagewordsLineAndListNamed1639InOrder {
   first: InPackagewordsLine (required);
   second: [InInstallProse];
 }
@@ -24141,12 +24257,12 @@ table PairOfInSentencesSentenceAndListNamed14InOrder {
   second: [InSentencesSentence];
 }
 
-table PairOfInSentencesSentenceAndListNamed1635InOrder {
+table PairOfInSentencesSentenceAndListNamed1638InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsLine];
 }
 
-table PairOfInSentencesSentenceAndListNamed1951InOrder {
+table PairOfInSentencesSentenceAndListNamed1956InOrder {
   first: InSentencesSentence (required);
   second: [InPackagewordsChangeSays];
 }
@@ -24156,7 +24272,7 @@ table PairOfInSentencesSentenceAndMaybeNamed14 {
   second: InSentencesSentence;
 }
 
-table PairOfInSentencesSentenceAndMaybeNamed1635 {
+table PairOfInSentencesSentenceAndMaybeNamed1638 {
   first: InSentencesSentence (required);
   second: InPackagewordsLine;
 }

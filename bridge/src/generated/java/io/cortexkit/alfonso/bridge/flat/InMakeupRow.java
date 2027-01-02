@@ -38,24 +38,26 @@ public final class InMakeupRow extends Table {
   public io.cortexkit.alfonso.bridge.flat.InMakeupSilentSource silentSource(io.cortexkit.alfonso.bridge.flat.InMakeupSilentSource obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InMakeupToolRow toolRow() { return toolRow(new io.cortexkit.alfonso.bridge.flat.InMakeupToolRow()); }
   public io.cortexkit.alfonso.bridge.flat.InMakeupToolRow toolRow(io.cortexkit.alfonso.bridge.flat.InMakeupToolRow obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InMakeupAlwaysOnRow alwaysOnRow() { return alwaysOnRow(new io.cortexkit.alfonso.bridge.flat.InMakeupAlwaysOnRow()); }
+  public io.cortexkit.alfonso.bridge.flat.InMakeupAlwaysOnRow alwaysOnRow(io.cortexkit.alfonso.bridge.flat.InMakeupAlwaysOnRow obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InMakeupRunningFlow runningFlow() { return runningFlow(new io.cortexkit.alfonso.bridge.flat.InMakeupRunningFlow()); }
-  public io.cortexkit.alfonso.bridge.flat.InMakeupRunningFlow runningFlow(io.cortexkit.alfonso.bridge.flat.InMakeupRunningFlow obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InMakeupRunningFlow runningFlow(io.cortexkit.alfonso.bridge.flat.InMakeupRunningFlow obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InMakeupFlowRow flowRow() { return flowRow(new io.cortexkit.alfonso.bridge.flat.InMakeupFlowRow()); }
-  public io.cortexkit.alfonso.bridge.flat.InMakeupFlowRow flowRow(io.cortexkit.alfonso.bridge.flat.InMakeupFlowRow obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InMakeupFlowRow flowRow(io.cortexkit.alfonso.bridge.flat.InMakeupFlowRow obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InMakeupSkillRow skillRow() { return skillRow(new io.cortexkit.alfonso.bridge.flat.InMakeupSkillRow()); }
-  public io.cortexkit.alfonso.bridge.flat.InMakeupSkillRow skillRow(io.cortexkit.alfonso.bridge.flat.InMakeupSkillRow obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InMakeupSkillRow skillRow(io.cortexkit.alfonso.bridge.flat.InMakeupSkillRow obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InMakeupRole role() { return role(new io.cortexkit.alfonso.bridge.flat.InMakeupRole()); }
-  public io.cortexkit.alfonso.bridge.flat.InMakeupRole role(io.cortexkit.alfonso.bridge.flat.InMakeupRole obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InMakeupRole role(io.cortexkit.alfonso.bridge.flat.InMakeupRole obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InMakeupPluginRow pluginRow() { return pluginRow(new io.cortexkit.alfonso.bridge.flat.InMakeupPluginRow()); }
-  public io.cortexkit.alfonso.bridge.flat.InMakeupPluginRow pluginRow(io.cortexkit.alfonso.bridge.flat.InMakeupPluginRow obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InMakeupPluginRow pluginRow(io.cortexkit.alfonso.bridge.flat.InMakeupPluginRow obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InMakeupAbilityRow abilityRow() { return abilityRow(new io.cortexkit.alfonso.bridge.flat.InMakeupAbilityRow()); }
-  public io.cortexkit.alfonso.bridge.flat.InMakeupAbilityRow abilityRow(io.cortexkit.alfonso.bridge.flat.InMakeupAbilityRow obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InMakeupAbilityRow abilityRow(io.cortexkit.alfonso.bridge.flat.InMakeupAbilityRow obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InMakeupSectionRow sectionRow() { return sectionRow(new io.cortexkit.alfonso.bridge.flat.InMakeupSectionRow()); }
-  public io.cortexkit.alfonso.bridge.flat.InMakeupSectionRow sectionRow(io.cortexkit.alfonso.bridge.flat.InMakeupSectionRow obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InMakeupSectionRow sectionRow(io.cortexkit.alfonso.bridge.flat.InMakeupSectionRow obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InMakeupChoiceRow choiceRow() { return choiceRow(new io.cortexkit.alfonso.bridge.flat.InMakeupChoiceRow()); }
-  public io.cortexkit.alfonso.bridge.flat.InMakeupChoiceRow choiceRow(io.cortexkit.alfonso.bridge.flat.InMakeupChoiceRow obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InMakeupChoiceRow choiceRow(io.cortexkit.alfonso.bridge.flat.InMakeupChoiceRow obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InMakeupMemory memory() { return memory(new io.cortexkit.alfonso.bridge.flat.InMakeupMemory()); }
-  public io.cortexkit.alfonso.bridge.flat.InMakeupMemory memory(io.cortexkit.alfonso.bridge.flat.InMakeupMemory obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InMakeupMemory memory(io.cortexkit.alfonso.bridge.flat.InMakeupMemory obj) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInMakeupRow(FlatBufferBuilder builder,
       int variant,
@@ -64,6 +66,7 @@ public final class InMakeupRow extends Table {
       int remarkOffset,
       int silentSourceOffset,
       int toolRowOffset,
+      int alwaysOnRowOffset,
       int runningFlowOffset,
       int flowRowOffset,
       int skillRowOffset,
@@ -73,7 +76,7 @@ public final class InMakeupRow extends Table {
       int sectionRowOffset,
       int choiceRowOffset,
       int memoryOffset) {
-    builder.startTable(15);
+    builder.startTable(16);
     InMakeupRow.addOn(builder, on);
     InMakeupRow.addCount(builder, count);
     InMakeupRow.addMemory(builder, memoryOffset);
@@ -85,6 +88,7 @@ public final class InMakeupRow extends Table {
     InMakeupRow.addSkillRow(builder, skillRowOffset);
     InMakeupRow.addFlowRow(builder, flowRowOffset);
     InMakeupRow.addRunningFlow(builder, runningFlowOffset);
+    InMakeupRow.addAlwaysOnRow(builder, alwaysOnRowOffset);
     InMakeupRow.addToolRow(builder, toolRowOffset);
     InMakeupRow.addSilentSource(builder, silentSourceOffset);
     InMakeupRow.addRemark(builder, remarkOffset);
@@ -92,22 +96,23 @@ public final class InMakeupRow extends Table {
     return InMakeupRow.endInMakeupRow(builder);
   }
 
-  public static void startInMakeupRow(FlatBufferBuilder builder) { builder.startTable(15); }
+  public static void startInMakeupRow(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addCount(FlatBufferBuilder builder, long count) { builder.addLong(1, count, 0L); }
   public static void addOn(FlatBufferBuilder builder, long on) { builder.addLong(2, on, 0L); }
   public static void addRemark(FlatBufferBuilder builder, int remarkOffset) { builder.addOffset(3, remarkOffset, 0); }
   public static void addSilentSource(FlatBufferBuilder builder, int silentSourceOffset) { builder.addOffset(4, silentSourceOffset, 0); }
   public static void addToolRow(FlatBufferBuilder builder, int toolRowOffset) { builder.addOffset(5, toolRowOffset, 0); }
-  public static void addRunningFlow(FlatBufferBuilder builder, int runningFlowOffset) { builder.addOffset(6, runningFlowOffset, 0); }
-  public static void addFlowRow(FlatBufferBuilder builder, int flowRowOffset) { builder.addOffset(7, flowRowOffset, 0); }
-  public static void addSkillRow(FlatBufferBuilder builder, int skillRowOffset) { builder.addOffset(8, skillRowOffset, 0); }
-  public static void addRole(FlatBufferBuilder builder, int roleOffset) { builder.addOffset(9, roleOffset, 0); }
-  public static void addPluginRow(FlatBufferBuilder builder, int pluginRowOffset) { builder.addOffset(10, pluginRowOffset, 0); }
-  public static void addAbilityRow(FlatBufferBuilder builder, int abilityRowOffset) { builder.addOffset(11, abilityRowOffset, 0); }
-  public static void addSectionRow(FlatBufferBuilder builder, int sectionRowOffset) { builder.addOffset(12, sectionRowOffset, 0); }
-  public static void addChoiceRow(FlatBufferBuilder builder, int choiceRowOffset) { builder.addOffset(13, choiceRowOffset, 0); }
-  public static void addMemory(FlatBufferBuilder builder, int memoryOffset) { builder.addOffset(14, memoryOffset, 0); }
+  public static void addAlwaysOnRow(FlatBufferBuilder builder, int alwaysOnRowOffset) { builder.addOffset(6, alwaysOnRowOffset, 0); }
+  public static void addRunningFlow(FlatBufferBuilder builder, int runningFlowOffset) { builder.addOffset(7, runningFlowOffset, 0); }
+  public static void addFlowRow(FlatBufferBuilder builder, int flowRowOffset) { builder.addOffset(8, flowRowOffset, 0); }
+  public static void addSkillRow(FlatBufferBuilder builder, int skillRowOffset) { builder.addOffset(9, skillRowOffset, 0); }
+  public static void addRole(FlatBufferBuilder builder, int roleOffset) { builder.addOffset(10, roleOffset, 0); }
+  public static void addPluginRow(FlatBufferBuilder builder, int pluginRowOffset) { builder.addOffset(11, pluginRowOffset, 0); }
+  public static void addAbilityRow(FlatBufferBuilder builder, int abilityRowOffset) { builder.addOffset(12, abilityRowOffset, 0); }
+  public static void addSectionRow(FlatBufferBuilder builder, int sectionRowOffset) { builder.addOffset(13, sectionRowOffset, 0); }
+  public static void addChoiceRow(FlatBufferBuilder builder, int choiceRowOffset) { builder.addOffset(14, choiceRowOffset, 0); }
+  public static void addMemory(FlatBufferBuilder builder, int memoryOffset) { builder.addOffset(15, memoryOffset, 0); }
   public static int endInMakeupRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

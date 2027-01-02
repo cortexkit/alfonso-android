@@ -1,0 +1,18 @@
+sheet “Update all computers?”  0,347 360x473
+heading “Update all computers?”  22,373 191.7x25
+    22,373 191.7x25 Update all computers?
+text “Fonsos on each computer stop for about a minute, then go on by themselves. The computers go one after the other.”  22,405 316x66
+    22,405 316x66 in 3 lines Fonsos on each computer stop for about a minute, then go on by themselves. The computers go one after the other.
+text “Birch, 2 updates”, on  16,487 328x50
+    64,501.7 38x21 Birch
+    266,502.7 62x19 2 updates
+text “Oak server, 4 updates”, on  16,537 328x50
+    64,551.7 78.3x21 Oak server
+    266,552.7 62x19 4 updates
+box “Willow, Off now. Update it when it’s on.”, off, can't be pressed  16,587 328x63
+    64,599 47.7x21 Willow
+    64,620 179x18 Off now. Update it when it’s on.
+button “Update 2 computers”, can't be pressed, under way  16,662 328x52
+    121,677.7 146.3x21 Update 2 computers
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

@@ -31,19 +31,24 @@ public final class InCatalogBlocker extends Table {
   public io.cortexkit.alfonso.bridge.flat.InCatalogTrouble what(io.cortexkit.alfonso.bridge.flat.InCatalogTrouble obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InCatalogModule module() { return module(new io.cortexkit.alfonso.bridge.flat.InCatalogModule()); }
   public io.cortexkit.alfonso.bridge.flat.InCatalogModule module(io.cortexkit.alfonso.bridge.flat.InCatalogModule obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InCatalogWhichPackage packageIt() { return packageIt(new io.cortexkit.alfonso.bridge.flat.InCatalogWhichPackage()); }
+  public io.cortexkit.alfonso.bridge.flat.InCatalogWhichPackage packageIt(io.cortexkit.alfonso.bridge.flat.InCatalogWhichPackage obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInCatalogBlocker(FlatBufferBuilder builder,
       int whatOffset,
-      int moduleOffset) {
-    builder.startTable(2);
+      int moduleOffset,
+      int packageItOffset) {
+    builder.startTable(3);
+    InCatalogBlocker.addPackageIt(builder, packageItOffset);
     InCatalogBlocker.addModule(builder, moduleOffset);
     InCatalogBlocker.addWhat(builder, whatOffset);
     return InCatalogBlocker.endInCatalogBlocker(builder);
   }
 
-  public static void startInCatalogBlocker(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInCatalogBlocker(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addWhat(FlatBufferBuilder builder, int whatOffset) { builder.addOffset(0, whatOffset, 0); }
   public static void addModule(FlatBufferBuilder builder, int moduleOffset) { builder.addOffset(1, moduleOffset, 0); }
+  public static void addPackageIt(FlatBufferBuilder builder, int packageItOffset) { builder.addOffset(2, packageItOffset, 0); }
   public static int endInCatalogBlocker(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // what

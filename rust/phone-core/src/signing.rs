@@ -24,6 +24,7 @@
 //! to everything else.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use phone_approval::phone_signed::{Pairing, PublicKey, Session};
 use phone_approval::{NotHere, Signer, SigningHere};
@@ -201,6 +202,8 @@ impl Part {
 struct Facts {
     session: Session,
     pairing: Pairing,
+    /// The same as in the session, where nobody can read it.
+    pairing_id: Arc<str>,
 }
 
 #[derive(Debug)]
@@ -813,6 +816,12 @@ impl Signers {
         })
     }
 
+    /// How a computer calls its pairing with this phone. Only as long as it knows the phone's key in this session.
+    pub fn pairing_id(&self, number: Number) -> Option<Arc<str>> {
+        let facts = self.sessions.get(&number)?.at_the_computer().ok()?;
+        Some(facts.pairing_id.clone())
+    }
+
     // The clocks
 
     /// A computer has said its time. `asked` is when it was asked for that, if it was.
@@ -857,6 +866,7 @@ fn facts_of(said: &ConsentKey, computer: &ComputerKey, own: Option<&str>) -> Opt
     Some(Facts {
         session: Session::new(&said.computer, pairing.clone(), &said.pairing_id)?,
         pairing,
+        pairing_id: said.pairing_id.as_str().into(),
     })
 }
 

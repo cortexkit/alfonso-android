@@ -184,7 +184,7 @@ class CreaturePanelTest : ScreenTest() {
     private val bar = Bar(Tokens(124_000, false), 200_000, Share(0.62, false), false, now, stretches)
     private val all = CreaturePage(isOpen = true, page(its), PlanRow.Waits, PanelFills.Bar(bar))
 
-    private fun page(its: Page) = PanelPage(FonsoId("juniper"), "Juniper", Face("juniper.png", Rgb(0x6a9a5b)), home, its, trouble = null)
+    private fun page(its: Page) = PanelPage(FonsoId("juniper"), "Juniper", Face("juniper.png", Rgb(0x6a9a5b)), home, its, trouble = null, refused = null)
     private fun with(its: Page) = all.copy(model = page(its), plan = null)
     private fun listed(what: ListIs, some: List<Row> = emptyList()) = with(its.copy(list = io.cortexkit.alfonso.bridge.panel.List(isOpen = true, what, some)))
 
@@ -244,6 +244,28 @@ class CreaturePanelTest : ScreenTest() {
         val needs = ProgramLine(io.cortexkit.alfonso.bridge.ComputerKey("studio"), Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null, null)
         looks("models-program", Display.all) { Shows(listed(ListIs.NothingToChoose(Empty(ModelsWhy.Program(needs), "OpenCode 2")))) }
         looks("models-nothing-found", before = { onNode(hasSetTextAction() and hasText("Search models")).performTextReplacement("opuss") }) { Shows(listed(ListIs.NothingFound("opuss"))) }
+    }
+
+    private fun words(says: String) = Trouble(
+        says = Sentence(Language.English, listOf(Piece.Words(says))), short = null, help = null, doubt = null, reason = null, command = null, link = null, quotes = emptyList(),
+        step = null, canTryAgain = false, code = null, details = null, computer = null,
+    )
+
+    /** It opens from the card in the empty chat. A choice there has no word for the speed, so the core gives the rows none. */
+    @Test
+    fun `the models for an imported chat that didn't start`() {
+        val old = row("openai", "GPT-5.4 mini", listOf("low", "medium", "high"), "medium")
+        looks("import-models", Display.all) { Shows(listed(ListIs.Here, listOf(old) + rows.drop(1).map { it.copy(speeds = emptyList()) })) }
+        val mini = Shown("openai", "gpt-5-4-mini", "GPT-5.4 mini", "medium", null)
+        // While it's on its way, a tap on the model leads nowhere.
+        val heard = ArrayList<OnCreature>()
+        screen({ Shows(with(its.copy(line = Line.Fixed(mini), below = Below.Changing))) { heard += it } }) {
+            onNodeWithText("GPT-5.4 mini", substring = true).performTouchInput { click() }
+            waitForIdle()
+            assertEquals(emptyList<OnCreature>(), heard)
+        }
+        val refused = with(its.copy(line = Line.Chosen(mini), below = Below.NotChanged(NotChanged.Refused)))
+        looks("import-refused", listOf(Display.Light, Display.Large)) { Shows(refused.copy(model = checkNotNull(refused.model).copy(refused = words("An import is already running.")))) }
     }
 
     @Test

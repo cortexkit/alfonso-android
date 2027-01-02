@@ -3,8 +3,9 @@
 use std::sync::Arc;
 
 use phone_panel::{
-    AskId, Below, ChangeId, Choice, ComputerKey, Empty, End, Event, FonsoId, Line, Listed, Millis,
-    Models, ModelsWhy, NotChanged, Offered, OnPanel, Order, Page, Panel, Stands,
+    AskId, Below, ChangeId, Choice, ComputerKey, Empty, End, Event, FonsoId, ImportIs, ImportedRow,
+    Line, Listed, Millis, Models, ModelsWhy, NotChanged, Offered, OnPanel, Order, Page, Panel,
+    Stands,
 };
 use serde_json::{Value, json};
 
@@ -59,6 +60,7 @@ pub fn there(session: u64) -> Stands {
         details: Offered::Yes,
         models: Offered::Yes,
         costs: Offered::No,
+        retry: Offered::Yes,
     }
 }
 
@@ -182,6 +184,52 @@ impl Phone {
         self.hears(Event::Models(id, Some(Models { models, empty })));
     }
 
+    /// Its chat was imported and has stopped, and the list is open. The row says it, as the details do.
+    pub fn with_a_stopped_import(import: &ImportedRow) -> Self {
+        let mut phone = Self::new();
+        phone.opens(MOSS, 1);
+        let stopped = ImportIs::Stopped(import.clone());
+        phone.says_import(&stopped);
+        phone.says_details_of_import(&choice("sol", Some("low"), None), &stopped);
+        phone.says_models(Some(models()));
+        phone.hears(Event::Does(OnPanel::OpensList));
+        phone
+    }
+
+    /// The row of Moss says this about its import.
+    pub fn says_import(&mut self, import: &ImportIs) {
+        self.hears(Event::Import(MOSS.into(), import.clone()));
+    }
+
+    pub fn says_details_of_import(&mut self, model: &Choice, import: &ImportIs) {
+        let mut body: Value = serde_json::from_slice(&details(model)).unwrap();
+        body["result"]["status"] = status(import);
+        self.read(Some(body.to_string().into()));
+    }
+
+    /// Every try to start the imported chat again that has gone out, with its model.
+    pub fn retries(&self) -> Vec<(ImportedRow, Choice)> {
+        let retries = self.orders.iter().filter_map(|order| match order {
+            Order::Retry { import, choice, .. } => Some((import.clone(), choice.clone())),
+            _ => None,
+        });
+        retries.collect()
+    }
+
+    /// Ends the one that went out last. It stays among [`retries`](Self::retries), so that a second one is seen.
+    pub fn ends_the_retry(&mut self, end: End) {
+        let mut ids = self.orders.iter().filter_map(|order| match order {
+            Order::Retry { id, .. } => Some(*id),
+            _ => None,
+        });
+        let id = ids.next_back().expect("a try is out");
+        self.hears(Event::Ended(id, end));
+    }
+
+    pub fn is_under_way(&self) -> bool {
+        self.panel.under_way().any(|fonso| fonso.as_str() == MOSS)
+    }
+
     /// The change that is out. Nobody has ended it yet.
     pub fn change(&self) -> Option<(ChangeId, Choice)> {
         let mut out = self.orders.iter().filter_map(|order| match order {
@@ -208,6 +256,22 @@ impl Phone {
 
 fn is_reading(order: &Order, id: AskId) -> bool {
     matches!(order, Order::ReadDetails { id: its, .. } | Order::ReadModels { id: its, .. } | Order::ReadCosts { id: its, .. } if *its == id)
+}
+
+/// What a computer says beside a Fonso whose import this is.
+pub fn status(import: &ImportIs) -> Value {
+    match import {
+        ImportIs::NotSaid | ImportIs::No => Value::Null,
+        ImportIs::Stopped(its) => json!({
+            "state": "failed", "code": "invalid_params", "retrying": false, "text": "It can't use the model here.",
+            "causes": [{"code": "import_model_not_usable", "group": "limit", "values": {"model": {"id": "sol"}}}],
+            "import": {"importId": its.import_id, "rowId": its.row_id},
+        }),
+        ImportIs::Starting => json!({
+            "state": "waiting", "code": "import_starting", "text": "It is being started again.",
+            "import": {"importId": "import-1", "rowId": "row-1"},
+        }),
+    }
 }
 
 pub fn done(changed: bool) -> End {

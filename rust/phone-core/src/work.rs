@@ -548,6 +548,7 @@ impl Work {
             chatting.use_outbox_words(self.outbox_words.clone(), now);
             chatting.names_the_sign_in(self.features.facts(), now);
         }
+        self.looks_at_the_panel();
         if let Some(doing) = &mut self.doing
             && doing.asks_for_spending_names(self.features.facts())
         {

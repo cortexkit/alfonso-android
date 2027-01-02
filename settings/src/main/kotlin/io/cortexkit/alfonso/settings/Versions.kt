@@ -47,6 +47,7 @@ import io.cortexkit.alfonso.ui.spokenIn
 import io.cortexkit.alfonso.ui.things.named
 import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.ui.timed
+import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.PhoneWords
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.applicationSentence
@@ -144,22 +145,24 @@ private fun OnePart(part: PartLine) {
 
 /** What a computer has written, in English: on a line of its own and between quotation marks, so that nobody takes it for the app's own words. */
 @Composable
-private fun Served.asMarked() = Marked(say(quotedAlone(text)).spokenIn("en"), Tone.Soft)
+internal fun Served.asMarked() = Marked(say(quotedAlone(text)).spokenIn("en"), Tone.Soft)
 
 /**
- * The updates of all computers: how many each one has, and what they bring, once for all.
+ * The updates of all computers: how many each one has, and what they bring, once for all. All of them can be updated here with one press, and then the page shows
+ * how far each one is.
  *
  * @param page null while the core has said nothing.
  * @param computers for how long one that isn't there has been away.
  * @param isInFront no other page lies over this one.
+ * @param means how this phone checks the person before it signs. Null as long as nobody knows it.
  */
 @Composable
-fun UpdatesScreen(page: UpdatesPage?, computers: List<PairedRow>, pulls: Pulls, isInFront: Boolean, does: (OnAllComputers) -> Unit, back: () -> Unit) {
+fun UpdatesScreen(page: UpdatesPage?, computers: List<PairedRow>, pulls: Pulls, isInFront: Boolean, means: Means?, does: (OnAllComputers) -> Unit, back: () -> Unit) {
     val state = rememberPage()
     val (its, steadyPulls) = steady(state, page to pulls, isInFront)
     val rows = its?.computers.orEmpty().mapNotNull { one -> computers.find { it.key == one.computer }?.let { one to it } }
     val pieces = remember(its?.new) { its?.new.orEmpty().flatMap(::piecesOf) }
-    KeepsTheOpenedRow(state, pieces, above = rows.size + 2)
+    KeepsTheOpenedRow(state, pieces, above = rows.size + 2 + (its?.belowTheComputers ?: 0))
     Page(
         its?.let { say(it.title) }, back, say(R.string.page_back), state = state, hasCome = its != null, tellsTouch = true,
         pull = pullOf(steadyPulls, pulls, does),
@@ -167,6 +170,7 @@ fun UpdatesScreen(page: UpdatesPage?, computers: List<PairedRow>, pulls: Pulls, 
         if (its == null) return@Page
         section(say(its.yourComputers.applicationSentence()))
         rowsCard(rows, { (one, _) -> "computer ${one.computer.text}" }) { (one, row) -> OneOfYours(one, row) }
+        updatesAll(its) { does(OnAllComputers.Update(it)) }
         if (pieces.isEmpty()) return@Page
         section(say(its.whatsNew.applicationSentence()))
         rowsCard(pieces, { it.key }, hasLine = { it is OfNew.Head }) { piece ->
@@ -178,14 +182,19 @@ fun UpdatesScreen(page: UpdatesPage?, computers: List<PairedRow>, pulls: Pulls, 
             }
         }
     }
+    // Not the steady one: it guards against a moved row by itself, and nothing old may stand in it while the person decides.
+    page?.sheet?.let { UpdateAllSheet(it, computers, means) { what -> does(OnAllComputers.Update(what)) } }
 }
 
 @Composable
 private fun OneOfYours(one: UpdatesOf, row: PairedRow) {
-    val below = one.below
+    val below = one.below?.let { say(it) }
+    val quiet = if (below != null) below.takeIf { !one.needsAttention } else if (one.isAway) timed { now -> PhoneWords.computer(row, now) } else null
+    val tone = if (one.needsAttention) Tone.Amber else Tone.Soft
+    val end = if (one.isAsked) End.Value(say(R.string.standing_not_read)) else one.end?.let { End.Value(say(it), tone) }
     Row(
-        say(row.named().name), if (below != null) say(below) else if (one.isAway) timed { now -> PhoneWords.computer(row, now) } else null,
-        Start.ADot(row.reach.stands()), one.end?.let { End.Value(say(it)) }, more = listOfNotNull(one.served?.asMarked()),
+        say(row.named().name), quiet, Start.ADot(row.reach.stands()), end,
+        note = below.takeIf { one.needsAttention }, more = listOfNotNull(one.refusal?.let { Marked(say(it), Tone.Amber) }, one.served?.asMarked()),
     )
 }
 

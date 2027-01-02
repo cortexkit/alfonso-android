@@ -500,7 +500,11 @@ fn reasons_of_two_computers() {
 fn a_vault_that_is_not_offered() {
     let pairing = Pairing::new(PAIRING).unwrap();
     let session = Session::new(&name(HOME), pairing.clone(), "pairing:1").unwrap();
-    let facts = Facts { session, pairing };
+    let facts = Facts {
+        session,
+        pairing,
+        pairing_id: "pairing:1".into(),
+    };
     let phone = PAIRING.to_owned();
     assert_eq!(
         not_offered(true, Some(&facts)),

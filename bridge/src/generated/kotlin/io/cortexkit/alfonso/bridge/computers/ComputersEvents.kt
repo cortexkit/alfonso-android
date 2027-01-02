@@ -17,3 +17,46 @@ sealed interface At {
     /** The page with the updates. */
     data object Updates : At
 }
+
+/** What the person does where several computers are updated. */
+sealed interface OnUpdate {
+    /** They have pressed the button that opens the sheet. */
+    data object Opens : OnUpdate
+
+    /** They want this computer among those that are updated, or not any more. */
+    data class Ticks(
+        /** Which [sheet][UpdateSheet.id] they saw. */
+        val sheet: Long,
+        /** The computer. */
+        val computer: ComputerKey,
+        /** What they want. */
+        val isTicked: Boolean,
+    ) : OnUpdate
+
+    /** They have pressed the button of the sheet. */
+    data class Presses(
+        /** Which sheet they saw. */
+        val sheet: Long,
+        /**
+         * [What stood in it][UpdateSheet.stamp] when the finger came down. **With any other number than the newest one
+         * nothing is signed.**
+         */
+        val stamp: Long,
+    ) : OnUpdate
+
+    /** They have closed the sheet. */
+    data class Cancels(val number: Long) : OnUpdate
+
+    /** "Update Birch all the same", with both computers that stood in the question and its number. */
+    data class GoesOn(
+        /** The one in the way. */
+        val about: ComputerKey,
+        /** The one that begins then. */
+        val then: ComputerKey,
+        /**
+         * [Which question][UpdatesAll.AsksToGoOn.stamp] they saw. **An older one changes nothing:** a computer that was
+         * away then can be back and broken by now, and nobody has asked about that.
+         */
+        val stamp: Long,
+    ) : OnUpdate
+}

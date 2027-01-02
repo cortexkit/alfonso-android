@@ -12,10 +12,12 @@ public final class InSetupWhyNotVariant {
   public static final int HistoryCannotLeave = 4;
   public static final int HistoryCannotArrive = 5;
   public static final int HistoryUnreadable = 6;
-  public static final int MemoryCannotFollow = 7;
-  public static final int Other = 8;
+  public static final int HistoryNeedsSummary = 7;
+  public static final int HistoryDamaged = 8;
+  public static final int MemoryCannotFollow = 9;
+  public static final int Other = 10;
 
-  public static final String[] names = { "RunsOnIt", "NotSupported", "NotReady", "FonsoMoves", "HistoryCannotLeave", "HistoryCannotArrive", "HistoryUnreadable", "MemoryCannotFollow", "Other", };
+  public static final String[] names = { "RunsOnIt", "NotSupported", "NotReady", "FonsoMoves", "HistoryCannotLeave", "HistoryCannotArrive", "HistoryUnreadable", "HistoryNeedsSummary", "HistoryDamaged", "MemoryCannotFollow", "Other", };
 
   public static String name(int e) { return names[e]; }
 }

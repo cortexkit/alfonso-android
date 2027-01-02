@@ -7,8 +7,10 @@ public final class InChatAdmissionVariant {
   private InChatAdmissionVariant() { }
   public static final int Explained = 0;
   public static final int Status = 1;
+  public static final int ImportStopped = 2;
+  public static final int ImportStarting = 3;
 
-  public static final String[] names = { "Explained", "Status", };
+  public static final String[] names = { "Explained", "Status", "ImportStopped", "ImportStarting", };
 
   public static String name(int e) { return names[e]; }
 }

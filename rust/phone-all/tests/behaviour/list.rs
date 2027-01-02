@@ -13,7 +13,10 @@ const ALL_KEEP: usize = 20 * 1_000 * 1_000;
 ///
 /// Most of it is room that hardly anybody ever needs, above all for signed installations that aren't over. A new feature that only wants to
 /// show something sooner gets a few kilobytes.
-const ALL_LASTS: usize = 1_056 * 1_024;
+///
+/// It's the sum of what the features declare, rounded up to the next 16 kilobytes, so each new one shows itself here. The last two that came along
+/// are a Fonso's Mail with 32 kilobytes, for the addresses of all Fonsos, and the run that updates all computers with 16.
+const ALL_LASTS: usize = 1_072 * 1_024;
 
 /// What a feature keeps, its page and its lanes all stand under its name. So two names that are the same would mix all of it.
 #[test]

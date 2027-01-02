@@ -49,6 +49,7 @@ import io.cortexkit.alfonso.bridge.features.RunPage
 import io.cortexkit.alfonso.bridge.features.ShellsPage
 import io.cortexkit.alfonso.bridge.makeup.AbilityNote
 import io.cortexkit.alfonso.bridge.makeup.AbilityRow
+import io.cortexkit.alfonso.bridge.makeup.AlwaysOnRow
 import io.cortexkit.alfonso.bridge.makeup.Bar
 import io.cortexkit.alfonso.bridge.makeup.CantSave
 import io.cortexkit.alfonso.bridge.makeup.FlowRow
@@ -266,6 +267,8 @@ class BesideTheCoreTest {
         ours(listOf("CortexKit sets these up for Juniper."), words.hints(Group.Available(Starts.Automatic)))
         ours(listOf("Off hides a skill.", "Search lets Juniper find it when needed.", "Pinned also puts a shortcut in the prompt."), words.hints(Group.Skills))
         ours(listOf("Choose which services Juniper can use."), words.hints(Group.Plugins))
+        says("Always on", words.heading(Group.AlwaysOn))
+        ours(listOf("Every Fonso has these. They can’t be switched off."), words.hints(Group.AlwaysOn))
         says("On studio", words.heading(Group.Abilities))
         says("2 of 3 on", words.number(Group.Abilities, MakeupRow.Group(3, 2)))
         says("2 of 3", words.number(Group.Plugins, MakeupRow.Group(3, 2)))
@@ -278,6 +281,12 @@ class BesideTheCoreTest {
         says("No plugin is installed on studio yet. Plugins come from the Catalog.", words.remark(Remark.Nothing, Tab.Plugins))
         part("Tools and flows")
         says("A short note tells Juniper how to call the tools from code.", words.meaning(io.cortexkit.alfonso.bridge.makeup.Way.Pinned))
+        fun missing(vararg tools: String) = words.missing(AlwaysOnRow("Rooms and meetings", null, tools.toList()))
+        assertNull(missing())
+        says("room_wait is missing in this chat for now. If it doesn’t come back by itself, update CortexKit.", missing("room_wait"))
+        says("room_wait and room_send are missing in this chat for now. If they don’t come back by themselves, update CortexKit.", missing("room_wait", "room_send"))
+        says("room, room_wait and room_send are missing in this chat for now. If they don’t come back by themselves, update CortexKit.", missing("room", "room_wait", "room_send"))
+        says("“Don’t trust this” is missing in this chat for now. If it doesn’t come back by itself, update CortexKit.", missing("Don’t trust this"))
         ours(listOf("Comes with “Calendar”"), words.flow(flow(comesWith = "Calendar")))
         ours(listOf("Comes with an ability"), words.flow(flow(comesWith = "@cortexkit/ability-calendar")))
         ours(listOf("Needs Automations, which studio doesn’t run."), words.flow(flow(ItemState.ProviderMissing)))

@@ -179,3 +179,104 @@ fn the_bar_of_the_context_is_read_below_the_uppermost_page_of_the_panel() {
     };
     is_there(&page.shown, "StartsWithNextMessage");
 }
+
+/// The card stands in the chat and the list in the panel. The panel tells the card what the model is called, and that a choice is on its way.
+#[test]
+fn a_choice_in_the_panel_takes_the_link_from_the_card_until_its_end() {
+    use phone_core::phone_chat::{Admission, Aim};
+    use phone_core::{OpenChat, OpenPage};
+    use phone_panel::OnPanel;
+
+    let status = json!({"state": "failed", "code": "invalid_params", "text": "It didn't start.",
+        "causes": [{"code": "import_model_not_usable", "group": "limit", "values": {"model": {"id": "a-head"}}}],
+        "import": {"importId": "import-1", "rowId": "row-1"}});
+    let mut scene = Scene::with_a_fonso();
+    scene.registered = its_pages;
+    let mut truth = Truth::default();
+    truth.paints = true;
+    assert_eq!(truth.hire(0), FONSO);
+    truth.fonsos.get_mut(FONSO).unwrap().status = Some(status.clone());
+    let computers = (0..2).map(|at| Computer::new(at, &truth)).collect();
+    scene.begins(Some((truth, computers)));
+    let offers = [
+        ("prefrontal", DETAILS),
+        ("prefrontal", "import.retry"),
+        ("striatum", "route.head_choices"),
+        ("occipital", "display.model_names"),
+    ];
+    let announced = Announced {
+        offers: Offers::new(offers, true),
+        ..Announced::default()
+    };
+    scene.says(Report::Offers(SessionId(scene.session(0)), announced));
+    let chat = OpenChat {
+        fonso: FONSO.into(),
+        aim: Aim::Usual,
+    };
+    scene.command(Kind::Open(OpenPage::Chat(chat)), None);
+    let card = |scene: &Scene| {
+        let facts = &scene.screens.chat.as_ref().expect("the chat").facts;
+        match facts.admission.as_deref() {
+            Some(Admission::ImportStopped {
+                says,
+                offers_models,
+            }) => (sentences::text(says), *offers_models),
+            other => panic!("the card: {other:?}"),
+        }
+    };
+    let by_id = "The chat’s program can’t use a-head here.".to_owned();
+    assert_eq!(card(&scene), (by_id, true));
+
+    scene.asked();
+    let [.., page] = opens(&mut scene, FONSO);
+    for _ in 0..5 {
+        for order in scene.asked() {
+            let ChatOrder::Call { call, .. } = &order else {
+                panic!("nothing here lives: {order:?}");
+            };
+            let answer = match call.operation {
+                DETAILS => json!({"runnerHeadModel": {"provider": "openai", "model": "a-head"},
+                    "runnerModule": "thalamus-pi", "status": status}),
+                "route.head_choices" => {
+                    json!({"models": [{"provider": "openai", "model": "a-head"}]})
+                }
+                "display.model_names" => json!({"models": {"openai/a-head": {"name": "Head 6"}}}),
+                _ => json!({}),
+            };
+            scene.says(answered(&order, Ok(answer.to_string().into_bytes())));
+        }
+    }
+    let by_name = "The chat’s program can’t use Head 6 here.".to_owned();
+    assert_eq!(card(&scene), (by_name.clone(), true));
+
+    for does in [
+        OnPanel::OpensList,
+        OnPanel::TapsRow {
+            provider: "openai".into(),
+            model: "a-head".into(),
+        },
+    ] {
+        let input = Input::Panel(does).parcel();
+        scene.command(Kind::Feature(OnFeature::Input(page, input)), None);
+    }
+    let out = |scene: &Scene| {
+        let driver = scene.driver();
+        let changes = driver.orders.iter().filter_map(|order| match order {
+            Order::Change { change, call, .. } => Some((*change, call.operation)),
+            _ => None,
+        });
+        changes.collect::<Vec<_>>()
+    };
+    let [(change, "import.retry")] = out(&scene)[..] else {
+        panic!("{:?}", out(&scene));
+    };
+    assert_eq!(card(&scene), (by_name.clone(), false));
+    let refused = Said::Refused {
+        code: "import_running".to_owned(),
+        message: None,
+        detail: None,
+    };
+    scene.says(Report::ChangeEnded(change, ChangeEnd::Ran(refused)));
+    assert_eq!(card(&scene), (by_name, true));
+    assert_eq!(out(&scene).len(), 1, "nothing goes out by itself");
+}

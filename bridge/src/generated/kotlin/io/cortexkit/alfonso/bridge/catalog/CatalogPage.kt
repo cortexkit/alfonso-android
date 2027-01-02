@@ -317,6 +317,21 @@ data class Blocker(
     val what: Trouble,
     /** The service that it's about, if the computer names one. */
     val module: Module?,
+    /**
+     * The package that it's about, if the computer names one. The trouble is of the whole computer, so this can be
+     * another one than that of the page.
+     */
+    val `package`: WhichPackage?,
+)
+
+/** A package that a computer names without its kind. */
+data class WhichPackage(
+    /** Its exact name. */
+    val name: String,
+    /** What the rows call it, or its name if no row has it. */
+    val title: Title,
+    /** Its version. Only there when more than one version of it stands on the page. */
+    val version: String?,
 )
 
 /** One version of a package on one computer. */

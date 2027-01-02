@@ -93,6 +93,10 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     (CALLOSUM, crate::COMPUTER_PAGE_READ, Question),
     (CALLOSUM, "callosum.computer_page_watch", Watch),
     (CALLOSUM, "callosum.computer_read", Question),
+    // The same statement and the same start twice are answered the same way, and nothing happens twice. They're changes all the same.
+    (CALLOSUM, "callosum.computer_update_accept", Change),
+    (CALLOSUM, "callosum.computer_update_start", Change),
+    (CALLOSUM, "callosum.computer_update_withdraw", Change),
     (CALLOSUM, "callosum.consent_key_register", Change),
     (CALLOSUM, "callosum.consent_key_status", Question),
     (CALLOSUM, "callosum.own_declared_operations_read", Question),
@@ -313,6 +317,7 @@ pub const OPERATIONS: &[(&str, &str, Kind)] = &[
     (PREFRONTAL, "fleet.status_watch", Watch),
     (PREFRONTAL, "head_reader.end", Change),
     (PREFRONTAL, "head_reader.grant", Change),
+    (PREFRONTAL, crate::IMPORT_RETRY, Change),
     (PREFRONTAL, "notice.dismiss", Change),
     (PREFRONTAL, "notice.list", Question),
     (PREFRONTAL, "notice.mute", Change),

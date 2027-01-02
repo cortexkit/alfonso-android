@@ -46,6 +46,7 @@ mod web;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 
+use approval_words::CheckWords;
 use phone_approval::{Checked, SignEnd};
 use phone_chat::Life;
 use phone_feature::{
@@ -98,7 +99,8 @@ pub(super) enum Does {
     /// With a number that is never used twice.
     Tap(u64, &'static str, Tap, bool),
     WithdrawTap(u64),
-    Sign(u64, Vec<u8>, Sentence),
+    /// The words take the place of the sentence when there are some.
+    Sign(u64, Vec<u8>, Sentence, Option<Box<CheckWords>>),
     SignByTap(u64, ComputerId, Session, TapGrant),
     /// Whether it's the person, for a feature.
     Check(u64, CheckFor),
@@ -434,6 +436,12 @@ impl Features {
         self.outbox_words.language = language;
         self.outbox_words.is_offline = is_offline;
         self.outbox_words.clone()
+    }
+
+    /// What the panel of models knows about imported chats. It's the same piece as long as nothing in it has changed.
+    pub fn imported_chats(&self) -> Option<&Arc<phone_feature::ImportedChats>> {
+        let mut all = self.all.iter();
+        all.find_map(|feature| feature.its.imported_chats())
     }
 
     /// The page of a feature that lies uppermost.
@@ -992,7 +1000,14 @@ impl Features {
                 sentence,
             } => {
                 if let Some(prompt) = self.prompts_for(at, number, PromptKind::Sign) {
-                    self.does.push(Does::Sign(prompt, bytes, sentence));
+                    self.does.push(Does::Sign(prompt, bytes, sentence, None));
+                }
+            }
+            Order::SignAbout(sign) => {
+                if let Some(prompt) = self.prompts_for(at, sign.number, PromptKind::Sign) {
+                    let (bytes, words) = (sign.bytes, Some(Box::new(sign.words)));
+                    let sentence = Sentence::ItsYou;
+                    self.does.push(Does::Sign(prompt, bytes, sentence, words));
                 }
             }
             Order::SignByTap {

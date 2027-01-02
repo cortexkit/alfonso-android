@@ -124,6 +124,12 @@ data class UpdatesPage(
     val yourComputers: Sentence,
     /** Every paired computer. */
     val computers: List<UpdatesOf>,
+    /** Below them: updating all of them, or how far that is. */
+    val forAll: UpdatesAll,
+    /** This phone couldn't write down what was confirmed or that an update begins. Without that, nothing leaves it. */
+    val notStored: NotStored?,
+    /** Lies over the page while the person decides which computers are updated. */
+    val sheet: UpdateSheet?,
     /** Above what the updates bring. */
     val whatsNew: Sentence,
     /** One row for each part that some computer can update. */
@@ -138,10 +144,110 @@ data class UpdatesOf(
     val end: Sentence?,
     /** Below its name, what is too long for the end. */
     val below: Sentence?,
+    /**
+     * Below that, why the computer has refused what the person confirmed, or to begin. It needs the person, so it's
+     * always in amber.
+     */
+    val refusal: Sentence?,
     /** Below that, the reason in the computer's own words. */
     val served: Served?,
     /** It isn't there, so the row says how long it has been away, as in the list of the computers. */
     val isAway: Boolean,
+    /** What stands at the end or below the name needs the person, so it's in amber. */
+    val needsAttention: Boolean,
+    /**
+     * It was asked to take what the person has signed and hasn't answered yet. Then nothing else stands below its name.
+     */
+    val isAsked: Boolean,
+)
+
+/** What stands below the computers. */
+sealed interface UpdatesAll {
+    /** Nothing, because fewer than two computers can be updated from here. */
+    data object Nothing : UpdatesAll
+
+    /** The button that opens the sheet. */
+    data class Offered(
+        /** What stands on it. */
+        val button: Sentence,
+    ) : UpdatesAll
+
+    /** Computers are being updated, and nobody has to do anything. */
+    data class GoesOn(
+        /** That Alfonso may be closed. */
+        val mayClose: Sentence,
+    ) : UpdatesAll
+
+    /** One computer isn't well after its update, or hasn't come back, and the next one waits for the person. */
+    data class AsksToGoOn(
+        /** The question. */
+        val question: Sentence,
+        /** The button that begins the next one all the same. */
+        val button: Sentence,
+        /** The one in the way. */
+        val about: ComputerKey,
+        /** The next one. */
+        val then: ComputerKey,
+        /**
+         * Another number for another question, also when it's about the same two. **A press brings the number that
+         * stood there when the finger came down.**
+         */
+        val stamp: Long,
+    ) : UpdatesAll
+
+    /** The person has to confirm some of them once more. */
+    data class AsksAgain(
+        /** Which ones, and why. */
+        val question: Sentence,
+        /** The button that opens the sheet with exactly these ticked. */
+        val button: Sentence,
+    ) : UpdatesAll
+}
+
+/** Why nothing could be written down. */
+enum class NotStored {
+    /** The phone's storage is full. */
+    Full,
+
+    /** It has refused for another reason. */
+    Refused,
+}
+
+/** The sheet in which the person decides which computers are updated. */
+data class UpdateSheet(
+    /** Tells it from every other one of this start of the app. */
+    val id: Long,
+    /**
+     * Another number whenever something else would be signed. **A press brings the number that stood there when the
+     * finger came down.**
+     */
+    val stamp: Long,
+    /** The title. */
+    val title: Sentence,
+    /** What happens then. */
+    val whatHappens: Sentence,
+    /** The computers, in the order in which they're updated. */
+    val computers: List<TickRow>,
+    /** The button that begins it. `null` when nothing is ticked: then it can't be pressed. */
+    val button: Sentence?,
+    /** Android checks the person just now, so nothing can be changed or pressed. */
+    val isChecking: Boolean,
+    /** The last press came to nothing because this phone couldn't sign. */
+    val couldntSign: Boolean,
+)
+
+/** A computer in that sheet. */
+data class TickRow(
+    /** Which one. */
+    val computer: ComputerKey,
+    /** Its box can be ticked. Otherwise the row is pale. */
+    val canBeTicked: Boolean,
+    /** It's ticked. */
+    val isTicked: Boolean,
+    /** How many updates it has, at the end of the row, or why it can't be ticked, below its name. */
+    val words: Sentence,
+    /** That reason in the computer's own words. */
+    val served: Served?,
 )
 
 /** A part that can be updated. */

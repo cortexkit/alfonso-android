@@ -1,0 +1,20 @@
+button “Back”  14,38 44x44
+heading “Updates”  141.3,47.7 77x24.3
+    141.3,47.7 77x24.3 Updates
+heading “Your computers, YOUR COMPUTERS”  22,108 259.7x35.3
+    22,108 259.7x35.3 YOUR COMPUTERS
+text “Birch, Updated, but Model Runner doesn’t run there.”  16,151.3 328x165
+    52,163.3 66x37 Birch
+    52,200.3 276x104 in 3 lines Updated, but Model Runner doesn’t run there.
+text “Oak server, Waits for Birch”  16,316.3 328x95.7
+    52,328.3 136x37 Oak server
+    52,365.3 163.7x34.7 Waits for Birch
+text “Willow, Waits for Oak server”  16,412 328x95.7
+    52,424 83.3x37 Willow
+    52,461 225.3x34.7 Waits for Oak server
+text “Birch is updated, but Model Runner doesn’t run there. Update Oak server all the same?”  30,531.7 300x149.3
+    30,531.7 300x149.3 in 4 lines Birch is updated, but Model Runner doesn’t run there. Update Oak server all the same?
+button “Update Oak server”  30,689 260.3x60
+    48,701 224.3x36 Update Oak server
+heading “What’s new, WHAT’S NEW”  22,789 180.7x31
+    22,789 180.7x35.3 WHAT’S NEW

@@ -10,7 +10,7 @@ use phone_words::plain;
 use crate::phone::{MINUTE, Phone, SECOND, answer, key, notes, off, on_with, part, row};
 
 /// SplitMix64. The same seed is the same life.
-struct Dice(u64);
+pub struct Dice(pub u64);
 
 impl Dice {
     fn next(&mut self) -> u64 {
@@ -21,11 +21,11 @@ impl Dice {
         z ^ (z >> 31)
     }
 
-    fn below(&mut self, count: usize) -> usize {
+    pub fn below(&mut self, count: usize) -> usize {
         (self.next() % count as u64) as usize
     }
 
-    fn once_in(&mut self, count: usize) -> bool {
+    pub fn once_in(&mut self, count: usize) -> bool {
         self.below(count) == 0
     }
 }
@@ -300,6 +300,7 @@ impl Life {
         let right = match &what {
             What::Itself => real.says(),
             What::Notes(part) => real.says_what_is_new(part),
+            What::Standing | What::Main => panic!("this phone signs nothing"),
         };
         let came = match self.dice.below(12) {
             0 => Came::Nothing,
@@ -415,6 +416,7 @@ impl Life {
             let body = match &what {
                 What::Itself => real.says(),
                 What::Notes(part) => real.says_what_is_new(part),
+                What::Standing | What::Main => panic!("this phone signs nothing"),
             };
             self.ends(id, Came::Answer(&body));
             answers += 1;

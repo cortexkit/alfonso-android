@@ -844,6 +844,7 @@ const NAMES: &[(&str, &str)] = &[
     ("phone_core::OnApproval::Send::0", "tap"),
     ("phone_core::OnApproval::Send::1", "typed"),
     ("phone_makeup::Key::Tool::0", "tag"),
+    ("phone_makeup::Key::AlwaysOn::0", "tag"),
     ("phone_makeup::Key::Running::0", "id"),
     ("phone_makeup::Key::Flow::0", "id"),
     ("phone_makeup::Key::Skill::0", "id"),

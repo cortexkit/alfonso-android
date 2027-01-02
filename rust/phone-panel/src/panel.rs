@@ -4,16 +4,18 @@ use std::sync::Arc;
 
 use model_change::{Around, ButtonId, Choosing, CostsAnswer, Does, ModelFrom, OPENS_AFTER, Turn};
 use phone_merge::{ComputerKey, FonsoId, Millis};
+use phone_wire::{ImportIs, ImportedRow};
 
 use crate::answers::{NotChanged, has_changed};
 use crate::choice::{Choice, taken};
 use crate::choosing::{self, ChoosingModel};
 use crate::details::read_details;
 use crate::events::{AskId, ChangeId, CostRead, End, Event, Offered, OnPanel, Order, Stands};
-use crate::held::{Change, Held, shown};
-use crate::limits::{APART, FONSOS, LISTS, LONGEST_PAUSE, PAUSE, PENDING};
+use crate::held::{Change, Held, Takes, shown};
+use crate::limits::{APART, FONSOS, LISTS, PENDING};
 use crate::models::{Empty, Listed, Models};
 use crate::page::{Below, ChangeRow, DecisionId, Line, List, ListIs, Page, StandsIn};
+use crate::reading::Reading;
 use crate::rows::{Names, found, id, rows};
 
 /// Whose list it is: that of a program on a computer. Another computer has other accounts, and so another list for the same program.
@@ -48,20 +50,10 @@ struct Open {
     search: Arc<str>,
     choosing: Option<ChoosingModel>,
     row_seen: DecisionId,
-}
-
-/// The reading of the details.
-#[derive(Debug, Default)]
-struct Reading {
-    out: Option<AskId>,
-    /// From when on they are wanted again.
-    due: Option<Millis>,
-    asked_at: Option<Millis>,
-    in_vain: u32,
-    /// They have come since the panel was opened and since the last change.
-    came: bool,
-    /// The Fonso's row is another one since they were asked for the last time.
-    row_changed: bool,
+    /// What a choice did when this was looked at last.
+    takes: Takes,
+    /// A choice does something else since the list was opened. A tap that is still on its way was meant for the old one.
+    is_list_over: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -70,14 +62,6 @@ enum ListReading {
     Out(AskId),
     Came,
     Failed,
-}
-
-impl Reading {
-    /// What was asked says nothing about now any more.
-    fn begins_anew(&mut self, now: Millis, orders: &mut Vec<Order>) {
-        orders.extend(self.out.take().map(Order::Forget));
-        (self.due, self.in_vain, self.came) = (Some(now), 0, false);
-    }
 }
 
 impl Default for Panel {
@@ -103,8 +87,8 @@ impl Panel {
     pub fn handle(&mut self, event: Event, now: Millis) -> Vec<Order> {
         let mut orders = Vec::new();
         match event {
-            Event::Opens(fonso) => self.opens(fonso, now),
-            Event::Closes => self.closes(&mut orders),
+            Event::Opens(fonso) => self.opens(fonso, now, &mut orders),
+            Event::Closes => self.closes(now, &mut orders),
             Event::Stands(fonso, stands) => self.stands(&fonso, stands, now, &mut orders),
             Event::RowChanged(fonso) => {
                 if let Some(open) = self.open.as_mut().filter(|open| open.fonso == fonso) {
@@ -127,6 +111,14 @@ impl Panel {
                     self.renumber_row(&fonso);
                 }
             }
+            Event::Import(fonso, import) => {
+                if let Some(held) = self.held(&fonso) {
+                    held.import = import;
+                    if held.needs_a_check() && held.row_has_gone_on() {
+                        held.is_settled(&mut orders);
+                    }
+                }
+            }
             Event::InFront(is_in_front) => self.is_in_front = is_in_front,
             Event::Names(names) => self.names.hears(names),
             Event::Read(id, body) => self.hears_details(id, body.as_deref(), now, &mut orders),
@@ -136,6 +128,7 @@ impl Panel {
             Event::Does(does) => self.does(does, now, &mut orders),
             Event::Tick => {}
         }
+        self.looks_at_what_a_choice_does(&mut orders);
         self.refresh_choice(now, &mut orders);
         if let Some(choice) = self.choosing_mut()
             && choice.slow_at.is_some_and(|at| at <= now)
@@ -144,21 +137,57 @@ impl Panel {
             choice.rules.slow();
         }
         self.asks_for_details(now, &mut orders);
+        self.asks_for_checks(now, &mut orders);
         self.asks_for_models(now, &mut orders);
         orders
     }
 
-    /// The Fonsos of which this has to know where they are: the one whose panel is open, and those with a change that is out.
+    /// The Fonsos of which this has to know where they are: the one whose panel is open, and those with a choice of which nobody knows yet
+    /// what came of it.
     pub fn follows(&self) -> Vec<FonsoId> {
         let open = self.open.as_ref().map(|open| &open.fonso);
-        let is_out = |held: &&Held| matches!(held.change, Change::Out { .. });
+        let is_out =
+            |held: &&Held| matches!(held.change, Change::Out { .. }) || held.retried.is_some();
         let out = self.held.iter().filter(is_out).map(|held| &held.fonso);
         let out = out.filter(|fonso| Some(*fonso) != open);
         open.into_iter().chain(out).cloned().collect()
     }
 
+    /// The Fonsos whose imported chats the person has started again, as long as nobody knows what came of it.
+    pub fn under_way(&self) -> impl Iterator<Item = &FonsoId> {
+        let retried = self.held.iter().filter(|held| held.retried.is_some());
+        retried.map(|held| &held.fonso)
+    }
+
+    /// Whose imported chat this choice starts again, until its end.
+    pub fn retried_with(&self, id: ChangeId) -> Option<&FonsoId> {
+        let retried = self.held.iter().filter(|held| held.retried.is_some());
+        let mut retried =
+            retried.filter(|held| matches!(held.change, Change::Out { id: out, .. } if out == id));
+        retried.next().map(|held| &held.fonso)
+    }
+
+    /// Whether this choice still stands for what the person saw, at the moment in which it would leave. It can have waited for a connection,
+    /// and the imported chat can have been replaced or started meanwhile.
+    pub fn may_leave(&self, id: ChangeId) -> bool {
+        let mut all = self.held.iter();
+        let is_it = |its: &&Held| matches!(its.change, Change::Out { id: out, .. } if out == id);
+        all.find(is_it).is_some_and(|held| match &held.retried {
+            Some(_) => !held.row_has_gone_on(),
+            None => held.takes() == Takes::Change,
+        })
+    }
+
     /// When it wants to hear [`Event::Tick`]. `None` as long as nothing waits for a moment.
     pub fn wake_at(&self) -> Option<Millis> {
+        let checks = self.checks().filter_map(|held| {
+            let due = held.check.due.filter(|_| held.check.out.is_none());
+            due.filter(|_| held.session_for_details().is_some())
+        });
+        self.wakes_the_open_one().into_iter().chain(checks).min()
+    }
+
+    fn wakes_the_open_one(&self) -> Option<Millis> {
         let details = &self.open.as_ref()?.details;
         let due = details.due.filter(|_| details.out.is_none());
         let due = due.filter(|_| self.session_for_details().is_some());
@@ -208,7 +237,9 @@ impl Panel {
     pub fn page_in(&self, around: &Around<'_>) -> Option<Page> {
         let (open, held) = (self.open.as_ref()?, self.shown()?);
         let list = self.list_of(held).and_then(|of| self.list(&of));
-        let rows = list.map(|list| rows(&list.models, &self.names, held.checked()));
+        let takes = held.takes();
+        let with_speeds = takes == Takes::Change;
+        let rows = list.map(|list| rows(&list.models, &self.names, held.checked(), with_speeds));
         let empty = list.and_then(|list| list.empty.clone());
         let mut line = held.line(&self.names);
         let change = self.waiting(held).and_then(|(change, facts)| {
@@ -224,6 +255,11 @@ impl Panel {
                 keep: row.keep,
             })
         });
+        if takes == Takes::Nothing
+            && let Line::Chosen(shown) = line
+        {
+            line = Line::Fixed(Some(shown));
+        }
         let next = held.next.as_ref();
         let stands_in = next.and_then(|next| next.stands_in.as_ref());
         let apart = || match (&line, &rows, held.model()) {
@@ -312,7 +348,7 @@ impl Panel {
 
     // Opening and closing
 
-    fn opens(&mut self, fonso: FonsoId, now: Millis) {
+    fn opens(&mut self, fonso: FonsoId, now: Millis, orders: &mut Vec<Order>) {
         let at = self.held.iter().position(|its| its.fonso == fonso);
         let mut held = match at {
             Some(at) => self.held.remove(at),
@@ -320,6 +356,9 @@ impl Panel {
         };
         // It can be somewhere else since, or its computer can have a new session. The caller says it right behind this.
         held.stands.session = None;
+        // The panel's own reading finds out the same.
+        held.check.ends(orders);
+        let takes = held.takes();
         self.held.push(held);
         // One whose change is out has to hear its end.
         let can_go = |its: &Held| !matches!(its.change, Change::Out { .. });
@@ -343,10 +382,12 @@ impl Panel {
             search: "".into(),
             choosing: None,
             row_seen,
+            takes,
+            is_list_over: false,
         });
     }
 
-    fn closes(&mut self, orders: &mut Vec<Order>) {
+    fn closes(&mut self, now: Millis, orders: &mut Vec<Order>) {
         let Some(open) = self.open.take() else {
             return;
         };
@@ -361,10 +402,20 @@ impl Panel {
         }
         if let Some(held) = self.held(&open.fonso) {
             held.is_closed();
+            if held.needs_a_check() {
+                held.check.begins_anew(now, orders);
+            }
         }
     }
 
-    fn stands(&mut self, fonso: &FonsoId, stands: Stands, now: Millis, orders: &mut Vec<Order>) {
+    fn stands(
+        &mut self,
+        fonso: &FonsoId,
+        mut stands: Stands,
+        now: Millis,
+        orders: &mut Vec<Order>,
+    ) {
+        let is_open = self.open.as_ref().is_some_and(|open| open.fonso == *fonso);
         let Some(held) = self.held(fonso) else { return };
         let has_new_session = held.stands.session != stands.session;
         let is_elsewhere = stands.computer.is_some() && stands.computer != held.on;
@@ -373,9 +424,24 @@ impl Panel {
             held.on.clone_from(&stands.computer);
             held.details = None;
             held.change_facts = None;
+            // The import stays behind on the other computer.
+            held.import = ImportIs::NotSaid;
+            if held.needs_a_check() {
+                held.is_settled(orders);
+            }
+        } else if stands.retry == Offered::NotKnownYet {
+            // Without a connection nobody says it anew. The list doesn't close for that.
+            stands.retry = held.stands.retry;
         }
         let offers_models = stands.models == Offered::Yes && held.stands.models != Offered::Yes;
         held.stands = stands;
+        if held.needs_a_check() && held.stands.details == Offered::No {
+            // Nobody could ever find it out, and the card has to offer another try some time.
+            held.is_settled(orders);
+        }
+        if held.needs_a_check() && !is_open && has_new_session {
+            held.check.begins_anew(now, orders);
+        }
         let Some(open) = self.open.as_mut().filter(|open| open.fonso == *fonso) else {
             return;
         };
@@ -403,8 +469,27 @@ impl Panel {
     // The readings
 
     fn session_for_details(&self) -> Option<u64> {
-        let stands = &self.shown()?.stands;
-        stands.session.filter(|_| stands.details == Offered::Yes)
+        self.shown()?.session_for_details()
+    }
+
+    /// The Fonsos whose details have to say what came of a choice, while their panels are closed.
+    fn checks(&self) -> impl Iterator<Item = &Held> {
+        let open = self.open.as_ref().map(|open| &open.fonso);
+        let checks = self.held.iter().filter(|held| held.needs_a_check());
+        checks.filter(move |held| Some(&held.fonso) != open)
+    }
+
+    fn asks_for_checks(&mut self, now: Millis, orders: &mut Vec<Order>) {
+        let due = self.checks().filter(|held| held.check.is_due(now));
+        let due = due.filter_map(|held| Some((held.fonso.clone(), held.session_for_details()?)));
+        let due: Vec<_> = due.collect();
+        for (fonso, session) in due {
+            let id = AskId(self.number());
+            if let Some(held) = self.held(&fonso) {
+                held.check.goes_out(id, now);
+                orders.push(Order::ReadDetails { id, fonso, session });
+            }
+        }
     }
 
     fn asks_for_details(&mut self, now: Millis, orders: &mut Vec<Order>) {
@@ -416,13 +501,12 @@ impl Panel {
             let at = details.asked_at.map_or(now, |asked| asked + APART);
             details.due = Some(details.due.map_or(at, |due| due.min(at)));
         }
-        let is_due = details.due.is_some_and(|due| due <= now);
-        let (Some(session), true, None) = (session, is_due, details.out) else {
+        let (Some(session), true) = (session, details.is_due(now)) else {
             return;
         };
         self.last_number += 1;
         let id = AskId(self.last_number);
-        (details.out, details.due, details.asked_at) = (Some(id), None, Some(now));
+        details.goes_out(id, now);
         orders.push(Order::ReadDetails {
             id,
             fonso: open.fonso.clone(),
@@ -437,11 +521,15 @@ impl Panel {
         now: Millis,
         orders: &mut Vec<Order>,
     ) {
-        let open = self.open.as_mut();
-        let Some(open) = open.filter(|open| open.details.out == Some(id)) else {
-            return;
+        let open = self.open.as_ref();
+        let is_of_the_panel = open.is_some_and(|open| open.details.out == Some(id));
+        let fonso = match is_of_the_panel {
+            true => open.map(|open| open.fonso.clone()),
+            false => (self.held.iter())
+                .find(|held| held.check.out == Some(id))
+                .map(|held| held.fonso.clone()),
         };
-        open.details.out = None;
+        let Some(fonso) = fonso else { return };
         let details = match body.map(read_details) {
             Some(Ok(details)) => Some(details),
             Some(Err(why)) => {
@@ -450,17 +538,26 @@ impl Panel {
             }
             None => None,
         };
-        let Some(details) = details else {
-            let pause = PAUSE << open.details.in_vain.min(4);
-            let again = now + pause.min(LONGEST_PAUSE);
-            open.details.in_vain += 1;
-            open.details.due = Some(open.details.due.map_or(again, |due| due.min(again)));
+        let Self { open, held, .. } = self;
+        let Some(held) = held.iter_mut().find(|its| its.fonso == fonso) else {
             return;
         };
-        (open.details.in_vain, open.details.came) = (0, true);
-        let fonso = open.fonso.clone();
-        if let Some(held) = self.held(&fonso) {
+        let was_read = details.is_some();
+        if let Some(details) = details {
             held.hears(details);
+        }
+        let needs_a_check = held.needs_a_check();
+        let reading = match open {
+            Some(open) if is_of_the_panel => &mut open.details,
+            _ => &mut held.check,
+        };
+        reading.out = None;
+        if !was_read {
+            return reading.was_in_vain(now);
+        }
+        (reading.in_vain, reading.came) = (0, true);
+        if needs_a_check {
+            reading.is_wanted_at(now + PENDING);
         }
     }
 
@@ -545,6 +642,20 @@ impl Panel {
 
     fn choosing_mut(&mut self) -> Option<&mut ChoosingModel> {
         self.open.as_mut()?.choosing.as_mut()
+    }
+
+    /// The list belongs to what a choice did when it was opened. When an import has stopped, was replaced or has started since, the person
+    /// opens it once more and sees what it's about.
+    fn looks_at_what_a_choice_does(&mut self, orders: &mut Vec<Order>) {
+        let Some(takes) = self.shown().map(Held::takes) else {
+            return;
+        };
+        let Some(open) = self.open.as_mut().filter(|open| open.takes != takes) else {
+            return;
+        };
+        (open.takes, open.is_list_over) = (takes, true);
+        open.closes_the_list();
+        self.leaves_choice(orders);
     }
 
     fn renumber_row(&mut self, fonso: &FonsoId) {
@@ -815,10 +926,16 @@ impl Panel {
     }
 
     fn does(&mut self, does: OnPanel, now: Millis, orders: &mut Vec<Order>) {
-        let is_chosen = self.shown().is_some_and(|held| held.model().is_some());
+        let can_choose = (self.shown())
+            .is_some_and(|held| held.model().is_some() && held.takes() != Takes::Nothing);
         let Some(open) = &mut self.open else { return };
         match does {
-            OnPanel::OpensList => open.is_list_open = is_chosen,
+            OnPanel::TapsRow { .. } | OnPanel::TapsEffort { .. } | OnPanel::TapsSpeed { .. }
+                if open.is_list_over => {}
+            OnPanel::OpensList => {
+                open.is_list_open = can_choose;
+                open.is_list_over &= !can_choose;
+            }
             OnPanel::ClosesList => {
                 open.closes_the_list();
                 self.leaves_choice(orders);
@@ -889,10 +1006,18 @@ impl Panel {
         let Some(row) = row.filter(|_| has_both) else {
             return;
         };
+        let names_a_speed = speed.is_some();
         let checked = held.checked();
         let wish = taken(row, effort, speed, checked);
         let fonso = held.fonso.clone();
         let is_checked = checked.is_some_and(|checked| wish.is(checked));
+        match held.takes() {
+            Takes::Change => {}
+            Takes::Retry(import) if !names_a_speed => {
+                return self.retries(&fonso, import, wish, orders);
+            }
+            Takes::Retry(_) | Takes::Nothing => return,
+        }
         let Some(held) = self.held(&fonso) else {
             return;
         };
@@ -936,6 +1061,41 @@ impl Panel {
         });
     }
 
+    /// Starts the imported chat again. The same model as before is a choice, too, and nothing is asked before: there's no running chat that
+    /// could pay for a change.
+    fn retries(
+        &mut self,
+        fonso: &FonsoId,
+        import: ImportedRow,
+        wish: Choice,
+        orders: &mut Vec<Order>,
+    ) {
+        self.leaves_choice(orders);
+        let id = ChangeId(self.number());
+        let Some(held) = self.held(fonso) else { return };
+        let Some(computer) = held.on.clone() else {
+            held.change = Change::Failed(NotChanged::NotSent);
+            return;
+        };
+        let choice = Choice {
+            service_tier: None,
+            ..wish
+        };
+        held.change = Change::Out {
+            id,
+            wish: choice.clone(),
+            waits: None,
+        };
+        held.retried = Some(import.clone());
+        orders.push(Order::Retry {
+            id,
+            fonso: fonso.clone(),
+            computer,
+            import,
+            choice,
+        });
+    }
+
     fn has_ended(&mut self, id: ChangeId, end: &End, now: Millis, orders: &mut Vec<Order>) {
         let is_it =
             |its: &&mut Held| matches!(its.change, Change::Out { id: out, .. } if out == id);
@@ -947,8 +1107,11 @@ impl Panel {
         };
         let fonso = held.fonso.clone();
         let has_it = held.model().is_some_and(|model| wish.is_met_by(model));
+        let is_retry = held.retried.is_some();
         held.change = match end {
-            End::Answered(body) if has_it && !has_changed(body) && waits.is_none() => return,
+            End::Answered(body) if !is_retry && has_it && !has_changed(body) && waits.is_none() => {
+                return;
+            }
             End::Answered(_) => Change::Done(wish),
             End::Refused { code, detail } => {
                 Change::Failed(NotChanged::of(code, detail.as_deref()))
@@ -963,7 +1126,24 @@ impl Panel {
                 was_told: false,
             },
         };
-        if let Some(newest) = waits {
+        if is_retry {
+            let has_gone_on = held.row_has_gone_on();
+            match held.change {
+                // Another device, or the computer itself, was faster. The card says what is so now.
+                Change::Done(_) | Change::Lost { .. } | Change::Failed(NotChanged::NotSent)
+                    if has_gone_on =>
+                {
+                    held.is_settled(orders);
+                }
+                Change::Done(_) | Change::Lost { .. } if held.stands.details == Offered::No => {
+                    held.is_settled(orders);
+                }
+                Change::Done(_) | Change::Lost { .. } => held.check.begins_anew(now, orders),
+                _ => held.retried = None,
+            }
+        }
+        let newest = waits.filter(|_| held.takes() == Takes::Change);
+        if let Some(newest) = newest {
             self.begins_pick(&fonso, newest, now, orders);
             if self
                 .held(&fonso)
@@ -972,7 +1152,11 @@ impl Panel {
                 return;
             }
         }
-        if let Some(open) = self.open.as_mut().filter(|open| open.fonso == fonso) {
+        let Self { open, held, .. } = self;
+        if let Some(open) = open.as_mut().filter(|open| open.fonso == fonso) {
+            if let Some(held) = held.iter_mut().find(|held| held.fonso == fonso) {
+                held.check.ends(orders);
+            }
             // What was asked before the end can say how it was before the change.
             open.details.begins_anew(now, orders);
         }

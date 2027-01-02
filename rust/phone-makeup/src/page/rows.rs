@@ -75,6 +75,8 @@ pub enum Key {
     Source(usize),
     /// A tool, by its tag.
     Tool(Arc<str>),
+    /// A group of tools that every Fonso has, by its tag.
+    AlwaysOn(Arc<str>),
     /// A flow that runs, by its id.
     Running(Arc<str>),
     /// A flow of the settings, by its package.
@@ -102,6 +104,8 @@ pub enum Key {
 pub enum Group {
     /// Tools with this need.
     Tools(Need),
+    /// Tools that every Fonso has without a choice.
+    AlwaysOn,
     /// All other tools.
     OtherTools,
     /// Flows that run.
@@ -140,6 +144,8 @@ pub enum Row {
     Source(SilentSource),
     /// A tool.
     Tool(ToolRow),
+    /// A group of tools that every Fonso has. It has nothing to tap.
+    AlwaysOn(AlwaysOnRow),
     /// A flow that reaches the Fonso.
     Running(RunningFlow),
     /// A flow of the settings.
@@ -204,6 +210,17 @@ pub struct ToolRow {
     pub state: State,
     /// The service that has it, or that it would need.
     pub service: Option<Arc<str>>,
+}
+
+/// A group of tools that every Fonso has and nobody can switch off.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AlwaysOnRow {
+    /// Its name.
+    pub name: Arc<str>,
+    /// What it does.
+    pub summary: Option<Arc<str>>,
+    /// The names of its tools that are missing in the Fonso's chat now. The row says so if there are any.
+    pub missing: Vec<Arc<str>>,
 }
 
 /// The page of a single tool.

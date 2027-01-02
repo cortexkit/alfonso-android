@@ -132,6 +132,12 @@ pub struct UpdatesPage {
     pub your_computers: Sentence,
     /// Every paired computer.
     pub computers: Vec<UpdatesOf>,
+    /// Below them: updating all of them, or how far that is.
+    pub for_all: UpdatesAll,
+    /// This phone couldn't write down what was confirmed or that an update begins. Without that, nothing leaves it.
+    pub not_stored: Option<NotStored>,
+    /// Lies over the page while the person decides which computers are updated.
+    pub sheet: Option<UpdateSheet>,
     /// Above what the updates bring.
     pub whats_new: Sentence,
     /// One row for each part that some computer can update.
@@ -147,10 +153,100 @@ pub struct UpdatesOf {
     pub end: Option<Sentence>,
     /// Below its name, what is too long for the end.
     pub below: Option<Sentence>,
+    /// Below that, why the computer has refused what the person confirmed, or to begin. It needs the person, so it's always in amber.
+    pub refusal: Option<Sentence>,
     /// Below that, the reason in the computer's own words.
     pub served: Option<Served>,
     /// It isn't there, so the row says how long it has been away, as in the list of the computers.
     pub is_away: bool,
+    /// What stands at the end or below the name needs the person, so it's in amber.
+    pub needs_attention: bool,
+    /// It was asked to take what the person has signed and hasn't answered yet. Then nothing else stands below its name.
+    pub is_asked: bool,
+}
+
+/// What stands below the computers.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum UpdatesAll {
+    /// Nothing, because fewer than two computers can be updated from here.
+    #[default]
+    Nothing,
+    /// The button that opens the sheet.
+    Offered {
+        /// What stands on it.
+        button: Sentence,
+    },
+    /// Computers are being updated, and nobody has to do anything.
+    GoesOn {
+        /// That Alfonso may be closed.
+        may_close: Sentence,
+    },
+    /// One computer isn't well after its update, or hasn't come back, and the next one waits for the person.
+    AsksToGoOn {
+        /// The question.
+        question: Sentence,
+        /// The button that begins the next one all the same.
+        button: Sentence,
+        /// The one in the way.
+        about: ComputerKey,
+        /// The next one.
+        then: ComputerKey,
+        /// Another number for another question, also when it's about the same two. **A press brings the number that stood there when the finger came
+        /// down.**
+        stamp: u64,
+    },
+    /// The person has to confirm some of them once more.
+    AsksAgain {
+        /// Which ones, and why.
+        question: Sentence,
+        /// The button that opens the sheet with exactly these ticked.
+        button: Sentence,
+    },
+}
+
+/// Why nothing could be written down.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NotStored {
+    /// The phone's storage is full.
+    Full,
+    /// It has refused for another reason.
+    Refused,
+}
+
+/// The sheet in which the person decides which computers are updated.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UpdateSheet {
+    /// Tells it from every other one of this start of the app.
+    pub id: u64,
+    /// Another number whenever something else would be signed. **A press brings the number that stood there when the finger came down.**
+    pub stamp: u64,
+    /// The title.
+    pub title: Sentence,
+    /// What happens then.
+    pub what_happens: Sentence,
+    /// The computers, in the order in which they're updated.
+    pub computers: Vec<TickRow>,
+    /// The button that begins it. `None` when nothing is ticked: then it can't be pressed.
+    pub button: Option<Sentence>,
+    /// Android checks the person just now, so nothing can be changed or pressed.
+    pub is_checking: bool,
+    /// The last press came to nothing because this phone couldn't sign.
+    pub couldnt_sign: bool,
+}
+
+/// A computer in that sheet.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TickRow {
+    /// Which one.
+    pub computer: ComputerKey,
+    /// Its box can be ticked. Otherwise the row is pale.
+    pub can_be_ticked: bool,
+    /// It's ticked.
+    pub is_ticked: bool,
+    /// How many updates it has, at the end of the row, or why it can't be ticked, below its name.
+    pub words: Sentence,
+    /// That reason in the computer's own words.
+    pub served: Option<Served>,
 }
 
 /// A part that can be updated.

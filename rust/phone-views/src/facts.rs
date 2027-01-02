@@ -11,8 +11,8 @@ use phone_merge::{
 };
 use phone_wire::{
     Activity, ApprovalRow, ApprovalState, AskRow, Board, FleetAgentIdentity, FleetAgentRole,
-    FleetRow, HeldState, HoldHolder, HoldLayer, MoveSide, MoveStatus, Presence, ReleaseReason,
-    Repository, RowGroup, RunningWork, SilenceMode, SwitchState, Unreadable,
+    FleetRow, HeldState, HoldHolder, HoldLayer, ImportIs, MoveSide, MoveStatus, Presence,
+    ReleaseReason, Repository, RowGroup, RunningWork, SilenceMode, SwitchState, Unreadable,
 };
 use phone_words::{StyledText, among_words};
 
@@ -117,6 +117,9 @@ pub(crate) struct Workspace {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Held {
     pub admission: Option<Arc<str>>,
+    pub import: ImportIs,
+    /// The id of the model that the chat's program can't use, if the computer names one.
+    pub unusable_model: Option<Arc<str>>,
     pub why: HeldBack,
     /// The computer's own sentence about it.
     pub says: Option<Arc<str>>,
@@ -598,6 +601,10 @@ fn held(from: &phone_wire::Held) -> Held {
     };
     Held {
         admission: admission.map(Into::into),
+        import: ImportIs::of(Some(from)),
+        unusable_model: (from.unusable_model.as_ref())
+            .and_then(|model| model.id.as_deref())
+            .map(Into::into),
         why,
         says: filled(&from.text),
         card: (why != HeldBack::SpendCheck)

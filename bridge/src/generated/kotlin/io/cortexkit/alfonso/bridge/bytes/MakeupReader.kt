@@ -4,6 +4,7 @@ package io.cortexkit.alfonso.bridge.bytes
 import io.cortexkit.alfonso.bridge.flat.InMakeupAbilityNote as FlatInMakeupAbilityNote
 import io.cortexkit.alfonso.bridge.flat.InMakeupAbilityNoteVariant as FlatInMakeupAbilityNoteVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupAbilityRow as FlatInMakeupAbilityRow
+import io.cortexkit.alfonso.bridge.flat.InMakeupAlwaysOnRow as FlatInMakeupAlwaysOnRow
 import io.cortexkit.alfonso.bridge.flat.InMakeupBar as FlatInMakeupBar
 import io.cortexkit.alfonso.bridge.flat.InMakeupCantSave as FlatInMakeupCantSave
 import io.cortexkit.alfonso.bridge.flat.InMakeupChoiceRow as FlatInMakeupChoiceRow
@@ -61,6 +62,7 @@ import io.cortexkit.alfonso.bridge.flat.PairOfTextAndBool as FlatPairOfTextAndBo
 import io.cortexkit.alfonso.bridge.flat.PairOfTextAndText as FlatPairOfTextAndText
 import io.cortexkit.alfonso.bridge.makeup.AbilityNote as AbilityNoteOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.AbilityRow as AbilityRowOfMakeup
+import io.cortexkit.alfonso.bridge.makeup.AlwaysOnRow as AlwaysOnRowOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Bar as BarOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.CantSave as CantSaveOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.ChoiceRow as ChoiceRowOfMakeup
@@ -139,6 +141,7 @@ internal class MakeupReader(private val all: DownReader) {
     private val inMakeupRemarkNotReadTrouble = FlatInMakeupTrouble()
     private val inMakeupRolePackageIt = FlatPairOfTextAndText()
     private val inMakeupRowAbilityAbilityRow = FlatInMakeupAbilityRow()
+    private val inMakeupRowAlwaysOnAlwaysOnRow = FlatInMakeupAlwaysOnRow()
     private val inMakeupRowChoiceChoiceRow = FlatInMakeupChoiceRow()
     private val inMakeupRowFlowFlowRow = FlatInMakeupFlowRow()
     private val inMakeupRowMemoryMemory = FlatInMakeupMemory()
@@ -204,6 +207,7 @@ internal class MakeupReader(private val all: DownReader) {
         FlatInMakeupKeyVariant.Remark -> KeyOfMakeup.Remark(number = from.number())
         FlatInMakeupKeyVariant.Source -> KeyOfMakeup.Source(number = from.sourceNumber())
         FlatInMakeupKeyVariant.Tool -> KeyOfMakeup.Tool(tag = from.tag())
+        FlatInMakeupKeyVariant.AlwaysOn -> KeyOfMakeup.AlwaysOn(tag = from.tag())
         FlatInMakeupKeyVariant.Running -> KeyOfMakeup.Running(id = from.id())
         FlatInMakeupKeyVariant.Flow -> KeyOfMakeup.Flow(id = from.id())
         FlatInMakeupKeyVariant.Skill -> KeyOfMakeup.Skill(id = from.id())
@@ -219,6 +223,7 @@ internal class MakeupReader(private val all: DownReader) {
 
     fun inMakeupGroup(from: FlatInMakeupGroup): GroupOfMakeup = when (val variant = from.variant()) {
         FlatInMakeupGroupVariant.Tools -> GroupOfMakeup.Tools(need = inMakeupNeed(from.need(inMakeupGroupToolsNeed)))
+        FlatInMakeupGroupVariant.AlwaysOn -> GroupOfMakeup.AlwaysOn
         FlatInMakeupGroupVariant.OtherTools -> GroupOfMakeup.OtherTools
         FlatInMakeupGroupVariant.Active -> GroupOfMakeup.Active
         FlatInMakeupGroupVariant.NotActive -> GroupOfMakeup.NotActive
@@ -254,6 +259,9 @@ internal class MakeupReader(private val all: DownReader) {
             silentSource = inMakeupSilentSource(from.silentSource(inMakeupRowSourceSilentSource)),
         )
         FlatInMakeupRowVariant.Tool -> RowOfMakeup.Tool(toolRow = inMakeupToolRow(from.toolRow(inMakeupRowToolToolRow)))
+        FlatInMakeupRowVariant.AlwaysOn -> RowOfMakeup.AlwaysOn(
+            alwaysOnRow = inMakeupAlwaysOnRow(from.alwaysOnRow(inMakeupRowAlwaysOnAlwaysOnRow)),
+        )
         FlatInMakeupRowVariant.Running -> RowOfMakeup.Running(
             runningFlow = inMakeupRunningFlow(from.runningFlow(inMakeupRowRunningRunningFlow)),
         )
@@ -326,6 +334,12 @@ internal class MakeupReader(private val all: DownReader) {
         FlatInMakeupStateVariant.Other -> StateOfMakeup.Other(word = from.word())
         else -> throw BadBytes("StateOfMakeup $variant")
     }
+
+    fun inMakeupAlwaysOnRow(from: FlatInMakeupAlwaysOnRow): AlwaysOnRowOfMakeup = AlwaysOnRowOfMakeup(
+        name = from.name(),
+        summary = from.summary(),
+        missing = list(from.missingLength()) { from.missing(it) },
+    )
 
     fun inMakeupRunningFlow(from: FlatInMakeupRunningFlow): RunningFlowOfMakeup = RunningFlowOfMakeup(
         id = from.id(),

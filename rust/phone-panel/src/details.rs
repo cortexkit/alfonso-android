@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use phone_wire::{Held, ImportIs};
 use serde::Deserialize;
 use serde_json::value::RawValue;
 
@@ -19,6 +20,8 @@ pub struct Details {
     pub module: Option<Arc<str>>,
     /// The program that runs it, if its service has several.
     pub harness: Option<Arc<str>>,
+    /// Whether its chat was imported and hasn't started yet.
+    pub import: ImportIs,
 }
 
 impl Details {
@@ -40,6 +43,8 @@ pub fn read_details(body: &[u8]) -> Result<Details, Unexpected> {
         applied_runner_head_model: Option<&'a RawValue>,
         runner_module: Option<String>,
         runner_harness: Option<String>,
+        #[serde(borrow)]
+        status: Option<&'a RawValue>,
     }
     let wire: Wire<'_> = answer(body)?;
     Ok(Details {
@@ -48,5 +53,11 @@ pub fn read_details(body: &[u8]) -> Result<Details, Unexpected> {
         applied: (wire.applied_runner_head_model).and_then(|raw| object(raw).ok()),
         module: filled(wire.runner_module.as_deref()).map(Into::into),
         harness: filled(wire.runner_harness.as_deref()).map(Into::into),
+        import: match wire.status.map(object::<Held>) {
+            Some(Ok(status)) => ImportIs::of(Some(&status)),
+            // Something stands there, and nobody here knows what.
+            Some(Err(_)) => ImportIs::NotSaid,
+            None => ImportIs::No,
+        },
     })
 }

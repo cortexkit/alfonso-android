@@ -58,8 +58,13 @@ impl Names {
     }
 }
 
-/// All rows of a list. `current` is the choice that is checked.
-pub(crate) fn rows(models: &[Listed], names: &Names, current: Option<&Choice>) -> Vec<Row> {
+/// All rows of a list. `current` is the choice that is checked. Without `with_speeds`, a choice has no way to say one.
+pub(crate) fn rows(
+    models: &[Listed],
+    names: &Names,
+    current: Option<&Choice>,
+    with_speeds: bool,
+) -> Vec<Row> {
     let shown: Vec<_> = (models.iter())
         .map(|its| names.model(&its.provider, &its.model))
         .collect();
@@ -81,7 +86,10 @@ pub(crate) fn rows(models: &[Listed], names: &Names, current: Option<&Choice>) -
             apart: Some(apart).filter(|its| its.provider.is_some() || its.per_token),
             is_current: current.is_some(),
             efforts: efforts(its, current),
-            speeds: speeds(its, current),
+            speeds: match with_speeds {
+                true => speeds(its, current),
+                false => Vec::new(),
+            },
         }
     });
     rows.collect()

@@ -1,0 +1,15 @@
+button “Menu”  14,38 44x44
+button “Ara”  204,38 48x44
+button “Sizi bekleyenler”, 3  252,38 48x44
+button “Sohbet ayrıntısı”  300,38 48x44
+button “Juniper, Sesli arama, Juniper”  70.7,38 122.7x44
+    84.7,48.3 68.7x23.7 Juniper
+text “Fonsonun sohbeti başlatılamadı”  32,112 296x60.7
+    32,112 296x60.7 in 2 lines Fonsonun sohbeti başlatılamadı
+text “Sohbeti yürüten program GPT-5.4 mini modelini burada kullanamıyor.”  32,177.7 296x112
+    32,177.7 296x112 in 3 lines Sohbeti yürüten program GPT-5.4 mini modelini burada kullanamıyor.
+button “Bir model seç…”  32,295 179x37.3
+    32,295 179x37.3 Bir model seç…
+button “More for Juniper”  12,746 44x44
+field “Message Juniper, ”  64,729.7 284x60.3
+    64,729.7 200x40.3 

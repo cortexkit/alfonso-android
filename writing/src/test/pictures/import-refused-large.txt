@@ -1,0 +1,18 @@
+sheet “Juniper”  10,334.3 340x451.7
+button “Dismiss”  24,344.3 48x48
+button “GPT-5.4 mini  medium”  81,344.3 255x74
+    81,344.3 231x74 in 2 lines GPT-5.4 mini  medium
+text “An import is already running.”, is said when it changes  81,418.3 255x69.3
+    81,418.3 255x69.3 in 2 lines An import is already running.
+button “124k, of 200k usable tokens, 62%”  24,498.3 312x115.3
+    24,504.3 72x42.3 124k
+    102,510.3 171.7x69.3 in 2 lines of 200k usable tokens
+    285.7,524.7 50.3x34.7 62%
+button “Photo”  24,613.7 151.3x74.7
+    66.7,645.7 66.3x34.7 Photo
+button “Camera”  184.3,613.7 151.3x74.7
+    216.7,645.7 87x34.7 Camera
+button “File”  24,697.3 151.3x74.7
+    80.3,729.3 39x34.7 File
+button “Draw”  184.3,697.3 151.3x74.7
+    231.7,729.3 56.7x34.7 Draw

@@ -40,6 +40,8 @@ impl std::fmt::Debug for Call {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let secrets = ["signature_b64url", "previewChallenge"];
         let is_secret = self.operation.starts_with("realtime.")
+            // What the person has signed for several computers.
+            || self.operation == "callosum.computer_update_accept"
             || self.operation == "consent.answer" && self.params.contains("\"inputs\":")
             || secrets.iter().any(|name| self.params.contains(name));
         let params = if is_secret { "secret" } else { &self.params };

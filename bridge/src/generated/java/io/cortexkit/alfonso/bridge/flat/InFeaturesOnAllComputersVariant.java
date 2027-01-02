@@ -9,8 +9,9 @@ public final class InFeaturesOnAllComputersVariant {
   public static final int Leaves = 1;
   public static final int Refresh = 2;
   public static final int Unfold = 3;
+  public static final int Update = 4;
 
-  public static final String[] names = { "Comes", "Leaves", "Refresh", "Unfold", };
+  public static final String[] names = { "Comes", "Leaves", "Refresh", "Unfold", "Update", };
 
   public static String name(int e) { return names[e]; }
 }

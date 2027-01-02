@@ -1,6 +1,6 @@
 # Recorded answers about the model of a Fonso
 
-Unchanged copies of six sets, under the same names. The services have made them with their real handlers. The Fonsos and
+Unchanged copies of seven sets, under the same names. The services have made them with their real handlers. The Fonsos and
 accounts in them are invented there. The README in each folder says what every file is about, and is a part of the contract.
 
 | Folder | Whose | What is in it |
@@ -11,6 +11,7 @@ accounts in them are invented there. The README in each folder says what every f
 | `route-head-choices-empty-v1` | the same at `d039749a8`, the tag of that name | why a list has no models |
 | `route-picker-causes-v1` | the same, recorded before the release that sends them | the same answers with and without the `causes` that say why a list is empty |
 | `route-open-causes-v1-preview` | the same, **made by hand there and before its tag** | the same answers with and without `causes`, and a list without models because routing may not see some keys. Pairs 05 to 08 are here |
+| `import-retry-v1` | Agent Coordination 0.1.18, recorded before its tag | starting an imported chat again with another model: the request, what accepts and what refuses it, and the chat that had stopped. The phone doesn't read `import.status`: the row and the details of the Fonso say the same |
 
 `refused-operator-required.json` is a refusal that no paired phone gets. It's here because its code is one that the page has no
 sentence of its own for.

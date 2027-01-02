@@ -112,9 +112,9 @@ pub use fleet_list::{
 };
 pub use fleet_row::{
     Activity, ApplyMode, Board, FleetRow, HarnessSwitch, Held, HeldState, Hold, HoldClaim,
-    HoldHolder, HoldLayer, LaneSummary, LastTurnFailed, PlanApplies, Project, ReleaseReason,
-    ReleasedHere, ReportLink, Repository, RowGroup, RunningWork, Seat, Session, SwitchState,
-    WaitingPlan, Workspace,
+    HoldHolder, HoldLayer, IMPORT_RETRY, ImportIs, ImportedRow, LaneSummary, LastTurnFailed,
+    PlanApplies, Project, ReleaseReason, ReleasedHere, ReportLink, Repository, RowGroup,
+    RunningWork, Seat, Session, SwitchState, UnusableModel, WaitingPlan, Workspace,
 };
 pub use identity::{FleetIdentity, read_fleet_identity};
 pub use models::WhyEmpty;

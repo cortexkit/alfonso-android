@@ -104,9 +104,8 @@ fn one_that_doesnt_offer_it_or_is_off_isnt_asked() {
     let mut phone = phone();
     let mut old = on("old");
     old.link = Some(Link {
-        session: 1,
-        read: Offered::Yes,
         notes: Offered::SwitchedOff,
+        ..on("old").link.expect("it's connected")
     });
     phone.hears(Event::Computers(vec![on("new"), old, on("done")]));
     unfolds(&mut phone, "aft", true);

@@ -36,44 +36,60 @@ public final class InComputersUpdatesPage extends Table {
   public int computersLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InComputersUpdatesOf.Vector computersVector() { return computersVector(new io.cortexkit.alfonso.bridge.flat.InComputersUpdatesOf.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InComputersUpdatesOf.Vector computersVector(io.cortexkit.alfonso.bridge.flat.InComputersUpdatesOf.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InComputersUpdatesAll forAll() { return forAll(new io.cortexkit.alfonso.bridge.flat.InComputersUpdatesAll()); }
+  public io.cortexkit.alfonso.bridge.flat.InComputersUpdatesAll forAll(io.cortexkit.alfonso.bridge.flat.InComputersUpdatesAll obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasNotStored() { return 0 != __offset(12); }
+  public int notStored() { int o = __offset(12); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InComputersUpdateSheet sheet() { return sheet(new io.cortexkit.alfonso.bridge.flat.InComputersUpdateSheet()); }
+  public io.cortexkit.alfonso.bridge.flat.InComputersUpdateSheet sheet(io.cortexkit.alfonso.bridge.flat.InComputersUpdateSheet obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence whatsNew() { return whatsNew(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence whatsNew(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence whatsNew(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InComputersNewPart newIt(int j) { return newIt(new io.cortexkit.alfonso.bridge.flat.InComputersNewPart(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InComputersNewPart newIt(io.cortexkit.alfonso.bridge.flat.InComputersNewPart obj, int j) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int newItLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InComputersNewPart newIt(io.cortexkit.alfonso.bridge.flat.InComputersNewPart obj, int j) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int newItLength() { int o = __offset(18); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InComputersNewPart.Vector newItVector() { return newItVector(new io.cortexkit.alfonso.bridge.flat.InComputersNewPart.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InComputersNewPart.Vector newItVector(io.cortexkit.alfonso.bridge.flat.InComputersNewPart.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InComputersNewPart.Vector newItVector(io.cortexkit.alfonso.bridge.flat.InComputersNewPart.Vector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInComputersUpdatesPage(FlatBufferBuilder builder,
       int titleOffset,
       int yourComputersOffset,
       int computersOffset,
+      int forAllOffset,
+      int notStored,
+      int sheetOffset,
       int whatsNewOffset,
       int newItOffset) {
-    builder.startTable(5);
+    builder.startTable(8);
     InComputersUpdatesPage.addNewIt(builder, newItOffset);
     InComputersUpdatesPage.addWhatsNew(builder, whatsNewOffset);
+    InComputersUpdatesPage.addSheet(builder, sheetOffset);
+    InComputersUpdatesPage.addForAll(builder, forAllOffset);
     InComputersUpdatesPage.addComputers(builder, computersOffset);
     InComputersUpdatesPage.addYourComputers(builder, yourComputersOffset);
     InComputersUpdatesPage.addTitle(builder, titleOffset);
+    InComputersUpdatesPage.addNotStored(builder, notStored);
     return InComputersUpdatesPage.endInComputersUpdatesPage(builder);
   }
 
-  public static void startInComputersUpdatesPage(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInComputersUpdatesPage(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(0, titleOffset, 0); }
   public static void addYourComputers(FlatBufferBuilder builder, int yourComputersOffset) { builder.addOffset(1, yourComputersOffset, 0); }
   public static void addComputers(FlatBufferBuilder builder, int computersOffset) { builder.addOffset(2, computersOffset, 0); }
   public static int createComputersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startComputersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addWhatsNew(FlatBufferBuilder builder, int whatsNewOffset) { builder.addOffset(3, whatsNewOffset, 0); }
-  public static void addNewIt(FlatBufferBuilder builder, int newItOffset) { builder.addOffset(4, newItOffset, 0); }
+  public static void addForAll(FlatBufferBuilder builder, int forAllOffset) { builder.addOffset(3, forAllOffset, 0); }
+  public static void addNotStored(FlatBufferBuilder builder, int notStored) { builder.addByte(4, (byte) notStored, (byte) 0); }
+  public static void addSheet(FlatBufferBuilder builder, int sheetOffset) { builder.addOffset(5, sheetOffset, 0); }
+  public static void addWhatsNew(FlatBufferBuilder builder, int whatsNewOffset) { builder.addOffset(6, whatsNewOffset, 0); }
+  public static void addNewIt(FlatBufferBuilder builder, int newItOffset) { builder.addOffset(7, newItOffset, 0); }
   public static int createNewItVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startNewItVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInComputersUpdatesPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // title
     builder.required(o, 6);  // your_computers
-    builder.required(o, 10);  // whats_new
+    builder.required(o, 10);  // for_all
+    builder.required(o, 16);  // whats_new
     return o;
   }
 

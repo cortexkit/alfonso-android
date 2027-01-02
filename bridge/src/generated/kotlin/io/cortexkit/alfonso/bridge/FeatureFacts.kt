@@ -42,6 +42,11 @@ data class Fonso(
      * Fonso has none, and one that is named in [FleetRow.leftOut] couldn't be read.
      */
     val row: FleetRow?,
+    /**
+     * Whether its chat was imported from another program and hasn't started yet. Unlike [Fonso.row], it never repeats
+     * what was kept from an earlier start of the app.
+     */
+    val import: ImportIs,
     /** The pause as shown in lists, if nothing that needs the person takes its place. */
     val pause: PauseWords?,
     /**

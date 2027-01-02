@@ -4,6 +4,8 @@
 //! before it, and leaves once. When nobody knows whether it has arrived, it isn't sent again. After an end of the app nothing is sent
 //! either, because no page is open then that could want it.
 
+use std::sync::Arc;
+
 use phone_approval::phone_signed::PublicKey;
 use phone_approval::{NotHere, SecondKey, SigningHere};
 use phone_changes::{Answer, End, Event, OpenResets, SavedReset, Tap, Why};
@@ -119,6 +121,12 @@ impl Doing {
             }
             None => (SigningHere::Not(NotHere::Preparing), None),
         }
+    }
+
+    /// How this computer calls its pairing with this phone, once it knows the phone's approval key in this session.
+    pub fn pairing_id_for_a_feature(&self, computer: Number) -> Option<Arc<str>> {
+        self.key_of(computer)?;
+        self.signers().pairing_id(computer)
     }
 
     /// Whether a tap can use the second key in this computer's current signer session.

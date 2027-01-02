@@ -139,6 +139,7 @@ impl Work {
             if let Some(doing) = &self.doing {
                 let number = computer.id.0;
                 (computer.signing, computer.clock_ahead) = doing.signs_for_a_feature(number);
+                computer.pairing_id = doing.pairing_id_for_a_feature(number);
                 computer.session_proven =
                     computer.session.is_some() && doing.session_proven(&computer.key);
                 if computer.session.is_some() && has_tap_key {
@@ -299,7 +300,7 @@ impl Work {
                 self.doing(|doing| doing.taps_for_a_feature(tap, recheck, now.now()));
             }
             Does::WithdrawTap(number) => self.withdraw_feature_tap(number, now),
-            Does::Sign(number, bytes, sentence) => {
+            Does::Sign(number, bytes, sentence, words) => {
                 // Android has one prompt. Whoever came first keeps it.
                 let end = match self.approval_key() {
                     _ if self.is_checking() => SignEnd::Cancelled,
@@ -309,7 +310,7 @@ impl Work {
                         let ask = Ask::SignApproval {
                             key,
                             what,
-                            words: None,
+                            words,
                             message: bytes,
                         };
                         return self.ask_for(AskedFor::FeatureSignature(number), ask);

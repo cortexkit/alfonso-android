@@ -42,6 +42,8 @@ public final class InFeaturesPanelPage extends Table {
   public boolean itsSame() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble() { return trouble(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
   public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble refused() { return refused(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble refused(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInFeaturesPanelPage(FlatBufferBuilder builder,
       int fonsoOffset,
@@ -50,8 +52,10 @@ public final class InFeaturesPanelPage extends Table {
       int onOffset,
       int itsOffset,
       boolean itsSame,
-      int troubleOffset) {
-    builder.startTable(7);
+      int troubleOffset,
+      int refusedOffset) {
+    builder.startTable(8);
+    InFeaturesPanelPage.addRefused(builder, refusedOffset);
     InFeaturesPanelPage.addTrouble(builder, troubleOffset);
     InFeaturesPanelPage.addIts(builder, itsOffset);
     InFeaturesPanelPage.addOn(builder, onOffset);
@@ -62,7 +66,7 @@ public final class InFeaturesPanelPage extends Table {
     return InFeaturesPanelPage.endInFeaturesPanelPage(builder);
   }
 
-  public static void startInFeaturesPanelPage(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInFeaturesPanelPage(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addFonso(FlatBufferBuilder builder, int fonsoOffset) { builder.addOffset(0, fonsoOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(1, nameOffset, 0); }
   public static void addFace(FlatBufferBuilder builder, int faceOffset) { builder.addOffset(2, faceOffset, 0); }
@@ -70,6 +74,7 @@ public final class InFeaturesPanelPage extends Table {
   public static void addIts(FlatBufferBuilder builder, int itsOffset) { builder.addOffset(4, itsOffset, 0); }
   public static void addItsSame(FlatBufferBuilder builder, boolean itsSame) { builder.addBoolean(5, itsSame, false); }
   public static void addTrouble(FlatBufferBuilder builder, int troubleOffset) { builder.addOffset(6, troubleOffset, 0); }
+  public static void addRefused(FlatBufferBuilder builder, int refusedOffset) { builder.addOffset(7, refusedOffset, 0); }
   public static int endInFeaturesPanelPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // fonso

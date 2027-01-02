@@ -27,6 +27,17 @@ pub enum Admission {
         /// Whether the computer is still trying to get the chat ready.
         temporary: bool,
     },
+    /// The chat was imported from another program, and here its program can't use the chat's model. The card stands in the empty chat with a
+    /// title of the app's own.
+    ImportStopped {
+        /// Why, with the name of the model if it's known.
+        says: phone_causes::Sentence,
+        /// Whether the card leads to the list of models, in which a choice starts the chat again. Not while nobody knows what came of the
+        /// last choice.
+        offers_models: bool,
+    },
+    /// That chat is being started again. Nothing is offered until it's known how that ends.
+    ImportStarting,
 }
 
 /// A shortcut from the explanation, never a request to change anything.

@@ -9,17 +9,18 @@ public final class InMakeupRowVariant {
   public static final int Remark = 1;
   public static final int Source = 2;
   public static final int Tool = 3;
-  public static final int Running = 4;
-  public static final int Flow = 5;
-  public static final int Skill = 6;
-  public static final int Role = 7;
-  public static final int Plugin = 8;
-  public static final int Ability = 9;
-  public static final int Section = 10;
-  public static final int Choice = 11;
-  public static final int Memory = 12;
+  public static final int AlwaysOn = 4;
+  public static final int Running = 5;
+  public static final int Flow = 6;
+  public static final int Skill = 7;
+  public static final int Role = 8;
+  public static final int Plugin = 9;
+  public static final int Ability = 10;
+  public static final int Section = 11;
+  public static final int Choice = 12;
+  public static final int Memory = 13;
 
-  public static final String[] names = { "Group", "Remark", "Source", "Tool", "Running", "Flow", "Skill", "Role", "Plugin", "Ability", "Section", "Choice", "Memory", };
+  public static final String[] names = { "Group", "Remark", "Source", "Tool", "AlwaysOn", "Running", "Flow", "Skill", "Role", "Plugin", "Ability", "Section", "Choice", "Memory", };
 
   public static String name(int e) { return names[e]; }
 }

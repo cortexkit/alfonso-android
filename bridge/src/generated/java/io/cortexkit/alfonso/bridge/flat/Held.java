@@ -41,14 +41,22 @@ public final class Held extends Table {
   public String admissionReason() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer admissionReasonAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
   public ByteBuffer admissionReasonInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public io.cortexkit.alfonso.bridge.flat.UnusableModel unusableModel() { return unusableModel(new io.cortexkit.alfonso.bridge.flat.UnusableModel()); }
+  public io.cortexkit.alfonso.bridge.flat.UnusableModel unusableModel(io.cortexkit.alfonso.bridge.flat.UnusableModel obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.ImportedRow importIt() { return importIt(new io.cortexkit.alfonso.bridge.flat.ImportedRow()); }
+  public io.cortexkit.alfonso.bridge.flat.ImportedRow importIt(io.cortexkit.alfonso.bridge.flat.ImportedRow obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createHeld(FlatBufferBuilder builder,
       int stateOffset,
       int codeOffset,
       int textOffset,
       int cardIdOffset,
-      int admissionReasonOffset) {
-    builder.startTable(5);
+      int admissionReasonOffset,
+      int unusableModelOffset,
+      int importItOffset) {
+    builder.startTable(7);
+    Held.addImportIt(builder, importItOffset);
+    Held.addUnusableModel(builder, unusableModelOffset);
     Held.addAdmissionReason(builder, admissionReasonOffset);
     Held.addCardId(builder, cardIdOffset);
     Held.addText(builder, textOffset);
@@ -57,12 +65,14 @@ public final class Held extends Table {
     return Held.endHeld(builder);
   }
 
-  public static void startHeld(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startHeld(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(0, stateOffset, 0); }
   public static void addCode(FlatBufferBuilder builder, int codeOffset) { builder.addOffset(1, codeOffset, 0); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(2, textOffset, 0); }
   public static void addCardId(FlatBufferBuilder builder, int cardIdOffset) { builder.addOffset(3, cardIdOffset, 0); }
   public static void addAdmissionReason(FlatBufferBuilder builder, int admissionReasonOffset) { builder.addOffset(4, admissionReasonOffset, 0); }
+  public static void addUnusableModel(FlatBufferBuilder builder, int unusableModelOffset) { builder.addOffset(5, unusableModelOffset, 0); }
+  public static void addImportIt(FlatBufferBuilder builder, int importItOffset) { builder.addOffset(6, importItOffset, 0); }
   public static int endHeld(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // state

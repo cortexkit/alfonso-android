@@ -18,10 +18,10 @@ text “Ends by itself”  30,471 154x37.3
     30,471 154x37.3 Ends by itself
 text “8 December 2026, 17:19:22 UTC”  30,510.3 300x60.7
     30,510.3 300x60.7 in 2 lines 8 December 2026, 17:19:22 UTC
-text “When it fires, the flow wakes the Fonso with the note.”  20,593 320x69.3
-    20,593 320x69.3 in 2 lines When it fires, the flow wakes the Fonso with the note.
-button “Details”  16,674.3 328x53.7
-    32,686.3 86.7x37 Details
+text “When it runs, the automation wakes the Fonso with the note.”  20,593 320x104
+    20,593 320x104 in 3 lines When it runs, the automation wakes the Fonso with the note.
+button “Details”  16,709 328x19
+    32,721 86.7x37 Details
 button “Previous call”  16,740 44x44
 text “12 of 14”  70,744.7 220x34.7
     70,744.7 220x34.7 12 of 14

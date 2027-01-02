@@ -14,7 +14,11 @@ small = ["dep:phone-small"]
 alfonso-chat.workspace = true
 approval-standing.workspace = true
 approval-words.workspace = true
+# For the signed approval of an update in the parameters of a call.
+base64 = "0.22"
 computer-devices.workspace = true
+# The one place that writes the bytes of an approval to update computers.
+cortexkit-approval-statement = "0.1.1"
 devices-page.workspace = true
 automation-review.workspace = true
 card-words.workspace = true
@@ -83,8 +87,7 @@ sha2 = "0.10"
 phone-causes = { path = "../phone-causes", features = ["fakes"] }
 # The computer that prepares and takes signed permissions, and the recorded cards.
 phone-signed-fakes.workspace = true
-# These two and sha2 stand for the key of the phone in the tests of phone-verify, and the versions are the ones there.
-base64 = "0.22"
+# This, base64 and sha2 stand for the key of the phone in the tests of phone-verify, and the versions are the ones there.
 p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
 # With these the computers of the tests make and check permissions for all computers, as the real ones do.
 cingulate-grant = "0.6.5"

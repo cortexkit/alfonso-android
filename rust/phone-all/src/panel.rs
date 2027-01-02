@@ -4,21 +4,22 @@
 //! The rules live as long as the app. They remember what was known last, so that the panel is there at once, and hear the end of a
 //! change also when the panel was closed long before.
 
-use std::collections::{BTreeMap, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 
 use phone_feature::causes::{self, Reasons, Trouble, Wanted};
 use phone_feature::{
     Call, Change, ComputerKey, ComputerName, Event, Face, Facts, Failure, Feature, FleetRow,
-    FonsoId, Lane, Millis, Now, Number, Numbers, Offer, Order, PageNumber, Patience, Portrait,
-    PortraitSize, Random, Tap, TapEnd, Whose,
+    FonsoId, ImportIs, ImportedChats, Lane, Millis, Now, Number, Numbers, Offer, Order, PageNumber,
+    Patience, Portrait, PortraitSize, Random, Tap, TapEnd, Whose,
 };
 use phone_panel::{
-    AskId, ChangeFacts, ChangeId, Choice, CostRead, Empty, End, Event as Its, ListIs, Models, Name,
-    NextModel, Offered, OnPanel, Order as Wants, Page, Panel as Rules, StandIn, Stands,
-    change_model, details_of, set_model,
+    AskId, Below, ChangeFacts, ChangeId, Choice, CostRead, Empty, End, Event as Its, ListIs,
+    Models, Name, NextModel, Offered, OnPanel, Order as Wants, Page, Panel as Rules, StandIn,
+    Stands, change_model, details_of, retry_import, set_model,
 };
 use phone_programs::Program;
+use phone_wire::IMPORT_RETRY;
 use phone_wire::services::{OCCIPITAL, PREFRONTAL, STRIATUM};
 
 use crate::models::{self, Names};
@@ -63,6 +64,9 @@ pub struct PanelPage {
     pub its: Arc<Page>,
     /// Why the list is empty or couldn't be read, if the computer has said why.
     pub trouble: Option<Box<Trouble>>,
+    /// Why the computer hasn't started the imported chat again with the chosen model, where there's a sentence for it. It stands in the
+    /// place of [`Below::NotChanged`].
+    pub refused: Option<Box<Trouble>>,
 }
 
 /// What the rules were told last of a Fonso.
@@ -72,6 +76,7 @@ struct Told {
     row: Option<Arc<FleetRow>>,
     next_model: Option<Arc<phone_feature::NextModel>>,
     decision: Arc<ChangeFacts>,
+    import: ImportIs,
 }
 
 /// A question that is out, with what the patience for it learns from.
@@ -102,6 +107,10 @@ pub struct Panel {
     list_from: Option<(ComputerKey, &'static str)>,
     list_reasons: Option<Reasons>,
     installations: models::Installations,
+    /// The imported chat whose start was refused last, and why.
+    refused: Option<(FonsoId, Reasons)>,
+    /// What the cards in imported chats need.
+    imported: Arc<ImportedChats>,
     /// The rules have heard something since the page was made from them.
     is_new: bool,
     its: Option<Arc<Page>>,
@@ -124,6 +133,7 @@ fn stands_of(fonso: &FonsoId, facts: &Facts) -> Stands {
         details: offered(PREFRONTAL, DETAILS),
         models: offered(STRIATUM, MODELS),
         costs: offered(PREFRONTAL, COSTS),
+        retry: offered(PREFRONTAL, IMPORT_RETRY),
     }
 }
 
@@ -246,30 +256,49 @@ impl Panel {
                 model_from,
                 model_basis,
             } => {
-                let computer = facts.computer_with_key(&computer);
-                let computer = computer.ok_or(Its::Ended(id, End::NotSent))?.id;
-                Order::Tap(Tap {
-                    number: self.numbers.give(Ordered::Change(id)),
-                    computer,
-                    change: Change::Call {
-                        expects: &[],
-                        call: Call {
-                            service: PREFRONTAL,
-                            operation: CHANGE,
-                            params: change_model(
-                                &fonso,
-                                &choice,
-                                model_from,
-                                model_basis.as_deref(),
-                            ),
-                        },
-                        lane: Lane::InTurn(fonso.to_string()),
-                        check: None,
-                    },
-                    until: None,
-                })
+                self.refused = None;
+                let params = change_model(&fonso, &choice, model_from, model_basis.as_deref());
+                self.taps(id, &fonso, &computer, (CHANGE, params), facts)?
+            }
+            Wants::Retry {
+                id,
+                fonso,
+                computer,
+                import,
+                choice,
+            } => {
+                self.refused = None;
+                let params = retry_import(&import, &choice);
+                self.taps(id, &fonso, &computer, (IMPORT_RETRY, params), facts)?
             }
             Wants::Unreadable(why) => Order::Note(format!("{DETAILS}: {why}")),
+        }))
+    }
+
+    fn taps(
+        &mut self,
+        id: ChangeId,
+        fonso: &FonsoId,
+        computer: &ComputerKey,
+        (operation, params): (&'static str, String),
+        facts: &Facts,
+    ) -> Result<Order<OpenPanel, PanelPage>, Its> {
+        let computer = facts.computer_with_key(computer);
+        let computer = computer.ok_or(Its::Ended(id, End::NotSent))?.id;
+        Ok(Order::Tap(Tap {
+            number: self.numbers.give(Ordered::Change(id)),
+            computer,
+            change: Change::Call {
+                expects: &[],
+                call: Call {
+                    service: PREFRONTAL,
+                    operation,
+                    params,
+                },
+                lane: Lane::InTurn(fonso.to_string()),
+                check: None,
+            },
+            until: None,
         }))
     }
 
@@ -333,15 +362,28 @@ impl Panel {
             let has_other_row = (row.as_ref().zip(known_row.as_ref()))
                 .is_some_and(|(row, known)| !Arc::ptr_eq(row, known) && row != known);
             let has_other_next = next.is_some() && next != known_next;
+            // The same for the import, as long as the Fonso is where it was.
+            let import = its.map(|its| its.import.clone()).unwrap_or_default();
+            let known_import = (told.filter(|told| told.stands.computer == stands.computer))
+                .map(|told| told.import.clone());
+            let import = match (import, known_import) {
+                (ImportIs::NotSaid, Some(known)) => known,
+                (import, _) => import,
+            };
+            let has_other_import = told.is_none_or(|told| told.import != import);
             let told = Told {
                 stands: stands.clone(),
                 row: row.or(known_row),
                 next_model: next.clone().or(known_next),
                 decision: decision.clone(),
+                import: import.clone(),
             };
             self.told.insert(fonso.clone(), told);
             if !is_there {
                 orders.extend(self.tells(Its::Stands(fonso.clone(), stands), facts, now));
+            }
+            if has_other_import || !is_there {
+                orders.extend(self.tells(Its::Import(fonso.clone(), import), facts, now));
             }
             if has_other_row {
                 orders.extend(self.tells(Its::RowChanged(fonso.clone()), facts, now));
@@ -448,8 +490,20 @@ impl Panel {
         let trouble = trouble.and_then(|(reasons, (computer, service))| {
             causes::say(facts, computer, service, Wanted::Reading, reasons).map(Box::new)
         });
+        let is_refused = matches!(its.below, Below::NotChanged(_));
+        let refused = self
+            .refused
+            .as_ref()
+            .filter(|(of, _)| is_refused && of == fonso);
+        let refused = refused.zip(on).and_then(|((_, reasons), on)| {
+            let names = causes::KnownNames::new(facts, &on.key);
+            let mut view = names.view(PREFRONTAL);
+            view.changes = true;
+            reasons.show_known(&view).map(Box::new)
+        });
         let page = PanelPage {
             trouble,
+            refused,
             fonso: fonso.clone(),
             name: known.and_then(|its| its.name.clone()),
             face: facts.face(&portrait),
@@ -464,6 +518,21 @@ impl Panel {
             self.shown = Some(page);
         }
         orders
+    }
+
+    /// The cards get a new piece only when another choice is under way or another model has got a name.
+    fn looks_at_imported_chats(&mut self) {
+        let under_way: BTreeSet<_> = self.rules.under_way().cloned().collect();
+        // A model that has a name keeps it.
+        let has_new_names = self.names.known.len() != self.imported.models.len();
+        if under_way == self.imported.under_way && !has_new_names {
+            return;
+        }
+        let its = Arc::make_mut(&mut self.imported);
+        its.under_way = under_way;
+        if has_new_names {
+            its.models.clone_from(&self.names.known);
+        }
     }
 
     fn answered(
@@ -558,6 +627,15 @@ impl Panel {
     }
 }
 
+/// What a refusal says about its reason. An older computer names only a code, and some of them have words of their own, too.
+fn reasons_of(end: &TapEnd) -> Option<Reasons> {
+    let TapEnd::Refused { code, detail, .. } = end else {
+        return None;
+    };
+    let in_detail = detail.as_deref().and_then(Reasons::of);
+    in_detail.or_else(|| Reasons::for_code(PREFRONTAL, code))
+}
+
 /// The place of its patience.
 fn place(what: Ordered) -> usize {
     match what {
@@ -570,7 +648,8 @@ fn place(what: Ordered) -> usize {
 
 impl Feature for Panel {
     const NAME: &'static str = "panel";
-    const CHANGES: &'static [(&'static str, &'static str)] = &[(PREFRONTAL, CHANGE)];
+    const CHANGES: &'static [(&'static str, &'static str)] =
+        &[(PREFRONTAL, CHANGE), (PREFRONTAL, IMPORT_RETRY)];
     // What was known last is only for the moment until the answers come, and memory is enough for that.
     const KEEPS: usize = 0;
     // It stands beside the message field, and the newest words stay in sight above it.
@@ -608,6 +687,10 @@ impl Feature for Panel {
             }
             Event::Tapped(number, end) => {
                 if let Some(Ordered::Change(id)) = self.numbers.take(number) {
+                    let fonso = self.rules.retried_with(id).cloned();
+                    if let Some((fonso, reasons)) = fonso.zip(reasons_of(&end)) {
+                        self.refused = Some((fonso, reasons));
+                    }
                     orders.extend(self.tells(Its::Ended(id, ended(end)), facts, now));
                 }
             }
@@ -636,7 +719,19 @@ impl Feature for Panel {
         }
         orders.extend(self.tells_names(facts, now));
         orders.extend(self.asks_for_names(facts, now));
+        self.looks_at_imported_chats();
         self.with_the_page(orders, facts)
+    }
+
+    fn may_dispatch(&self, number: Number) -> bool {
+        match self.numbers.get(number) {
+            Some(Ordered::Change(id)) => self.rules.may_leave(*id),
+            _ => false,
+        }
+    }
+
+    fn imported_chats(&self) -> Option<&Arc<ImportedChats>> {
+        Some(&self.imported)
     }
 
     fn wake_at(&self) -> Option<Millis> {

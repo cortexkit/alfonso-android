@@ -796,6 +796,8 @@ internal object LastPageSamples {
             io.cortexkit.alfonso.bridge.setup.WhyNot.HistoryCannotLeave,
             io.cortexkit.alfonso.bridge.setup.WhyNot.HistoryCannotArrive,
             io.cortexkit.alfonso.bridge.setup.WhyNot.HistoryUnreadable,
+            io.cortexkit.alfonso.bridge.setup.WhyNot.HistoryNeedsSummary,
+            io.cortexkit.alfonso.bridge.setup.WhyNot.HistoryDamaged,
             io.cortexkit.alfonso.bridge.setup.WhyNot.MemoryCannotFollow,
             io.cortexkit.alfonso.bridge.setup.WhyNot.Other,
         )

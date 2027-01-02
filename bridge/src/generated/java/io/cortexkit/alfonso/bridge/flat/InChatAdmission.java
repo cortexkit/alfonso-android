@@ -35,28 +35,32 @@ public final class InChatAdmission extends Table {
   public io.cortexkit.alfonso.bridge.flat.InChatAdmissionPage opens() { return opens(new io.cortexkit.alfonso.bridge.flat.InChatAdmissionPage()); }
   public io.cortexkit.alfonso.bridge.flat.InChatAdmissionPage opens(io.cortexkit.alfonso.bridge.flat.InChatAdmissionPage obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean temporary() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean offersModels() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInChatAdmission(FlatBufferBuilder builder,
       int variant,
       int saysOffset,
       int helpOffset,
       int opensOffset,
-      boolean temporary) {
-    builder.startTable(5);
+      boolean temporary,
+      boolean offersModels) {
+    builder.startTable(6);
     InChatAdmission.addOpens(builder, opensOffset);
     InChatAdmission.addHelp(builder, helpOffset);
     InChatAdmission.addSays(builder, saysOffset);
+    InChatAdmission.addOffersModels(builder, offersModels);
     InChatAdmission.addTemporary(builder, temporary);
     InChatAdmission.addVariant(builder, variant);
     return InChatAdmission.endInChatAdmission(builder);
   }
 
-  public static void startInChatAdmission(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInChatAdmission(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addSays(FlatBufferBuilder builder, int saysOffset) { builder.addOffset(1, saysOffset, 0); }
   public static void addHelp(FlatBufferBuilder builder, int helpOffset) { builder.addOffset(2, helpOffset, 0); }
   public static void addOpens(FlatBufferBuilder builder, int opensOffset) { builder.addOffset(3, opensOffset, 0); }
   public static void addTemporary(FlatBufferBuilder builder, boolean temporary) { builder.addBoolean(4, temporary, false); }
+  public static void addOffersModels(FlatBufferBuilder builder, boolean offersModels) { builder.addBoolean(5, offersModels, false); }
   public static int endInChatAdmission(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

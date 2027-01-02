@@ -61,6 +61,9 @@ sealed interface Key {
     /** A tool, by its tag. */
     data class Tool(val tag: String) : Key
 
+    /** A group of tools that every Fonso has, by its tag. */
+    data class AlwaysOn(val tag: String) : Key
+
     /** A flow that runs, by its id. */
     data class Running(val id: String) : Key
 
@@ -96,6 +99,9 @@ sealed interface Key {
 sealed interface Group {
     /** Tools with this need. */
     data class Tools(val need: Need) : Group
+
+    /** Tools that every Fonso has without a choice. */
+    data object AlwaysOn : Group
 
     /** All other tools. */
     data object OtherTools : Group
@@ -146,6 +152,9 @@ sealed interface Row {
 
     /** A tool. */
     data class Tool(val toolRow: ToolRow) : Row
+
+    /** A group of tools that every Fonso has. It has nothing to tap. */
+    data class AlwaysOn(val alwaysOnRow: AlwaysOnRow) : Row
 
     /** A flow that reaches the Fonso. */
     data class Running(val runningFlow: RunningFlow) : Row
@@ -224,6 +233,16 @@ data class ToolRow(
     val state: State,
     /** The service that has it, or that it would need. */
     val service: String?,
+)
+
+/** A group of tools that every Fonso has and nobody can switch off. */
+data class AlwaysOnRow(
+    /** Its name. */
+    val name: String,
+    /** What it does. */
+    val summary: String?,
+    /** The names of its tools that are missing in the Fonso's chat now. The row says so if there are any. */
+    val missing: List<String>,
 )
 
 /** The page of a single tool. */

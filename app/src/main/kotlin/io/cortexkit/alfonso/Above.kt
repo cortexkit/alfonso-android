@@ -40,7 +40,7 @@ internal fun Above(
     Destination.ScanCode -> AddsComputer(core, navigator, facts, says, putOff, isTop, knowsHow = true)
     Destination.Computers -> AllComputers(core, navigator, open, facts, isTop)
     is Destination.Parts -> PartsOf(page, isTop, core, navigator, open, facts)
-    Destination.Updates -> UpdatesOfAll(isTop, core, navigator, open, facts)
+    Destination.Updates -> UpdatesOfAll(isTop, core, navigator, open, facts, says)
     is Destination.Computer -> OneComputer(page, isTop, core, navigator, open, facts, home)
     is Destination.Folders -> FoldersOf(page, isTop, core, navigator, open)
     is Destination.Reach -> ReachOf(page, isTop, core, navigator, open)

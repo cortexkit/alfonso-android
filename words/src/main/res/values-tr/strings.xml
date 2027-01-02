@@ -155,6 +155,8 @@
     <string name="standing_no_messages_yet">Henüz mesaj alamıyor</string>
     <string name="standing_no_messages">Mesaj alamıyor</string>
     <string name="chat_folder_approvals">Klasör onayları</string>
+    <string name="chat_start_failed">Fonsonun sohbeti başlatılamadı</string>
+    <string name="chat_import_starting">İçe aktarılan sohbet yeniden başlatılıyor.</string>
     <string name="standing_not_running_since">Çalışmıyor · %1$s durdu</string>
     <string name="standing_working">Çalışıyor</string>
     <string name="standing_blocked">İlerleyemiyor</string>
@@ -2138,6 +2140,12 @@
     <string name="makeup_optional">İsteğe bağlı</string>
     <string name="makeup_need_unknown">Önemi bilinmiyor</string>
     <string name="makeup_outside">Personada olmayanlar</string>
+    <string name="makeup_always_on">Her zaman açık</string>
+    <string name="makeup_always_on_hint">Bu araçlar her Fonsoda bulunur. Bunları kapatamazsınız.</string>
+    <plurals name="makeup_tools_missing">
+        <item quantity="one">%2$s aracı şu anda bu sohbette kullanılamıyor. Kendiliğinden geri gelmezse CortexKit yazılımını güncelleyin.</item>
+        <item quantity="other">%2$s araçları şu anda bu sohbette kullanılamıyor. Kendiliğinden geri gelmezse CortexKit yazılımını güncelleyin.</item>
+    </plurals>
     <string name="makeup_other_tools">Diğer araçlar</string>
     <string name="makeup_active_for">%1$s için etkin</string>
     <string name="makeup_not_active">Etkin değil</string>
@@ -3837,6 +3845,7 @@
     <string name="verify_connecting">Bağlanıyor…</string>
     <string name="verify_getting_ready">Bu telefon hazırlanıyor…</string>
     <string name="verify_scroll">Onaylamak için aşağı kaydır</string>
+    <string name="update_scroll">Güncellemek için aşağı kaydır</string>
     <string name="verify_over">İsteğin süresi doldu. %1$s bilgisayarından haber bekleniyor…</string>
     <string name="verify_close_without">Cevaplamadan kapat</string>
     <string name="verify_close">Kapat</string>
@@ -4066,6 +4075,8 @@
     <string name="setup_why_cannot_leave">%1$s adlı Fonsonun ajan programı, eski mesajları henüz aktaramıyor.</string>
     <string name="setup_why_cannot_arrive">Bu program, %1$s adlı Fonsonun eski mesajlarını henüz devralamıyor.</string>
     <string name="setup_why_unreadable">Bu program, %1$s adlı Fonsonun eski mesajlarını açamıyor.</string>
+    <string name="setup_why_needs_summary">Ancak %1$s adlı Fonsonun sohbeti yeniden özetlendikten sonra.</string>
+    <string name="setup_why_damaged">%1$s adlı Fonsonun eski mesajlarından bazıları eksik veya bozuk.</string>
     <string name="setup_why_memory">%1$s adlı Fonsonun belleği, eski mesajlarıyla birlikte oraya henüz geçemiyor.</string>
     <string name="setup_why_other_move">Şu anda kullanılamıyor.</string>
     <string name="setup_move_refuse_archived">%1$s arşivde.</string>

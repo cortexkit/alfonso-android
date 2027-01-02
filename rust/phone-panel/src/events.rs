@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use phone_merge::{ComputerKey, FonsoId};
+use phone_wire::{ImportIs, ImportedRow};
 
 use crate::choice::Choice;
 use crate::json::Unexpected;
@@ -32,6 +33,9 @@ pub enum Event {
     NextModel(FonsoId, Arc<NextModel>),
     /// What the open chat knows about taking another model, and who the question names.
     ChangeFacts(FonsoId, Arc<ChangeFacts>),
+    /// Whether the chat of this Fonso was imported and hasn't started yet, by its row. What the details say counts only until this has come,
+    /// because they're read more seldom.
+    Import(FonsoId, ImportIs),
     /// Whether the app is in front. It is at first.
     InFront(bool),
     /// What the catalog calls some models.
@@ -42,7 +46,7 @@ pub enum Event {
     Models(AskId, Option<Models>),
     /// The end of a read of model change costs.
     Costs(AskId, CostRead),
-    /// The end of [`Order::Change`].
+    /// The end of [`Order::Change`] or [`Order::Retry`].
     Ended(ChangeId, End),
     /// The person does something.
     Does(OnPanel),
@@ -63,6 +67,8 @@ pub struct Stands {
     pub models: Offered,
     /// Whether it offers a reading of the costs of a model change.
     pub costs: Offered,
+    /// Whether it lets this phone start an imported chat again.
+    pub retry: Offered,
 }
 
 /// A report from the chat and the app for the model decision.
@@ -259,6 +265,20 @@ pub enum Order {
         model_from: Option<model_change::ModelFrom>,
         /// The opaque basis of the costs that were accepted, if any.
         model_basis: Option<String>,
+    },
+    /// Start this imported chat again with this model, with `import.retry`, **once and never again by itself.** The params are
+    /// [`retry_import`](crate::retry_import). It's never out together with a [`Change`](Self::Change) for the same Fonso.
+    Retry {
+        /// For the end, which counts also after the panel was closed.
+        id: ChangeId,
+        /// For whom.
+        fonso: FonsoId,
+        /// The computer.
+        computer: ComputerKey,
+        /// The chat that had stopped when the person chose.
+        import: ImportedRow,
+        /// What they chose. It can be the same model as before.
+        choice: Choice,
     },
     /// Details couldn't be read, for the record.
     Unreadable(Unexpected),

@@ -1,0 +1,28 @@
+sheet “Model”  10,266 340x520
+button “Back”  12,268 48x48
+heading “Model”  60,273 76x38
+    60,273 76x38 Model
+one of several “GPT-5.4 mini”, chosen  16,321 328x48
+    54,329 157x38 GPT-5.4 mini
+one of several “low”, not chosen  28,369 64.3x52.7
+    39,377 42.3x36.7 low
+one of several “medium, default”, chosen  98.3,369 201x52.7
+    109.3,377 100.7x36.7 medium
+    214,379.3 74.3x32 default
+one of several “high”, not chosen  28,421.7 75.3x52.7
+    39,429.7 53.3x36.7 high
+one of several “Claude Sonnet 5”, not chosen  16,484.3 328x48
+    54,492.3 198.3x38 Claude Sonnet 5
+one of several “low”, not chosen  28,532.3 64.3x52.7
+    39,540.3 42.3x36.7 low
+one of several “medium, default”, not chosen  98.3,532.3 201x52.7
+    109.3,540.3 100.7x36.7 medium
+    214,542.7 74.3x32 default
+one of several “high”, not chosen  28,585 75.3x52.7
+    39,593 53.3x36.7 high
+one of several “GPT-5.6, OpenAI”, not chosen  16,647.7 328x74.3
+    54,653.7 98x38 GPT-5.6
+    54,691.7 89x35.3 OpenAI
+field “Search models, ”  26,728 308x48
+    26,728 200x37 
+    70,732 185.7x40.3 Search models

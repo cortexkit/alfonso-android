@@ -3,6 +3,7 @@
 use std::sync::Arc;
 
 use phone_merge::FonsoId;
+use phone_wire::ImportedRow;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -136,6 +137,15 @@ pub fn change_model(
         model_basis
     })
     .to_string()
+}
+
+/// What `import.retry` takes. It has no word for the speed.
+pub fn retry_import(import: &ImportedRow, choice: &Choice) -> String {
+    let mut model = json!({ "provider": choice.provider, "model": choice.model });
+    if let Some(variant) = &choice.variant {
+        model["variant"] = json!(variant);
+    }
+    json!({ "importId": import.import_id, "rowId": import.row_id, "model": model }).to_string()
 }
 
 /// What `agent.details` takes.

@@ -75,6 +75,7 @@ use crate::sharing::ShareTo;
 use boards::Boards;
 use capture::Capture;
 pub(crate) use capture::{PairingPage, StatusSource};
+pub(crate) use chats::ForImports;
 use faces::Faces;
 pub(crate) use faces::ToDo;
 use permissions::{Allowed, Lists};

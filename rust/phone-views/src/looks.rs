@@ -6,13 +6,13 @@ use std::{collections::HashMap, sync::Arc};
 use phone_merge::{
     ApprovalId, ApprovalKey, ComputerKey, FonsoId, FonsoRow, Location, PlaceStatus, QuestionId,
 };
-use phone_wire::{FleetRow, Json, Repository};
+use phone_wire::{FleetRow, ImportIs, Json, Repository};
 
 use crate::{
     bell::Asker,
     computers::{self, ComputerName},
     faces::{Face, FaceIn},
-    facts::{Facts, Who},
+    facts::{self, Facts, Who},
     input::{PairedComputer, Part, Reach},
     said::Said,
     settled::Settled,
@@ -77,6 +77,19 @@ pub struct KnownFonso {
     pub on: Option<ComputerKey>,
     /// Where its chat is.
     pub chat: ChatOf,
+    /// Whether its chat was imported and hasn't started yet, by what its computer has said since the start.
+    pub import: ImportIs,
+}
+
+/// An imported chat that hasn't started, as the card in the empty chat needs it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ImportCard<'a> {
+    /// The computer that has it, and that answers now.
+    pub computer: &'a ComputerKey,
+    /// Whether it stopped or is being started again. Never anything else.
+    pub is: &'a ImportIs,
+    /// The id of the model that its program can't use, if the computer names one.
+    pub model: Option<&'a str>,
 }
 
 /// Where a Fonso runs, by the last word of the computers.
@@ -101,20 +114,39 @@ pub enum Runs {
 impl Views {
     /// Read the current holder, not the filtered dock. A chat can also open from a notice.
     pub fn admission(&self, fonso: &FonsoId) -> Option<(&ComputerKey, &str, bool)> {
+        let (key, held) = self.held_back(fonso)?;
+        let reason = held.admission.as_deref()?;
+        Some((key, reason, held.why != crate::HeldBack::CouldntStart))
+    }
+
+    /// The same for an imported chat that stopped because of its model, or that is being started again.
+    pub fn import_card(&self, fonso: &FonsoId) -> Option<ImportCard<'_>> {
+        let (computer, held) = self.held_back(fonso)?;
+        match &held.import {
+            ImportIs::NotSaid | ImportIs::No => None,
+            is @ (ImportIs::Stopped(_) | ImportIs::Starting) => Some(ImportCard {
+                computer,
+                is,
+                model: held.unusable_model.as_deref(),
+            }),
+        }
+    }
+
+    /// Why this Fonso takes no turns, by a computer that has it and answers now.
+    fn held_back(&self, fonso: &FonsoId) -> Option<(&ComputerKey, &facts::Held)> {
         let row = self.merged.fonsos.iter().find(|row| row.fonso == *fonso)?;
         let Location::On(key) = &row.location else {
             return None;
         };
         let run = row.run.as_ref()?;
         let held = run.carry.held.as_ref()?;
-        let reason = held.admission.as_deref()?;
         let said = self.said.iter().find(|said| said.paired.key == *key)?;
         (run.carry.readable
             && run.carry.switch.is_none()
             && !matches!(row.place, Some(Some(_)))
             && said.fleet_is_new()
             && said.reach == Reach::Answering)
-            .then_some((key, reason, held.why != crate::HeldBack::CouldntStart))
+            .then_some((key, held))
     }
 
     /// Where this Fonso runs. A change of the program that it runs in is no move here: everything of it stays on its
@@ -430,7 +462,23 @@ impl Views {
                 _ => None,
             },
             chat: self.chat_in(row),
+            import: self.import_in(row),
         })
+    }
+
+    /// A row that this version can't read says nothing about an import either.
+    fn import_in(&self, row: &FonsoRow<Facts>) -> ImportIs {
+        let Location::On(computer) = &row.location else {
+            return ImportIs::NotSaid;
+        };
+        let said = self.said.iter().find(|said| said.paired.key == *computer);
+        match &row.run {
+            Some(run) if said.is_some_and(Said::fleet_is_new) && run.carry.readable => {
+                let held = run.carry.held.as_ref();
+                held.map_or(ImportIs::No, |held| held.import.clone())
+            }
+            _ => ImportIs::NotSaid,
+        }
     }
 
     /// The repository that this Fonso works in, if a computer says so.

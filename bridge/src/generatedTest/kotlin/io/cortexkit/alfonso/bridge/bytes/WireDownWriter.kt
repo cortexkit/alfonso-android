@@ -13,6 +13,8 @@ import io.cortexkit.alfonso.bridge.Hold
 import io.cortexkit.alfonso.bridge.HoldClaim
 import io.cortexkit.alfonso.bridge.HoldHolder
 import io.cortexkit.alfonso.bridge.HoldLayer
+import io.cortexkit.alfonso.bridge.ImportIs
+import io.cortexkit.alfonso.bridge.ImportedRow
 import io.cortexkit.alfonso.bridge.LaneSummary
 import io.cortexkit.alfonso.bridge.LastTurnFailed
 import io.cortexkit.alfonso.bridge.OmissionReason
@@ -32,6 +34,7 @@ import io.cortexkit.alfonso.bridge.RunningWork
 import io.cortexkit.alfonso.bridge.Seat
 import io.cortexkit.alfonso.bridge.Session
 import io.cortexkit.alfonso.bridge.SwitchState
+import io.cortexkit.alfonso.bridge.UnusableModel
 import io.cortexkit.alfonso.bridge.VaultCode
 import io.cortexkit.alfonso.bridge.WaitingPlan
 import io.cortexkit.alfonso.bridge.Workspace
@@ -51,6 +54,9 @@ import io.cortexkit.alfonso.bridge.flat.HoldHolder as FlatHoldHolder
 import io.cortexkit.alfonso.bridge.flat.HoldHolderVariant as FlatHoldHolderVariant
 import io.cortexkit.alfonso.bridge.flat.HoldLayer as FlatHoldLayer
 import io.cortexkit.alfonso.bridge.flat.HoldLayerVariant as FlatHoldLayerVariant
+import io.cortexkit.alfonso.bridge.flat.ImportIs as FlatImportIs
+import io.cortexkit.alfonso.bridge.flat.ImportIsVariant as FlatImportIsVariant
+import io.cortexkit.alfonso.bridge.flat.ImportedRow as FlatImportedRow
 import io.cortexkit.alfonso.bridge.flat.LaneSummary as FlatLaneSummary
 import io.cortexkit.alfonso.bridge.flat.LastTurnFailed as FlatLastTurnFailed
 import io.cortexkit.alfonso.bridge.flat.OmissionReason as FlatOmissionReason
@@ -78,6 +84,7 @@ import io.cortexkit.alfonso.bridge.flat.SeatVariant as FlatSeatVariant
 import io.cortexkit.alfonso.bridge.flat.Session as FlatSession
 import io.cortexkit.alfonso.bridge.flat.SwitchState as FlatSwitchState
 import io.cortexkit.alfonso.bridge.flat.SwitchStateVariant as FlatSwitchStateVariant
+import io.cortexkit.alfonso.bridge.flat.UnusableModel as FlatUnusableModel
 import io.cortexkit.alfonso.bridge.flat.VaultCode as FlatVaultCode
 import io.cortexkit.alfonso.bridge.flat.VaultCodeVariant as FlatVaultCodeVariant
 import io.cortexkit.alfonso.bridge.flat.WaitingPlan as FlatWaitingPlan
@@ -802,12 +809,16 @@ internal class WireDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         val text = text(from.text)
         val cardId = from.cardId?.let { text(it) } ?: 0
         val admissionReason = from.admissionReason?.let { text(it) } ?: 0
+        val unusableModel = from.unusableModel?.let { unusableModel(it) } ?: 0
+        val importIt = from.import?.let { importedRow(it) } ?: 0
         FlatHeld.startHeld(to)
         FlatHeld.addState(to, state)
         FlatHeld.addCode(to, code)
         FlatHeld.addText(to, text)
         FlatHeld.addCardId(to, cardId)
         FlatHeld.addAdmissionReason(to, admissionReason)
+        FlatHeld.addUnusableModel(to, unusableModel)
+        FlatHeld.addImportIt(to, importIt)
         return FlatHeld.endHeld(to)
     }
 
@@ -831,6 +842,22 @@ internal class WireDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         }
     }
 
+    fun unusableModel(from: UnusableModel): Int {
+        val id = from.id?.let { text(it) } ?: 0
+        FlatUnusableModel.startUnusableModel(to)
+        FlatUnusableModel.addId(to, id)
+        return FlatUnusableModel.endUnusableModel(to)
+    }
+
+    fun importedRow(from: ImportedRow): Int {
+        val importId = text(from.importId)
+        val rowId = text(from.rowId)
+        FlatImportedRow.startImportedRow(to)
+        FlatImportedRow.addImportId(to, importId)
+        FlatImportedRow.addRowId(to, rowId)
+        return FlatImportedRow.endImportedRow(to)
+    }
+
     fun lastTurnFailed(from: LastTurnFailed): Int {
         val code = from.code?.let { text(it) } ?: 0
         val message = from.message?.let { text(it) } ?: 0
@@ -840,5 +867,30 @@ internal class WireDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatLastTurnFailed.addCode(to, code)
         FlatLastTurnFailed.addMessage(to, message)
         return FlatLastTurnFailed.endLastTurnFailed(to)
+    }
+
+    fun importIs(from: ImportIs): Int = when (from) {
+        ImportIs.NotSaid -> {
+            FlatImportIs.startImportIs(to)
+            FlatImportIs.addVariant(to, FlatImportIsVariant.NotSaid)
+            FlatImportIs.endImportIs(to)
+        }
+        ImportIs.No -> {
+            FlatImportIs.startImportIs(to)
+            FlatImportIs.addVariant(to, FlatImportIsVariant.No)
+            FlatImportIs.endImportIs(to)
+        }
+        is ImportIs.Stopped -> {
+            val importedRow = importedRow(from.importedRow)
+            FlatImportIs.startImportIs(to)
+            FlatImportIs.addVariant(to, FlatImportIsVariant.Stopped)
+            FlatImportIs.addImportedRow(to, importedRow)
+            FlatImportIs.endImportIs(to)
+        }
+        ImportIs.Starting -> {
+            FlatImportIs.startImportIs(to)
+            FlatImportIs.addVariant(to, FlatImportIsVariant.Starting)
+            FlatImportIs.endImportIs(to)
+        }
     }
 }

@@ -96,6 +96,7 @@ internal const val LIT = 2_400
  * @param onBack for the chat at a message that was found: the page is only looked at then, and its bar has only the way back to the search. What stands
  *   below it leads to the newest messages.
  * @param start the button at the left of the bar. It isn't there with [onBack].
+ * @param card stands in the empty chat, in the place of every other word about why it's empty. With messages it isn't there.
  * @param onNewest hears whether the newest message is in sight to its end with nothing over it, also when more comes in there. False when the chat goes.
  */
 @Composable
@@ -103,7 +104,7 @@ fun ChatScreen(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered?, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
     onBack: (() -> Unit)? = null, onNewest: (Boolean) -> Unit = {}, transcriptTitle: String? = null,
     onDetails: (() -> Unit)? = null, retainedPlace: TalkPlace? = null, isLive: Boolean = true, programs: ChatPrograms? = null,
-    troubleActions: TroubleActions? = null, outboxActions: OutboxActions? = null, start: @Composable () -> Unit = {},
+    troubleActions: TroubleActions? = null, outboxActions: OutboxActions? = null, card: (@Composable () -> Unit)? = null, start: @Composable () -> Unit = {},
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
@@ -114,7 +115,7 @@ fun ChatScreen(
     val zone = clock().zone
     val setting = remember(width, density, letters, zone) { Setting(width, density.density, density.fontScale, letters, zone) }
     InWidth(page, around, offered, remark, covered, pictures, does, goes, onBack, onNewest, start, setting, transcriptTitle, widest, onDetails, retainedPlace, isLive,
-        programs, troubleActions, outboxActions)
+        programs, troubleActions, outboxActions, card)
 }
 
 /** A work uses the chat's rows, but never opens a message field. */
@@ -143,6 +144,7 @@ private fun InWidth(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered?, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
     onBack: (() -> Unit)?, onNewest: (Boolean) -> Unit, start: @Composable () -> Unit, setting: Setting, transcriptTitle: String?,
     widest: Dp, onDetails: (() -> Unit)?, retainedPlace: TalkPlace?, isLive: Boolean, programs: ChatPrograms?, troubleActions: TroubleActions?, outboxActions: OutboxActions?,
+    card: (@Composable () -> Unit)?,
 ) {
     val facts = page?.facts
     val work = (facts?.whose as? Whose.Work)?.title ?: transcriptTitle
@@ -195,9 +197,10 @@ private fun InWidth(
     val why = shown?.why
     val rows = list?.pieces.orEmpty()
     // The computer can explain a missing chat before there is a session to read.
-    val explained = facts?.admission != null && work == null && onBack == null && (shown == Shows.Nothing || shown == Shows.NoMessages)
+    val hasCard = card != null && rows.isEmpty()
+    val explained = hasCard || facts?.admission != null && work == null && onBack == null && (shown == Shows.Nothing || shown == Shows.NoMessages)
     val instead = if (explained) null else (why as? Why.Restoring)?.text?.let(::own) ?: facts?.let { ChatWords.shows(it.shows, around.name, around.computer, rows.isNotEmpty())?.let { words -> say(words) } }
-    val trouble = facts?.trouble?.takeIf { work == null && rows.isEmpty() }
+    val trouble = facts?.trouble?.takeIf { work == null && rows.isEmpty() && !hasCard }
     val atFoot = why == Why.NotBackedUp && rows.isNotEmpty()
     CompositionLocalProvider(LocalLifts provides rememberLifts()) {
         TalkPage(
@@ -207,14 +210,15 @@ private fun InWidth(
             actions = if (work != null && !noTranscript) ({ GroupButton(Sign.Gear, say(R.string.chat_detail), { choosesLevel = true }) }) else null,
             under = { Under(remark, facts, around, hasRows = rows.isNotEmpty(), instead.takeUnless { atFoot }) { does(OnChatPage.HasReadRemark) } },
             empty = {
-                if (trouble != null) TroubleLines(trouble, troubleActions)
+                if (hasCard) card?.invoke()
+                else if (trouble != null) TroubleLines(trouble, troubleActions)
                 else if (instead != null) Empty(instead, if (shown == Shows.NoMessages) Sign.Bubble else Sign.Away)
             },
             hasCome = explained || noTranscript || list != null && (rows.isNotEmpty() || shown != Shows.Nothing),
             over = if (!noTranscript && (onBack == null || work != null) && (talk.isAway || facts?.below == Edge.More)) ({
                 RoundButton(Sign.Down, say(R.string.chat_to_newest), { if (facts?.below == Edge.More) does(OnChatPage.Chat(OnChat.ToEnd)) else talk.toNewest() })
             }) else null,
-            heightOf = { it.height }, slide = slide, isLow = true, widest = widest, centerEmpty = trouble != null,
+            heightOf = { it.height }, slide = slide, isLow = true, widest = widest, centerEmpty = trouble != null, emptyBelow = if (hasCard) 12.dp else 60.dp,
         ) { _, piece -> OnePiece(piece, known, isLit = piece.row.key == lit) { lit = null } }
     }
 }

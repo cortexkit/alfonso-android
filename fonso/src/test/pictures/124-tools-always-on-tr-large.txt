@@ -1,0 +1,21 @@
+button “Geri”  14,38 44x44
+heading “Juniper nelerden oluşuyor”  68,47.7 243.3x24.3
+    68,47.7 243.3x24.3 Juniper nelerden oluşuyor
+text “Persona: SWE head”  22,88 316x37.3
+    22,88 316x37.3 Persona: SWE head
+tab “Araçlar”, chosen  16,136 119x46.3
+    33.3,144 84.7x30.3 Araçlar
+tab “Otomasyonlar”, not chosen  135,136 198x46.3
+    152.3,144 163.7x30.3 Otomasyonlar
+tab “Beceriler”, not chosen  333,136 11x46.3
+heading “Her zaman açık, HER ZAMAN AÇIK, 1”  22,203.3 258.7x35.3
+    22,203.3 243x35.3 HER ZAMAN AÇIK
+    271,203.3 9.7x32 1
+button “Araçlar nasıl çalışır”  22,246.7 224.7x48
+    22,251.3 224.7x37.3 Araçlar nasıl çalışır
+text “Bu araçlar her Fonsoda bulunur. Bunları kapatamazsınız.”  24,294.7 312x104
+    24,294.7 312x104 in 3 lines Bu araçlar her Fonsoda bulunur. Bunları kapatamazsınız.
+text “Rooms and meetings, Talks with other Fonsos and the person in shared rooms and meetings., room_wait aracı şu anda bu sohbette kullanılamıyor. Kendiliğinden geri gelmezse CortexKit yazılımını güncelleyin.”  16,412.7 328x373
+    32,424.7 266x37 Rooms and meetings
+    32,461.7 296x104 in 3 lines Talks with other Fonsos and the person in shared rooms and meetings.
+    32,565.7 296x208 in 6 lines room_wait aracı şu anda bu sohbette kullanılamıyor. Kendiliğinden geri gelmezse CortexKit yazılımını güncelleyin.

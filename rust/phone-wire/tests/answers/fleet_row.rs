@@ -1,7 +1,7 @@
 use phone_wire::{
     Activity, ApplyMode, Conditional, FleetList, FleetRow, Held, HeldState, HoldHolder, HoldLayer,
-    LastTurnFailed, PlanApplies, ReleaseReason, RowGroup, RunningWork, Seat, SwitchState,
-    read_fleet_status,
+    ImportIs, ImportedRow, LastTurnFailed, PlanApplies, ReleaseReason, RowGroup, RunningWork, Seat,
+    SwitchState, UnusableModel, read_fleet_status,
 };
 use serde_json::{Value, json as value};
 
@@ -461,6 +461,8 @@ fn a_fonso_that_waits_for_a_permission_says_so_until_it_has_it() {
         text: "This Fonso needs key-guard in its chat. Allow it on the card in Approvals."
             .to_owned(),
         card_id: Some("el_00000000000000000001".to_owned()),
+        unusable_model: None,
+        import: None,
     };
     assert_eq!(row("fleet-waiting-for-permission").held, Some(waits));
     let refused = row("fleet-not-allowed").held.expect("it still waits");
@@ -522,10 +524,30 @@ fn an_import_that_stopped_or_starts_again_says_so() {
         "text": "The chat's program can't use the chat's model here.",
         "causes": [{"code": "import_model_not_usable", "group": "limit", "values": {"model": {"id": "claude"}}}],
         "import": of_import});
-    let again = value!({"state": "waiting", "text": "Its imported chat is being started again.", "import": of_import});
-    for (status, state, code) in [
-        (stopped, HeldState::Failed, "invalid_params"),
-        (again, HeldState::Waiting, ""),
+    let again = value!({"state": "waiting", "code": "import_starting", "text": "Its imported chat is being started again.",
+        "import": of_import});
+    let import = ImportedRow {
+        import_id: "import-04".to_owned(),
+        row_id: "row-02".to_owned(),
+    };
+    let claude = UnusableModel {
+        id: Some("claude".to_owned()),
+    };
+    for (status, state, code, model, is) in [
+        (
+            stopped.clone(),
+            HeldState::Failed,
+            "invalid_params",
+            Some(claude),
+            ImportIs::Stopped(import.clone()),
+        ),
+        (
+            again.clone(),
+            HeldState::Waiting,
+            "import_starting",
+            None,
+            ImportIs::Starting,
+        ),
     ] {
         let text = status["text"].as_str().unwrap().to_owned();
         let expected = Held {
@@ -534,7 +556,45 @@ fn an_import_that_stopped_or_starts_again_says_so() {
             code: code.to_owned(),
             text,
             card_id: None,
+            unusable_model: model,
+            import: Some(import.clone()),
         };
-        assert_eq!(row(value!({ "status": status })).held, Some(expected));
+        let held = row(value!({ "status": status })).held;
+        assert_eq!(held, Some(expected));
+        assert_eq!(ImportIs::of(held.as_ref()), is);
     }
+
+    // Nobody can start it again without both names, or when it stopped for another reason. The sentence of the computer stays all the same.
+    let other = value!([{"code": "import_summaries_stopped", "group": "wait"}]);
+    let foreign =
+        value!([{"code": "import_model_not_usable", "group": "limit", "module": "striatum"}]);
+    for (member, value) in [
+        ("import", value!(null)),
+        ("import", value!("import-04")),
+        ("import", value!({"importId": "import-04"})),
+        ("import", value!({"importId": "", "rowId": "row-02"})),
+        ("import", value!({"importId": "import-04", "rowId": 2})),
+        ("causes", value!(null)),
+        ("causes", value!([])),
+        ("causes", value!("import_model_not_usable")),
+        ("causes", other),
+        ("causes", foreign),
+        ("state", value!("waiting")),
+    ] {
+        let mut status = stopped.clone();
+        status[member] = value.clone();
+        let held = row(value!({ "status": status })).held.expect("a status");
+        assert!(!held.text.is_empty());
+        assert_eq!(ImportIs::of(Some(&held)), ImportIs::No, "{member}: {value}");
+    }
+    assert_eq!(ImportIs::of(None), ImportIs::No);
+    // A computer needn't name the model.
+    let mut nameless = stopped;
+    nameless["causes"][0]["values"] = value!({});
+    let held = row(value!({ "status": nameless })).held;
+    assert_eq!(
+        held.as_ref().unwrap().unusable_model,
+        Some(UnusableModel { id: None })
+    );
+    assert_eq!(ImportIs::of(held.as_ref()), ImportIs::Stopped(import));
 }

@@ -51,6 +51,7 @@ import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.ProgramModelLine
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.words.ContextWords
 import io.cortexkit.alfonso.words.PanelWords
@@ -124,7 +125,9 @@ private fun Head(page: PanelPage?, to: To.AFonso, does: (OnCreature) -> Unit) {
         page?.its?.standsIn?.let { PanelNote(say(PanelWords.standsIn(it)), Tone.Amber) }
         val below = page?.its?.below ?: Below.Room
         val change = page?.its?.change
+        val refused = page?.refused
         if (change != null) PendingModelChange(change) { does(OnCreature.WithModel(it)) }
+        else if (refused != null) PanelNote(say(refused.says), Tone.Brick)
         else if (below != Below.Nothing) PanelNote(PanelWords.below(below, page?.name ?: to.name, page?.on ?: to.computer)?.let { say(it) }, below.tone)
     }
 }

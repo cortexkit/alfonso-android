@@ -96,7 +96,8 @@ sealed interface Line {
     data object NotKnown : Line
 
     /**
-     * The Fonso's program chooses its model itself, so a tap does nothing. `null` when nobody has said which one it is.
+     * A tap does nothing: the Fonso's program chooses its model itself, or its imported chat is being started. `null`
+     * when nobody has said which model it is.
      */
     data class Fixed(val shown: Shown?) : Line
 
@@ -210,7 +211,10 @@ data class Row(
     val isCurrent: Boolean,
     /** Its efforts, from none to the most. */
     val efforts: kotlin.collections.List<EffortChip>,
-    /** Its speeds. None when there's only the standard one. */
+    /**
+     * Its speeds. None when there's only the standard one, and where a choice starts an imported chat, which takes no
+     * word for them.
+     */
     val speeds: kotlin.collections.List<SpeedChip>,
 )
 

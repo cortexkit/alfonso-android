@@ -15,6 +15,9 @@ import io.cortexkit.alfonso.bridge.computers.PartLine
 import io.cortexkit.alfonso.bridge.computers.PartsGroup
 import io.cortexkit.alfonso.bridge.computers.Pulls
 import io.cortexkit.alfonso.bridge.computers.Served
+import io.cortexkit.alfonso.bridge.computers.TickRow
+import io.cortexkit.alfonso.bridge.computers.UpdateSheet
+import io.cortexkit.alfonso.bridge.computers.UpdatesAll
 import io.cortexkit.alfonso.bridge.computers.UpdatesOf
 import io.cortexkit.alfonso.bridge.computers.UpdatesPage
 import io.cortexkit.alfonso.bridge.computers.UpdatesRow
@@ -144,10 +147,64 @@ internal class InventedVersions(private val now: Long, private val language: Lan
     /** The rows with this one open. */
     fun open(part: String?, opened: Opened = notes) = new.map { if (it.part == part) it.copy(opened = opened) else it }
     fun of(computer: PairedRow, end: Sentence?, below: Sentence? = null, served: Served? = null) =
-        UpdatesOf(computer.key, end, below, served, isAway = computer.reach != Reach.Answering)
+        UpdatesOf(computer.key, end, below, refusal = null, served, isAway = computer.reach != Reach.Answering, needsAttention = false, isAsked = false)
 
     fun updates(new: List<NewPart> = open(null), computers: List<UpdatesOf> = listOf(of(birch, updates(2)), of(oak, updates(4)), of(willow, updates(9)))) =
-        UpdatesPage(says("Updates", "Güncellemeler"), says("Your computers", "Bilgisayarlarınız"), computers, says("What’s new", "Yenilikler"), new)
+        UpdatesPage(says("Updates", "Güncellemeler"), says("Your computers", "Bilgisayarlarınız"), computers, UpdatesAll.Nothing, null, null, says("What’s new", "Yenilikler"), new)
+
+    // One press for all of them. Turkish only where the letters need the most room.
+
+    private val offered = UpdatesAll.Offered(says("Update all computers…", "Tüm bilgisayarları güncelle…"))
+    private fun tick(computer: PairedRow, words: Sentence, isTicked: Boolean = true, canBeTicked: Boolean = true, served: Served? = null) =
+        TickRow(computer.key, canBeTicked, isTicked, words, served)
+
+    fun sheet(
+        computers: List<TickRow> = listOf(
+            tick(birch, updates(2)), tick(oak, updates(4)),
+            tick(willow, says("Off now. Update it when it’s on.", "Şu anda kapalı. Açıldığında güncelleyin."), isTicked = false, canBeTicked = false),
+        ),
+        button: Sentence? = says("Update 2 computers", "2 bilgisayarı güncelle"), stamp: Long = 1,
+    ) = UpdateSheet(
+        1, stamp, says("Update all computers?", "Tüm bilgisayarlar güncellensin mi?"),
+        says(
+            "Fonsos on each computer stop for about a minute, then go on by themselves. The computers go one after the other.",
+            "Her bilgisayardaki Fonso’lar yaklaşık bir dakika durur, sonra kendiliğinden devam eder. Bilgisayarlar sırayla güncellenir.",
+        ),
+        computers, button, isChecking = false, couldntSign = false,
+    )
+
+    val nothingTicked = sheet(listOf(tick(birch, updates(2), isTicked = false), tick(oak, updates(4), isTicked = false)), button = null)
+    val withReason = sheet(
+        listOf(tick(birch, updates(2)), tick(oak, says("It can’t be updated from here at the moment.", ""), isTicked = false, canBeTicked = false, served = Served("An administrator has locked this."))),
+        says("Update Birch", ""),
+    )
+
+    /** More than fit on a small screen. */
+    val many = (1..14).map { birch.copy(key = ComputerKey("birch-$it"), name = ComputerName("Birch $it", null)) }
+    val longSheet = sheet(many.map { tick(it, updates(2)) }, says("Update 14 computers", ""))
+
+    fun with(sheet: UpdateSheet?) = updates().copy(forAll = offered, sheet = sheet)
+
+    private fun run(all: UpdatesAll, vararg computers: UpdatesOf) = updates(computers = computers.toList()).copy(forAll = all)
+    private val updated = says("Updated", "Güncellendi")
+    val asked = run(UpdatesAll.Nothing, of(birch, null).copy(isAsked = true), of(oak, null).copy(isAsked = true), of(willow, null, says("Off now. Update it when it’s on.", "")))
+    val goesOn = run(
+        UpdatesAll.GoesOn(says("You can close Alfonso. Open it again for the next computer.", "Alfonso’yu kapatabilirsiniz. Sıradaki bilgisayar için yeniden açın.")),
+        of(birch, updated), of(oak, says("Downloading… 42%", "İndiriliyor… %42")), of(willow, null, says("Waits for Oak server", "Oak server bilgisayarını bekliyor")),
+    )
+    val asksToGoOn = run(
+        UpdatesAll.AsksToGoOn(says("Birch is updated, but Model Runner doesn’t run there. Update Oak server all the same?", "Birch güncellendi ama Model Runner orada çalışmıyor. Oak server yine de güncellensin mi?"), says("Update Oak server", "Oak server bilgisayarını güncelle"), birchKey, oakKey, stamp = 1),
+        of(birch, null, says("Updated, but Model Runner doesn’t run there.", "Güncellendi ama Model Runner orada çalışmıyor.")).copy(needsAttention = true),
+        of(oak, null, says("Waits for Birch", "Birch bilgisayarını bekliyor")), of(willow, null, says("Waits for Oak server", "Oak server bilgisayarını bekliyor")),
+    )
+    val asksAgain = run(
+        UpdatesAll.AsksAgain(says("The updates have changed. Confirm once more for Oak server.", ""), says("Update Oak server", "")),
+        of(birch, updated), of(oak, null, says("Not started.", "")).copy(refusal = says("Oak server has different updates now. Look at them and confirm once more.", "")), of(willow, updated),
+    )
+    val failed = run(
+        UpdatesAll.Nothing, of(birch, updated),
+        of(oak, null, says("Didn’t finish. Look at it there.", ""), Served("The backup could not be written.")).copy(needsAttention = true), of(willow, null, says("Not started.", "")),
+    )
 
     val page = Page(
         Pulls.Offered,

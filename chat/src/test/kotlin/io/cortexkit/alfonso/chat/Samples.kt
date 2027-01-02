@@ -222,10 +222,10 @@ internal fun Chat(
     page: ChatShown?, around: AroundChat = io.cortexkit.alfonso.chat.around, offered: OfferedInChat = io.cortexkit.alfonso.chat.offered, remark: Sentence? = null, typed: String = "",
     does: (OnChatPage) -> Unit = {}, goes: (ToChat) -> Unit = {}, onNewest: (Boolean) -> Unit = {},
     note: (@Composable () -> Unit)? = null, programs: ChatPrograms? = null, troubleActions: io.cortexkit.alfonso.ui.things.TroubleActions? = null,
-    outboxActions: io.cortexkit.alfonso.ui.things.OutboxActions? = null,
+    outboxActions: io.cortexkit.alfonso.ui.things.OutboxActions? = null, card: (@Composable () -> Unit)? = null,
 ) = CompositionLocalProvider(LocalMeasuring provides EmptyCoroutineContext) {
     InBar(typed, page?.facts?.works == true, note) { covered ->
-        ChatScreen(page, around, offered, remark, covered, SamplePictures, does, goes, onNewest = onNewest, programs = programs, troubleActions = troubleActions, outboxActions = outboxActions) { RoundButton(Sign.Menu, own("Menu"), {}) }
+        ChatScreen(page, around, offered, remark, covered, SamplePictures, does, goes, onNewest = onNewest, programs = programs, troubleActions = troubleActions, outboxActions = outboxActions, card = card) { RoundButton(Sign.Menu, own("Menu"), {}) }
     }
 }
 

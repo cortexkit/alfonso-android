@@ -1,0 +1,40 @@
+sheet “Model”  10,62 300x520
+button “Back”  12,64 48x48
+heading “Model”  60,77.7 41.7x21
+    60,77.7 41.7x21 Model
+one of several “GPT-5.4 mini”, chosen  16,117 288x48
+    54,133.7 88x21 GPT-5.4 mini
+one of several “low”, not chosen  29.7,171.3 44.3x35.3
+    40.7,179.3 22.3x19.3 low
+one of several “medium, default”, chosen  82,171.3 115x35.3
+    93,179.3 52x19.3 medium
+    149,181 37x16 default
+one of several “high”, not chosen  203,171.3 49.7x35.3
+    214,179.3 27.7x19.3 high
+one of several “Claude Sonnet 5”, not chosen  16,223 288x48
+    54,239.7 109.7x21 Claude Sonnet 5
+one of several “low”, not chosen  29.7,277.3 44.3x35.3
+    40.7,285.3 22.3x19.3 low
+one of several “medium, default”, not chosen  82,277.3 115x35.3
+    93,285.3 52x19.3 medium
+    149,287 37x16 default
+one of several “high”, not chosen  203,277.3 49.7x35.3
+    214,285.3 27.7x19.3 high
+one of several “GPT-5.6, OpenAI”, not chosen  16,329 288x48
+    54,336.7 55x21 GPT-5.6
+    54,357.7 44.7x18 OpenAI
+one of several “low”, not chosen  29.7,383.3 44.3x35.3
+    40.7,391.3 22.3x19.3 low
+one of several “medium, default”, not chosen  82,383.3 115x35.3
+    93,391.3 52x19.3 medium
+    149,393 37x16 default
+one of several “high”, not chosen  203,383.3 49.7x35.3
+    214,391.3 27.7x19.3 high
+one of several “xhigh”, not chosen  28,431.3 56.3x35.3
+    39,439.3 34.3x19.3 xhigh
+one of several “GPT-5.6, OpenRouter · Pay per token”, not chosen  16,483 288x35
+    54,490.7 55x21 GPT-5.6
+    54,511.7 161.3x18 OpenRouter · Pay per token
+field “Search models, ”  26,524 268x48
+    26,524 113.3x21 
+    70,536.7 105.7x23 Search models

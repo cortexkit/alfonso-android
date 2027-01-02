@@ -4,23 +4,100 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use phone_chat::Life;
+use phone_feature::causes::outbox::ModelNames;
+use phone_feature::causes::{KnownNames, Language, Names, Of, Reasons};
+use phone_feature::{ImportIs, ImportedChats, Offer, Offers};
 use phone_link::{ComputerId, Event};
-use phone_views::{FonsoId, Now, Reach};
-use phone_wire::Repository;
+use phone_views::{FonsoId, ImportCard, Now, Reach};
+use phone_wire::services::PREFRONTAL;
+use phone_wire::{IMPORT_RETRY, Repository};
 
 use super::Meeting;
 use crate::chatting::SeenComputer;
 use crate::driver::SessionId;
 
+/// Names a model as the lists of models do, and everything else as the pages do.
+struct WithModels<'a> {
+    names: &'a KnownNames<'a>,
+    models: [Option<&'a ModelNames>; 2],
+}
+
+impl Names for WithModels<'_> {
+    fn name(&self, of: Of, id: &str) -> Option<String> {
+        if of != Of::Model {
+            return self.names.name(of, id);
+        }
+        // The cause names the model without the one who offers it. Two of them can have a model of the same id, and then the name counts only
+        // if it's the same, too.
+        let is_it = |full: &str| full == id || full.split_once('/').is_some_and(|its| its.1 == id);
+        let all = self.models.iter().flatten().copied().flatten();
+        let mut names = all.filter(|(full, _)| is_it(full)).map(|(_, name)| name);
+        let first = names.next()?;
+        names.all(|name| name == first).then(|| first.to_string())
+    }
+}
+
+/// What the card of an imported chat needs beside the lists.
+pub(crate) struct ForImports<'a> {
+    /// What the panel of models knows.
+    pub panel: Option<&'a ImportedChats>,
+    /// The models that other lists have named.
+    pub other_names: &'a ModelNames,
+    /// What a computer offers in this session. It's asked here because the facts of the features can be a moment behind it.
+    pub offers: &'a dyn Fn(SessionId) -> Offers,
+}
+
+/// The card of an imported chat that hasn't started. `None` where this phone may not start it again: then everything is as for any other
+/// Fonso whose chat couldn't start.
+fn import_card(
+    fonso: &FonsoId,
+    card: ImportCard<'_>,
+    facts: &phone_feature::Facts,
+    language: Language,
+    offers: &Offers,
+    its: &ForImports<'_>,
+) -> Option<phone_chat::Admission> {
+    if *card.is == ImportIs::Starting {
+        return Some(phone_chat::Admission::ImportStarting);
+    }
+    if offers.of(PREFRONTAL, IMPORT_RETRY) != Offer::Yes {
+        return None;
+    }
+    let mut cause = serde_json::json!({"code": "import_model_not_usable", "group": "limit"});
+    if let Some(id) = card.model {
+        cause["values"] = serde_json::json!({"model": {"id": id}});
+    }
+    let names = KnownNames::new(facts, card.computer);
+    let with_models = WithModels {
+        names: &names,
+        models: [its.panel.map(|its| &its.models), Some(its.other_names)],
+    };
+    let mut view = names.view(PREFRONTAL);
+    (view.language, view.names) = (language, &with_models);
+    let reasons = Reasons::in_list(&serde_json::json!([cause]))?;
+    Some(phone_chat::Admission::ImportStopped {
+        says: reasons.show_explanation(&view, None)?.says,
+        offers_models: !(its.panel).is_some_and(|its| its.under_way.contains(fonso)),
+    })
+}
+
 impl Meeting {
+    /// Why this Fonso can't take messages, for the card in its chat. The names of models are those that the panel and the other lists have
+    /// read already.
     pub fn admission(
         &self,
         fonso: &FonsoId,
         facts: &phone_feature::Facts,
-        language: phone_feature::causes::Language,
+        language: Language,
+        imports: &ForImports<'_>,
     ) -> Option<phone_chat::Admission> {
+        if let Some(card) = self.views.import_card(fonso) {
+            let computer = self.computers.iter().find(|its| its.key == *card.computer);
+            let session = computer.and_then(|its| self.session_for_all(its.id, its.session));
+            let offers = session.map(imports.offers).unwrap_or_default();
+            return import_card(fonso, card, facts, language, &offers, imports);
+        }
         use phone_chat::AdmissionPage;
-        use phone_feature::causes::{KnownNames, Reasons};
         let (computer, reason, temporary) = self.views.admission(fonso)?;
         if !matches!(
             (reason, temporary),

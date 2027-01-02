@@ -256,6 +256,8 @@ pub struct Screens {
     pub has_no_lock: bool,
     /// Android's prompts that are open, each with its key and what has to be signed.
     pub prompts: Vec<(QuestionNumber, String, Prompt, Vec<u8>)>,
+    /// The words that the last one of them brought along, where its kind alone says too little.
+    pub prompt_words: Option<Box<approval_words::CheckWords>>,
     pub adding_checks: Vec<QuestionNumber>,
     /// Prompts that the person has answered. The core can take one back before it has heard that.
     pub answered: BTreeSet<QuestionNumber>,
@@ -502,10 +504,14 @@ impl Screens {
                 number,
                 ask:
                     Ask::SignApproval {
-                        key, what, message, ..
+                        key,
+                        what,
+                        words,
+                        message,
                     },
             }) => {
                 assert!(self.prompts.is_empty(), "two prompts");
+                self.prompt_words = words;
                 self.prompts.push((number, key, what, message));
             }
             Given::Question(

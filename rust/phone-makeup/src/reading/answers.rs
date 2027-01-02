@@ -25,7 +25,12 @@ pub(crate) fn configuration_of(answer: &Members<'_>) -> Option<Configuration> {
         Some(list) => rows(&list, tool, |it| &it.tag, &mut seen),
         None => (Vec::new(), 0),
     };
-    let unreadable_tools = unread + more;
+    // The same list of tags: a row that stands in both places by mistake is shown once, with its check box.
+    let (always_on, unread_always_on) = match answer.list("alwaysOn") {
+        Some(list) => rows(&list, always_on, |it| &it.tag, &mut seen),
+        None => (Vec::new(), 0),
+    };
+    let unreadable_tools = unread + more + unread_always_on;
     let mut seen = BTreeSet::new();
     let own = |raw: &RawValue| flow(raw, false);
     let (mut flows, unread) = rows(&answer.list("flows")?, own, |it| &it.package, &mut seen);
@@ -52,6 +57,7 @@ pub(crate) fn configuration_of(answer: &Members<'_>) -> Option<Configuration> {
         persona_pair: persona_pair(answer),
         tools,
         other_tools,
+        always_on,
         flows,
         skills: answer.object("skillInventory").and_then(|it| skills(&it)),
         unreadable_tools,
@@ -126,6 +132,25 @@ fn tool(raw: &RawValue) -> Option<Tool> {
         candidates: row.texts("candidates")?,
         tools: singles(row.list("tools")?)?,
         candidate_tools,
+    })
+}
+
+fn always_on(raw: &RawValue) -> Option<AlwaysOn> {
+    let row = Members::of(raw)?;
+    let mut missing = Vec::new();
+    for raw in row.list("tools")? {
+        let tool = Members::of(raw)?;
+        let name = tool.text("name")?;
+        // Before the chat has started, the member isn't there, and then nothing is missing.
+        if tool.get("in_chat").unless_broken()? == Some(false) {
+            missing.push(name);
+        }
+    }
+    Some(AlwaysOn {
+        tag: row.text("tag")?,
+        title: row.text("title")?,
+        summary: row.words("summary"),
+        missing,
     })
 }
 

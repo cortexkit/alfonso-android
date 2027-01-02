@@ -349,7 +349,7 @@ class CatalogTest : ScreenTest() {
             version("4.8.0", update = Newer.Available("5.0.0", UpdateHow.ByHand(Reason.Access), true)).copy(isChosen = false, isWantedItself = false, neededBy = listOf("@cortexkit/persona-cto")),
             version("1f3c9a2").copy(isChosen = null, github = GitHub("harbour/skills", "tides", "9d1b7c"), publisher = null),
         )
-        val trouble = Blocker(Trouble.ServiceSilent, null)
+        val trouble = Blocker(Trouble.ServiceSilent, null, null)
         val more = listOf(on(studio, State.NotReady(emptyList()), versions, Seen.Earlier(AT - 3_600_000)).copy(trouble = trouble), on(homePc, State.NeedsApproval).copy(approve = "4.8.0"))
         val its = flow.copy(its = flow.its!!.copy(computers = more), approvals = listOf(homePc.key to flow.review!!))
         val heard = ArrayList<Any>()

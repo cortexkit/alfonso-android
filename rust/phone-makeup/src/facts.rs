@@ -473,6 +473,31 @@ pub struct Skills {
     pub unreadable: usize,
 }
 
+/// A group of tools that every Fonso has, such as its board. Nobody can switch it, so it has nothing of a [`Tool`] that a draft or a
+/// save could take up.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AlwaysOn {
+    /// What it's known by.
+    pub tag: Arc<str>,
+    /// Its name. Empty if it has none.
+    pub title: Arc<str>,
+    /// What it does.
+    pub summary: Option<Arc<str>>,
+    /// The names of its tools that the Fonso can't call in its chat now. Empty as long as the chat hasn't started, because nobody knows
+    /// it before.
+    pub missing: Vec<Arc<str>>,
+}
+
+impl AlwaysOn {
+    /// Its name, or its tag if it has none.
+    pub fn name(&self) -> &Arc<str> {
+        match self.title.is_empty() {
+            true => &self.tag,
+            false => &self.title,
+        }
+    }
+}
+
 /// The tools, flows and skills of a Fonso.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Configuration {
@@ -488,11 +513,14 @@ pub struct Configuration {
     pub tools: Vec<Arc<Tool>>,
     /// Tools of the computer that the persona doesn't list.
     pub other_tools: Vec<Arc<Tool>>,
+    /// Groups of tools that every Fonso has without a choice. Empty for a persona that nobody has hired, and if the computer is too old
+    /// to name them.
+    pub always_on: Vec<Arc<AlwaysOn>>,
     /// The flows of the persona, and then those that it doesn't list.
     pub flows: Vec<Arc<Flow>>,
     /// `None` if the computer doesn't say it in a way that can be read. The older lists of skills never take its place.
     pub skills: Option<Skills>,
-    /// Tools that can't be read, or that stand there twice.
+    /// Tools that can't be read, or that stand there twice, those in [`always_on`](Self::always_on) included.
     pub unreadable_tools: usize,
     /// The same for flows.
     pub unreadable_flows: usize,

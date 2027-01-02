@@ -65,6 +65,7 @@ impl Meeting {
             project_id: its.project_id,
             leads: its.leads,
             row: its.row,
+            import: its.import,
         });
         fonsos.collect()
     }
@@ -122,6 +123,7 @@ impl Meeting {
                 marks_presence: false,
                 words_presence: false,
                 signing: SigningHere::Not(NotHere::Preparing),
+                pairing_id: None,
                 session_proven: false,
                 tap_key: None,
                 signs_at_vault: SigningHere::Not(NotHere::Preparing),

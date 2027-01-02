@@ -9,8 +9,8 @@ use phone_core::phone_feature::{
     Creature, Event, Facts, Failure, Feature, Fetched, Found, GoTo, Heard as HeardOfHire, HireNow,
     HireRequest, Key, Lane, MayUse, NotOwed, Now, Number, Offer, Offers, Order as Does,
     Owed as Small, OwedThere, PageNumber, Parcel, Portrait, PortraitSize, ResetState, SavedReset,
-    SawNotices, Sentence, Session, SignEnd, SigningHere, Stage, Standing, Tap, TapEnd, Technical,
-    Told, ToldKind, Waits, Whose, WipedBytes,
+    SawNotices, Sentence, Session, SignAbout, SignEnd, SigningHere, Stage, Standing, Tap, TapEnd,
+    Technical, Told, ToldKind, Waits, Whose, WipedBytes,
 };
 use phone_core::{
     Announced, Answer, Batch, ChangeEnd, ChangeNumber, ChatOrder, ChatRefusal, ChatReport,
@@ -1846,6 +1846,7 @@ fn only_the_page_that_is_seen_gets_a_signature() {
     let (question, _, what, message) = scene.screens.prompts.remove(0);
     assert_eq!(what, Prompt::Feature(Sentence::ItsYou));
     assert_eq!(message, b"exactly this");
+    assert_eq!(scene.screens.prompt_words, None);
     // The prompt takes the app out of the front, and nobody hears that.
     scene.core().signal(Signal::Back);
     scene.settle();
@@ -1868,6 +1869,47 @@ fn only_the_page_that_is_seen_gets_a_signature() {
     scene.close(page);
     assert_eq!(scene.heard(0), [Event::Closed(page), cancelled(5)]);
     assert_eq!(scene.screens.prompts, []);
+}
+
+/// One signature for several computers: Android's prompt says which ones, with the words that the feature has given.
+#[test]
+fn a_signature_can_bring_its_own_words() {
+    use approval_words::{CheckTitle, CheckWords};
+    let said = |text: &str| sentences::Sentence {
+        language: sentences::Language::English,
+        pieces: vec![sentences::Piece::Words(text.to_owned())],
+    };
+    let words = CheckWords {
+        title: CheckTitle::App(said("Update 2 computers")),
+        line: said("Birch and Oak"),
+    };
+    let about = |number| {
+        Does::SignAbout(SignAbout {
+            number: Number(number),
+            bytes: b"exactly this".to_vec(),
+            words: words.clone(),
+        })
+    };
+    let mut scene = Scene::new();
+    let page = scene.open(0);
+    scene.heard(0);
+    // It's for a page that the person sees, like every other one.
+    scene.orders(page, vec![about(1)]);
+    let cancelled = Event::Signed(Number(1), SignEnd::Cancelled);
+    assert_eq!(scene.heard(0), [cancelled]);
+    scene.on_top(Some(page));
+    scene.orders(page, vec![about(2)]);
+    let (question, _, _, message) = scene.screens.prompts.remove(0);
+    assert_eq!(message, b"exactly this");
+    assert_eq!(scene.screens.prompt_words.as_deref(), Some(&words));
+    scene.command(
+        Kind::Answer(question, Answer::Signed(b"the signature".to_vec())),
+        None,
+    );
+    let signature = SignEnd::Signature(b"the signature".to_vec());
+    assert_eq!(scene.heard(0), [Event::Signed(Number(2), signature)]);
+    let order = format!("{:?}", about(3));
+    assert!(!order.contains("Birch") && !order.contains(&format!("{:?}", b"exactly this")));
 }
 
 /// A signature for a vault names the pairing, and one for the computer itself the session. Each is ready when its own part knows the key.
@@ -1893,6 +1935,8 @@ fn a_vault_hears_the_keys_once_more_for_everybody_who_waits() {
         panic!("{:?}", its(1).signing);
     };
     assert!(signer.pairing.is_none() && signer.session.is_some());
+    // What a statement for several computers names comes from the same answer as the signer's session.
+    assert_eq!(its(1).pairing_id.as_deref(), Some("pairing-1:1"));
     assert!(matches!(its(1).signs_at_vault, SigningHere::Not(_)));
 
     let registers = |number, at: usize| Does::Register {

@@ -170,6 +170,8 @@
     <string name="standing_no_messages_yet">Todavía no puede recibir mensajes</string>
     <string name="standing_no_messages">No puede recibir mensajes</string>
     <string name="chat_folder_approvals">Aprobaciones de carpetas</string>
+    <string name="chat_start_failed">No se pudo iniciar el chat del Fonso</string>
+    <string name="chat_import_starting">Se está iniciando de nuevo el chat importado.</string>
     <string name="standing_not_running_since">No está en funcionamiento · terminó: %1$s</string>
     <string name="standing_working">Trabajando</string>
     <string name="standing_blocked">Bloqueado</string>
@@ -2214,6 +2216,13 @@
     <string name="makeup_optional">Opcionales</string>
     <string name="makeup_need_unknown">Importancia desconocida</string>
     <string name="makeup_outside">No incluidas en la «persona»</string>
+    <string name="makeup_always_on">Siempre activas</string>
+    <string name="makeup_always_on_hint">Todos los Fonsos tienen estas herramientas. No se pueden desactivar.</string>
+    <plurals name="makeup_tools_missing">
+        <item quantity="one">Por ahora, la herramienta %2$s no está disponible en este chat. Si no vuelve por sí sola, actualiza CortexKit.</item>
+        <item quantity="many">Por ahora, las herramientas %2$s no están disponibles en este chat. Si no vuelven por sí solas, actualiza CortexKit.</item>
+        <item quantity="other">Por ahora, las herramientas %2$s no están disponibles en este chat. Si no vuelven por sí solas, actualiza CortexKit.</item>
+    </plurals>
     <string name="makeup_other_tools">Otras herramientas</string>
     <string name="makeup_active_for">Activas para %1$s</string>
     <string name="makeup_not_active">Desactivadas</string>
@@ -3959,6 +3968,7 @@
     <string name="verify_connecting">Conectando…</string>
     <string name="verify_getting_ready">Preparando este teléfono…</string>
     <string name="verify_scroll">Desplázate hasta el final para aprobar</string>
+    <string name="update_scroll">Desplázate hasta el final para actualizar</string>
     <string name="verify_over">Se acabó el tiempo de la solicitud. Esperando una respuesta de %1$s…</string>
     <string name="verify_close_without">Cerrar sin responder</string>
     <string name="verify_close">Cerrar</string>
@@ -4189,6 +4199,8 @@
     <string name="setup_why_cannot_leave">El programa de agentes de %1$s todavía no puede entregar sus mensajes antiguos.</string>
     <string name="setup_why_cannot_arrive">Todavía no puede recibir los mensajes antiguos de %1$s.</string>
     <string name="setup_why_unreadable">No puede abrir los mensajes antiguos de %1$s.</string>
+    <string name="setup_why_needs_summary">Solo después de que se vuelva a resumir el chat de %1$s.</string>
+    <string name="setup_why_damaged">Algunos mensajes antiguos de %1$s faltan o están dañados.</string>
     <string name="setup_why_memory">La memoria de %1$s todavía no puede trasladarse allí junto con los mensajes antiguos.</string>
     <string name="setup_why_other_move">No disponible en este momento.</string>
     <string name="setup_move_refuse_archived">Se archivó a %1$s.</string>

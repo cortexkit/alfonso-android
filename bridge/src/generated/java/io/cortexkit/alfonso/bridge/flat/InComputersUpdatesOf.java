@@ -34,31 +34,44 @@ public final class InComputersUpdatesOf extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence end(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence below() { return below(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence below(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence refusal() { return refusal(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence refusal(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InComputersServed served() { return served(new io.cortexkit.alfonso.bridge.flat.InComputersServed()); }
-  public io.cortexkit.alfonso.bridge.flat.InComputersServed served(io.cortexkit.alfonso.bridge.flat.InComputersServed obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean isAway() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InComputersServed served(io.cortexkit.alfonso.bridge.flat.InComputersServed obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean isAway() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean needsAttention() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean isAsked() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInComputersUpdatesOf(FlatBufferBuilder builder,
       int computerOffset,
       int endOffset,
       int belowOffset,
+      int refusalOffset,
       int servedOffset,
-      boolean isAway) {
-    builder.startTable(5);
+      boolean isAway,
+      boolean needsAttention,
+      boolean isAsked) {
+    builder.startTable(8);
     InComputersUpdatesOf.addServed(builder, servedOffset);
+    InComputersUpdatesOf.addRefusal(builder, refusalOffset);
     InComputersUpdatesOf.addBelow(builder, belowOffset);
     InComputersUpdatesOf.addEnd(builder, endOffset);
     InComputersUpdatesOf.addComputer(builder, computerOffset);
+    InComputersUpdatesOf.addIsAsked(builder, isAsked);
+    InComputersUpdatesOf.addNeedsAttention(builder, needsAttention);
     InComputersUpdatesOf.addIsAway(builder, isAway);
     return InComputersUpdatesOf.endInComputersUpdatesOf(builder);
   }
 
-  public static void startInComputersUpdatesOf(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInComputersUpdatesOf(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(0, computerOffset, 0); }
   public static void addEnd(FlatBufferBuilder builder, int endOffset) { builder.addOffset(1, endOffset, 0); }
   public static void addBelow(FlatBufferBuilder builder, int belowOffset) { builder.addOffset(2, belowOffset, 0); }
-  public static void addServed(FlatBufferBuilder builder, int servedOffset) { builder.addOffset(3, servedOffset, 0); }
-  public static void addIsAway(FlatBufferBuilder builder, boolean isAway) { builder.addBoolean(4, isAway, false); }
+  public static void addRefusal(FlatBufferBuilder builder, int refusalOffset) { builder.addOffset(3, refusalOffset, 0); }
+  public static void addServed(FlatBufferBuilder builder, int servedOffset) { builder.addOffset(4, servedOffset, 0); }
+  public static void addIsAway(FlatBufferBuilder builder, boolean isAway) { builder.addBoolean(5, isAway, false); }
+  public static void addNeedsAttention(FlatBufferBuilder builder, boolean needsAttention) { builder.addBoolean(6, needsAttention, false); }
+  public static void addIsAsked(FlatBufferBuilder builder, boolean isAsked) { builder.addBoolean(7, isAsked, false); }
   public static int endInComputersUpdatesOf(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // computer

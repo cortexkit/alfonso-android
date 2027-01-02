@@ -976,6 +976,7 @@ class EveryRowTest : RowChecks(seed = 1) {
                 is MakeupRow.Remark -> ours(words.remark(row.remark, tab))
                 is MakeupRow.Source -> ours(words.source(row.silentSource))
                 is MakeupRow.Tool -> words.tool(row.toolRow).forEach(::ours)
+                is MakeupRow.AlwaysOn -> ours(words.missing(row.alwaysOnRow))
                 is MakeupRow.Flow -> {
                     words.flow(row.flowRow).forEach(::ours)
                     ours(words.active(row.flowRow))

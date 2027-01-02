@@ -1972,6 +1972,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         val on = from.on?.let { all.views.computerName(it) } ?: 0
         val its = all.panel.inPanelPage(from.its)
         val trouble = from.trouble?.let { all.causes.inCausesTrouble(it) } ?: 0
+        val refused = from.refused?.let { all.causes.inCausesTrouble(it) } ?: 0
         FlatInFeaturesPanelPage.startInFeaturesPanelPage(to)
         FlatInFeaturesPanelPage.addFonso(to, fonso)
         FlatInFeaturesPanelPage.addName(to, name)
@@ -1979,6 +1980,7 @@ internal class FeaturesDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInFeaturesPanelPage.addOn(to, on)
         FlatInFeaturesPanelPage.addIts(to, its)
         FlatInFeaturesPanelPage.addTrouble(to, trouble)
+        FlatInFeaturesPanelPage.addRefused(to, refused)
         return FlatInFeaturesPanelPage.endInFeaturesPanelPage(to)
     }
 

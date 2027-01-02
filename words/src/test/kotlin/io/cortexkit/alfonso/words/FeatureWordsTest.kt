@@ -497,7 +497,7 @@ class FeatureWordsTest {
             "budget_mark_refuses" to 14, "budget_mark_asks" to 14, "open_card" to 14, "budget_today" to 12,
             "budget_this_month" to 12, "budget_month" to 9, "secret_kind_key" to 12, "secret_kind_login" to 12,
             "secret_kind_sudo" to 18, "secret_save" to 10, "sign_in_save" to 10, "quota_hold" to 24, "quota_hold_again" to 24, "verify_approve" to 10,
-            "verify_scroll" to 30, "verify_close_without" to 30, "history_allowed_now" to 14, "history_title" to 14, "history_all_fonsos" to 14,
+            "verify_scroll" to 30, "update_scroll" to 30, "verify_close_without" to 30, "history_allowed_now" to 14, "history_title" to 14, "history_all_fonsos" to 14,
         )
         for ((key, letters) in most) {
             val sentence = Finished.all.getValue(key to null)

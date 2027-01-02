@@ -1004,22 +1004,22 @@ broca Some("Model Runner") by broca: No(FonsoMoves)
 == harness-switch-targets-v2/targets-antigravity-offered.json
 the row is there: true
 opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
-claude-code Some("Claude Code") by thalamus-harness: Yes { history: Copied(ComesBack), notice: None }
-antigravity Some("Antigravity") by thalamus-harness: Yes { history: Copied(OneWay), notice: None }
-broca Some("Model Runner") by broca: Yes { history: Copied(OneWay), notice: None }
+claude-code Some("Claude Code") by thalamus-harness: No(HistoryCannotLeave)
+antigravity Some("Antigravity") by thalamus-harness: No(HistoryCannotLeave)
+broca Some("Model Runner") by broca: No(HistoryCannotLeave)
 
 == harness-switch-targets-v2/targets-model-runner.json
 the row is there: true
-opencode2 Some("OpenCode 2") by thalamus-harness: No(NotSupported)
-claude-code Some("Claude Code") by thalamus-harness: No(NotSupported)
-antigravity Some("Antigravity") by thalamus-harness: No(NotSupported)
+opencode2 Some("OpenCode 2") by thalamus-harness: No(HistoryCannotLeave)
+claude-code Some("Claude Code") by thalamus-harness: No(HistoryCannotLeave)
+antigravity Some("Antigravity") by thalamus-harness: No(HistoryCannotLeave)
 broca Some("Model Runner") by broca: No(RunsOnIt)
 
 == harness-switch-targets-v2/targets-move-unavailable.json
 the row is there: true
 opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
-claude-code Some("Claude Code") by thalamus-harness: Yes { history: Copied(ComesBack), notice: None }
-antigravity Some("Antigravity") by thalamus-harness: No(NotSupported)
+claude-code Some("Claude Code") by thalamus-harness: No(HistoryCannotLeave)
+antigravity Some("Antigravity") by thalamus-harness: No(HistoryCannotLeave)
 broca Some("Model Runner") by broca: No(NotReady { services: ["broca"] })
 
 == harness-switch-targets-v2/targets-sealed-again.json
@@ -1029,6 +1029,20 @@ claude-code Some("Claude Code") by thalamus-harness: Yes { history: StaysBehind,
 antigravity Some("Antigravity") by thalamus-harness: Yes { history: StaysBehind, notice: None }
 pi Some("Pi") by thalamus-harness: Yes { history: StaysBehind, notice: None }
 broca Some("Model Runner") by broca: Yes { history: StaysBehind, notice: None }
+
+== harness-switch-targets-v2/targets-sealed-blocked.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
+claude-code Some("Claude Code") by thalamus-harness: No(Other)
+antigravity Some("Antigravity") by thalamus-harness: No(Other)
+broca Some("Model Runner") by broca: No(Other)
+
+== harness-switch-targets-v2/targets-sealed-damaged.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
+claude-code Some("Claude Code") by thalamus-harness: No(HistoryDamaged)
+antigravity Some("Antigravity") by thalamus-harness: No(HistoryDamaged)
+broca Some("Model Runner") by broca: No(HistoryDamaged)
 
 == harness-switch-targets-v2/targets-sealed-first.json
 the row is there: true
@@ -1054,6 +1068,13 @@ antigravity Some("Antigravity") by thalamus-harness: Yes { history: StaysBehind,
 pi Some("Pi") by thalamus-harness: No(RunsOnIt)
 broca Some("Model Runner") by broca: Yes { history: StaysBehind, notice: Some("If this Fonso's chat was ever summarized, the Fonso can't be archived or moved to another computer after this switch, until a later update. Everything else works as before.") }
 
+== harness-switch-targets-v2/targets-sealed-needs-summary.json
+the row is there: true
+opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
+claude-code Some("Claude Code") by thalamus-harness: No(HistoryNeedsSummary)
+antigravity Some("Antigravity") by thalamus-harness: No(HistoryNeedsSummary)
+broca Some("Model Runner") by broca: No(HistoryNeedsSummary)
+
 == harness-switch-targets-v2/targets-sealed-parts-unreadable.json
 the row is there: true
 opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
@@ -1064,9 +1085,9 @@ broca Some("Model Runner") by broca: No(HistoryUnreadable)
 == harness-switch-targets-v2/targets-thalamus-opencode2.json
 the row is there: true
 opencode2 Some("OpenCode 2") by thalamus-harness: No(RunsOnIt)
-claude-code Some("Claude Code") by thalamus-harness: Yes { history: Copied(ComesBack), notice: None }
-antigravity Some("Antigravity") by thalamus-harness: No(NotSupported)
-broca Some("Model Runner") by broca: Yes { history: Copied(OneWay), notice: None }
+claude-code Some("Claude Code") by thalamus-harness: No(HistoryCannotLeave)
+antigravity Some("Antigravity") by thalamus-harness: No(HistoryCannotLeave)
+broca Some("Model Runner") by broca: No(HistoryCannotLeave)
 
 == plan-change-view-v1/fleet-status-internal-only.json
 switch-app-head: plan Some(Internal), quiet None, asleep None, moves false, sign None

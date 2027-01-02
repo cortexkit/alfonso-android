@@ -22,6 +22,23 @@ sealed interface Admission {
         /** Whether the computer is still trying to get the chat ready. */
         val temporary: Boolean,
     ) : Admission
+
+    /**
+     * The chat was imported from another program, and here its program can't use the chat's model. The card stands in
+     * the empty chat with a title of the app's own.
+     */
+    data class ImportStopped(
+        /** Why, with the name of the model if it's known. */
+        val says: Sentence,
+        /**
+         * Whether the card leads to the list of models, in which a choice starts the chat again. Not while nobody knows
+         * what came of the last choice.
+         */
+        val offersModels: Boolean,
+    ) : Admission
+
+    /** That chat is being started again. Nothing is offered until it's known how that ends. */
+    data object ImportStarting : Admission
 }
 
 /** A shortcut from the explanation, never a request to change anything. */

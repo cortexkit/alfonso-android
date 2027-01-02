@@ -306,6 +306,15 @@ fn a_session_says_what_the_world_has() {
         assert_eq!(of(operation), Offer::Yes, "{operation}");
     }
     assert_eq!(of("shells.watch"), Offer::No);
+    // An invented computer has no versions and is never updated.
+    for operation in [
+        "callosum.computer_read",
+        "callosum.computer_update_accept",
+        "callosum.computer_update_start",
+        "callosum.approval_key_standing",
+    ] {
+        assert_eq!(of(operation), Offer::No, "{operation}");
+    }
 }
 
 /// A demo reaches no network, so the public catalog can't be read there.

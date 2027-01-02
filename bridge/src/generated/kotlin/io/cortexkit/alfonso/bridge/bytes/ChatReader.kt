@@ -159,6 +159,7 @@ internal class ChatReader(private val all: DownReader) {
     private val inChatAdmissionExplainedHelp = FlatInSentencesSentence()
     private val inChatAdmissionExplainedOpens = FlatInChatAdmissionPage()
     private val inChatAdmissionExplainedSays = FlatInSentencesSentence()
+    private val inChatAdmissionImportStoppedSays = FlatInSentencesSentence()
     private val inChatAnswerWords = FlatInWordsWritten()
     private val inChatBatchChanges = FlatInChatChange()
     private val inChatBatchFacts = FlatInChatFacts()
@@ -662,6 +663,11 @@ internal class ChatReader(private val all: DownReader) {
             opens = from.opens(inChatAdmissionExplainedOpens)?.let { inChatAdmissionPage(it) },
         )
         FlatInChatAdmissionVariant.Status -> AdmissionOfChat.Status(temporary = from.temporary())
+        FlatInChatAdmissionVariant.ImportStopped -> AdmissionOfChat.ImportStopped(
+            says = all.sentences.inSentencesSentence(from.says(inChatAdmissionImportStoppedSays)),
+            offersModels = from.offersModels(),
+        )
+        FlatInChatAdmissionVariant.ImportStarting -> AdmissionOfChat.ImportStarting
         else -> throw BadBytes("AdmissionOfChat $variant")
     }
 

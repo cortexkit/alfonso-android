@@ -1,0 +1,37 @@
+button “Geri”  14,38 44x44
+heading “Güncellemeler”  123.7,50 112.3x19.7
+    123.7,50 112.3x19.7 Güncellemeler
+heading “Bilgisayarlarınız, BİLGİSAYARLARINIZ”  22,108 138.7x18
+    22,108 138.7x18 BİLGİSAYARLARINIZ
+text “Birch, Güncellendi”  16,134 328x50
+    52,148.7 38x21 Birch
+    255.3,149.7 72.7x19 Güncellendi
+text “Oak server, İndiriliyor… %42”  16,184 328x50
+    52,198.7 78.3x21 Oak server
+    233,199.7 95x19 İndiriliyor… %42
+text “Willow, Oak server bilgisayarını bekliyor”  16,234 328x63
+    52,246 47.7x21 Willow
+    52,267 181.7x18 Oak server bilgisayarını bekliyor
+text “Alfonso’yu kapatabilirsiniz. Sıradaki bilgisayar için yeniden açın.”  24,309 312x36
+    24,309 312x36 in 2 lines Alfonso’yu kapatabilirsiniz. Sıradaki bilgisayar için yeniden açın.
+heading “Yenilikler, YENİLİKLER”  22,375 81.3x18
+    22,375 81.3x18 YENİLİKLER
+button “CortexKit, 0.25.73 → 0.25.80”, folded  16,401 328x50
+    32,415.7 68x21 CortexKit
+    187.7,416.7 115.3x19 0.25.73 → 0.25.80
+button “Agent Coordination, 0.1.18 → 0.1.22”, folded  16,451 328x50
+    32,465.7 139.7x21 Agent Coordination
+    203.7,466.7 99.3x19 0.1.18 → 0.1.22
+button “Agent Foundational Toolkit, 0.86.0 → 0.88.0”, folded  16,501 328x66
+    32,513 159.7x42 in 2 lines Agent Foundational Toolkit
+    203.7,524.3 99.3x19 0.86.0 → 0.88.0
+button “Model Runner, 0.4.304 → 0.4.306”, folded  16,567 328x50
+    32,581.7 101x21 Model Runner
+    187.7,582.7 115.3x19 0.4.304 → 0.4.306
+text “Local MCP Servers, CortexKit ile birlikte gelir., 1.0.0 → 2.0.0”  16,617 328x63
+    32,629 137.7x21 Local MCP Servers
+    32,650 142.3x18 CortexKit ile birlikte gelir.
+    244.7,639 83.3x19 1.0.0 → 2.0.0
+text “Service Connections, 0.1.5 → 0.1.6”  16,680 328x50
+    32,694.7 148.7x21 Service Connections
+    244.7,695.7 83.3x19 0.1.5 → 0.1.6

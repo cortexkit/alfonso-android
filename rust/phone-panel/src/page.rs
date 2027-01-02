@@ -98,7 +98,8 @@ pub struct ChangeButton {
 pub enum Line {
     /// Nobody has said anything yet. The line keeps its room.
     NotKnown,
-    /// The Fonso's program chooses its model itself, so a tap does nothing. `None` when nobody has said which one it is.
+    /// A tap does nothing: the Fonso's program chooses its model itself, or its imported chat is being started. `None` when nobody has said
+    /// which model it is.
     Fixed(Option<Shown>),
     /// A tap opens the list.
     Chosen(Shown),
@@ -208,7 +209,7 @@ pub struct Row {
     pub is_current: bool,
     /// Its efforts, from none to the most.
     pub efforts: Vec<EffortChip>,
-    /// Its speeds. None when there's only the standard one.
+    /// Its speeds. None when there's only the standard one, and where a choice starts an imported chat, which takes no word for them.
     pub speeds: Vec<SpeedChip>,
 }
 

@@ -140,6 +140,8 @@
     <string name="standing_no_messages_yet">还无法接收消息</string>
     <string name="standing_no_messages">无法接收消息</string>
     <string name="chat_folder_approvals">文件夹批准</string>
+    <string name="chat_start_failed">Fonso 的聊天未能启动</string>
+    <string name="chat_import_starting">正在重新启动已导入的聊天。</string>
     <string name="standing_not_running_since">未运行 · 上次结束：%1$s</string>
     <string name="standing_working">工作中</string>
     <string name="standing_blocked">受阻</string>
@@ -2062,6 +2064,11 @@
     <string name="makeup_optional">可选</string>
     <string name="makeup_need_unknown">不清楚是否必需</string>
     <string name="makeup_outside">不在角色设定中</string>
+    <string name="makeup_always_on">始终开启</string>
+    <string name="makeup_always_on_hint">每个 Fonso 都有这些工具。它们无法关闭。</string>
+    <plurals name="makeup_tools_missing">
+        <item quantity="other">%2$s 暂时无法在这段聊天中使用。如果没有自动恢复，请更新 CortexKit。</item>
+    </plurals>
     <string name="makeup_other_tools">其他工具</string>
     <string name="makeup_active_for">为 %1$s 启用的自动化</string>
     <string name="makeup_not_active">未启用</string>
@@ -3715,6 +3722,7 @@
     <string name="verify_connecting">正在连接…</string>
     <string name="verify_getting_ready">正在准备这部手机…</string>
     <string name="verify_scroll">向下滚动到底部才能批准</string>
+    <string name="update_scroll">向下滚动到底部才能更新</string>
     <string name="verify_over">请求已超时。正在等待 %1$s 响应…</string>
     <string name="verify_close_without">关闭，不作回答</string>
     <string name="verify_close">关闭</string>
@@ -3943,6 +3951,8 @@
     <string name="setup_why_cannot_leave">%1$s 的智能体程序暂时无法转交较早的消息。</string>
     <string name="setup_why_cannot_arrive">它暂时无法接收 %1$s 的较早消息。</string>
     <string name="setup_why_unreadable">它无法打开 %1$s 的较早消息。</string>
+    <string name="setup_why_needs_summary">要等 %1$s 的聊天内容再次压缩成摘要后才能选择。</string>
+    <string name="setup_why_damaged">%1$s 的一部分较早消息缺失或损坏。</string>
     <string name="setup_why_memory">%1$s 的记忆暂时无法随较早的消息迁移到那里。</string>
     <string name="setup_why_other_move">目前不可用。</string>
     <string name="setup_move_refuse_archived">%1$s 已归档。</string>

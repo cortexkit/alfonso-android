@@ -38,6 +38,7 @@ import io.cortexkit.alfonso.bridge.catalog.UsedInProject as UsedInProjectOfCatal
 import io.cortexkit.alfonso.bridge.catalog.Users as UsersOfCatalog
 import io.cortexkit.alfonso.bridge.catalog.View as ViewOfCatalog
 import io.cortexkit.alfonso.bridge.catalog.WhichComputer as WhichComputerOfCatalog
+import io.cortexkit.alfonso.bridge.catalog.WhichPackage as WhichPackageOfCatalog
 import io.cortexkit.alfonso.bridge.flat.InCatalogBlocker as FlatInCatalogBlocker
 import io.cortexkit.alfonso.bridge.flat.InCatalogButton as FlatInCatalogButton
 import io.cortexkit.alfonso.bridge.flat.InCatalogButtonVariant as FlatInCatalogButtonVariant
@@ -85,6 +86,7 @@ import io.cortexkit.alfonso.bridge.flat.InCatalogUsedVariant as FlatInCatalogUse
 import io.cortexkit.alfonso.bridge.flat.InCatalogUsers as FlatInCatalogUsers
 import io.cortexkit.alfonso.bridge.flat.InCatalogView as FlatInCatalogView
 import io.cortexkit.alfonso.bridge.flat.InCatalogWhichComputer as FlatInCatalogWhichComputer
+import io.cortexkit.alfonso.bridge.flat.InCatalogWhichPackage as FlatInCatalogWhichPackage
 
 /** Each function puts one value into the buffer and returns its place there. */
 internal class CatalogDownWriter(private val all: DownWriter, to: FlatBufferBuilder) : Writing(to) {
@@ -632,9 +634,11 @@ internal class CatalogDownWriter(private val all: DownWriter, to: FlatBufferBuil
     fun inCatalogBlocker(from: BlockerOfCatalog): Int {
         val what = inCatalogTrouble(from.what)
         val module = from.module?.let { inCatalogModule(it) } ?: 0
+        val packageIt = from.`package`?.let { inCatalogWhichPackage(it) } ?: 0
         FlatInCatalogBlocker.startInCatalogBlocker(to)
         FlatInCatalogBlocker.addWhat(to, what)
         FlatInCatalogBlocker.addModule(to, module)
+        FlatInCatalogBlocker.addPackageIt(to, packageIt)
         return FlatInCatalogBlocker.endInCatalogBlocker(to)
     }
 
@@ -676,6 +680,17 @@ internal class CatalogDownWriter(private val all: DownWriter, to: FlatBufferBuil
             FlatInCatalogTrouble.addWord(to, word)
             FlatInCatalogTrouble.endInCatalogTrouble(to)
         }
+    }
+
+    fun inCatalogWhichPackage(from: WhichPackageOfCatalog): Int {
+        val name = text(from.name)
+        val title = inCatalogTitle(from.title)
+        val version = from.version?.let { text(it) } ?: 0
+        FlatInCatalogWhichPackage.startInCatalogWhichPackage(to)
+        FlatInCatalogWhichPackage.addName(to, name)
+        FlatInCatalogWhichPackage.addTitle(to, title)
+        FlatInCatalogWhichPackage.addVersion(to, version)
+        return FlatInCatalogWhichPackage.endInCatalogWhichPackage(to)
     }
 
     fun inCatalogUpdateCheck(from: UpdateCheckOfCatalog): Int {

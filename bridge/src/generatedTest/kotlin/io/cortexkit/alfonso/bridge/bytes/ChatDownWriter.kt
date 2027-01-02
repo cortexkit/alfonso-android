@@ -1044,6 +1044,19 @@ internal class ChatDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatInChatAdmission.addTemporary(to, from.temporary)
             FlatInChatAdmission.endInChatAdmission(to)
         }
+        is AdmissionOfChat.ImportStopped -> {
+            val says = all.sentences.inSentencesSentence(from.says)
+            FlatInChatAdmission.startInChatAdmission(to)
+            FlatInChatAdmission.addVariant(to, FlatInChatAdmissionVariant.ImportStopped)
+            FlatInChatAdmission.addSays(to, says)
+            FlatInChatAdmission.addOffersModels(to, from.offersModels)
+            FlatInChatAdmission.endInChatAdmission(to)
+        }
+        AdmissionOfChat.ImportStarting -> {
+            FlatInChatAdmission.startInChatAdmission(to)
+            FlatInChatAdmission.addVariant(to, FlatInChatAdmissionVariant.ImportStarting)
+            FlatInChatAdmission.endInChatAdmission(to)
+        }
     }
 
     fun inChatAdmissionPage(from: AdmissionPageOfChat): Int = when (from) {

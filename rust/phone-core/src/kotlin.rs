@@ -976,7 +976,8 @@ pub enum Ask {
         key: String,
         /// What the prompt is for.
         what: Prompt,
-        /// The wording of a signed approval card, if it supplied the request.
+        /// Both lines of the prompt, where the kind of prompt alone doesn't say what it is about: those of an approval card, or those of an
+        /// update with the computers that it is for.
         words: Option<Box<approval_words::CheckWords>>,
         /// What has to be signed, unchanged.
         message: Vec<u8>,

@@ -457,7 +457,7 @@ fun <T : Any> TalkPage(
     opensAt: String? = null, actions: (@Composable () -> Unit)? = null, under: (@Composable () -> Unit)? = null, empty: (@Composable () -> Unit)? = null,
     hasCome: Boolean = true, over: (@Composable () -> Unit)? = null, second: Words? = null, showsBelow: Dp = 0.dp, isWhole: Boolean = true,
     onRest: (List<T>) -> Unit = {}, bar: (@Composable () -> Unit)? = null, heightOf: (T) -> Int = { -1 }, slide: TalkSlide? = null, isLow: Boolean = false,
-    widest: Dp = WIDEST, centerEmpty: Boolean = false,
+    widest: Dp = WIDEST, centerEmpty: Boolean = false, emptyBelow: Dp = 60.dp,
     row: @Composable (at: Int, row: T) -> Unit,
 ) {
     val density = LocalDensity.current
@@ -490,7 +490,7 @@ fun <T : Any> TalkPage(
                     Box(Modifier.widthIn(max = widest).verticalScroll(rememberScrollState())) { empty?.invoke() }
                 }
                 rows.isEmpty() -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).endsAbove(cover), Alignment.TopCenter) {
-                    Box(Modifier.widthIn(max = widest).padding(top = 60.dp)) { empty?.invoke() }
+                    Box(Modifier.widthIn(max = widest).padding(top = emptyBelow)) { empty?.invoke() }
                 }
                 else -> {
                     val room = remember(cover, density, widest) { AboveBar(cover, density, widest) }

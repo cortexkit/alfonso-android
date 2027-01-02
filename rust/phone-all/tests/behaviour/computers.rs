@@ -6,7 +6,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use phone_all::{AllComputers, OnAllComputers};
-use phone_computers::{At, NOTES, Page, Pulls, READ};
+use phone_computers::{At, MAIN, NOTES, Page, Pulls, READ};
 use phone_feature::world::{Dice, Said, Toy, computer, run};
 use phone_feature::{
     Call, Computer, ComputerKey, Event, Facts, Failure, Feature, Key, Now, Offers, Order, Place,
@@ -127,6 +127,8 @@ impl Toy for Computers {
         let params: Value = serde_json::from_str(&call.params).expect("it's JSON");
         match call.operation {
             READ if params == json!({}) => Said::Body(body(has)),
+            // This phone can't sign, so nobody is asked whether that would count.
+            MAIN if params == json!({}) => Said::Body(br#"{"main": null}"#.to_vec()),
             NOTES => {
                 let part = params["part"].as_str().unwrap_or_default();
                 let at = PARTS.iter().position(|one| *one == part);
@@ -314,7 +316,9 @@ fn nothing_is_asked_or_shown_when_no_computer_offers_it() {
     };
     for order in opened(&facts(vec![oak, computer(2, "birch", None)])) {
         match order {
-            Order::Find(key) => assert_eq!(key.place, Place::Passing),
+            Order::Find(key) => assert!(
+                key.place == Place::Passing || key.name == "run" || key.name.starts_with("start-")
+            ),
             Order::Shows(_, page) => assert_eq!(page, Page::default()),
             other => panic!("{other:?}"),
         }
@@ -353,7 +357,7 @@ fn an_answer_is_kept_about_its_computer() {
 /// Each recorded answer of Connected Devices comes through the core as it is, and the question is the one that it was recorded for.
 #[test]
 fn the_recorded_answers() {
-    let all = include_str!("../../../phone-computers/fixtures/computer-read-v1-pretag/cases.json");
+    let all = include_str!("../../../phone-computers/fixtures/computer-read-v1/cases.json");
     let all: Value = serde_json::from_str(all).expect("it's JSON");
     let facts = facts(vec![computer(1, "oak", Some(5))]);
     let mut lines = BTreeMap::new();
@@ -394,7 +398,9 @@ fn the_recorded_answers() {
         let said = its.end.iter().chain(&its.below).map(text);
         lines.insert(name, said.collect::<String>());
     }
-    assert_eq!(lines.len(), 9);
+    assert_eq!(lines.len(), 13);
+    assert_eq!(lines["two_approvals_before_start"], "3 updates");
+    assert_eq!(lines["remote_run_finished"], "Up to date");
     assert_eq!(lines["read_healthy"], "Up to date");
     assert_eq!(lines["degraded_stopped_and_update_waiting"], "3 updates");
     assert_eq!(

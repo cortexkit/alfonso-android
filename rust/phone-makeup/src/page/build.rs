@@ -98,7 +98,7 @@ impl Makeup {
                 needs.push(need.clone());
             }
         }
-        let mut put = |name: Group, tools: Vec<&Arc<Tool>>| {
+        let put = |name: Group, tools: Vec<&Arc<Tool>>, lines: &mut Lines| {
             if !tools.is_empty() {
                 lines.0.push(group(name, tools.len()));
             }
@@ -114,10 +114,22 @@ impl Makeup {
                 .tools
                 .iter()
                 .filter(|tool| tool.need.as_ref() == Some(&need));
-            put(Group::Tools(need.clone()), its.collect());
+            put(Group::Tools(need.clone()), its.collect(), lines);
+        }
+        if !now.always_on.is_empty() {
+            lines.0.push(group(Group::AlwaysOn, now.always_on.len()));
+        }
+        for tools in &now.always_on {
+            let row = AlwaysOnRow {
+                name: tools.name().clone(),
+                summary: tools.summary.clone(),
+                missing: tools.missing.clone(),
+            };
+            lines.put(Key::AlwaysOn(tools.tag.clone()), Row::AlwaysOn(row));
         }
         let without = now.tools.iter().filter(|tool| tool.need.is_none());
-        put(Group::OtherTools, without.chain(&now.other_tools).collect());
+        let other = without.chain(&now.other_tools).collect();
+        put(Group::OtherTools, other, lines);
         lines.unreadable(now.unreadable_tools);
         if lines.0.is_empty() {
             lines.remark(Remark::Nothing);

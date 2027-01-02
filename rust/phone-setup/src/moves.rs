@@ -117,6 +117,10 @@ pub enum WhyNot {
     HistoryCannotArrive,
     /// The other harness can't open them.
     HistoryUnreadable,
+    /// Some of the older messages can only leave after the chat's history was summarized the next time.
+    HistoryNeedsSummary,
+    /// Some of the older messages are missing or damaged, so the chat stays in its program.
+    HistoryDamaged,
     /// Its memory can't follow them.
     MemoryCannotFollow,
     /// "Not available right now.": for a reason that this version doesn't know, or because what the computer says about the move
@@ -194,6 +198,8 @@ fn why_not(reason: Option<&str>, detail: Option<&RawValue>) -> WhyNot {
         "sealed_history_source_unsupported" => WhyNot::HistoryCannotLeave,
         "sealed_history_destination_unsupported" => WhyNot::HistoryCannotArrive,
         "sealed_history_parts_unreadable" => WhyNot::HistoryUnreadable,
+        "sealed_history_needs_summary" => WhyNot::HistoryNeedsSummary,
+        "sealed_history_damaged" => WhyNot::HistoryDamaged,
         "sealed_history_compaction_unsupported" => WhyNot::MemoryCannotFollow,
         _ => WhyNot::Other,
     }

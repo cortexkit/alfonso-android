@@ -10,6 +10,7 @@ mod budgets;
 mod by_hand;
 mod catalog;
 mod computers;
+mod computers_updated;
 mod connections;
 mod context;
 mod folders;

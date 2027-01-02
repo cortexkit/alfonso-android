@@ -50,6 +50,7 @@ fn known(id: &str, name: &str, project: &Value, head: Option<&str>) -> KnownFons
         face: Face::default(),
         on: Some(STUDIO.into()),
         chat: ChatOf::Unknown,
+        import: Default::default(),
     }
 }
 

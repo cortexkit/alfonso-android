@@ -42,14 +42,14 @@ pub use boxed::{Boxed, Parcel};
 pub use events::{
     Call, Change, CheckFor, Checked, DepositSecret, Event, ExpectedQuestions, Failure, Fetched,
     Found, GoTo, Key, LONGEST_CHECK, Lane, NoCheck, Number, Order, PageNumber, Place, Said,
-    Sentence, Session, SignEnd, SpokenField, Tap, TapEnd, TapGrant,
+    Sentence, Session, SignAbout, SignEnd, SpokenField, Tap, TapEnd, TapGrant,
 };
 pub use facts::{
     Computer, Creature, Facts, Fonso, KeyLabels, ModelChangeState, NextModel, NotHere, Offer,
     Offered, Offers, OpenReview, OpenWork, Portrait, PortraitSize, Removable, SavedLabels,
     ServiceRules, SigningHere, StandIn, Whose,
 };
-pub use feature::{Dispatch, Feature, MessageWords};
+pub use feature::{Dispatch, Feature, ImportedChats, MessageWords};
 pub use hires::OpenHire;
 #[doc(hidden)]
 pub use hires::OpenHires;
@@ -71,7 +71,7 @@ pub use phone_views::{
     BoardTrouble, ChatOf, ComputerKey, ComputerName, Doing, Face, FonsoId, Millis, Now, Older,
     OnTheWay, QuestionId, Reach, RoomId, WhereNow, WorkKey,
 };
-pub use phone_wire::FleetRow;
+pub use phone_wire::{FleetRow, ImportIs};
 pub use random::Random;
 pub use told::{AllTold, PersonaDetails, Technical, Told, ToldKind};
 pub use typed::Typed;

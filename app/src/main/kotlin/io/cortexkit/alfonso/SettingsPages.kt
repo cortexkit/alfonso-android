@@ -132,9 +132,9 @@ internal fun PartsOf(page: Destination.Parts, isTop: Boolean, core: Core, naviga
     }
 
 @Composable
-internal fun UpdatesOfAll(isTop: Boolean, core: Core, navigator: Navigator, open: OpenPages, facts: AppFacts?) =
+internal fun UpdatesOfAll(isTop: Boolean, core: Core, navigator: Navigator, open: OpenPages, facts: AppFacts?, says: AndroidSays) =
     AtVersions(At.Updates, isTop, core, navigator, open) { versions, tells ->
-        UpdatesScreen(versions?.updates, facts?.computers.orEmpty(), versions?.pulls ?: Pulls.Not, isTop, tells) { navigator.back() }
+        UpdatesScreen(versions?.updates, facts?.computers.orEmpty(), versions?.pulls ?: Pulls.Not, isTop, says.means, tells) { navigator.back() }
     }
 
 @Composable

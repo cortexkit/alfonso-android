@@ -286,6 +286,7 @@ fn only_known_service_words_reach_the_core() {
             mail_notices: true,
             gmail_addresses: true,
             computer_read: true,
+            computer_update: true,
         }
     );
 }

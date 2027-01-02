@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -47,6 +48,7 @@ import io.cortexkit.alfonso.bridge.features.OnMakeupPreview
 import io.cortexkit.alfonso.bridge.features.PreviewState
 import io.cortexkit.alfonso.bridge.makeup.AbilityNote
 import io.cortexkit.alfonso.bridge.makeup.AbilityRow
+import io.cortexkit.alfonso.bridge.makeup.AlwaysOnRow
 import io.cortexkit.alfonso.bridge.makeup.Bar
 import io.cortexkit.alfonso.bridge.makeup.CantSave
 import io.cortexkit.alfonso.bridge.makeup.ChoiceRow
@@ -146,6 +148,53 @@ class MakeupTest : ScreenTest() {
         looks("124-tools-silent", content = shows(page.copy(frame = frame.copy(silent = Silent(now - 3_600_000), isOpen = false), bar = bar.copy(hold = Hold.Silent, canSave = false))))
         looks("124-tools-elsewhere", content = shows(page.copy(frame = frame.copy(place = Place.Elsewhere, isOpen = false), bar = bar.copy(changes = 0))))
         looks("124-tools-not-yet", content = shows(page.copy(frame = null, rows = null, bar = null)))
+    }
+
+    private fun alwaysOn(tag: String, name: String, summary: String, vararg missing: String) = Line(Key.AlwaysOn(tag), Row.AlwaysOn(AlwaysOnRow(name, summary, missing.toList())))
+
+    /** The group of the persona is short, so that the whole group below it is in the picture. */
+    private fun everyFonsoHas(vararg missing: String) = page.copy(
+        rows = Page(
+            Tab.Tools,
+            listOf(
+                heading(Group.Tools(Need.Recommended), 1), tools.lines[5],
+                heading(Group.AlwaysOn, 2),
+                alwaysOn("board", "Board", "Keeps a board of open work that the person and other Fonsos can see."),
+                alwaysOn("rooms", "Rooms and meetings", "Talks with other Fonsos and the person in shared rooms and meetings.", *missing),
+                heading(Group.OtherTools, 1), tool("tides", "Tide tables", "Looks up when the water is high.", false),
+            ),
+        ),
+        bar = bar.copy(changes = 0),
+    )
+
+    @Test
+    fun toolsThatEveryFonsoHas() {
+        val whole = shows(everyFonsoHas("room_wait"))
+        val both = listOf(Display.Light, Display.Dark)
+        looks("124-tools-always-on", both, content = whole)
+        looksInLanguage("124-tools-always-on", "tr", both, whole)
+        // With little room or large letters the missing tool would stand below the picture, so there its row is alone.
+        val row = everyFonsoHas("room_wait").rows!!.lines.first { it.key == Key.AlwaysOn("rooms") }
+        val alone = shows(on(Tab.Tools, listOf(heading(Group.AlwaysOn, 1), row)))
+        looks("124-tools-always-on", Display.all - both, content = alone)
+        looksInLanguage("124-tools-always-on", "tr", Display.all - both, alone)
+        looks("124-tools-always-on-two-missing", content = shows(everyFonsoHas("room_wait", "room_send")))
+    }
+
+    @Test
+    fun `a tool that every Fonso has can't be switched or opened`() {
+        val heard = ArrayList<Any>()
+        screen(shows(everyFonsoHas("room_wait"), heard), Display.Long) {
+            for (name in listOf("Board", "Rooms and meetings")) {
+                onNodeWithText(name).assertHasNoClickAction().performTouchInput { click() }
+                onAllNodes(hasContentDescription(name) and isToggleable()).assertCountEquals(0)
+            }
+            assertEquals(emptyList<Any>(), heard)
+            // The only two boxes on the page are those of the tools around the group.
+            onAllNodes(isToggleable()).assertCountEquals(2)
+            onAllNodesWithText("missing in this chat", substring = true).assertCountEquals(1)
+        }
+        screen(shows(everyFonsoHas()), Display.Long) { onAllNodesWithText("missing in this chat", substring = true).assertCountEquals(0) }
     }
 
     @Test

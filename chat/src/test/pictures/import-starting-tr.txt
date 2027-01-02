@@ -1,0 +1,11 @@
+button “Menu”  14,38 44x44
+button “Ara”  204,38 48x44
+button “Sizi bekleyenler”, 3  252,38 48x44
+button “Sohbet ayrıntısı”  300,38 48x44
+button “Juniper, Sesli arama, Juniper”  77.3,38 109x44
+    91.3,50.7 55x19 Juniper
+text “İçe aktarılan sohbet yeniden başlatılıyor.”  32,112 255x16.3
+    32,112 255x16.3 İçe aktarılan sohbet yeniden başlatılıyor.
+button “More for Juniper”  24,746 44x44
+field “Message Juniper, ”  76,746.7 260x43
+    76,746.7 113.3x23 

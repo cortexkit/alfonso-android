@@ -46,6 +46,7 @@ import io.cortexkit.alfonso.bridge.catalog.UsedInProject as UsedInProjectOfCatal
 import io.cortexkit.alfonso.bridge.catalog.Users as UsersOfCatalog
 import io.cortexkit.alfonso.bridge.catalog.View as ViewOfCatalog
 import io.cortexkit.alfonso.bridge.catalog.WhichComputer as WhichComputerOfCatalog
+import io.cortexkit.alfonso.bridge.catalog.WhichPackage as WhichPackageOfCatalog
 import io.cortexkit.alfonso.bridge.flat.InCatalogBlocker as FlatInCatalogBlocker
 import io.cortexkit.alfonso.bridge.flat.InCatalogButton as FlatInCatalogButton
 import io.cortexkit.alfonso.bridge.flat.InCatalogButtonVariant as FlatInCatalogButtonVariant
@@ -93,6 +94,7 @@ import io.cortexkit.alfonso.bridge.flat.InCatalogUsedVariant as FlatInCatalogUse
 import io.cortexkit.alfonso.bridge.flat.InCatalogUsers as FlatInCatalogUsers
 import io.cortexkit.alfonso.bridge.flat.InCatalogView as FlatInCatalogView
 import io.cortexkit.alfonso.bridge.flat.InCatalogWhichComputer as FlatInCatalogWhichComputer
+import io.cortexkit.alfonso.bridge.flat.InCatalogWhichPackage as FlatInCatalogWhichPackage
 
 /**
  * It keeps the accessors of the generated code, one for each place that needs one, instead of making a new one for each row. So
@@ -100,6 +102,7 @@ import io.cortexkit.alfonso.bridge.flat.InCatalogWhichComputer as FlatInCatalogW
  */
 internal class CatalogReader(private val all: DownReader) {
     private val inCatalogBlockerModule = FlatInCatalogModule()
+    private val inCatalogBlockerPackageIt = FlatInCatalogWhichPackage()
     private val inCatalogBlockerWhat = FlatInCatalogTrouble()
     private val inCatalogButtonInstallComputer = FlatInCatalogComputerName()
     private val inCatalogButtonUpdateComputer = FlatInCatalogComputerName()
@@ -152,6 +155,7 @@ internal class CatalogReader(private val all: DownReader) {
     private val inCatalogUsersProjects = FlatInCatalogUsedInProject()
     private val inCatalogViewTop = FlatInCatalogPackageId()
     private val inCatalogWhichComputerPaired = FlatInCatalogComputerName()
+    private val inCatalogWhichPackageTitle = FlatInCatalogTitle()
 
     fun inCatalogList(from: FlatInCatalogList): ListOfCatalog = ListOfCatalog(
         rows = list(from.rowsLength()) { inCatalogRow(from.rows(inCatalogListRows, it)) },
@@ -424,6 +428,7 @@ internal class CatalogReader(private val all: DownReader) {
     fun inCatalogBlocker(from: FlatInCatalogBlocker): BlockerOfCatalog = BlockerOfCatalog(
         what = inCatalogTrouble(from.what(inCatalogBlockerWhat)),
         module = from.module(inCatalogBlockerModule)?.let { inCatalogModule(it) },
+        `package` = from.packageIt(inCatalogBlockerPackageIt)?.let { inCatalogWhichPackage(it) },
     )
 
     fun inCatalogTrouble(from: FlatInCatalogTrouble): TroubleOfCatalog = when (val variant = from.variant()) {
@@ -436,6 +441,12 @@ internal class CatalogReader(private val all: DownReader) {
         FlatInCatalogTroubleVariant.Other -> TroubleOfCatalog.Other(word = from.word())
         else -> throw BadBytes("TroubleOfCatalog $variant")
     }
+
+    fun inCatalogWhichPackage(from: FlatInCatalogWhichPackage): WhichPackageOfCatalog = WhichPackageOfCatalog(
+        name = from.name(),
+        title = inCatalogTitle(from.title(inCatalogWhichPackageTitle)),
+        version = from.version(),
+    )
 
     fun inCatalogUpdateCheck(from: FlatInCatalogUpdateCheck): UpdateCheckOfCatalog = UpdateCheckOfCatalog(
         at = from.at(),

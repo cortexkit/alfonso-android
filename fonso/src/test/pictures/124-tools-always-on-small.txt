@@ -1,0 +1,24 @@
+button “Back”  14,30 44x44
+heading “What Juniper is made of”  68,42 187x19.7
+    68,42 187x19.7 What Juniper is made of
+text “SWE head persona”  22,80 276x20
+    22,80 276x20 SWE head persona
+tab “Tools”, chosen  16,116 68.7x36
+    33.3,126 34.3x16.3 Tools
+tab “Automations”, not chosen  84.7,116 115.7x36
+    102,126 81.3x16.3 Automations
+tab “Skills”, not chosen  200.3,116 68.7x36
+    217.7,126 34.3x16.3 Skills
+tab “Workers”, not chosen  269,116 35x36
+    286.3,126 52.3x16.3 Workers
+heading “Always on, ALWAYS ON, 1”  22,184 92.3x18
+    22,184 81.3x18 ALWAYS ON
+    109.3,184 5x16 1
+button “How tools work”  200.7,162 97.3x48
+    200.7,184 97.3x20 How tools work
+text “Every Fonso has these. They can’t be switched off.”  24,210 272x36
+    24,210 272x36 in 2 lines Every Fonso has these. They can’t be switched off.
+text “Rooms and meetings, Talks with other Fonsos and the person in shared rooms and meetings., room_wait is missing in this chat for now. If it doesn’t come back by itself, update CortexKit.”  16,260 288x135
+    32,272 152.7x21 Rooms and meetings
+    32,293 256x36 in 2 lines Talks with other Fonsos and the person in shared rooms and meetings.
+    32,329 256x54 in 3 lines room_wait is missing in this chat for now. If it doesn’t come back by itself, update CortexKit.

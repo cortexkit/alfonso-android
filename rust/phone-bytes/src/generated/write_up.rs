@@ -4974,6 +4974,10 @@ pub(crate) fn in_features_on_all_computers<'a>(
             args.part = Some(to.create_string(its_part));
             args.is_open = *its_is_open;
         }
+        phone_all::OnAllComputers::Update(its_on_update) => {
+            args.variant = flat::InFeaturesOnAllComputersVariant::Update;
+            args.on_update = Some(in_computers_on_update(to, its_on_update));
+        }
     }
     flat::InFeaturesOnAllComputers::create(to, &args)
 }
@@ -5000,6 +5004,51 @@ pub(crate) fn in_computers_at<'a>(
         }
     }
     flat::InComputersAt::create(to, &args)
+}
+
+pub(crate) fn in_computers_on_update<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::OnUpdate,
+) -> WIPOffset<flat::InComputersOnUpdate<'a>> {
+    let mut args = flat::InComputersOnUpdateArgs::default();
+    match from {
+        phone_computers::OnUpdate::Opens => {
+            args.variant = flat::InComputersOnUpdateVariant::Opens;
+        }
+        phone_computers::OnUpdate::Ticks {
+            sheet: its_sheet,
+            computer: its_computer,
+            is_ticked: its_is_ticked,
+        } => {
+            args.variant = flat::InComputersOnUpdateVariant::Ticks;
+            args.sheet = *its_sheet;
+            args.computer = Some(to.create_string(its_computer.as_str()));
+            args.is_ticked = *its_is_ticked;
+        }
+        phone_computers::OnUpdate::Presses {
+            sheet: its_sheet,
+            stamp: its_stamp,
+        } => {
+            args.variant = flat::InComputersOnUpdateVariant::Presses;
+            args.sheet = *its_sheet;
+            args.stamp = *its_stamp;
+        }
+        phone_computers::OnUpdate::Cancels(its_number) => {
+            args.variant = flat::InComputersOnUpdateVariant::Cancels;
+            args.number = *its_number;
+        }
+        phone_computers::OnUpdate::GoesOn {
+            about: its_about,
+            then: its_then,
+            stamp: its_stamp,
+        } => {
+            args.variant = flat::InComputersOnUpdateVariant::GoesOn;
+            args.about = Some(to.create_string(its_about.as_str()));
+            args.then = Some(to.create_string(its_then.as_str()));
+            args.stamp = *its_stamp;
+        }
+    }
+    flat::InComputersOnUpdate::create(to, &args)
 }
 
 pub(crate) fn answer<'a>(

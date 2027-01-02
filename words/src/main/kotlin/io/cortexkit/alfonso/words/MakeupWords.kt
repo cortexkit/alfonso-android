@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.PersonaInfo
 import io.cortexkit.alfonso.bridge.features.PreviewState
 import io.cortexkit.alfonso.bridge.makeup.AbilityNote
 import io.cortexkit.alfonso.bridge.makeup.AbilityRow
+import io.cortexkit.alfonso.bridge.makeup.AlwaysOnRow
 import io.cortexkit.alfonso.bridge.makeup.Bar
 import io.cortexkit.alfonso.bridge.makeup.CantSave
 import io.cortexkit.alfonso.bridge.makeup.Clash
@@ -119,6 +120,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
     /** The heading of some rows. */
     fun heading(group: Group): Sentence = when (group) {
         is Group.Tools -> need(group.need)
+        Group.AlwaysOn -> say(R.string.makeup_always_on)
         Group.OtherTools -> say(R.string.makeup_other_tools)
         Group.Active -> say(R.string.makeup_active_for, calledFonso(fonso))
         Group.NotActive -> say(R.string.makeup_not_active)
@@ -145,6 +147,7 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
         Group.Skills -> listOf(
             say(R.string.makeup_off_means), say(R.string.makeup_skill_search_means, calledFonso(fonso)), say(R.string.makeup_skill_pinned_means),
         )
+        Group.AlwaysOn -> listOf(say(R.string.makeup_always_on_hint))
         Group.Plugins -> listOf(say(R.string.makeup_plugins_hint, calledFonso(fonso)))
         Group.Abilities -> listOf(say(R.string.makeup_abilities_hint, calledFonso(fonso)))
         is Group.Tools, Group.OtherTools, Group.Active, Group.NotActive, Group.ReadyToAdd, Group.Workers, Group.Memory -> emptyList()
@@ -256,6 +259,10 @@ class MakeupWords(private val fonso: String?, private val computer: ComputerName
             is State.Other -> say(R.string.makeup_state_unknown)
         },
     )
+
+    /** "room_wait is missing in this chat for now", below a group of tools that is always on. Null when the chat has all of them, or hasn't started. */
+    fun missing(row: AlwaysOnRow): Sentence? =
+        listed(row.missing.map { plainOrMarked(it) })?.let { count(R.plurals.makeup_tools_missing, row.missing.size.toLong(), it) }
 
     /** The heading above the buttons with the ways. */
     fun howItGetsIt(): Sentence = say(R.string.makeup_how, calledFonso(fonso))

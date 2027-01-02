@@ -1,0 +1,42 @@
+button “Geri”  14,38 44x44
+heading “Juniper nelerden oluşuyor”  78.7,50 202.3x19.7
+    78.7,50 202.3x19.7 Juniper nelerden oluşuyor
+text “Persona: SWE head”  22,88 316x20
+    22,88 316x20 Persona: SWE head
+tab “Araçlar”, chosen  16,124 80x36
+    33.3,134 45.7x16.3 Araçlar
+tab “Otomasyonlar”, not chosen  96,124 123x36
+    113.3,134 88.7x16.3 Otomasyonlar
+tab “Beceriler”, not chosen  219,124 91x36
+    236.3,134 56.7x16.3 Beceriler
+tab “Yardımcılar”, not chosen  310,124 34x36
+    327.3,134 72.7x16.3 Yardımcılar
+heading “Önerilen, ÖNERİLEN, 1”  22,192 82x18
+    22,192 71x18 ÖNERİLEN
+    99,192 5x16 1
+button “Araçlar nasıl çalışır”  216,170 122x48
+    216,192 122x20 Araçlar nasıl çalışır
+box “Code search”, on  18,234.7 48x48
+button “Code search, Finds code by text, pattern or meaning., Doğrudan”  66,218 278x81
+    66,230 90x21 Code search
+    66,251 164x36 in 2 lines Finds code by text, pattern or meaning.
+    242,249 61x19 Doğrudan
+heading “Her zaman açık, HER ZAMAN AÇIK, 2”  22,327 133.3x18
+    22,327 120.7x18 HER ZAMAN AÇIK
+    148.7,327 6.7x16 2
+text “Bu araçlar her Fonsoda bulunur. Bunları kapatamazsınız.”  24,353 312x36
+    24,353 312x36 in 2 lines Bu araçlar her Fonsoda bulunur. Bunları kapatamazsınız.
+text “Board, Keeps a board of open work that the person and other Fonsos can see.”  16,403 328x81
+    32,415 43x21 Board
+    32,436 296x36 in 2 lines Keeps a board of open work that the person and other Fonsos can see.
+text “Rooms and meetings, Talks with other Fonsos and the person in shared rooms and meetings., room_wait aracı şu anda bu sohbette kullanılamıyor. Kendiliğinden geri gelmezse CortexKit yazılımını güncelleyin.”  16,484 328x135
+    32,496 152.7x21 Rooms and meetings
+    32,517 296x36 in 2 lines Talks with other Fonsos and the person in shared rooms and meetings.
+    32,553 296x54 in 3 lines room_wait aracı şu anda bu sohbette kullanılamıyor. Kendiliğinden geri gelmezse CortexKit yazılımını güncelleyin.
+heading “Diğer araçlar, DİĞER ARAÇLAR, 1”  22,647 124x18
+    22,647 113x18 DİĞER ARAÇLAR
+    141,647 5x16 1
+box “Tide tables”, off  18,680.7 48x48
+button “Tide tables, Looks up when the water is high.”  66,673 278x63
+    66,685 80.3x21 Tide tables
+    66,706 188.7x18 Looks up when the water is high.

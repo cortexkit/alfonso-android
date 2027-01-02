@@ -498,6 +498,8 @@ internal class SetupReader(private val all: DownReader) {
         FlatInSetupWhyNotVariant.HistoryCannotLeave -> WhyNotOfSetup.HistoryCannotLeave
         FlatInSetupWhyNotVariant.HistoryCannotArrive -> WhyNotOfSetup.HistoryCannotArrive
         FlatInSetupWhyNotVariant.HistoryUnreadable -> WhyNotOfSetup.HistoryUnreadable
+        FlatInSetupWhyNotVariant.HistoryNeedsSummary -> WhyNotOfSetup.HistoryNeedsSummary
+        FlatInSetupWhyNotVariant.HistoryDamaged -> WhyNotOfSetup.HistoryDamaged
         FlatInSetupWhyNotVariant.MemoryCannotFollow -> WhyNotOfSetup.MemoryCannotFollow
         FlatInSetupWhyNotVariant.Other -> WhyNotOfSetup.Other
         else -> throw BadBytes("WhyNotOfSetup $variant")

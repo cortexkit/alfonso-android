@@ -6,12 +6,16 @@ import io.cortexkit.alfonso.bridge.computers.ComputerParts as ComputerPartsOfCom
 import io.cortexkit.alfonso.bridge.computers.EndWord as EndWordOfComputers
 import io.cortexkit.alfonso.bridge.computers.InList as InListOfComputers
 import io.cortexkit.alfonso.bridge.computers.NewPart as NewPartOfComputers
+import io.cortexkit.alfonso.bridge.computers.NotStored as NotStoredOfComputers
 import io.cortexkit.alfonso.bridge.computers.Opened as OpenedOfComputers
 import io.cortexkit.alfonso.bridge.computers.Page as PageOfComputers
 import io.cortexkit.alfonso.bridge.computers.PartLine as PartLineOfComputers
 import io.cortexkit.alfonso.bridge.computers.PartsGroup as PartsGroupOfComputers
 import io.cortexkit.alfonso.bridge.computers.Pulls as PullsOfComputers
 import io.cortexkit.alfonso.bridge.computers.Served as ServedOfComputers
+import io.cortexkit.alfonso.bridge.computers.TickRow as TickRowOfComputers
+import io.cortexkit.alfonso.bridge.computers.UpdateSheet as UpdateSheetOfComputers
+import io.cortexkit.alfonso.bridge.computers.UpdatesAll as UpdatesAllOfComputers
 import io.cortexkit.alfonso.bridge.computers.UpdatesOf as UpdatesOfOfComputers
 import io.cortexkit.alfonso.bridge.computers.UpdatesPage as UpdatesPageOfComputers
 import io.cortexkit.alfonso.bridge.computers.UpdatesRow as UpdatesRowOfComputers
@@ -25,6 +29,10 @@ import io.cortexkit.alfonso.bridge.flat.InComputersPage as FlatInComputersPage
 import io.cortexkit.alfonso.bridge.flat.InComputersPartLine as FlatInComputersPartLine
 import io.cortexkit.alfonso.bridge.flat.InComputersPartsGroup as FlatInComputersPartsGroup
 import io.cortexkit.alfonso.bridge.flat.InComputersServed as FlatInComputersServed
+import io.cortexkit.alfonso.bridge.flat.InComputersTickRow as FlatInComputersTickRow
+import io.cortexkit.alfonso.bridge.flat.InComputersUpdateSheet as FlatInComputersUpdateSheet
+import io.cortexkit.alfonso.bridge.flat.InComputersUpdatesAll as FlatInComputersUpdatesAll
+import io.cortexkit.alfonso.bridge.flat.InComputersUpdatesAllVariant as FlatInComputersUpdatesAllVariant
 import io.cortexkit.alfonso.bridge.flat.InComputersUpdatesOf as FlatInComputersUpdatesOf
 import io.cortexkit.alfonso.bridge.flat.InComputersUpdatesPage as FlatInComputersUpdatesPage
 import io.cortexkit.alfonso.bridge.flat.InComputersUpdatesRow as FlatInComputersUpdatesRow
@@ -60,11 +68,26 @@ internal class ComputersReader(private val all: DownReader) {
     private val inComputersPartLineWrong = FlatInSentencesSentence()
     private val inComputersPartsGroupHeading = FlatInSentencesSentence()
     private val inComputersPartsGroupRows = FlatInComputersPartLine()
+    private val inComputersTickRowServed = FlatInComputersServed()
+    private val inComputersTickRowWords = FlatInSentencesSentence()
+    private val inComputersUpdateSheetButton = FlatInSentencesSentence()
+    private val inComputersUpdateSheetComputers = FlatInComputersTickRow()
+    private val inComputersUpdateSheetTitle = FlatInSentencesSentence()
+    private val inComputersUpdateSheetWhatHappens = FlatInSentencesSentence()
+    private val inComputersUpdatesAllAsksAgainButton = FlatInSentencesSentence()
+    private val inComputersUpdatesAllAsksAgainQuestion = FlatInSentencesSentence()
+    private val inComputersUpdatesAllAsksToGoOnButton = FlatInSentencesSentence()
+    private val inComputersUpdatesAllAsksToGoOnQuestion = FlatInSentencesSentence()
+    private val inComputersUpdatesAllGoesOnMayClose = FlatInSentencesSentence()
+    private val inComputersUpdatesAllOfferedButton = FlatInSentencesSentence()
     private val inComputersUpdatesOfBelow = FlatInSentencesSentence()
     private val inComputersUpdatesOfEnd = FlatInSentencesSentence()
+    private val inComputersUpdatesOfRefusal = FlatInSentencesSentence()
     private val inComputersUpdatesOfServed = FlatInComputersServed()
     private val inComputersUpdatesPageComputers = FlatInComputersUpdatesOf()
+    private val inComputersUpdatesPageForAll = FlatInComputersUpdatesAll()
     private val inComputersUpdatesPageNewIt = FlatInComputersNewPart()
+    private val inComputersUpdatesPageSheet = FlatInComputersUpdateSheet()
     private val inComputersUpdatesPageTitle = FlatInSentencesSentence()
     private val inComputersUpdatesPageWhatsNew = FlatInSentencesSentence()
     private val inComputersUpdatesPageYourComputers = FlatInSentencesSentence()
@@ -131,6 +154,9 @@ internal class ComputersReader(private val all: DownReader) {
         title = all.sentences.inSentencesSentence(from.title(inComputersUpdatesPageTitle)),
         yourComputers = all.sentences.inSentencesSentence(from.yourComputers(inComputersUpdatesPageYourComputers)),
         computers = list(from.computersLength()) { inComputersUpdatesOf(from.computers(inComputersUpdatesPageComputers, it)) },
+        forAll = inComputersUpdatesAll(from.forAll(inComputersUpdatesPageForAll)),
+        notStored = if (from.hasNotStored()) inComputersNotStored(from.notStored()) else null,
+        sheet = from.sheet(inComputersUpdatesPageSheet)?.let { inComputersUpdateSheet(it) },
         whatsNew = all.sentences.inSentencesSentence(from.whatsNew(inComputersUpdatesPageWhatsNew)),
         new = list(from.newItLength()) { inComputersNewPart(from.newIt(inComputersUpdatesPageNewIt, it)) },
     )
@@ -139,8 +165,54 @@ internal class ComputersReader(private val all: DownReader) {
         computer = ComputerKey(from.computer()),
         end = from.end(inComputersUpdatesOfEnd)?.let { all.sentences.inSentencesSentence(it) },
         below = from.below(inComputersUpdatesOfBelow)?.let { all.sentences.inSentencesSentence(it) },
+        refusal = from.refusal(inComputersUpdatesOfRefusal)?.let { all.sentences.inSentencesSentence(it) },
         served = from.served(inComputersUpdatesOfServed)?.let { inComputersServed(it) },
         isAway = from.isAway(),
+        needsAttention = from.needsAttention(),
+        isAsked = from.isAsked(),
+    )
+
+    fun inComputersUpdatesAll(from: FlatInComputersUpdatesAll): UpdatesAllOfComputers = when (val variant = from.variant()) {
+        FlatInComputersUpdatesAllVariant.Nothing -> UpdatesAllOfComputers.Nothing
+        FlatInComputersUpdatesAllVariant.Offered -> UpdatesAllOfComputers.Offered(
+            button = all.sentences.inSentencesSentence(from.button(inComputersUpdatesAllOfferedButton)),
+        )
+        FlatInComputersUpdatesAllVariant.GoesOn -> UpdatesAllOfComputers.GoesOn(
+            mayClose = all.sentences.inSentencesSentence(from.mayClose(inComputersUpdatesAllGoesOnMayClose)),
+        )
+        FlatInComputersUpdatesAllVariant.AsksToGoOn -> UpdatesAllOfComputers.AsksToGoOn(
+            question = all.sentences.inSentencesSentence(from.question(inComputersUpdatesAllAsksToGoOnQuestion)),
+            button = all.sentences.inSentencesSentence(from.button(inComputersUpdatesAllAsksToGoOnButton)),
+            about = ComputerKey(from.about()),
+            then = ComputerKey(from.then()),
+            stamp = from.stamp(),
+        )
+        FlatInComputersUpdatesAllVariant.AsksAgain -> UpdatesAllOfComputers.AsksAgain(
+            question = all.sentences.inSentencesSentence(from.question(inComputersUpdatesAllAsksAgainQuestion)),
+            button = all.sentences.inSentencesSentence(from.button(inComputersUpdatesAllAsksAgainButton)),
+        )
+        else -> throw BadBytes("UpdatesAllOfComputers $variant")
+    }
+
+    fun inComputersNotStored(number: Int): NotStoredOfComputers = NotStoredOfComputers.entries[number]
+
+    fun inComputersUpdateSheet(from: FlatInComputersUpdateSheet): UpdateSheetOfComputers = UpdateSheetOfComputers(
+        id = from.id(),
+        stamp = from.stamp(),
+        title = all.sentences.inSentencesSentence(from.title(inComputersUpdateSheetTitle)),
+        whatHappens = all.sentences.inSentencesSentence(from.whatHappens(inComputersUpdateSheetWhatHappens)),
+        computers = list(from.computersLength()) { inComputersTickRow(from.computers(inComputersUpdateSheetComputers, it)) },
+        button = from.button(inComputersUpdateSheetButton)?.let { all.sentences.inSentencesSentence(it) },
+        isChecking = from.isChecking(),
+        couldntSign = from.couldntSign(),
+    )
+
+    fun inComputersTickRow(from: FlatInComputersTickRow): TickRowOfComputers = TickRowOfComputers(
+        computer = ComputerKey(from.computer()),
+        canBeTicked = from.canBeTicked(),
+        isTicked = from.isTicked(),
+        words = all.sentences.inSentencesSentence(from.words(inComputersTickRowWords)),
+        served = from.served(inComputersTickRowServed)?.let { inComputersServed(it) },
     )
 
     fun inComputersNewPart(from: FlatInComputersNewPart): NewPartOfComputers = NewPartOfComputers(

@@ -87,6 +87,7 @@ phone-all = { path = "../phone-all" }
 phone-mail = { path = "../phone-mail" }
 phone-board = { path = "../phone-board" }
 phone-makeup = { path = "../phone-makeup" }
+phone-panel = { path = "../phone-panel" }
 phone-setup = { path = "../phone-setup" }
 # Computers whose chats can be read.
 phone-chat = { path = "../phone-chat", features = ["fakes"] }

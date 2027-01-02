@@ -395,6 +395,8 @@ object SetupWords {
         WhyNot.HistoryCannotLeave -> say(R.string.setup_why_cannot_leave, calledFonso(fonso))
         WhyNot.HistoryCannotArrive -> say(R.string.setup_why_cannot_arrive, calledFonso(fonso))
         WhyNot.HistoryUnreadable -> say(R.string.setup_why_unreadable, calledFonso(fonso))
+        WhyNot.HistoryNeedsSummary -> say(R.string.setup_why_needs_summary, calledFonso(fonso))
+        WhyNot.HistoryDamaged -> say(R.string.setup_why_damaged, calledFonso(fonso))
         WhyNot.MemoryCannotFollow -> say(R.string.setup_why_memory, calledFonso(fonso))
         WhyNot.Other -> say(R.string.setup_why_other_move)
     }

@@ -24,6 +24,7 @@ import io.cortexkit.alfonso.bridge.features.MakeupPage
 import io.cortexkit.alfonso.bridge.features.OnMakeup
 import io.cortexkit.alfonso.bridge.makeup.AbilityNote
 import io.cortexkit.alfonso.bridge.makeup.AbilityRow
+import io.cortexkit.alfonso.bridge.makeup.AlwaysOnRow
 import io.cortexkit.alfonso.bridge.makeup.CantSave
 import io.cortexkit.alfonso.bridge.makeup.ChoiceRow
 import io.cortexkit.alfonso.bridge.makeup.FlowRow
@@ -156,7 +157,7 @@ internal fun PageScope.tab(blocks: List<Block>, page: MakeupPage?, tab: Tab, wor
             val explains = tab == Tab.Tools && block === blocks.firstOrNull { it is Block.Heading }
             item(block.key) { Heading(block, words, if (explains) hand else null) }
             if (block.group == Group.Skills) item("${block.key} hints") { OfSkills(words) }
-            else if (block.group is Group.Plugins || block.group is Group.Abilities) for (hint in words.hints(block.group)) note(say(hint))
+            else if (block.group is Group.AlwaysOn || block.group is Group.Plugins || block.group is Group.Abilities) for (hint in words.hints(block.group)) note(say(hint))
         }
         is Block.Says -> item(block.key) { Remarked(block.remark, tab, words) }
         is Block.Rows -> rowsCard(block.rows, { it.key }) { OneOf(it, page, words, canChange, does, goes) }
@@ -244,6 +245,7 @@ private fun OneOf(shown: Shown, page: MakeupPage?, words: MakeupWords, canChange
     val cantSave = page?.bar?.cantSave?.find { it.row == key }
     when (val row = shown.line.row) {
         is MadeRow.Tool -> (key as? Key.Tool)?.let { its -> OfTool(row.toolRow, its.tag, cantSave, words, canChange, if (page == null) null else does) }
+        is MadeRow.AlwaysOn -> OfAlwaysOn(row.alwaysOnRow, words)
         is MadeRow.Running -> if (page != null) Running(row.runningFlow, page, goes)
         is MadeRow.Flow -> (key as? Key.Flow)?.let { its -> OfFlow(row.flowRow, its.id, cantSave, words, canChange, changes) }
         is MadeRow.Skill -> (key as? Key.Skill)?.let { its -> OfSkill(row.skillRow, its.id, cantSave, page?.persona?.title, words, canChange, changes) }
@@ -275,6 +277,11 @@ private fun OfTool(row: ToolRow, tag: String, cantSave: CantSave?, words: Makeup
         CheckRow(own(row.name), checked, if (row.canChange && canChange) ({ does(OnMakeup.Changes(Tap.Tool(tag, it))) }) else null, opens, row.summary?.let(::own), end, more)
     }
 }
+
+/** Tools that every Fonso has. Without a box, an arrow or anything to tap, so that nobody looks for the way to switch them off. */
+@Composable
+private fun OfAlwaysOn(row: AlwaysOnRow, words: MakeupWords) =
+    Row(own(row.name), row.summary?.let(::own), more = listOfNotNull(words.missing(row)).map { Marked(say(it), Tone.Amber) })
 
 /** A flow that runs. Its name can have a time of day in it, as in "Wake at 07:30", and only its card has that in a form that fits the phone's clock. */
 @Composable

@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.Fonso
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.ImportIs
 import io.cortexkit.alfonso.bridge.Rgb
 import io.cortexkit.alfonso.bridge.WhereNow
 import io.cortexkit.alfonso.bridge.automations.AsksFor
@@ -66,7 +67,7 @@ internal val onPc = ComputerName(pc, "home-pc", null)
 internal val onStudio = ComputerName(studio, "studio", null)
 
 private fun fonso(name: String, color: Int) =
-    Fonso(FonsoId(name), name, name, Face("$name.png", Rgb(color)), null, WhereNow(null, null), ChatOf.At(pc, "claude-code", "session-of-$name"), null, null, false, null, pause = null, nextModel = null)
+    Fonso(FonsoId(name), name, name, Face("$name.png", Rgb(color)), null, WhereNow(null, null), ChatOf.At(pc, "claude-code", "session-of-$name"), null, null, false, null, pause = null, nextModel = null, import = ImportIs.NotSaid)
 
 internal val fonsos = listOf(fonso("Harbour", 0x2bb5a0), fonso("Juniper", 0x4f9c8a), fonso("Moss", 0x7f8fb5), fonso("Tally", 0x8f7fd0))
 internal val workspaces = listOf(InFilter("harbour-walk", "Harbour walk"), InFilter("sign-shop", "Sign shop"))

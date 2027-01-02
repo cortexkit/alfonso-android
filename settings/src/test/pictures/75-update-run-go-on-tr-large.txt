@@ -1,0 +1,18 @@
+button “Geri”  14,38 44x44
+heading “Güncellemeler”  112.3,47.7 135x24.3
+    112.3,47.7 135x24.3 Güncellemeler
+heading “Bilgisayarlarınız, BİLGİSAYARLARINIZ”  22,108 278.7x35.3
+    22,108 278.7x35.3 BİLGİSAYARLARINIZ
+text “Birch, Güncellendi ama Model Runner orada çalışmıyor.”  16,151.3 328x130.3
+    52,163.3 66x37 Birch
+    52,200.3 276x69.3 in 2 lines Güncellendi ama Model Runner orada çalışmıyor.
+text “Oak server, Birch bilgisayarını bekliyor”  16,281.7 328x130.3
+    52,293.7 136x37 Oak server
+    52,330.7 276x69.3 in 2 lines Birch bilgisayarını bekliyor
+text “Willow, Oak server bilgisayarını bekliyor”  16,412 328x130.3
+    52,424 83.3x37 Willow
+    52,461 276x69.3 in 2 lines Oak server bilgisayarını bekliyor
+text “Birch güncellendi ama Model Runner orada çalışmıyor. Oak server yine de güncellensin mi?”  30,566.3 300x149.3
+    30,566.3 300x149.3 in 4 lines Birch güncellendi ama Model Runner orada çalışmıyor. Oak server yine de güncellensin mi?
+button “Oak server bilgisayarını güncelle”  30,723.7 300x96
+    48,735.7 264x72 in 2 lines Oak server bilgisayarını güncelle

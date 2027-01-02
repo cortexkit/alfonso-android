@@ -11,7 +11,7 @@ use crate::phone::{MINUTE, Phone, on};
 
 /// The cases by their names.
 fn recorded() -> BTreeMap<String, Value> {
-    let all = include_str!("../../fixtures/computer-read-v1-pretag/cases.json");
+    let all = include_str!("../../fixtures/computer-read-v1/cases.json");
     let all: Value = serde_json::from_str(all).expect("it's JSON");
     let cases = all["cases"].as_array().expect("there are cases").iter();
     cases

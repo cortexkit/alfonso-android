@@ -1,0 +1,24 @@
+button “Geri”  14,38 44x44
+heading “Güncellemeler”  112.3,47.7 135x24.3
+    112.3,47.7 135x24.3 Güncellemeler
+heading “Bilgisayarlarınız, BİLGİSAYARLARINIZ”  22,108 278.7x35.3
+    22,108 278.7x35.3 BİLGİSAYARLARINIZ
+text “Birch, Güncellendi”  16,151.3 328x61
+    52,163.3 66x37 Birch
+    192.7,164 135.3x35.3 Güncellendi
+text “Oak server, İndiriliyor… %42”  16,212.3 328x96.3
+    52,224.3 136x37 Oak server
+    52,261.3 176x35.3 İndiriliyor… %42
+text “Willow, Oak server bilgisayarını bekliyor”  16,308.7 328x130.3
+    52,320.7 83.3x37 Willow
+    52,357.7 276x69.3 in 2 lines Oak server bilgisayarını bekliyor
+text “Alfonso’yu kapatabilirsiniz. Sıradaki bilgisayar için yeniden açın.”  24,451 312x104
+    24,451 312x104 in 3 lines Alfonso’yu kapatabilirsiniz. Sıradaki bilgisayar için yeniden açın.
+heading “Yenilikler, YENİLİKLER”  22,585 163.3x35.3
+    22,585 163.3x35.3 YENİLİKLER
+button “CortexKit, 0.25.73 → 0.25.80”, folded  16,628.3 328x96.3
+    32,640.3 118.7x37 CortexKit
+    32,677.3 213.3x35.3 0.25.73 → 0.25.80
+button “Agent Coordination, 0.1.18 → 0.1.22”, folded  16,724.7 328x95.3
+    32,736.7 244.7x37 Agent Coordination
+    32,773.7 184x35.3 0.1.18 → 0.1.22

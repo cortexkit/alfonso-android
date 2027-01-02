@@ -207,36 +207,135 @@ open_words! {
 
 /// Why a Fonso takes no turns.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(from = "HeldWire")]
 pub struct Held {
     /// Whether it waits or couldn't begin.
     pub state: HeldState,
     /// The computer's word for the reason, such as `waiting_for_permission`. Empty where it has none: the sentence says enough.
-    #[serde(default)]
     pub code: String,
     /// A finished sentence for the person.
     pub text: String,
     /// The approval for which it waits, as long as that is open.
     pub card_id: Option<String>,
     /// Only `fonso_admission_wait` distinguishes a restored chat from a first start with the same status code.
-    #[serde(default, rename = "causes", deserialize_with = "admission_reason")]
     pub admission_reason: Option<String>,
+    /// The chat's program can't use the chat's model. It stands here whether or not the chat came from an import.
+    pub unusable_model: Option<UnusableModel>,
+    /// The import that stopped before its chat was taken over, or that is starting it again.
+    pub import: Option<ImportedRow>,
 }
 
-// An unknown or malformed cause must not drop the surrounding status or give it a link.
-fn admission_reason<'de, D: serde::Deserializer<'de>>(
-    input: D,
-) -> Result<Option<String>, D::Error> {
-    let causes = serde_json::Value::deserialize(input)?;
-    let Some([cause]) = causes.as_array().map(Vec::as_slice) else {
-        return Ok(None);
+/// The model that a chat's program can't use on this computer.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UnusableModel {
+    /// Its id, without the one who offers it. `None` when the computer names none.
+    pub id: Option<String>,
+}
+
+/// One imported chat, by the names that its computer has for it. Both are needed to start it again.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ImportedRow {
+    /// The import. It can have brought several chats.
+    pub import_id: String,
+    /// This chat in it.
+    pub row_id: String,
+}
+
+/// The operation that starts an imported chat again, with another model if the person has chosen one.
+pub const IMPORT_RETRY: &str = "import.retry";
+
+/// Whether a Fonso came from a chat of another program that hasn't started yet.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub enum ImportIs {
+    /// No computer has said anything about this Fonso since the start of the app, and what was kept from before can be over.
+    #[default]
+    NotSaid,
+    /// Nothing that another model could help: its chat runs, or it waits or stopped for another reason.
+    No,
+    /// It stopped because its program can't use the model. It can be started again with another one, or with the same.
+    Stopped(ImportedRow),
+    /// Its computer is starting it again.
+    Starting,
+}
+
+impl ImportIs {
+    /// What a computer's word about a Fonso's standstill says of it. `None` is a Fonso that nothing holds back.
+    pub fn of(held: Option<&Held>) -> Self {
+        let Some(held) = held else { return Self::No };
+        match (&held.state, &held.import) {
+            (HeldState::Waiting, _) if held.code == "import_starting" => Self::Starting,
+            (HeldState::Failed, Some(import)) if held.unusable_model.is_some() => {
+                Self::Stopped(import.clone())
+            }
+            _ => Self::No,
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct HeldWire {
+    state: HeldState,
+    #[serde(default)]
+    code: String,
+    text: String,
+    card_id: Option<String>,
+    // An unknown or malformed member must not drop the surrounding status or give it a link.
+    #[serde(default)]
+    causes: serde_json::Value,
+    #[serde(default)]
+    import: serde_json::Value,
+}
+
+impl From<HeldWire> for Held {
+    fn from(wire: HeldWire) -> Self {
+        Self {
+            admission_reason: admission_reason(&wire.causes),
+            unusable_model: unusable_model(&wire.causes),
+            import: imported_row(&wire.import),
+            state: wire.state,
+            code: wire.code,
+            text: wire.text,
+            card_id: wire.card_id,
+        }
+    }
+}
+
+/// Another part of the computer can have a cause of the same name, with other values.
+fn is_of_prefrontal(cause: &serde_json::Value) -> bool {
+    cause.get("module").is_none_or(|its| its == "prefrontal")
+}
+
+fn admission_reason(causes: &serde_json::Value) -> Option<String> {
+    let [cause] = causes.as_array()?.as_slice() else {
+        return None;
     };
     if cause["code"] != "fonso_admission_wait"
         || cause["group"] != "other"
-        || cause.get("module").is_some_and(|m| m != "prefrontal")
+        || !is_of_prefrontal(cause)
     {
-        return Ok(None);
+        return None;
     }
-    Ok(cause["values"]["reason"].as_str().map(str::to_owned))
+    cause["values"]["reason"].as_str().map(str::to_owned)
+}
+
+/// The first cause is the reason itself. Others only say what lies behind it.
+fn unusable_model(causes: &serde_json::Value) -> Option<UnusableModel> {
+    let cause = causes.as_array()?.first()?;
+    if cause["code"] != "import_model_not_usable" || !is_of_prefrontal(cause) {
+        return None;
+    }
+    let id = cause["values"]["model"]["id"].as_str();
+    Some(UnusableModel {
+        id: id.map(str::to_owned).and_then(filled),
+    })
+}
+
+fn imported_row(import: &serde_json::Value) -> Option<ImportedRow> {
+    let id = |name| filled(import[name].as_str()?.to_owned());
+    Some(ImportedRow {
+        import_id: id("importId")?,
+        row_id: id("rowId")?,
+    })
 }
 
 /// How the last turn of a Fonso's chat failed. One that waits, was stopped or was cancelled doesn't count.

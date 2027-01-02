@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.features
 
 import io.cortexkit.alfonso.bridge.computers.At
+import io.cortexkit.alfonso.bridge.computers.OnUpdate
 
 /** What the person does on these pages. */
 sealed interface OnAllComputers {
@@ -21,4 +22,7 @@ sealed interface OnAllComputers {
         /** Whether they want it open. */
         val isOpen: Boolean,
     ) : OnAllComputers
+
+    /** They update several computers. */
+    data class Update(val onUpdate: OnUpdate) : OnAllComputers
 }

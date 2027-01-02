@@ -2573,6 +2573,13 @@ internal class FeaturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
             FlatInFeaturesOnAllComputers.addIsOpen(to, from.isOpen)
             FlatInFeaturesOnAllComputers.endInFeaturesOnAllComputers(to)
         }
+        is OnAllComputersOfFeatures.Update -> {
+            val onUpdate = all.computers.inComputersOnUpdate(from.onUpdate)
+            FlatInFeaturesOnAllComputers.startInFeaturesOnAllComputers(to)
+            FlatInFeaturesOnAllComputers.addVariant(to, FlatInFeaturesOnAllComputersVariant.Update)
+            FlatInFeaturesOnAllComputers.addOnUpdate(to, onUpdate)
+            FlatInFeaturesOnAllComputers.endInFeaturesOnAllComputers(to)
+        }
     }
 
     private fun pairOfComputerKeyAndInProgramsProgram(from: Pair<ComputerKey, ProgramOfPrograms>): Int {

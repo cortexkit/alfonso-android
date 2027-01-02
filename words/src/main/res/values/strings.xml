@@ -291,6 +291,10 @@
     <string name="standing_no_messages">Can’t take messages</string>
     <!-- Link to the computer’s page for approving project folders. -->
     <string name="chat_folder_approvals">Folder approvals</string>
+    <!-- Title of a card in the empty chat with a new Fonso. The reason stands below it. “Its” is the Fonso’s. The computer tried and couldn’t. -->
+    <string name="chat_start_failed">Its chat didn’t start</string>
+    <!-- A card in an empty chat. The chat was brought over from another program, and its first start failed. -->
+    <string name="chat_import_starting">The imported chat is being started again.</string>
     <!-- “Ended”: its program ended. -->
     <string name="standing_not_running_since">Not running · ended <xliff:g id="age" example="3h ago">%1$s</xliff:g></string>
     <!-- State of a Fonso that is busy. -->
@@ -3595,6 +3599,15 @@
     <string name="makeup_need_unknown">Importance not known</string>
     <!-- Heading above tools that the persona doesn’t name. -->
     <string name="makeup_outside">Not in the persona</string>
+    <!-- Heading above tools that every Fonso has without a choice. “On”: turned on. -->
+    <string name="makeup_always_on">Always on</string>
+    <!-- Below the heading “Always on”. “These” and “they” are tools. -->
+    <string name="makeup_always_on_hint">Every Fonso has these. They can’t be switched off.</string>
+    <!-- Below a group of tools that can’t be switched off: the Fonso can’t use these ones in its chat now. {tools} is the name of one tool, or a list of several with “and”. Programs write such a name with small letters and “_”. -->
+    <plurals name="makeup_tools_missing">
+        <item quantity="one"><xliff:g id="tools" example="room_wait">%2$s</xliff:g> is missing in this chat for now. If it doesn’t come back by itself, update CortexKit.</item>
+        <item quantity="other"><xliff:g id="tools" example="room_wait">%2$s</xliff:g> are missing in this chat for now. If they don’t come back by themselves, update CortexKit.</item>
+    </plurals>
     <!-- Heading above all other tools. -->
     <string name="makeup_other_tools">Other tools</string>
     <!-- Heading above automations that work for the Fonso. An automation is work that runs by itself. -->
@@ -6391,6 +6404,8 @@
     <string name="verify_connecting">Connecting…</string>
     <string name="verify_getting_ready">Getting this phone ready…</string>
     <string name="verify_scroll">Scroll down to approve</string>
+    <!-- In place of the button that updates the ticked computers, until the last row was seen. -->
+    <string name="update_scroll">Scroll down to update</string>
     <!-- “Its” is the request’s. “A word”: an answer. -->
     <string name="verify_over">Its time is over. Waiting for a word from <xliff:g id="computer" example="Studio">%1$s</xliff:g>…</string>
     <!-- Button: the request stays open. -->
@@ -6796,6 +6811,10 @@
     <string name="setup_why_cannot_arrive">It can’t take over <xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s older messages yet.</string>
     <!-- “It” is the program to which the Fonso would move. -->
     <string name="setup_why_unreadable">It can’t open <xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s older messages.</string>
+    <!-- Why this program can’t be chosen now. “Summarized”: older parts of the chat are condensed from time to time, without the person. -->
+    <string name="setup_why_needs_summary">Only after <xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s chat has been summarized again.</string>
+    <!-- Why this program can’t be chosen: these messages can’t come along. -->
+    <string name="setup_why_damaged">Some of <xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s older messages are missing or damaged.</string>
     <!-- “Follow”: come along. -->
     <string name="setup_why_memory"><xliff:g id="fonso" example="Mila">%1$s</xliff:g>’s memory can’t follow its older messages there yet.</string>
     <!-- Below a program in the list. -->

@@ -1,12 +1,14 @@
 //! The trait.
 
+use std::collections::BTreeSet;
 use std::fmt::Debug;
 use std::sync::Arc;
 
-use phone_views::{ComputerKey, Millis, Now};
+use phone_views::{ComputerKey, FonsoId, Millis, Now};
 use phone_words::Written;
 
 use crate::PageNumber;
+use crate::causes::outbox::ModelNames;
 use crate::events::{Event, Order};
 use crate::facts::Facts;
 use crate::random::Random;
@@ -33,6 +35,15 @@ pub struct MessageWords<'a> {
     pub shown: &'a Written,
     /// Where it was read, for the document's attribution.
     pub computer: &'a ComputerKey,
+}
+
+/// What the panel of models knows about imported chats that haven't started, for the card that stands in such a chat.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ImportedChats {
+    /// The person has chosen a model for these, and nobody knows yet what came of it. Their cards offer no second try until then.
+    pub under_way: BTreeSet<FonsoId>,
+    /// What the panel calls the models that it has shown, by `provider/model`.
+    pub models: ModelNames,
 }
 
 /// A page of the app that the core doesn't know, with everything that keeps it right.
@@ -162,6 +173,12 @@ pub trait Feature: Send + 'static {
 
     /// Display names already read for the model picker. The outbox needs no separate catalog read.
     fn outbox_model_names(&self) -> Option<&Arc<crate::causes::outbox::ModelNames>> {
+        None
+    }
+
+    /// What it knows about imported chats, also while its page is closed. Only the panel of models does. **Give the same [`Arc`] again as
+    /// long as nothing has changed.**
+    fn imported_chats(&self) -> Option<&Arc<ImportedChats>> {
         None
     }
 

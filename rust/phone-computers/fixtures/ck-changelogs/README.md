@@ -10,4 +10,4 @@ Two recordings with the notes of new versions, unchanged, as the service documen
 Everything in them is invented. `SHA256SUMS` has the sum of each file.
 
 The tests of the notes take a row of these reports, which has the same members as the answer to `computer.notes`. Recordings of that answer are in
-`../computer-read-v1-pretag`.
+`../computer-read-v1`.

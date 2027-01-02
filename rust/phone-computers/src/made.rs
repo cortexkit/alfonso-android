@@ -11,8 +11,8 @@ use sentences::Language;
 use crate::events::Computer;
 use crate::notes::served;
 use crate::page::{
-    ComputerParts, EndWord, InList, NewPart, Opened, PartLine, PartsGroup, UpdatesOf, UpdatesPage,
-    UpdatesRow,
+    ComputerParts, EndWord, InList, NewPart, Opened, PartLine, PartsGroup, UpdatesAll, UpdatesOf,
+    UpdatesPage, UpdatesRow,
 };
 
 pub(crate) fn updates_row(language: Language, seen: &[Seen<'_>]) -> Option<UpdatesRow> {
@@ -125,8 +125,11 @@ pub(crate) fn updates_page(
             computer: computer.key.clone(),
             end: None,
             below: None,
+            refusal: None,
             served: None,
             is_away: false,
+            needs_attention: false,
+            is_asked: false,
         };
         let offer = offer(seen);
         let words = || words::offer(language, &offer, &id, &name);
@@ -174,6 +177,9 @@ pub(crate) fn updates_page(
             })
             .filter_map(of)
             .collect(),
+        for_all: UpdatesAll::Nothing,
+        not_stored: None,
+        sheet: None,
         whats_new: words::heading(language, Heading::WhatsNew),
         new: new.collect(),
     }

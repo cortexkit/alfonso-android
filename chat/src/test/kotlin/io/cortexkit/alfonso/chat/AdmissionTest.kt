@@ -12,6 +12,8 @@ import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.chat.Admission
 import io.cortexkit.alfonso.bridge.chat.AdmissionPage
 import io.cortexkit.alfonso.bridge.chat.Shows
+import io.cortexkit.alfonso.bridge.chat.Why
+import io.cortexkit.alfonso.bridge.sentences.Language
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import org.junit.Assert.assertEquals
@@ -38,7 +40,7 @@ class AdmissionTest : ScreenTest() {
 
     @Composable
     private fun WithReason(why: Admission?, open: (AdmissionPage) -> Unit = {}) {
-        Chat(Shown(conversation, facts.copy(admission = why)), note = why?.let { { AdmissionNote(it, open) } })
+        Chat(Shown(conversation, facts.copy(admission = why)), note = why?.let { { AdmissionNote(it, open = open) } })
     }
 
     @Test
@@ -94,5 +96,49 @@ class AdmissionTest : ScreenTest() {
             reason.assertDoesNotExist()
         }
         assertEquals(listOf(folder.opens, replaced.opens), taps)
+    }
+
+    private fun imported(offersModels: Boolean = true) = Admission.ImportStopped(sentence("The chat’s program can’t use GPT-5.4 mini here."), offersModels)
+    private val inTurkish = Admission.ImportStopped(sentence("Sohbeti yürüten program GPT-5.4 mini modelini burada kullanamıyor.", Language.Turkish), true)
+
+    @Composable
+    private fun Imported(why: Admission, shows: Shows = Shows.NoMessages, chooses: () -> Unit = {}) =
+        Chat(Shown(emptyList(), facts.copy(admission = why, shows = shows)), card = { AdmissionNote(why, chooses) {} })
+
+    @Test
+    fun `the card of an imported chat that didn't start`() {
+        looks("import-stopped", Display.all) { Imported(imported()) }
+        looksInLanguage("import-stopped", "tr", listOf(Display.Light, Display.Small, Display.Large)) { Imported(inTurkish) }
+        looks("import-starting", Display.all) { Imported(Admission.ImportStarting) }
+        looksInLanguage("import-starting", "tr", listOf(Display.Light, Display.Large)) { Imported(Admission.ImportStarting) }
+    }
+
+    @Test
+    fun `the card stands in the place of every other word about the empty chat`() {
+        for (shows in listOf(Shows.Nothing, Shows.NoMessages, Shows.Trouble(Why.ProgramIsOff("Pi")))) screen({ Imported(imported(), shows) }) {
+            onNodeWithText("Its chat didn’t start").assertExists()
+            onNodeWithText("Reading the chat…").assertDoesNotExist()
+            onNodeWithText("No messages yet").assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `the way to the models is there only while a choice would do something`() {
+        var chosen = 0
+        var now by mutableStateOf<Admission>(imported())
+        screen({ Imported(now) { chosen++ } }) {
+            onNodeWithText("Choose a model…").performTouchInput { click() }
+            waitForIdle()
+            assertEquals(1, chosen)
+            now = imported(offersModels = false)
+            waitForIdle()
+            onNodeWithText("Its chat didn’t start").assertExists()
+            onNodeWithText("Choose a model…").assertDoesNotExist()
+            now = Admission.ImportStarting
+            waitForIdle()
+            onNodeWithText("The imported chat is being started again.").assertExists()
+            onNodeWithText("Its chat didn’t start").assertDoesNotExist()
+            onNodeWithText("Choose a model…").assertDoesNotExist()
+        }
     }
 }

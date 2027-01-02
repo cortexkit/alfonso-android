@@ -31,6 +31,8 @@ pub(crate) struct Chatroom {
     /// The questions that were being answered from here when the chats were last told what waits for the person.
     answering: BTreeSet<QuestionId>,
     offers_revision: u64,
+    /// What the panel of models knew about imported chats when the open chat was last told.
+    imported: Option<Arc<phone_feature::ImportedChats>>,
     /// Of the last batch of a chat, a step or a search.
     pub(crate) revision: u64,
     /// The Fonsos whose messages were shown anew. For the tests.
@@ -419,17 +421,46 @@ impl Work {
             }
         }
         chatting.sees(computers, &chats, names, now);
-        let admission = chatting
-            .whose_is_open()
-            .and_then(super::Whose::fonso)
-            .and_then(|id| meeting.admission(id, self.features.facts(), chatting.chats.language()));
-        chatting.chats.admission(admission);
         self.chats.offers_revision = offers_revision;
         // The computer takes a question out of its list while its reply to our answer is still travelling. As long as nobody knows here that
         // the answer has arrived, the question counts as waiting, or its row would read how it ended before the page knows it.
         let waits = |id: &str| answering.contains(&id.into()) || meeting.lists_question(id);
         chatting.compares_the_questions(waits, meeting.computers_with_questions(), now);
         self.chats.answering = answering;
+        self.look_at_admission();
+    }
+
+    /// The panel of models can know more than when the chat was looked at: it has read a name, or the person has just chosen there. Then the
+    /// card in an imported chat is another one, without any news from the computer.
+    pub(crate) fn looks_at_the_panel(&mut self) {
+        let new = self.features.imported_chats();
+        let is_same = match (new, &self.chats.imported) {
+            (Some(new), Some(known)) => Arc::ptr_eq(new, known),
+            (None, None) => true,
+            _ => false,
+        };
+        if !is_same {
+            self.chats.imported = new.cloned();
+            self.look_at_admission();
+        }
+    }
+
+    fn look_at_admission(&mut self) {
+        let Some((meeting, chatting)) = self.meeting.as_ref().zip(self.chats.chatting.as_mut())
+        else {
+            return;
+        };
+        let whose = chatting.whose_is_open().and_then(super::Whose::fonso);
+        let features = &self.features;
+        let imports = crate::meeting::ForImports {
+            panel: features.imported_chats().map(|its| &**its),
+            other_names: &self.outbox_words.models,
+            offers: &|session| features.offered_in(Some(session.0)).offers,
+        };
+        let language = chatting.chats.language();
+        let admission =
+            whose.and_then(|fonso| meeting.admission(fonso, features.facts(), language, &imports));
+        chatting.chats.admission(admission);
     }
 
     fn has_other_messages(&mut self, fonso: &FonsoId, now: Time) {

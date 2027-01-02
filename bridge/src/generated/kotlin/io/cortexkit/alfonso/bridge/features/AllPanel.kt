@@ -26,4 +26,9 @@ data class PanelPage(
     val its: io.cortexkit.alfonso.bridge.panel.Page,
     /** Why the list is empty or couldn't be read, if the computer has said why. */
     val trouble: Trouble?,
+    /**
+     * Why the computer hasn't started the imported chat again with the chosen model, where there's a sentence for it.
+     * It stands in the place of [Below.NotChanged][io.cortexkit.alfonso.bridge.panel.Below.NotChanged].
+     */
+    val refused: Trouble?,
 )

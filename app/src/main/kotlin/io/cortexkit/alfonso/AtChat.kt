@@ -50,6 +50,7 @@ import io.cortexkit.alfonso.chat.OfferedInChat
 import io.cortexkit.alfonso.chat.OnChatPage
 import io.cortexkit.alfonso.chat.SearchScreen
 import io.cortexkit.alfonso.chat.ToChat
+import io.cortexkit.alfonso.chat.isOfAnImport
 import io.cortexkit.alfonso.chat.shown
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
@@ -226,11 +227,14 @@ internal fun AtChat(fonso: FonsoId, core: Core, navigator: Navigator, open: Open
     )
     val onNewest: (Boolean) -> Unit = remember(app, fonso) { { app.screens.readsNewest(fonso, it) } }
     val admission = facts?.admission
-    val note: (@Composable () -> Unit)? = if (admission == null && facts?.stillAsleep != true) null else ({
-        if (admission != null) AdmissionNote(admission) { target ->
-            val current = core.pages.chat.value
-            if (current?.number == chat.page?.number && current?.batch?.facts?.admission == admission) navigator.open(admissionDestination(target))
-        }
+    // A tap can come a moment after the card has gone or says something else.
+    fun isStillSo(): Boolean = core.pages.chat.value.let { it?.number == chat.page?.number && it?.batch?.facts?.admission == admission }
+    val reason: (@Composable () -> Unit)? = if (admission == null) null else ({
+        AdmissionNote(admission, choosesModel = { if (isStillSo()) chat.goes(ToChat.Models) }) { if (isStillSo()) navigator.open(admissionDestination(it)) }
+    })
+    val card = reason.takeIf { admission?.isOfAnImport == true && chat.page?.rows.isNullOrEmpty() }
+    val note: (@Composable () -> Unit)? = if ((reason == null || card != null) && facts?.stillAsleep != true) null else ({
+        if (card == null) reason?.invoke()
         if (facts?.stillAsleep == true) WakeInChat(chat.around, core, navigator, open)
     })
     val isDesk = LocalWindowLayout.current is WindowLayout.Desk
@@ -251,7 +255,7 @@ internal fun AtChat(fonso: FonsoId, core: Core, navigator: Navigator, open: Open
             ChatProgramsPlace(fonso, chat.page, core, open, navigator) { programs ->
                 ChatScreen(shown, chat.around, chat.offered, chat.remark, covered, app.screens.chats.pictures, chat.does, chat.goes,
                     onNewest = onNewest, onDetails = details, retainedPlace = reading, isLive = chat.page != null, programs = programs,
-                    troubleActions = troubleActions, outboxActions = outboxActions, start = menu)
+                    troubleActions = troubleActions, outboxActions = outboxActions, card = card, start = menu)
             }
         }
     }

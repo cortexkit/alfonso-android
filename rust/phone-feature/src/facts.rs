@@ -13,9 +13,9 @@ use phone_views::{
     BoardTrouble, ChatOf, ComputerKey, ComputerName, Doing, Face, FonsoId, Millis, QuestionId,
     Reach, WhereNow, WorkKey,
 };
-use phone_wire::FleetRow;
 use phone_wire::parts::{PARTS, Part};
 use phone_wire::services::CLAUSTRUM;
+use phone_wire::{FleetRow, ImportIs};
 
 use crate::events::{PageNumber, Session};
 use crate::hires::OpenHire;
@@ -275,6 +275,9 @@ pub struct Computer {
     pub words_presence: bool,
     /// Whether this phone may sign something that **the computer itself** checks, and with what. That names the session and no pairing.
     pub signing: SigningHere,
+    /// Under which name the computer knows its pairing with this phone, as it has said itself in this session together with the phone's
+    /// approval key. Only while it has that key. A statement that the phone signs for several computers names each pairing by it.
+    pub pairing_id: Option<Arc<str>>,
     /// Only this connection's explicit proof counts for device administration, not a stored pairing or signing key.
     pub session_proven: bool,
     /// The second key, only while signing is ready and this computer has accepted it in the current session.
@@ -392,6 +395,9 @@ pub struct Fonso {
     /// things apart:** without a row nobody has said anything, a member that isn't there means that the Fonso has none, and one that is
     /// named in [`left_out`](FleetRow::left_out) couldn't be read.
     pub row: Option<Arc<FleetRow>>,
+    /// Whether its chat was imported from another program and hasn't started yet. Unlike [`row`](Self::row), it never repeats what was kept
+    /// from an earlier start of the app.
+    pub import: ImportIs,
     /// The pause as shown in lists, if nothing that needs the person takes its place.
     pub pause: Option<phone_views::PauseWords>,
     /// The model of the next message to it. **Only for the Fonso whose chat is open,** because only the chat says it, and `None` until that

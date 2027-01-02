@@ -87,6 +87,12 @@ sealed interface WhyNot {
     /** The other harness can't open them. */
     data object HistoryUnreadable : WhyNot
 
+    /** Some of the older messages can only leave after the chat's history was summarized the next time. */
+    data object HistoryNeedsSummary : WhyNot
+
+    /** Some of the older messages are missing or damaged, so the chat stays in its program. */
+    data object HistoryDamaged : WhyNot
+
     /** Its memory can't follow them. */
     data object MemoryCannotFollow : WhyNot
 
